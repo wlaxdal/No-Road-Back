@@ -1,4 +1,4 @@
-// EVERMARCH - road events, shrines, pacts, lairs. Extends G.Game. Headless-safe.
+// NO ROAD BACK - road events, shrines, pacts, lairs. Extends G.Game. Headless-safe.
 (function (root) {
   'use strict';
   const G = root.G;

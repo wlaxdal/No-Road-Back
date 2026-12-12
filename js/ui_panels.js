@@ -1,4 +1,4 @@
-// EVERMARCH - DOM user interface, part 2: stops, the fork in the road, the squad screen, pause/help, title and game over.
+// NO ROAD BACK - DOM user interface, part 2: stops, the fork in the road, the squad screen, pause/help, title and game over.
 // Stops are drawn over the field only: both sidebars (formation, satchel) stay in reach while the squad is halted.
 (function (root) {
   'use strict';
@@ -417,7 +417,7 @@
     this.hideOverlay(); this.exitForm(true); this.showTip(null);
     this.el.left.classList.add('hidden'); this.el.right.classList.add('hidden');
     const save = G.loadSave(), best = G.loadBest();
-    let h = '<div class="title"><h1>EVERMARCH</h1><p>March north. Fall as far from home as you can.</p></div><div class="mbtns">';
+    let h = '<div class="title"><h1>NO ROAD BACK</h1><p>March north. Fall as far from home as you can.</p></div><div class="mbtns">';
     if (save) h += '<button class="btn primary" data-a="cont">Continue the march<br><small style="font-weight:500;opacity:.85">Stage ' + (save.run.legsDone + 1) + ' &middot; ' + (save.run.dist / CFG.LEAGUE).toFixed(1) + ' leagues &middot; ' + save.roster.length + ' soldiers</small></button>';
     h += '<button class="btn' + (save ? '' : ' primary') + '" data-a="new">New march</button><button class="btn" data-a="help">How to play</button><button class="btn" data-a="full">Fullscreen</button></div>';
     h += '<div class="best">' + (best ? 'Farthest march: ' + best.leagues + ' leagues &middot; ' + best.legs + ' stages &middot; ' + best.biome : 'No march has been recorded yet.') + '</div>';

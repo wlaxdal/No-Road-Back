@@ -1,4 +1,4 @@
-// EVERMARCH - combat effects: what a blow, a spell, a missile, a blast or a death looks like.
+// NO ROAD BACK - combat effects: what a blow, a spell, a missile, a blast or a death looks like.
 // The simulation only says what happened (sim.emit); this file turns each event into short-lived particles,
 // and draws the things that live in the simulation itself: missiles in flight, areas about to burst, beams about to fire.
 (function (root) {
@@ -526,11 +526,12 @@
     for (let i = 0; i < ps.length; i++) {
       const p = ps[i], c = PROJ_COL[p.kind] || '#fff', k = p.kind;
       if (!R.all && (p.y < R.camY - 60 || p.y > R.camY + 800)) continue;
-      let h = 7, vx = p.vx, vy = p.vy;
+      let h = 10, vx = p.vx, vy = p.vy;
       if (p.lob) { const f = p.tt / p.T; h = p.h + 4; vx = (p.tx - p.sx) / p.T; vy = (p.ty - p.sy) / p.T - Math.PI * Math.cos(Math.PI * f) * p.arcH / p.T; }
       const s = Math.sqrt(vx * vx + vy * vy) || 1, nx = vx / s, ny = vy / s, x = p.x, y = p.y - h, ang = Math.atan2(ny, nx);
       const big = k === 'boulder' ? 9 : k === 'shell' || k === 'bomb' ? 6 : k === 'fireball' ? 7 : 4;
       ctx.fillStyle = 'rgba(0,0,0,' + Math.max(0.08, 0.26 - h * 0.0016).toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, big * (1 + h * 0.004), big * 0.5 * (1 + h * 0.004), 0, 0, TAU); ctx.fill();
+      ctx.save(); ctx.translate(x, y); ctx.scale(1.35, 1.35); ctx.translate(-x, -y);      // missiles are drawn to the scale of the bigger bodies
       switch (k) {
         case 'arrow': case 'bolt': case 'javelin': case 'ballista': case 'thorn': {
           const len = k === 'ballista' ? 30 : k === 'javelin' ? 20 : k === 'bolt' ? 11 : k === 'thorn' ? 10 : 15, w = k === 'ballista' ? 3 : 1.7;
@@ -598,6 +599,7 @@
           if (k === 'arcane') for (let j = 0; j < 2; j++) { const a = t * 12 + j * Math.PI + i; ctx.beginPath(); ctx.arc(x + Math.cos(a) * 7, y + Math.sin(a) * 4, 1.3, 0, TAU); ctx.fill(); }
         }
       }
+      ctx.restore();
     }
   }
 

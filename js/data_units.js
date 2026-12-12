@@ -1,4 +1,4 @@
-// EVERMARCH - player unit roster (48 recruitable units + summons)
+// NO ROAD BACK - player unit roster (48 recruitable units + summons)
 (function (root) {
   'use strict';
   const G = root.G || (root.G = {});
@@ -180,6 +180,9 @@
     d.tags = d.tags || [];
     if (d.role === 'caster' && d.tags.indexOf('caster') < 0) d.tags.push('caster');
     if (d.r >= 18 && d.tags.indexOf('large') < 0) d.tags.push('large');
+    d.r = Math.round(d.r * G.BODY * 10) / 10;                       // bodies are drawn and collide at this size
+    d.wide = d.r >= 36;                                                 // the giants stand across two posts
+    if (d.cleave) d.cleave = Math.round(d.cleave * 1.35);               // a sweep reaches the neighbours of a bigger body
     d.dtype = d.dtype || 'phys';
     d.range = d.range || 0;
     d.reach = d.reach || 5;

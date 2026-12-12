@@ -1,11 +1,10 @@
-// EVERMARCH - formations, points of interest, shops, roads, save/load. Extends G.Game. Headless-safe.
+// NO ROAD BACK - formations, points of interest, shops, roads, save/load. Extends G.Game. Headless-safe.
 (function (root) {
   'use strict';
   const G = root.G;
   const U = G.util, CFG = G.CFG, BAL = G.BAL;
   const P = G.Game.prototype;
-  const ORDER = [0, -1, 1, -2, 2, -3, 3, -4, 4];
-  const MID7 = [0, -1, 1, -2, 2, -3, 3];
+  const ORDER = [3, 4, 2, 5, 1, 6, 0, 7];        // the eight columns, from the middle outwards
 
   // ================================================================ formations
   G.FORMATIONS = {
@@ -16,52 +15,72 @@
     loose: { name: 'Loose Order', desc: 'Every other post is left empty. Blasts and breath catch fewer of you, but the line is porous.', spread: 1 },
   };
   function row(r, cols) { return (cols || ORDER).map(c => [c, r]); }
+  // posts written as [d, r]: the pair of posts d steps out from the middle (0 = the two centre posts, 3 = the two ends) in rank r
+  function pair(list) { const o = []; for (const s of list) o.push([3 - s[0], s[1]], [4 + s[0], s[1]]); return o; }
+  // where each kind of soldier stands, in order of preference: eight posts across, three ranks deep (rank 0 leads)
   function slotsFor(id) {
     if (id === 'wedge') {
-      const front = [[0, 0], [-1, 1], [1, 1], [-2, 2], [2, 2], [-3, 3], [3, 3], [-4, 4], [4, 4], [0, 1], [-1, 2], [1, 2], [-2, 3], [2, 3]];
-      const back = [[0, 2], [-1, 3], [1, 3], [0, 3], [-2, 4], [2, 4], [-1, 4], [1, 4], [0, 4], [-3, 4], [3, 4], [-2, 3], [2, 3], [-1, 2], [1, 2]];
-      return { front, mid: [[-4, 4], [4, 4], [-3, 3], [3, 3], [-3, 4], [3, 4]].concat(back), back, support: [[0, 4], [-1, 4], [1, 4], [0, 3], [-2, 4], [2, 4]].concat(back) };
+      const front = pair([[0, 0], [1, 1], [2, 2], [0, 1], [3, 2], [1, 0], [2, 1]]);
+      const back = pair([[0, 2], [1, 2], [0, 1], [2, 2], [3, 2]]);
+      return { front, mid: pair([[3, 2], [2, 2]]).concat(back), back, support: pair([[0, 2], [1, 2]]).concat(back) };
     }
     if (id === 'box') {
-      const front = row(0, MID7).concat([[-4, 1], [4, 1], [-4, 2], [4, 2], [-4, 3], [4, 3], [-4, 0], [4, 0]], row(4, MID7));
-      const back = row(2, MID7).concat(row(1, MID7), row(3, MID7));
-      return { front, mid: [[-4, 1], [4, 1], [-4, 2], [4, 2], [-4, 3], [4, 3]].concat(back), back, support: row(2, [0, -1, 1]).concat(back) };
+      const sides = pair([[3, 1], [3, 0], [3, 2]]);
+      const front = pair([[0, 0], [1, 0], [2, 0]]).concat(sides, pair([[0, 2], [1, 2], [2, 2]]));
+      const back = pair([[0, 1], [1, 1], [2, 1]]);
+      return { front, mid: sides.concat(back), back, support: pair([[0, 1], [1, 1]]).concat(back) };
     }
     if (id === 'wings') {
-      const front = [[0, 0], [-1, 0], [1, 0], [-4, 0], [4, 0], [-3, 0], [3, 0], [-4, 1], [4, 1], [-3, 1], [3, 1], [-2, 0], [2, 0], [-2, 1], [2, 1], [0, 1], [-1, 1], [1, 1]];
-      const back = row(2, [0, -1, 1, -2, 2]).concat(row(3, [0, -1, 1, -2, 2]), row(4));
-      return { front, mid: [[-4, 1], [4, 1], [-4, 2], [4, 2], [-3, 2], [3, 2]].concat(back), back, support: row(3, [0, -1, 1]).concat(back) };
+      const front = pair([[3, 0], [2, 0], [3, 1], [2, 1], [0, 0], [1, 0]]);
+      const back = pair([[0, 1], [1, 1]]).concat(row(2));
+      return { front, mid: pair([[3, 1], [3, 2], [2, 2]]).concat(back), back, support: pair([[0, 2], [1, 2]]).concat(back) };
     }
     const front = row(0).concat(row(1));
-    const back = row(2).concat(row(3), row(4));
+    const back = row(2).concat(row(1).reverse());
     if (id === 'loose') {
       const ev = l => l.filter(s => (s[0] + s[1]) % 2 === 0);
-      return { front: ev(front), mid: ev(row(1).concat(back)), back: ev(back), support: ev(row(3).concat(row(4), row(2))) };
+      return { front: ev(front), mid: ev(row(1).concat(back)), back: ev(back), support: ev(row(2).concat(row(1))) };
     }
-    return { front, mid: [[-4, 1], [4, 1], [-3, 1], [3, 1], [-2, 1], [2, 1]].concat(row(1), back), back, support: row(3).concat(row(4), row(2)) };
+    return { front, mid: pair([[3, 1], [2, 1]]).concat(row(1), back), back, support: row(2).concat(row(1).reverse()) };
   }
+  // A giant stands across two posts of one rank: slot.c is the left one.
+  const wideOf = u => !!u.def.wide;
   P.slotTaken = function (c, r, except) {
-    for (const u of this.run.roster) if (u !== except && u.slot && u.slot.c === c && u.slot.r === r) return u;
+    for (const u of this.run.roster) if (u !== except && u.slot && u.slot.r === r && (u.slot.c === c || (wideOf(u) && u.slot.c + 1 === c))) return u;
     return null;
+  };
+  // can u stand at (c, r)? Everyone but u (and "also", if given) must be clear of the posts it would hold.
+  P.slotFits = function (u, c, r, also) {
+    if (r < CFG.ROW_MIN || r > CFG.ROW_MAX || c < 0 || c + (wideOf(u) ? 1 : 0) >= CFG.COLS) return false;
+    for (let k = 0; k <= (wideOf(u) ? 1 : 0); k++) { const o = this.slotTaken(c + k, r, u); if (o && o !== also) return false; }
+    return true;
   };
   P.freeSlotFor = function (u) {
     const role = u.def.role;
-    const rows = role === 'tank' || role === 'melee' ? [0, 1, 2, 3, 4] : role === 'cav' || role === 'skirm' ? [1, 0, 2, 3, 4]
-      : role === 'ranged' ? [2, 3, 1, 4, 0] : role === 'caster' ? [3, 2, 4, 1, 0] : role === 'siege' ? [4, 3, 2, 1, 0] : [3, 4, 2, 1, 0];
+    const rows = role === 'tank' || role === 'melee' ? [0, 1, 2] : role === 'cav' || role === 'skirm' ? [1, 0, 2] : [2, 1, 0];
     const cols = role === 'cav' || role === 'skirm' ? ORDER.slice().reverse() : ORDER;
-    for (const r of rows.concat([CFG.ROW_MAX, CFG.ROW_MIN])) for (const c of cols) if (!this.slotTaken(c, r, u)) return { c, r };
-    return { c: 0, r: CFG.ROWS - 1 };
+    for (const r of rows.concat([CFG.ROW_MAX])) for (const c of cols) if (this.slotFits(u, c, r)) return { c, r };
+    return { c: wideOf(u) ? 3 : 0, r: CFG.ROW_MAX };           // no room anywhere: the rear rank doubles up
   };
   P.updateFrontRow = function () {
     let m = 9;
     for (const u of this.run.roster) if (u.slot && u.slot.r < m) m = u.slot.r;
     this.sim.frontRow = m === 9 ? 0 : m;
   };
+  // Put u on a post (a giant takes that post and the one to its right). Whoever stood there takes u's old place if they
+  // fit in it, or else the nearest free post of their kind.
   P.setSlot = function (u, c, r) {
-    if (c < -4 || c > 4 || r < CFG.ROW_MIN || r > CFG.ROW_MAX) return false;
-    const other = this.slotTaken(c, r, u);
-    if (other) other.slot = { c: u.slot.c, r: u.slot.r };
+    if (wideOf(u)) c = Math.min(c, CFG.COLS - 2);
+    if (c < 0 || c >= CFG.COLS || r < CFG.ROW_MIN || r > CFG.ROW_MAX) return false;
+    const old = u.slot ? { c: u.slot.c, r: u.slot.r } : null, moved = [];
+    for (let k = 0; k <= (wideOf(u) ? 1 : 0); k++) { const o = this.slotTaken(c + k, r, u); if (o && moved.indexOf(o) < 0) moved.push(o); }
     u.slot = { c, r };
+    for (const o of moved) o.slot = null;
+    for (const o of moved) {
+      let put = null;
+      if (old) for (let k = 0; k <= (wideOf(u) ? 1 : 0) && !put; k++) if (this.slotFits(o, old.c + k, old.r)) put = { c: old.c + k, r: old.r };
+      o.slot = put || this.freeSlotFor(o);
+    }
     this.run.formation = 'custom';
     this.updateFrontRow(); this.sim.recalcTeam();
     return true;
@@ -72,18 +91,25 @@
     for (let r = 0; r < CFG.ROWS; r++) for (const c of ORDER) all.push([c, r]);
     if (id === 'loose') all.sort((a, b) => Math.abs((a[0] + a[1]) % 2) - Math.abs((b[0] + b[1]) % 2));
     for (const c of ORDER) all.push([c, CFG.ROW_MAX]);
-    for (const c of ORDER) all.push([c, CFG.ROW_MIN]);
+    const free = (c, r) => c >= 0 && c < CFG.COLS && !taken[c + ',' + r];
     const place = function (u, list) {
-      const l = list.concat(all);
-      for (const s of l) { const k = s[0] + ',' + s[1]; if (!taken[k]) { taken[k] = 1; u.slot = { c: s[0], r: s[1] }; return; } }
-      u.slot = { c: 0, r: CFG.ROWS - 1 };
+      const l = list.concat(all), w = wideOf(u);
+      for (const s of l) {
+        // a giant offered a post takes it with the post on its right, or failing that the one on its left
+        const c = !w ? s[0] : free(s[0], s[1]) && free(s[0] + 1, s[1]) ? s[0] : free(s[0], s[1]) && free(s[0] - 1, s[1]) ? s[0] - 1 : -1;
+        if (c < 0 || !free(c, s[1])) continue;
+        taken[c + ',' + s[1]] = 1; if (w) taken[(c + 1) + ',' + s[1]] = 1;
+        u.slot = { c, r: s[1] }; return;
+      }
+      u.slot = { c: w ? 3 : 0, r: CFG.ROW_MAX };
     };
     const ro = run.roster.slice();
     const tough = u => u.maxHp * (1 + u.armor / 100);
-    const front = ro.filter(u => u.def.role === 'tank').sort((a, b) => tough(b) - tough(a)).concat(ro.filter(u => u.def.role === 'melee').sort((a, b) => tough(b) - tough(a)));
-    const mid = ro.filter(u => u.def.role === 'cav' || u.def.role === 'skirm');
-    const back = ro.filter(u => u.def.role === 'ranged' || u.def.role === 'caster' || u.def.role === 'siege').sort((a, b) => a.range - b.range);
-    const sup = ro.filter(u => u.def.role === 'support');
+    const big = l => l.filter(wideOf).concat(l.filter(u => !wideOf(u)));           // giants first: they need two posts together
+    const front = big(ro.filter(u => u.def.role === 'tank').sort((a, b) => tough(b) - tough(a)).concat(ro.filter(u => u.def.role === 'melee').sort((a, b) => tough(b) - tough(a))));
+    const mid = big(ro.filter(u => u.def.role === 'cav' || u.def.role === 'skirm'));
+    const back = big(ro.filter(u => u.def.role === 'ranged' || u.def.role === 'caster' || u.def.role === 'siege').sort((a, b) => a.range - b.range));
+    const sup = big(ro.filter(u => u.def.role === 'support'));
     for (const u of front) place(u, T.front);
     for (const u of mid) place(u, T.mid);
     for (const u of sup) place(u, T.support);
@@ -98,7 +124,7 @@
     for (const u of sim.units) {
       if (u.dead || u.team !== 0) continue;
       let gx, gy;
-      if (u.summon) { const ow = u.owner && !u.owner.dead ? u.owner : null; if (!ow) continue; gx = ow.x + 22; gy = ow.y - 8; }
+      if (u.summon) { const ow = u.owner && !u.owner.dead ? u.owner : null; if (!ow) continue; gx = ow.x + 32; gy = ow.y - 12; }
       else { sim.slotPos(u, p); gx = p.x; gy = p.y; }
       const dx = gx - u.x, dy = gy - u.y, d = Math.sqrt(dx * dx + dy * dy);
       u.moving = d > 2; u.target = null; u.kx = 0; u.ky = 0; u.stun = 0; u.fearT = 0; u.charmT = 0; u.root = 0; u.leap = null; u.charge = null; u.h = 0;
@@ -298,7 +324,7 @@
       case 'aegis': for (const u of squad) sim.shieldUp(u, u.maxHp * 0.3, 10 * longer); break;
       case 'banner': for (const u of squad) sim.cleanse(u); break;
       case 'salts': sim.reviveDowned(0.4, true); break;
-      case 'hounds': for (let i = 0; i < 4; i++) { const h = sim.spawnAlly('hound', an.x + (i - 1.5) * 36, an.y - 74 - (i % 2) * 16, 25, 1 + 0.09 * n, null); if (h) h.keep = true; } break;
+      case 'hounds': for (let i = 0; i < 4; i++) { const h = sim.spawnAlly('hound', an.x + (i - 1.5) * 50, an.y - 84 - (i % 2) * 16, 25, 1 + 0.09 * n, null); if (h) h.keep = true; } break;
       case 'fireflask': for (const e of foes) { const b = e.def.boss ? 1 / 3 : 1; sim.damage(null, e, e.maxHp * 0.12 * b, 'pure', null); if (!e.dead) sim.burn(e, e.maxHp * 0.015 * b, 4, null); } break;
       case 'frostbomb': for (const e of foes) { sim.stun(e, 1.2, null); sim.slow(e, 0.5, 7); } break;
       case 'thunder': for (const e of foes) sim.stun(e, 3, null); break;
@@ -549,7 +575,7 @@
   P.serialize = function () {
     const run = this.run, o = {};
     for (const k in run) if (k !== 'rng' && k !== 'roster') o[k] = run[k];
-    return { v: 4, run: o, rs: run.rng.s, cs: G.rng.s, roster: run.roster.map(packUnit), panels: this.panels, roads: this.roads, fight: this.fight, scroll: this.sim.scroll, spread: this.sim.spread, wid: this.waveId };
+    return { v: 4, run: o, rs: run.rng.s, cs: G.rng.s, roster: run.roster.map(packUnit), panels: this.panels, roads: this.roads, fight: this.fight, scroll: this.sim.scroll, spread: this.sim.spread, wid: this.waveId, grid: 8 };
   };
   // storage may be missing (headless) or blocked (private mode, sandboxed frames): never let it throw
   function store() { try { return typeof localStorage !== 'undefined' && localStorage ? localStorage : null; } catch (e) { return null; } }
@@ -557,7 +583,7 @@
     if (this.noSave) return;
     const st = store();
     if (!st) return;
-    try { st.setItem('evermarch_save', JSON.stringify(this.serialize())); } catch (e) { /* storage full or blocked */ }
+    try { st.setItem('noroadback_save', JSON.stringify(this.serialize())); } catch (e) { /* storage full or blocked */ }
   };
   P.restore = function (s) {
     const run = this.run = Object.assign({}, s.run);
@@ -571,6 +597,7 @@
     this.waveId = s.wid || 0; this.obsChunk = null;
     this.refreshRelics();
     for (const p of s.roster) { const u = this.sim.addPlayer(p.type, p); run.roster.push(u); }
+    if (s.grid !== 8) { const f = run.formation; this.applyFormation(G.FORMATIONS[f] ? f : 'line'); run.formation = f; }   // a save from an older grid: form up afresh
     this.updateFrontRow(); this.sim.recalcTeam();
     for (const u of run.roster) u.hp = u.maxHp;
     this.snapToSlots();
@@ -586,20 +613,20 @@
   G.loadSave = function () {
     const st = store();
     if (!st) return null;
-    try { const s = st.getItem('evermarch_save'); const o = s ? JSON.parse(s) : null; return o && o.v === 4 ? o : null; } catch (e) { return null; }
+    try { const s = st.getItem('noroadback_save'); const o = s ? JSON.parse(s) : null; return o && o.v === 4 ? o : null; } catch (e) { return null; }
   };
-  G.clearSave = function () { const st = store(); if (st) try { st.removeItem('evermarch_save'); } catch (e) { /* ignore */ } };
+  G.clearSave = function () { const st = store(); if (st) try { st.removeItem('noroadback_save'); } catch (e) { /* ignore */ } };
   G.loadBest = function () {
     const st = store();
     if (!st) return null;
-    try { const s = st.getItem('evermarch_best'); return s ? JSON.parse(s) : null; } catch (e) { return null; }
+    try { const s = st.getItem('noroadback_best'); return s ? JSON.parse(s) : null; } catch (e) { return null; }
   };
   G.saveBest = function (sum) {
     const st = store();
     if (!st) return false;
     const b = G.loadBest();
     if (b && b.leagues >= sum.leagues) return false;
-    try { st.setItem('evermarch_best', JSON.stringify(sum)); } catch (e) { /* ignore */ }
+    try { st.setItem('noroadback_best', JSON.stringify(sum)); } catch (e) { /* ignore */ }
     return true;
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -2,7 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "evermarch",
+      "name": "no-road-back",
       "runtimeExecutable": "node",
       "runtimeArgs": ["server.js"],
       "port": 5173

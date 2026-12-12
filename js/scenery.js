@@ -1,4 +1,4 @@
-// EVERMARCH - scenery: the ground and road of each land, what grows and lies on it, and the weather over it.
+// NO ROAD BACK - scenery: the ground and road of each land, what grows and lies on it, and the weather over it.
 // The ground is painted once per 400px chunk and cached; things that glow, bubble or burn are listed as "props" and animated on top.
 (function (root) {
   'use strict';

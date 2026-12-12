@@ -1,4 +1,4 @@
-// EVERMARCH - real-time combat simulation (physics, AI, projectiles, zones). Headless-safe.
+// NO ROAD BACK - real-time combat simulation (physics, AI, projectiles, zones). Headless-safe.
 (function (root) {
   'use strict';
   const G = root.G || (root.G = {});
@@ -11,8 +11,9 @@
     W: 880, H: 720,        // the battlefield (the canvas); the sidebars sit left and right of it
     STAGE_W: 1280, SIDE: 200,
     ANCHOR_SY: 540,        // screen y of the squad anchor (the middle rank): the column marches low on the screen
-    SLOT: 52, COLS: 9, ROWS: 5,
-    ROW_MIN: -1, ROW_MAX: 5,   // presets fill rows 0-4; one more rank ahead and one behind can be filled by hand
+    SLOT: 91, SLOT_X: 58.5, COLS: 8, ROWS: 3,   // posts are 58.5 apart across and 91 apart down the column; columns run 0..COLS-1
+    ROW_MIN: -1, ROW_MAX: 3, ROW_MID: 1.5,   // presets fill ranks 0-2; the rear rank (3) takes the overflow; the forward rank (-1) is only ever filled by hand
+    WIDE: 36,              // a soldier this big (radius) stands across two posts side by side: slot.c is the left one
     CAM_MAX: 330,          // how far the view may slide up-field to keep a distant melee on screen
     MARCH: 36,             // march speed px/s
     SCAR_RATE: 0.08,       // fraction of damage taken that becomes a permanent scar
@@ -21,7 +22,7 @@
     DOWN_ADD: 0.2,         // ...and gets back up afterwards with this much extra scarring and an injury
     DOWN_HP: 0.3,
     REGEN_OOC: 0.07,       // out-of-combat recovery per second (fraction of max hp)
-    MAXR: 48,
+    MAXR: 84,
     LEAGUE: 500,           // px per league
   };
 
@@ -149,8 +150,8 @@
     }
     slotPos(u, out) {
       const s = u.slot, sp = CFG.SLOT * this.spread;
-      out.x = this.anchor.x + (s ? s.c : 0) * sp;
-      out.y = this.anchor.y + ((s ? s.r : 2) - 2) * sp;
+      out.x = this.anchor.x + (s ? s.c + (u.def.wide ? 0.5 : 0) - (CFG.COLS - 1) / 2 : 0) * CFG.SLOT_X * this.spread;
+      out.y = this.anchor.y + ((s ? s.r : CFG.ROW_MID) - CFG.ROW_MID) * sp;
       return out;
     }
     // top edge of what the player sees, in field coordinates
@@ -972,7 +973,7 @@
         }
       } else if (u.team === 0 && u.charmT <= 0) {
         const ow = u.owner && !u.owner.dead ? u.owner : null;
-        const gx = ow ? ow.x + 22 : an.x, gy = ow ? ow.y - 8 : an.y - 40;
+        const gx = ow ? ow.x + 32 : an.x, gy = ow ? ow.y - 12 : an.y - 40;
         const dx = gx - u.x, dy = gy - u.y, d = Math.sqrt(dx * dx + dy * dy);
         if (d > 30) { const s = Math.max(spd, 70); mvx = dx / d * s; mvy = dy / d * s; }
       } else {

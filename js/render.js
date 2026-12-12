@@ -1,4 +1,4 @@
-// EVERMARCH - canvas renderer: the field between the two sidebars. Ground tiles, units, projectiles, telegraphs,
+// NO ROAD BACK - canvas renderer: the field between the two sidebars. Ground tiles, units, projectiles, telegraphs,
 // particles, formation overlay. The squad's column stands still on the canvas; the land scrolls past beneath it.
 // Placeholder vector art only - every shape is drawn from code so it can be swapped for sprites later.
 (function (root) {
@@ -610,7 +610,7 @@
           continue;
         }
         if (!player && u.hp >= u.maxHp && !u.champ) continue;
-        const w = Math.min(40, Math.max(14, u.r * 1.5)), h = 3;
+        const w = Math.min(56, Math.max(18, u.r * 1.4)), h = 4;
         const x = u.x - w / 2, y = u.y - (u.h || 0) - (u.flying ? 12 : 0) - u.r - (player ? 10 : 8);
         ctx.fillStyle = 'rgba(10,10,12,0.75)'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
         if (player && !u.summon) {
@@ -677,18 +677,19 @@
 
     // ------------------------------------------------------------------ formation editor overlay
     drawSlots(ctx, g) {
-      const sim = g.sim, sp = CFG.SLOT * sim.spread, ui = this.ui;
-      for (let r = CFG.ROW_MIN; r <= CFG.ROW_MAX; r++) for (let c = -4; c <= 4; c++) {
-        const x = sim.anchor.x + c * sp, y = sim.anchor.y + (r - 2) * sp;
-        const hov = ui.hover && ui.hover.c === c && ui.hover.r === r;
-        ctx.strokeStyle = hov ? 'rgba(255,228,90,0.95)' : r < 2 && r >= 0 ? 'rgba(255,255,255,0.42)' : 'rgba(255,255,255,0.24)';
+      const sim = g.sim, sp = CFG.SLOT * sim.spread, spx = CFG.SLOT_X * sim.spread, ui = this.ui;
+      const held = ui.drag || ui.sel, wide = !!held && held.def.wide, hc = ui.hover ? (wide ? Math.min(ui.hover.c, CFG.COLS - 2) : ui.hover.c) : -9;
+      for (let r = CFG.ROW_MIN; r <= CFG.ROW_MAX; r++) for (let c = 0; c < CFG.COLS; c++) {
+        const x = sim.anchor.x + (c - (CFG.COLS - 1) / 2) * spx, y = sim.anchor.y + (r - CFG.ROW_MID) * sp;
+        const hov = ui.hover && ui.hover.r === r && (c === hc || (wide && c === hc + 1));
+        ctx.strokeStyle = hov ? 'rgba(255,228,90,0.95)' : r >= 0 && r < 2 ? 'rgba(255,255,255,0.42)' : 'rgba(255,255,255,0.24)';
         ctx.lineWidth = hov ? 2.5 : 1.2;
-        ctx.beginPath(); ctx.arc(x, y, 12, 0, TAU); ctx.stroke();
+        ctx.beginPath(); ctx.arc(x, y, 18, 0, TAU); ctx.stroke();
         if (hov) { ctx.fillStyle = 'rgba(255,228,90,0.18)'; ctx.fill(); }
       }
       ctx.font = '600 11px system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255,255,255,0.7)';
-      ctx.fillText('FRONT', sim.anchor.x - 4.6 * sp, sim.anchor.y + (CFG.ROW_MIN - 2) * sp + 4);
-      ctx.fillText('REAR', sim.anchor.x - 4.6 * sp, sim.anchor.y + (CFG.ROW_MAX - 2) * sp + 4);
+      ctx.fillText('FRONT', sim.anchor.x - (CFG.COLS / 2 + 0.2) * spx, sim.anchor.y + (CFG.ROW_MIN - CFG.ROW_MID) * sp + 4);
+      ctx.fillText('REAR', sim.anchor.x - (CFG.COLS / 2 + 0.2) * spx, sim.anchor.y + (CFG.ROW_MAX - CFG.ROW_MID) * sp + 4);
     }
     drawFormUi(ctx, g) {
       const ui = this.ui, u = ui.drag;
@@ -750,8 +751,8 @@
     slotAt(sx, sy) {
       const sim = this.game.sim, sp = CFG.SLOT * sim.spread;
       const wx = sx, wy = sy + this.camY;
-      const c = Math.round((wx - sim.anchor.x) / sp), r = Math.round((wy - sim.anchor.y) / sp + 2);
-      if (c < -4 || c > 4 || r < CFG.ROW_MIN || r > CFG.ROW_MAX) return null;
+      const c = Math.round((wx - sim.anchor.x) / (CFG.SLOT_X * sim.spread) + (CFG.COLS - 1) / 2), r = Math.round((wy - sim.anchor.y) / sp + CFG.ROW_MID);
+      if (c < 0 || c >= CFG.COLS || r < CFG.ROW_MIN || r > CFG.ROW_MAX) return null;
       return { c, r };
     }
     // the unit under a point of the field (canvas coordinates): friend, foe or fallen. pad widens the catch for fingers;

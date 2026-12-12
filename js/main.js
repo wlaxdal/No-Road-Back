@@ -1,4 +1,4 @@
-// EVERMARCH - boot, scaling and the frame loop.
+// NO ROAD BACK - boot, scaling and the frame loop.
 (function () {
   'use strict';
   const G = window.G, CFG = G.CFG;

@@ -1,4 +1,4 @@
-// EVERMARCH - ability library shared by player units and enemies.
+// NO ROAD BACK - ability library shared by player units and enemies.
 // Each ability: fn(sim, unit, params) -> true if cast (starts cooldown), false to retry shortly, 'reset' for instant re-arm.
 // Area abilities never leave anything lying on the ground: they are one hit (some after a short, visible warning), and
 // whatever they inflict - burning, poison, slowness - rides on the units that were caught.

@@ -1,4 +1,4 @@
-// EVERMARCH - audio: every sound is synthesised with WebAudio (no asset files needed; a recorded file can stand in for any one).
+// NO ROAD BACK - audio: every sound is synthesised with WebAudio (no asset files needed; a recorded file can stand in for any one).
 (function (root) {
   'use strict';
   const G = root.G;
@@ -307,18 +307,18 @@
         for (const n in this.files) if (this.files[n].url && !this.files[n].buf) this.fetchFile(n);
       } catch (e) { this.ctx = null; }
     },
-    setOn(v) { this.on = v; if (this.master) this.master.gain.value = v ? this.vols.master : 0; try { localStorage.setItem('evermarch_sound', v ? '1' : '0'); } catch (e) { /* ignore */ } },
+    setOn(v) { this.on = v; if (this.master) this.master.gain.value = v ? this.vols.master : 0; try { localStorage.setItem('noroadback_sound', v ? '1' : '0'); } catch (e) { /* ignore */ } },
     // which: 'master', 'sfx', 'amb' or 'music'; v from 0 to 1
     setVol(which, v) {
       v = Math.max(0, Math.min(1, +v || 0)); this.vols[which] = v; if (which === 'master') this.vol = v;
       const node = which === 'master' ? this.master : this.bus && this.bus[which];
       if (node && this.ctx) { const g = which === 'master' && !this.on ? 0 : v; if (node.gain.setTargetAtTime) node.gain.setTargetAtTime(g, this.ctx.currentTime, 0.02); else node.gain.value = g; }
-      try { localStorage.setItem('evermarch_audio', JSON.stringify(this.vols)); } catch (e) { /* ignore */ }
+      try { localStorage.setItem('noroadback_audio', JSON.stringify(this.vols)); } catch (e) { /* ignore */ }
     },
     loadPref() {
       try {
-        const s = localStorage.getItem('evermarch_sound'); if (s === '0') this.on = false;
-        const v = JSON.parse(localStorage.getItem('evermarch_audio') || 'null');
+        const s = localStorage.getItem('noroadback_sound'); if (s === '0') this.on = false;
+        const v = JSON.parse(localStorage.getItem('noroadback_audio') || 'null');
         if (v) for (const k in this.vols) if (typeof v[k] === 'number') this.vols[k] = Math.max(0, Math.min(1, v[k]));
         this.vol = this.vols.master;
       } catch (e) { /* ignore */ }

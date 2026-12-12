@@ -1,4 +1,4 @@
-// EVERMARCH - DOM user interface, part 1: the two sidebars around the field (the march, the squad, the formation, the
+// NO ROAD BACK - DOM user interface, part 1: the two sidebars around the field (the march, the squad, the formation, the
 // satchel, what is in effect, dispatches), tooltips and input. Part 2 (ui_panels.js) adds the stops, the squad screen
 // and the menus to the same class.
 (function (root) {

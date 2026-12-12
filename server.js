@@ -18,4 +18,4 @@ http.createServer(function (req, res) {
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(data);
   });
-}).listen(PORT, '127.0.0.1', function () { console.log('Evermarch is running at http://localhost:' + PORT); });
+}).listen(PORT, '127.0.0.1', function () { console.log('No Road Back is running at http://localhost:' + PORT); });

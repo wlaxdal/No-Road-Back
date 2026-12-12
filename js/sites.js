@@ -1,4 +1,4 @@
-// EVERMARCH - sites: the places where a stage ends. Each kind of stop is its own settlement or structure,
+// NO ROAD BACK - sites: the places where a stage ends. Each kind of stop is its own settlement or structure,
 // built on both sides of the road (the road itself stays clear for the column and for fighting).
 // A site is painted once into a 880x600 layer (origin at its centre); flags, fires, smoke and glows are animated on top.
 (function (root) {

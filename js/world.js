@@ -1,4 +1,4 @@
-// EVERMARCH - the march director: run state, legs, waves, scaling, loot, experience. Headless-safe.
+// NO ROAD BACK - the march director: run state, legs, waves, scaling, loot, experience. Headless-safe.
 (function (root) {
   'use strict';
   const G = root.G || (root.G = {});

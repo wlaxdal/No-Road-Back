@@ -1,4 +1,4 @@
-// EVERMARCH - enemy roster, bosses, champion affixes and biomes
+// NO ROAD BACK - enemy roster, bosses, champion affixes and biomes
 (function (root) {
   'use strict';
   const G = root.G || (root.G = {});
@@ -179,6 +179,8 @@
     d.abils = d.abils || (d.abil ? [d.abil] : []);
     d.tags = d.tags || [];
     if (d.r >= 18 && d.tags.indexOf('large') < 0) d.tags.push('large');
+    d.r = Math.round(d.r * G.BODY * 10) / 10;                       // bodies are drawn and collide at this size
+    if (d.cleave) d.cleave = Math.round(d.cleave * 1.35);               // a sweep reaches the neighbours of a bigger body
     d.dtype = d.dtype || 'phys';
     d.range = d.range || 0;
     d.reach = d.reach || 5;

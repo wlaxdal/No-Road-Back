@@ -1,4 +1,4 @@
-// EVERMARCH - figures: top-down vector soldiers, drawn part by part and posed from the simulation's state.
+// NO ROAD BACK - figures: top-down vector soldiers, drawn part by part and posed from the simulation's state.
 // Everything is designed for a body radius of 10 and scaled to the unit; +x is the way the figure faces, +y its right.
 (function (root) {
   'use strict';

@@ -1,4 +1,4 @@
-// EVERMARCH - a heuristic autoplayer used for balance test runs (headless) and the in-browser demo mode.
+// NO ROAD BACK - a heuristic autoplayer used for balance test runs (headless) and the in-browser demo mode.
 (function (root) {
   'use strict';
   const G = root.G;

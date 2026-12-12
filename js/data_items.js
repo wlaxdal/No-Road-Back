@@ -1,4 +1,4 @@
-// EVERMARCH - battle items, camp supplies, relics, pacts and afflictions
+// NO ROAD BACK - battle items, camp supplies, relics, pacts and afflictions
 (function (root) {
   'use strict';
   const G = root.G || (root.G = {});
