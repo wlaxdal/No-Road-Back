@@ -4,10 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#08090c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
 <title>No Road Back</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<div id="safe"></div>
 <div id="stage">
   <!-- left sidebar: the march and the squad -->
   <aside id="left" class="side hidden">
@@ -72,6 +79,7 @@
   <div id="tip" class="hidden"></div>
   <div id="fade" class="layer"></div>
 </div>
+<div id="rotate" class="hidden"><div><b>Turn your phone sideways</b><span>No Road Back is played in landscape.</span></div></div>
 
 <script src="js/util.js"></script>
 <script src="js/data_units.js"></script>

@@ -118,8 +118,8 @@
     shape: 'gun', color: '#5a5f6e', proj: { kind: 'shot', speed: 900 }, vsTag: { caster: 1.6, summon: 1.6, undead: 1.25, demon: 1.25 }, abil: { id: 'silence', cd: 7, mul: 2.5, dur: 5, range: 340 },
     desc: 'Hunts spellcasters and their creatures.', adesc: 'Silver Shot: a heavy shot that silences an enemy caster for 5s. +60% damage to casters and summons.' });
   def('runesmith', { name: 'Runesmith', tier: 3, cost: 140, role: 'support', hp: 112, dmg: 10, cd: 1.3, range: 140, speed: 50, armor: 25, r: 10.5, mass: 1.6, dtype: 'magic',
-    shape: 'rune', color: '#5fd0c8', proj: { kind: 'rune', speed: 420 }, abil: { id: 'runeshield', cd: 4.5, amt: 38, range: 230 },
-    desc: 'Dwarven rune-priest. His wards stop wounds before they happen.', adesc: 'Rune Ward: shields the ally in most danger. Shielded damage leaves no scars.' });
+    shape: 'rune', color: '#5fd0c8', proj: { kind: 'rune', speed: 420 }, abil: { id: 'runeshield', cd: 4.5, cut: 0.35, dur: 5, range: 230 },
+    desc: 'Dwarven rune-priest. His runes turn skin to stone for a few breaths.', adesc: 'Rune of Stone: the ally in most danger takes 35% less damage for 5s.' });
 
   // ---------------- Tier 4: Epic ----------------
   def('griffin', { name: 'Griffin Rider', tier: 4, cost: 280, role: 'cav', hp: 265, dmg: 30, cd: 1.2, speed: 122, armor: 20, r: 16, mass: 3, flying: true,

@@ -505,7 +505,6 @@
       }
 
       // ---- status rings
-      if (u.shield > 0) { ctx.strokeStyle = 'rgba(190,230,255,0.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, by, r + 3.5, 0, TAU); ctx.stroke(); }
       if (u.guardT > 0) { ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, by, r + 2, face - 1.2, face + 1.2); ctx.stroke(); }
       if (u.burnT > 0) { ctx.fillStyle = '#ff8a30'; const a = this.time * 9 + u.id; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * 0.6, by - r * 0.6 - Math.abs(Math.sin(a)) * 4, 2.4, 0, TAU); ctx.arc(x - Math.cos(a * 0.7) * r * 0.5, by - r * 0.3 - Math.abs(Math.cos(a)) * 5, 2, 0, TAU); ctx.fill(); }
       if (u.poisT > 0) { ctx.fillStyle = '#8fe040'; const a = this.time * 5 + u.id; ctx.beginPath(); ctx.arc(x + Math.sin(a) * r * 0.5, by - r - 2 - ((this.time * 12 + u.id) % 6), 2, 0, TAU); ctx.fill(); }
@@ -603,7 +602,6 @@
           const w = 104, x = u.x - w / 2, y = u.y - (u.flying ? 12 : 0) - u.r - 18;
           ctx.fillStyle = 'rgba(10,10,12,0.8)'; ctx.fillRect(x - 1, y - 1, w + 2, 8);
           ctx.fillStyle = u.enraged ? '#ff7a30' : '#e0402e'; ctx.fillRect(x, y, w * Math.max(0, u.hp / u.maxHp), 6);
-          if (u.shield > 0) { ctx.fillStyle = '#bfe4ff'; ctx.fillRect(x, y - 2, w * Math.min(1, u.shield / u.maxHp), 1.5); }
           ctx.font = '700 11px system-ui, sans-serif'; ctx.textAlign = 'center';
           ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.strokeText(d.name, u.x, y - 5);
           ctx.fillStyle = '#ffb4a0'; ctx.fillText(d.name, u.x, y - 5);
@@ -619,7 +617,6 @@
           ctx.fillStyle = f / (1 - u.scar + 1e-6) > 0.5 ? '#58d068' : f / (1 - u.scar + 1e-6) > 0.25 ? '#e8c040' : '#e85040';
           ctx.fillRect(x, y, w * f, h);
           if (sw > 0.5) { ctx.fillStyle = '#6a1a1a'; ctx.fillRect(x + w - sw, y, sw, h); ctx.fillStyle = '#b03a30'; for (let k = x + w - sw; k < x + w; k += 3) ctx.fillRect(k, y, 1, h); }
-          if (u.shield > 0) { ctx.fillStyle = '#bfe4ff'; ctx.fillRect(x, y - 2, w * Math.min(1, u.shield / base), 1.5); }
           let ly = y + h + 2;
           if (u.abT && u.abT.length) {                    // ability cooldown: fills as it recharges, bright when ready
             const ab = d.abils[0], full = ab.cd * (u.acd || 1);
@@ -634,7 +631,6 @@
         } else {
           ctx.fillStyle = player ? '#8fd0a0' : u.champ ? '#ffb030' : '#e05a4a';
           ctx.fillRect(x, y, w * Math.max(0, u.hp / u.maxHp), h);
-          if (u.shield > 0) { ctx.fillStyle = '#bfe4ff'; ctx.fillRect(x, y - 2, w * Math.min(1, u.shield / u.maxHp), 1.5); }
         }
         if (u.champ) { ctx.font = '700 10px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd040'; ctx.fillText(u.champ.name + ' ' + d.name, u.x, y - 4); }
       }

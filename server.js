@@ -1,12 +1,15 @@
 // Tiny static file server for local play: `node server.js` then open http://localhost:5173
 // (The game also runs by simply opening index.html - this is only a convenience.)
+// `node server.js 8080 --lan` also serves it to other devices on this network, to play on a phone.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
 const ROOT = __dirname;
-const PORT = +process.argv[2] || +process.env.PORT || 5173;
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
+const ARGS = process.argv.slice(2);
+const LAN = ARGS.indexOf('--lan') >= 0;                     // also answer other devices on this network (a phone on the same Wi-Fi)
+const PORT = +ARGS.filter(function (a) { return /^\d+$/.test(a); })[0] || +process.env.PORT || 5173;
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
 
 http.createServer(function (req, res) {
   let p = decodeURIComponent((req.url || '/').split('?')[0]);
@@ -18,4 +21,10 @@ http.createServer(function (req, res) {
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(data);
   });
-}).listen(PORT, '127.0.0.1', function () { console.log('No Road Back is running at http://localhost:' + PORT); });
+}).listen(PORT, LAN ? '0.0.0.0' : '127.0.0.1', function () {
+  console.log('No Road Back is running at http://localhost:' + PORT);
+  if (!LAN) return;
+  const nets = require('os').networkInterfaces();
+  console.log('On a phone on the same Wi-Fi, open:');
+  for (const name in nets) for (const n of nets[name]) if (n.family === 'IPv4' && !n.internal) console.log('  http://' + n.address + ':' + PORT + '   (' + name + ')');
+});

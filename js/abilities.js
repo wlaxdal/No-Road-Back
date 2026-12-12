@@ -54,7 +54,7 @@
   A.shieldwall = function (S, u, a) {
     const list = S.enemiesNear(u.side, u.x, u.y, a.r);
     if (!list.length) return false;
-    u.guardT = a.dur; u.guardF = 0.4;
+    S.guard(u, 0.4, a.dur);
     for (const e of list) if (!e.def.boss) { e.tauntT = a.taunt; e.tauntBy = u; e.target = u; }
     S.emit({ t: 'ring', x: u.x, y: u.y, r: a.r, c: '#9bd' });
     return true;
@@ -88,14 +88,14 @@
     if (!t) {
       let bs = 1e9;
       for (const v of S.teams[u.side]) {
-        if (v.dead || v.shield > 0 || v.summon || !v.target) continue;
+        if (v.dead || v.guardT > 0.5 || v.summon || !v.target) continue;
         if (dist(u, v) > a.range) continue;
         const s = v.y * (u.team === 0 ? 1 : -1);
         if (s < bs) { bs = s; t = v; }
       }
     }
     if (!t) return false;
-    S.shieldUp(t, a.amt * u.ap, 8);
+    S.guard(t, 1 - a.cut, a.dur);
     S.emit({ t: 'beam', x: u.x, y: u.y, x2: t.x, y2: t.y, c: '#6fe0d8' });
     return true;
   };
@@ -474,7 +474,7 @@
     slam: ['Slam', a => 'Smashes the ground: ' + pc(a.mul) + ' damage around itself' + (a.stun ? ', stunning for ' + sec(a.stun) : '') + (a.knock ? ' and hurling foes back' : '') + '.'],
     nova: ['Nova', a => 'A burst of ' + (a.dtype === 'phys' ? 'force' : 'magic') + ' around itself' + (a.burn ? ' that sets foes burning' : a.poison ? ' that poisons' : a.slow ? ' that slows' : '') + '.'],
     consecrate: ['Consecrate', a => 'A burst of holy light: heals allies around it for ' + pc(a.heal) + ' and smites the enemies there.'],
-    runeshield: ['Rune Shield', a => 'Wraps a hurt or exposed ally in a shield.'],
+    runeshield: ['Rune of Stone', a => 'Marks a hurt or exposed ally with a rune: ' + Math.round(a.cut * 100) + '% less damage taken for ' + sec(a.dur) + '.'],
     heal: ['Heal', a => 'Mends the most badly hurt ally in range.'],
     healpulse: ['Healing Pulse', a => 'Heals every ally around it.'],
     chainheal: ['Chain Heal', a => 'A heal that leaps between up to ' + a.n + ' hurt allies.'],

@@ -81,7 +81,7 @@
       if (c.lifesteal) p.push('heals from the wounds it deals');
       if (c.as && !c.speed) p.push('attacks ' + pct(c.as - 1) + ' faster');
       if (c.speed) p.push('moves ' + pct(c.speed - 1) + ' and attacks ' + pct((c.as || 1) - 1) + ' faster');
-      if (c.shield) p.push('enters the fight behind a shield');
+      if (c.guard) p.push('braces now and then: half damage for a few seconds');
       if (c.regen) p.push('regenerates ' + pct(c.regen) + ' health a second');
       if (c.thorns) p.push('returns ' + pct(c.thorns) + ' of melee damage');
       if (c.explode) p.push('explodes when it dies');
@@ -135,8 +135,7 @@
     if (u.charmT > 0) bad('Charmed');
     if (u.vulnT > 0) bad('Exposed +' + pct(u.vulnF - 1) + ' damage taken');
     if (u.tauntT > 0) bad('Taunted');
-    if (u.shield > 0) good('Shield ' + Math.round(u.shield));
-    if (u.guardT > 0) good('Braced');
+    if (u.guardT > 0) good('Braced -' + pct(1 - u.guardF) + ' damage taken');
     if (u.hasteT > 0) good('Hastened +' + pct(u.hasteF - 1));
     if (u.mightT > 0) good('Mighty +' + pct(u.mightF - 1));
     if (u.invisT > 0) good('Unseen');
@@ -246,6 +245,7 @@
       $('chipRelics').onclick = function () { self.openSquad('relics'); };
       document.addEventListener('keydown', function (e) { A.init(); self.key(e); });
       document.addEventListener('pointerdown', function () { A.init(); }, { passive: true });
+      document.addEventListener('pointerup', function () { A.init(); }, { passive: true });      // some phones only let sound start as a finger lifts
       document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('button,.click,.ucard,.rt')) A.play('click', 0.03); }, true);
       st.addEventListener('pointerdown', function (e) { self.ptr('down', e); });
       st.addEventListener('pointermove', function (e) { self.ptr('move', e); });
@@ -323,7 +323,9 @@
     fullscreen() {
       try {
         if (document.fullscreenElement) document.exitFullscreen();
-        else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () { /* not allowed */ });
+        else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().then(function () {
+          if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () { /* not on this device */ });
+        }).catch(function () { /* not allowed */ });
       } catch (e) { /* unsupported */ }
     }
     cycleSpeed() { this.speed = this.speed >= this.maxSpeed ? 1 : this.speed + 1; }
@@ -639,14 +641,15 @@
       if (this.tipH !== h) { this.tipH = h; tip.innerHTML = h; }
       tip.classList.remove('hidden');
       // place it beside the pointer, inside the stage
-      const rc = this.el.stage.getBoundingClientRect(), s = rc.width / CFG.STAGE_W || 1;
+      const SW = G.stageW || CFG.STAGE_W, z = G.uiZoom || 1;
+      const rc = this.el.stage.getBoundingClientRect(), s = rc.width / SW || 1;
       const mx = (this.px - rc.left) / s, my = (this.py - rc.top) / s;
-      const w = tip.offsetWidth, hh = tip.offsetHeight;
+      const tr = tip.getBoundingClientRect(), w = tr.width / s, hh = tr.height / s;
       let x = mx + 16, y = my + 14;
-      if (x + w > CFG.STAGE_W - 6) x = mx - w - 14;
+      if (x + w > SW - 6) x = mx - w - 14;
       if (x < 6) x = 6;
       if (y + hh > CFG.H - 6) y = Math.max(6, CFG.H - 6 - hh);
-      tip.style.left = Math.round(x) + 'px'; tip.style.top = Math.round(y) + 'px';
+      tip.style.left = Math.round(x / z) + 'px'; tip.style.top = Math.round(y / z) + 'px';
     }
 
     // ------------------------------------------------------------------ dispatches
@@ -685,9 +688,10 @@
       this.set('squadv', alive + ' / ' + g.cap + (hired ? ' +' + hired : '') + (down ? ' (' + down + ' down)' : ''));
       this.set('renownv', this.renownText());
       this.set('relicv', run.relics.length);
-      this.set('bspeed', 'Speed ' + this.speed + 'x');
+      const tight = (G.sideZoom || 1) > 1.15;                    // a phone: four buttons share one row
+      this.set('bspeed', (tight ? '' : 'Speed ') + this.speed + 'x');
       this.set('bpause', this.paused ? 'Resume' : 'Pause');
-      this.set('bsound', A.on ? 'Sound on' : 'Muted');
+      this.set('bsound', A.on ? (tight ? 'Sound' : 'Sound on') : 'Muted');
       if (leg) {
         const b = leg.biome;
         this.set('legname', b.name + (run.cycle ? ' (cycle ' + (run.cycle + 1) + ')' : ''));

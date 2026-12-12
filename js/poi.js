@@ -292,7 +292,7 @@
     if (!march && this.state !== 'poi') return 'stop';
     if (this.g('noItems')) return 'pact';
     if (c.use === 'battle') {
-      if (!march && (c.boon || id === 'hounds' || id === 'aegis')) return 'stop';   // it would run out before the road resumes
+      if (!march && (c.boon || id === 'hounds')) return 'stop';   // it would run out before the road resumes
       if (id === 'salts') return sim.downed.length ? '' : 'noneed';
       if (id === 'draught') return sim.units.some(u => u.team === 0 && !u.dead && !u.down && u.hp < u.maxHp * 0.98) ? '' : 'noneed';
       if (id === 'fireflask' || id === 'frostbomb' || id === 'thunder' || id === 'nets' || id === 'holywater') {
@@ -321,7 +321,6 @@
     if (c.stage) { run.stage[id] = 1; sim.recalcTeam(); }
     switch (id) {
       case 'draught': for (const u of squad) sim.heal(null, u, u.maxHp * 0.3); break;
-      case 'aegis': for (const u of squad) sim.shieldUp(u, u.maxHp * 0.3, 10 * longer); break;
       case 'banner': for (const u of squad) sim.cleanse(u); break;
       case 'salts': sim.reviveDowned(0.4, true); break;
       case 'hounds': for (let i = 0; i < 4; i++) { const h = sim.spawnAlly('hound', an.x + (i - 1.5) * 50, an.y - 84 - (i % 2) * 16, 25, 1 + 0.09 * n, null); if (h) h.keep = true; } break;
@@ -365,9 +364,9 @@
       }
     }
     if (this.state === 'march') {                  // relics that answer to the satchel
-      const st = this.g('itemStun'), sh = this.g('itemShield');
+      const st = this.g('itemStun'), sh = this.g('itemGuard');
       if (st) for (const e of foes) if (!e.dead) sim.stun(e, st, null);
-      if (sh) for (const u of squad) sim.shieldUp(u, u.maxHp * sh, 8);
+      if (sh) for (const u of squad) sim.guard(u, 1 - sh, 6);
     }
     const kept = false;
     if (kept) this.toast('The ' + c.name + ' is not used up!', 'good');
@@ -474,7 +473,7 @@
   P.arrive = function () {
     const run = this.run, leg = this.leg, sim = this.sim, rng = run.rng;
     sim.marchOn = false; sim.zones.length = 0; sim.projs.length = 0; sim.beams.length = 0;
-    sim.clearBoons(); sim.combat = false; sim.joined = false; sim.vel = 0;
+    sim.clearBoons(); sim.combat = false; sim.reserves = false; sim.joined = false; sim.vel = 0;
     sim.reviveDowned();
     for (const u of sim.units) if (u.summon && u.life > 0) u.dead = true;
     sim.units = sim.units.filter(u => !u.dead);

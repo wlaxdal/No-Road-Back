@@ -275,8 +275,9 @@
       const pool = leg.pool;
       const has = c => pool.some(d => d.grp === c);
       const flank = () => (road.mod === 'narrow' ? 'top' : road.mod === 'ambush' ? rng.pick(['left', 'right']) : rng.pick(['left', 'right', 'top']));
-      // Every stage is one unbroken push. Warbands are sprung at uneven intervals along it (and their stragglers
-      // and flankers turn up while the fight is already on), and its last and largest fight waits at the end.
+      // Every stage is a string of separate battles. Each warband is one battle with a fixed number of enemies: an
+      // opening pack and a reserve that keeps coming until it is spent (see reserve and update). Nothing else turns
+      // up between them, and the stage's last and largest fight waits at the end.
       const endAt = Math.max(0, L - BAL.END_LEAD);
       // extra champions: on perilous roads, when hunted, and now and then anywhere
       const wantElite = road.danger === 2 || this.g('beacon') > 0 || run.mods.ambush > 0 || (n >= 3 && rng.chance(0.15));
@@ -297,15 +298,7 @@
         const gw = this.makeWave(leg, 'elite', Bu * BAL.GUARD_SHARE, endAt);
         gw.last = true; gw.guard = true;
         let left = Bu * (1 - BAL.GUARD_SHARE) * (giants ? 0.8 : 1);
-        // roaming packs: small, and they only ever turn up while a fight is already on (see update)
-        const roam = n < 1 ? 0 : rng.int(0, 2) + (road.danger === 2 ? 1 : 0);
-        for (let i = 0; i < roam; i++) {
-          const b = left * 0.07;
-          const w = this.makeWave(leg, 'pack', b, rng.range(L * 0.06, Math.max(L * 0.07, endAt - 200)));
-          w.minor = true; left -= b;
-          leg.waves.push(w);
-        }
-        let count = n === 0 ? 2 : 3 + (n >= 4 && rng.chance(0.45) ? 1 : 0);
+        let count = 2 + (n >= 4 && rng.chance(0.45) ? 1 : 0);      // fewer, longer battles: what a third warband would have been is in their reserves
         const shares = [];
         let tot = 0;
         for (let i = 0; i < count; i++) { const sh = 0.75 + rng.next() * 0.5; shares.push(sh); tot += sh; }
@@ -343,7 +336,7 @@
         leg.waves.push(gw);
       }
       if (road.mod === 'ambush') for (const w of leg.waves) for (const g of w.groups) if (g.side === 'top' && !g.units.some(x => x.boss)) g.side = rng.pick(['left', 'right']);
-      for (const w of leg.waves) this.straggle(leg, w);
+      for (const w of leg.waves) this.reserve(leg, w);
       leg.waves.sort((a, b) => a.at - b.at);
       // gold: spread the leg's purse over everything that was built
       let sum = 0;
@@ -367,30 +360,30 @@
       for (const m of mine) out.push(m);
       return out;
     }
-    // A warband does not arrive as one block. Its opening pack is what you see first; the rest are stragglers who come
-    // in ones, twos and threes from the top and the sides at uneven moments while the fight is on (and at once if the
-    // field empties before they are due - see update). Lords and champions always lead; a roaming pack is all stragglers.
-    straggle(leg, w) {
+    // A battle is an opening pack - usually the larger part, and always with its lord or champion - and a reserve
+    // that comes on in ones, twos and threes from the top and the sides. The reserve is paced by the fight itself
+    // (see update): the next lot is due after a few seconds, waits if the field is still as full as it was at the
+    // start, and comes at once when few foes are left - so someone is always on the way until the reserve is spent.
+    reserve(leg, w) {
       const rng = this.run.rng, mod = leg.road.mod, pend = [];
       const from = () => (mod === 'narrow' ? 'top' : mod === 'ambush' ? rng.pick(['left', 'right']) : rng.pick(['left', 'right', 'top', 'top']));
       for (const g of w.groups) {
         if (g.delay > 4.5) { for (const s of g.units) pend.push(s); g.units = []; continue; }      // latecomers and flankers
         const can = g.units.filter(s => !s.boss && !s.champ);
-        let k;
-        if (w.minor) k = can.length;
-        else {
-          const frac = leg.n < 1 ? rng.range(0, 0.2) : rng.chance(0.15) ? 0 : rng.range(0.2, 0.45);
-          k = Math.min(Math.round(can.length * frac), Math.max(0, g.units.length - 3));
-        }
+        const frac = leg.n < 1 ? rng.range(0.1, 0.3) : rng.chance(0.1) ? 0.15 : rng.range(0.32, 0.52);
+        const k = Math.min(Math.round(can.length * frac), Math.max(0, g.units.length - 3));
         for (let i = 0; i < k; i++) { const s = can.splice(rng.int(0, can.length - 1), 1)[0]; g.units.splice(g.units.indexOf(s), 1); pend.push(s); }
       }
       w.groups = w.groups.filter(g => g.units.length);
+      w.open = 0;
+      for (const g of w.groups) w.open += g.units.length;
+      if (!w.open && pend.length) { w.groups.push({ delay: 0, side: from(), units: pend.splice(0, Math.min(pend.length, 3)) }); w.open = w.groups[0].units.length; }
       for (let i = pend.length - 1; i > 0; i--) { const j = rng.int(0, i), t = pend[i]; pend[i] = pend[j]; pend[j] = t; }
-      let t = w.minor ? rng.range(0.5, 3) : rng.range(3, 8);
+      let t = rng.range(4, 8);
       while (pend.length) {
-        const r = rng.next(), size = Math.min(pend.length, r < 0.55 ? 1 : r < 0.85 ? 2 : 3);
+        const r = rng.next(), size = Math.min(pend.length, r < 0.45 ? 1 : r < 0.8 ? 2 : 3);
         w.groups.push({ delay: t, side: from(), units: pend.splice(0, size), strag: true });
-        t += rng.chance(0.25) ? rng.range(0.5, 2) : rng.range(2.5, 9);
+        t += rng.chance(0.25) ? rng.range(1, 2.5) : rng.range(3, 7);
       }
     }
     makeWave(leg, type, budget, at) {
@@ -491,14 +484,6 @@
         u.goldVal = 0;
       }
     }
-    graveTrap(z) {
-      const sim = this.sim, leg = this.leg;
-      for (let i = 0; i < z.n; i++) {
-        const a = G.rng.next() * 6.283;
-        sim.spawnEnemy(z.spawn, z.x + Math.cos(a) * 26, z.y + Math.sin(a) * 26, { hpMul: leg.hpMul, dmgMul: leg.dmgMul, wave: leg.ambient, summon: true });
-      }
-      this.toast('The graves stir!', 'bad');
-    }
     spawnHazard() {
       const hz = this.leg.biome.hazard;
       if (!hz) return;
@@ -510,14 +495,15 @@
       const b = z.burst;
       z.x = U.clamp(u.x + rng.range(-50, 50), 40, CFG.W - 40); z.y = u.y + rng.range(-50, 50);
       if (hz.dmg) b.dmg = hz.dmg * dm;
-      if (hz.burn) b.burn = [hz.burn[0] * dm, hz.burn[1]];
-      if (hz.poison) b.poison = [hz.poison[0] * dm, hz.poison[1]];
+      if (hz.pct) b.pct = hz.pct;
+      if (hz.fear) b.fear = hz.fear;
+      if (hz.burn) b.burn = [hz.burn[0] * dm, hz.burn[1], hz.burn[2] || 0];
+      if (hz.poison) b.poison = [hz.poison[0] * dm, hz.poison[1], hz.poison[2] || 0];
       if (hz.slow) b.slow = hz.slow;
       if (hz.root) b.root = hz.root;
       if (hz.pull) b.pull = hz.pull;
       if (hz.air) b.air = true;
       if (hz.kind === 'blizzard' || hz.kind === 'rift') { z.x = an.x + rng.range(-150, 150); z.y = an.y + rng.range(-130, 70); }
-      else if (hz.kind === 'grave') { b.spawn = true; z.spawn = hz.spawn; z.n = hz.n; z.x = an.x + rng.range(-210, 210); z.y = an.y - rng.range(110, 230); }
       sim.addZone(z);
     }
 
@@ -596,31 +582,36 @@
       sim.step(dt);
       run.time += dt;
       if (sim.moved > 0) { leg.dist += sim.moved; run.dist += sim.moved; }
-      // Warbands are sprung by distance, whether or not a fight is already on. Stragglers are different: a roaming pack
-      // waits for a battle and then trickles into it, and whoever is still on the way hurries in when the field is
-      // nearly empty, so nobody wanders up alone between fights. The one promise the road keeps:
-      // once the field is cleared, nothing new is sprung for a few seconds - time to redress the ranks and dig
-      // through the supplies - until the stage's end is reached, where everything still owed arrives at once.
+      // One battle at a time. A warband is sprung by distance, but never while another battle is still being fought,
+      // and never within a few seconds of the field being cleared - time to redress the ranks and dig through the
+      // supplies. At the stage's end whatever is still owed comes on, one battle after another.
+      // Within a battle the reserve keeps coming until it is spent: the next lot when it is due (unless the field is
+      // still as full as the opening pack made it), or at once when only a few foes are left.
       const atEnd = leg.dist >= leg.length;
-      const hold = !atEnd && sim.enemyCount === 0 && sim.calmT < BAL.MIN_CALM;
-      let allSpawned = true, battle = false;
-      for (let i = 0; i < leg.waves.length; i++) { const w = leg.waves[i]; if (!w.minor && w.triggered && w.alive > 2) { battle = true; break; } }
+      let busy = sim.enemyCount > 0, pending = false;
+      for (let i = 0; i < leg.waves.length; i++) { const w = leg.waves[i]; if (w.triggered && !w.spawned) { busy = true; break; } }
+      const hold = busy || sim.calmT < (atEnd ? 1.5 : BAL.MIN_CALM);
+      let allSpawned = true;
       for (let i = 0; i < leg.waves.length; i++) {
         const w = leg.waves[i];
-        if (!w.triggered) { if ((leg.dist >= w.at && !hold && (!w.minor || battle)) || atEnd) { w.triggered = true; w.t = 0; } else { allSpawned = false; continue; } }
+        if (!w.triggered) {
+          if ((leg.dist >= w.at || atEnd) && !hold && !busy) { w.triggered = true; w.t = 0; w.next = 0; busy = true; } else { allSpawned = false; continue; }
+        }
         if (!w.spawned) {
           w.t += dt;
           let all = true;
+          const ec = sim.enemyCount, full = Math.max(3, w.open || 0), low = Math.max(2, Math.ceil((w.open || 0) * 0.3));
           for (const g of w.groups) {
             if (g.spawned) continue;
-            // whoever is still on the way hurries when the field is nearly empty: the next lot at once if it is bare, or one lot every couple of seconds while the last one or two foes stand
-            const hurry = g.delay > 0 && w.t > 1.5 && (sim.enemyCount === 0 || (sim.enemyCount <= 2 && w.t >= (w.hurry || 0)));
-            if (w.t >= g.delay || hurry) { if (hurry && w.t < g.delay) w.hurry = w.t + 2; this.spawnGroup(w, g); } else all = false;
+            let go = g.delay <= 0 || !g.strag ? w.t >= g.delay : false;
+            if (!go && g.strag && w.t >= w.next) go = ec === 0 ? w.t > 1 : ec <= low ? w.t > 1.5 : w.t >= g.delay && ec < full;
+            if (go) { if (g.strag) w.next = w.t + 1.6; this.spawnGroup(w, g); } else all = false;
           }
           if (all) { w.spawned = true; if (w.alive <= 0) { w.cleared = true; } }
-          else allSpawned = false;
+          else { allSpawned = false; pending = true; }
         }
       }
+      sim.reserves = pending;            // the battle is not over while its reserve is still to come
       if (leg.biome.hazard && !leg.skirmish) {
         leg.hazT -= dt;
         if (leg.hazT <= 0) { const e = leg.biome.hazard.every; leg.hazT = run.rng.range(e[0], e[1]) / (leg.road.danger === 2 ? 1.3 : 1); this.spawnHazard(); }

@@ -12,11 +12,29 @@
   const ui = new G.UI(game, R);
 
   // fit the 1280x720 stage (sidebar | field | sidebar) into the window, letterboxed, and match the canvas resolution to it
+  // On a wide screen (most phones held sideways) the stage grows sideways to fill it, and the room goes to the sidebars.
+  // On a small screen everything but the field is drawn larger (--z and friends), so it can be read and tapped.
   let fitW = 0, fitH = 0;
+  const safe = document.getElementById('safe'), rotate = document.getElementById('rotate');
   function fit() {
     fitW = window.innerWidth; fitH = window.innerHeight;
-    const s = Math.min(window.innerWidth / CFG.STAGE_W, window.innerHeight / CFG.H) || 1;
-    stage.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
+    let inset = 0;                                           // a notch or rounded corner: keep clear of it on both sides
+    if (safe) { const cs = getComputedStyle(safe); inset = Math.max(parseFloat(cs.paddingLeft) || 0, parseFloat(cs.paddingRight) || 0); }
+    const w = Math.max(200, fitW - inset * 2), h = fitH;
+    const s = Math.min(w / CFG.STAGE_W, h / CFG.H) || 1;
+    const W = Math.round(Math.max(CFG.STAGE_W, Math.min(CFG.STAGE_MAX, w / s)) / 2) * 2;
+    const side = (W - CFG.W) / 2;
+    const z = s < 0.8 ? Math.min(1.45, 0.8 / s) : 1;        // panels, menus, tooltips
+    const zs = Math.min(z, side / CFG.SIDE);                 // sidebars: no wider than the room beside the field
+    const zo = Math.min(z, 1.3);                             // panels over the field only
+    G.stageW = W; G.uiZoom = z; G.sideZoom = zs;
+    const st = stage.style;
+    st.width = W + 'px';
+    st.setProperty('--sw', side + 'px'); st.setProperty('--z', z.toFixed(3)); st.setProperty('--zs', zs.toFixed(3)); st.setProperty('--zo', zo.toFixed(3));
+    st.transform = 'translate(-50%, -50%) scale(' + s + ')';
+    document.body.classList.toggle('compact', z > 1.01);
+    document.body.classList.toggle('roomy', zs > 1.15);     // sidebars wide enough to be laid out afresh
+    if (rotate) rotate.classList.toggle('hidden', !(fitH > fitW * 1.15 && fitW < 700));
     const q = Math.max(1, Math.min(2, Math.round(s * (window.devicePixelRatio || 1) * 4) / 4));
     if (q !== R.q || !R.ready) { R.setQuality(q); R.ready = true; }
   }

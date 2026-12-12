@@ -28,7 +28,7 @@
   cons('warhorn', { name: 'War Horn', use: 'battle', price: 40, w: 8, tag: 'Damage', dur: 12, boon: { dmg: 0.35 }, desc: '+35% damage for 12s.' });
   cons('ironbark', { name: 'Ironbark Tonic', use: 'battle', price: 40, w: 8, tag: 'Armor', dur: 10, boon: { taken: 0.6, firm: true }, desc: '-40% damage taken and no knockback for 10s.' });
   cons('quickoil', { name: 'Quickening Oil', use: 'battle', price: 40, w: 7, tag: 'Speed', dur: 10, boon: { as: 0.4, speed: 0.25 }, desc: '+40% attack speed and +25% movement for 10s.' });
-  cons('aegis', { name: 'Aegis Scroll', use: 'battle', price: 45, w: 6, tag: 'Shield', desc: 'Every soldier gains a shield worth 30% of their health for 10s.' });
+  cons('aegis', { name: 'Aegis Scroll', use: 'battle', price: 45, w: 6, tag: 'Guard', dur: 6, boon: { taken: 0.5 }, desc: '-50% damage taken for 6s.' });
   cons('bloodwine', { name: 'Blood Wine', use: 'battle', price: 40, w: 6, tag: 'Leech', dur: 12, boon: { ls: 0.25 }, desc: 'Attacks heal for 25% of the damage they deal, for 12s.' });
   cons('berserk', { name: 'Berserker Brew', use: 'battle', price: 35, w: 5, tag: 'Risk', dur: 10, boon: { dmg: 0.6, taken: 1.25 }, desc: '+60% damage, but +25% damage taken, for 10s.' });
   cons('smoke', { name: 'Smoke Bomb', use: 'battle', price: 35, w: 6, tag: 'Evade', dur: 8, boon: { dodge: 0.45 }, desc: 'Your soldiers dodge 45% of attacks for 8s.' });
@@ -96,7 +96,7 @@
   relic('brazen_horn', { name: 'Brazen Bull', desc: 'Your knockbacks are 50% stronger; your units are shoved 30% less.', mod: { knock: 0.5 }, g: { knockRes: 0.3 } });
   relic('caltrops', { name: 'Caltrops', desc: 'Enemy charges deal 40% less damage and the charger takes 30 damage.', g: { caltrops: 1 } });
   relic('martyr', { name: 'Martyr\'s Reliquary', desc: 'When a unit falls, the rest heal 15% and deal +20% damage for 6s.', g: { martyr: 1 } });
-  relic('satchel', { name: 'Warding Salts', desc: 'Every battle begins with a shield worth 12% health on each unit.', g: { startShield: 0.12 } });
+  relic('satchel', { name: 'Warding Salts', desc: 'For the first 8s of every battle, your soldiers take 30% less damage.', g: { startGuard: 0.3 } });
   relic('monocle', { name: 'Sharpshooter\'s Monocle', desc: 'Marksmen and casters gain +15% range.', mod: { range: 0.15 }, cond: 'ranged' });
   relic('ironclad_wagon', { name: 'Ironclad Wagon', desc: 'Units scar 30% slower.', mod: { scar: -0.3 } });
   relic('trophy_rack', { name: 'Trophy Rack', desc: '+4% damage for every boss slain.', g: { trophy: 0.04 } });
@@ -111,7 +111,7 @@
   relic('steel_nerves', { name: 'Litany of Courage', desc: 'Fear, charm and stun last 50% shorter on your units.', g: { tenacity: 0.5 } });
   // relics of the satchel
   relic('horn_thunder', { name: 'Horn of Thunder', desc: 'Whenever you use an item, every enemy on the field is stunned for 0.8s.', g: { itemStun: 0.8 } });
-  relic('aegis_standard', { name: 'Aegis Standard', desc: 'Whenever you use an item, every soldier gains a shield worth 10% health.', g: { itemShield: 0.1 } });
+  relic('aegis_standard', { name: 'Aegis Standard', desc: 'Whenever you use an item, every soldier takes 25% less damage for 6s.', g: { itemGuard: 0.25 } });
   relic('drill_whistle', { name: 'Deep Pockets', desc: '+4 satchel space. Shops charge 20% less for items and supplies.', g: { bag: 4, consCost: -0.2 } });
   // cursed: power with a price
   relic('golden_idol', { name: 'Golden Idol', kind: 'cursed', desc: '+60% gold from all sources. Enemies have +15% health.', g: { gold: 0.6, enemyHp: 0.15 } });

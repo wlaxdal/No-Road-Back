@@ -181,7 +181,7 @@
   }
 
   // what a lasting item does to a soldier, for as long as it lasts: something on the ground beneath them, something on them
-  const AURA = { warhorn: '255,176,64', ironbark: '142,203,255', quickoil: '255,240,140', bloodwine: '230,60,80', berserk: '255,80,48', smoke: '200,200,200', ash: '255,200,90', banner: '168,240,160' };
+  const AURA = { warhorn: '255,176,64', ironbark: '142,203,255', quickoil: '255,240,140', bloodwine: '230,60,80', berserk: '255,80,48', smoke: '200,200,200', aegis: '191,228,255', ash: '255,200,90', banner: '168,240,160' };
   function aura(ctx, u, sim, R, over) {
     const b = sim.boons, t = R.time, r = u.r, x = u.x, y = u.y;
     if (u.team === 0 && b) {
@@ -204,12 +204,6 @@
         }
         i++;
       }
-    }
-    if (over && u.shield > 0) {                       // a shield is a bubble around its bearer
-      const a = Math.min(1, 0.45 + 0.55 * Math.min(1, u.shield / (u.maxHp * 0.3 || 1))), w = 0.5 + 0.5 * Math.sin(t * 4 + u.id);
-      ctx.fillStyle = 'rgba(190,230,255,' + (0.1 * a).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(x, y - 2, r + 5, 0, TAU); ctx.fill();
-      ctx.strokeStyle = 'rgba(200,236,255,' + (a * (0.55 + 0.25 * w)).toFixed(3) + ')'; ctx.lineWidth = 1.6; ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,255,255,' + (0.7 * a).toFixed(3) + ')'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(x, y - 2, r + 2.6, -2.4, -1.5); ctx.stroke();
     }
   }
 

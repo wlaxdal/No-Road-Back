@@ -9,7 +9,7 @@
   // (ground, scenery, the next stop) scrolls past underneath it. sim.scroll is the distance marched so far.
   const CFG = G.CFG = {
     W: 880, H: 720,        // the battlefield (the canvas); the sidebars sit left and right of it
-    STAGE_W: 1280, SIDE: 200,
+    STAGE_W: 1280, STAGE_MAX: 1640, SIDE: 200,
     ANCHOR_SY: 540,        // screen y of the squad anchor (the middle rank): the column marches low on the screen
     SLOT: 91, SLOT_X: 58.5, COLS: 8, ROWS: 3,   // posts are 58.5 apart across and 91 apart down the column; columns run 0..COLS-1
     ROW_MIN: -1, ROW_MAX: 3, ROW_MID: 1.5,   // presets fill ranks 0-2; the rear rank (3) takes the overflow; the forward rank (-1) is only ever filled by hand
@@ -75,7 +75,7 @@
         atkT: rand() * 0.6, abT: new Array(n), thinkT: rand() * 0.3, dotT: rand() * 0.5,
         target: null, idleT: 0,
         stun: 0, root: 0, slowT: 0, slowF: 1, burnT: 0, burnD: 0, burnSrc: null, poisT: 0, poisD: 0, poisSrc: null, fearT: 0, silT: 0,
-        hasteT: 0, hasteF: 1, mightT: 0, mightF: 1, shield: 0, shieldT: 0, vulnT: 0, vulnF: 1, tauntT: 0, tauntBy: null, charmT: 0,
+        hasteT: 0, hasteF: 1, mightT: 0, mightF: 1, vulnT: 0, vulnF: 1, tauntT: 0, tauntBy: null, charmT: 0,
         guardT: 0, guardF: 1, invisT: 0, chanT: 0,
         charge: null, leap: null,
         summon: false, owner: null, life: 0, sumMul: 1,
@@ -156,27 +156,30 @@
     }
     // top edge of what the player sees, in field coordinates
     viewTop() { return this.anchor.y - CFG.ANCHOR_SY - this.cam; }
-    // The view stays put in a fight. It slides up-field only as far as it must to keep soldiers who have pushed
-    // ahead on screen (and never so far that the rear rank drops off the bottom), and comes back when the field is clear.
+    // In a fight the view slides up-field to frame it: as far as it can without dropping anyone off the bottom - the
+    // squad's rear, the fallen, or an enemy already in sight down there - so no empty ground is left below the melee.
+    // If soldiers push further ahead than that allows, the rear is kept and the van runs off the top. It comes back
+    // when the field is clear.
     updateCam(dt) {
       this.camT -= dt;
       if (this.camT <= 0) {
         this.camT = 0.25;
         let want = 0;
         if (this.combat) {
-          const top0 = this.anchor.y - CFG.ANCHOR_SY, us = this.units;
-          let minY = 1e9, maxY = -1e9;
+          const top0 = this.anchor.y - CFG.ANCHOR_SY, bot0 = top0 + CFG.H, us = this.units;
+          let low = -1e9, any = false;
           for (let i = 0; i < us.length; i++) {
             const u = us[i];
-            if (u.dead || u.down || u.team !== 0 || u.summon) continue;
-            if (u.y < minY) minY = u.y;
-            if (u.y > maxY) maxY = u.y;
+            if (u.dead) continue;
+            if (u.team === 0) { if (!u.down && !u.summon) any = true; }
+            else if (u.y < top0 + 200 || u.y > bot0 + 20) continue;      // an enemy up-field or not yet in sight holds nothing back
+            const y = u.y + u.r;
+            if (y > low) low = y;
           }
-          if (minY < 1e8) {
-            const need = top0 + 64 - minY, room = top0 + CFG.H - 34 - maxY;
-            want = Math.max(0, Math.min(CFG.CAM_MAX, need, Math.max(0, room)));
-            if (want > 0) want = Math.ceil(want / 20) * 20;
-            if (want < this.camWant && this.camWant - want < 60 && need > 0) want = this.camWant;   // do not hunt back and forth
+          if (any) {
+            want = Math.max(0, Math.min(CFG.CAM_MAX, bot0 - 56 - low));
+            want = Math.floor(want / 20) * 20;
+            if (Math.abs(want - this.camWant) < 40 && this.camWant <= bot0 - 16 - low) want = this.camWant;   // do not hunt back and forth
           }
         }
         this.camWant = want;
@@ -307,7 +310,8 @@
     haste(t, f, dur) { if (t.dead) return; if (t.hasteT <= 0 || f > t.hasteF) t.hasteF = f; if (dur > t.hasteT) t.hasteT = dur; }
     might(t, f, dur) { if (t.dead) return; if (t.mightT <= 0 || f > t.mightF) t.mightF = f; if (dur > t.mightT) t.mightT = dur; }
     vuln(t, f, dur) { if (t.dead) return; if (t.vulnT <= 0 || f > t.vulnF) t.vulnF = f; if (dur > t.vulnT) t.vulnT = dur; }
-    shieldUp(t, amt, dur) { if (t.dead) return; if (amt > t.shield) t.shield = amt; if (dur > t.shieldT) t.shieldT = dur; }
+    // braced: takes a share less damage for a while (f is what still gets through). The stronger guard wins; nothing absorbs damage outright.
+    guard(t, f, dur) { if (t.dead) return; if (t.guardT > 0 && t.guardF < f) return; t.guardF = f; if (dur > t.guardT || t.guardT <= 0) t.guardT = dur; }
     charm(t, dur) {
       if (t.dead || t.def.boss || t.summon || this.isImmune(t, 'charm')) return false;
       dur *= this.tenacity(t);
@@ -415,14 +419,14 @@
       }
       return best;
     }
-    hurtAlly(u, range, thresh, noShield) {
+    hurtAlly(u, range, thresh, noGuard) {
       const al = this.teams[u.side];
       let best = null, bs = thresh;
       const r2 = range * range;
       for (let i = 0; i < al.length; i++) {
         const v = al[i];
         if (v.dead || v.def.noHeal || v.leap) continue;
-        if (noShield && v.shield > 0) continue;
+        if (noGuard && v.guardT > 0.5) continue;
         const dx = v.x - u.x, dy = v.y - u.y;
         if (dx * dx + dy * dy > r2) continue;
         const f = v.hp / v.maxHp;
@@ -462,8 +466,7 @@
       } else if (dtype !== 'pure' && t.ward > 0) taken *= 100 / (100 + t.ward);
       amt *= taken;
       if (amt < 0.5) amt = 0.5;
-      const dealt = amt, room = t.hp + (t.shield > 0 ? t.shield : 0);
-      if (t.shield > 0) { const ab = Math.min(t.shield, amt); t.shield -= ab; amt -= ab; }
+      const dealt = amt, room = t.hp;
       if (amt > 0) {
         t.hp -= amt; t.flash = 0.12;
         if (t.team === 0 && !t.summon) {
@@ -526,7 +529,7 @@
           for (let i = 0; i < al.length; i++) {
             const p = al[i];
             if (p.def.resurrect && !p.resUsed && !p.dead && p !== t && p.team === 0) {
-              p.resUsed = true; t.hp = t.maxHp * 0.4; this.cleanse(t); this.shieldUp(t, t.maxHp * 0.25, 5);
+              p.resUsed = true; t.hp = t.maxHp * 0.4; this.cleanse(t); this.guard(t, 0.5, 5);
               this.emit({ t: 'revive', x: t.x, y: t.y }); this.emit({ t: 'beam', x: p.x, y: p.y, x2: t.x, y2: t.y, c: '#fff6c0' });
               return;
             }
@@ -560,7 +563,7 @@
     // Struck down but not killed: out of this battle, back on their feet (scarred and injured) once it is won.
     knockDown(t, src) {
       t.dead = true; t.down = true; t.hp = 0; t.charge = null; t.leap = null; t.target = null; t.h = 0;
-      t.kx = 0; t.ky = 0; t.shield = 0;
+      t.kx = 0; t.ky = 0; t.guardT = 0;
       this.cleanse(t);
       t.scar = Math.min(CFG.SCAR_CAP, t.scar + CFG.DOWN_ADD * t.scarRate);
       t.maxHp = t.baseMaxHp * (1 - t.scar);
@@ -787,7 +790,6 @@
     }
     // the land itself lashes out: hurts both sides alike (but the locals know where not to step)
     neutralBurst(z, b) {
-      if (b.spawn) { this.host.graveTrap(z); this.emit({ t: 'boom', x: z.x, y: z.y, r: z.r, k: 'grave' }); return; }
       const q = [];
       this.grid.query(z.x, z.y, z.r + CFG.MAXR, q);
       for (let i = 0; i < q.length; i++) {
@@ -795,12 +797,13 @@
         if (e.dead || e.leap || (e.flying && !b.air) || (z.native && e.team === 1)) continue;
         const dx = e.x - z.x, dy = e.y - z.y, d2 = dx * dx + dy * dy;
         if (d2 > (z.r + e.r) * (z.r + e.r)) continue;
-        if (b.dmg) this.damage(null, e, b.dmg, 'magic', null);
+        if (b.dmg || b.pct) this.damage(null, e, (b.dmg || 0) + (b.pct || 0) * e.maxHp, 'magic', null);      // part flat, part a share of the victim's health: the big are hit harder than the small
         if (e.dead) continue;
-        if (b.burn) this.burn(e, b.burn[0], b.burn[1], null);
-        if (b.poison) this.poison(e, b.poison[0], b.poison[1], null);
+        if (b.burn) this.burn(e, b.burn[0] + (b.burn[2] || 0) * e.maxHp, b.burn[1], null);
+        if (b.poison) this.poison(e, b.poison[0] + (b.poison[2] || 0) * e.maxHp, b.poison[1], null);
         if (b.slow) this.slow(e, b.slow[0], b.slow[1]);
         if (b.root) this.root(e, b.root, null);
+        if (b.fear) this.fear(e, b.fear, null);
         if (b.pull && d2 > 144) { const d = Math.sqrt(d2); this.knock(e, -dx / d, -dy / d, b.pull * Math.pow(e.mass, 0.75) * Math.min(1, d / 60), null); }
       }
       this.emit({ t: 'boom', x: z.x, y: z.y, r: z.r, k: z.kind || 'fire' });
@@ -837,14 +840,14 @@
       this.mx.b = Sim.mzero();
       if (this.host.run) this.host.run.battleN = (this.host.run.battleN || 0) + 1;
       for (const u of this.units) if (u.mt) u.mt.b = Sim.mzero();
-      const sh = this.host.g('startShield');
+      const sh = this.host.g('startGuard');
       const list = this.units.slice();
       for (const u of list) {
         if (u.dead) continue;
         u.idleT = 0;
         if (u.team !== 0) continue;
         u.resUsed = false; u.rebirthUsed = false; u.nearDeath = false; u.wardUsed = false;
-        if (sh && !u.summon) this.shieldUp(u, u.maxHp * sh, 12);
+        if (sh && !u.summon) this.guard(u, 1 - sh, 8);
         if (u.def.companion && !u.summon) {
           let has = false;
           for (const v of this.units) if (v.owner === u && !v.dead) { has = true; break; }
@@ -1033,7 +1036,6 @@
       if (u.guardT > 0) u.guardT -= dt;
       if (u.ghostT > 0) u.ghostT -= dt;
       if (u.root > 0) u.root -= dt;
-      if (u.shieldT > 0) { u.shieldT -= dt; if (u.shieldT <= 0) u.shield = 0; }
       if (u.summon && u.life > 0) {
         u.life -= dt;
         if (u.life <= 0 || (u.team === 0 && !u.keep && !this.combat && this.calmT > 2.5)) { this.kill(u, null, true); return; }
@@ -1047,7 +1049,7 @@
           const rg = u.regen + (u.def.noHeal ? 0 : u.aRegen);
           if (rg > 0 && u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * rg * 0.5);
         }
-        if (u.champ && u.champ.shield) { u.shT -= 0.5; if (u.shT <= 0) { u.shT = 9; this.shieldUp(u, u.maxHp * u.champ.shield, 6); } }
+        if (u.champ && u.champ.guard) { u.shT -= 0.5; if (u.shT <= 0) { u.shT = 9; this.guard(u, 1 - u.champ.guard, 4); } }
       }
       if (u.leap) {
         const L = u.leap;
@@ -1171,8 +1173,11 @@
         if (u.team === 1) { ec++; if (u.inF) fc++; }
       }
       this.enemyCount = ec; this.fieldCount = fc;
-      // a battle lasts for as long as a single enemy stands on the field
-      if (fc > 0) {
+      // A battle begins when the first enemy steps onto the field, and lasts until the last of them is down -
+      // including those still walking in and the reserve yet to come - so the squad holds its ground through a lull
+      // instead of falling back to its posts. (If nobody shows for a long while, the column gives up waiting.)
+      if (fc > 0) this.waitT = 0; else if (this.combat) this.waitT = (this.waitT || 0) + dt;
+      if (fc > 0 || (this.combat && (ec > 0 || this.reserves) && this.waitT < 25)) {
         if (!this.combat) { this.combat = true; this.combatT = 0; this.onBattleStart(); }
         this.calmT = 0; this.combatT += dt;
         if (!this.joined && this.combatT > 6) this.joined = true;
