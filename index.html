@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Evermarch</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+  <!-- left sidebar: the march and the squad -->
+  <aside id="left" class="side hidden">
+    <div class="sbox" id="stagebox">
+      <div id="legname"></div>
+      <div id="legsub"></div>
+      <div id="legbar"><div id="legfill"></div><div id="legmarks"></div></div>
+      <div class="srow"><span id="leagues" class="dim"></span><span id="status"></span></div>
+    </div>
+    <div class="sbox hidden" id="bossbox">
+      <div id="bossname"></div>
+      <div id="bossbar"><div id="bossfill"></div></div>
+    </div>
+    <div class="sbox srow">
+      <span class="purse"><i class="coin"></i><b id="goldv">0</b></span>
+      <button class="lnk" id="chipRelics">Relics <b id="relicv">0</b></button>
+    </div>
+    <div class="sbox" id="squadbox">
+      <div class="shead"><span>Squad <b id="squadv"></b></span><button class="lnk" id="chipSquad" title="Open the warband (Tab)">Open</button></div>
+      <div class="renown" id="renownv" title="Slain champions (1), stage guardians (2) and lords (4) earn renown. Renown raises squad capacity."></div>
+      <div id="roster"></div>
+    </div>
+    <div class="sbox" id="formbox">
+      <div class="shead"><span>Formation</span><span id="formstate"></span></div>
+      <div id="forms"></div>
+    </div>
+    <div class="sgrow"></div>
+    <div class="sbox ctrl">
+      <button class="rbtn" id="bspeed" title="Game speed (F)">1x</button>
+      <button class="rbtn" id="bpause" title="Pause (Space)">Pause</button>
+      <button class="rbtn" id="bsound" title="Sound (M)">Sound on</button>
+      <button class="rbtn" id="bmenu" title="Menu (Esc)">Menu</button>
+    </div>
+  </aside>
+
+  <canvas id="cv" width="880" height="720"></canvas>
+
+  <!-- right sidebar: the satchel, what is in effect, dispatches -->
+  <aside id="right" class="side hidden">
+    <div class="sbox" id="bagbox">
+      <div class="shead"><span>Satchel <b id="bagv"></b></span></div>
+      <div id="bag"></div>
+    </div>
+    <div class="sbox" id="fxbox">
+      <div class="shead"><span>In effect</span></div>
+      <div id="effects"></div>
+    </div>
+    <div class="sbox" id="logbox">
+      <div class="shead" id="logtabs"><button class="on" data-t="log">Dispatches</button><button data-t="battle" title="Damage meter: this battle (D)">Battle</button><button data-t="run" title="Damage meter: the whole march (D)">March</button></div>
+      <div id="toasts"></div>
+      <div id="meter" class="hidden"></div>
+    </div>
+  </aside>
+
+  <!-- layers over the field only: the sidebars stay in reach at every stop -->
+  <div id="formhint" class="hidden"></div>
+  <div id="overlay" class="hidden"></div>
+
+  <!-- layers over everything -->
+  <div id="menu" class="layer"></div>
+  <div id="modal" class="layer hidden"></div>
+  <div id="tip" class="hidden"></div>
+  <div id="fade" class="layer"></div>
+</div>
+
+<script src="js/util.js"></script>
+<script src="js/data_units.js"></script>
+<script src="js/data_enemies.js"></script>
+<script src="js/data_items.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/abilities.js"></script>
+<script src="js/world.js"></script>
+<script src="js/poi.js"></script>
+<script src="js/events.js"></script>
+<script src="js/bot.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/figures.js"></script>
+<script src="js/scenery.js"></script>
+<script src="js/sites.js"></script>
+<script src="js/vfx.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/ui_panels.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

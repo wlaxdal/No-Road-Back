@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Evermarch - sites</title>
+<style>
+  body { margin: 0; background: #14161a; color: #e8e2d0; font: 14px system-ui, sans-serif; }
+  header { position: sticky; top: 0; background: #1c1f25; padding: 10px 16px; display: flex; gap: 18px; align-items: center; z-index: 2; }
+  select { background: #2a2e36; color: inherit; border: 1px solid #444; padding: 4px 8px; }
+  h2 { margin: 18px 16px 6px; font-size: 16px; }
+  canvas { display: block; margin: 0 16px 8px; width: min(880px, calc(100vw - 32px)); }
+</style></head><body>
+<header><b>Evermarch - sites</b>
+  <label>Land <select id="land"></select></label>
+  <label>Show <select id="one"><option value="">all</option></select></label>
+  <span style="opacity:.7">The road runs down the middle; the column halts in the lower half.</span>
+</header>
+<div id="list"></div>
+<script src="js/util.js"></script><script src="js/data_units.js"></script><script src="js/data_enemies.js"></script>
+<script src="js/data_items.js"></script><script src="js/sim.js"></script><script src="js/abilities.js"></script><script src="js/world.js"></script><script src="js/poi.js"></script><script src="js/scenery.js"></script><script src="js/sites.js"></script>
+<script>
+(function () {
+  const G = window.G, S = G.Sites, W = G.CFG.W, H = S.HALF * 2, q = 2;
+  const land = document.getElementById('land'), one = document.getElementById('one'), list = document.getElementById('list');
+  G.BIOMES.forEach((b, i) => land.add(new Option(b.name, i)));
+  S.TYPES.forEach(t => one.add(new Option((G.POI && G.POI[t] ? G.POI[t].name : t), t)));
+  let items = [];
+  function build() {
+    const b = G.BIOMES[+land.value]; list.innerHTML = ''; items = [];
+    for (const t of S.TYPES) {
+      if (one.value && one.value !== t) continue;
+      const h = document.createElement('h2'); h.textContent = G.POI && G.POI[t] ? G.POI[t].name : t; list.appendChild(h);
+      const cv = document.createElement('canvas'); cv.width = W * q; cv.height = H * q; list.appendChild(cv);
+      const bg = document.createElement('canvas'); bg.width = W * q; bg.height = H * q;
+      const c = bg.getContext('2d'); c.scale(q, q);
+      const tile = document.createElement('canvas'); tile.width = W; tile.height = 400; G.Scene.tile(tile.getContext('2d'), b, 3, 12345); c.drawImage(tile, 0, 0); c.drawImage(tile, 0, 400);
+      c.translate(W / 2, S.HALF);
+      items.push({ cv, bg, anim: S.paint(c, t, b) });
+    }
+  }
+  function frame(ms) {
+    const t = ms / 1000;
+    for (const it of items) {
+      const r = it.cv.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) continue;
+      const c = it.cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(it.bg, 0, 0); c.setTransform(q, 0, 0, q, 0, 0);
+      S.anim(c, it.anim, W / 2, S.HALF, t, false); S.anim(c, it.anim, W / 2, S.HALF, t, true);
+    }
+    requestAnimationFrame(frame);
+  }
+  land.onchange = one.onchange = build; build(); requestAnimationFrame(frame);
+})();
+</script></body></html>

@@ -1,0 +1,106 @@
+// EVERMARCH - boot, scaling and the frame loop.
+(function () {
+  'use strict';
+  const G = window.G, CFG = G.CFG;
+  const stage = document.getElementById('stage'), cv = document.getElementById('cv');
+  const qs = new URLSearchParams(location.search);
+
+  const game = new G.Game();
+  const R = new G.Renderer(cv, game);
+  G.Audio.loadPref();
+  R.onFx = function (e) { G.Audio.fx(e); };
+  const ui = new G.UI(game, R);
+
+  // fit the 1280x720 stage (sidebar | field | sidebar) into the window, letterboxed, and match the canvas resolution to it
+  let fitW = 0, fitH = 0;
+  function fit() {
+    fitW = window.innerWidth; fitH = window.innerHeight;
+    const s = Math.min(window.innerWidth / CFG.STAGE_W, window.innerHeight / CFG.H) || 1;
+    stage.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
+    const q = Math.max(1, Math.min(2, Math.round(s * (window.devicePixelRatio || 1) * 4) / 4));
+    if (q !== R.q || !R.ready) { R.setQuality(q); R.ready = true; }
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', fit);
+  fit();
+
+  // ---- optional test switches: ?auto=1 (autopilot) &skill=0..2 &speed=N &seed=N &wb=id
+  if (qs.get('seed')) ui.seed = +qs.get('seed') || 0;
+  if (qs.get('speed')) { ui.maxSpeed = Math.max(3, Math.min(12, +qs.get('speed') || 3)); ui.speed = Math.min(ui.maxSpeed, +qs.get('speed') || 1); }
+  if (qs.get('biome')) {                                   // &biome=0..6: start the run in that land (for looking at scenery)
+    const sr = ui.startRun.bind(ui);
+    ui.startRun = function (c) { sr(c); game.run.biome = (+qs.get('biome') || 0) % G.BIOMES.length; if (game.leg) game.leg.biome = game.biome; R.biomeCard(game.biome); };
+  }
+  let bot = null, botRun = null, botT = 0, poiT = 0;
+  if (qs.get('auto')) {
+    ui.auto = true;
+    if (!ui.seed) ui.seed = (Date.now() & 0x7fffffff) || 1;
+    ui.startRun(G.Game.rollCompanies(ui.seed)[(+qs.get('wb') || 0) % 3]);
+  }
+
+  const STEP = 1 / 60;
+  let last = performance.now(), acc = 0;
+  const perf = { sim: 0, draw: 0, n: 0, lastSim: 0, lastDraw: 0 };
+
+  // advance the world by dt real seconds
+  function advance(dt) {
+    if (game.state === 'march' && !ui.paused && !ui.qdrag && R.hold) acc = 0;      // the lord's entrance: the fight holds its breath
+    else if (game.state === 'march' && !ui.paused && !ui.qdrag) {
+      acc += dt * ui.speed;
+      let n = 0;
+      const maxN = Math.max(4, Math.ceil(ui.speed * 6) + 1);      // enough steps to keep full pace down to 10 frames a second
+      while (acc >= STEP && n < maxN) {
+        game.update(STEP); acc -= STEP; n++;
+        if (game.state !== 'march') { acc = 0; break; }
+      }
+      if (acc > STEP * 3) acc = 0;                 // the machine cannot keep up: drop time rather than spiral
+    } else if (game.sim && (game.state === 'poi' || (game.state === 'march' && ui.form && !ui.qdrag && !game.sim.combat))) game.settle(dt);   // halted or paused in a lull: the ranks still re-form as posts are edited
+    if (ui.auto && game.run) {
+      if (!bot || botRun !== game.run) { bot = new G.Bot(game, { skill: qs.get('skill') === null ? 1 : +qs.get('skill') }); botRun = game.run; }
+      if (game.state === 'march') { botT += dt; if (botT > 0.25) { botT = 0; bot.tick(); } }
+      else if (game.state === 'poi' && !ui.modalOpen && !ui.form) { poiT += dt; if (poiT > 0.7) { poiT = 0; bot.handlePoi(); } }
+    }
+  }
+  function frame(now) {
+    let dt = (now - last) / 1000;
+    last = now;
+    if (dt > 0.1) dt = 0.1;
+    if (dt < 0) dt = 0;
+    if (window.innerWidth !== fitW || window.innerHeight !== fitH) fit();   // some mobile browsers resize without telling anyone
+    const t0 = performance.now();
+    advance(dt);
+    const t1 = performance.now();
+    R.consumeFx();
+    R.acc = game.state === 'march' && !ui.paused && !ui.qdrag ? Math.min(acc, STEP) : 0;   // time the world still owes the screen: the ground glides on by that much
+    R.draw((ui.paused || ui.qdrag) && game.state === 'march' ? 0 : dt);
+    ui.update(dt);
+    const t2 = performance.now();
+    perf.sim += t1 - t0; perf.draw += t2 - t1; perf.n++;
+    if (perf.n >= 60) { perf.lastSim = perf.sim / perf.n; perf.lastDraw = perf.draw / perf.n; perf.sim = 0; perf.draw = 0; perf.n = 0; }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // debug: run the game forward synchronously (used for automated playtests where animation frames are throttled)
+  function fast(secs, stopAt) {
+    const n = Math.round(secs * 60), sp = ui.speed;
+    ui.speed = 1;
+    let i = 0;
+    for (; i < n; i++) {
+      if (stopAt && stopAt(game)) break;
+      if (game.state === 'over' || game.state === 'menu') break;
+      advance(STEP);
+      if (i >= n - 24) { R.consumeFx(); R.draw(STEP); } else if (game.sim) game.sim.fx.length = 0;
+    }
+    ui.speed = sp;
+    R.acc = 0;
+    R.consumeFx(); R.draw(STEP); ui.update(STEP);
+    last = performance.now();
+    return i / 60;
+  }
+
+  // leaving the tab mid-battle should not cost the player a fight
+  document.addEventListener('visibilitychange', function () { if (document.hidden && game.state === 'march' && !ui.auto) ui.paused = true; last = performance.now(); });
+
+  window.EM = { game: game, ui: ui, R: R, perf: perf, fast: fast, advance: advance };
+})();

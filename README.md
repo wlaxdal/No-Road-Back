@@ -1,0 +1,86 @@
+# Evermarch
+
+A single-player medieval-fantasy squad builder: a roguelike, real-time auto-battler about an endless march north.
+Plain HTML5 canvas + JavaScript, no dependencies, no build step. Designed for 16:9 (it letterboxes on anything else) and works with mouse, keyboard or touch.
+
+## Play
+
+Open `index.html` in a browser, or serve the folder:
+
+```
+node server.js
+```
+
+then visit http://localhost:5173.
+
+## How it plays
+
+- Your warband marches up the road by itself and **halts only to fight**: when enemies reach the field the column stops, the view holds still (it slides up-field only if soldiers would leave the screen), and the march resumes once the field is clear. Enemies arrive unannounced from ahead and from both flanks - there are no arrival markers - and where each warband waits is rolled afresh for every stage of every run. Reinforcements can still turn up in the middle of a battle. Each stage ends where its guardian - or, every fifth stage, the lord of the land - makes a stand. Beyond it is a stop.
+- You start by choosing one of **three random companies** of equal worth (soldiers plus whatever gold was not spent on them).
+- Your soldiers fight on their own, and stay in the fight until the last enemy on the field is down. Only then do they fall back in. The column marches low on the screen, and the view slides up-field when the melee moves there.
+- Each soldier wears a health bar and, beneath it, a blue bar for their ability's cooldown (bright when ready).
+- You decide **who marches** (48 unit types in 5 tiers), **where they stand**, **which road to take**, and **when to open the satchel**.
+- **Left sidebar**: the stage, your gold, the squad at a glance, and the formation. Pick a formation whenever the field is clear, or drag a soldier on the field to a new post (the game pauses while one is held). The grid has seven ranks: presets fill the middle five, and one more rank ahead and one behind can be filled by hand. The ranks are also locked while the land itself strikes (webs, gas, blizzards...). Fallen soldiers stay on the damage meter, marked with a dagger. Item prices in shops rise by 7% of the base price per stage. The ranks are locked while enemies are on the field.
+- **Right sidebar**: the satchel, what is in effect, and dispatches.
+  - 26 items, usable **at any time on the march**, in a fight or out of one. Colour says what an item is for: *offensive* (red: damage, haste, stuns, fire), *defensive* (blue: heals, shields, mending, cures), *summons* (purple: hounds, a sellsword) and *other* (gold).
+  - The **damage meter** shares the dispatch box: `Battle` shows the current (or last) fight, `March` the whole run. One row per soldier: total damage split into attacks, abilities, burn/poison, summons and other, plus healing done and damage taken. Hover a row for the full breakdown. `D` cycles the tabs.
+  - Click an item or press its number (`1`-`9`, `0`). Items are never found on the road: apothecaries, merchants and smiths sell them.
+- Point at any soldier or enemy (or tap it) to see everything about it: health, damage, armor, abilities and their cooldowns, traits, and what currently ails it.
+- Wounds leave **scars** (lost maximum health) and **afflictions**. A soldier struck down gets back up after the battle, scarred and injured; struck down while gravely scarred, they die for good.
+- Mending is scarce: Healers (gold), Campsites (rest), the Sanctuary after each lord, and bandages, kits and elixirs from the satchel.
+- **Renown** raises squad capacity, slowly: champions give 1, stage guardians 2, lords 4, and each new place costs more than the last (10, 14, 18 ...). Renown stops at 15 soldiers. Beyond that only rare relics, pacts and one rare event add capacity, up to 30 at the very most.
+- Soldiers do **not** gain experience or levels. The company grows by who you hire, what the Forge tempers (up to three times per soldier), relics, and permanent blessings from events and camp drill.
+- The enemy grows every stage; the march always ends eventually. The goal is distance.
+- Risk pays: perilous roads, cursed relics, pacts, investments, lairs and the moneylender all hurt now and pay later.
+
+Controls: `1`-`9`, `0` use a satchel item, `E` edit posts, `Space` pause, `F` speed, `Tab` warband, `D` damage meter, `M` mute, `Esc` menu. Everything can also be clicked or tapped.
+
+Progress is saved at every stop (browser local storage).
+
+## Project layout
+
+| Path | Contents |
+| --- | --- |
+| `js/data_units.js`, `js/data_enemies.js`, `js/data_items.js` | All content: units, enemies, bosses, biomes, items, relics, afflictions |
+| `js/sim.js`, `js/abilities.js` | Battle simulation: movement, collision, knockback, projectiles, telegraphed area hits, statuses, abilities |
+| `js/world.js` | Run director: stages, waves, scaling, loot, experience. `G.BAL` holds the balance knobs |
+| `js/poi.js`, `js/events.js` | Formations, the satchel, stops (mustering post, merchant, apothecary, healer, camp, forge...), road events, save/load |
+| `js/figures.js` | Top-down vector figures for every player unit, enemy and lord (kits of armour, head, weapon; separate drawers for beasts, mounts, fliers and machines), posed from the simulation state; also renders the sidebar portraits and the rings that tell the sides apart (pale: yours, red: foes, spiked gold: champions, spiked red: lords) |
+| `js/scenery.js` | Ground, road, decorations, trees and rocks, and the weather of each land (painted per 400px chunk and cached; glowing and bubbling things animated on top). Add `?biome=0..6` to the URL to start a run in a given land |
+| `js/sites.js` | The twelve kinds of stop, each drawn as its own settlement or structure on both sides of the road, with a court across it (painted once per site and cached; flags, fires, smoke and lights animated on top). `sites.html` shows them all, in any land |
+| `js/vfx.js` | Combat effects: turns what the simulation reports (hits, casts, blasts, deaths) into particles, and draws missiles, area warnings and gathering beams. Also what each satchel item looks like when used, the lasting marks of item buffs on soldiers, and shield bubbles. The land's own attacks (lava bombs, snowballs, silk, gas, skulls, rift shards) fly in from off screen with a ground shadow instead of a warning circle. Status badges over units live here too; soft shadows and the torch-lit night are in scenery.js, the lord entrance in render.js (lordEnter). `effects.html` replays every effect in a grid |
+| `js/render.js`, `js/audio.js` | Field rendering and synthesised sound |
+| `preview.html` | Review page: every figure in every pose, live (open `/preview.html` on the dev server) |
+| `js/ui.js`, `js/ui_panels.js`, `js/main.js` | Sidebars, tooltips and input; stops, squad screen and menus; the frame loop |
+| `js/bot.js`, `test/sim.js` | Autoplayer and the headless balance harness |
+
+The simulation is independent of rendering, so it also runs in Node. The squad is simulated in the frame of the marching column: soldiers on their posts stand still while the ground scrolls beneath them, which is what keeps the march smooth.
+
+## Balance testing
+
+```
+node test/sim.js --runs 48 --par 8 --skill 1 --legs --quiet
+```
+
+`--skill 0|1|2` picks a careless / average / careful autoplayer, `--legs` prints per-stage averages (length, share of time spent fighting, lulls, squad strength), `--par N` uses N processes, `--seed S` fixes the seeds, `--wb 0|1|2` fixes which of the three starting companies is taken, and `--set KEY=VAL,KEY=VAL` overrides numbers in `G.BAL` for one batch (for example `--set B1=6,MIN_CALM=5`).
+
+In the browser, `?auto=1` lets the autoplayer drive (add `&speed=6`, `&skill=2`, `&seed=123`, `&wb=1`).
+
+Current tuning (estimated real time = simulated march time + 32 s per stop screen + 10 s per road choice):
+
+| Autoplayer | Runs | Stages (mean / median / range) | Real time (mean / median / range) |
+| --- | --- | --- | --- |
+| careless (`--skill 0`) | 32 | 6 / 4 / 2-14 | 16 / 12 / 5-38 min |
+| average (`--skill 1`) | 48 | 14 / 14 / 4-27 | 38 / 35 / 11-73 min |
+| careful (`--skill 2`) | 32 | 14 / 14 / 2-29 | 39 / 37 / 6-84 min |
+
+A regular stage lasts about 95 s of march, a little under half of it in combat, with five or six quiet spells of four seconds or more in which the formation can be changed.
+
+
+## Audio
+
+All sound is synthesised in `js/audio.js`; each sound is a recipe in its `SOUNDS` table. Sounds play through three buses (effects, ambience, music) into a master volume and a limiter, with per-sound voice caps, pitch and loudness variation, and left/right placement by where they happen in the field. Volumes are in the Halt panel and saved under `evermarch_audio`. `sounds.html` plays every sound on its own, and its "Check every sound" button renders them silently and reports loudness and clipping. A recorded file can replace a recipe: `G.Audio.useFile('hit', 'audio/hit.ogg')`.
+
+Ambience (`G.Audio.ambience`, fed each frame from `UI.prototype.ambience`) runs looping beds per land (`AMB`) and weather (`WXS`) with random small sounds over them, footsteps while marching, and a rising sound for each incoming land hazard.
+
+Music (`G.Audio.music`) is a small sequencer: each land's tune is written out in `TUNES` (scale, chords, melody in eighth notes), played on the synthesised instruments in `INST`, with the parts mixed by mood (`MOOD`: title, march, stop, battle, lord, over).

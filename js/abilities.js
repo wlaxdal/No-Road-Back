@@ -1,0 +1,519 @@
+// EVERMARCH - ability library shared by player units and enemies.
+// Each ability: fn(sim, unit, params) -> true if cast (starts cooldown), false to retry shortly, 'reset' for instant re-arm.
+// Area abilities never leave anything lying on the ground: they are one hit (some after a short, visible warning), and
+// whatever they inflict - burning, poison, slowness - rides on the units that were caught.
+(function (root) {
+  'use strict';
+  const G = root.G || (root.G = {});
+  const A = G.ABIL = {};
+  const rand = function () { return G.rng.next(); };
+  const am = function (u) { return 1 + (u.m.aoe || 0); };
+  function dist(a, b) { const dx = b.x - a.x, dy = b.y - a.y; return Math.sqrt(dx * dx + dy * dy); }
+  function isBack(e) { const r = e.def.role; return r === 'ranged' || r === 'caster' || r === 'support' || r === 'siege'; }
+  function foesOf(S, u) { return S.teams[1 - u.side]; }
+  function valid(u, e) { return !e.dead && !e.leap && e.inF && e.invisT <= 0 && !(e.charmT > 0 && e.team === u.team); }
+
+  // ---------------------------------------------------------------- marksmen
+  A.volley = function (S, u, a) {
+    const pd = u.def.proj;
+    if (!pd) return false;
+    const list = S.enemiesNear(u.side, u.x, u.y, u.range);
+    if (!list.length) return false;
+    for (let i = 0; i < a.n; i++) S.fire(u, list[Math.floor(rand() * list.length)], pd, u.dmg * 0.8, null);
+    return true;
+  };
+  A.aimed = function (S, u, a) {
+    let best = null, bs = -1e9;
+    for (const e of foesOf(S, u)) {
+      if (!valid(u, e)) continue;
+      const d = dist(u, e);
+      if (d > a.range + e.r) continue;
+      const s = Math.min(60, e.maxHp * 0.03) + (isBack(e) ? 45 : 0) + (e.def.boss ? 40 : 0) + (e.champ ? 30 : 0) - d * 0.02 + rand() * 8;
+      if (s > bs) { bs = s; best = e; }
+    }
+    if (!best) return false;
+    S.fire(u, best, { kind: 'arrow', speed: 780 }, u.dmg * a.mul, { arc: true, crit: true });
+    return true;
+  };
+  A.silence = function (S, u, a) {
+    let best = null, bd = 1e9;
+    for (const e of foesOf(S, u)) {
+      if (!valid(u, e) || e.silT > 0) continue;
+      if (e.def.tags.indexOf('caster') < 0 && !e.def.boss) continue;
+      const d = dist(u, e);
+      if (d > a.range + e.r) continue;
+      if (d < bd) { bd = d; best = e; }
+    }
+    if (!best) { const t = u.target; if (t && valid(u, t) && dist(u, t) <= a.range + t.r) best = t; }
+    if (!best) return false;
+    S.fire(u, best, { kind: 'shot', speed: 1000 }, u.dmg * a.mul, { arc: true, crit: true, silence: a.dur });
+    return true;
+  };
+
+  // ---------------------------------------------------------------- guardians
+  A.shieldwall = function (S, u, a) {
+    const list = S.enemiesNear(u.side, u.x, u.y, a.r);
+    if (!list.length) return false;
+    u.guardT = a.dur; u.guardF = 0.4;
+    for (const e of list) if (!e.def.boss) { e.tauntT = a.taunt; e.tauntBy = u; e.target = u; }
+    S.emit({ t: 'ring', x: u.x, y: u.y, r: a.r, c: '#9bd' });
+    return true;
+  };
+  A.slam = function (S, u, a) {
+    const list = S.enemiesNear(u.side, u.x, u.y, a.r * 0.75);
+    if (!list.length) return false;
+    u.anim = 0.3;
+    S.blast(u, u.side, u.x, u.y, a.r * am(u), u.dmg * a.mul, u.def.dtype, { stun: a.stun, knock: a.knock, kind: 'slam' });
+    return true;
+  };
+  A.nova = function (S, u, a) {
+    const list = S.enemiesNear(u.side, u.x, u.y, a.r * 0.9);
+    if (list.length < (a.need || 1)) return false;
+    S.blast(u, u.side, u.x, u.y, a.r, a.dmg * u.ap, a.dtype || 'magic', { burn: a.burn, poison: a.poison, slow: a.slow, knock: a.knock, kind: a.quiet ? 'aura' : 'nova', quiet: a.quiet });
+    if (a.quiet) S.emit({ t: 'ring', x: u.x, y: u.y, r: a.r, c: '#f84', q: 1 });
+    return true;
+  };
+  A.consecrate = function (S, u, a) {
+    const r = a.r * am(u);
+    const en = S.enemiesNear(u.side, u.x, u.y, r);
+    if (!en.length) return false;
+    for (const v of S.alliesNear(u.side, u.x, u.y, r)) S.heal(u, v, v.maxHp * a.heal);
+    S.blast(u, u.side, u.x, u.y, r, a.dmg * u.ap, 'magic', { kind: 'holy' });
+    S.emit({ t: 'ring', x: u.x, y: u.y, r, c: '#ffe' });
+    return true;
+  };
+  A.runeshield = function (S, u, a) {
+    if (!S.combat && u.team === 0) return false;
+    let t = S.hurtAlly(u, a.range, 0.97, true);
+    if (!t) {
+      let bs = 1e9;
+      for (const v of S.teams[u.side]) {
+        if (v.dead || v.shield > 0 || v.summon || !v.target) continue;
+        if (dist(u, v) > a.range) continue;
+        const s = v.y * (u.team === 0 ? 1 : -1);
+        if (s < bs) { bs = s; t = v; }
+      }
+    }
+    if (!t) return false;
+    S.shieldUp(t, a.amt * u.ap, 8);
+    S.emit({ t: 'beam', x: u.x, y: u.y, x2: t.x, y2: t.y, c: '#6fe0d8' });
+    return true;
+  };
+
+  // ---------------------------------------------------------------- healers
+  A.heal = function (S, u, a) {
+    const t = S.hurtAlly(u, a.range, 0.88);
+    if (!t) return false;
+    S.heal(u, t, a.amt * u.ap);
+    S.emit({ t: 'beam', x: u.x, y: u.y, x2: t.x, y2: t.y, c: '#9f9' });
+    return true;
+  };
+  A.healpulse = function (S, u, a) {
+    const r = a.r * am(u);
+    const list = S.alliesNear(u.side, u.x, u.y, r);
+    let need = false;
+    for (const v of list) if (v.hp < v.maxHp * 0.8 && !v.def.noHeal) { need = true; break; }
+    if (!need) return false;
+    for (const v of list) S.heal(u, v, a.amt * u.ap);
+    S.emit({ t: 'ring', x: u.x, y: u.y, r, c: '#9f9' });
+    return true;
+  };
+  A.chainheal = function (S, u, a) {
+    const cand = [];
+    for (const v of S.teams[u.side]) {
+      if (v.dead || v.def.noHeal || v.leap || v.hp >= v.maxHp * 0.9) continue;
+      if (dist(u, v) > a.range) continue;
+      cand.push(v);
+    }
+    if (!cand.length) return false;
+    cand.sort(function (p, q) { return p.hp / p.maxHp - q.hp / q.maxHp; });
+    let px = u.x, py = u.y;
+    for (let i = 0; i < Math.min(a.n, cand.length); i++) {
+      const v = cand[i];
+      S.heal(u, v, a.amt * u.ap * (1 - 0.15 * i));
+      S.emit({ t: 'beam', x: px, y: py, x2: v.x, y2: v.y, c: '#fff6c0' });
+      px = v.x; py = v.y;
+    }
+    return true;
+  };
+  A.divine = function (S, u, a) {
+    if (!S.combat && u.team === 0) return false;
+    const al = S.alliesNear(u.side, u.x, u.y, a.r), en = S.enemiesNear(u.side, u.x, u.y, a.r);
+    let hurt = false;
+    for (const v of al) if (v.hp < v.maxHp * 0.75) { hurt = true; break; }
+    if (!hurt && en.length < 2) return false;
+    for (const v of al) S.heal(u, v, v.maxHp * a.heal);
+    for (const e of en) S.damage(u, e, a.dmg * u.ap, 'magic', null);
+    S.emit({ t: 'ring', x: u.x, y: u.y, r: a.r, c: '#ffe' });
+    S.emit({ t: 'boom', x: u.x, y: u.y, r: a.r * 0.5, k: 'holy' });
+    return true;
+  };
+
+  // ---------------------------------------------------------------- casters
+  A.fireball = function (S, u, a) {
+    const t = S.pickCluster(u, a.range, a.aoe);
+    if (!t) return false;
+    S.lob(u, t.x, t.y, { kind: 'fireball', speed: 380, aoe: a.aoe, dmg: a.dmg * u.ap, dtype: 'magic', burn: a.burn, knock: 60 });
+    return true;
+  };
+  A.frost = function (S, u, a) {
+    const t = S.pickCluster(u, a.range, a.aoe);
+    if (!t) return false;
+    S.emit({ t: 'beam', x: u.x, y: u.y, x2: t.x, y2: t.y, c: '#aef' });
+    S.blast(u, u.side, t.x, t.y, a.aoe * am(u), a.dmg * u.ap, 'magic', { slow: a.slow, kind: 'frost' });
+    return true;
+  };
+  A.chain = function (S, u, a) {
+    let cur = u.target;
+    if (!cur || !valid(u, cur) || dist(u, cur) > a.range + cur.r) cur = S.nearestEnemy(u, a.range);
+    if (!cur) return false;
+    let dmg = a.dmg * u.ap, px = u.x, py = u.y;
+    const hit = [];
+    for (let i = 0; i < a.n && cur; i++) {
+      hit.push(cur);
+      S.emit({ t: 'bolt', x: px, y: py, x2: cur.x, y2: cur.y });
+      px = cur.x; py = cur.y;
+      S.damage(u, cur, dmg, 'magic', null);
+      dmg *= a.fall;
+      cur = S.nearestEnemyAt(u.side, px, py, a.jump, hit);
+      if (cur && cur.team === u.team) cur = null;
+    }
+    return true;
+  };
+  A.roots = function (S, u, a) {
+    const t = S.pickCluster(u, a.range, a.aoe);
+    if (!t) return false;
+    S.blast(u, u.side, t.x, t.y, a.aoe * am(u), a.dmg * u.ap, 'magic', { root: a.dur, kind: 'roots' });
+    return true;
+  };
+  A.acid = function (S, u, a) {
+    const t = S.pickCluster(u, a.range, a.aoe);
+    if (!t) return false;
+    S.lob(u, t.x, t.y, { kind: 'acid', speed: 320, aoe: a.aoe, dmg: a.dmg * u.ap, dtype: 'magic', poison: a.poison, vuln: [a.vuln, a.dur] });
+    return true;
+  };
+  A.meteor = function (S, u, a) {
+    const t = S.pickCluster(u, a.range, a.aoe);
+    if (!t) return false;
+    S.addZone({ kind: 'meteor', x: t.x, y: t.y, r: a.aoe * am(u), side: u.side, src: u, warn: a.delay, burst: { dmg: a.dmg * u.ap, dtype: 'magic', burn: a.burn, knock: 170, kind: 'meteor' } });
+    return true;
+  };
+  A.timewarp = function (S, u, a) {
+    const t = S.pickCluster(u, a.range, a.r);
+    if (!t) return false;
+    const r = a.r * am(u);
+    S.blast(u, u.side, t.x, t.y, r, 0, 'magic', { slow: [a.slow, a.dur], kind: 'time' });
+    for (const v of S.alliesNear(u.side, t.x, t.y, r)) S.haste(v, a.haste, a.dur);
+    S.emit({ t: 'beam', x: u.x, y: u.y, x2: t.x, y2: t.y, c: '#8fe' });
+    return true;
+  };
+  // a telegraphed strike from above (fire, or ice with kind 'blizzard'): one burst when the warning runs out
+  A.firerain = function (S, u, a) {
+    const kind = a.kind || 'fire';
+    const burst = function () { return { dmg: a.dmg * u.ap, dtype: 'magic', burn: a.burn, slow: a.slow, kind }; };
+    if (a.self) {
+      if (!S.enemiesNear(u.side, u.x, u.y, a.aoe + 40).length) return false;
+      S.addZone({ kind, x: u.x, y: u.y, r: a.aoe, side: u.side, src: u, warn: a.delay, burst: burst() });
+      return true;
+    }
+    const n = a.n || 1, used = [];
+    for (let i = 0; i < n; i++) {
+      let t = i === 0 ? S.pickCluster(u, a.range, a.aoe) : null;
+      if (!t) {
+        const c = [];
+        for (const e of foesOf(S, u)) if (valid(u, e) && used.indexOf(e) < 0 && dist(u, e) <= a.range) c.push(e);
+        if (!c.length) break;
+        t = c[Math.floor(rand() * c.length)];
+      }
+      used.push(t);
+      S.addZone({ kind, x: t.x, y: t.y, r: a.aoe * am(u), side: u.side, src: u, warn: a.delay, burst: burst() });
+    }
+    return used.length > 0;
+  };
+  A.summon = function (S, u, a) {
+    if (u.team === 0 && !S.combat) return false;
+    let c = 0;
+    for (const v of S.units) if (v.owner === u && !v.dead) c++;
+    if (c >= a.max) return false;
+    for (let i = 0; i < a.n && c < a.max; i++, c++) {
+      const ang = rand() * 6.283, rr = u.r + 14 + rand() * 16;
+      S.spawnSummon(u, a.type, u.x + Math.cos(ang) * rr, u.y + Math.sin(ang) * rr, a.life);
+    }
+    return true;
+  };
+
+  // ---------------------------------------------------------------- movers
+  A.charge = function (S, u, a) {
+    const t = u.target;
+    if (!t || t.dead || u.root > 0) return false;
+    const dx = t.x - u.x, dy = t.y - u.y, d = Math.sqrt(dx * dx + dy * dy);
+    if (d < a.min + t.r || d > a.max) return false;
+    u.charge = { vx: dx / d * a.speed, vy: dy / d * a.speed, t: Math.min(a.dist, d + 110) / a.speed, dmg: u.dmg * a.mul, knock: a.knock, hit: [] };
+    u.face = Math.atan2(dy, dx);
+    S.emit({ t: 'charge', x: u.x, y: u.y, team: u.team });
+    return true;
+  };
+  A.dive = function (S, u, a) {
+    if (u.root > 0) return false;
+    let t = null, bs = 1e9;
+    for (const e of foesOf(S, u)) {
+      if (!valid(u, e)) continue;
+      const d = dist(u, e);
+      if (d < 100 || d > a.range) continue;
+      const s = d - (isBack(e) ? 260 : 0) + rand() * 30;
+      if (s < bs) { bs = s; t = e; }
+    }
+    if (!t) return false;
+    const d = dist(u, t);
+    u.leap = { sx: u.x, sy: u.y, tx: t.x, ty: t.y, t: 0, T: Math.max(0.3, d / 560), H: 40 + d * 0.12, land: { aoe: a.aoe * am(u), dmg: u.dmg * a.mul, stun: a.stun, knock: a.knock } };
+    u.target = t;
+    return true;
+  };
+  // A vicious strike on whoever the unit is fighting. No vanishing, no appearing behind the lines: the knife goes
+  // into the enemy in front of it - and deeper if that enemy is busy with somebody else, or already failing.
+  A.backstab = function (S, u, a) {
+    const t = u.target;
+    if (!t || !valid(u, t)) return false;
+    const dx = t.x - u.x, dy = t.y - u.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+    if (d > u.r + t.r + u.def.reach + 8) return false;
+    let mul = a.crit;
+    if (a.flank && t.target && t.target !== u && !t.target.dead) mul *= a.flank;
+    if (a.exec && t.hp < t.maxHp * a.exec) mul *= 2;
+    u.anim = 0.25; u.face = Math.atan2(dy, dx);
+    S.emit({ t: 'slash', x: u.x, y: u.y, x2: t.x, y2: t.y });
+    S.damage(u, t, u.dmg * mul, u.def.dtype, { melee: true, crit: true });
+    u.atkT = u.def.cd * 0.5;
+    return (a.reset && t.dead) ? 'reset' : true;
+  };
+  A.bladedance = function (S, u, a) {
+    const en = S.enemiesNear(u.side, u.x, u.y, a.range);
+    if (!en.length) return false;
+    en.sort(function (p, q) { return dist(u, p) - dist(u, q); });
+    const hits = en.length === 1 ? Math.min(3, a.hits) : a.hits;
+    u.anim = 0.3;
+    for (let i = 0; i < hits; i++) {
+      const e = en[i % en.length];
+      if (e.dead) continue;
+      S.emit({ t: 'slash', x: u.x, y: u.y, x2: e.x, y2: e.y });
+      S.damage(u, e, u.dmg * a.mul, 'phys', { melee: true });
+    }
+    return true;
+  };
+  A.palm = function (S, u, a) {
+    const t = u.target;
+    if (!t || t.dead) return false;
+    const dx = t.x - u.x, dy = t.y - u.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+    if (d > u.r + t.r + u.def.reach + 6) return false;
+    u.anim = 0.25;
+    S.damage(u, t, u.dmg * a.mul, 'phys', { melee: true });
+    if (!t.dead) { S.stun(t, a.stun, u); S.knock(t, dx / d, dy / d, a.knock, u); }
+    return true;
+  };
+
+  // ---------------------------------------------------------------- shouts & self-buffs
+  A.warsong = function (S, u, a) {
+    if (u.team === 0 && !S.combat) return false;
+    const list = S.alliesNear(u.side, u.x, u.y, a.r);
+    let fighting = 0;
+    for (const v of list) if (v.target) fighting++;
+    if (fighting < 2) return false;
+    for (const v of list) { S.haste(v, a.haste, a.dur); if (a.might) S.might(v, a.might, a.dur); }
+    S.emit({ t: 'ring', x: u.x, y: u.y, r: a.r, c: u.team === 0 ? '#fc8' : '#f66' });
+    return true;
+  };
+  A.warcry = function (S, u, a) {
+    const en = S.enemiesNear(u.side, u.x, u.y, a.r);
+    if (en.length < 2) return false;
+    for (const e of en) S.fear(e, a.fear, u);
+    for (const v of S.alliesNear(u.side, u.x, u.y, a.r + 40)) S.might(v, a.might, a.dur);
+    S.emit({ t: 'ring', x: u.x, y: u.y, r: a.r, c: '#fa4' });
+    return true;
+  };
+  A.bloodrage = function (S, u, a) {
+    const t = u.target;
+    if (!t || u.hp < u.maxHp * 0.3 || dist(u, t) > u.r + t.r + 40) return false;
+    u.hp -= u.maxHp * a.cost;
+    S.haste(u, a.haste, a.dur); S.might(u, a.might, a.dur);
+    S.emit({ t: 'ring', x: u.x, y: u.y, r: 40, c: '#f33' });
+    return true;
+  };
+  A.breath = function (S, u, a) {
+    const t = u.target;
+    if (!t || t.dead || dist(u, t) > a.len * 0.75 + t.r) return false;
+    const ang = Math.atan2(t.y - u.y, t.x - u.x);
+    for (const e of S.enemiesNear(u.side, u.x, u.y, a.len)) {
+      let da = Math.atan2(e.y - u.y, e.x - u.x) - ang;
+      while (da > Math.PI) da -= 6.2832; while (da < -Math.PI) da += 6.2832;
+      if (Math.abs(da) < a.arc || dist(u, e) < u.r + e.r + 12) {
+        S.damage(u, e, a.dmg * u.ap, 'magic', null);
+        if (!e.dead && a.burn) S.burn(e, a.burn[0] * u.ap, a.burn[1], u);
+      }
+    }
+    S.emit({ t: 'cone', x: u.x, y: u.y, ang, len: a.len, arc: a.arc });
+    return true;
+  };
+
+  // ---------------------------------------------------------------- enemy tricks
+  A.net = function (S, u, a) {
+    const t = u.target;
+    if (!t || t.dead || t.flying || dist(u, t) > a.range) return false;
+    S.root(t, a.dur, u);
+    S.emit({ t: 'beam', x: u.x, y: u.y, x2: t.x, y2: t.y, c: '#cc9' });
+    S.emit({ t: 'status', x: t.x, y: t.y, k: 'net' });
+    return true;
+  };
+  A.webshot = function (S, u, a) {
+    const n = a.n || 1, used = [];
+    for (let i = 0; i < n; i++) {
+      let t = i === 0 ? S.pickCluster(u, a.range, a.aoe) : null;
+      if (!t) {
+        const c = [];
+        for (const e of foesOf(S, u)) if (valid(u, e) && used.indexOf(e) < 0 && dist(u, e) <= a.range) c.push(e);
+        if (!c.length) break;
+        t = c[Math.floor(rand() * c.length)];
+      }
+      used.push(t);
+      S.lob(u, t.x, t.y, { kind: 'web', speed: 380, aoe: a.aoe, dmg: 0, slow: a.slow, root: a.root });
+    }
+    return used.length > 0;
+  };
+  A.tongue = function (S, u, a) {
+    let t = null, bs = 1e9;
+    for (const e of foesOf(S, u)) {
+      if (!valid(u, e) || e.mass > 4 || S.isImmune(e, 'knock')) continue;
+      if (e.team === 0 && S.bFirm) continue;
+      const d = dist(u, e);
+      if (d < 90 || d > a.range) continue;
+      const s = d - (isBack(e) ? 200 : 0);
+      if (s < bs) { bs = s; t = e; }
+    }
+    if (!t) return false;
+    S.emit({ t: 'beam', x: u.x, y: u.y, x2: t.x, y2: t.y, c: '#e88' });
+    S.damage(u, t, a.dmg * u.ap, 'phys', null);
+    if (t.dead) return true;
+    const dx = t.x - u.x, dy = t.y - u.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+    t.leap = { sx: t.x, sy: t.y, tx: u.x + dx / d * (u.r + t.r + 3), ty: u.y + dy / d * (u.r + t.r + 3), t: 0, T: 0.3, H: 0, drag: true, land: null };
+    t.charge = null;
+    S.stun(t, 0.5, u);
+    return true;
+  };
+  A.hex = function (S, u, a) {
+    let t = u.target;
+    if (!t || !valid(u, t) || dist(u, t) > a.range + t.r) t = S.nearestEnemy(u, a.range);
+    if (!t) return false;
+    S.fire(u, t, { kind: 'hex', speed: 420 }, a.dmg * u.ap, { arc: true, afflict: a.afflict });
+    return true;
+  };
+  A.scream = function (S, u, a) {
+    const en = S.enemiesNear(u.side, u.x, u.y, a.r);
+    if (en.length < 2) return false;
+    for (const e of en) { S.fear(e, a.fear, u); S.silence(e, a.silence); }
+    S.emit({ t: 'ring', x: u.x, y: u.y, r: a.r, c: '#c9f' });
+    return true;
+  };
+  A.charm = function (S, u, a) {
+    let t = null, bs = -1;
+    for (const e of foesOf(S, u)) {
+      if (!valid(u, e) || e.summon || e.charmT > 0 || e.def.boss || e.team === u.team || S.isImmune(e, 'charm')) continue;
+      if (dist(u, e) > a.range) continue;
+      const s = e.dmg / e.def.cd + rand() * 4;
+      if (s > bs) { bs = s; t = e; }
+    }
+    if (!t) return false;
+    if (!S.charm(t, a.dur)) return false;
+    S.emit({ t: 'beam', x: u.x, y: u.y, x2: t.x, y2: t.y, c: '#f6b' });
+    return true;
+  };
+  A.vortex = function (S, u, a) {
+    const t = S.pickCluster(u, a.range, a.r);
+    if (!t) return false;
+    S.addZone({ kind: 'vortex', x: t.x, y: t.y, r: a.r, side: u.side, src: u, warn: a.delay || 0.9, burst: { dmg: a.dmg * u.ap, dtype: 'magic', pull: a.pull, kind: 'vortex' } });
+    return true;
+  };
+  A.beam = function (S, u, a) {
+    const t = S.pickCluster(u, a.len * 0.9, 70) || u.target;
+    if (!t || t.dead) return false;
+    const ang = Math.atan2(t.y - u.y, t.x - u.x);
+    S.addBeam({ x: u.x, y: u.y, ang, len: a.len, width: a.width, delay: a.delay, dmg: a.dmg * u.ap, side: u.side, src: u, slow: a.slow, burn: a.burn, kind: a.kind || 'death' });
+    u.chanT = a.delay + 0.15; u.face = ang;
+    return true;
+  };
+  A.callhelp = function (S, u, a) {
+    if (S.enemyCount > 70) return false;
+    S.host.reinforce(u, a.types, a.n);
+    return true;
+  };
+  A.prison = function (S, u, a) {
+    const c = [];
+    for (const e of foesOf(S, u)) if (valid(u, e) && !e.flying && !S.isImmune(e, 'root') && dist(u, e) < 520) c.push(e);
+    if (!c.length) return false;
+    for (let i = 0; i < a.n && c.length; i++) {
+      const k = Math.floor(rand() * c.length), e = c[k];
+      c.splice(k, 1);
+      S.root(e, a.dur, u); S.silence(e, a.dur * 0.6);
+      S.emit({ t: 'status', x: e.x, y: e.y, k: 'prison' });
+    }
+    return true;
+  };
+  A.lobshot = function (S, u, a) {
+    const t = S.pickCluster(u, a.range, a.aoe, 110) || S.pickCluster(u, a.range, a.aoe);
+    if (!t) return false;
+    u.anim = 0.3;
+    S.lob(u, t.x, t.y, { kind: 'boulder', speed: 300, aoe: a.aoe, dmg: a.dmg * u.ap, dtype: 'phys', knock: a.knock });
+    return true;
+  };
+
+  // ---------------------------------------------------------------- what each ability does, in words (for tooltips)
+  const pc = function (f) { return Math.round(f * 100) + '%'; };
+  const sec = function (v) { return (Math.round(v * 10) / 10) + 's'; };
+  G.ABIL_INFO = {
+    volley: ['Volley', a => 'Looses ' + a.n + ' shots at once into the enemies in range.'],
+    aimed: ['Aimed Shot', a => 'A sure hit for ' + pc(a.mul) + ' damage on the most valuable target.'],
+    silence: ['Silencing Shot', a => 'Hits a caster for ' + pc(a.mul) + ' damage and silences them for ' + sec(a.dur) + '.'],
+    shieldwall: ['Shield Wall', a => 'Taunts nearby enemies for ' + sec(a.taunt) + ' and takes 60% less damage for ' + sec(a.dur) + '.'],
+    slam: ['Slam', a => 'Smashes the ground: ' + pc(a.mul) + ' damage around itself' + (a.stun ? ', stunning for ' + sec(a.stun) : '') + (a.knock ? ' and hurling foes back' : '') + '.'],
+    nova: ['Nova', a => 'A burst of ' + (a.dtype === 'phys' ? 'force' : 'magic') + ' around itself' + (a.burn ? ' that sets foes burning' : a.poison ? ' that poisons' : a.slow ? ' that slows' : '') + '.'],
+    consecrate: ['Consecrate', a => 'A burst of holy light: heals allies around it for ' + pc(a.heal) + ' and smites the enemies there.'],
+    runeshield: ['Rune Shield', a => 'Wraps a hurt or exposed ally in a shield.'],
+    heal: ['Heal', a => 'Mends the most badly hurt ally in range.'],
+    healpulse: ['Healing Pulse', a => 'Heals every ally around it.'],
+    chainheal: ['Chain Heal', a => 'A heal that leaps between up to ' + a.n + ' hurt allies.'],
+    divine: ['Divine Light', a => 'Heals nearby allies for ' + pc(a.heal) + ' and burns the enemies among them.'],
+    fireball: ['Fireball', a => 'An exploding ball of fire' + (a.burn ? ' that leaves its victims burning' : '') + '.'],
+    frost: ['Frost Burst', a => 'A blast of cold that slows everything it hits.'],
+    chain: ['Chain Lightning', a => 'Lightning that leaps between up to ' + a.n + ' enemies.'],
+    roots: ['Entangle', a => 'Roots every enemy in an area for ' + sec(a.dur) + '.'],
+    acid: ['Acid Flask', a => 'A bursting flask: those it splashes are poisoned and take ' + pc(a.vuln - 1) + ' more damage for ' + sec(a.dur) + '.'],
+    meteor: ['Meteor', a => 'After a ' + sec(a.delay) + ' warning, a meteor strikes an area for heavy damage.'],
+    timewarp: ['Time Warp', a => 'Enemies caught in it are slowed ' + pc(a.slow) + ', allies hastened ' + pc(a.haste - 1) + ', for ' + sec(a.dur) + '.'],
+    firerain: [a => (a.kind === 'blizzard' ? 'Ice Storm' : a.self ? 'Eruption' : 'Rain of Fire'), a => 'After a ' + sec(a.delay) + ' warning, ' + (a.self ? 'the ground around it erupts' : (a.n > 1 ? a.n + ' areas are' : 'an area is') + ' struck from above') + ': one burst' + (a.burn ? ' that sets its victims burning' : '') + (a.slow ? ' that slows by ' + pc(a.slow[0]) : '') + '.'],
+    summon: ['Summon', a => 'Calls up to ' + a.max + ' ' + ((G.ENEMIES[a.type] || G.UNITS[a.type] || { name: 'minion' }).name) + 's to fight.'],
+    charge: ['Charge', a => 'Thunders through enemies in a line for ' + pc(a.mul) + ' damage, hurling them aside.'],
+    dive: ['Pounce', a => 'Leaps onto a distant enemy - by choice a marksman or caster - for ' + pc(a.mul) + ' damage' + (a.stun ? ', stunning for ' + sec(a.stun) : '') + '.'],
+    backstab: [a => (a.reset ? 'Execute' : 'Backstab'), a => 'A vicious strike for ' + pc(a.crit) + ' damage' + (a.flank ? ' - ' + pc(a.crit * a.flank) + ' if the victim is fighting someone else' : '') + (a.exec ? ' - doubled against enemies below ' + pc(a.exec) + ' health' : '') + (a.reset ? '. A kill readies it again at once' : '') + '.'],
+    bladedance: ['Blade Dance', a => 'A storm of ' + a.hits + ' cuts shared among the enemies around it.'],
+    palm: ['Stunning Blow', a => 'A blow for ' + pc(a.mul) + ' damage that stuns for ' + sec(a.stun) + ' and knocks back.'],
+    warsong: ['War Song', a => 'Nearby allies attack ' + pc(a.haste - 1) + ' faster' + (a.might ? ' and hit ' + pc(a.might - 1) + ' harder' : '') + ' for ' + sec(a.dur) + '.'],
+    warcry: ['War Cry', a => 'Terrifies nearby enemies for ' + sec(a.fear) + '; allies hit ' + pc(a.might - 1) + ' harder for ' + sec(a.dur) + '.'],
+    bloodrage: ['Blood Rage', a => 'Spends ' + pc(a.cost) + ' of its health to attack faster and hit harder for ' + sec(a.dur) + '.'],
+    breath: ['Breath', a => 'Breathes a cone of flame' + (a.burn ? ' that sets its victims burning' : '') + '.'],
+    net: ['Net', a => 'Throws a net over its target, rooting it for ' + sec(a.dur) + '.'],
+    webshot: ['Web Shot', a => 'Spits ' + (a.n > 1 ? a.n + ' webs' : 'a web') + ': those caught are held fast for ' + sec(a.root) + ' and slowed ' + pc(a.slow[0]) + ' for ' + sec(a.slow[1]) + '.'],
+    tongue: ['Tongue Lash', a => 'Drags a distant soldier out of the formation and into its jaws.'],
+    hex: ['Hex', a => 'A curse that wounds, and may leave a lasting affliction.'],
+    scream: ['Scream', a => 'Terrifies nearby soldiers for ' + sec(a.fear) + ' and silences them for ' + sec(a.silence) + '.'],
+    charm: ['Charm', a => 'Turns a soldier against their own side for ' + sec(a.dur) + '.'],
+    vortex: ['Implosion', a => 'After a short warning, space folds: everything in a wide area is wrenched to its centre and hurt.'],
+    beam: ['Death Ray', a => 'Charges for ' + sec(a.delay) + ', then burns everything along a line.'],
+    callhelp: ['Call to Arms', a => 'Summons ' + a.n + ' reinforcements from beyond the field.'],
+    prison: ['Bone Prison', a => 'Roots and silences ' + a.n + ' soldiers for ' + sec(a.dur) + '.'],
+    lobshot: ['Hurl Boulder', a => 'Hurls a boulder that crushes an area and knocks its victims down the road.'],
+  };
+  G.abilInfo = function (a) {
+    const e = G.ABIL_INFO[a.id];
+    if (!e) return { name: a.id, text: '' };
+    let text = '';
+    try { text = e[1](a); } catch (err) { text = ''; }
+    return { name: typeof e[0] === 'function' ? e[0](a) : e[0], text, cd: a.cd };
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

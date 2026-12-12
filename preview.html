@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Evermarch - figure preview</title>
+<style>
+  html, body { margin: 0; background: #17181c; color: #e8e4d8; font: 14px system-ui, sans-serif; }
+  header { padding: 10px 16px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  header b { font-size: 16px; }
+  label { opacity: 0.85; }
+  canvas { display: block; margin: 0 auto; max-width: 100%; }
+</style>
+</head>
+<body>
+<header>
+  <b>Figure preview</b>
+  <label>Zoom <input id="zoom" type="range" min="1" max="6" step="0.5" value="3"></label>
+  <label>Ground <select id="bg"><option value="#7a6344">road</option><option value="#4f7a3c">grass</option><option value="#c9d2d8">snow</option><option value="#3a3340">dark</option></select></label>
+  <label>Show <select id="side"><option value="1">enemies</option><option value="0">your units</option></select></label>
+  <label><input id="champ" type="checkbox"> champions</label>
+  <label><input id="spin" type="checkbox"> turn slowly</label>
+  <label><input id="slow" type="checkbox"> slow motion</label>
+  <span style="opacity:.6">Every pose is live: the same drawing code the game uses.</span>
+</header>
+<canvas id="cv" width="1400" height="760"></canvas>
+<script src="js/util.js"></script>
+<script src="js/data_units.js"></script>
+<script src="js/data_enemies.js"></script>
+<script src="js/figures.js"></script>
+<script>
+(function () {
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  const all = Object.keys(G.UNITS).filter(function (id) { return G.Fig.has({ def: G.UNITS[id] }); });
+  const POSES = ['standing', 'marching', 'attacking', 'casting', 'hit', 'down'];
+  const t0 = performance.now();
+  function frame(now) {
+    if (frame.last === undefined) { frame.t = 0; frame.last = now; }
+    frame.t += (now - frame.last) / 1000 * (document.getElementById('slow').checked ? 0.25 : 1); frame.last = now;
+    const t = frame.t, S = +document.getElementById('zoom').value, side = +document.getElementById('side').value, champ = document.getElementById('champ').checked;
+    const ids = all.filter(function (id) { return (G.UNITS[id].side || 0) === side; });
+    const colW = Math.max(120, S * 84), rowY = []; let H = 50; ids.forEach(function (id) { const h = S * Math.max(40, G.UNITS[id].r * 3.3); rowY.push(H + h / 2); H += h; });
+    cv.width = Math.max(900, 150 + colW * POSES.length); cv.height = H + 20;
+    ctx.fillStyle = document.getElementById('bg').value; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.font = '600 14px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    POSES.forEach(function (p, i) { ctx.fillText(p, 150 + colW * (i + 0.5), 26); });
+    const face = document.getElementById('spin').checked ? t * 0.6 : -Math.PI / 2;
+    ids.forEach(function (id, row) {
+      const d = G.UNITS[id];
+      ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillText(d.name.split(',')[0], 12, rowY[row]);
+      POSES.forEach(function (p, i) {
+        const u = { id: 3 + row * 5, def: d, team: d.side || 0, champ: champ && d.side && !d.boss ? { name: 'Champion' } : null, flying: d.flying, x: 0, y: 0, r: d.r, face: face, anim: 0, atkT: 1, flash: 0, castA: 0, moving: false, target: null };
+        if (p === 'marching') u.moving = true;
+        if (p === 'attacking') { const cyc = t % 1.6; u.target = {}; u.atkT = Math.max(0, 1.26 - cyc); u.anim = cyc > 1.26 ? 1.6 - cyc : 0; u.animMax = 0.34; if (u.anim > 0) u.atkT = 1; }
+        if (p === 'casting') { const cyc = t % 1.6; u.castA = cyc < 0.45 ? 0.45 - cyc : 0; }
+        if (p === 'hit') { const cyc = t % 0.9; u.flash = cyc < 0.12 ? 0.12 - cyc : 0; }
+        ctx.save(); ctx.translate(150 + colW * (i + 0.5), rowY[row]); ctx.scale(S, S);
+        if (p === 'down') G.Fig.drawDown(ctx, u, { time: t }); else G.Fig.draw(ctx, u, { time: t }, { combat: true }, 0, 0);
+        ctx.restore();
+      });
+    });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

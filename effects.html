@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Evermarch - effects</title>
+<style>
+  body { margin: 0; background: #14161a; color: #e8e2d0; font: 14px system-ui, sans-serif; }
+  header { position: sticky; top: 0; background: #1c1f25; padding: 10px 16px; display: flex; gap: 18px; align-items: center; z-index: 2; }
+  select { background: #2a2e36; color: inherit; border: 1px solid #444; padding: 4px 8px; }
+  canvas { display: block; margin: 12px 16px; width: min(1100px, calc(100vw - 32px)); }
+</style></head><body>
+<header><b>Evermarch - combat effects</b>
+  <label>Ground <select id="bg"><option value="#6a5a3e">road</option><option value="#3f6a3a">grass</option><option value="#c4ced6">snow</option><option value="#2a2228">dark</option></select></label>
+  <label><input type="checkbox" id="slow"> slow motion</label>
+  <span style="opacity:.7">Each cell replays one effect. Items are at the bottom: blue discs are your soldiers, red are foes.</span>
+</header>
+<canvas id="cv"></canvas>
+<script>window.G = {};</script>
+<script src="js/vfx.js"></script>
+<script>
+(function () {
+  const V = G.Vfx, TAU = Math.PI * 2, CW = 220, CH = 170, COLS = 5;
+  const ITEMS = { draught: 'Healing Draught', warhorn: 'War Horn', ironbark: 'Ironbark Tonic', quickoil: 'Quickening Oil', aegis: 'Aegis Scroll', bloodwine: 'Blood Wine', berserk: 'Berserker Brew', smoke: 'Smoke Bomb', ash: 'Phoenix Ash', banner: 'Rally Banner', salts: 'Smelling Salts', hounds: 'Hunting Horn', fireflask: 'Fire Flasks', frostbomb: 'Frost Bomb', thunder: 'Thunder Rune', nets: 'Weighted Nets', holywater: 'Holy Water', bandage: 'Bandages', elixir: 'Elixir of Purity', whetstone: 'Whetstones', rivets: 'Armor Rivets', rations: 'Hearty Rations', salve: 'Stoneskin Salve', contract: "Sellsword's Contract", bounty: 'Bounty Notice' };
+  const IW = 440, IH = 300;
+  const R = { parts: [], shake: 0, time: 0, camY: 0, all: true, game: { sim: { units: [], boons: {} } } };
+  const sim = { projs: [], zones: [], beams: [] };
+  const ev = (o) => (x, y) => V.spawn(R, Object.assign({ x, y }, typeof o === 'function' ? o(x, y) : o));
+  const cells = [];
+  const E = (label, fn, every) => cells.push({ label, fn, every: every || 1.5, t: 0 });
+  E('melee hit', ev({ t: 'hit', melee: 1, phys: 1, team: 1 }), 0.5); E('heavy melee hit', ev({ t: 'hit', melee: 1, big: 1, team: 1 }), 0.7); E('critical hit', ev({ t: 'hit', melee: 1, crit: 1, team: 1 }), 0.8);
+  E('arrow hit', ev({ t: 'hit', phys: 1, team: 1 }), 0.5); E('spell hit', ev({ t: 'hit', big: 1, team: 1 }), 0.6);
+  E('cleave', ev({ t: 'swing', r: 46, team: 0 }), 0.8); E('dash strike', ev((x, y) => ({ t: 'slash', x: x - 70, y: y + 20, x2: x + 60, y2: y - 20 })), 1);
+  E('beam (heal, link)', ev((x, y) => ({ t: 'beam', x: x - 70, y: y + 30, x2: x + 60, y2: y - 20, c: '#99ff99' })), 1); E('chain lightning', ev((x, y) => ({ t: 'bolt', x: x - 80, y: y + 30, x2: x + 70, y2: y - 30 })), 0.9);
+  E('spell cast', ev({ t: 'cast', r: 12, team: 0 }), 1); E('war cry / pulse', ev({ t: 'ring', r: 70, c: '#ffcc88' }), 1.2); E('fire breath', ev({ t: 'cone', ang: -0.5, len: 90, arc: 0.5 }), 1.3);
+  E('charge', ev({ t: 'charge' }), 1); E('blink', ev({ t: 'blink' }), 1); E('summon fades', ev({ t: 'poof' }), 1); E('enrage', ev({ t: 'enrage', r: 14 }), 1.8);
+  E('enemy dies', ev({ t: 'death', r: 12, team: 1, c: '#8a5a3a' }), 1.2); E('soldier dies', ev({ t: 'death', r: 12, team: 0, c: '#5a7aa8' }), 2); E('soldier downed', ev({ t: 'down', r: 12 }), 1.6); E('revive', ev({ t: 'revive' }), 1.5);
+  E('lord dies', ev({ t: 'death', r: 16, team: 1, c: '#a03a8a', boss: 1 }), 2.6); E('gunshot', ev({ t: 'shoot', k: 'shot' }), 0.8); E('bombard fires', ev({ t: 'shoot', k: 'shell' }), 1.1); E('heal', ev({ t: 'heal', n: 9 }), 0.7);
+  for (const k of ['fire', 'blast', 'meteor', 'slam', 'frost', 'roots', 'holy', 'grave', 'vortex', 'acid', 'gas', 'web', 'time']) E('blast: ' + k, ev({ t: 'boom', r: 56, k }), 1.9);
+  for (const k of ['fire', 'holy', 'vortex', 'web', 'grave', 'time']) cells.push({ label: 'area warning: ' + k, zone: k, every: 2.2, t: 0 });
+  for (const k of ['web', 'gas', 'grave', 'blizzard', 'vent', 'rift']) cells.push({ label: 'land attack: ' + ({ web: 'Gloomweald', gas: 'Mire', grave: 'Barrows', blizzard: 'Frostpeak', vent: 'Ashen', rift: 'Blight' })[k], zone: k, neutral: true, every: 2.6, t: 0 });
+  cells.push({ label: 'beam: gathers, fires', beam: 1, every: 2.6, t: 0 });
+  for (const k of ['arrow', 'bolt', 'javelin', 'ballista', 'thorn', 'stone', 'shot', 'orb', 'fire', 'ice', 'arcane', 'spark', 'shadow', 'rune', 'note', 'holy', 'web', 'acid', 'hex']) cells.push({ label: 'missile: ' + k, proj: k, every: 0.9, t: 0 });
+  for (const k of ['boulder', 'bomb', 'shell', 'fireball']) cells.push({ label: 'lobbed: ' + k, proj: k, lob: 1, every: 1.3, t: 0 });
+
+  const cv = document.getElementById('cv'), ROWS = Math.ceil(cells.length / COLS), q = 2;
+  // items: a little squad below, a few foes above, the item used every few seconds
+  const icells = [], IY0 = ROWS * CH, ICOLS = Math.floor(COLS * CW / IW), IROWS = Math.ceil(Object.keys(ITEMS).length / ICOLS);
+  Object.keys(ITEMS).forEach((id, i) => { const x0 = (i % ICOLS) * IW + (COLS * CW - ICOLS * IW) / 2, y0 = IY0 + Math.floor(i / ICOLS) * IH, c = { id, x0, y0, t: 1.2 + (i % 5) * 0.5, units: [] };
+    for (let j = 0; j < 5; j++) c.units.push({ id: i * 10 + j, team: 0, x: x0 + IW / 2 + (j - 2) * 46, y: y0 + IH - 62 + (j % 2) * 26, r: 12, shield: 0, maxHp: 100, def: { tags: [] } });
+    for (let j = 0; j < 4; j++) c.units.push({ id: i * 10 + 5 + j, team: 1, x: x0 + IW / 2 + (j - 1.5) * 70, y: y0 + 80 + (j % 2) * 30, r: 13, shield: 0, maxHp: 100, def: { tags: j % 2 ? ['undead'] : [] } });
+    icells.push(c); });
+  cv.width = COLS * CW * q; cv.height = (ROWS * CH + IROWS * IH) * q;
+  const ctx = cv.getContext('2d');
+  cells.forEach((c, i) => { c.x = (i % COLS) * CW + CW / 2; c.y = Math.floor(i / COLS) * CH + CH / 2 + 8; c.t = (i * 0.37) % c.every; });
+
+  function builtin(p, f, dt) {                        // the few plain particle kinds the game's renderer draws itself
+    switch (p.k) {
+      case 'stain': ctx.fillStyle = p.c; ctx.globalAlpha = 0.35 * Math.min(1, f * 3); ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r, p.r * 0.6, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; return true;
+      case 'text': p.y += p.vy * dt; p.vy *= 0.96; ctx.globalAlpha = Math.min(1, f * 2.5); ctx.font = '800 ' + p.size + 'px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.strokeText(p.s, p.x, p.y); ctx.fillStyle = p.c; ctx.fillText(p.s, p.x, p.y); ctx.globalAlpha = 1; return true;
+      case 'dot': p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy *= 0.92; ctx.globalAlpha = f; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.5 + f * 0.5), 0, TAU); ctx.fill(); ctx.globalAlpha = 1; return true;
+      case 'ring': { const r = p.r0 + (p.r1 - p.r0) * (1 - f); ctx.strokeStyle = p.c; ctx.globalAlpha = f; ctx.lineWidth = p.w; ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(1, r), 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; return true; }
+    }
+    return false;
+  }
+  function parts(dt, ground) {
+    const P = R.parts;
+    for (let i = P.length - 1; i >= 0; i--) {
+      const p = P[i]; if ((p.k === 'stain' || p.g === 1) !== ground) continue;
+      p.life -= dt; if (p.life <= 0) { P.splice(i, 1); continue; }
+      const f = p.life / p.max; if (!builtin(p, f, dt)) V.part(ctx, p, f, dt);
+    }
+  }
+  let last = performance.now();
+  function frame(now) {
+    let dt = Math.min(0.05, (now - last) / 1000); last = now; if (document.getElementById('slow').checked) dt *= 0.25;
+    R.time += dt;
+    ctx.setTransform(q, 0, 0, q, 0, 0); ctx.fillStyle = document.getElementById('bg').value; ctx.fillRect(0, 0, COLS * CW, ROWS * CH + IROWS * IH);
+    for (const c of cells) {
+      c.t += dt;
+      if (c.t >= c.every) {
+        c.t = 0;
+        if (c.fn) { c.fn(c.x, c.y); if (c.label === 'melee hit' || c.label.indexOf('hit') > 0) R.parts.push({ k: 'text', x: c.x, y: c.y - 14, vy: -34, life: 0.7, max: 0.7, s: String(6 + (Math.random() * 30 | 0)), c: c.label[0] === 'c' ? '#ffe45a' : '#ffffff', size: c.label[0] === 'c' ? 15 : 11 }); }
+        else if (c.zone) sim.zones.push({ kind: c.zone, x: c.x, y: c.y + (c.neutral ? 30 : 0), r: c.neutral ? 44 : 52, warn: c.neutral ? 1.7 : 1.4, w0: c.neutral ? 1.7 : 1.4, side: 1, neutral: !!c.neutral });
+        else if (c.beam) sim.beams.push({ x: c.x - 90, y: c.y + 30, ang: -0.32, len: 190, width: 26, t: 0, delay: 1.3, kind: ['', 'ice', 'void'][(Math.random() * 3) | 0] });
+        else if (c.proj) sim.projs.push(c.lob ? { kind: c.proj, lob: true, sx: c.x - 90, sy: c.y + 30, tx: c.x + 70, ty: c.y + 10, T: 0.9, tt: 0, arcH: 60, h: 0, x: c.x - 90, y: c.y + 30 } : { kind: c.proj, x: c.x - 95, y: c.y + 26, vx: 250, vy: -60, life: 0.72 });
+      }
+    }
+    for (let i = sim.zones.length - 1; i >= 0; i--) { const z = sim.zones[i]; z.warn -= dt; if (z.warn <= 0) { sim.zones.splice(i, 1); V.spawn(R, { t: 'boom', x: z.x, y: z.y, r: z.r, k: z.kind }); } }
+    for (let i = sim.beams.length - 1; i >= 0; i--) { const b = sim.beams[i]; b.t += dt; if (b.t >= b.delay) { sim.beams.splice(i, 1); V.spawn(R, { t: 'beamfire', x: b.x, y: b.y, x2: b.x + Math.cos(b.ang) * b.len, y2: b.y + Math.sin(b.ang) * b.len, w: b.width, k: b.kind }); } }
+    for (let i = sim.projs.length - 1; i >= 0; i--) {
+      const p = sim.projs[i];
+      if (p.lob) { p.tt += dt; const f = p.tt / p.T; if (f >= 1) { sim.projs.splice(i, 1); V.spawn(R, { t: 'boom', x: p.tx, y: p.ty, r: 40, k: p.kind === 'boulder' ? 'slam' : 'fire' }); continue; } p.x = p.sx + (p.tx - p.sx) * f; p.y = p.sy + (p.ty - p.sy) * f; p.h = Math.sin(Math.PI * f) * p.arcH; }
+      else { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; if (p.life <= 0) { sim.projs.splice(i, 1); V.spawn(R, { t: 'hit', x: p.x, y: p.y - 12, phys: 'arrow bolt javelin ballista thorn stone shot'.indexOf(p.kind) >= 0, team: 1 }); } }
+    }
+    R.shake = 0;
+    for (const c of icells) {
+      c.t += dt; if (c.boon > 0) c.boon -= dt; for (const u of c.units) if (u.shieldT > 0) { u.shieldT -= dt; if (u.shieldT <= 0) u.shield = 0; }
+      if (c.t >= 5) { c.t = 0; R.game.sim.units = c.units; V.spawn(R, { t: 'item', k: c.id, x: c.x0 + IW / 2, y: c.y0 + IH - 70, battle: true }); if (V.AURA[c.id]) c.boon = 3.6; if (c.id === 'aegis') for (const u of c.units) if (u.team === 0) { u.shield = 30; u.shieldT = 3.6; } R.parts.push({ k: 'text', x: c.x0 + IW / 2, y: c.y0 + IH - 140, vy: -14, life: 1.5, max: 1.5, s: ITEMS[c.id], c: '#ffe9a0', size: 15 }); }
+    }
+    parts(dt, true); V.zones(ctx, sim, R); V.beams(ctx, sim, R);
+    for (const c of icells) { const bs = { boons: c.boon > 0 ? { [c.id]: c.boon } : {} }; for (const u of c.units) { V.aura(ctx, u, bs, R, false); ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(u.x + 2, u.y + 4, u.r, u.r * 0.7, 0, 0, TAU); ctx.fill(); ctx.fillStyle = u.team ? '#8a4a3a' : '#5a7aa8'; ctx.strokeStyle = u.team ? 'rgba(205,44,32,0.8)' : 'rgba(235,235,225,0.8)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(u.x, u.y, u.r, 0, TAU); ctx.fill(); ctx.stroke(); V.aura(ctx, u, bs, R, true); } }
+    V.projs(ctx, sim, R); V.hazards(ctx, sim, R, dt); parts(dt, false);
+    ctx.font = '600 12px system-ui'; ctx.textAlign = 'left'; ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 1;
+    for (let i = 0; i < cells.length; i++) { const c = cells[i], x0 = (i % COLS) * CW, y0 = Math.floor(i / COLS) * CH; ctx.strokeRect(x0 + 0.5, y0 + 0.5, CW, CH); ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(x0 + 1, y0 + 1, CW - 1, 20); ctx.fillStyle = '#f0e8d0'; ctx.fillText(c.label, x0 + 8, y0 + 15); }
+    for (const c of icells) { ctx.strokeRect(c.x0 + 0.5, c.y0 + 0.5, IW, IH); ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(c.x0 + 1, c.y0 + 1, IW - 1, 20); ctx.fillStyle = '#f0e8d0'; ctx.fillText('item: ' + ITEMS[c.id], c.x0 + 8, c.y0 + 15); }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script></body></html>
