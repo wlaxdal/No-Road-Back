@@ -182,7 +182,7 @@
       p.cons.forEach(function (o, i) { h += self.consCard(o, i, 'c3'); });
       h += '</div>';
     }
-    h += '<div class="sec">Temper arms and armor - +10% damage and +6 armor each time, three times at most</div><div class="list">';
+    h += '<div class="sec">Temper arms and armor - +10% damage, +10% max health and +6 armor each time, three times at most</div><div class="list">';
     ro.forEach(function (u, i) {
       if (u.temp) return;
       const c = g.forgeCost(u), max = u.forge >= 3;

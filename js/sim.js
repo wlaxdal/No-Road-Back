@@ -228,7 +228,7 @@
           u.holy = host.g('holy');
           if (d.pack) { let c = 0; const ro = host.run.roster; for (let i = 0; i < ro.length; i++) if (ro[i].def === d && ro[i] !== u && !ro[i].dead) c++; m.dmg += Math.min(d.pack.max, d.pack.per * c); }
         }
-        m.dmg += 0.1 * u.forge; m.armor += 6 * u.forge;
+        m.dmg += 0.1 * u.forge; m.hp += 0.1 * u.forge; m.armor += 6 * u.forge;
       } else {
         hpMul = u.hpMul; dmgMul = u.dmgMul;
         if (host && !d.boss) hpMul *= 1 + host.g('enemyHp');

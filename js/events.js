@@ -80,7 +80,7 @@
     text: 'Smoke curls from a hut on chicken-bone stilts. The woman inside does not look up from her cauldron. "Everything costs," she says. "Choose what you pay with."',
     choices: function (g) {
       return [
-        { label: 'Buy a draught of iron', hint: '-30 gold. A random unit is tempered (+10% damage, +6 armor).', dis: g.run.gold < 30 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 30; const c = g.run.roster.filter(u => (u.forge || 0) < 3); if (!c.length) return 'It does nothing your smiths have not already done.'; const u = g.run.rng.pick(c); g.temper(u); return u.name + ' drinks, retches, and stands up harder than before.'; } },
+        { label: 'Buy a draught of iron', hint: '-30 gold. A random unit is tempered (+10% damage, +10% max health, +6 armor).', dis: g.run.gold < 30 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 30; const c = g.run.roster.filter(u => (u.forge || 0) < 3); if (!c.length) return 'It does nothing your smiths have not already done.'; const u = g.run.rng.pick(c); g.temper(u); return u.name + ' drinks, retches, and stands up harder than before.'; } },
         { label: 'Pay in blood', hint: 'A random unit is scarred (25%). All units gain +3% max health forever.', go: function (g) { const u = randUnits(g, 1)[0]; scarUnit(g, u, 0.25); bless(g, 'hp', 0.03); return 'She opens ' + u.name + '\'s palm with a bone knife and fills a bowl. What the others drink from it, they do not forget.'; } },
         { label: 'Buy her remedy', hint: '-35 gold. Cure every affliction in the squad.', dis: g.run.gold < 35 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 35; cureAll(g); return 'Bitter tea, a muttered word, and a dozen old hurts loosen their grip.'; } },
         leave(),
@@ -281,7 +281,7 @@
     choices: function (g) {
       return [
         { label: 'Buy a field kit', hint: '-45 gold. 2 Bandages, an Elixir of Purity and a Healing Draught.', dis: g.run.gold < 45 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 45; g.addCons('bandage', 2); g.addCons('elixir', 1); g.addCons('draught', 1); return 'He throws in a jar of something green "for luck". You bury it.'; } },
-        { label: 'Volunteer a test subject', hint: '50%: tempered twice (+20% damage, +12 armor). 50%: hexed and maimed.', go: function (g) {
+        { label: 'Volunteer a test subject', hint: '50%: tempered twice (+20% damage, +20% max health, +12 armor). 50%: hexed and maimed.', go: function (g) {
           const u = randUnits(g, 1)[0];
           if (g.run.rng.chance(0.5)) { g.temper(u, 2); return u.name + ' drinks the blue one. For a moment their eyes glow. Then they smile.'; }
           g.sim.afflict(u, 'hexed'); g.sim.afflict(u, 'arm'); return u.name + ' drinks the blue one. It should have been the red one.';

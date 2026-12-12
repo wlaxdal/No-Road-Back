@@ -125,7 +125,7 @@
   relic('world_seed', { name: 'Seed of the World Tree', kind: 'invest', desc: '-10% max health now. Grows +2.5% max health every stage (to +50%).', timer: 0 });
   relic('dwarven_vault', { name: 'Dwarven Vault', kind: 'invest', desc: 'At every stop, earn 10% interest on your gold (max 40).', g: { interest: 0.1 } });
   relic('grimoire', { name: 'Grimoire of Slow Mastery', kind: 'invest', desc: '-15% ability power now. Grows +3% every stage (to +60%).', timer: 0 });
-  relic('war_college', { name: 'War College Charter', kind: 'invest', desc: 'Recruits join with tempered arms (+10% damage, +6 armor) but cost 15% more.', g: { recruitForge: 1, recruitCost: 0.15 } });
+  relic('war_college', { name: 'War College Charter', kind: 'invest', desc: 'Recruits join with tempered arms (+10% damage, +10% max health, +6 armor) but cost 15% more.', g: { recruitForge: 1, recruitCost: 0.15 } });
   // pacts (from the Altar of Pacts): a burden for some legs, then a permanent boon
   relic('pact_iron', { name: 'Pact of Iron', kind: 'pact', desc: 'Burden (4 stages): -20% damage. Then: +18% damage forever.', timer: 4 });
   relic('pact_flesh', { name: 'Pact of Flesh', kind: 'pact', desc: 'Burden (4 stages): -20% max health. Then: +22% max health forever.', timer: 4 });

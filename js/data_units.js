@@ -157,8 +157,8 @@
   def('dragon', { name: 'Dragon', tier: 5, cost: 600, role: 'melee', hp: 920, dmg: 50, cd: 1.4, speed: 92, armor: 35, r: 28, mass: 10, flying: true,
     shape: 'dragon', color: '#d8402a', cleave: 50, immune: ['fear', 'charm', 'knock'], tags: ['large', 'beast'], abil: { id: 'breath', cd: 7, dmg: 70, len: 210, arc: 0.6, burn: [10, 4] },
     desc: 'A living catastrophe.', adesc: 'Flying. Fire Breath: incinerates everything in a wide cone.' });
-  def('seraph', { name: 'Seraph', tier: 5, cost: 560, role: 'support', hp: 430, dmg: 30, cd: 1.2, range: 240, speed: 80, armor: 20, r: 13, mass: 2, flying: true, dtype: 'magic',
-    shape: 'wing', color: '#fffbe0', proj: { kind: 'holy', speed: 620 }, vsTag: { undead: 1.4, demon: 1.4 }, abil: { id: 'divine', cd: 13, heal: 0.2, dmg: 45, r: 230 },
+  def('seraph', { name: 'Seraph', tier: 5, cost: 560, role: 'support', hp: 430, dmg: 15, cd: 1.2, range: 240, speed: 80, armor: 20, r: 13, mass: 2, flying: true, dtype: 'magic',
+    shape: 'wing', color: '#fffbe0', proj: { kind: 'holy', speed: 620 }, vsTag: { undead: 1.4, demon: 1.4 }, abil: { id: 'divine', cd: 13, heal: 0.2, dmg: 24, r: 230 },
     desc: 'A winged herald of the old gods.', adesc: 'Flying. Divine Light: heals every ally nearby for 20% and smites every enemy in the radius.' });
   def('treant', { name: 'Ancient Treant', tier: 5, cost: 520, role: 'tank', hp: 1150, dmg: 40, cd: 1.9, speed: 40, armor: 40, r: 28, mass: 12,
     shape: 'tree', color: '#5a8a3c', cleave: 44, regen: 0.012, scarRate: 0.5, aura: { r: 150, regen: 0.01 }, immune: ['knock', 'fear'], tags: ['large'], abil: { id: 'roots', cd: 9, dmg: 20, aoe: 110, dur: 2.5, range: 220 },
