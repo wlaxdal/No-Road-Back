@@ -534,7 +534,7 @@
       }
       ctx.save();
       if (down) { ctx.translate(7.5, 12.5); ctx.rotate(1.1); } else { ctx.translate(rh[0], rh[1]); ctx.rotate(wAng); }
-      weapon(ctx, S, k, w, power);
+      if (!S.noGear) weapon(ctx, S, k, w, power);
       if (k.flameBlade && !down) for (let i = 0; i < 4; i++) flame(ctx, 4.5 + i * 4.6, 0, 0.75, t, id + i * 3);
       ctx.restore();
       if (w === 'daggers' && !down) { ctx.save(); ctx.translate(lh[0], lh[1]); ctx.rotate(lAng); weapon(ctx, S, k, w, power); ctx.restore(); hand(lh); leftDone = true; }
@@ -542,7 +542,7 @@
     } else if (w === 'spear' || w === 'lance' || w === 'short' || w === 'staff' || w === 'linstock') {
       ctx.save();
       if (down) { ctx.translate(6, 12); ctx.rotate(1.2); } else { ctx.translate(rh[0], rh[1]); ctx.rotate(wAng); }
-      weapon(ctx, S, k, w, power);
+      if (!S.noGear) weapon(ctx, S, k, w, power);
       if (w === 'staff' && burst > 0) { ctx.beginPath(); ctx.arc(10.6, 0, 2 + (1 - burst) * 9, 0, TAU); ctx.strokeStyle = k.glow; ctx.globalAlpha = burst * 0.9; ctx.lineWidth = 1.2 * burst + 0.3; ctx.stroke(); ctx.globalAlpha = BASEA; ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; }
       ctx.restore();
       hand(rh); if (w === 'staff') { hand(lh); leftDone = true; }
@@ -609,8 +609,8 @@
     } else hand(rh);
 
     // ---- the left arm's burden
-    if (offKind === 'kite' || offKind === 'round') { ctx.save(); ctx.translate(lh[0] + 0.6, lh[1] + 0.4); ctx.rotate(down ? 0.9 : -0.42 + twist * 0.5); shield(ctx, S, k, offKind); ctx.restore(); }
-    else if (offKind === 'tower') { ctx.save(); ctx.translate(lh[0] + 1.4, lh[1] + 1.8); ctx.rotate(down ? 0.9 : twist * 0.4); shield(ctx, S, k, 'tower'); ctx.restore(); }
+    if (offKind === 'kite' || offKind === 'round') { ctx.save(); ctx.translate(lh[0] + 0.6, lh[1] + 0.4); ctx.rotate(down ? 0.9 : -0.42 + twist * 0.5); if (!S.noGear) shield(ctx, S, k, offKind); ctx.restore(); }
+    else if (offKind === 'tower') { ctx.save(); ctx.translate(lh[0] + 1.4, lh[1] + 1.8); ctx.rotate(down ? 0.9 : twist * 0.4); if (!S.noGear) shield(ctx, S, k, 'tower'); ctx.restore(); }
     else if (offKind === 'book') { ctx.save(); ctx.translate(lh[0] + 0.8, lh[1]); ctx.rotate(-0.3); ctx.beginPath(); ctx.rect(-2, -2.6, 4, 5.2); ctx.fillStyle = P.leatherD; ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.rect(-1.4, -2, 2.8, 4); ctx.fillStyle = S.T('#f4ecd0'); ctx.fill(); line(ctx, 0, -2, 0, 2, P.trim, 0.5); ctx.restore(); if (power > 0.1) glow(ctx, lh[0] + 0.8, lh[1], 3 + power * 3, k.glow || '#fff0a0', 0.35 * Math.min(1, power)); }
     else if (offKind === 'banner') { ell(ctx, lh[0], lh[1], 1.5, 1.5, P.wood); ell(ctx, lh[0], lh[1], 0.8, 0.8, P.trim); }
     else if (!leftDone) hand(lh);
@@ -659,6 +659,9 @@
     if (o.bristle) { for (let i = 0; i < 6; i++) poly(ctx, [-L * 0.7 + i * L * 0.24, -0.9, -L * 0.7 + i * L * 0.24 - 1.4, 0, -L * 0.7 + i * L * 0.24, 0.9], P.clothD, true); }
     if (o.eye && !S.down) { glow(ctx, hx + 1, -1.7 * o.head, 1.3, o.eye, 0.5); glow(ctx, hx + 1, 1.7 * o.head, 1.3, o.eye, 0.5); glow(ctx, hx + 1, -1.7 * o.head, 0.5, o.eye, 1); glow(ctx, hx + 1, 1.7 * o.head, 0.5, o.eye, 1); }
     if (o.flame && !S.down) { flame(ctx, -L * 0.2, 0, 0.9, t, id); flame(ctx, L * 0.4, 0, 0.6, t, id + 2); flame(ctx, -L - 3, 0, 0.7, t, id + 4); }
+    if (o.horns) for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(hx - 0.6, s * 3 * o.head); ctx.quadraticCurveTo(hx + 0.4, s * 7 * o.head, hx + 4.6 * o.head, s * 6.2 * o.head); ctx.strokeStyle = OUT; ctx.lineWidth = 2.2; ctx.stroke(); ctx.strokeStyle = S.T('#f0ead0'); ctx.lineWidth = 1.2; ctx.stroke(); }
+    if (o.flap) for (const s of [-1, 1]) ell(ctx, hx - 1.4, s * 4.4 * o.head, 2.4 * o.head, 3 * o.head, dark);
+    if (o.trunk) { const sw = Math.sin(t * 3 + id) * 1.6 + bite * 2; limb(ctx, hx + 3.6 * o.head, 0, hx + 7.4 * o.head, sw * 0.5, 2.6 * o.head, fur); limb(ctx, hx + 7.4 * o.head, sw * 0.5, hx + 10.4 * o.head, sw, 1.9 * o.head, fur); }
     if (o.rider) rider(ctx, S, o.rider, -1, 0, o.rs || 0.62);
   }
   function wing(ctx, s, flap, len, cols, bat) {
@@ -715,7 +718,7 @@
       ell(ctx, 9.6 + strike * 1.5, 0, 3, 2.7, T('#fbf8ee'));
       poly(ctx, [11.6 + strike * 1.5, -1.3, 15.4 + strike * 2.4, 0, 11.6 + strike * 1.5, 1.3], T('#e8a82a'));
       ctx.fillStyle = '#1a1414'; ctx.beginPath(); ctx.arc(10.4 + strike * 1.5, -1.5, 0.5, 0, TAU); ctx.arc(10.4 + strike * 1.5, 1.5, 0.5, 0, TAU); ctx.fill();
-      rider(ctx, S, SUB.griffinRider, -2.6, 0, 0.5);
+      if (!S.k.noRider) rider(ctx, S, SUB.griffinRider, -2.6, 0, 0.5);
     },
     phoenix: function (ctx, S) {
       const P = S.P, T = S.T, t = S.t, id = S.id, flap = S.down ? -0.6 : Math.sin(t * 8 + id), strike = S.atk >= 0 ? Math.sin(S.atk * Math.PI) : 0;
@@ -738,7 +741,7 @@
       // tail: a chain of shrinking segments that sways
       for (let i = 9; i >= 0; i--) { const k = i / 9; ell(ctx, -6 - k * 13, Math.sin(t * 3.4 + id - k * 3.2) * k * 4.6, 3.6 * (1 - k * 0.78), 3 * (1 - k * 0.78), i % 2 ? P.cloth : P.clothD); }
       poly(ctx, [-19.5, Math.sin(t * 3.4 + id - 3.2) * 4.6 - 1.8, -23, Math.sin(t * 3.4 + id - 3.6) * 5, -19.5, Math.sin(t * 3.4 + id - 3.2) * 4.6 + 1.8], belly);
-      for (const s of [-1, 1]) wing(ctx, s, flap, 19, [mem, P.clothD], true);
+      if (!S.k.noWings) for (const s of [-1, 1]) wing(ctx, s, flap, S.k.wingLen || 19, [mem, P.clothD], true);
       for (const s of [-1, 1]) { ell(ctx, 4.6, s * 4.6, 2.6, 1.9, P.clothD); ell(ctx, -5, s * 4.4, 2.8, 2, P.clothD); }
       ell(ctx, -1, 0, 8.4, 4.9, P.cloth);
       for (let i = -3; i <= 3; i++) poly(ctx, [i * 2.2 - 1.6, -1, i * 2.2 - 0.6, 0, i * 2.2 - 1.6, 1], belly, true);     // ridge
@@ -935,6 +938,8 @@
   CUSTOM.knight = function (ctx, S) { mount(ctx, S, { hide: '#7a5a3c', mane: '#3a2a1c', capa: 1, chamfron: 1, rider: 'knightRider' }); };
   CUSTOM.mount = function (ctx, S) { mount(ctx, S, S.k.mount); };
   CUSTOM.wolf = function (ctx, S) { const k = S.k, b = k.big ? 1.25 : 1; quadruped(ctx, S, { len: 7.8 * b, wid: 3.7 * b, head: 0.9 * b, paw: 0.9 * b, tail: 1, eye: k.eye, flame: k.flame, bristle: k.big, rider: k.riderKit && SUB[k.riderKit] }); };
+  CUSTOM.ox = function (ctx, S) { quadruped(ctx, S, { len: 9.4, wid: 5.4, head: 1.1, paw: 1.1, round: 1, tail: 1, horns: 1, collar: 1 }); };
+  CUSTOM.mammoth = function (ctx, S) { const k = S.k; quadruped(ctx, S, { len: 9.6, wid: 6.2, head: 1.2, paw: 1.35, round: 1, tusks: 1, trunk: 1, flap: 1, bristle: 1, rider: k.riderKit && SUB[k.riderKit], rs: 0.56 }); };
   CUSTOM.boar = function (ctx, S) { const k = S.k; quadruped(ctx, S, { len: 8.4, wid: 5, head: 1.05, paw: 0.9, tusks: 1, bristle: 1, round: 1, rider: k.riderKit && SUB[k.riderKit], rs: 0.6 }); };
 
   CUSTOM.spider = function (ctx, S) {
@@ -1078,11 +1083,11 @@
       u, k, t, id, down, T, P: palette(k, T, id, u.forge),
       walk, bounce: going ? Math.abs(Math.cos(step)) * amp : 0,
       atk, ready, cast, wind: atk < 0 && ready ? smooth(clamp01(1 - u.atkT / windLen)) : 0,
-      breathe: Math.sin(t * 2.2 + id) * 0.25, look: 0, loaded: false,
+      breathe: Math.sin(t * 2.2 + id) * 0.25, look: 0, loaded: false, noGear: !!u.noGear,
     };
     if (!going && !down && !ready && atk < 0 && cast <= 0) S.look = Math.sin(t * 0.8 + id * 2.3) * Math.sin(t * 0.31 + id) * 0.55;
 
-    const face = down ? 0.6 + (id % 7) * 0.8 : u.face;
+    const face = down ? (u.cface != null ? u.cface : 0.6 + (id % 7) * 0.8) : u.face;
     const rec = fl ? 3 : 0, s = r / 10 * (k.fit || 1) * (1 + (u.flying ? 0 : S.bounce * 0.035));
 
     // ---- on the ground: shadow and the ring that marks a soldier of yours
@@ -1090,8 +1095,7 @@
       const lifted = y < u.y - 2;
       if (G.shade) { const up = Math.max(0, u.y - y); G.shade(ctx, u.x + r * 0.22 + up * 0.3, u.y + r * 0.32 + up * 0.12, r * (lifted ? 0.84 : 1.06), r * (lifted ? 0.7 : 0.9), lifted ? 0.26 : 0.42); }
       else { ctx.fillStyle = lifted ? 'rgba(0,0,0,0.17)' : 'rgba(0,0,0,0.24)'; ctx.beginPath(); ctx.ellipse(u.x + r * 0.16, u.y + r * 0.26, r * (lifted ? 0.86 : 1.02), r * (lifted ? 0.8 : 0.96), 0, 0, TAU); ctx.fill(); }
-      if (!down && u.team === 0) { ctx.strokeStyle = 'rgba(238,232,208,0.5)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(u.x, u.y, r * 1.16, 0, TAU); ctx.stroke(); }
-      else if (!down) {                                  // foes: a dark ring; gold and spiked for a champion, red for the lord of the land
+      if (!down && u.team !== 0) {                                  // foes: a dark ring; gold and spiked for a champion, red for the lord of the land
         const boss = u.def.boss, champ = !!u.champ;
         ctx.strokeStyle = boss ? 'rgba(255,70,50,0.85)' : champ ? 'rgba(255,208,64,0.9)' : 'rgba(205,44,32,0.72)'; ctx.lineWidth = boss ? 2.6 : champ ? 2.2 : 1.5;
         ctx.beginPath(); ctx.arc(u.x, u.y, r * 1.16, 0, TAU); ctx.stroke();
@@ -1107,6 +1111,143 @@
     ctx.restore();
     ctx.lineCap = 'butt'; ctx.lineJoin = 'miter'; BASEA = 1; ctx.globalAlpha = 1;
   }
+
+  // ---------------- the later recruits ----------------
+  Object.assign(SUB, {
+    outriderRider: { cloth: '#8a6a3a', trim: '#e0d0a0', armor: 'leather', head: 'cap', weapon: 'spear', mounted: 1 },
+    cataphractRider: { cloth: '#b8a050', trim: '#f4e8b0', armor: 'plate', head: 'great', weapon: 'lance', off: 'round', mounted: 1 },
+    mahoutRider: { cloth: '#a84a2a', trim: '#f0d890', armor: 'fur', head: 'wild', weapon: 'spear', mounted: 1 },
+  });
+  Object.assign(KITS, {
+    levy: { cloth: '#7a8a5a', trim: '#c8b880', armor: 'tunic', head: 'cap', weapon: 'short', off: 'kite' },
+    torchbearer: { cloth: '#a85a2a', trim: '#f0c860', armor: 'tunic', head: 'hair', weapon: 'club', flameBlade: 1 },
+    hedgemage: { cloth: '#6a5aa8', trim: '#d8c8f0', armor: 'robe', head: 'hood', weapon: 'staff', top: 'orb', glow: '#b8a0ff' },
+    outrider: { custom: 'mount', fit: 0.84, cloth: '#8a6a3a', trim: '#e0d0a0', mount: { hide: '#9a7a5a', mane: '#4a3424', rider: 'outriderRider' } },
+    chirurgeon: { cloth: '#d8e0d8', trim: '#a83a3a', armor: 'robe', head: 'cap', weapon: 'short', off: 'book', back: 'pack' },
+    warox: { custom: 'ox', fit: 0.92, cloth: '#7a5a3c', trim: '#e8e0c8' },
+    sellogre: { cloth: '#6a5a3a', trim: '#3a2e20', armor: 'fur', head: 'bald', weapon: 'club', skin: '#b8a078', tusks: 1, build: 1.16 },
+    stalker: { cloth: '#4a5a34', trim: '#a8b880', armor: 'leather', head: 'hood', weapon: 'daggers', back: 'cloak' },
+    direbear: { custom: 'bear', fit: 0.9, cloth: '#4a3426', trim: '#c84a3a' },
+    troll: { cloth: '#4a6a4a', trim: '#3a2a1c', armor: 'bare', head: 'bald', weapon: 'club', skin: '#7aa870', ears: 1, tusks: 1, build: 1.14, paint: '#4a7a4a' },
+    drake: { custom: 'dragon', wingLen: 15, fit: 0.66, cloth: '#c8862a', trim: '#f0e0a0' },
+    cataphract: { custom: 'mount', fit: 0.84, cloth: '#b8a050', trim: '#f4e8b0', mount: { hide: '#5a4a3a', mane: '#1e1814', capa: 1, chamfron: 1, rider: 'cataphractRider' } },
+    mammoth: { custom: 'mammoth', fit: 0.86, cloth: '#6a4a36', trim: '#f0e8d0', riderKit: 'mahoutRider' },
+    stormgiant: { cloth: '#4a6ab8', trim: '#e0ecff', armor: 'robe', head: 'wild', weapon: 'staff', top: 'spark', glow: '#a8c8ff', skin: '#a8b8d8', hair: '#f0f6ff', beard: 1 },
+    templar: { cloth: '#e8e0d0', trim: '#a8262a', armor: 'plate', head: 'great', weapon: 'sword', off: 'tower' },
+    plaguedoctor: { cloth: '#2a2e2a', trim: '#8ad06a', armor: 'robe', head: 'mask', weapon: 'bomb', back: 'pack', dark: 1 },
+    valkyrie: { custom: 'winged', fit: 0.9, cloth: '#d8c070', trim: '#f4f0e0', armor: 'mail', head: 'helm', weapon: 'spear', off: 'round', wings: { len: 24, cols: ['#c8c0b0', '#ffffff'] } },
+    thornguard: { cloth: '#3a6a34', trim: '#a8d070', armor: 'plate', head: 'antler', weapon: 'mace', off: 'tower', spikes: '#2a4a24' },
+    wyrm: { custom: 'dragon', noWings: 1, fit: 0.7, cloth: '#4a8a34', trim: '#d8f070' },
+    titan: { cloth: '#b8a878', trim: '#f0d878', armor: 'plate', head: 'great', weapon: 'hammer', build: 1.16 },
+    brasscolossus: { custom: 'golem', fit: 0.8, cloth: '#b88a34', trim: '#fff0a0', rune: '#fff0a0' },
+    roc: { custom: 'griffin', noRider: 1, fit: 0.72, cloth: '#8a5a34', trim: '#f0e0c0' },
+    lich: { cloth: '#2a4a4a', trim: '#7af0d8', armor: 'robe', head: 'skull', weapon: 'staff', top: 'skull', glow: '#7af0d8', skin: '#e4e4d0', crown: 1, eyes: '#7af0d8', back: 'cloak' },
+    archon: { custom: 'seraph', fit: 0.85, cloth: '#a8c8f0', trim: '#f0f6ff', armor: 'plate', head: 'helm', weapon: 'sword', off: 'kite', glow: '#c8e0ff', halo: 1 },
+    marshal: { cloth: '#7a1e2a', trim: '#f0c860', armor: 'plate', head: 'feather', weapon: 'sword', off: 'banner', back: 'cloak' },
+    vampire: { cloth: '#3a0e1e', trim: '#c82a4a', armor: 'leather', head: 'tricorn', weapon: 'sword', back: 'cloak', skin: '#e8e0e4', eyes: '#ff4a5a', dark: 1 },
+    stormlord: { cloth: '#2a4ab8', trim: '#f0f6ff', armor: 'robe', head: 'circlet', weapon: 'staff', top: 'spark', glow: '#8ab8ff', back: 'cloak' },
+    dragoncannon: { custom: 'bombard', fit: 0.86, cloth: '#8a3a2a', trim: '#f0c040' },
+    beastking: { cloth: '#8a5a24', trim: '#f0e0b0', armor: 'fur', head: 'antler', weapon: 'javelin', back: 'cloak', paint: '#c83a2a' },
+    oracle: { cloth: '#c8b0f0', trim: '#fff6c0', armor: 'robe', head: 'circlet', weapon: 'staff', top: 'hourglass', glow: '#e0d0ff', halo: 1 },
+    deadeye: { cloth: '#2a5a4a', trim: '#c8b070', armor: 'leather', head: 'hood', weapon: 'bow', back: 'cloakquiver', long: 1 },
+    juggernaut: { cloth: '#5a5e6a', trim: '#f0a040', armor: 'plate', head: 'dwarf', weapon: 'hammer', off: 'tower', build: 1.16, spikes: '#3a3e4a' },
+    voidmagus: { cloth: '#3a1a6a', trim: '#c080ff', armor: 'robe', head: 'hood', weapon: 'staff', top: 'star', glow: '#b060ff', eyes: '#d0a0ff', back: 'cloak', dark: 1 },
+    elderdragon: { custom: 'dragon', fit: 0.62, cloth: '#3a2a4a', trim: '#f04a6a' },
+    mountainking: { cloth: '#7a7a88', trim: '#f0c040', armor: 'plate', head: 'horned', weapon: 'axe2', skin: '#b8b0a8', hair: '#f0f0f0', beard: 1, crown: 1, back: 'cloak', build: 1.14 },
+    worldtree: { custom: 'treant', cloth: '#3a7a4a', trim: '#fff0a0', bark: '#5a4a34' },
+    ironsentinel: { custom: 'golem', fit: 0.8, cloth: '#4a5a6a', trim: '#7ad0ff', rune: '#7ad0ff', cracks: '#7ad0ff' },
+    archangel: { custom: 'seraph', fit: 0.85, cloth: '#fff0c0', trim: '#f0b030', armor: 'plate', head: 'circlet', weapon: 'great', glow: '#fff6c0', halo: 1 },
+    firstblade: { cloth: '#f4f0e0', trim: '#2a2a3a', armor: 'sash', head: 'topknot', weapon: 'katana', back: 'cloak' },
+    deathlessking: { cloth: '#3a2a5a', trim: '#f0c040', armor: 'plate', head: 'skull', weapon: 'staff', top: 'skull', glow: '#b080ff', skin: '#e4e4d0', crown: 1, eyes: '#b080ff', back: 'cloak' },
+    chronarch: { cloth: '#1a7a70', trim: '#fff0a0', armor: 'robe', head: 'circlet', weapon: 'staff', top: 'hourglass', glow: '#40f0d8', back: 'cloak', halo: 1 },
+    sunbird: { custom: 'phoenix', fit: 0.9, cloth: '#ffd84a', trim: '#ffffff' },
+    wardeneternal: { cloth: '#d8d8e8', trim: '#f0c040', armor: 'plate', head: 'great', weapon: 'mace', off: 'tower', back: 'cloak', spikes: '#a8a8c0', halo: 1 },
+  });
+
+  // ---------------- the other seven lands ----------------
+  Object.assign(SUB, {
+    horseArcher: { cloth: '#a8523a', trim: '#f0d890', armor: 'leather', head: 'cap', weapon: 'bow', back: 'quiver', mounted: 1 },
+    steppeLancer: { cloth: '#b83a2a', trim: '#f0d890', armor: 'fur', head: 'topknot', weapon: 'lance', mounted: 1 },
+    khanRider: { cloth: '#8a1e1a', trim: '#f0c040', armor: 'plate', head: 'horned', weapon: 'lance', off: 'round', back: 'cloak', mounted: 1 },
+    clockRider: { cloth: '#8a8a9a', trim: '#f0a040', armor: 'plate', head: 'great', weapon: 'lance', eyes: '#ffb040', mounted: 1 },
+    duneLancer: { cloth: '#d8b060', trim: '#7a3a2a', armor: 'tunic', head: 'hood', weapon: 'lance', off: 'round', mounted: 1 },
+  });
+  const JACK = '#b08a52', FUN = '#d8b8c8', GLASS = '#c8f0f8';
+  Object.assign(KITS, {
+    // the amber coast
+    wrecker: { cloth: '#3a6a7a', trim: '#e0d0a0', armor: 'tunic', head: 'cap', weapon: 'axe' },
+    smuggler: { cloth: '#5a5a4a', trim: '#c8b070', armor: 'leather', head: 'tricorn', weapon: 'gun' },
+    mastiff: { custom: 'hound', cloth: '#4a3a2a', trim: '#8a8a8a' },
+    rock_crab: { custom: 'spider', fit: 0.86, cloth: '#c8663a', trim: '#f0d0a0', sp: { abd: 0.7 } },
+    harpooner: { cloth: '#4a7a8a', trim: '#e0d8c0', armor: 'bare', head: 'cap', weapon: 'javelin', back: 'quiver' },
+    bosun: { cloth: '#2a4a5a', trim: '#d8c890', armor: 'leather', head: 'bald', weapon: 'hammer', build: 1.14, beard: 1 },
+    corsair: { cloth: '#8a2a3a', trim: '#f0d890', armor: 'sash', head: 'mask', weapon: 'daggers' },
+    tide_witch: { cloth: '#2a7a98', trim: '#c8f0ff', armor: 'robe', head: 'wild', weapon: 'staff', top: 'ice', glow: '#8ae0ff', hair: '#e0f4f4' },
+    wrecker_queen: { cloth: '#1e3a4a', trim: '#f0c040', armor: 'mail', head: 'tricorn', weapon: 'sword', off: 'round', back: 'cloak', hair: '#8a1a1a', build: 1.08 },
+    // the sporewood
+    sporeling: { cloth: '#c8a0d8', trim: '#7a4a8a', armor: 'bare', head: 'hat', weapon: 'claw', skin: FUN, build: 0.86 },
+    myconid: { cloth: '#b87a9a', trim: '#f0e0e8', armor: 'bare', head: 'hat', weapon: 'fist', skin: FUN, paint: '#8a4a6a' },
+    puffcap: { cloth: '#d8c86a', trim: '#8a7a2a', armor: 'bare', head: 'hat', weapon: 'sling', skin: '#e8e0b8' },
+    gas_bloat: { custom: 'toad', fit: 0.9, cloth: '#9ab84a', trim: '#e8f0a0' },
+    lantern_moth: { custom: 'wisp', cloth: '#f0d86a', trim: '#fff8d0' },
+    mold_stalker: { cloth: '#4a6a4a', trim: '#a8e0a0', armor: 'bare', head: 'hood', weapon: 'claw', skin: '#8aa888', eyes: '#d0ff70', clawCol: '#d0e0c0', paint: '#2a4a2a' },
+    rot_shambler: { cloth: '#7a5a6a', trim: '#3a2a34', armor: 'bare', head: 'hat', weapon: 'club', skin: '#a890a0', build: 1.16, paint: '#5a3a4a', spikes: '#d8b8c8' },
+    elder_cap: { custom: 'treant', cloth: '#a83a5a', trim: '#f0e0a0', bark: '#d8c8c0' },
+    spore_tyrant: { custom: 'treant', cloth: '#8a2a5a', trim: '#b8ff70', bark: '#5a4a50' },
+    // the red steppe
+    jackal_raider: { cloth: '#8a4a2a', trim: '#e0c890', armor: 'leather', head: 'bald', weapon: 'short', skin: JACK, ears: 1, build: 0.96 },
+    jackal_archer: { cloth: '#7a5a3a', trim: '#e0c890', armor: 'tunic', head: 'bald', weapon: 'bow', back: 'quiver', skin: JACK, ears: 1, build: 0.96 },
+    hyena: { custom: 'wolf', cloth: '#9a8a5a', trim: '#4a3a2a', eye: '#f0d040' },
+    bone_reader: { cloth: '#d8c8a0', trim: '#8a2a1a', armor: 'robe', head: 'antler', weapon: 'staff', top: 'skull', glow: '#ffb070', skin: JACK, ears: 1 },
+    steppe_pikeman: { cloth: '#8a5a3a', trim: '#e0c890', armor: 'fur', head: 'topknot', weapon: 'spear', off: 'round', skin: JACK, ears: 1 },
+    horse_archer: { custom: 'mount', fit: 0.84, cloth: '#a8523a', trim: '#f0d890', mount: { hide: '#b89a6a', mane: '#3a2a1c', rider: 'horseArcher' } },
+    steppe_lancer: { custom: 'mount', fit: 0.84, cloth: '#b83a2a', trim: '#f0d890', mount: { hide: '#6a4a34', mane: '#1e1614', rider: 'steppeLancer' } },
+    wind_caller: { cloth: '#5a98b8', trim: '#f0f6ff', armor: 'robe', head: 'feather', weapon: 'staff', top: 'spark', glow: '#b0e0ff', skin: JACK, ears: 1 },
+    thunderhorn: { custom: 'ox', fit: 0.9, cloth: '#7a6a5a', trim: '#b83a2a' },
+    steppe_khan: { custom: 'mount', fit: 0.8, cloth: '#8a1e1a', trim: '#f0c040', mount: { hide: '#2a1e1a', mane: '#0c0a0a', capa: 1, chamfron: 1, rider: 'khanRider' } },
+    // the iron ruins
+    scrap_walker: { cloth: '#9a7a5a', trim: '#5a4a3a', armor: 'plate', head: 'helm', weapon: 'short', skin: '#8a7a6a', eyes: '#ffb040' },
+    bolt_thrower: { cloth: '#7a8a8a', trim: '#c8a060', armor: 'plate', head: 'kettle', weapon: 'xbow', skin: '#8a8a8a', eyes: '#ffb040' },
+    rust_legionary: { cloth: '#8a5a3a', trim: '#c8a060', armor: 'plate', head: 'great', weapon: 'short', off: 'tower', eyes: '#ffb040' },
+    blade_spinner: { cloth: '#b8c0c8', trim: '#f0a040', armor: 'plate', head: 'mask', weapon: 'daggers', skin: '#a0a8b0', eyes: '#ffb040', build: 0.94 },
+    mad_artificer: { cloth: '#a8661a', trim: '#f0e0a0', armor: 'leather', head: 'goggles', weapon: 'staff', top: 'spark', glow: '#ffc060', back: 'pack' },
+    arc_spark: { custom: 'wisp', cloth: '#7ad0ff', trim: '#ffffff' },
+    furnace_priest: { cloth: '#b84a1a', trim: '#f0c040', armor: 'robe', head: 'great', weapon: 'mace', off: 'book', glow: '#ff9a3a', eyes: '#ffb040' },
+    clockwork_charger: { custom: 'mount', fit: 0.84, cloth: '#8a8a9a', trim: '#f0a040', mount: { hide: '#7a7a86', mane: '#3a3a44', capa: 1, chamfron: 1, eye: '#ffb040', rider: 'clockRider' } },
+    siege_automaton: { custom: 'golem', fit: 0.8, cloth: '#6a6a5a', trim: '#f0a040', rune: '#ffb040' },
+    iron_magister: { custom: 'golem', fit: 0.78, cloth: '#3a4a5a', trim: '#7ad0ff', rune: '#7ad0ff', cracks: '#a8e0ff' },
+    // the scorched dunes
+    dune_raider: { cloth: '#c8a05a', trim: '#7a3a2a', armor: 'tunic', head: 'hood', weapon: 'sword', off: 'round' },
+    javelineer: { cloth: '#b88a4a', trim: '#f0e0b0', armor: 'tunic', head: 'hood', weapon: 'javelin', back: 'quiver' },
+    jackal: { custom: 'wolf', cloth: '#c8a868', trim: '#6a5030' },
+    scorpion: { custom: 'spider', fit: 0.84, cloth: '#8a5a2a', trim: '#f0c040', sp: { abd: 1.1, mark: 'stripe', fang: 1.4 } },
+    vulture: { custom: 'griffin', noRider: 1, fit: 0.9, cloth: '#5a4a3a', trim: '#d8c8b0' },
+    dune_lancer: { custom: 'mount', fit: 0.84, cloth: '#d8b060', trim: '#7a3a2a', mount: { hide: '#c8a878', mane: '#6a5030', rider: 'duneLancer' } },
+    sun_priest: { cloth: '#f0c040', trim: '#ffffff', armor: 'robe', head: 'circlet', weapon: 'staff', top: 'sun', glow: '#fff0a0', halo: 1 },
+    sandstone_colossus: { custom: 'golem', fit: 0.8, cloth: '#c8a870', trim: '#f0e0b0', rune: '#40d0c0' },
+    dune_wurm: { custom: 'dragon', noWings: 1, fit: 0.7, cloth: '#b8905a', trim: '#f0e0b0' },
+    buried_king: { cloth: '#d8b040', trim: '#2a7a8a', armor: 'bone', head: 'skull', weapon: 'great', skin: '#d8d0b0', crown: 1, eyes: '#ffd040', back: 'cloak', build: 1.14 },
+    // the shattered peaks
+    storm_zealot: { cloth: '#4a5aa8', trim: '#f0f6ff', armor: 'robe', head: 'hood', weapon: 'mace' },
+    spark_sprite: { custom: 'wisp', cloth: '#a8d0ff', trim: '#ffffff' },
+    cliff_lynx: { custom: 'wolf', cloth: '#a8a8b8', trim: '#5a5a6a', eye: '#a8e0ff' },
+    gale_elemental: { custom: 'elemental', cloth: '#b8d8f0', trim: '#ffffff' },
+    storm_shaman: { cloth: '#2a4ab8', trim: '#d0e4ff', armor: 'robe', head: 'antler', weapon: 'staff', top: 'spark', glow: '#9fc4ff' },
+    sky_siren: { custom: 'winged', fit: 0.9, cloth: '#b8c8f0', trim: '#ffffff', armor: 'tunic', head: 'circlet', weapon: 'claw', skin: '#e0e8f8', hair: '#f0f6ff', wings: { len: 22, cols: ['#8a9ac8', '#e0e8ff'] } },
+    cloud_giant: { cloth: '#7a8ab8', trim: '#f0f6ff', armor: 'fur', head: 'wild', weapon: 'boulder', skin: '#b8c4e0', hair: '#f0f6ff', beard: 1, rock: '#8a8e9e' },
+    thunderbird: { custom: 'griffin', noRider: 1, fit: 0.76, cloth: '#3a4a8a', trim: '#a8d0ff' },
+    storm_tyrant: { custom: 'winged', fit: 0.8, cloth: '#2a3a8a', trim: '#f0c040', armor: 'plate', head: 'horned', weapon: 'great', skin: '#a8b8e0', eyes: '#a8e0ff', build: 1.12, wings: { len: 28, cols: ['#2a3460', '#7a9ae0'] } },
+    // the glass garden
+    shardling: { cloth: '#a8e8f0', trim: '#ffffff', armor: 'bare', head: 'bald', weapon: 'claw', skin: GLASS, eyes: '#ff70c0', ears: 1, build: 0.9, spikes: '#ffffff', clawCol: '#ffffff' },
+    briar_archer: { cloth: '#3a8a5a', trim: '#f0a0c8', armor: 'leather', head: 'circlet', weapon: 'bow', back: 'quiver', skin: '#d8f0d8', hair: '#f0a0c8', ears: 1 },
+    mirror_knight: { cloth: '#d0e8f0', trim: '#ffffff', armor: 'plate', head: 'great', weapon: 'sword', off: 'kite', eyes: '#70e0ff' },
+    dream_stalker: { cloth: '#7a4a98', trim: '#f0c0ff', armor: 'leather', head: 'mask', weapon: 'daggers', back: 'cloak', eyes: '#f0a0ff', ghostly: 0.85 },
+    enchantress: { cloth: '#e080c0', trim: '#fff0f8', armor: 'robe', head: 'circlet', weapon: 'staff', top: 'star', glow: '#ffb0e0', skin: '#f8e8f0', hair: '#fff0a0', ears: 1 },
+    briar_hulk: { custom: 'treant', cloth: '#3a8a5a', trim: '#f070a0', bark: '#2a4a3a' },
+    hour_weaver: { cloth: '#3aa898', trim: '#f0e0a0', armor: 'robe', head: 'antler', weapon: 'staff', top: 'hourglass', glow: '#7ff0e0', skin: '#d8f0e8', ears: 1, build: 1.1 },
+    glass_stag: { custom: 'ox', fit: 0.9, cloth: '#c8f0f8', trim: '#70e0ff' },
+    glass_queen: { custom: 'winged', fit: 0.8, cloth: '#e0f4ff', trim: '#70e0ff', armor: 'robe', head: 'circlet', weapon: 'staff', top: 'star', glow: '#a8f0ff', skin: '#f0f8ff', hair: '#ffffff', crown: 1, eyes: '#70e0ff', build: 1.08, wings: { len: 28, cols: ['#70c8e0', '#e0ffff'] } },
+  });
 
   // a small portrait of a unit type, for the sidebars and panels (cached as an image)
   const icons = {};
@@ -1126,6 +1267,22 @@
     has: function (u) { return !!KITS[u.def.id]; },
     draw: function (ctx, u, R, sim, x, y) { draw(ctx, u, R, sim, x, y, false, false); },
     drawDown: function (ctx, u, R) { draw(ctx, u, R, null, u.x, u.y, true, false); },
-    icon: icon,
+    drawCorpse: function (ctx, u, R) { draw(ctx, u, R, null, u.x, u.y, true, true); },
+    // what a soldier drops when they fall: { w: a weapon, s: a shield }
+    gearOf: function (u) {
+      const k = KITS[u.def.id];
+      if (!k || k.custom) return null;
+      const w = k.weapon, o = k.off, hw = !!REACH[w] || w === 'spear' || w === 'lance' || w === 'short' || w === 'staff', hs = o === 'kite' || o === 'round' || o === 'tower';
+      return hw || hs ? { w: hw, s: hs } : null;
+    },
+    drawGear: function (ctx, u, R, x, y, rot, which) {
+      const k = KITS[u.def.id], s = u.r / 10 * (k.fit || 1);
+      const S = { u: u, k: k, t: R.time, id: u.id, down: true, T: tDown, P: palette(k, tDown, u.id, u.forge), walk: 0, bounce: 0, atk: -1, ready: false, cast: 0, wind: 0, breathe: 0, look: 0, loaded: false };
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+      if (which === 'w') { ctx.translate(-6, 0); weapon(ctx, S, k, k.weapon, 0); } else shield(ctx, S, k, k.off);
+      ctx.restore(); ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
+    },
+    icon: icon, KITS: KITS, SUB: SUB,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

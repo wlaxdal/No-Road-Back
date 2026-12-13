@@ -11,11 +11,11 @@
     W: 880, H: 720,        // the battlefield (the canvas); the sidebars sit left and right of it
     STAGE_W: 1280, STAGE_MAX: 1640, SIDE: 200,
     ANCHOR_SY: 540,        // screen y of the squad anchor (the middle rank): the column marches low on the screen
-    SLOT: 91, SLOT_X: 58.5, COLS: 8, ROWS: 3,   // posts are 58.5 apart across and 91 apart down the column; columns run 0..COLS-1
+    ZOOM_MIN: 0.7, SLOT: 91, SLOT_X: 58.5, COLS: 8, ROWS: 3,   // posts are 58.5 apart across and 91 apart down the column; columns run 0..COLS-1
     ROW_MIN: -1, ROW_MAX: 3, ROW_MID: 1.5,   // presets fill ranks 0-2; the rear rank (3) takes the overflow; the forward rank (-1) is only ever filled by hand
     WIDE: 36,              // a soldier this big (radius) stands across two posts side by side: slot.c is the left one
     CAM_MAX: 330,          // how far the view may slide up-field to keep a distant melee on screen
-    MARCH: 36,             // march speed px/s
+    MARCH: 45,             // march speed px/s
     SCAR_RATE: 0.08,       // fraction of damage taken that becomes a permanent scar
     SCAR_CAP: 0.6,
     DOWN_SCAR: 0.4,        // a unit struck down with less scarring than this is only knocked out of the battle...
@@ -44,11 +44,11 @@
       this.frontRow = 0;
       this.combat = false; this.calmT = 99; this.combatT = 0; this.joined = false;
       this.marchOn = false; this.marchSpeed = CFG.MARCH; this.moved = 0; this.vel = 0; this.scroll = 0;
-      this.cam = 0; this.camWant = 0; this.camT = 0;
+      this.cam = 0; this.camT = 0; this.zoom = 1; this.zoomWant = 1; this.zoomUp = 0; this.zoomUpWant = 0; this.zoomHold = 0;
       this.kind = 'atk'; this.mx = { b: Sim.mzero(), r: Sim.mzero() };   // damage meter: what is dealing damage right now; items + unowned allies
       this.grid = new U.Grid(80, 28, 40);
       this.boons = {};                 // squad-wide effects of battle items: id -> seconds left
-      this.bDmg = 0; this.bTaken = 1; this.bAs = 0; this.bSpd = 0; this.bLs = 0; this.bDodge = 0; this.bFirm = false; this.bWard = false;
+      this.bDmg = 0; this.bTaken = 1; this.bAs = 0; this.bSpd = 0; this.bLs = 0; this.bDodge = 0; this.bRegen = 0; this.bBurn = 0; this.bChill = 0;
       this.obstacles = [];
       this.fieldCount = 0;
       this.nextId = 1;
@@ -67,11 +67,11 @@
       const u = {
         id: this.nextId++, def, team, side: team, x, y, kx: 0, ky: 0, face: team === 0 ? -Math.PI / 2 : Math.PI / 2,
         r: def.r, mass: def.mass, flying: !!def.flying,
-        level: 1, xp: 0, scar: 0, affl: [], slot: null, forge: 0, grown: 0, kills: 0, name: '', inF: team === 0, leashL: 1e9,
+        level: 1, xp: 0, scar: 0, affl: [], slot: null, forge: 0, grown: 0, legs: 0, kills: 0, name: '', inF: team === 0, leashL: 1e9,
         hp: 1, maxHp: 1, baseMaxHp: 1, dmg: 0, asMul: 1, armor: 0, speed: def.speed, range: def.range, ap: 1, acd: 1, crit: 0, ls: 0, thorns: 0, regen: 0,
         scarRate: 1, dodge: 0, ward: 0, taken: 1, ten: 1, rot: 1, holy: 0, noRegen: false,
         m: {}, onHit: null, immune: null, auras: null,
-        aAs: 0, aDmg: 0, aArmor: 0, aRegen: 0,
+        aAs: 0, aDmg: 0, aArmor: 0, aRegen: 0, aAcd: 0, avN: 0,
         atkT: rand() * 0.6, abT: new Array(n), thinkT: rand() * 0.3, dotT: rand() * 0.5,
         target: null, idleT: 0,
         stun: 0, root: 0, slowT: 0, slowF: 1, burnT: 0, burnD: 0, burnSrc: null, poisT: 0, poisD: 0, poisSrc: null, fearT: 0, silT: 0,
@@ -92,7 +92,7 @@
       const d = G.UNITS[type];
       const u = this.makeUnit(d, 0, o.x !== undefined ? o.x : this.anchor.x + (rand() - 0.5) * 120, o.y !== undefined ? o.y : this.anchor.y + 96 + rand() * 24);
       u.level = 1; u.xp = 0;
-      u.scar = o.scar || 0; u.affl = o.affl ? o.affl.slice() : []; u.forge = o.forge || 0; u.grown = o.grown || 0;
+      u.scar = o.scar || 0; u.affl = o.affl ? o.affl.slice() : []; u.forge = o.forge || 0; u.grown = o.grown || 0; u.legs = o.legs || 0;
       if (o.mt) u.mt = { b: Sim.mzero(), r: Object.assign(Sim.mzero(), o.mt) };
       u.kills = o.kills || 0; u.name = o.name || ''; u.slot = o.slot || null; u.temp = !!o.temp;
       this.recalc(u); u.hp = u.maxHp;
@@ -160,34 +160,44 @@
     // squad's rear, the fallen, or an enemy already in sight down there - so no empty ground is left below the melee.
     // If soldiers push further ahead than that allows, the rear is kept and the van runs off the top. It comes back
     // when the field is clear.
+    // The view: it stays where it is, and draws back when one of your own soldiers is at its edge
+    // or just beyond it. Only so far, though: what strays further than that is left out of the picture.
     updateCam(dt) {
       this.camT -= dt;
       if (this.camT <= 0) {
-        this.camT = 0.25;
-        let want = 0;
+        this.camT = 0.2;
+        let z = 1, upF = this.zoomUpWant;
         if (this.combat) {
-          const top0 = this.anchor.y - CFG.ANCHOR_SY, bot0 = top0 + CFG.H, us = this.units;
-          let low = -1e9, any = false;
+          const top0 = this.anchor.y - CFG.ANCHOR_SY, bot0 = top0 + CFG.H, us = this.units, M = 46, ZM = CFG.ZOOM_MIN;
+          const ry = CFG.H / ZM - CFG.H, rx = (CFG.W / ZM - CFG.W) / 2;
+          let a = 0, b = 0, s = 0;
+          const see = function (u) {
+            const t = top0 + M + 14 - (u.y - u.r), d = u.y + u.r - (bot0 - M), l = M - (u.x - u.r), r = u.x + u.r - (CFG.W - M);
+            if (t > ry + 80 || d > ry + 80 || l > rx + 80 || r > rx + 80) return;         // too far gone to bring back in
+            if (t > a) a = t;
+            if (d > b) b = d;
+            if (l > s) s = l;
+            if (r > s) s = r;
+          };
           for (let i = 0; i < us.length; i++) {
             const u = us[i];
-            if (u.dead) continue;
-            if (u.team === 0) { if (!u.down && !u.summon) any = true; }
-            else if (u.y < top0 + 200 || u.y > bot0 + 20) continue;      // an enemy up-field or not yet in sight holds nothing back
-            const y = u.y + u.r;
-            if (y > low) low = y;
+            if (u.dead || u.team !== 0 || u.down) continue;
+            see(u);          // only your own: the enemy never moves the camera
           }
-          if (any) {
-            want = Math.max(0, Math.min(CFG.CAM_MAX, bot0 - 56 - low));
-            want = Math.floor(want / 20) * 20;
-            if (Math.abs(want - this.camWant) < 40 && this.camWant <= bot0 - 16 - low) want = this.camWant;   // do not hunt back and forth
-          }
+          z = Math.max(ZM, Math.min(1, CFG.H / (CFG.H + a + b), CFG.W / (CFG.W + 2 * s)));
+          z = Math.floor(z * 50 + 1e-6) / 50;
+          if (a + b > 0) upF = a / (a + b);
         }
-        this.camWant = want;
+        if (z > this.zoomWant) {                 // coming back in: only after the edges have been clear for a moment
+          this.zoomHold += 0.2;
+          if (this.zoomHold < 1.4 || z - this.zoomWant < 0.04 && z < 1) z = this.zoomWant;
+          else this.zoomHold = 1;
+        } else this.zoomHold = 0;
+        this.zoomWant = z; this.zoomUpWant = upF;
       }
-      const d = this.camWant - this.cam;
-      if (d) { const s = Math.max(-170 * dt, Math.min(170 * dt, d * Math.min(1, dt * 3))); this.cam = Math.abs(d) < 0.3 ? this.camWant : this.cam + s; }
+      if (this.zoom !== this.zoomWant) { const d = this.zoomWant - this.zoom; this.zoom = Math.abs(d) < 0.002 ? this.zoomWant : this.zoom + d * Math.min(1, dt * (d < 0 ? 4.5 : 2)); }
+      if (this.zoomUp !== this.zoomUpWant) { const d = this.zoomUpWant - this.zoomUp; this.zoomUp = Math.abs(d) < 0.004 ? this.zoomUpWant : this.zoomUp + d * Math.min(1, dt * 3); }
     }
-
     // recompute derived stats from def + level + item + relics + afflictions (+ enemy scaling)
     recalc(u) {
       const d = u.def, m = u.m;
@@ -229,7 +239,12 @@
           if (st) for (const k in st) add(G.CONSUMABLES[k].stage);
           const tr = host.g('trophy'); if (tr) m.dmg += tr * host.run.bosses;
           u.holy = host.g('holy');
-          if (d.pack) { let c = 0; const ro = host.run.roster; for (let i = 0; i < ro.length; i++) if (ro[i].def === d && ro[i] !== u && !ro[i].dead) c++; m.dmg += Math.min(d.pack.max, d.pack.per * c); }
+          if (!u.summon) {
+            const vt = host.g('veteran'); if (vt) { const v = Math.min(0.24, vt * (u.legs || 0)); m.dmg += v; m.hp += v; }
+            const mx = host.g('mixed'); if (mx) { const seen = {}, ro = host.run.roster; let c = 0; for (let i = 0; i < ro.length; i++) if (!seen[ro[i].def.id]) { seen[ro[i].def.id] = 1; c++; } m.dmg += Math.min(0.24, mx * c); }
+          }
+          if (d.avenge && u.avN) { m.dmg += d.avenge.dmg * u.avN; m.as += d.avenge.as * u.avN; }
+          if (d.pack) { let c = 0; const ro = host.run.roster; for (let i = 0; i < ro.length; i++) if (ro[i] !== u && !ro[i].dead && !ro[i].temp) c++; m.dmg += Math.min(d.pack.max, d.pack.per * c); }
         }
         m.dmg += 0.1 * u.forge; m.hp += 0.1 * u.forge; m.armor += 6 * u.forge;
       } else {
@@ -257,6 +272,9 @@
       u.ls = (d.lifesteal || 0) + m.ls + ls2;
       u.thorns = (d.thorns || 0) + m.thorns + th2;
       u.regen = (d.regen || 0) + m.regen + regen2;
+      // the share of that which comes from items (Hearty Rations): items heal by health before scars
+      u.iRegen = 0;
+      if (this.host && u.team === 0) { const st = this.host.run && this.host.run.stage; if (st) for (const k in st) { const sg = G.CONSUMABLES[k].stage; if (sg && sg.regen) u.iRegen += sg.regen; } }
       u.scarRate = (d.scarRate || 1) * Math.max(0.1, 1 + m.scar);
       u.dodge = Math.min(0.6, (d.dodge || 0) + m.dodge);
       u.ward = (d.ward || 0) + m.ward;
@@ -270,7 +288,14 @@
     isImmune(u, k) { return !!u.immune && u.immune.indexOf(k) >= 0; }
 
     // ------------------------------------------------------------------ status helpers
-    tenacity(t) { return t.team === 0 ? Math.max(0.3, 1 - this.host.g('tenacity')) : t.ten; }
+    // a soldier has been struck down: with half of them gone, a company that carries the Last Stand Standard rallies
+    fell() {
+      this.fallenN = (this.fallenN || 0) + 1;
+      // those who take up the sword of the fallen
+      if (this.combat) for (const u of this.units) { const av = u.def.avenge; if (av && u.team === 0 && !u.dead && u.avN < av.max) { u.avN++; this.recalc(u); if (this.fxOn) this.emit({ t: 'cast', x: u.x, y: u.y, r: u.r, k: 'warcry', team: 0 }); } }
+      if (!this.lastStand && this.combat && this.startN > 1 && this.fallenN * 2 >= this.startN && this.host.g('lastStand')) { this.lastStand = true; this.host.toast('Half the company is down - the rest make their stand!', 'bad'); }
+    }
+    tenacity(t) { return t.team === 0 ? 1 : t.ten; }
     stun(t, dur, src) {
       if (t.dead || this.isImmune(t, 'stun')) return;
       dur *= this.tenacity(t);
@@ -299,11 +324,13 @@
     silence(t, dur) { if (t.dead || this.isImmune(t, 'silence')) return; dur *= t.team === 0 ? 1 : Math.max(0.5, t.ten); if (dur > t.silT) t.silT = dur; }
     burn(t, dps, dur, src) {
       if (t.dead || this.isImmune(t, 'burn')) return;
+      if (src && src.team === 0) dps *= 1 + this.host.g('dotAmp');
       if (t.burnT <= 0 || dps > t.burnD) { t.burnD = dps; t.burnSrc = src; }
       if (dur > t.burnT) t.burnT = dur;
     }
     poison(t, dps, dur, src) {
       if (t.dead || this.isImmune(t, 'poison')) return;
+      if (src && src.team === 0) dps *= 1 + this.host.g('dotAmp');
       if (t.poisT <= 0 || dps > t.poisD) { t.poisD = dps; t.poisSrc = src; }
       if (dur > t.poisT) t.poisT = dur;
     }
@@ -322,7 +349,7 @@
     knock(t, nx, ny, force, src) {
       if (t.dead || t.leap || this.isImmune(t, 'knock')) return;
       if (src && src.m.knock) force *= 1 + src.m.knock;
-      if (t.team === 0) { if (this.bFirm) return; force *= Math.max(0.2, 1 - this.host.g('knockRes')); }
+      if (t.team === 0) { force *= Math.max(0.2, 1 - this.host.g('knockRes')); }
       if (t.def.boss) force *= 0.25;
       const f = force / Math.pow(t.mass, 0.75);
       t.kx += nx * f; t.ky += ny * f;
@@ -451,8 +478,15 @@
         if (large && src.m.vsLarge) mul *= 1 + src.m.vsLarge;
         if (src.m.exec && t.hp < t.maxHp * 0.35) mul *= 1 + src.m.exec;
         if (src.holy && (tt.indexOf('undead') >= 0 || tt.indexOf('demon') >= 0)) mul *= 1 + src.holy;
+        if (src.team === 0) {                    // relics that reward how, when and whom the company strikes
+          const H = this.host; let k;
+          if ((k = H.g('preyDmg')) && (t.stun > 0 || t.root > 0 || t.slowT > 0 || t.fearT > 0)) mul *= 1 + k;
+          if ((k = H.g('lordDmg')) && (t.def.boss || t.champ)) mul *= 1 + k;
+          if ((k = H.g('grudge')) && src.scar > 0) mul *= 1 + k * src.scar;
+          if ((k = H.g('cornered')) && src.hp < src.maxHp * 0.5) mul *= 1 + k;
+        }
         if (o && o.crit) crit = true;
-        else if (src.crit > 0 && o && (o.melee || o.proj) && rand() < src.crit) { crit = true; mul *= 2; }
+        else if (src.crit > 0 && o && (o.melee || o.proj) && rand() < src.crit) { crit = true; mul *= 2 + (src.team === 0 ? this.host.g('critDmg') : 0); }
         amt *= mul;
       }
       let taken = t.taken;
@@ -462,6 +496,7 @@
       if (dtype === 'phys') {
         let ar = t.armor + t.aArmor;
         if (o && o.apierce) ar *= 1 - o.apierce;
+        if (src && src.team === 0) { const k = this.host.g('pierce'); if (k) ar *= 1 - k; }
         if (ar > 0) taken *= 100 / (100 + ar); else if (ar < 0) taken *= 1 - ar / 100;
       } else if (dtype !== 'pure' && t.ward > 0) taken *= 100 / (100 + t.ward);
       amt *= taken;
@@ -480,16 +515,27 @@
       else if (!t.summon && amt > 0) { const m = this.mrec(t); m.b.taken += amt; m.r.taken += amt; }
       if (src && !src.dead && o && !o.thorn) {
         if (o.melee || o.proj) {
-          const ls = src.ls + (src.team === 0 ? this.bLs : 0);
+          let ls = src.ls + (src.team === 0 ? this.bLs : 0);
+          if (src.team === 0) { if (this.lastStand) ls += 0.15; if (t.champ || t.def.boss) ls += this.host.g('lordLs'); }
           if (ls > 0 && amt > 0 && !src.def.noHeal) { const h0 = src.hp; src.hp = Math.min(src.maxHp, src.hp + amt * ls * (o.melee ? 1 : 0.5)); if (src.team === 0 && src.hp > h0) this.mHeal(src, src.hp - h0); }
           if (o.melee && t.thorns > 0) this.damage(t, src, dealt * t.thorns, 'phys', { thorn: true });
           const list = o.onHit || src.onHit;
           if (list && !t.dead) this.applyOnHit(src, t, list, o);
+          if (src.team === 0 && t.team === 1 && !t.dead && amt > 0) {   // Fire Flasks and Frost Bomb: the squad's weapons burn and chill
+            if (this.bBurn) this.burn(t, amt * this.bBurn, 4, src);
+            if (this.bChill) this.slow(t, this.bChill, 2.5);
+          }
         }
       }
       if (this.fxOn) this.emit({ t: 'hit', x: t.x, y: t.y - t.r, n: dealt, crit, team: t.team, big: dealt > t.maxHp * 0.18, phys: dtype === 'phys', melee: !!(o && o.melee), w: src ? src.def.shape : null, arm: t.armor >= 30, blk: t.guardT > 0 });
-      if (t.hp <= 0) this.kill(t, src);
-      else if (t.team === 0) {
+      if (t.hp <= 0) {
+        if (this.fxOn) {                              // for the body: thrown away from the blow, harder for a heavy one
+          const bl = this.blastAt, ox = bl ? bl.x : src ? src.x : t.x, oy = bl ? bl.y : src ? src.y : t.y - 1;
+          const dx = t.x - ox, dy = t.y - oy, d = Math.sqrt(dx * dx + dy * dy) || 1;
+          t.kb = { x: dx / d, y: dy / d, f: Math.min(1, dealt / t.maxHp) * (bl ? 1.7 : o && o.melee ? 1 : 0.4) + (bl ? 0.5 : o && o.melee ? 0.25 : 0.08) };
+        }
+        this.kill(t, src);
+      } else if (t.team === 0) {
         if (!t.summon && !t.nearDeath && t.hp < t.maxHp * 0.15) { t.nearDeath = true; this.emit({ t: 'status', x: t.x, y: t.y, k: 'peril' }); }
       } else if (t.def.enrage && !t.enraged && t.hp < t.maxHp * t.def.enrage.at) {
         t.enraged = true; this.emit({ t: 'enrage', x: t.x, y: t.y, r: t.r });
@@ -520,11 +566,6 @@
           return;
         }
         if (t.team === 0 && !t.summon) {
-          if (this.bWard && !t.wardUsed) {                      // Phoenix Ash: nobody falls while it burns (once each)
-            t.wardUsed = true; t.hp = t.maxHp * 0.35; this.cleanse(t);
-            this.emit({ t: 'revive', x: t.x, y: t.y });
-            return;
-          }
           const al = this.teams[0];
           for (let i = 0; i < al.length; i++) {
             const p = al[i];
@@ -552,17 +593,17 @@
           if (od.explode) this.blast(t, t.side, t.x, t.y, od.explode.r, od.explode.dmg * t.ap, od.explode.dtype || 'magic', { burn: od.explode.burn, knock: 160, kind: 'fire' });
           if (od.buff) { const al = this.alliesNear(t.side, t.x, t.y, od.buff.r); for (const v of al) { this.haste(v, od.buff.haste, od.buff.dur); this.might(v, od.buff.might, od.buff.dur); } }
         }
-        if (t.champ && t.champ.explode) this.blast(t, t.side, t.x, t.y, 90, 30 * t.ap, 'magic', { burn: [6, 3], knock: 180, kind: 'fire' });
         if (t.wave) t.wave.alive--;
         if (!t.summon) this.host.onEnemyKilled(t, src);
-      } else if (!t.summon) this.host.onUnitLost(t, src);
+      } else if (!t.summon) { this.fell(); this.host.onUnitLost(t, src); }
       if (src && src.team === 0 && !src.dead && t.team === 1) { src.kills++; this.host.onKill(src, t); }
-      this.emit({ t: 'death', x: t.x, y: t.y, r: t.r, team: t.team, c: d.color, boss: !!d.boss, tags: d.tags, s: d.shape });
+      this.emit({ t: 'death', x: t.x, y: t.y, r: t.r, team: t.team, c: d.color, boss: !!d.boss, tags: d.tags, s: d.shape, u: t, kb: t.kb || null });
     }
 
     // Struck down but not killed: out of this battle, back on their feet (scarred and injured) once it is won.
     knockDown(t, src) {
       t.dead = true; t.down = true; t.hp = 0; t.charge = null; t.leap = null; t.target = null; t.h = 0;
+      if (t.team === 0 && !t.summon) this.fell();
       t.kx = 0; t.ky = 0; t.guardT = 0;
       this.cleanse(t);
       t.scar = Math.min(CFG.SCAR_CAP, t.scar + CFG.DOWN_ADD * t.scarRate);
@@ -579,7 +620,7 @@
         if (!u.down) continue;
         u.dead = false; u.down = false; u.stun = 0; u.target = null; u.idleT = 0;
         this.recalc(u);
-        u.hp = Math.max(1, u.maxHp * (hpFrac || CFG.DOWN_HP));
+        u.hp = hpFrac ? Math.max(1, Math.min(u.maxHp, u.baseMaxHp * hpFrac)) : Math.max(1, u.maxHp * CFG.DOWN_HP);      // Smelling Salts count health before scars
         if (this.units.indexOf(u) < 0) this.units.push(u);
         this.emit({ t: 'revive', x: u.x, y: u.y });
         if (this.host.onUnitUp) this.host.onUnitUp(u, clean);
@@ -591,6 +632,7 @@
       const q = [];
       this.grid.query(x, y, r + CFG.MAXR, q);
       let n = 0;
+      this.blastAt = { x, y };
       for (let i = 0; i < q.length; i++) {
         const e = q[i];
         if (e.dead || e.side === side || e.leap) continue;
@@ -612,6 +654,7 @@
         if (fx.pull && d > 12) this.knock(e, -dx / d, -dy / d, fx.pull * Math.pow(e.mass, 0.75) * Math.min(1, d / 60), null);
       }
       if (this.fxOn && !(fx && fx.quiet)) this.emit({ t: 'boom', x, y, r, k: (fx && fx.kind) || 'blast' });
+      this.blastAt = null;
       return n;
     }
 
@@ -645,7 +688,7 @@
       const p = {
         kind: pd.kind, x: u.x, y: u.y, side: u.side, src: u, dmg, dtype: u.def.dtype, r: pd.r || 4, pierce: pd.pierce || 0, apierce: pd.apierce || 0,
         knock: pd.knock || 0, life: 2, hit: null, target: t, onHit: u.onHit, arc: !!(o && o.arc), crit: !!(o && o.crit), silence: (o && o.silence) || 0, afflict: (o && o.afflict) || null,
-        lob: false, vx: 0, vy: 0, speed: pd.speed, h: 0,
+        lob: false, vx: 0, vy: 0, speed: pd.speed, h: 0, burn: pd.burn || null, poison: pd.poison || null, splash: pd.lob ? 0 : (pd.aoe || 0) * (1 + (u.m.aoe || 0)),
       };
       const dx = t.x - u.x, dy = t.y - u.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
       if (pd.lob) {
@@ -675,13 +718,18 @@
     land(p) {
       this.kind = p.mk || 'atk';
       const sp = p.spec;
-      if (p.aoe > 0) this.blast(p.src, p.side, p.tx, p.ty, p.aoe, p.dmg, p.dtype, sp ? sp : { knock: p.knock, kind: p.kind });
+      if (p.aoe > 0) this.blast(p.src, p.side, p.tx, p.ty, p.aoe, p.dmg, p.dtype, sp ? sp : { knock: p.knock, kind: p.kind, burn: p.burn, poison: p.poison });
     }
     projHit(p, e) {
       this.kind = p.mk || 'atk';
       const dg = e.dodge + (e.team === 0 ? this.bDodge : 0);
       if (dg > 0 && !p.arc && rand() < dg * 0.6) { this.emit({ t: 'miss', x: e.x, y: e.y - e.r }); return; }
       this.damage(p.src, e, p.dmg, p.dtype, { proj: true, apierce: p.apierce, onHit: p.onHit, crit: p.crit });
+      if (p.splash > 0) {                                   // a bolt that bursts: those beside the victim take half
+        const near = this.enemiesNear(p.side, e.x, e.y, p.splash);
+        for (let i = 0; i < near.length; i++) if (near[i] !== e) this.damage(p.src, near[i], p.dmg * 0.5, p.dtype, null);
+        this.emit({ t: 'ring', x: e.x, y: e.y, r: p.splash, c: '#c9f', q: 1 });
+      }
       if (e.dead) return;
       if (p.knock) { const s = Math.sqrt(p.vx * p.vx + p.vy * p.vy) || 1; this.knock(e, p.vx / s, p.vy / s, p.knock, p.src); }
       if (p.silence) this.silence(e, p.silence);
@@ -804,6 +852,8 @@
         if (b.slow) this.slow(e, b.slow[0], b.slow[1]);
         if (b.root) this.root(e, b.root, null);
         if (b.fear) this.fear(e, b.fear, null);
+        if (b.stun) this.stun(e, b.stun, null);
+        if (b.silence) this.silence(e, b.silence);
         if (b.pull && d2 > 144) { const d = Math.sqrt(d2); this.knock(e, -dx / d, -dy / d, b.pull * Math.pow(e.mass, 0.75) * Math.min(1, d / 60), null); }
       }
       this.emit({ t: 'boom', x: z.x, y: z.y, r: z.r, k: z.kind || 'fire' });
@@ -814,7 +864,7 @@
     addBoon(id, dur) { if (!(this.boons[id] > dur)) this.boons[id] = dur; this.calcBoons(); }
     clearBoons() { this.boons = {}; this.calcBoons(); }
     calcBoons() {
-      let dmg = 0, taken = 1, as = 0, spd = 0, ls = 0, dodge = 0, firm = false, ward = false;
+      let dmg = 0, taken = 1, as = 0, spd = 0, ls = 0, dodge = 0, regen = 0, burn = 0, chill = 0;
       for (const id in this.boons) {
         const b = G.CONSUMABLES[id].boon;
         if (!b) continue;
@@ -824,10 +874,11 @@
         if (b.speed) spd += b.speed;
         if (b.ls) ls += b.ls;
         if (b.dodge) dodge += b.dodge;
-        if (b.firm) firm = true;
-        if (b.ward) ward = true;
+        if (b.regen) regen += b.regen;
+        if (b.burn) burn = Math.max(burn, b.burn);
+        if (b.chill) chill = Math.max(chill, b.chill);
       }
-      this.bDmg = dmg; this.bTaken = taken; this.bAs = as; this.bSpd = spd; this.bLs = ls; this.bDodge = dodge; this.bFirm = firm; this.bWard = ward;
+      this.bDmg = dmg; this.bTaken = taken; this.bAs = as; this.bSpd = spd; this.bLs = ls; this.bDodge = dodge; this.bRegen = regen; this.bBurn = burn; this.bChill = chill;
     }
     tickBoons(dt) {
       let gone = false;
@@ -840,14 +891,15 @@
       this.mx.b = Sim.mzero();
       if (this.host.run) this.host.run.battleN = (this.host.run.battleN || 0) + 1;
       for (const u of this.units) if (u.mt) u.mt.b = Sim.mzero();
-      const sh = this.host.g('startGuard');
+      this.fallenN = 0; this.lastStand = false; this.startN = 0;      // how many soldiers began this battle, and how many of them have fallen
+      for (const u of this.units) if (u.team === 0 && !u.summon && !u.dead) this.startN++;
       const list = this.units.slice();
       for (const u of list) {
         if (u.dead) continue;
         u.idleT = 0;
         if (u.team !== 0) continue;
-        u.resUsed = false; u.rebirthUsed = false; u.nearDeath = false; u.wardUsed = false;
-        if (sh && !u.summon) this.guard(u, 1 - sh, 8);
+        u.resUsed = false; u.rebirthUsed = false; u.nearDeath = false;
+        if (u.avN) { u.avN = 0; this.recalc(u); }
         if (u.def.companion && !u.summon) {
           let has = false;
           for (const v of this.units) if (v.owner === u && !v.dead) { has = true; break; }
@@ -860,7 +912,7 @@
       let a = u.asMul * (1 + u.aAs);
       if (u.hasteT > 0) a *= u.hasteF;
       if (u.def.frenzy) a *= 1 + u.def.frenzy * (1 - u.hp / u.maxHp);
-      if (u.team === 0) a *= 1 + this.bAs;
+      if (u.team === 0) { a *= 1 + this.bAs; if (this.lastStand) a *= 1.25; }
       if (u.enraged) a *= u.def.enrage.as;
       return a;
     }
@@ -1010,7 +1062,6 @@
         c.charge = null; this.stun(c, 0.6, t); dmg *= 0.4;
         this.emit({ t: 'status', x: c.x, y: c.y, k: 'brace' });
       }
-      if (c.team === 1 && t.team === 0 && this.host.g('caltrops')) { dmg *= 0.6; this.damage(null, c, 30, 'phys', null); }
       if (c.dead) return;
       this.damage(c, t, dmg, 'phys', { melee: true });
       this.knock(t, nx, ny, ch.knock, c);
@@ -1036,18 +1087,23 @@
       if (u.guardT > 0) u.guardT -= dt;
       if (u.ghostT > 0) u.ghostT -= dt;
       if (u.root > 0) u.root -= dt;
-      if (u.summon && u.life > 0) {
-        u.life -= dt;
-        if (u.life <= 0 || (u.team === 0 && !u.keep && !this.combat && this.calmT > 2.5)) { this.kill(u, null, true); return; }
+      if (u.summon) {
+        // a summoned thing lasts as long as its time, its master and the battle do (hounds loosed on a quiet road wait for the next one)
+        let gone = false;
+        if (u.life > 0) { u.life -= dt; if (u.life <= 0) gone = true; }
+        if (u.owner && (u.owner.dead || u.owner.down)) gone = true;
+        if (u.team === 0) { if (this.combat) u.fought = true; else if (u.fought || !u.keep) gone = true; }
+        if (gone) { this.kill(u, null, true); return; }
       }
       u.dotT -= dt;
       if (u.dotT <= 0) {
         u.dotT += 0.5;
         if (u.burnT > 0) { u.burnT -= 0.5; this.kind = 'dot'; this.damage(u.burnSrc && u.burnSrc.team !== u.team ? u.burnSrc : null, u, u.burnD * 0.5, 'magic', null); this.kind = 'atk'; if (u.dead) return; }
         if (u.poisT > 0) { u.poisT -= 0.5; this.kind = 'dot'; this.damage(u.poisSrc && u.poisSrc.team !== u.team ? u.poisSrc : null, u, u.poisD * 0.5, 'magic', null); this.kind = 'atk'; if (u.dead) return; }
+        if (u.team === 0 && this.bRegen > 0 && !u.def.noHeal && u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.baseMaxHp * this.bRegen * 0.5);   // Mending Tonic: in a fight or on the march
         if (this.combat) {
           const rg = u.regen + (u.def.noHeal ? 0 : u.aRegen);
-          if (rg > 0 && u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * rg * 0.5);
+          if (rg > 0 && u.hp < u.maxHp) { const ir = Math.min(rg, u.iRegen || 0); u.hp = Math.min(u.maxHp, u.hp + (u.maxHp * (rg - ir) + u.baseMaxHp * ir) * 0.5); }
         }
         if (u.champ && u.champ.guard) { u.shT -= 0.5; if (u.shT <= 0) { u.shT = 9; this.guard(u, 1 - u.champ.guard, 4); } }
       }
@@ -1080,7 +1136,7 @@
           can = u.team === 0 ? this.combat : u.inF;
         }
         for (let i = 0; i < ab.length; i++) {
-          if (u.abT[i] > 0) { u.abT[i] -= dt; continue; }
+          if (u.abT[i] > 0) { u.abT[i] -= dt * (1 + u.aAcd); continue; }
           if (!can) continue;
           const a = ab[i];
           this.kind = 'abil';
@@ -1099,7 +1155,7 @@
 
     updateAuras() {
       const us = this.units;
-      for (let i = 0; i < us.length; i++) { const u = us[i]; u.aAs = 0; u.aDmg = 0; u.aArmor = 0; u.aRegen = 0; }
+      for (let i = 0; i < us.length; i++) { const u = us[i]; u.aAs = 0; u.aDmg = 0; u.aArmor = 0; u.aRegen = 0; u.aAcd = 0; }
       for (let i = 0; i < us.length; i++) {
         const u = us[i];
         if (u.dead || !u.auras || u.leap) continue;
@@ -1112,6 +1168,7 @@
             if (a.dmg && a.dmg > v.aDmg) v.aDmg = a.dmg;
             if (a.armor && a.armor > v.aArmor) v.aArmor = a.armor;
             if (a.regen && a.regen > v.aRegen) v.aRegen = a.regen;
+            if (a.acd && a.acd > v.aAcd) v.aAcd = a.acd;
           }
         }
       }
@@ -1143,7 +1200,6 @@
             if (u.dead || v.dead) continue;
           }
           let mu = u.mass * (u.charge ? 4 : u.moving ? 1 : 1.8), mv = v.mass * (v.charge ? 4 : v.moving ? 1 : 1.8);
-          if (this.bFirm) { if (u.team === 0) mu *= 2.5; if (v.team === 0) mv *= 2.5; }
           const ov = (rr - d) * (hostile ? 0.85 : 0.5), tot = mu + mv;
           const pu = ov * mv / tot, pv = ov * mu / tot;
           u.x -= nx * pu; u.y -= ny * pu; v.x += nx * pv; v.y += ny * pv;
@@ -1183,7 +1239,7 @@
         if (!this.joined && this.combatT > 6) this.joined = true;
       } else {
         this.calmT += dt;
-        if (this.combat && this.calmT > 0.7) { this.combat = false; this.joined = false; }
+        if (this.combat && this.calmT > 0.7) { this.combat = false; this.joined = false; this.lastStand = false; for (const u of this.units) if (u.avN) { u.avN = 0; this.recalc(u); } }
         if (!this.combat && this.calmT > 1.2 && this.downed.length) this.reviveDowned();
       }
 
@@ -1200,7 +1256,7 @@
       if (this.auraT <= 0) { this.auraT = 0.5; this.updateAuras(); }
 
       const calm = !this.combat && this.calmT > 1.0;
-      const regenMul = calm ? CFG.REGEN_OOC * (1 + this.host.g('regenMul')) * dt : 0;
+      const regenMul = calm ? CFG.REGEN_OOC * dt : 0;
       const n = us.length;
       for (let i = 0; i < n; i++) {
         const u = us[i];

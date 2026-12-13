@@ -10,22 +10,24 @@
     END_LEAD: 260,          // the last fight of a stage is sprung this far before its end
     GUARD_SHARE: 0.24,      // share of a stage's threat that waits at its end, led by a champion
     MIN_CALM: 5,          // after the field is cleared, nothing new is sprung for at least this long
-    SATCHEL: 12,            // how many battle items and camp supplies the squad can carry
-    START_CAP: 8, MAX_CAP: 30, ITEM_COST: 0.07,
+    SATCHEL: 12,            // cells in the backpack: each holds one kind of item
+    STACK: 5,               // how many of one item fit in a cell
+    START_CAP: 8, MAX_CAP: 24, ITEM_COST: 0.07,
     B0: 22, B1: 0.9, B2: 0.07, BG: 1.045, HPG: 1.02, DMGG: 1.012, G0: 60, G1: 11,
     budget: function (n) { return (BAL.B0 + BAL.B1 * n + BAL.B2 * n * n) * Math.pow(BAL.BG, n); },   // enemy threat budget of stage n (more bodies)
     hpMul: function (n) { return Math.pow(BAL.HPG, n); },                 // ...and every body gets a little tougher
     dmgMul: function (n) { return Math.pow(BAL.DMGG, n); },
-    itemCost: function (n) { return 1 + BAL.ITEM_COST * n; },             // shop prices of items rise with every stage
+    itemCost: function (n) { const late = 1 + BAL.ITEM_COST * n; return n >= 8 ? late : 0.6 + (1 + BAL.ITEM_COST * 8 - 0.6) * n / 8; },             // shop prices of items rise with every stage
     gold: function (n) { return BAL.G0 + BAL.G1 * n; },                   // expected gold dropped over stage n
     maxUnits: function (n) { return Math.min(130, 36 + n * 3); },         // body-count cap per leg (excess budget makes each enemy tougher)
+    MUSTER: 4, MUSTER_COST: 1.3,              // soldiers offered for hire at every stop
     DANGER: [0.8, 1.0, 1.3], DANGER_GOLD: [0.85, 1.0, 1.25],
     BOSS_SHARE: 0.42,       // a boss is worth this share of its leg's whole threat budget...
     BOSS_HP: 2.1,          // ...skewed towards toughness, so the fight lasts
     BOSS_ESCORT: 0.1, BOSS_LEAD: [0.14, 0.18],
     CHAMP_COST: 2.1,
     RENOWN_NEED: 10, RENOWN_STEP: 4, RENOWN_CAP: 15, RENOWN_CHAMP: 1, RENOWN_GUARD: 2, RENOWN_BOSS: 4,    // renown for slaying champions, stage guardians and lords
-    START_VALUE: 320,                                    // worth of every starting company (soldiers + gold)
+    START_VALUE: 160,                                    // worth of every starting company (soldiers + gold)
   };
 
   G.ROAD_MODS = {
@@ -53,7 +55,7 @@
     toast(text, kind) { this.fire('toast', text, kind || ''); }
     g(k) { return this.gsum[k] || 0; }
     get cap() { return Math.min(BAL.MAX_CAP, this.run.cap + this.g('cap') + (this.run.capExtra || 0)); }
-    get biome() { return G.BIOMES[this.run.biome % G.BIOMES.length]; }
+    get biome() { return G.landAt(this.run.biome, this.run.lands); }
     get leagues() { return this.run.dist / CFG.LEAGUE; }
 
     refreshRelics() {
@@ -62,13 +64,12 @@
       const s = {};
       for (const r of this.liveRelics) if (r.g) for (const k in r.g) s[k] = (s[k] || 0) + r.g[k];
       this.gsum = s;
-      if (this.sim) { this.sim.marchSpeed = CFG.MARCH * (1 + this.g('march')); this.sim.recalcTeam(); }
+      if (this.sim) { this.sim.marchSpeed = CFG.MARCH; this.sim.recalcTeam(); }
     }
     hasRelic(id) { return this.run.relics.some(r => r.id === id); }
     addRelic(id, quiet) {
       const d = G.RELICS[id];
       this.run.relics.push({ id, c: 0 });
-      if (id === 'pact_hunger') this.run.gold = 0;
       this.refreshRelics();
       if (!quiet) this.toast('Relic: ' + d.name, 'gold');
       this.fire('relic', id);
@@ -79,13 +80,35 @@
       return this.run.rng.sample(c.length ? c : G.RELIC_POOL, n || 1);
     }
     // a random battle item or camp supply; rarer ones turn up more often the farther the march has come
-    randomCons(rng, kind) {
+    randomCons(rng, kind, cat) {
       const n = this.run.legsDone;
-      const ids = G.CONS_IDS.filter(id => !kind || G.CONSUMABLES[id].use === kind);
+      const ids = G.CONS_IDS.filter(id => (!kind || G.CONSUMABLES[id].use === kind) && (!cat || (typeof cat === 'function' ? cat(G.CONSUMABLES[id]) : G.CONSUMABLES[id].cat === cat)));
       return (rng || this.run.rng).weighted(ids, id => { const c = G.CONSUMABLES[id]; return c.w * (c.price >= 45 ? 0.6 + n * 0.03 : 1); });
     }
     get bagCap() { return BAL.SATCHEL + this.g('bag'); }
-    bagCount() { let c = 0; const cs = this.run.cons; for (const k in cs) c += cs[k]; return c; }
+    bagCount() { let c = 0; const cs = this.run.cons; for (const k in cs) if (cs[k] > 0) c++; return c; }      // cells in use
+    // The backpack's cells. An item stays in the cell it was put in until it is used up or moved by hand.
+    syncSlots() {
+      const run = this.run, cap = this.bagCap;
+      const s = run.slots || (run.slots = []);
+      for (let i = 0; i < s.length; i++) if (s[i] && !(run.cons[s[i]] > 0)) s[i] = null;
+      while (s.length < cap) s.push(null);
+      while (s.length > cap && s[s.length - 1] === null) s.pop();
+      for (const id in run.cons) {
+        if (!(run.cons[id] > 0) || s.indexOf(id) >= 0) continue;
+        let k = s.indexOf(null);
+        if (k < 0) { k = s.length; s.push(null); }
+        s[k] = id;
+      }
+      return s;
+    }
+    moveSlot(a, b) {
+      const s = this.syncSlots();
+      if (a === b || !(a >= 0 && b >= 0 && a < s.length && b < s.length)) return false;
+      const t = s[a]; s[a] = s[b]; s[b] = t;
+      return true;
+    }
+    canCarry(id) { const have = this.run.cons[id] || 0; return have > 0 ? have < BAL.STACK : this.bagCount() < this.bagCap; }
     addGold(n, x, y) {
       n = Math.round(n * (1 + this.g('gold')));
       if (n <= 0) return 0;
@@ -93,14 +116,15 @@
       if (x !== undefined) this.sim.emit({ t: 'coin', x, y, n });
       return n;
     }
-    // put n of an item in the satchel; whatever does not fit is sold on the spot for a little gold. Returns how many fit.
+    // put n of an item in the backpack; whatever does not fit is sold on the spot for a little gold. Returns how many fit.
     addCons(id, n, quiet) {
       n = n || 1;
-      const room = Math.max(0, this.bagCap - this.bagCount()), take = Math.min(n, room);
-      if (take > 0) this.run.cons[id] = (this.run.cons[id] || 0) + take;
+      const have = this.run.cons[id] || 0;
+      const room = have > 0 || this.bagCount() < this.bagCap ? Math.max(0, BAL.STACK - have) : 0, take = Math.min(n, room);
+      if (take > 0) { this.run.cons[id] = have + take; this.syncSlots(); }
       if (take < n) {
         const gold = this.addGold(Math.round(G.CONSUMABLES[id].price * 0.35 * (n - take) / (1 + this.g('gold'))));
-        if (!quiet) this.toast('Satchel full: ' + G.CONSUMABLES[id].name + ' sold for ' + gold + ' gold', 'gold');
+        if (!quiet) this.toast('No room in the backpack: ' + G.CONSUMABLES[id].name + ' sold for ' + gold + ' gold', 'gold');
       }
       return take;
     }
@@ -119,34 +143,28 @@
     }
 
     // ---------------------------------------------------------------- run setup
-    // Three random starting companies of the same worth: common soldiers (a veteran or two at most) and whatever
-    // gold was not spent on them. Always at least one soldier who can hold a line.
+    // Three random starting companies of the same worth: three or four common soldiers, and whatever gold was not
+    // spent on them. Always at least one who can hold a line.
     static rollCompanies(seed) {
       const rng = new U.RNG(((seed >>> 0) ^ 0x51ed270b) >>> 0);
-      const pool = G.RECRUITABLE.filter(id => G.UNITS[id].tier <= 2);
+      const pool = G.RECRUITABLE.filter(id => G.UNITS[id].tier === 1);
       const front = pool.filter(id => G.UNITS[id].role === 'tank' || G.UNITS[id].role === 'melee');
-      const ADJ = ['Grey', 'Crooked', 'Last', 'Iron', 'Ragged', 'Sworn', 'Black', 'Lucky', 'Broken', 'Pale', 'Red', 'Wandering'];
-      const NOUN = ['Lanterns', 'Oaths', 'Ravens', 'Shields', 'Hounds', 'Banners', 'Pikes', 'Wolves', 'Candles', 'Roads', 'Brothers', 'Strangers'];
-      const out = [], names = {};
+      const out = [];
       for (let k = 0; k < 3; k++) {
         let units, spent, guard = 0;
         do {
           units = []; spent = 0;
-          const budget = rng.range(190, 250), cnt = {};
-          let t2 = 0;
-          const add = id => { units.push(id); spent += G.UNITS[id].cost; cnt[id] = (cnt[id] || 0) + 1; if (G.UNITS[id].tier === 2) t2++; };
+          const budget = rng.range(100, BAL.START_VALUE - 25), cnt = {};
+          const add = id => { units.push(id); spent += G.UNITS[id].cost; cnt[id] = (cnt[id] || 0) + 1; };
           add(rng.pick(front));
-          for (let i = 0; i < 40 && units.length < 7; i++) {
-            const ok = pool.filter(id => G.UNITS[id].cost <= budget - spent && (cnt[id] || 0) < 2 && (G.UNITS[id].tier === 1 || t2 < 2));
+          for (let i = 0; i < 40 && units.length < 4; i++) {
+            const ok = pool.filter(id => G.UNITS[id].cost <= budget - spent && (cnt[id] || 0) < 2);
             if (!ok.length) break;
-            add(rng.weighted(ok, id => G.UNITS[id].tier === 1 ? 3 : 1.4));
+            add(rng.pick(ok));
           }
-        } while ((units.length < 4 || units.filter(id => front.indexOf(id) >= 0).length < 2 || out.some(o => o.units.slice().sort().join() === units.slice().sort().join())) && guard++ < 60);
-        let name;
-        do { name = 'The ' + rng.pick(ADJ) + ' ' + rng.pick(NOUN); } while (names[name]);
-        names[name] = 1;
+        } while ((units.length < 3 || out.some(o => o.units.slice().sort().join() === units.slice().sort().join())) && guard++ < 60);
         units.sort((a, b) => G.UNITS[b].cost - G.UNITS[a].cost);
-        out.push({ id: 'c' + k, name, units, gold: BAL.START_VALUE - spent, value: BAL.START_VALUE, relic: null, kit: null });
+        out.push({ id: 'c' + k, name: 'Company ' + (k + 1), units, gold: BAL.START_VALUE - spent, value: BAL.START_VALUE, relic: null, kit: null });
       }
       return out;
     }
@@ -154,18 +172,18 @@
       seed = (seed || (Date.now() & 0x7fffffff)) >>> 0;
       G.rng = new U.RNG(seed ^ 0x9e3779b9);
       this.run = {
-        seed, rng: new U.RNG(seed), gold: wb.gold, cap: BAL.START_CAP, relics: [], cons: Object.assign({}, wb.kit || {}), stage: {}, renown: 0,
+        seed, rng: new U.RNG(seed), lands: (function () { const r = new U.RNG(seed ^ 0x51ed27); return G.BIOMES.map(function () { return r.next() < 0.5 ? 1 : 0; }); })(), gold: wb.gold, cap: BAL.START_CAP, relics: [], cons: Object.assign({}, wb.kit || {}), stage: {}, renown: 0,
         roster: [], fallen: [], legsDone: 0, biome: 0, cycle: 0, dist: 0, time: 0, kills: 0, goldEarned: 0, lost: 0, bosses: 0, recruited: 0, capBought: 0,
-        debt: null, invest: null, mods: {}, bless: { dmg: 0, hp: 0, as: 0 }, warband: wb.id, lastPoi: [], usedEvents: [], phoenixUsed: false, formation: 'line', champs: 0,
+        debt: null, invest: null, mods: {}, bless: { dmg: 0, hp: 0, as: 0 }, warband: wb.id, lastPoi: [], usedEvents: [], phoenixUsed: false, champs: 0,
       };
       this.sim = new G.Sim(this); this.leg = null; this.prevSite = null;
-      this.panels = []; this.roads = null; this.fight = null; this.waveId = 0; this.obsChunk = null;
+      this.panels = []; this.muster = null; this.roads = null; this.fight = null; this.waveId = 0; this.obsChunk = null;
       if (wb.relic) this.run.relics.push({ id: wb.relic, c: 0 });
       this.refreshRelics();
       for (const t of wb.units) this.addRecruit(t, 1, true);
-      this.applyFormation('line');
+      this.formUp();
       this.snapToSlots();
-      this.startLeg({ danger: 1, mod: null, poi: 'apothecary', known: true });
+      this.startLeg({ danger: 1, mod: null, poi: 'merchant', known: true });
       this.fire('start');
     }
     snapToSlots() {
@@ -491,7 +509,7 @@
       const ro = this.run.roster.filter(u => !u.dead);
       if (!ro.length) return;
       const u = rng.pick(ro);
-      const z = { kind: hz.kind, r: hz.r, neutral: true, native: true, warn: hz.warn || 1.6, side: -1, src: null, burst: {} };
+      const z = { kind: hz.look || hz.kind, r: hz.r, neutral: true, native: true, warn: hz.warn || 1.6, side: -1, src: null, burst: {} };
       const b = z.burst;
       z.x = U.clamp(u.x + rng.range(-50, 50), 40, CFG.W - 40); z.y = u.y + rng.range(-50, 50);
       if (hz.dmg) b.dmg = hz.dmg * dm;
@@ -503,21 +521,20 @@
       if (hz.root) b.root = hz.root;
       if (hz.pull) b.pull = hz.pull;
       if (hz.air) b.air = true;
-      if (hz.kind === 'blizzard' || hz.kind === 'rift') { z.x = an.x + rng.range(-150, 150); z.y = an.y + rng.range(-130, 70); }
+      if (hz.stun) b.stun = hz.stun;
+      if (hz.silence) b.silence = hz.silence;
+      if (hz.kind === 'blizzard' || hz.kind === 'rift' || hz.wide) { z.x = an.x + rng.range(-150, 150); z.y = an.y + rng.range(-130, 70); }
       sim.addZone(z);
     }
 
     // ---------------------------------------------------------------- sim host callbacks
     tryPhoenix(u) {
-      if (!this.g('phoenix') || this.run.phoenixUsed) return false;
-      this.run.phoenixUsed = true;
-      this.toast(u.name + ' rises from the Phoenix Ember!', 'good');
-      return true;
+      return false;                        // nothing cheats death any more
     }
     onAfflict(u, id) { this.toast(u.name + ' is ' + G.AFFLICTIONS[id].name, 'bad'); }
     onKill(src, t) {
-      const kh = this.g('killHeal');
-      if (kh && !src.summon) this.sim.heal(null, src, src.maxHp * kh);
+      const kh = this.g('killHaste');
+      if (kh && src && src.team === 0 && !src.summon && !src.dead) this.sim.haste(src, 1 + kh, 4);
     }
     onEnemyKilled(e, killer) {
       const run = this.run, rng = G.rng, d = e.def;
@@ -535,23 +552,17 @@
       } else {
         if (e.goldVal > 0 && rng.next() < 0.55) this.addGold(e.goldVal / 0.55, e.x, e.y);
       }
-      const gb = this.g('graveBell');
-      if (gb && !d.boss && rng.next() < gb) {
-        let c = 0;
-        for (const v of this.sim.units) if (v.team === 0 && v.summon && v.def.id === 'skeleton_ally' && !v.owner && !v.dead) c++;
-        if (c < 6) { const s = this.sim.spawnSummon({ team: 0, ap: 1 + 0.06 * this.leg.n, x: e.x, y: e.y }, 'skeleton_ally', e.x, e.y, 30); if (s) s.owner = null; }
-      }
     }
     onUnitDown(u) {
       this.run.downs = (this.run.downs || 0) + 1;
       this.toast(u.name + ' the ' + u.def.name + ' is struck down!', 'bad');
       this.fire('down', u);
-      if (u.def.pack) this.sim.recalcTeam();
+      this.sim.recalcTeam();
     }
     onUnitUp(u, clean) {
       if (!clean) this.sim.afflict(u, G.INJURIES[Math.floor(G.rng.next() * G.INJURIES.length)]);
       this.fire('up', u);
-      if (u.def.pack) this.sim.recalcTeam();
+      this.sim.recalcTeam();
     }
     onUnitLost(u) {
       const run = this.run;
@@ -561,7 +572,7 @@
       this.toast(u.name + ' the ' + u.def.name + ' has fallen', 'bad');
       this.fire('lost', u);
       if (this.g('martyr')) for (const v of run.roster) { if (v.dead) continue; this.sim.heal(null, v, v.maxHp * 0.15); this.sim.might(v, 1.2, 6); }
-      if (u.def.pack) this.sim.recalcTeam();
+      this.sim.recalcTeam();
     }
     onWaveCleared(w) {
       if (w.ambient) return;
@@ -612,7 +623,7 @@
         }
       }
       sim.reserves = pending;            // the battle is not over while its reserve is still to come
-      if (leg.biome.hazard && !leg.skirmish) {
+      if (leg.biome.hazard && !leg.skirmish && sim.combat) {          // the land only strikes while a battle is being fought
         leg.hazT -= dt;
         if (leg.hazT <= 0) { const e = leg.biome.hazard.every; leg.hazT = run.rng.range(e[0], e[1]) / (leg.road.danger === 2 ? 1.3 : 1); this.spawnHazard(); }
       }

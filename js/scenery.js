@@ -32,6 +32,22 @@
     blight: { tree: 'crystal', road: 'warp', tint: 'rgba(64,0,96,0.12)', weather: ['spores', 'spores', 'pulse'], birds: null,
       ground: [['vein', 12], ['crystal', 9], ['voidpool', 4], ['eyestalk', 6], ['stone', 6], ['tuft', 40]], onRoad: [['pebble', 40], ['vein', 3]], verge: 'eyestalk' },
   };
+  Object.assign(LOOK, {
+    coast: { tree: 'oak', road: 'dirt', tint: 'rgba(255,240,200,0.06)', weather: ['clear', 'clouds', 'rain', 'clouds'], birds: '#f0f0f0',
+      ground: [['tuft', 130], ['reeds', 10], ['stone', 14], ['pool', 2], ['log', 2], ['flowers', 8], ['bush', 3]], onRoad: [['pebble', 110], ['puddle', 2], ['rut', 1]], verge: 'reeds' },
+    sporewood: { tree: 'dark', road: 'dirt', tint: 'rgba(70,20,80,0.16)', weather: ['spores', 'mist', 'shafts'], birds: null, bats: 1,
+      ground: [['glowshroom', 24], ['shroom', 18], ['moss', 14], ['root', 6], ['tuft', 60], ['log', 3], ['stone', 4]], onRoad: [['litter', 70], ['pebble', 40], ['roadroot', 3]], verge: 'shroom' },
+    steppe: { tree: 'dead', road: 'dirt', tint: 'rgba(255,200,120,0.07)', weather: ['clear', 'clear', 'clouds'], birds: '#3a3024',
+      ground: [['tuft', 230], ['stone', 9], ['bone', 5], ['skull', 1], ['bush', 4], ['flowers', 5]], onRoad: [['pebble', 80], ['rut', 2]], verge: 'tuft' },
+    ruins: { tree: 'dead', road: 'flag', tint: 'rgba(60,70,60,0.1)', weather: ['mist', 'clouds', 'storm'], birds: '#1a1a1a',
+      ground: [['slab', 9], ['stone', 16], ['tuft', 90], ['moss', 10], ['fence', 2], ['bone', 3], ['root', 3]], onRoad: [['pebble', 40], ['cobble', 4]], verge: 'tuft' },
+    dunes: { tree: 'dead', road: 'dirt', tint: 'rgba(255,210,130,0.08)', weather: ['clear', 'clear', 'clear'], birds: '#2a2218',
+      ground: [['stone', 12], ['bone', 8], ['skull', 3], ['tuft', 26]], onRoad: [['pebble', 50], ['footprint', 40]], verge: 'stone' },
+    peaks: { tree: 'dead', road: 'flag', tint: 'rgba(110,130,200,0.1)', weather: ['storm', 'clouds', 'storm'], birds: '#20242c',
+      ground: [['stone', 26], ['tuft', 50], ['slab', 3], ['bone', 3], ['log', 1]], onRoad: [['pebble', 60], ['cobble', 2]], verge: 'stone' },
+    garden: { tree: 'crystal', road: 'flag', tint: 'rgba(60,200,200,0.08)', weather: ['shafts', 'spores', 'mist'], birds: '#e0ffff',
+      ground: [['flowers', 40], ['crystal', 10], ['tuft', 90], ['bush', 8], ['glowshroom', 6], ['stone', 5]], onRoad: [['pebble', 40], ['cobble', 3]], verge: 'flowers' },
+  });
   const FLOWERS = ['#f4f0d8', '#f0d060', '#e07a8a', '#b8a0f0'];
 
   // ---------------- things painted onto the ground (c: tile context; k(): next random 0..1) ----------------
@@ -59,8 +75,8 @@
     flowers: function (c, x, y, k, b) { const col = FLOWERS[(k() * 4) | 0]; for (let i = 0; i < 5; i++) { const fx = x + (k() - 0.5) * 22, fy = y + (k() - 0.5) * 16; blob(c, fx, fy, 2.2, 2.2, col); blob(c, fx, fy, 0.8, 0.8, '#e8b030'); } },
     bush: function (c, x, y, k, b) { const r = 9 + k() * 6; shadow(c, x, y, r * 1.2, r); for (let i = 0; i < 5; i++) { const a = i * TAU / 5 + k(); blob(c, x + Math.cos(a) * r * 0.55, y + Math.sin(a) * r * 0.45, r * 0.62, r * 0.56, sh(b.tree, i % 2 ? 0.08 : -0.08)); } blob(c, x - r * 0.15, y - r * 0.15, r * 0.6, r * 0.52, sh(b.tree, 0.2)); if (b.id === 'greenwood') for (let i = 0; i < 4; i++) blob(c, x + (k() - 0.5) * r * 1.3, y + (k() - 0.5) * r, 1.3, 1.3, '#c8323a'); },
     stump: function (c, x, y, k) { const r = 7 + k() * 4; shadow(c, x, y, r, r); blob(c, x, y, r, r * 0.92, '#5a4028'); blob(c, x, y - 0.6, r * 0.74, r * 0.68, '#b89462'); c.strokeStyle = '#8a6a3e'; c.lineWidth = 0.8; for (const q of [0.5, 0.26]) { c.beginPath(); c.ellipse(x, y - 0.6, r * q, r * q * 0.92, 0, 0, TAU); c.stroke(); } },
-    log: function (c, x, y, k, b) { const L = 22 + k() * 16, a = k() * 3; c.save(); c.translate(x, y); c.rotate(a); blob(c, 2, 4, L + 2, 6, 'rgba(0,0,0,0.2)'); c.fillStyle = b.id === 'frostpeak' ? '#6a5a4a' : '#5c4630'; c.strokeStyle = OUT; c.lineWidth = 1.1; c.beginPath(); c.rect(-L, -4.5, L * 2, 9); c.fill(); c.stroke(); c.strokeStyle = 'rgba(0,0,0,0.25)'; for (let i = -1; i <= 1; i++) { c.beginPath(); c.moveTo(-L + 3, i * 2.6); c.lineTo(L - 3, i * 2.6 + (k() - 0.5)); c.stroke(); } blob(c, L, 0, 2.4, 4.5, '#b89462'); if (b.id === 'frostpeak') { c.fillStyle = '#f0f6fa'; c.fillRect(-L + 2, -4.5, L * 2 - 6, 3); } c.restore(); },
-    stone: function (c, x, y, k, b) { const r = 4 + k() * 6; shadow(c, x, y, r, r * 0.8); rock(c, x, y, r, b.rock, (x * 31 + y) | 0, b.id === 'frostpeak' ? '#f0f6fa' : null); },
+    log: function (c, x, y, k, b) { const L = 22 + k() * 16, a = k() * 3; c.save(); c.translate(x, y); c.rotate(a); blob(c, 2, 4, L + 2, 6, 'rgba(0,0,0,0.2)'); c.fillStyle = (b.kin || b.id) === 'frostpeak' ? '#6a5a4a' : '#5c4630'; c.strokeStyle = OUT; c.lineWidth = 1.1; c.beginPath(); c.rect(-L, -4.5, L * 2, 9); c.fill(); c.stroke(); c.strokeStyle = 'rgba(0,0,0,0.25)'; for (let i = -1; i <= 1; i++) { c.beginPath(); c.moveTo(-L + 3, i * 2.6); c.lineTo(L - 3, i * 2.6 + (k() - 0.5)); c.stroke(); } blob(c, L, 0, 2.4, 4.5, '#b89462'); if ((b.kin || b.id) === 'frostpeak') { c.fillStyle = '#f0f6fa'; c.fillRect(-L + 2, -4.5, L * 2 - 6, 3); } c.restore(); },
+    stone: function (c, x, y, k, b) { const r = 4 + k() * 6; shadow(c, x, y, r, r * 0.8); rock(c, x, y, r, b.rock, (x * 31 + y) | 0, (b.kin || b.id) === 'frostpeak' ? '#f0f6fa' : null); },
     shroom: function (c, x, y, k, b) { for (let i = 0; i < 3; i++) { const fx = x + (k() - 0.5) * 14, fy = y + (k() - 0.5) * 10, r = 2.4 + k() * 2; blob(c, fx + 0.8, fy + 1, r, r * 0.8, 'rgba(0,0,0,0.2)'); blob(c, fx, fy, r, r * 0.9, b.id === 'mire' ? '#b8a878' : '#c8402e'); blob(c, fx - r * 0.3, fy - r * 0.2, r * 0.25, r * 0.25, '#f4ecd8'); blob(c, fx + r * 0.35, fy + r * 0.1, r * 0.18, r * 0.18, '#f4ecd8'); } },
     glowshroom: function (c, x, y, k, b, P) { for (let i = 0; i < 3; i++) { const fx = x + (k() - 0.5) * 16, fy = y + (k() - 0.5) * 12, r = 2.2 + k() * 2.2; blob(c, fx, fy, r, r * 0.9, '#3ac8b0'); blob(c, fx - r * 0.2, fy - r * 0.2, r * 0.45, r * 0.4, '#b8fff0'); } P.push({ k: 'glow', x, y, r: 15, col: '#5af0d0', a: 0.2, rate: 1.2 + k(), ph: k() * 6 }); },
     moss: function (c, x, y, k, b) { c.globalAlpha = 0.55; for (let i = 0; i < 4; i++) blob(c, x + (k() - 0.5) * 30, y + (k() - 0.5) * 20, 8 + k() * 10, 5 + k() * 7, b.id === 'mire' ? '#6a7a3a' : '#3a5a3c', k() * 3); c.globalAlpha = 1; },
@@ -74,8 +90,8 @@
     reeds: function (c, x, y, k) { c.lineWidth = 1.4; for (let i = 0; i < 6; i++) { const rx = x + (k() - 0.5) * 14, hgt = 7 + k() * 8, lean = (k() - 0.5) * 5; c.strokeStyle = i % 2 ? '#7a8a44' : '#5a6a34'; c.beginPath(); c.moveTo(rx, y); c.lineTo(rx + lean, y - hgt); c.stroke(); if (i % 3 === 0) blob(c, rx + lean, y - hgt, 1.3, 2.6, '#5a4028', lean * 0.1); } },
     headstone: function (c, x, y, k, b) { const w = 9 + k() * 5, hgt = 12 + k() * 5, lean = (k() - 0.5) * 0.3; blob(c, x + 3, y + 3, w * 0.9, 4, 'rgba(0,0,0,0.25)'); c.save(); c.translate(x, y); c.rotate(lean); c.fillStyle = sh(b.rock, -0.12); c.strokeStyle = OUT; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-w / 2, 2); c.lineTo(-w / 2, -hgt + w / 2); c.arc(0, -hgt + w / 2, w / 2, Math.PI, 0); c.lineTo(w / 2, 2); c.closePath(); c.fill(); c.stroke(); c.strokeStyle = 'rgba(0,0,0,0.35)'; c.lineWidth = 1; c.beginPath(); if (k() < 0.5) { c.moveTo(0, -hgt + 3); c.lineTo(0, -4); c.moveTo(-2.6, -hgt + 6); c.lineTo(2.6, -hgt + 6); } else { c.moveTo(-2.6, -hgt + 6); c.lineTo(2.6, -hgt + 6); c.moveTo(-2.6, -hgt + 9); c.lineTo(2.6, -hgt + 9); } c.stroke(); c.restore(); blob(c, x, y + 3, w * 0.8, 2.4, sh(b.ground, -0.2)); },
     slab: function (c, x, y, k, b) { c.save(); c.translate(x, y); c.rotate((k() - 0.5) * 0.5); c.fillStyle = 'rgba(0,0,0,0.22)'; c.fillRect(-9, -15, 22, 34); c.fillStyle = sh(b.rock, -0.05); c.strokeStyle = OUT; c.lineWidth = 1.2; c.beginPath(); c.rect(-11, -17, 22, 34); c.fill(); c.stroke(); c.fillStyle = sh(b.rock, 0.12); c.fillRect(-8, -14, 16, 28); c.strokeStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.moveTo(0, -10); c.lineTo(0, 6); c.moveTo(-4, -5); c.lineTo(4, -5); c.moveTo(-6, 12); c.lineTo(2, -2); c.stroke(); c.restore(); },
-    bone: function (c, x, y, k, b) { c.save(); c.translate(x, y); c.rotate(k() * 3); const L = 4 + k() * 4; c.strokeStyle = b.id === 'ashen' ? '#a89a8a' : '#d8d4c0'; c.lineWidth = 1.8; c.lineCap = 'round'; c.beginPath(); c.moveTo(-L, 0); c.lineTo(L, 0); c.stroke(); c.lineCap = 'butt'; c.fillStyle = c.strokeStyle; for (const s of [-1, 1]) { c.beginPath(); c.arc(s * L, -1.1, 1.3, 0, TAU); c.arc(s * L, 1.1, 1.3, 0, TAU); c.fill(); } c.restore(); },
-    skull: function (c, x, y, k, b) { const col = b.id === 'ashen' ? '#a89a8a' : '#dcd8c4'; blob(c, x + 1, y + 1.4, 4.4, 3.6, 'rgba(0,0,0,0.22)'); blob(c, x, y, 4.2, 3.8, col); blob(c, x, y + 3, 2.6, 2, col); c.fillStyle = '#1e1e22'; c.beginPath(); c.arc(x - 1.6, y + 0.4, 1.1, 0, TAU); c.arc(x + 1.6, y + 0.4, 1.1, 0, TAU); c.fill(); },
+    bone: function (c, x, y, k, b) { c.save(); c.translate(x, y); c.rotate(k() * 3); const L = 4 + k() * 4; c.strokeStyle = (b.kin || b.id) === 'ashen' ? '#a89a8a' : '#d8d4c0'; c.lineWidth = 1.8; c.lineCap = 'round'; c.beginPath(); c.moveTo(-L, 0); c.lineTo(L, 0); c.stroke(); c.lineCap = 'butt'; c.fillStyle = c.strokeStyle; for (const s of [-1, 1]) { c.beginPath(); c.arc(s * L, -1.1, 1.3, 0, TAU); c.arc(s * L, 1.1, 1.3, 0, TAU); c.fill(); } c.restore(); },
+    skull: function (c, x, y, k, b) { const col = (b.kin || b.id) === 'ashen' ? '#a89a8a' : '#dcd8c4'; blob(c, x + 1, y + 1.4, 4.4, 3.6, 'rgba(0,0,0,0.22)'); blob(c, x, y, 4.2, 3.8, col); blob(c, x, y + 3, 2.6, 2, col); c.fillStyle = '#1e1e22'; c.beginPath(); c.arc(x - 1.6, y + 0.4, 1.1, 0, TAU); c.arc(x + 1.6, y + 0.4, 1.1, 0, TAU); c.fill(); },
     candle: function (c, x, y, k, b, P) { for (let i = 0; i < 3; i++) { const cx = x + (i - 1) * 5 + (k() - 0.5) * 2, cy = y + (k() - 0.5) * 5; blob(c, cx, cy + 1, 2.8, 1.8, '#c8c0a0'); c.fillStyle = '#e8e0c0'; c.fillRect(cx - 1.3, cy - 5 - i, 2.6, 5 + i); P.push({ k: 'flame', x: cx, y: cy - 6 - i, ph: k() * 6 }); } },
     fence: function (c, x, y, k) { c.strokeStyle = '#1e1e24'; c.lineWidth = 1.6; const n = 4 + ((k() * 3) | 0), lean = (k() - 0.5) * 0.2; c.beginPath(); for (let i = 0; i < n; i++) { const px = x + i * 8; c.moveTo(px, y); c.lineTo(px + lean * 12, y - 13 - (i % 2) * 2); } c.moveTo(x - 2, y - 8); c.lineTo(x + n * 8 - 4, y - 8 + lean * 10); c.stroke(); },
     drift: function (c, x, y, k, b) { const rx = 16 + k() * 26, ry = 6 + k() * 8, rot = (k() - 0.5) * 0.6; blob(c, x + 2, y + 3, rx, ry, '#a8bccc', rot); blob(c, x, y, rx, ry, '#f4f9fc', rot); blob(c, x - rx * 0.2, y - ry * 0.25, rx * 0.5, ry * 0.4, '#ffffff', rot); },
@@ -223,7 +239,7 @@
     const x = o.x, r = o.r, L = LOOK[b.id] || LOOK.greenwood, seed = (o.x * 0.37 + (o.wy || 0) * 0.011) % 6.283;
     softSh(ctx, x + r * 0.34, y + r * 0.42, r * 1.08, r * 0.94, 0.4);
     if (o.tree) { tree(ctx, L.tree, b, x, y, r * 1.12, t, seed); return; }
-    const id = b.id, hs = ((o.x * 13 + (o.wy || 0)) | 0);
+    const id = b.kin || b.id, hs = ((o.x * 13 + (o.wy || 0)) | 0);
     rock(ctx, x, y, r, b.rock, hs, id === 'frostpeak' ? '#f0f6fa' : null);
     if (id === 'greenwood' || id === 'gloomweald' || id === 'mire') { ctx.globalAlpha = 0.75; blob(ctx, x + r * 0.3, y + r * 0.3, r * 0.42, r * 0.26, id === 'greenwood' ? '#5a8a3c' : '#3a5a3c', 0.5); ctx.globalAlpha = 1; }
     else if (id === 'ashen' || id === 'blight') {
@@ -259,7 +275,7 @@
       if (kind === 'rain' || kind === 'drizzle' || kind === 'storm') S.drops = mk(kind === 'drizzle' ? 50 : 100, rp);
       if (kind === 'mist' || kind === 'storm' || kind === 'drizzle' || kind === 'shafts') S.mist = mk(kind === 'shafts' ? 3 : 6, function () { return { x: Math.random() * W, y: Math.random() * H, rx: 200 + Math.random() * 140, ry: 44 + Math.random() * 40, v: 8 + Math.random() * 10 }; });
       if (kind === 'clear' || kind === 'clouds') { S.clouds = mk(kind === 'clouds' ? 5 : 3, function () { return { x: Math.random() * W, y: Math.random() * H, rx: 140 + Math.random() * 120, ry: 70 + Math.random() * 60 }; }); S.bugs = mk(7, rp); }
-      if (biome.id === 'gloomweald' || biome.id === 'mire') S.bugs = mk(34, rp);
+      if ((biome.kin || biome.id) === 'gloomweald' || biome.id === 'mire') S.bugs = mk(34, rp);
     }
     const kind = S.kind;
     ctx.fillStyle = L.tint; ctx.fillRect(0, 0, W, H);
@@ -314,7 +330,7 @@
     }
 
     // small lives: fireflies, butterflies
-    if (biome.id === 'gloomweald' || biome.id === 'mire') {
+    if ((biome.kin || biome.id) === 'gloomweald' || biome.id === 'mire') {
       for (const a of S.bugs) { a.x += Math.cos(t * 0.9 + a.p) * 16 * dt; a.y += Math.sin(t * 1.3 + a.p) * 16 * dt + ds; if (a.y > H + 6) { a.y = -4; a.x = Math.random() * W; } const al = 0.25 + 0.5 * Math.abs(Math.sin(t * 2 + a.p)); ctx.fillStyle = 'rgba(200,255,150,' + (al * 0.25).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(a.x, a.y, 5, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(220,255,170,' + al.toFixed(2) + ')'; ctx.beginPath(); ctx.arc(a.x, a.y, 1.3, 0, TAU); ctx.fill(); }
     } else if (kind === 'clear' || kind === 'clouds') {
       for (let i = 0; i < S.bugs.length; i++) { const a = S.bugs[i]; a.x += Math.cos(t * 0.7 + a.p) * 22 * dt + Math.sin(t * 3 + a.p) * 8 * dt; a.y += Math.sin(t * 0.9 + a.p * 2) * 20 * dt + ds; if (a.y > H + 8) { a.y = -6; a.x = Math.random() * W; } if (a.x < -8) a.x = W + 6; else if (a.x > W + 8) a.x = -6; const fl = Math.abs(Math.sin(t * 13 + a.p)) * 3.4 + 0.6; ctx.fillStyle = FLOWERS[i % 4]; ctx.beginPath(); ctx.ellipse(a.x - fl * 0.5, a.y, fl * 0.5, 2.4, 0, 0, TAU); ctx.ellipse(a.x + fl * 0.5, a.y, fl * 0.5, 2.4, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#2a2018'; ctx.fillRect(a.x - 0.4, a.y - 2, 0.8, 4); }
@@ -368,7 +384,7 @@
     nc.globalCompositeOperation = 'source-over'; nc.globalAlpha = 1; nc.clearRect(0, 0, W / 2, H / 2); nc.fillStyle = 'rgba(4,7,26,0.78)'; nc.fillRect(0, 0, W / 2, H / 2);
     nc.globalCompositeOperation = 'destination-out';
     const us = g.sim.units, t = R.time, cam = R.camY, T = R.torches || (R.torches = []); T.length = 0;
-    const hole = function (x, y, rad, a) { nc.globalAlpha = a; nc.drawImage(R.lightS, x / 2 - rad / 2, (y - cam) / 2 - rad / 2, rad, rad); };
+    const hole = function (x, y, rad, a) { nc.globalAlpha = a; const k = R.zoom || 1; rad *= k; nc.drawImage(R.lightS, ((x - W / 2) * k + W / 2) / 2 - rad / 2, (y - cam) * k / 2 - rad / 2, rad, rad); };
     let any = false;
     for (let i = 0; i < us.length; i++) {
       const u = us[i]; if (u.dead) continue;

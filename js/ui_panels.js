@@ -6,11 +6,6 @@
   const P = G.UI.prototype;
   const TC = H.TC, pct = H.pct, coin = H.coin, dot = H.dot, ic = H.ic, kv = H.kv, hpBar = H.hpBar, unitName = H.unitName, woes = H.woes, defStats = H.defStats;
   const KIND = { boon: 'Relic', order: 'Relic', cursed: 'Cursed relic', invest: 'Investment', pact: 'Pact' };
-  const DANGER_DESC = [
-    'Fewer enemies. Less gold to be had.',
-    'The ordinary dangers of the march.',
-    'Many more enemies, led by a champion. More gold - and a choice of spoils for the survivors.',
-  ];
 
   // ------------------------------------------------------------------ overlay plumbing
   P.render = function (key, html, handlers, cls) {
@@ -21,26 +16,17 @@
     const self = this;
     this.handlers = Object.assign({
       squad: function () { self.openSquad('units'); },
-      go: function () { self.leave(); },
     }, handlers || {});
     this.panelKey = key;
-    ov.classList.remove('hidden');
+    ov.classList.remove('hidden', 'stop', 'ghost');
     const nb = ov.querySelector('.pbody');
     if (nb && keep) nb.scrollTop = keep;
   };
   P.hideOverlay = function () { this.el.overlay.classList.add('hidden'); this.el.overlay.innerHTML = ''; this.panelKey = ''; };
-  P.head = function (title, sub) {
-    const g = this.g;
-    return '<div class="phead"><h2>' + title + '</h2><div class="sub">' + (sub || '') + '</div><div class="purse">' + coin(g.run.gold) + ' &nbsp; <span class="dim">Squad</span> ' + g.headcount() + '/' + g.cap + '</div></div>';
-  };
-  P.foot = function (label, extra) {
-    return '<div class="pfoot"><button class="btn" data-a="squad">Squad</button>' + (extra || '') +
-      '<span class="sp"></span>' + (label === null ? '' : '<button class="btn primary" data-a="go">' + (label || 'Move on') + '</button>') + '</div>';
-  };
   P.did = function (res, snd) {
     if (res === true) { A.play(snd || 'ui_buy', 0); this.g.save(); return true; }
-    const msg = { gold: 'Not enough gold.', full: 'Your squad is full - earn renown or dismiss someone.', sold: 'Already taken.', pact: 'Your pact forbids recruiting.', max: 'Already at the maximum.', none: 'Nothing to mend.',
-      used: 'You have already made camp.', bag: 'Your satchel is full - use something first.' }[res];
+    const msg = { gold: 'Not enough gold.', full: 'Your squad is full - earn renown or dismiss someone.', sold: 'Already taken.', max: 'Already at the maximum.', none: 'Nothing to mend.',
+      used: 'You have already made camp.', bag: 'No room for that in your backpack.' }[res];
     if (msg) this.toast(msg, 'bad');
     A.play('deny', 0);
     return false;
@@ -49,215 +35,6 @@
     if (this.g.state !== 'poi') return;
     const r = this.g.closePanel();
     if (r === 'fight') { this.hideOverlay(); A.play('warn', 0); }
-  };
-  P.onPoi = function () {
-    const g = this.g;
-    if (!g.panels.length) { g.closePanel(); return; }
-    const site = g.siteOf && g.leg ? g.siteOf(g.leg) : null, sting = site ? 's_' + site.type : null;
-    A.play(sting && A.SOUNDS[sting] ? sting : 'arrive', 0.6);
-    this.showPanel();
-  };
-  P.refreshOverlay = function () {
-    const g = this.g;
-    if (g.state !== 'poi' || this.form) return;
-    if (g.panels.length) this.showPanel(); else if (g.roads) this.showRoads();
-  };
-  P.showPanel = function () {
-    const p = this.g.panels[0];
-    if (!p) return;
-    switch (p.type) {
-      case 'recruit': this.pRecruit(p); break;
-      case 'merchant': this.pMerchant(p); break;
-      case 'apothecary': this.pApothecary(p); break;
-      case 'healer': this.pHealer(p); break;
-      case 'camp': this.pCamp(p); break;
-      case 'smith': this.pSmith(p); break;
-      case 'event': this.pEvent(p); break;
-      case 'reward': this.pReward(p); break;
-      case 'sanctuary': this.pSanctuary(p); break;
-      default: this.leave();
-    }
-  };
-
-  // ------------------------------------------------------------------ stops
-  P.offerCard = function (o, i, full) {
-    const d = G.UNITS[o.unit], tc = TC(d.tier), can = !o.sold && this.g.run.gold >= o.price && !full && !this.g.g('noRecruit');
-    return '<div class="card' + (o.sold ? ' sold' : '') + '"><div class="tier" style="background:' + tc + '"></div>' +
-      '<div class="tag" style="color:' + tc + '">' + G.TIERS[d.tier].name + ' &middot; ' + G.ROLE_NAMES[d.role] + '</div>' +
-      '<h3>' + ic(d, 34) + d.name + '</h3>' +
-      '<div class="desc">' + d.desc + '</div><div class="desc dim">' + (d.adesc || '') + '</div><div class="grow"></div>' +
-      '<div class="stat">' + defStats(d, o.level) + '</div>' +
-      '<button class="btn small ' + (can ? 'primary' : 'weak') + '" data-a="buy" data-i="' + i + '">' + (o.sold ? 'Hired' : 'Hire &middot; ' + coin(o.price)) + '</button></div>';
-  };
-  P.pRecruit = function (p) {
-    const g = this.g, self = this, full = g.headcount() >= g.cap;
-    let h = this.head('Mustering Post', G.POI.recruit.desc) + '<div class="pbody">';
-    if (g.g('noRecruit')) h += '<p class="bad" style="margin-bottom:10px">Your pact forbids you from recruiting.</p>';
-    else if (full) h += '<p class="bad" style="margin-bottom:10px">Your squad is at capacity (' + g.cap + '). Renown from slain champions, guardians and lords raises it; or dismiss someone from the Squad screen.</p>';
-    h += '<div class="row">';
-    p.offers.forEach(function (o, i) { h += self.offerCard(o, i, full); });
-    h += '</div></div>';
-    const extra = '<button class="btn" data-a="reroll">New faces &middot; ' + coin(g.rerollCost(p)) + '</button>';
-    this.render('recruit', h + this.foot('Move on', extra), {
-      buy: function (i) { self.did(g.buyUnit(p, i), 'ui_recruit'); self.showPanel(); },
-      reroll: function () { self.did(g.reroll(p), 'ui_reroll'); self.showPanel(); },
-    }, 'wide');
-  };
-  // a shelf of battle items and camp supplies for sale
-  P.consCard = function (o, i, cls) {
-    const g = this.g, c = G.CONSUMABLES[o.id], gone = !(o.left > 0), full = g.bagCount() >= g.bagCap;
-    const can = !gone && g.run.gold >= o.price && !full;
-    return '<div class="card shelf ' + (cls || '') + (gone ? ' sold' : '') + '"><div class="tag" style="color:' + G.CONS_CATS[c.cat].col + '">' + G.CONS_CATS[c.cat].name + ' &middot; ' + c.tag + '</div><h3>' + c.name + '</h3><div class="desc">' + c.desc + '</div><div class="grow"></div>' +
-      '<div class="stat">' + (gone ? 'Sold out' : o.left + ' in stock') + ' &middot; you carry ' + (g.run.cons[o.id] || 0) + '</div>' +
-      '<button class="btn small ' + (can ? 'primary' : 'weak') + '" data-a="cons" data-i="' + i + '">' + (gone ? 'Sold out' : 'Buy &middot; ' + coin(o.price)) + '</button></div>';
-  };
-  P.bagNote = function () {
-    const g = this.g, n = g.bagCount(), c = g.bagCap;
-    return '<p class="note">Your satchel holds ' + n + ' of ' + c + '.' + (n >= c ? ' <span class="bad">It is full - use something from the satchel on the right to make room.</span>' : '') +
-      ' ' + G.CAT_ORDER.map(function (k) { return '<span style="color:' + G.CONS_CATS[k].col + '">' + G.CONS_CATS[k].name + '</span>'; }).join(' &middot; ') + '. Any item can be used at any time on the march.</p>';
-  };
-  P.pMerchant = function (p) {
-    const g = this.g, self = this;
-    let h = this.head('Wandering Merchant', G.POI.merchant.desc) + '<div class="pbody">' + this.bagNote() + '<div class="row wrap">';
-    p.cons.forEach(function (o, i) { h += self.consCard(o, i, 'c3'); });
-    if (p.relic) {
-      const r = G.RELICS[p.relic.id], can = !p.relic.sold && g.run.gold >= p.relic.price;
-      h += '<div class="card shelf c3' + (p.relic.sold ? ' sold' : '') + '"><div class="tier" style="background:' + TC(5) + '"></div><div class="tag" style="color:' + TC(5) + '">' + KIND[r.kind] + '</div><h3>' + r.name + '</h3><div class="desc">' + r.desc + '</div><div class="grow"></div><button class="btn small ' + (can ? 'primary' : 'weak') + '" data-a="relic">' + (p.relic.sold ? 'Sold' : 'Buy &middot; ' + coin(p.relic.price)) + '</button></div>';
-    }
-    this.render('merchant', h + '</div></div>' + this.foot(), {
-      cons: function (i) { self.did(g.buyCons(p, i)); self.showPanel(); },
-      relic: function () { self.did(g.buyRelic(p), 'relic'); self.showPanel(); },
-    });
-  };
-  P.pApothecary = function (p) {
-    const g = this.g, self = this;
-    let h = this.head('Apothecary\'s Cart', G.POI.apothecary.desc) + '<div class="pbody">' + this.bagNote() + '<div class="row wrap">';
-    p.cons.forEach(function (o, i) { h += self.consCard(o, i, ''); });
-    this.render('apothecary', h + '</div></div>' + this.foot(), {
-      cons: function (i) { self.did(g.buyCons(p, i)); self.showPanel(); },
-    }, 'wide');
-  };
-  P.pHealer = function () {
-    const g = this.g, self = this, ro = g.run.roster;
-    let h = this.head('Healer\'s Tent', G.POI.healer.desc) + '<div class="pbody">';
-    const hurt = ro.filter(function (u) { return g.needsHeal(u); });
-    if (!hurt.length) h += '<p class="story">Your soldiers are whole. The Sisters bless your march and ask for nothing.</p>';
-    else {
-      h += '<p class="note">Scars lower a soldier\'s maximum health. Afflictions weaken them. Both stay until they are mended.</p><div class="list">';
-      ro.forEach(function (u, i) {
-        if (!g.needsHeal(u)) return;
-        const c = g.healCost(u);
-        h += '<div class="li"><span class="nm">' + unitName(u) + '</span><span class="mid">' + hpBar(u) + '<div style="margin-top:4px">' + woes(u) + '</div></span><button class="btn small ' + (g.run.gold >= c ? 'primary' : 'weak') + '" data-a="heal" data-i="' + i + '">Mend &middot; ' + coin(c) + '</button></div>';
-      });
-      h += '</div>';
-    }
-    const all = g.healAllCost();
-    const extra = hurt.length > 1 ? '<button class="btn ' + (g.run.gold >= all ? '' : 'weak') + '" data-a="all">Mend everyone &middot; ' + coin(all) + '</button>' : '';
-    this.render('healer', h + '</div>' + this.foot('Move on', extra), {
-      heal: function (i) { self.did(g.healUnit(ro[i]), 'heal'); self.showPanel(); },
-      all: function () { self.did(g.healAll(), 'aheal'); self.showPanel(); },
-    });
-  };
-  P.pCamp = function (p) {
-    const g = this.g, self = this, n = g.run.legsDone;
-    let h = this.head('Campsite', G.POI.camp.desc) + '<div class="pbody">';
-    if (p.used) {
-      const t = { rest: 'The fires burn low. Wounds are washed and bound, and for one night nobody keeps a hand on their sword.', drill: 'Until the light fails they drill: shield to shield, volley on volley. They will be better for it.', forage: 'The foragers return at dusk with full packs and a little coin from the last village.' }[p.used];
-      h += '<div class="result"><p class="story">' + t + '</p></div>';
-    } else {
-      h += '<div class="row">' +
-        '<div class="card click" data-a="camp" data-k="rest"><div class="tag good">Rest</div><h3>Bind your wounds</h3><div class="desc">Every soldier mends ' + pct(0.6 + g.g('restBonus')) + ' of their scars and shakes off one affliction.</div></div>' +
-        '<div class="card click" data-a="camp" data-k="drill"><div class="tag" style="color:var(--blue)">Drill</div><h3>Train until dark</h3><div class="desc">All units deal +3% damage for the rest of the march.</div></div>' +
-        '<div class="card click" data-a="camp" data-k="forage"><div class="tag g">Forage</div><h3>Scour the countryside</h3><div class="desc">Gain about ' + Math.round((45 + 9 * n) * (1 + g.g('gold'))) + ' gold.</div></div></div>';
-    }
-    this.render('camp', h + '</div>' + this.foot(p.used ? 'Break camp' : 'Move on without camping'), {
-      camp: function (i, el) { self.did(g.campAction(p, el.dataset.k), el.dataset.k === 'rest' ? 'aheal' : 'levelup'); self.showPanel(); },
-    }, 'narrow');
-  };
-  P.pSmith = function (p) {
-    const g = this.g, self = this, ro = g.run.roster;
-    let h = this.head('Field Forge', G.POI.smith.desc) + '<div class="pbody">';
-    if (p.cons && p.cons.length) {
-      h += '<div class="sec">From the smith\'s bench - lasts until the next stop</div><div class="row wrap">';
-      p.cons.forEach(function (o, i) { h += self.consCard(o, i, 'c3'); });
-      h += '</div>';
-    }
-    h += '<div class="sec">Temper arms and armor - +10% damage, +10% max health and +6 armor each time, three times at most</div><div class="list">';
-    ro.forEach(function (u, i) {
-      if (u.temp) return;
-      const c = g.forgeCost(u), max = u.forge >= 3;
-      h += '<div class="li"><span class="nm">' + unitName(u) + '</span><span class="mid">Tempered ' + u.forge + ' / 3</span><button class="btn small ' + (max ? 'off' : g.run.gold >= c ? 'primary' : 'weak') + '" data-a="forge" data-i="' + i + '">' + (max ? 'Finished' : 'Temper &middot; ' + coin(c)) + '</button></div>';
-    });
-    this.render('smith', h + '</div></div>' + this.foot(), {
-      cons: function (i) { self.did(g.buyCons(p, i)); self.showPanel(); },
-      forge: function (i) { self.did(g.forgeUnit(ro[i]), 'ui_forge'); self.showPanel(); },
-    });
-  };
-  P.pEvent = function (p) {
-    const g = this.g, self = this, info = g.eventInfo(p);
-    let h = this.head(info.title, '') + '<div class="pbody"><p class="story">' + info.text + '</p>';
-    if (p.done) h += '<div class="result"><p class="story">' + p.result + '</p></div>';
-    else info.choices.forEach(function (c, i) {
-      h += '<button class="btn choice' + (c.dis ? ' off' : '') + '" data-a="pick" data-i="' + i + '">' + c.label + (c.hint ? '<small>' + c.hint + '</small>' : '') + (c.dis ? '<small class="why">' + c.dis + '</small>' : '') + '</button>';
-    });
-    this.render('event', h + '</div>' + this.foot(p.done ? (g.fight ? 'To arms!' : 'Move on') : null), {
-      pick: function (i) { if (g.eventChoose(p, i)) A.play('ui_pick', 0); self.showPanel(); },
-    }, 'narrow');
-  };
-  P.rewardCard = function (o, i) {
-    const l = this.g.rewardLabel(o);
-    const c = o.kind === 'relic' ? TC(5) : o.kind === 'cons' ? G.CONS_CATS[G.CONSUMABLES[o.id].cat].col : o.kind === 'unit' ? TC(G.UNITS[o.id].tier) : '#ffd75a';
-    let sub = l.sub, extra = '';
-    if (o.kind === 'relic') sub = KIND[G.RELICS[o.id].kind];
-    if (o.kind === 'unit') { const d = G.UNITS[o.id]; sub = G.TIERS[d.tier].name + ' ' + G.ROLE_NAMES[d.role]; extra = '<div class="stat">' + defStats(d, o.level || 1) + '</div>'; }
-    return '<div class="card click" data-a="take" data-i="' + i + '"><div class="tier" style="background:' + c + '"></div><div class="tag" style="color:' + c + '">' + sub + '</div><h3>' + l.title + '</h3><div class="desc">' + l.desc + '</div><div class="grow"></div>' + extra + '</div>';
-  };
-  P.pReward = function (p) {
-    const g = this.g, self = this;
-    let h = this.head(p.title, '') + '<div class="pbody"><p class="story">' + p.text + '</p><div class="row">';
-    p.options.forEach(function (o, i) { h += self.rewardCard(o, i); });
-    this.render('reward', h + '</div></div>' + this.foot('Take nothing'), {
-      take: function (i) { const r = g.takeReward(p, i); if (r === true) { A.play('loot', 0); self.leave(); } else self.did(r); },
-    });
-  };
-  P.pSanctuary = function (p) {
-    const g = this.g, self = this;
-    let h = this.head('Sanctuary', 'The lord of this land is dead. For one night, nothing hunts you.') +
-      '<div class="pbody"><p class="story">Your soldiers rest among the spoils. Half of every scar is mended, and an affliction lifted from each. Word of the deed spreads: your renown grows.</p><div class="sec">Claim one relic from the hoard</div><div class="row">';
-    p.relics.forEach(function (id, i) { h += self.rewardCard({ kind: 'relic', id: id }, i); });
-    this.render('sanctuary', h + '</div></div>' + this.foot(p.taken ? 'March into the next land' : 'Take nothing'), {
-      take: function (i) { if (g.takeRelic(p, i)) { A.play('relic', 0); self.leave(); } },
-    });
-  };
-
-  // ------------------------------------------------------------------ the fork in the road
-  P.showRoads = function () {
-    const g = this.g, roads = g.roads, self = this;
-    if (!roads) return;
-    const boss = roads.length === 1 && roads[0].boss;
-    const k = BAL.LEGS_PER_BIOME - 1 - (g.run.legsDone % BAL.LEGS_PER_BIOME);
-    const lord = k === 1 ? 'The lord of this land waits beyond the next stop.' : 'The lord of this land is ' + k + ' stages away.';
-    let h = this.head(boss ? 'The Way is Barred' : 'A Fork in the Road', boss ? '' : (roads[0].fresh ? 'A new land lies ahead: ' + g.biome.name + '. ' : '') + lord) + '<div class="pbody">';
-    if (boss) {
-      h += '<p class="story">There is only one road from here, and ' + roads[0].bossName + ' stands upon it. Mend what you can, set your ranks, fill your satchel, and go to meet them. Beyond lies a sanctuary - and a new land.</p>' +
-        '<div class="row"><div class="card road d2"><div class="dn">' + roads[0].bossName + '</div><div class="desc">Two warbands guard the approach. Then the lord, and whatever answers their call. The march does not halt until it reaches them.</div><button class="btn primary go" data-a="road" data-i="0">Face them</button></div></div>';
-    } else {
-      h += '<div class="row">';
-      roads.forEach(function (r, i) {
-        const D = G.POI[r.poi] || G.POI.event;
-        h += '<div class="card road d' + r.danger + '"><div class="dn">' + G.DANGER_NAME[r.danger] + '</div><div class="desc">' + DANGER_DESC[r.danger] + '</div>';
-        if (r.mod) h += '<div class="mod"><b>' + G.ROAD_MODS[r.mod].name + '</b> &mdash; ' + G.ROAD_MODS[r.mod].desc + '</div>';
-        h += '<div class="grow"></div><div class="dest"><span class="dim">Leads to</span> <b>' + (r.known ? D.name : 'Somewhere unknown') + '</b><div class="desc">' + (r.known ? D.desc : 'No scout has returned from this road.') + '</div></div>' +
-          '<button class="btn primary go" data-a="road" data-i="' + i + '">Take this road</button></div>';
-      });
-      h += '</div><p class="note" style="margin:12px 0 0">The column does not stop for a fight. Every stage ends where its guardian makes a stand.</p>';
-    }
-    const run = g.run;
-    const notes = [];
-    if (run.debt) notes.push('<span class="bad">Debt: ' + run.debt.amt + ' gold due in ' + Math.max(0, run.debt.due - run.legsDone) + ' stages</span>');
-    if (run.invest) notes.push('<span class="good">Investment: ' + run.invest.amt + ' gold in ' + Math.max(0, run.invest.due - run.legsDone) + ' stages</span>');
-    if (notes.length) h += '<p style="margin-top:10px">' + notes.join(' &nbsp; ') + '</p>';
-    this.render('roads', h + '</div>' + this.foot(null), { road: function (i) { self.takeRoad(i); } }, roads.length === 3 ? '' : 'narrow');
   };
   P.takeRoad = function (i) {
     const g = this.g, self = this, road = g.roads && g.roads[i];
@@ -308,7 +85,7 @@
     if (u.temp) pills.push('<span class="pill good">Sellsword - leaves at the next stop</span>');
     if (!pills.length) pills.push('<span class="pill">Hale and whole</span>');
     h += pills.join('');
-    h += '<p class="dim" style="font-size:12.5px;margin-top:8px">' + (u.kills || 0) + ' kills. Bandages, kits and elixirs are used from the satchel, beside the field.</p>';
+    h += '<p class="dim" style="font-size:12.5px;margin-top:8px">' + (u.kills || 0) + ' kills. Bandages, kits and elixirs are used from the backpack, beside the field.</p>';
     if (atStop && g.headcount() > 1 && !u.temp) h += '<div class="sec">Discharge</div><button class="btn small danger" data-a="dismiss">' + (sq.confirm === u ? 'Really dismiss ' + u.name + '?' : 'Dismiss for ' + Math.round((d.cost || 20) * 0.25) + ' gold') + '</button>';
     return h;
   };
@@ -337,11 +114,13 @@
         const d = G.RELICS[r.id];
         let t = '';
         if (d.timer > 0) t = r.c >= d.timer ? '<div class="stat good">Fulfilled</div>' : '<div class="stat bad">' + (d.timer - r.c) + ' more stop' + (d.timer - r.c > 1 ? 's' : '') + ' until it pays</div>';
-        h += '<div class="card"><div class="tag" style="color:' + (d.kind === 'boon' || d.kind === 'order' ? TC(5) : d.kind === 'invest' ? TC(2) : '#ff8a70') + '">' + KIND[d.kind] + '</div><h3>' + d.name + '</h3><div class="desc">' + d.desc + '</div>' + t + '</div>';
+        else if (d.grows) t = '<div class="stat good">Now: ' + G.relicLive(r).now + '</div>';
+        h += '<div class="card"><div class="tag" style="color:' + (d.kind === 'boon' || d.kind === 'order' ? TC(5) : d.kind === 'invest' ? TC(2) : '#ff8a70') + '">' + KIND[d.kind] + '</div><h3 class="ih">' + (G.ItemArt ? G.ItemArt.relicImg(r.id, 40) : '') + '<span>' + d.name + '</span></h3><div class="desc">' + d.desc + '</div>' + t + '</div>';
       }
       h += '</div>';
       const b = run.bless;
       if (b && (b.dmg || b.hp || b.as)) h += '<div class="sec">Blessings</div><p>' + (b.dmg ? '+' + pct(b.dmg) + ' damage &nbsp; ' : '') + (b.hp ? '+' + pct(b.hp) + ' health &nbsp; ' : '') + (b.as ? '+' + pct(b.as) + ' attack speed' : '') + '</p>';
+      h += this.statusHTML();
     } else {
       if (!run.fallen.length) h += '<p class="dim">No one has fallen. Yet.</p>';
       h += '<div class="list">';
@@ -374,7 +153,7 @@
       '<button class="btn primary" data-a="close">Return to the march</button><button class="btn" data-a="squad">The warband</button><button class="btn" data-a="help">How to play</button>' +
       '<button class="btn" data-a="sound">Sound: ' + (A.on ? 'on' : 'off') + '</button>' +
       '<div class="vols">' + [['master', 'Volume'], ['sfx', 'Effects'], ['amb', 'Ambience'], ['music', 'Music']].map(function (v) { return '<label><span>' + v[1] + '</span><input type="range" min="0" max="100" step="1" data-vol="' + v[0] + '" value="' + Math.round(A.vols[v[0]] * 100) + '"><b>' + Math.round(A.vols[v[0]] * 100) + '</b></label>'; }).join('') + '</div>' +
-      '<button class="btn" data-a="full">Toggle fullscreen</button><button class="btn danger" data-a="quit">' + (this.quitArmed ? 'Really abandon this march?' : 'Abandon the march') + '</button>' +
+      '<button class="btn" data-a="full">Toggle fullscreen</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '<button class="btn danger" data-a="quit">' + (this.quitArmed ? 'Really abandon this march?' : 'Abandon the march') + '</button>' +
       '<p class="dim" style="font-size:12px;text-align:center;margin-top:4px">Progress is saved at every stop.</p></div></div>';
     const sl = this.el.modal.querySelectorAll('input[data-vol]');
     for (let i = 0; i < sl.length; i++) {
@@ -387,10 +166,31 @@
       help: function () { self.quitArmed = false; self.openHelp(); },
       sound: function () { A.init(); A.setOn(!A.on); self.cache = {}; self.openPause(); },
       full: function () { self.fullscreen(); },
+      dev: function () { self.quitArmed = false; self.openDev(); },
       quit: function () {
         if (!self.quitArmed) { self.quitArmed = true; self.openPause(); return; }
         self.quitArmed = false; G.clearSave(); self.closeModal(true); g.state = 'menu'; self.showMenu();
       },
+    };
+  };
+  // The dev menu: the pages that show what the game is made of. They open in a new tab, so a march under way is not lost.
+  // (The single-file build has no such pages beside it, so it has no dev menu.)
+  const DEV = typeof document !== 'undefined' && !!document.querySelector('script[src*="ui_panels"]');
+  const DEV_PAGES = [['compendium.html', 'Compendium', 'Every soldier, enemy, champion, land, item, relic, affliction, stop, road and event, by category.'],
+    ['sounds.html', 'Sounds and music', 'Every sound, the playlist of music tracks and the ambience of each land.'],
+    ['portraits.html', 'Portraits', 'The portrait of every soldier and enemy, large and at the sizes the game uses.'],
+    ['items.html', 'Item and relic pictures', 'The picture of every item and relic, large and at the sizes the game uses.'],
+    ['effects.html', 'Effects', 'Combat effects and what each item looks like.'],
+    ['sites.html', 'Sites', 'The places where stages end.']];
+  P.openDev = function () {
+    const self = this, g = this.g, inRun = !!g.run && g.state !== 'menu' && g.state !== 'over';
+    this.openModal();
+    this.el.modal.innerHTML = '<div class="panel narrow" style="width:460px"><div class="phead"><h2>Dev menu</h2><div class="sub">Each page opens in a new tab.</div></div><div class="pbody" style="display:flex;flex-direction:column;gap:9px">' +
+      DEV_PAGES.map(function (p, i) { return '<button class="btn' + (i ? '' : ' primary') + '" data-a="page" data-i="' + i + '">' + p[1] + '<br><small style="font-weight:500;opacity:.8">' + p[2] + '</small></button>'; }).join('') +
+      '</div><div class="pfoot"><span class="sp"></span><button class="btn" data-a="close">Back</button></div></div>';
+    this.mhandlers = {
+      page: function (i) { const p = DEV_PAGES[i]; if (p) window.open(p[0], '_blank'); },
+      close: function () { if (inRun) self.openPause(); else self.closeModal(); },
     };
   };
   P.openHelp = function () {
@@ -398,15 +198,15 @@
     this.openModal();
     this.el.modal.innerHTML = '<div class="panel"><div class="phead"><h2>How to March</h2><div class="sub"></div></div><div class="pbody"><div class="help">' +
       '<h3>The march</h3><p>Your warband marches north on its own and never turns back. When enemies reach the field the column halts and fights, and moves on once the last of them is down. They come from ahead and from both flanks, unannounced, and where they wait is different on every march; reinforcements can arrive in the middle of a battle. Each stage ends where its guardian - or the lord of the land - makes a stand. Beyond lies a stop.</p>' +
-      '<h3>The satchel (right)</h3><p>Items turn a fight or patch the company up, and <b>any of them can be used at any time on the march</b>, in a fight or out of one. Their colour says what they are for: <span style="color:#e8744a">offensive</span> (damage, haste, stuns, fire), <span style="color:#5aa8e8">defensive</span> (heals, shields, mending, cures), <span style="color:#b98cf0">summons</span> (hounds, a sellsword) and <span style="color:#d8c070">other</span>. Click an item or press its number. Items are never found on the road: apothecaries, merchants and forges sell them.</p>' +
-      '<h3>Formation (left)</h3><p>Whenever the field is clear - on the march or at a stop - pick a formation, or simply drag a soldier to a new post (the game pauses while you hold one). Edit posts does the same with taps. When enemies reach the field - or the land itself strikes at you - the ranks are locked until the last of them is down; after every fight the road stays quiet for a few seconds.</p>' +
+      '<h3>The backpack (right)</h3><p>Items turn a fight or patch the company up, and <b>any of them can be used at any time on the march</b>, in a fight or out of one: click it, or drag it out onto the field. Bandages dragged onto a soldier mend that soldier. Each cell holds up to 5 of one item; an item stays in its cell until it is used up, and can be dragged to another. Their colour says what they are for: <span style="color:#e8744a">offensive</span> (damage, haste, stuns, fire), <span style="color:#5aa8e8">defensive</span> (heals, shields, mending, cures), <span style="color:#b98cf0">summons</span> (hounds, a sellsword) and <span style="color:#d8c070">other</span>. Click an item to use it. A green ring means it is in effect; a dimmed one cannot be used right now. Items are never found on the road: apothecaries, merchants and forges sell them.</p>' +
+      '<h3>Posts (left)</h3><p>Every soldier stands at a post of the grid, and you decide which. Click a soldier - on the field or in the squad list - while no battle is being fought: the march pauses, the grid appears, and a click on a post or on another soldier - or dragging the soldier there - sends them there (the two trade places). Done, Esc or a click elsewhere lets the march go on. In battle the ranks are locked, but a click still shows a unit\'s details.</p>' +
       '<h3>Wounds</h3><p>Health returns between battles, but every wound leaves a scar: part of the damage is lost from maximum health until mended. A soldier struck down gets back up after the battle - badly scarred and injured. A soldier struck down while gravely scarred (40% or more, red mark) dies for good.</p>' +
-      '<h3>Mending</h3><p>Scars and afflictions are mended at Healers (for gold), Campsites (rest), the Sanctuary after each lord, or with Bandages, a Surgeon\'s Kit and Elixirs from your satchel.</p>' +
-      '<h3>Roads</h3><p>After each stop you choose a road. Perilous roads bring more enemies and a champion, but pay more gold and a choice of spoils. Quiet roads are safer and poorer. What you risk early is what carries you far: the enemy grows stronger with every stage, whether you do or not.</p>' +
-      '<h3>Growing</h3><p>Soldiers do not level up: the company grows by who you hire, what the Forge tempers, the relics you carry and the blessings you earn. Your banner holds only so many: <b>renown</b> - earned by slaying champions (1), stage guardians (2) and lords (4) - raises squad capacity, slowly and only up to 15; each new place costs more than the last. Beyond that only rare relics, pacts and chance meetings add to it (30 at the very most). Hire at Mustering Posts, temper arms at the Forge, collect relics. Cursed relics, pacts and investments hurt now and pay later.</p>' +
-      '<h3>Know your enemy</h3><p>Point at any soldier or enemy on the field (or tap it) to see everything about it: health, damage, abilities, traits and what ails it.</p>' +
-      '<h3>Damage meter (right)</h3><p>The Battle and March tabs beside Dispatches rank your soldiers by total damage dealt - in the current fight, or over the whole march - split into attacks, abilities, burn and poison, summons and other, with healing done and damage taken underneath. Point at a row for exact totals.</p>' +
-      '<h3>Controls</h3><p>1-9, 0: use the satchel item with that number &middot; E: edit posts &middot; Space: pause &middot; F: speed &middot; Tab: warband &middot; D: damage meter &middot; M: mute &middot; Esc: menu. Everything can also be clicked or tapped.</p>' +
+      '<h3>Mending</h3><p>Scars and afflictions are mended at Healers (for gold), Campsites (rest), the Sanctuary after each lord, or with Bandages, a Surgeon\'s Kit and Elixirs from your backpack.</p>' +
+      '<h3>Stops</h3><p>Nothing at a stop opens a screen. Whoever can be hired stands on the road ahead of the column; what is for sale floats above it with its price; the roads onward are the signposts at the top. Click any of them once to see what it is, and again to buy, hire or set off.</p><h3>Roads</h3><p>Every signpost shows where the road leads and how dangerous it is: one dot for a quiet road, two for the king\'s road, three for a perilous one. Perilous roads bring more enemies and a champion, but pay more gold. Quiet roads are safer and poorer. What you risk early is what carries you far: the enemy grows stronger with every stage, whether you do or not.</p>' +
+      '<h3>Growing</h3><p>Soldiers do not level up: the company grows by who you hire, what the Forge tempers, the relics you carry and the blessings you earn. Your banner holds only so many: <b>renown</b> - earned by slaying champions (1), stage guardians (2) and lords (4) - raises squad capacity, slowly and only up to 15; each new place costs more than the last. Beyond that only rare relics, pacts and chance meetings add to it (30 at the very most). Hire from the Recruits waiting at every stop, temper arms at the Forge, collect relics. Cursed relics, pacts and investments hurt now and pay later.</p>' +
+      '<h3>Know your enemy</h3><p>Click any soldier or enemy on the field (or tap it) and the left sidebar shows everything about it: health, damage, abilities, traits and what ails it.</p>' +
+      '<h3>The sidebars</h3><p>Left: your purse and relic count (click it for your relics, pacts and everything in effect), the squad - one cell per soldier, greyed cells are capacity you have not earned yet - and whoever is selected. Right: speed and pause, the menu, the backpack, then Dispatches (what has happened) and the damage meters, which rank your soldiers by damage dealt in this battle and over the whole march, split into attacks, abilities, burn and poison, summons and other, with healing done and damage taken beneath. The arrows beside the song title play the next or the last song of this land.</p>' +
+      '<h3>Controls</h3><p>Space: pause &middot; F: speed &middot; Tab: warband &middot; D: damage meters &middot; M: mute &middot; Esc: menu. Everything can also be clicked or tapped.</p>' +
       '</div></div><div class="pfoot"><span class="sp"></span><button class="btn primary" data-a="close">Understood</button></div></div>';
     this.mhandlers = { close: function () { self.closeModal(); } };
   };
@@ -419,7 +219,7 @@
     const save = G.loadSave(), best = G.loadBest();
     let h = '<div class="title"><h1>NO ROAD BACK</h1><p>March north. Fall as far from home as you can.</p></div><div class="mbtns">';
     if (save) h += '<button class="btn primary" data-a="cont">Continue the march<br><small style="font-weight:500;opacity:.85">Stage ' + (save.run.legsDone + 1) + ' &middot; ' + (save.run.dist / CFG.LEAGUE).toFixed(1) + ' leagues &middot; ' + save.roster.length + ' soldiers</small></button>';
-    h += '<button class="btn' + (save ? '' : ' primary') + '" data-a="new">New march</button><button class="btn" data-a="help">How to play</button><button class="btn" data-a="full">Fullscreen</button></div>';
+    h += '<button class="btn' + (save ? '' : ' primary') + '" data-a="new">New march</button><button class="btn" data-a="help">How to play</button><button class="btn" data-a="full">Fullscreen</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '</div>';
     h += '<div class="best">' + (best ? 'Farthest march: ' + best.leagues + ' leagues &middot; ' + best.legs + ' stages &middot; ' + best.biome : 'No march has been recorded yet.') + '</div>';
     this.el.menu.innerHTML = h;
     this.el.menu.classList.remove('hidden');
@@ -428,6 +228,7 @@
       new: function () { self.showWarbands(); },
       help: function () { self.openHelp(); },
       full: function () { self.fullscreen(); },
+      dev: function () { self.openDev(); },
     };
   };
   P.renownText = function () {
@@ -438,14 +239,12 @@
     const self = this;
     const seed = this.seed || ((Date.now() ^ (Math.random() * 0x7fffffff)) & 0x7fffffff) || 1;
     const list = G.Game.rollCompanies(seed);
-    let h = '<div class="panel wide"><div class="phead"><h2>Choose your company</h2><div class="sub">Three bands answer the call. Each is worth the same: what is not spent on soldiers comes as gold.</div></div><div class="pbody"><div class="row">';
+    const pic = function (id) { return (G.Portrait && G.Portrait.icon(id, 144)) || (G.Fig ? G.Fig.icon(id, 144) : ''); };
+    let h = '<div class="panel wide"><div class="phead"><h2>Choose your company</h2></div><div class="pbody"><div class="row">';
     list.forEach(function (w, i) {
-      const cnt = {};
-      let worth = 0;
-      for (const id of w.units) { cnt[id] = (cnt[id] || 0) + 1; worth += G.UNITS[id].cost; }
-      const us = Object.keys(cnt).map(function (id) { const d = G.UNITS[id]; return '<div class="curow">' + ic(d) + (cnt[id] > 1 ? cnt[id] + ' x ' : '') + d.name + ' <span class="dim">&middot; ' + d.role + '</span><div class="dim" style="margin:1px 0 5px 16px;font-size:11.5px">' + (d.adesc || d.desc) + '</div></div>'; }).join('');
-      h += '<div class="card click wb" data-a="wb" data-i="' + i + '"><h3>' + w.name + '</h3><div class="units" style="margin-top:6px">' + us + '</div><div class="grow"></div>' +
-        '<div class="stat">' + w.units.length + ' soldiers worth ' + worth + ' &middot; ' + coin(w.gold) + ' gold</div></div>';
+      let us = '';
+      for (const id of w.units) { const d = G.UNITS[id]; us += '<div class="wbu"><img alt="" src="' + pic(id) + '"><div><b>' + d.name + '</b><span>' + d.desc + '</span></div></div>'; }
+      h += '<div class="card click wb" data-a="wb" data-i="' + i + '">' + us + '<div class="grow"></div><div class="wbg">' + coin(w.gold) + '</div></div>';
     });
     h += '</div></div><div class="pfoot"><button class="btn" data-a="back">Back</button><span class="sp"></span></div></div>';
     this.el.menu.innerHTML = h;

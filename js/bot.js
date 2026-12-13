@@ -52,11 +52,10 @@
       // emergencies
       if (downed >= (sk >= 2 ? 1 : 2) && this.use('salts')) return;
       if (f < 0.45 && this.use('draught')) return;
-      if (f < 0.5 && hard && this.any(['ash', 'aegis', 'ironbark', 'smoke'])) return;
-      if (cc >= Math.max(2, alive * 0.3) && this.use('banner')) return;
+      if (f < 0.5 && hard && this.any(['aegis', 'ironbark', 'smoke'])) return;
       if (!hard || !s.joined || s.combatT < 1.5) return;
       // a hard fight: break their charge, then pour it on
-      if (fc >= 5 && this.any(['thunder', 'frostbomb', 'nets'])) return;
+      if (fc >= 5 && this.any(['thunder', 'frostbomb'])) return;
       if (unholy >= 4 && this.use('holywater')) return;
       if (fc >= 6 && this.use('fireflask')) return;
       if (this.any(['warhorn', 'quickoil', 'bloodwine', 'hounds'])) return;
@@ -80,8 +79,7 @@
       if (this.mendUp()) return;
       if (leg.skirmish || leg.dist > leg.length * 0.5) return;
       const tough = leg.isBoss || leg.road.danger === 2 || g.bagCount() >= g.bagCap - 1;
-      if (tough && this.any(['whetstone', 'rivets', 'rations', 'salve', 'contract'])) return;
-      if (sk >= 2 && !leg.isBoss && this.avgScar() < 0.08 && g.headcount() >= Math.min(g.cap, 8)) this.use('bounty');
+      if (tough && this.any(['whetstone', 'rivets', 'rations', 'swiftroot', 'contract'])) return;
     }
 
     // ---- stops
@@ -89,9 +87,11 @@
       const g = this.g;
       let guard = 0;
       while (g.state === 'poi' && guard++ < 20) {
+        if (g.muster && !g.muster.seen) { g.muster.seen = true; this.recruit(g.muster); }      // the recruits at every stop
         if (g.panels.length) {
           this.pois++;
           this.panel(g.panels[0]);
+          { const pr = g.panels[0].relic; if (pr && !pr.sold && g.run.gold > pr.price + 60) g.buyRelic(g.panels[0]); }      // a relic is for sale at most stops
           this.housekeeping();
           if (g.closePanel() === 'fight') return;
         } else if (g.roads) {
@@ -99,9 +99,8 @@
           const i = this.pickRoad(g.roads);
           const road = g.roads[i];
           // supplies that last a stage are worth the most when opened before it begins
-          if (this.skill >= 1 && (road.boss || road.danger === 2)) { let k = 0; while (k++ < 6 && this.any(['whetstone', 'rivets', 'rations', 'salve', 'contract'])) { /* open them all */ } }
+          if (this.skill >= 1 && (road.boss || road.danger === 2)) { let k = 0; while (k++ < 6 && this.any(['whetstone', 'rivets', 'rations', 'swiftroot', 'contract'])) { /* open them all */ } }
           this.cool = 0;
-          g.applyFormation(road.mod === 'ambush' && this.skill >= 1 ? 'box' : 'line');
           g.depart(i);
           return;
         } else return;
@@ -124,8 +123,6 @@
         if (id === 'bandage') return (sc > 0.08 ? 3 : 1) - have;
         if (id === 'kit') return sc > 0.12 ? 1 - have : 0;
         if (id === 'draught') return 2 - have;
-        if (id === 'contract') return run.gold > 220 ? 1 - have : 0;
-        if (id === 'bounty') return sk >= 2 ? 1 - have : 0;
         if (id === 'holywater') return run.gold > 160 ? 1 - have : 0;
         return (c.use === 'battle' && run.gold > 320 && sk >= 1 ? 2 : 1) - have;
       };
@@ -157,7 +154,6 @@
         case 'sanctuary': g.takeRelic(p, Math.floor(run.rng.next() * p.relics.length)); break;
         case 'recruit': this.recruit(p); break;
         case 'merchant': this.merchant(p); break;
-        case 'apothecary': this.shop(p); break;
         case 'smith': {
           const c = run.roster.filter(u => u.forge < 3 && !u.temp).sort((a, b) => this.value(b) - this.value(a));
           for (const u of c) { if (run.gold - g.forgeCost(u) < 60) break; g.forgeUnit(u); }
@@ -165,17 +161,16 @@
           break;
         }
         case 'healer': {
-          const c = run.roster.filter(u => g.needsHeal(u) && (u.scar > (this.skill >= 1 ? 0.06 : 0.2) || u.affl.length)).sort((a, b) => this.value(b) * (b.scar + 0.1 * b.affl.length) - this.value(a) * (a.scar + 0.1 * a.affl.length));
-          for (const u of c) { if (run.gold - g.healCost(u) < this.reserve()) continue; g.healUnit(u); }
+          this.shop(p);
           break;
         }
         case 'camp': {
           const sc = this.avgScar();
           const grave = run.roster.some(u => u.scar >= 0.3);
-          g.campAction(p, sc > 0.12 || (grave && this.skill >= 1) ? 'rest' : run.gold < 40 && this.skill >= 1 ? 'forage' : 'drill');
+          g.campAction(p, run.gold < 40 && this.skill >= 1 ? 'forage' : sc > 0.12 || grave ? 'eat' : 'drill');
           break;
         }
-        case 'event': this.event(p); break;
+        case 'event': this.event(p); this.shop(p); break;
       }
     }
     recruit(p) {
@@ -183,7 +178,6 @@
       let guard = 0;
       while (guard++ < 12) {
         const ro = run.roster.filter(u => !u.temp);
-        if (g.g('noRecruit')) break;
         if (ro.length >= g.cap) {
           // full: replace the weakest with a better offer
           if (this.skill >= 1) {
@@ -211,7 +205,6 @@
             if (ff > 0.6 && !isFront) s *= 1.5;
             if (d.role === 'support' && heal < 1 + ro.length / 8) s *= 1.5;
             if (d.income && run.legsDone > 8) s *= 0.4;
-            if (d.grow && run.legsDone > 14) s *= 0.6;
           }
           if (s > bs) { bs = s; bi = i; }
         });
@@ -224,7 +217,6 @@
     }
     merchant(p) {
       const g = this.g, run = g.run;
-      if (p.relic && !p.relic.sold && run.gold > p.relic.price + 60) g.buyRelic(p);
       this.shop(p);
     }
     event(p) {
@@ -255,8 +247,8 @@
       if (roads.length === 1) return 0;
       const sc = this.avgScar(), full = g.headcount() / g.cap;
       const grave = run.roster.filter(u => u.scar >= 0.3).length;
-      const want = { recruit: full < 0.9 ? 3 : (run.gold > 150 ? 2 : 0.6), merchant: run.gold > 110 ? 2 : 0.6, healer: (sc > 0.2 ? 3.5 : sc > 0.1 ? 1.5 : 0.2) + grave * 0.8, camp: (sc > 0.15 ? 3 : 1.6) + grave * 0.5, smith: run.gold > 160 ? 1.6 : 0.5,
-        apothecary: run.gold > 70 ? 1.7 : 0.5, shrine: 1.6, event: 1.4, altar: 1.2, lair: sc < 0.15 ? 1.8 : 0.3, moneylender: 1 };
+      const want = { recruit: full < 0.9 ? 3 : (run.gold > 150 ? 2 : 0.6), merchant: full < 0.9 ? 3 : run.gold > 110 ? 2 : 0.6, healer: (sc > 0.2 ? 3.5 : sc > 0.1 ? 1.5 : 0.2) + grave * 0.8, camp: (sc > 0.15 ? 3 : 1.6) + grave * 0.5, smith: run.gold > 160 ? 1.6 : 0.5,
+        shrine: 1.6, event: 1.4, altar: 1.2, lair: sc < 0.15 ? 1.8 : 0.3, moneylender: 1 };
       let bi = 0, bs = -1e9;
       roads.forEach((r, i) => {
         let s = (r.known ? (want[r.poi] || 1) : 1.3) + run.rng.next() * (this.skill >= 2 ? 0.3 : 1.2);

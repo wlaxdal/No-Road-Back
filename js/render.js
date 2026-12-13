@@ -18,9 +18,9 @@
   const BOOM_COL = { fire: '#ff8a30', blast: '#ffd080', slam: '#d8c8a0', frost: '#a8e4ff', roots: '#7fbf50', holy: '#fff0a0', grave: '#9a9ab0', meteor: '#ff6a20', blizzard: '#c8ecff', vortex: '#a060e0', acid: '#b8e040',
     web: '#e8e8f0', gas: '#a8c850', vent: '#ff7a20', rift: '#a060e0', time: '#7fe6dc' };
   // battle items and camp supplies: the colour of the signal that goes up when one is used
-  const ITEM_COL = { draught: '#7dfa8a', warhorn: '#ffb040', ironbark: '#8ecbff', quickoil: '#fff08c', aegis: '#bfe4ff', bloodwine: '#ff6a7a', berserk: '#ff5030', smoke: '#c8c8c8', ash: '#fff6c0',
-    banner: '#a8f0a0', salts: '#fff6c0', hounds: '#cfa070', fireflask: '#ff8a30', frostbomb: '#a8e4ff', thunder: '#fff0a0', nets: '#d8d0b0', holywater: '#fff6c0' };
-  const ITEM_FLASH = { fireflask: [255, 120, 40], frostbomb: [150, 215, 255], thunder: [255, 244, 170], nets: [210, 200, 170], holywater: [255, 246, 192] };
+  const ITEM_COL = { draught: '#7dfa8a', warhorn: '#ffb040', ironbark: '#8ce696', quickoil: '#fff08c', aegis: '#bfe4ff', bloodwine: '#ff6a7a', berserk: '#ff5030', smoke: '#c8c8c8',
+    banner: '#a8f0a0', salts: '#fff6c0', hounds: '#cfa070', fireflask: '#ff8a30', frostbomb: '#a8e4ff', thunder: '#fff0a0', holywater: '#fff6c0' };
+  const ITEM_FLASH = { thunder: [255, 244, 170], holywater: [255, 246, 192] };
 
   function rgba(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
   function shade(hex, f) {            // lighten (f>0) or darken (f<0) a #rrggbb colour
@@ -44,9 +44,9 @@
       this.fade = 0; this.fadeDir = 0; this.card = null;
       this.amb = [];
       this.list = [];
-      this.ui = { form: false, quick: false, sel: null, drag: null, hover: null, hoverU: null, mx: 0, my: 0 };
+      this.ui = { form: false, sel: null, hover: null, hoverU: null, drag: null, dx: 0, dy: 0 };
       this.onFx = null;               // audio hook
-      this.camY = 0; this.scroll = 0; this.lastScroll = null; this.ds = 0;
+      this.camY = 0; this.zoom = 1; this.viewH = CFG.H; this.viewL = 0; this.scroll = 0; this.lastScroll = null; this.ds = 0;
       this.acc = 0;                   // simulated time still owed to the world (set by the frame loop): the ground glides on by that much
       this.flashT = 0; this.flashC = null; this.dustT = 0;
     }
@@ -157,7 +157,7 @@
           case 'enrage': P.push({ k: 'ring', x: e.x, y: e.y, r0: e.r, r1: e.r + 60, life: 0.7, max: 0.7, c: '#ff3020', w: 4 }); P.push({ k: 'text', x: e.x, y: e.y - e.r - 10, vy: -16, life: 1.4, max: 1.4, s: 'ENRAGED', c: '#ff4030', size: 14 }); break;
           case 'item': {
             const c = ITEM_COL[e.k] || (e.battle ? '#ffd080' : '#a8f0a0');
-            P.push({ k: 'text', x: e.x, y: e.y - 92, vy: -14, life: 1.5, max: 1.5, s: G.CONSUMABLES[e.k].name, c, size: 15 });
+            P.push({ k: 'text', x: e.x, y: e.y - (e.one ? 14 : 92), vy: -14, life: 1.5, max: 1.5, s: G.CONSUMABLES[e.k].name, c, size: e.one ? 11 : 15 });
             if (ITEM_FLASH[e.k]) { this.flashC = ITEM_FLASH[e.k]; this.flashT = 0.45; }
             break;
           }
@@ -208,14 +208,25 @@
       let ds = this.lastScroll === null ? 0 : scroll - this.lastScroll;
       if (ds < 0 || ds > 60) ds = 0;
       this.lastScroll = scroll; this.ds = ds; this.lead = lead;
-      let camY = sim.anchor.y - CFG.ANCHOR_SY - sim.cam;
-      camY = this.camY = camY - this.lordStep(dt, camY);
+      // the view draws back (sim.zoom below 1) when the fight spills over its edges: more of the land shows on every side
+      const z = this.zoom = sim.zoom || 1, vh = this.viewH = CFG.H / z, vl = this.viewL = CFG.W / 2 - CFG.W / (2 * z);
+      let camY = sim.anchor.y - CFG.ANCHOR_SY;
+      camY -= this.lordStep(dt, camY);
+      camY = this.camY = camY - (vh - CFG.H) * (sim.zoomUp || 0);
+      if (z !== 1) { ctx.translate(CFG.W / 2, 0); ctx.scale(z, z); ctx.translate(-CFG.W / 2, 0); }
       ctx.translate(Math.round(sx), Math.round(sy) - camY);
 
       // ground (a flat fill underneath hides the hairline between two tiles at fractional offsets)
-      ctx.fillStyle = biome.ground; ctx.fillRect(-20, camY - 20, CFG.W + 40, CFG.H + 40);
-      const c0 = Math.floor((camY - 20 - scroll) / 400), c1 = Math.floor((camY + CFG.H + 20 - scroll) / 400);
+      ctx.fillStyle = biome.ground; ctx.fillRect(vl - 20, camY - 20, CFG.W / z + 40, vh + 40);
+      const c0 = Math.floor((camY - 20 - scroll) / 400), c1 = Math.floor((camY + vh + 20 - scroll) / 400);
       for (let ci = c0; ci <= c1; ci++) ctx.drawImage(this.tile(ci), 0, ci * 400 + scroll, CFG.W, 400.6);
+      if (z < 1) {                              // beyond the field's edges: the same land, mirrored and in shadow
+        for (let k = 0; k < 2; k++) {
+          ctx.save(); ctx.translate(k ? 2 * CFG.W : 0, 0); ctx.scale(-1, 1);
+          for (let ci = c0; ci <= c1; ci++) ctx.drawImage(this.tile(ci), 0, ci * 400 + scroll, CFG.W, 400.6);
+          ctx.restore();
+        }
+      }
       for (let ci = c0; ci <= c1; ci++) G.Scene.props(ctx, this.tile(ci).props, ci * 400 + scroll, this.time);
 
       // a little dust under marching boots
@@ -233,12 +244,12 @@
       this.drawPoi(ctx, g, leg, false);
       this.drawParts(ctx, dt, true);
       G.Vfx.zones(ctx, sim, this);
-      if (this.ui.form || this.ui.quick) this.drawSlots(ctx, g);
+      if (this.ui.form) this.drawSlots(ctx, g);
 
       // y-sorted bodies: units, downed, obstacles
       const L = this.list; L.length = 0;
-      const top = camY - 60, bot = camY + CFG.H + 60;
-      for (const u of sim.units) if (!u.dead && u.y > top && u.y < bot && u.x > -70 && u.x < CFG.W + 70) L.push(u);
+      const top = camY - 60, bot = camY + vh + 60;
+      for (const u of sim.units) if (!u.dead && u.y > top && u.y < bot && u.x > vl - 70 && u.x < CFG.W - vl + 70) L.push(u);
       for (const u of sim.downed) if (u.down) L.push(u);
       if (g.syncObstacles) g.syncObstacles();
       const obs = sim.obstacles;
@@ -255,7 +266,16 @@
       G.Vfx.hazards(ctx, sim, this, dt);
       this.drawParts(ctx, dt, false);
       this.drawBars(ctx, L, sim);
-      if (this.ui.form || this.ui.quick) this.drawFormUi(ctx, g);
+      if (z < 0.999) {                          // beyond the field's edges the land is lost in fog: it thickens outwards and nothing ends in a hard line
+        const m = -vl + 20, y0 = camY - 20, hh = vh + 40, IN = 46;
+        const fs = Math.min(1, (1 - z) / 0.06); ctx.globalAlpha = fs * fs * (3 - 2 * fs);      // the fog gathers and thins with the zoom, so it never pops in or out
+        for (let k = 0; k < 2; k++) {
+          const x0 = k ? CFG.W - IN : IN, x1 = k ? CFG.W + m : -m, gr = ctx.createLinearGradient(x0, 0, x1, 0), f = IN / (IN + m);
+          gr.addColorStop(0, 'rgba(14,17,24,0)'); gr.addColorStop(f, 'rgba(14,17,24,0.5)'); gr.addColorStop(Math.min(1, f + (1 - f) * 0.45), 'rgba(14,17,24,0.9)'); gr.addColorStop(1, 'rgba(14,17,24,1)');
+          ctx.fillStyle = gr; ctx.fillRect(Math.min(x0, x1), y0, IN + m, hh);
+        }
+        ctx.globalAlpha = 1;
+      }
 
       ctx.setTransform(q, 0, 0, q, 0, 0);
       this.drawAmbience(ctx, dt, biome, leg);
@@ -284,7 +304,7 @@
       const L = this.sites, S = G.Sites;
       for (let i = 0; i < L.length; i++) {
         const s = L[i], y = s.wy + this.scroll;
-        if (y < this.camY - S.HALF - 40 || y > this.camY + CFG.H + S.HALF + 40) continue;
+        if (y < this.camY - S.HALF - 40 || y > this.camY + this.viewH + S.HALF + 40) continue;
         const layer = this.siteLayer(s.type, s.biome);
         if (!over) ctx.drawImage(layer, 0, y - S.HALF, CFG.W, S.HALF * 2);
         S.anim(ctx, layer.anim, CFG.W / 2, y, this.time, over);
@@ -338,7 +358,7 @@
       const zs = sim.zones, t = this.time;
       for (let i = 0; i < zs.length; i++) {
         const z = zs[i];
-        if (z.y < this.camY - 200 || z.y > this.camY + CFG.H + 200) continue;
+        if (z.y < this.camY - 200 || z.y > this.camY + this.viewH + 200) continue;
         const col = ZONE_COL[z.kind] || [200, 200, 200];
         if (z.warn > 0) {                         // telegraph: closing ring
           const f = 0.5 + 0.5 * Math.sin(t * 14);
@@ -423,6 +443,7 @@
     }
 
     drawUnit(ctx, u, sim) {
+      if (this.ui.dropU === u) { ctx.strokeStyle = '#7dfa8a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(u.x, u.y, u.r * 1.5, 0, TAU); ctx.stroke(); ctx.fillStyle = 'rgba(125,250,138,0.18)'; ctx.fill(); }      // an item is held over this soldier
       const d = u.def, r = u.r, x = u.x, lift = u.flying ? 12 + Math.sin(this.time * 3 + u.id) * 2 : 0, y = u.y - (u.h || 0) - lift;
       const fig = G.Fig.has(u);
       // shadow
@@ -594,7 +615,10 @@
           ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(u.x, u.y, u.r + 5, 0, TAU); ctx.stroke();
           if (u.range > 60 && !u.down) { ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.setLineDash([6, 8]); ctx.beginPath(); ctx.arc(u.x, u.y, u.range, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
         }
-        if (u === sel) { ctx.strokeStyle = '#ffe45a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(u.x, u.y, u.r + 6, 0, TAU); ctx.stroke(); }
+        if (u === sel) {                         // the selected unit, and how far it can reach
+          ctx.strokeStyle = '#ffe45a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(u.x, u.y, u.r + 6, 0, TAU); ctx.stroke();
+          if (u.range > 60 && !u.down) { ctx.strokeStyle = 'rgba(255,228,90,0.25)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 8]); ctx.beginPath(); ctx.arc(u.x, u.y, u.range, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
+        }
         if (u.down) continue;
         const player = u.team === 0;
         G.Vfx.status(ctx, u, u.x, u.y - (u.h || 0) - (u.flying ? 12 : 0) - u.r - (d.boss ? 40 : player ? 20 : 18), this.time);
@@ -674,7 +698,7 @@
     // ------------------------------------------------------------------ formation editor overlay
     drawSlots(ctx, g) {
       const sim = g.sim, sp = CFG.SLOT * sim.spread, spx = CFG.SLOT_X * sim.spread, ui = this.ui;
-      const held = ui.drag || ui.sel, wide = !!held && held.def.wide, hc = ui.hover ? (wide ? Math.min(ui.hover.c, CFG.COLS - 2) : ui.hover.c) : -9;
+      const held = ui.sel, wide = !!held && held.def.wide, hc = ui.hover ? (wide ? Math.min(ui.hover.c, CFG.COLS - 2) : ui.hover.c) : -9;
       for (let r = CFG.ROW_MIN; r <= CFG.ROW_MAX; r++) for (let c = 0; c < CFG.COLS; c++) {
         const x = sim.anchor.x + (c - (CFG.COLS - 1) / 2) * spx, y = sim.anchor.y + (r - CFG.ROW_MID) * sp;
         const hov = ui.hover && ui.hover.r === r && (c === hc || (wide && c === hc + 1));
@@ -683,17 +707,11 @@
         ctx.beginPath(); ctx.arc(x, y, 18, 0, TAU); ctx.stroke();
         if (hov) { ctx.fillStyle = 'rgba(255,228,90,0.18)'; ctx.fill(); }
       }
+      if (ui.drag) { const u = ui.drag; ctx.globalAlpha = 0.6; ctx.fillStyle = u.def.color; ctx.strokeStyle = '#ffe45a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ui.dx, ui.dy, u.r, 0, TAU); ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1; }
       ctx.font = '600 11px system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255,255,255,0.7)';
       ctx.fillText('FRONT', sim.anchor.x - (CFG.COLS / 2 + 0.2) * spx, sim.anchor.y + (CFG.ROW_MIN - CFG.ROW_MID) * sp + 4);
       ctx.fillText('REAR', sim.anchor.x - (CFG.COLS / 2 + 0.2) * spx, sim.anchor.y + (CFG.ROW_MAX - CFG.ROW_MID) * sp + 4);
     }
-    drawFormUi(ctx, g) {
-      const ui = this.ui, u = ui.drag;
-      if (!u) return;
-      ctx.globalAlpha = 0.7; ctx.fillStyle = u.def.color; ctx.strokeStyle = '#ffe45a'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(ui.mx, ui.my + this.camY, u.r, 0, TAU); ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1;
-    }
-
     // ------------------------------------------------------------------ screen-space layers
     drawAmbience(ctx, dt, biome, leg) {
       G.Scene.weather(this, ctx, dt, biome, leg, this.game);
@@ -746,7 +764,7 @@
     // world position of a formation slot nearest to a screen point (or null)
     slotAt(sx, sy) {
       const sim = this.game.sim, sp = CFG.SLOT * sim.spread;
-      const wx = sx, wy = sy + this.camY;
+      const wx = (sx - CFG.W / 2) / this.zoom + CFG.W / 2, wy = sy / this.zoom + this.camY;
       const c = Math.round((wx - sim.anchor.x) / (CFG.SLOT_X * sim.spread) + (CFG.COLS - 1) / 2), r = Math.round((wy - sim.anchor.y) / sp + CFG.ROW_MID);
       if (c < 0 || c >= CFG.COLS || r < CFG.ROW_MIN || r > CFG.ROW_MAX) return null;
       return { c, r };
@@ -756,7 +774,8 @@
     unitAt(sx, sy, pad, mine) {
       const sim = this.game.sim;
       if (!sim) return null;
-      const wy = sy + this.camY;
+      const wy = sy / this.zoom + this.camY;
+      sx = (sx - CFG.W / 2) / this.zoom + CFG.W / 2;
       let best = null, bd = pad === undefined ? 4 : pad;
       const test = function (u) {
         const dx = u.x - sx, dy = u.y - (u.h || 0) - (u.flying && !u.down ? 12 : 0) - wy, d = Math.sqrt(dx * dx + dy * dy) - u.r;

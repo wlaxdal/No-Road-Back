@@ -45,9 +45,9 @@
   // ---- optional test switches: ?auto=1 (autopilot) &skill=0..2 &speed=N &seed=N &wb=id
   if (qs.get('seed')) ui.seed = +qs.get('seed') || 0;
   if (qs.get('speed')) { ui.maxSpeed = Math.max(3, Math.min(12, +qs.get('speed') || 3)); ui.speed = Math.min(ui.maxSpeed, +qs.get('speed') || 1); }
-  if (qs.get('biome')) {                                   // &biome=0..6: start the run in that land (for looking at scenery)
+  if (qs.get('biome')) {                                   // &biome=0..13: start the run in that land (7-13: the other land of each pair)
     const sr = ui.startRun.bind(ui);
-    ui.startRun = function (c) { sr(c); game.run.biome = (+qs.get('biome') || 0) % G.BIOMES.length; if (game.leg) game.leg.biome = game.biome; R.biomeCard(game.biome); };
+    ui.startRun = function (c) { sr(c); const bq = +qs.get('biome') || 0, bn = G.BIOMES.length; game.run.biome = bq % bn; game.run.lands[bq % bn] = bq >= bn ? 1 : 0; if (game.leg) game.leg.biome = game.biome; R.biomeCard(game.biome); };
   }
   let bot = null, botRun = null, botT = 0, poiT = 0;
   if (qs.get('auto')) {
@@ -62,8 +62,8 @@
 
   // advance the world by dt real seconds
   function advance(dt) {
-    if (game.state === 'march' && !ui.paused && !ui.qdrag && R.hold) acc = 0;      // the lord's entrance: the fight holds its breath
-    else if (game.state === 'march' && !ui.paused && !ui.qdrag) {
+    if (game.state === 'march' && !ui.paused && !ui.form && R.hold) acc = 0;      // the lord's entrance: the fight holds its breath
+    else if (game.state === 'march' && !ui.paused && !ui.form) {
       acc += dt * ui.speed;
       let n = 0;
       const maxN = Math.max(4, Math.ceil(ui.speed * 6) + 1);      // enough steps to keep full pace down to 10 frames a second
@@ -72,7 +72,7 @@
         if (game.state !== 'march') { acc = 0; break; }
       }
       if (acc > STEP * 3) acc = 0;                 // the machine cannot keep up: drop time rather than spiral
-    } else if (game.sim && (game.state === 'poi' || (game.state === 'march' && ui.form && !ui.qdrag && !game.sim.combat))) game.settle(dt);   // halted or paused in a lull: the ranks still re-form as posts are edited
+    } else if (game.sim && (game.state === 'poi' || (game.state === 'march' && ui.form && !game.sim.combat))) game.settle(dt);   // halted or paused in a lull: the ranks still re-form as posts are edited
     if (ui.auto && game.run) {
       if (!bot || botRun !== game.run) { bot = new G.Bot(game, { skill: qs.get('skill') === null ? 1 : +qs.get('skill') }); botRun = game.run; }
       if (game.state === 'march') { botT += dt; if (botT > 0.25) { botT = 0; bot.tick(); } }
@@ -89,8 +89,8 @@
     advance(dt);
     const t1 = performance.now();
     R.consumeFx();
-    R.acc = game.state === 'march' && !ui.paused && !ui.qdrag ? Math.min(acc, STEP) : 0;   // time the world still owes the screen: the ground glides on by that much
-    R.draw((ui.paused || ui.qdrag) && game.state === 'march' ? 0 : dt);
+    R.acc = game.state === 'march' && !ui.paused && !ui.form ? Math.min(acc, STEP) : 0;   // time the world still owes the screen: the ground glides on by that much
+    R.draw((ui.paused || ui.form) && game.state === 'march' ? 0 : dt);
     ui.update(dt);
     const t2 = performance.now();
     perf.sim += t1 - t0; perf.draw += t2 - t1; perf.n++;

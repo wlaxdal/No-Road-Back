@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>No Road Back - portraits</title>
+<style>
+  body { margin: 0; background: #12141a; color: #e6e2d6; font: 14px/1.45 Georgia, 'Times New Roman', serif; }
+  header { padding: 18px 24px 6px; }
+  h1 { margin: 0 0 4px; font-size: 24px; }
+  header p { margin: 0; color: #9aa0b4; }
+  a { color: #8fc0ff; }
+  h2 { margin: 22px 24px 8px; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: #d8c070; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; padding: 0 24px; }
+  .p { text-align: center; }
+  .p canvas { width: 96px; height: 96px; display: block; margin: 0 auto; }
+  .p b { display: block; font-size: 12.5px; font-weight: normal; margin-top: 3px; }
+  .p .s { display: flex; gap: 5px; justify-content: center; align-items: center; margin-top: 3px; }
+  footer { padding: 18px 24px 30px; color: #7c8296; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Portraits</h1>
+  <p>Every soldier and enemy, drawn large, and at the sizes the game uses (34 and 22). &nbsp; <a href="compendium.html">Compendium</a> &middot; <a href="items.html">Item pictures</a> &middot; <a href="index.html">Game</a></p>
+</header>
+<div id="out"></div>
+<footer>All portraits are drawn in code by js/portraits.js from each unit's kit; there are no image files.</footer>
+<script>window.G = {};</script>
+<script src="js/util.js"></script><script src="js/data_units.js"></script><script src="js/data_enemies.js"></script><script src="js/data_items.js"></script><script src="js/figures.js"></script><script src="js/portraits.js"></script>
+<script>
+(function () {
+  const out = document.getElementById('out');
+  function section(title, ids) {
+    if (!ids.length) return;
+    const h = document.createElement('h2'); h.textContent = title; out.appendChild(h);
+    const grid = document.createElement('div'); grid.className = 'grid'; out.appendChild(grid);
+    ids.forEach(function (id) {
+      const d = G.UNITS[id] || G.ENEMIES[id], el = document.createElement('div'); el.className = 'p'; el.dataset.id = id;
+      const cv = document.createElement('canvas'); cv.width = cv.height = 192; G.Portrait.draw(cv.getContext('2d'), id, 0, 0, 192);
+      const b = document.createElement('b'); b.textContent = d.name;
+      const s = document.createElement('div'); s.className = 's';
+      [34, 22].forEach(function (px) { const im = new Image(); im.src = G.Portrait.icon(id, px); im.width = im.height = px; s.appendChild(im); });
+      el.appendChild(cv); el.appendChild(b); el.appendChild(s); grid.appendChild(el);
+    });
+  }
+  const U = Object.keys(G.UNITS);
+  for (let t = 1; t < G.TIERS.length; t++) section(G.TIERS[t].name + ' soldiers', U.filter(function (id) { return G.UNITS[id].tier === t && G.UNITS[id].side === 0; }));
+  section('Summoned', U.filter(function (id) { return !(G.UNITS[id].tier > 0) && G.UNITS[id].side === 0; }));
+  const E = Object.keys(G.ENEMIES), seen = {};
+  (G.BIOMES || []).forEach(function (b) {
+    const ids = E.filter(function (id) { const e = G.ENEMIES[id]; return !seen[id] && (b.enemies && b.enemies.indexOf(id) >= 0 || id === b.boss); });
+    ids.forEach(function (id) { seen[id] = 1; });
+    section(b.name, ids);
+  });
+  section('Other enemies', E.filter(function (id) { return !seen[id]; }));
+})();
+</script>
+</body>
+</html>

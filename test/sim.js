@@ -12,6 +12,10 @@ const RUNS = +arg('runs', 8), SEED = +arg('seed', 1), SKILL = +arg('skill', 1), 
 const POI_SECONDS = 32, ROAD_SECONDS = 10;     // assumed human decision time per stop
 // --set KEY=VAL,KEY=VAL overrides numbers in G.BAL for this batch (tuning experiments)
 const SET = arg('set', '');
+// --ban id,id (or --ban tierN) takes soldiers out of every roster for this batch (to weigh what a unit is worth)
+const BAN = arg('ban', '');
+const LANDS = arg('lands', null);
+if (typeof BAN === 'string' && BAN) { const b = BAN.split(','); G.RECRUITABLE = G.RECRUITABLE.filter(id => b.indexOf(id) < 0 && b.indexOf('tier' + G.UNITS[id].tier) < 0); }
 if (typeof SET === 'string' && SET) for (const kv of SET.split(',')) { const p = kv.split('='); if (!(p[0] in G.BAL)) throw new Error('unknown balance key ' + p[0]); G.BAL[p[0]] = +p[1]; }
 
 if (arg('costs', false)) {
@@ -41,6 +45,7 @@ function playRun(seed, skill, wbId) {
   let curBoss = null;
   game.on('boss', u => { curBoss = { leg: game.leg.n, t0: game.run.time, hp: u.maxHp, dmg: u.dmg, pw: legInfo.pw, downs0: game.run.downs || 0, lost0: game.run.lost, unit: u, win: false, dur: 0 }; bossLog.push(curBoss); });
   game.newRun(seed, wb);
+  if (LANDS !== null) game.run.lands = game.run.lands.map(() => +LANDS ? 1 : 0);      // --lands 0|1: walk only the first (or only the other) land of each pair
   game.sim.fxOn = false;
   const bot = new G.Bot(game, { skill });
   const dt = 1 / 60, maxSteps = 60 * 60 * 60 * 5;
@@ -92,6 +97,8 @@ if (PAR > 1 && !JSON_OUT) {
     const args = [__filename, '--json', '--runs', String(Math.min(per, RUNS - k * per)), '--seed', String(SEED + k * per * 7919), '--skill', String(SKILL)];
     if (WB) args.push('--wb', WB);
     if (typeof SET === 'string' && SET) args.push('--set', SET);
+    if (typeof BAN === 'string' && BAN) args.push('--ban', BAN);
+    if (LANDS !== null) args.push('--lands', String(LANDS));
     if (RUNS - k * per <= 0) { done++; continue; }
     const ch = cp.spawn(process.execPath, args, { stdio: ['ignore', 'pipe', 'inherit'] });
     let buf = '';

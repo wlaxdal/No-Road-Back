@@ -7,40 +7,13 @@
   const ORDER = [3, 4, 2, 5, 1, 6, 0, 7];        // the eight columns, from the middle outwards
 
   // ================================================================ formations
-  G.FORMATIONS = {
-    line: { name: 'Shield Line', desc: 'A broad front rank with marksmen behind. Strong against attacks from ahead.', spread: 1 },
-    wedge: { name: 'Wedge', desc: 'A spearhead that drives into the enemy and shelters its core.', spread: 1 },
-    box: { name: 'Square', desc: 'Fighters ring the vulnerable. Best against ambushes from the flanks.', spread: 1 },
-    wings: { name: 'Twin Wings', desc: 'Two strong flanks around a guarded centre.', spread: 1 },
-    loose: { name: 'Loose Order', desc: 'Every other post is left empty. Blasts and breath catch fewer of you, but the line is porous.', spread: 1 },
-  };
   function row(r, cols) { return (cols || ORDER).map(c => [c, r]); }
   // posts written as [d, r]: the pair of posts d steps out from the middle (0 = the two centre posts, 3 = the two ends) in rank r
   function pair(list) { const o = []; for (const s of list) o.push([3 - s[0], s[1]], [4 + s[0], s[1]]); return o; }
-  // where each kind of soldier stands, in order of preference: eight posts across, three ranks deep (rank 0 leads)
-  function slotsFor(id) {
-    if (id === 'wedge') {
-      const front = pair([[0, 0], [1, 1], [2, 2], [0, 1], [3, 2], [1, 0], [2, 1]]);
-      const back = pair([[0, 2], [1, 2], [0, 1], [2, 2], [3, 2]]);
-      return { front, mid: pair([[3, 2], [2, 2]]).concat(back), back, support: pair([[0, 2], [1, 2]]).concat(back) };
-    }
-    if (id === 'box') {
-      const sides = pair([[3, 1], [3, 0], [3, 2]]);
-      const front = pair([[0, 0], [1, 0], [2, 0]]).concat(sides, pair([[0, 2], [1, 2], [2, 2]]));
-      const back = pair([[0, 1], [1, 1], [2, 1]]);
-      return { front, mid: sides.concat(back), back, support: pair([[0, 1], [1, 1]]).concat(back) };
-    }
-    if (id === 'wings') {
-      const front = pair([[3, 0], [2, 0], [3, 1], [2, 1], [0, 0], [1, 0]]);
-      const back = pair([[0, 1], [1, 1]]).concat(row(2));
-      return { front, mid: pair([[3, 1], [3, 2], [2, 2]]).concat(back), back, support: pair([[0, 2], [1, 2]]).concat(back) };
-    }
+  // where each kind of soldier first stands, in order of preference: eight posts across, three ranks deep (rank 0 leads)
+  function firstPosts() {
     const front = row(0).concat(row(1));
     const back = row(2).concat(row(1).reverse());
-    if (id === 'loose') {
-      const ev = l => l.filter(s => (s[0] + s[1]) % 2 === 0);
-      return { front: ev(front), mid: ev(row(1).concat(back)), back: ev(back), support: ev(row(2).concat(row(1))) };
-    }
     return { front, mid: pair([[3, 1], [2, 1]]).concat(row(1), back), back, support: row(2).concat(row(1).reverse()) };
   }
   // A giant stands across two posts of one rank: slot.c is the left one.
@@ -81,15 +54,15 @@
       if (old) for (let k = 0; k <= (wideOf(u) ? 1 : 0) && !put; k++) if (this.slotFits(o, old.c + k, old.r)) put = { c: old.c + k, r: old.r };
       o.slot = put || this.freeSlotFor(o);
     }
-    this.run.formation = 'custom';
     this.updateFrontRow(); this.sim.recalcTeam();
     return true;
   };
-  P.applyFormation = function (id) {
-    const run = this.run, T = slotsFor(id), taken = {};
+  // The company forms up for the first time: fighters in front, marksmen and casters behind. After that every soldier
+  // stands where the player puts them.
+  P.formUp = function () {
+    const run = this.run, T = firstPosts(), taken = {};
     const all = [];
     for (let r = 0; r < CFG.ROWS; r++) for (const c of ORDER) all.push([c, r]);
-    if (id === 'loose') all.sort((a, b) => Math.abs((a[0] + a[1]) % 2) - Math.abs((b[0] + b[1]) % 2));
     for (const c of ORDER) all.push([c, CFG.ROW_MAX]);
     const free = (c, r) => c >= 0 && c < CFG.COLS && !taken[c + ',' + r];
     const place = function (u, list) {
@@ -114,8 +87,6 @@
     for (const u of mid) place(u, T.mid);
     for (const u of sup) place(u, T.support);
     for (const u of back) place(u, T.back);
-    run.formation = id;
-    this.sim.spread = G.FORMATIONS[id].spread;
     this.updateFrontRow(); this.sim.recalcTeam();
   };
   // while paused at a stop: units drift to their places so formation edits are visible
@@ -135,17 +106,16 @@
 
   // ================================================================ POI catalogue
   G.POI = {
-    recruit: { name: 'Mustering Post', icon: 'tent', desc: 'Sellswords and volunteers wait by the road, eager for coin.' },
-    merchant: { name: 'Wandering Merchant', icon: 'cart', desc: 'A wagon heavy with tonics, powders and things best not asked about.' },
-    healer: { name: 'Healer\'s Tent', icon: 'cross', desc: 'The Sisters of the Lamp mend what battle has broken - for a donation.' },
+    recruit: { name: 'Mustering Post', icon: 'tent', desc: 'Sellswords and volunteers wait by the road, eager for coin.', retired: true },   // no longer a stop: there are recruits at every stop now
+    merchant: { name: 'Trading Post', icon: 'cart', desc: 'Goods of every kind, and soldiers looking for a banner to follow.' },
+    healer: { name: 'Healer\'s Tent', icon: 'cross', desc: 'The Sisters of the Lamp mend what battle has broken, and sell what keeps soldiers alive.' },
     camp: { name: 'Campsite', icon: 'fire', desc: 'A defensible hollow. There is time for one thing before you must move on.' },
     smith: { name: 'Field Forge', icon: 'anvil', desc: 'A travelling smith will temper your arms and armor.' },
-    apothecary: { name: 'Apothecary\'s Cart', icon: 'flask', desc: 'Draughts, oils and bandages, brewed on the road and sold cheap by the dose.' },
-    shrine: { name: 'Roadside Shrine', icon: 'shrine', desc: 'Old gods still listen here.' },
+    shrine: { name: 'War Shrine', icon: 'shrine', desc: 'The old gods of battle still listen here, and their keepers sell the means to make war.' },
     altar: { name: 'Altar of Pacts', icon: 'altar', desc: 'Suffer now. Be rewarded later.' },
     lair: { name: 'Monster Lair', icon: 'skull', desc: 'Something guards a hoard.' },
     moneylender: { name: 'Moneylender', icon: 'coin', desc: 'Gold now, or gold later.' },
-    event: { name: 'Something on the Road', icon: 'question', desc: 'Who can say?' },
+    event: { retired: true, name: 'Something on the Road', icon: 'question', desc: 'Who can say?' },
     sanctuary: { name: 'Sanctuary', icon: 'star', desc: 'A moment of peace, and the spoils of a fallen lord.' },
   };
 
@@ -156,8 +126,8 @@
     scar /= Math.max(1, run.roster.length);
     const need = this.cap - run.roster.length;
     return {
-      recruit: 24 + (need > 2 ? 8 : 0) + (n < 4 ? 10 : 0) + Math.min(26, run.gold / 10), merchant: 13 + Math.min(8, run.gold / 40), healer: 10 + scar * 90, camp: 15, smith: n >= 1 ? 13 : 0, apothecary: 21,
-      shrine: 8, event: 20, altar: n >= 3 ? 5 : 0, lair: n >= 3 ? 6 : 0, moneylender: n >= 2 ? 4 : 0,
+      merchant: 24, healer: 12 + scar * 90, camp: 15, smith: n >= 1 ? 13 : 0,
+      shrine: 10, altar: n >= 3 ? 5 : 0, lair: n >= 3 ? 6 : 0, moneylender: n >= 2 ? 4 : 0,
     };
   };
   P.pickPoiTypes = function (k) {
@@ -176,10 +146,8 @@
       const boss = G.ENEMIES[this.biome.boss];
       return [{ danger: 1, mod: null, poi: 'sanctuary', known: true, boss: true, bossName: boss.name }];
     }
-    const count = rng.chance(0.55) ? 3 : 2;
+    const count = 3;
     const types = this.pickPoiTypes(count);
-    // never two forks in a row without somewhere to hire
-    if (types.indexOf('recruit') < 0) { if (run.dry >= 1) { types[rng.int(0, count - 1)] = 'recruit'; run.dry = 0; } else run.dry = (run.dry || 0) + 1; } else run.dry = 0;
     let dangers = count === 3 ? [0, 1, 2] : rng.pick([[1, 2], [0, 1], [0, 2], [1, 2], [1, 1]]);
     if (n < 2) dangers = count === 3 ? [0, 1, 1] : [0, 1];
     dangers = rng.shuffle(dangers);
@@ -191,10 +159,10 @@
 
   P.rollOffers = function (k, up) {
     const rng = this.run.rng, n = this.run.legsDone + (up ? 6 : 0);
-    const tw = [0, Math.max(8, 70 - 3 * n), Math.min(40, 24 + n * 0.8), Math.min(36, 1 + n * 1.7), n < 8 ? 0 : Math.min(24, (n - 7) * 1.5), n < 15 ? 0 : Math.min(11, (n - 14) * 0.6)];
+    const tw = [0, Math.max(8, 70 - 3 * n), Math.min(40, 24 + n * 0.8), Math.min(36, 1 + n * 1.7), n < 8 ? 0 : Math.min(24, (n - 7) * 1.5), n < 15 ? 0 : Math.min(11, (n - 14) * 0.6), this.run.cycle >= 1 ? 5 + 3 * this.run.cycle : 0];      // the Ancients answer only from the second cycle of lands
     const out = [];
     for (let i = 0; i < k; i++) {
-      const tier = rng.weighted([1, 2, 3, 4, 5], t => tw[t]);
+      const tier = rng.weighted([1, 2, 3, 4, 5, 6], t => tw[t]);
       let ids = G.RECRUITABLE.filter(id => G.UNITS[id].tier === tier && !out.some(o => o.unit === id));
       if (!ids.length) ids = G.RECRUITABLE.filter(id => G.UNITS[id].tier === tier);
       const id = rng.pick(ids);
@@ -205,12 +173,12 @@
     return out;
   };
   // a shelf of items for sale: one per entry of kinds ('battle' | 'camp' | null), never the same thing twice
-  P.rollCons = function (kinds, mul, stock, pool) {
+  P.rollCons = function (kinds, mul, stock, pool, cat) {
     const rng = this.run.rng, out = [];
     const disc = Math.max(0.5, 1 + this.g('consCost')) * G.BAL.itemCost(this.run.legsDone);    // dearer the farther north
     for (let i = 0; i < kinds.length; i++) {
       let id, guard = 0;
-      do { id = pool ? rng.pick(pool) : this.randomCons(rng, kinds[i]); } while (out.some(o => o.id === id) && guard++ < 30);
+      do { id = pool ? rng.pick(pool) : this.randomCons(rng, kinds[i], cat); } while (out.some(o => o.id === id) && guard++ < 30);
       if (out.some(o => o.id === id)) continue;
       out.push({ id, price: Math.max(5, Math.round(G.CONSUMABLES[id].price * mul * rng.range(0.92, 1.08) * disc)), left: stock || 1 });
     }
@@ -219,19 +187,30 @@
   // soldiers on the roll (a sellsword hired for one stage does not take up a place)
   P.headcount = function () { let c = 0; for (const u of this.run.roster) if (!u.temp) c++; return c; };
   P.makeReward = function (title, text, options) { return { type: 'reward', title, text, options, taken: false }; };
+  // a relic for sale: every shop has one, and so do shrines and the altars where pacts are sworn
+  P.relicOffer = function () {
+    const run = this.run, id = this.randomRelic(null, 1)[0];
+    return id ? { id, price: Math.round(190 + run.legsDone * 10 + run.rng.range(-15, 15)), sold: false } : null;
+  };
+  // four things on the rug: anything at the trading post, what keeps soldiers alive at the healer's, what kills at a shrine
+  P.shopCons = function (kind) {
+    if (kind === 'stage') return this.rollCons([null, null, null, null], 0.85, 1, null, c => !!c.stage);              // the forge: supplies that last the road
+    return this.rollCons([null, null, null, null], 0.85, 1, null, c => !c.stage && (kind === 'mix' || c.cat === kind));   // everywhere else: things used up in the moment
+  };
   P.makePoi = function (type) {
+    const p = this.makePoi0(type);
+    if (p && !p.relic && (p.type === 'merchant' || p.type === 'smith' || p.type === 'healer' || type === 'shrine' || type === 'altar')) p.relic = this.relicOffer();
+    return p;
+  };
+  P.makePoi0 = function (type) {
     const run = this.run, rng = run.rng, n = run.legsDone;
     switch (type) {
       case 'recruit': return { type, offers: this.rollOffers(5), rerolls: 0 };
-      case 'merchant': {
-        const rid = this.randomRelic(null, 1)[0];
-        return { type, cons: this.rollCons(['battle', 'battle', 'battle', 'camp', 'camp'], 1, 2), relic: { id: rid, price: Math.round(190 + n * 10 + rng.range(-15, 15)), sold: false } };
-      }
-      case 'apothecary': return { type, cons: this.rollCons(['battle', 'battle', 'battle', 'battle', 'battle', 'camp', 'camp', 'camp'], 0.85, 3) };
-      case 'smith': return { type, cons: this.rollCons(['camp', 'camp'], 0.85, 1, ['whetstone', 'rivets', 'salve']) };
-      case 'healer': return { type };
+      case 'merchant': return { type, shop: 'mix', cons: this.shopCons('mix') };
+      case 'smith': return { type, shop: 'stage', cons: this.shopCons('stage') };
+      case 'healer': return { type, shop: 'def', cons: this.shopCons('def') };
       case 'camp': return { type, used: false };
-      case 'shrine': return this.makeEventPoi(rng.pick(['shrine_blood', 'shrine_mercy', 'shrine_fortune', 'shrine_war']));
+      case 'shrine': { const s = this.makeEventPoi(rng.pick(['shrine_blood', 'shrine_fortune', 'shrine_war'])); s.shop = 'off'; s.cons = this.shopCons('off'); return s; }
       case 'altar': return this.makeEventPoi('altar');
       case 'lair': return this.makeEventPoi('lair');
       case 'moneylender': return this.makeEventPoi('moneylender');
@@ -247,27 +226,40 @@
   P.buyUnit = function (poi, i) {
     const o = poi.offers[i], run = this.run;
     if (!o || o.sold) return 'sold';
-    if (this.g('noRecruit')) return 'pact';
     if (this.headcount() >= this.cap) return 'full';
     if (run.gold < o.price) return 'gold';
     run.gold -= o.price; o.sold = true;
     this.addRecruit(o.unit, 1, false, this.g('recruitForge') ? { forge: 1 } : null);
     return true;
   };
-  P.rerollCost = function (poi) { return 10 + 10 * poi.rerolls; };
+  // the few who wait at every stop: hiring on the road costs more than it did at a mustering post
+  G.HIRES = { merchant: 1, smith: 1 };
+  G.SELLS = { merchant: 1, smith: 1, healer: 1, shrine: 1 };      // the stops with items for sale      // the stops where soldiers can be hired
+  P.musterOffers = function () { const o = this.rollOffers(BAL.MUSTER); for (const x of o) x.price = Math.round(x.price * BAL.MUSTER_COST); return o; };
+  P.rerollCost = function (poi) { return 5 + 5 * poi.rerolls; };
   P.reroll = function (poi) {
     const c = this.rerollCost(poi);
     if (this.run.gold < c) return 'gold';
-    this.run.gold -= c; poi.rerolls++; poi.offers = this.rollOffers(5);
+    this.run.gold -= c; poi.rerolls++; poi.offers = poi.n ? this.musterOffers() : this.rollOffers(5);
     return true;
   };
   
 
+  // a shop's items sent away for others (the relic on show stays as it is)
+  P.shopRerollCost = function (poi) { return 5 + 5 * (poi.rr || 0); };
+  P.rerollShop = function (poi) {
+    if (!poi || !poi.cons) return 'sold';
+    const c = this.shopRerollCost(poi);
+    if (this.run.gold < c) return 'gold';
+    this.run.gold -= c; poi.rr = (poi.rr || 0) + 1;
+    poi.cons = poi.shop ? this.shopCons(poi.shop) : this.makePoi0(poi.type).cons;
+    return true;
+  };
   P.buyCons = function (poi, i) {
     const o = poi.cons[i];
     if (!o || !(o.left > 0)) return 'sold';
     if (this.run.gold < o.price) return 'gold';
-    if (this.bagCount() >= this.bagCap) return 'bag';
+    if (!this.canCarry(o.id)) return 'bag';
     this.run.gold -= o.price; o.left--; this.addCons(o.id, 1, true);
     return true;
   };
@@ -290,12 +282,11 @@
     if (!c || !(run.cons[id] > 0)) return 'none';
     const march = this.state === 'march';
     if (!march && this.state !== 'poi') return 'stop';
-    if (this.g('noItems')) return 'pact';
     if (c.use === 'battle') {
-      if (!march && (c.boon || id === 'hounds')) return 'stop';   // it would run out before the road resumes
+      if (!march && c.boon) return 'stop';   // it would run out before the road resumes
       if (id === 'salts') return sim.downed.length ? '' : 'noneed';
       if (id === 'draught') return sim.units.some(u => u.team === 0 && !u.dead && !u.down && u.hp < u.maxHp * 0.98) ? '' : 'noneed';
-      if (id === 'fireflask' || id === 'frostbomb' || id === 'thunder' || id === 'nets' || id === 'holywater') {
+      if (id === 'thunder' || id === 'holywater') {
         if (sim.fieldCount === 0) return 'field';
         if (id === 'holywater' && !sim.units.some(e => e.team === 1 && !e.dead && e.inF && (e.def.tags.indexOf('undead') >= 0 || e.def.tags.indexOf('demon') >= 0))) return 'noneed';
       }
@@ -307,27 +298,23 @@
     const ro = run.roster;
     if (id === 'bandage' || id === 'kit') return ro.some(u => u.scar > 0.005) ? '' : 'noneed';
     if (id === 'elixir') return ro.some(u => u.affl.length > 0) ? '' : 'noneed';
-    if (id === 'contract') return ro.some(u => u.temp) ? 'active' : '';
     return '';
   };
-  P.useItem = function (id) {
+  P.useItem = function (id, target) {
     const why = this.itemBlock(id);
     if (why) return why;
+    if (target && (!G.CONSUMABLES[id].target || this.run.roster.indexOf(target) < 0)) target = null;
+    if (target && id === 'bandage' && !(target.scar > 0.005)) return 'noneed1';
     const run = this.run, sim = this.sim, c = G.CONSUMABLES[id], n = run.legsDone, an = sim.anchor;
     const squad = sim.units.filter(u => u.team === 0 && !u.dead);
     const foes = sim.units.filter(u => u.team === 1 && !u.dead && u.inF);
-    const longer = 1 + this.g('boonDur');
-    if (c.boon) sim.addBoon(id, c.dur * longer);
+    if (c.boon) sim.addBoon(id, c.dur);
     if (c.stage) { run.stage[id] = 1; sim.recalcTeam(); }
+    let one = null;                                    // the single soldier an item was used on, if it was
     switch (id) {
-      case 'draught': for (const u of squad) sim.heal(null, u, u.maxHp * 0.3); break;
-      case 'banner': for (const u of squad) sim.cleanse(u); break;
+      case 'draught': for (const u of squad) sim.heal(null, u, u.baseMaxHp * 0.3); break;      // of their health before scars
       case 'salts': sim.reviveDowned(0.4, true); break;
-      case 'hounds': for (let i = 0; i < 4; i++) { const h = sim.spawnAlly('hound', an.x + (i - 1.5) * 50, an.y - 84 - (i % 2) * 16, 25, 1 + 0.09 * n, null); if (h) h.keep = true; } break;
-      case 'fireflask': for (const e of foes) { const b = e.def.boss ? 1 / 3 : 1; sim.damage(null, e, e.maxHp * 0.12 * b, 'pure', null); if (!e.dead) sim.burn(e, e.maxHp * 0.015 * b, 4, null); } break;
-      case 'frostbomb': for (const e of foes) { sim.stun(e, 1.2, null); sim.slow(e, 0.5, 7); } break;
       case 'thunder': for (const e of foes) sim.stun(e, 3, null); break;
-      case 'nets': for (const e of foes) if (!e.flying) sim.root(e, 4, null); break;
       case 'holywater':
         for (const e of foes) {
           const tg = e.def.tags;
@@ -337,42 +324,20 @@
         }
         break;
       case 'bandage': {
-        let b = null;
-        for (const u of run.roster) if (!b || u.scar > b.scar) b = u;
+        let b = target || null;
+        if (!b) for (const u of run.roster) if (!b || u.scar > b.scar) b = u;
         sim.mend(b, 1); if (this.state === 'poi' && !b.noRegen) b.hp = b.maxHp;
+        one = b;
         this.toast(b.name + ' the ' + b.def.name + ' is bandaged: scars mended', 'good');
         break;
       }
       case 'kit': for (const u of run.roster) { sim.mend(u, 0.4); if (this.state === 'poi' && !u.noRegen) u.hp = u.maxHp; } break;
       case 'elixir': for (const u of run.roster) if (u.affl.length) { u.affl.shift(); sim.recalc(u); } break;
-      case 'contract': {
-        const tier = U.clamp(2 + Math.floor(n / 8), 2, 4);
-        let ids = G.RECRUITABLE.filter(k => G.UNITS[k].tier === tier && !G.UNITS[k].income && !G.UNITS[k].grow);
-        if (!ids.length) ids = G.RECRUITABLE.filter(k => G.UNITS[k].tier === tier);
-        const u = this.addRecruit(run.rng.pick(ids), Math.min(4, 1 + Math.floor(n / 6)), true, { temp: true });
-        run.recruited--;
-        this.toast(u.name + ' the ' + u.def.name + ' takes your coin - and marches with you to the next stop', 'good');
-        break;
-      }
-      case 'bounty': {
-        const leg = this.leg;
-        const w = this.makeWave(leg, 'elite', (leg.budgetU || 12) * 0.2, leg.dist + 230);
-        w.bounty = true; leg.bountyUsed = true;
-        leg.waves.push(w);
-        this.toast('The notice is posted. Someone is coming to collect.', 'bad');
-        break;
-      }
     }
-    if (this.state === 'march') {                  // relics that answer to the satchel
-      const st = this.g('itemStun'), sh = this.g('itemGuard');
-      if (st) for (const e of foes) if (!e.dead) sim.stun(e, st, null);
-      if (sh) for (const u of squad) sim.guard(u, 1 - sh, 6);
-    }
-    const kept = false;
-    if (kept) this.toast('The ' + c.name + ' is not used up!', 'good');
-    else { run.cons[id]--; if (run.cons[id] <= 0) delete run.cons[id]; }
+    run.cons[id]--; if (run.cons[id] <= 0) delete run.cons[id];
+    this.syncSlots();
     run.itemsUsed = (run.itemsUsed || 0) + 1;
-    sim.emit({ t: 'item', k: id, x: an.x, y: an.y - 20, battle: c.use === 'battle' });
+    sim.emit(one ? { t: 'item', k: id, x: one.x, y: one.y - 20, battle: false, one: one.id } : { t: 'item', k: id, x: an.x, y: an.y - 20, battle: c.use === 'battle' });
     this.fire('item', id);
     if (this.state === 'poi') this.save();
     return true;
@@ -387,8 +352,10 @@
   // ================================================================ actions: healer / camp / forge / drill
   P.needsHeal = function (u) { return u.scar > 0.01 || u.affl.length > 0; };
   P.healCost = function (u) {
-    const t = u.def.tier || 1;
-    return Math.ceil((6 + 95 * u.scar + 14 * u.affl.length) * (0.5 + 0.25 * t) * (1 + 0.015 * this.run.legsDone) * Math.max(0.3, 1 + this.g('healCost')));
+    // a share of what the soldier costs to hire: a tenth for the visit, more for deeper scars and each affliction,
+    // and never more than 60% - mending is always cheaper than replacing
+    const base = u.def.cost || 40;
+    return Math.max(2, Math.ceil(base * Math.min(0.6, 0.1 + 0.9 * u.scar + 0.15 * u.affl.length)));
   };
   P.fullMend = function (u) { u.scar = 0; u.affl.length = 0; this.sim.recalc(u); u.hp = u.maxHp; };
   P.healUnit = function (u) {
@@ -414,13 +381,15 @@
   P.campAction = function (poi, a) {
     if (poi.used) return 'used';
     const run = this.run, n = run.legsDone;
-    if (a === 'rest') {
-      const f = 0.6 + this.g('restBonus');
-      for (const u of run.roster) { this.sim.mend(u, f); if (u.affl.length) u.affl.shift(); this.sim.recalc(u); u.hp = u.maxHp; }
+    if (a === 'eat') {
+      run.bless.hp += 0.03; this.refreshRelics(); this.healUp();
+      this.sim.emit({ t: 'sitefx', c: '#ff8a70', s: '\u2665' });
     } else if (a === 'drill') {
       run.bless.dmg += 0.03; this.refreshRelics();
+      this.sim.emit({ t: 'sitefx', c: '#ffb040', s: '\u2694' });
     } else if (a === 'forage') {
       this.addGold(45 + 9 * n);
+      this.sim.emit({ t: 'sitefx', c: '#ffd75a', s: '\u25CF', one: 1 });
     } else return false;
     poi.used = a;
     return true;
@@ -468,13 +437,16 @@
     const d = G.RELICS[r.id];
     if (r.id === 'dragon_egg') return;                    // handled each arrival (needs a free place)
     this.toast(d.name + ' is fulfilled!', 'gold');
-    if (r.id === 'pact_hunted') this.panels.push(this.makeReward('The Hunt Ends', 'You have outlived everything they sent. Claim your prize.', this.randomRelic(null, 3).map(id => ({ kind: 'relic', id }))));
+    if (r.id === 'pact_hunted') this.panels.push(this.makeReward('The Chains Fall', 'You have carried the weight long enough. Claim your prize.', this.randomRelic(null, 3).map(id => ({ kind: 'relic', id }))));
   };
   P.arrive = function () {
     const run = this.run, leg = this.leg, sim = this.sim, rng = run.rng;
     sim.marchOn = false; sim.zones.length = 0; sim.projs.length = 0; sim.beams.length = 0;
     sim.clearBoons(); sim.combat = false; sim.reserves = false; sim.joined = false; sim.vel = 0;
     sim.reviveDowned();
+    // would-be soldiers wait at the merchant and the apothecary (G.HIRES)
+    const shop = !leg.skirmish && !leg.isBoss && !!leg.road && !!G.HIRES[leg.road.poi];
+    this.muster = shop ? { type: 'recruit', n: BAL.MUSTER, offers: this.musterOffers(), rerolls: 0 } : null;
     for (const u of sim.units) if (u.summon && u.life > 0) u.dead = true;
     sim.units = sim.units.filter(u => !u.dead);
     this.state = 'poi';
@@ -489,6 +461,7 @@
       this.toast(u.name + ' the ' + u.def.name + ' has earned their coin and moves on', '');
     }
     sim.units = sim.units.filter(u => !u.dead);
+    for (const u of run.roster) if (!u.temp) u.legs = (u.legs || 0) + 1;        // another stage marched under the banner
     for (const r of run.relics) { r.c = (r.c || 0) + 1; const d = G.RELICS[r.id]; if (d.timer && r.c === d.timer) this.relicMatured(r); }
     const egg = run.relics.find(r => r.id === 'dragon_egg');
     if (egg && egg.c >= G.RELICS.dragon_egg.timer && this.headcount() < this.cap) {
@@ -505,9 +478,6 @@
       }
     }
     this.refreshRelics();
-    const lm = this.g('legMend');
-    if (lm > 0) for (const u of run.roster) sim.mend(u, lm);
-    if (this.g('stipend')) this.addGold(this.g('stipend'));
     const it = this.g('interest');
     if (it) { const amt = Math.min(40, Math.floor(run.gold * it)); if (amt > 0) { run.gold += amt; run.goldEarned += amt; this.toast('Vault interest: +' + amt + ' gold', 'gold'); } }
     if (run.invest && run.legsDone >= run.invest.due) { run.gold += run.invest.amt; this.toast('Your investment returns ' + run.invest.amt + ' gold', 'gold'); run.invest = null; }
@@ -522,24 +492,30 @@
       this.panels.unshift(this.makePoi('sanctuary'));
       sim.recalcTeam();
     } else {
-      if (leg.road.danger === 2) {
-        const n = run.legsDone;
-        const roll = rng.next();
-        const prize = roll < 0.35 ? { kind: 'relic', id: this.randomRelic(null, 1)[0] } : roll < 0.7 ? { kind: 'unit', id: this.rollOffers(1, 1)[0].unit } : this.renownMaxed() ? { kind: 'gold', amt: 90 + 12 * n } : { kind: 'renown', amt: 4 };
-        this.panels.push(this.makeReward('Spoils of the Perilous Road', 'The hard road pays those who survive it. Take one.', [
-          prize, { kind: 'mend', amt: 0.5 }, { kind: 'gold', amt: 50 + 8 * n }]));
-      }
       this.panels.push(this.makePoi(leg.road.poi));
+      if (leg.road.poi === 'healer') { for (const u of run.roster) this.fullMend(u); sim.emit({ t: 'sitefx', c: '#fff0a0', s: '\u271A', big: 1 }); }
+      else if (leg.road.poi === 'camp') { for (const u of run.roster) { sim.mend(u, 0.2); if (!u.noRegen) u.hp = u.maxHp; } sim.emit({ t: 'sitefx', c: '#7dfa8a', s: '\u271A' }); }
     }
     run.lastPoi = [leg.road.poi];
     this.fire('poi');
     this.save();
   };
+  // A stop that asks nothing of you (a shop, a camp, an event already settled) leaves the roads open while you linger.
+  P.lingers = function (p) {
+    if (!p) return false;
+    if (p.type === 'event') return p.done && !this.fight;
+    return p.type === 'merchant' || p.type === 'smith' || p.type === 'healer' || p.type === 'camp' || p.type === 'sanctuary';
+  };
+  P.syncRoads = function () {
+    if (this.state !== 'poi' || this.roads || this.fight || this.panels.length !== 1 || !this.lingers(this.panels[0])) return false;
+    this.roads = this.genRoads();
+    return true;
+  };
   P.closePanel = function () {
     this.panels.shift();
     if (this.fight) { const f = this.fight; this.fight = null; this.startSkirmish(f); return 'fight'; }
     if (this.panels.length) { this.fire('poi'); this.save(); return 'poi'; }
-    this.roads = this.genRoads();
+    if (!this.roads) this.roads = this.genRoads();
     this.fire('roads'); this.save();
     return 'roads';
   };
@@ -563,18 +539,18 @@
   P.depart = function (i) {
     const road = this.roads && this.roads[i];
     if (!road) return false;
-    this.roads = null;
+    this.roads = null; this.panels = [];
     this.startLeg(road);
     if (road.fresh) this.fire('biome', this.biome);
     return true;
   };
 
   // ================================================================ save / load
-  function packUnit(u) { return { type: u.def.id, name: u.name, level: u.level, xp: u.xp, scar: u.scar, affl: u.affl, slot: u.slot, forge: u.forge, grown: u.grown, kills: u.kills, mt: u.mt ? u.mt.r : null, temp: !!u.temp }; }
+  function packUnit(u) { return { type: u.def.id, name: u.name, level: u.level, xp: u.xp, scar: u.scar, affl: u.affl, slot: u.slot, forge: u.forge, grown: u.grown, legs: u.legs || 0, kills: u.kills, mt: u.mt ? u.mt.r : null, temp: !!u.temp }; }
   P.serialize = function () {
     const run = this.run, o = {};
     for (const k in run) if (k !== 'rng' && k !== 'roster') o[k] = run[k];
-    return { v: 4, run: o, rs: run.rng.s, cs: G.rng.s, roster: run.roster.map(packUnit), panels: this.panels, roads: this.roads, fight: this.fight, scroll: this.sim.scroll, spread: this.sim.spread, wid: this.waveId, grid: 8 };
+    return { v: 11, run: o, rs: run.rng.s, cs: G.rng.s, roster: run.roster.map(packUnit), panels: this.panels, muster: this.muster || null, roads: this.roads, fight: this.fight, scroll: this.sim.scroll, spread: this.sim.spread, wid: this.waveId, grid: 8 };
   };
   // storage may be missing (headless) or blocked (private mode, sandboxed frames): never let it throw
   function store() { try { return typeof localStorage !== 'undefined' && localStorage ? localStorage : null; } catch (e) { return null; } }
@@ -593,14 +569,15 @@
     this.sim.scroll = s.scroll || 0; this.sim.spread = 1;
     if (!run.cons) run.cons = {};
     if (!run.stage) run.stage = {};
+    this.syncSlots();
     this.waveId = s.wid || 0; this.obsChunk = null;
     this.refreshRelics();
     for (const p of s.roster) { const u = this.sim.addPlayer(p.type, p); run.roster.push(u); }
-    if (s.grid !== 8) { const f = run.formation; this.applyFormation(G.FORMATIONS[f] ? f : 'line'); run.formation = f; }   // a save from an older grid: form up afresh
+    if (s.grid !== 8) this.formUp();   // a save from an older grid: form up afresh
     this.updateFrontRow(); this.sim.recalcTeam();
     for (const u of run.roster) u.hp = u.maxHp;
     this.snapToSlots();
-    this.panels = s.panels || []; this.roads = s.roads || null; this.fight = s.fight || null;
+    this.panels = s.panels || []; this.roads = s.roads || null; this.muster = s.muster || null; this.fight = s.fight || null;
     const n = Math.max(0, run.legsDone - 1);
     this.leg = { n, li: n % BAL.LEGS_PER_BIOME, isBoss: false, biome: this.biome, length: 1, dist: 1, waves: [], road: { danger: 1, mod: null, poi: (run.lastPoi || [])[0] || null }, hazT: 999,
       ambient: { alive: 0, spawned: true, cleared: false, ambient: true }, bossUnit: null, guardUnit: null, skirmish: false, hpMul: 1, dmgMul: 1, done: true };
@@ -612,7 +589,7 @@
   G.loadSave = function () {
     const st = store();
     if (!st) return null;
-    try { const s = st.getItem('noroadback_save'); const o = s ? JSON.parse(s) : null; return o && o.v === 4 ? o : null; } catch (e) { return null; }
+    try { const s = st.getItem('noroadback_save'); const o = s ? JSON.parse(s) : null; return o && o.v === 10 ? o : null; } catch (e) { return null; }
   };
   G.clearSave = function () { const st = store(); if (st) try { st.removeItem('noroadback_save'); } catch (e) { /* ignore */ } };
   G.loadBest = function () {

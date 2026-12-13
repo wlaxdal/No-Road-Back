@@ -183,7 +183,7 @@
     text: 'A column of the dispossessed shuffles past the other way. A boy of fourteen breaks from it and runs alongside your banner.',
     choices: function (g) {
       return [
-        { label: 'Give them coin; take the boy as a squire', hint: '-30 gold. A Squire joins (becomes a Knight in 5 stages).', dis: g.run.gold < 30 ? 'Not enough gold' : space(g) < 1 ? 'No room in the squad' : null, go: function (g) { g.run.gold -= 30; const u = g.addRecruit('squire', 1, true); return u.name + ' cannot lift a sword properly yet. Give him time.'; } },
+        { label: 'Give them coin; take the boy as a squire', hint: '-30 gold. A Squire joins.', dis: g.run.gold < 30 ? 'Not enough gold' : space(g) < 1 ? 'No room in the squad' : null, go: function (g) { g.run.gold -= 30; const u = g.addRecruit('militia', 1, true); return u.name + ' cannot lift a sword properly yet. Give him time.'; } },
         { label: 'Press the able-bodied', hint: 'A Militia joins for free.', dis: space(g) < 1 ? 'No room in the squad' : null, go: function (g) { const u = g.addRecruit('militia', 1, true); return u.name + ' did not volunteer, exactly.'; } },
         leave('Keep marching'),
       ];
@@ -363,11 +363,12 @@
   };
   EV.shrine_fortune = {
     title: 'Shrine of the Laughing Coin', w: 0, icon: 'coin',
-    text: 'A grinning brass face with a slot for a mouth. Fortune is fickle. Fortune is fun.',
+    text: 'A grinning brass face with a slot for a mouth. It gives fair weight for whatever it is fed, and it never cheats.',
     choices: function (g) {
       return [
-        { label: 'Feed it 40 gold', hint: '45%: 110 gold. 25%: 1 renown. 30%: nothing.', dis: g.run.gold < 40 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 40; const r = g.run.rng.next(); if (r < 0.45) { g.run.gold += 110; g.run.goldEarned += 70; return 'It coughs up a river of coin: 110 gold.'; } if (r < 0.7) { g.addRenown(1); return 'It laughs until the hills ring, and by morning the story is ahead of you on the road: +1 renown.'; } return 'It swallows, and grins wider.'; } },
-        { label: 'Draw a fate', hint: '50%: all units gain +6% max health forever. 50%: two units are hexed.', go: function (g) { if (g.run.rng.chance(0.5)) { g.run.bless.hp += 0.06; g.refreshRelics(); return 'The Sun card. Warmth settles into your bones and stays.'; } const a = afflictUnits(g, 2, 'hexed'); return 'The Tower. ' + names(a) + ' feel something cold take hold.'; } },
+        { label: 'Feed it 60 gold', hint: '-60 gold. +1 renown.', dis: g.run.gold < 60 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 60; g.addRenown(1); return 'It laughs until the hills ring, and by morning the story is ahead of you on the road: +1 renown.'; } },
+        { label: 'Buy its blessing', hint: '-50 gold. All units gain +4% max health forever.', dis: g.run.gold < 50 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 50; g.run.bless.hp += 0.04; g.refreshRelics(); return 'It swallows, and warmth settles into your bones and stays.'; } },
+        { label: 'Hold out your hand', hint: 'About ' + (30 + 3 * N(g)) + ' gold.', go: function (g) { return 'It spits a neat stack of coin into your palm: ' + purse(g, 30 + 3 * N(g)) + '.'; } },
         leave(),
       ];
     },

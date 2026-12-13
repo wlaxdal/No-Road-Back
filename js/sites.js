@@ -28,7 +28,17 @@
   function snowOn(x, y, w, h) { if (!SNOW) return; c.globalAlpha = 0.85; ell(x, y, w * 0.42, h * 0.3, '#f4f9fc'); ell(x - w * 0.2, y + h * 0.08, w * 0.22, h * 0.2, '#ffffff'); c.globalAlpha = 1; }
 
   // the cleared, trodden ground the site stands on (both sides of the road, or one)
+  // Where those for hire stand. Every site keeps a muster ground in its left yard: the yard's own furniture is drawn a
+  // little smaller above and below it, parted at MG[type] (a place where nothing stands).
+  const MG = {};      // none now: those for hire are shown beside the wares, so no yard is parted
+  const MK = 0.75, MX = -458;
+  let PROPS = false, YCOL = null;
+  function musterAt(type) { const s = MG[type]; if (s == null) return null; const y0 = -262 + (s + 262) * MK, h = 524 * (1 - MK); return { x: -354, y: y0 + h / 2, y0: y0, h: h }; }
+  // ground that the smaller furniture must not paint again (the numbers drawn from rnd() stay the same)
+  function ground(fn) { if (!PROPS) { fn(); return; } c.save(); c.beginPath(); c.rect(0, 0, 0, 0); c.clip(); fn(); c.restore(); }
   function yards(col, side, y0, y1) {
+    if (y0 == null && (!side || side < 0)) YCOL = col;
+    if (PROPS) { PROPS = false; c.save(); c.beginPath(); c.rect(0, 0, 0, 0); c.clip(); yards(col, side, y0, y1); c.restore(); PROPS = true; return; }
     y0 = y0 == null ? -262 : y0; y1 = y1 == null ? 262 : y1;
     for (const s of [-1, 1]) {
       if (side && side !== s) continue;
@@ -323,31 +333,32 @@
     },
     // a hallowed place: a stepped dais with a statue ringed by pillars, a chapel, a still pool, prayer flags
     shrine: function (Y) {
-      court('#b4ae9e', 'pave');
-      disc(0, 0, 104, '#c8c2b2', 'rgba(0,0,0,0.25)'); for (let i = 0; i < 12; i++) at(0, 0, i * TAU / 12, function () { poly([[30, -7], [96, 0], [30, 7]], i % 2 ? '#e8c060' : '#d8d2c2', 'rgba(0,0,0,0.2)'); }); disc(0, 0, 30, '#e8c060', 'rgba(0,0,0,0.3)'); disc(0, 0, 18, '#fff0b0', 0);
-      for (let i = 0; i < 60; i++) disc((rnd() - 0.5) * 500, (rnd() - 0.5) * 440, 1.8, ['#e87a8a', '#f0d060', '#f4f0d8', '#f8d0dc'][(rnd() * 4) | 0], 0);
-      yards(sh(B.ground, 0.06));
-      pave(284, -30, 160, 60, '#b8b2a2', 18);
-      disc(366, -120, 92, '#a8a294'); disc(366, -120, 76, '#bab4a6'); disc(366, -120, 60, '#cac4b6'); disc(366, -120, 30, '#dad4c6');
-      c.strokeStyle = 'rgba(0,0,0,0.14)'; c.lineWidth = 1; c.beginPath(); for (let i = 0; i < 16; i++) { const a = i * TAU / 16; c.moveTo(366 + Math.cos(a) * 30, -120 + Math.sin(a) * 30); c.lineTo(366 + Math.cos(a) * 92, -120 + Math.sin(a) * 92); } c.stroke();
-      for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + 0.39; pillar(366 + Math.cos(a) * 68, -120 + Math.sin(a) * 68, 8, '#e4decc'); }
-      at(366, -120, 0, function () { ell(8, 12, 20, 12, 'rgba(0,0,0,0.25)', 0.9); box(-13, -13, 26, 26, '#c8c2b2'); ell(0, 0, 8, 11, '#e8e2d2'); c.strokeStyle = OUT; c.lineWidth = 1.2; c.stroke(); disc(0, -3, 5, '#f0ead8'); poly([[-12, 2], [0, -2], [12, 2], [0, 5]], '#e8e2d2'); });
-      A.push({ k: 'beam', x: 366, y: -120, r: 80, col: '255,226,140', o: 1 });
-      for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + 0.9; disc(366 + Math.cos(a) * 42, -120 + Math.sin(a) * 42, 3, '#e8e0c0', 'rgba(0,0,0,0.4)'); A.push({ k: 'lamp', x: 366 + Math.cos(a) * 42, y: -120 + Math.sin(a) * 42, col: '#ffd070', small: 1 }); }
-      for (let i = 0; i < 12; i++) disc(300 + rnd() * 130, -22 + rnd() * 44, 2.4, ['#e87a8a', '#f0d060', '#f4f0d8', '#b8a0f0'][(rnd() * 4) | 0], 0);
-      house(376, 110, 110, 70, Math.PI / 2, '#5a7a8a', { wall: '#d8d2c2' }); tower(376, 40, 16, '#d8d2c2', '#5a7a8a'); disc(376, 40, 4, '#e8c060');
-      person(318, 60, 0.3, '#e8dcc0', { hood: 1 }); person(306, -24, -1.2, '#7a5a3a'); person(322, -18, -1.6, '#5a6a7a');
-      bush(304, 150, 14, '#4a8a4a'); bush(312, 196, 12, '#4a8a4a'); bush(432, 222, 16, '#4a8a4a'); garden(290, 216, 100, 34, ['#e87a8a', '#f0d060', '#f4f0d8']);
-      // the pool and the wishing tree
-      ell(-366, -140, 76, 58, '#9a9486'); ell(-366, -140, 66, 49, '#3a6a8a'); ell(-374, -148, 46, 30, '#4a80a0'); A.push({ k: 'ripple', x: -366, y: -140, r: 44 });
-      for (let i = 0; i < 5; i++) { const a = i * 1.3; ell(-366 + Math.cos(a) * 40, -140 + Math.sin(a) * 28, 5, 4, '#5a9a4a'); disc(-366 + Math.cos(a) * 40, -140 + Math.sin(a) * 28, 1.6, '#f0a0c0', 0); }
-      for (let i = 0; i < 5; i++) pillar(-430 + i * 34, -226, 6, '#e4decc'); pillar(-290, -74, 7, '#e4decc'); pillar(-290, -200, 7, '#e4decc');
-      at(-370, 60, 0, function () { ell(6, 9, 44, 40, 'rgba(0,0,0,0.24)'); for (let i = 0; i < 9; i++) { const a = i * TAU / 9; ell(Math.cos(a) * 22, Math.sin(a) * 20, 22, 20, i % 2 ? '#e8a0b8' : '#f0b8c8'); } ell(-4, -5, 26, 22, '#f8d0dc'); for (let i = 0; i < 14; i++) disc((rnd() - 0.5) * 70, (rnd() - 0.5) * 62, 1.8, ['#c8402e', '#e8c060', '#5aa0d8'][i % 3], 0); });
-      for (let i = 0; i < 16; i++) disc(-370 + (rnd() - 0.5) * 120, 60 + (rnd() - 0.5) * 110, 1.6, '#f8d0dc', 0);
-      for (let i = 0; i < 4; i++) stone(-420 + i * 36 + rnd() * 8, 170 + (i % 2) * 22, 11 + rnd() * 5, '#b8b2a2');
-      for (let i = 0; i < 3; i++) { disc(-330 + i * 12, 216 + i * 5, 3, '#e8e0c0', 'rgba(0,0,0,0.4)'); A.push({ k: 'lamp', x: -330 + i * 12, y: 216 + i * 5, col: '#ffd070', small: 1 }); }
-      person(-312, -62, 2.6, '#8a6a4a'); person(-306, 150, 1.2, '#e8dcc0', { hood: 1 }); bush(-430, 246, 15, '#4a8a4a'); bush(-298, 252, 11, '#4a8a4a');
-      A.push({ k: 'pennants', x1: -290, y1: -200, x2: -290, y2: -74, o: 1, pray: 1 }); A.push({ k: 'pennants', x1: 290, y1: 172, x2: 290, y2: 262, o: 1, pray: 1 }); disc(290, 172, 2.6, '#4a3a28'); disc(290, 262, 2.6, '#4a3a28');
+      court('#7a726a', 'pave');
+      // the proving ground: dark stone, a red sunburst, an iron boss at its heart
+      disc(0, 0, 104, '#5e5650', 'rgba(0,0,0,0.3)'); for (let i = 0; i < 12; i++) at(0, 0, i * TAU / 12, function () { poly([[30, -7], [96, 0], [30, 7]], i % 2 ? '#a8261e' : '#48403c', 'rgba(0,0,0,0.25)'); }); disc(0, 0, 30, '#3a3432', 'rgba(0,0,0,0.4)'); disc(0, 0, 17, '#8a1e1a', 0); ring(0, 0, 23, '#c8a040', 2);
+      yards(sh(B.ground, -0.08));
+      // the right yard: a ring of swords driven point-down round a war-fire, an armoury, racks of arms
+      pave(284, -30, 160, 60, '#6e665e', 18);
+      disc(366, -120, 92, '#4e4844'); disc(366, -120, 76, '#5c5650'); disc(366, -120, 58, '#48423e'); ring(366, -120, 84, '#a8261e', 3);
+      for (let i = 0; i < 12; i++) { const a = i * TAU / 12, x = 366 + Math.cos(a) * 68, y = -120 + Math.sin(a) * 68; at(x, y, a, function () { ell(3, 4, 9, 4, 'rgba(0,0,0,0.25)'); box(-9, -1.5, 15, 3, '#c8ced6'); box(4, -5, 2.6, 10, '#c8a040'); box(6.6, -1.3, 6, 2.6, '#5a3a22'); disc(13.4, 0, 1.9, '#c8a040'); }); }
+      firepit(366, -120, 1.7); A.push({ k: 'fire', x: 366, y: -120, s: 1.5 }); A.push({ k: 'glow', x: 366, y: -120, r: 90, col: '#ff5a20', a: 0.22, rate: 3 }); A.push({ k: 'smoke', x: 366, y: -120, o: 1, dark: 1 });
+      for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + 0.78; brazier(366 + Math.cos(a) * 96, -120 + Math.sin(a) * 96); }
+      house(376, 110, 110, 70, Math.PI / 2, '#6a2a24', { wall: '#8a8078' }); tower(376, 40, 16, '#8a8078', '#6a2a24'); disc(376, 40, 4, '#c8a040');
+      rack(300, 30, Math.PI / 2, 4); rack(300, 150, Math.PI / 2, 4); rack(430, 230, 0, 5);
+      person(318, 60, 0.3, '#8a2a24', { hood: 1 }); person(306, -24, -1.2, '#5a5a62'); person(322, -18, -1.6, '#6a4a3a');
+      crate(300, 216, 12, 0.2); crate(316, 226, 10, 1); barrel(336, 214, 7);
+      flag(290, 172, '#a8261e', 26); flag(290, 262, '#a8261e', 26);
+      // the left yard: the drill square - dummies, targets, a trophy cairn of skulls, red banners
+      pave(-446, -230, 160, 150, '#6e665e', 18);
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) dummy(-420 + i * 50, -200 + j * 60);
+      target(-300, -90); target(-300, -130); rack(-430, -62, 0, 5);
+      at(-370, 60, 0, function () { ell(6, 9, 44, 36, 'rgba(0,0,0,0.26)'); for (let i = 0; i < 10; i++) { const a = i * TAU / 10; stone(Math.cos(a) * 26, Math.sin(a) * 22, 12, '#5a544e'); } stone(0, 0, 22, '#6a645c'); });
+      for (let i = 0; i < 7; i++) skull(-370 + (rnd() - 0.5) * 50, 60 + (rnd() - 0.5) * 40, 1.1); skull(-370, 56, 1.5);
+      for (let i = 0; i < 6; i++) bone(-370 + (rnd() - 0.5) * 110, 60 + (rnd() - 0.5) * 96);
+      brazier(-424, 20); brazier(-316, 20); brazier(-424, 104); brazier(-316, 104);
+      for (let i = 0; i < 4; i++) stone(-420 + i * 36 + rnd() * 8, 170 + (i % 2) * 22, 11 + rnd() * 5, '#5e5852');
+      rack(-340, 226, 0, 4); person(-312, -62, 2.6, '#5a5a62'); person(-306, 150, 1.2, '#8a2a24', { hood: 1 });
+      flag(-290, -200, '#a8261e', 26); flag(-290, -74, '#a8261e', 26); flag(-446, 250, '#a8261e', 22);
     },
     // the altar of pacts: a black slab on a rune circle, braziers of cold flame, jagged obelisks, a smouldering pit
     altar: function (Y) {
@@ -459,7 +470,7 @@
       pave(-262, -214, 524, 428, '#d8d2c0', 26);
       c.strokeStyle = 'rgba(200,160,60,0.5)'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 150, 0, TAU); c.stroke(); c.lineWidth = 1.6; c.beginPath(); c.arc(0, 0, 136, 0, TAU); c.stroke();
       c.beginPath(); for (let i = 0; i < 12; i++) { const a = i * TAU / 12; c.moveTo(Math.cos(a) * 60, Math.sin(a) * 60); c.lineTo(Math.cos(a) * 136, Math.sin(a) * 136); } c.arc(0, 0, 60, 0, TAU); c.stroke();
-      pave(258, -262, 200, 524, '#e4dece', 22); pave(-458, -262, 200, 524, '#e4dece', 22);
+      pave(258, -262, 200, 524, '#e4dece', 22); ground(function () { pave(-458, -262, 200, 524, '#e4dece', 22); });
       // the temple
       at(372, -96, 0, function () { c.fillStyle = 'rgba(0,0,0,0.25)'; c.fillRect(-76, -106, 170, 230); box(-84, -116, 170, 230, '#ece6d6'); box(-70, -102, 142, 202, '#dcd6c6', 'rgba(0,0,0,0.3)'); });
       for (let i = 0; i < 8; i++) { pillar(296, -200 + i * 30, 7, '#f4eede'); }
@@ -488,11 +499,43 @@
 
   // paint the unmoving part of a site into c (origin at the site's centre); returns the list of things that move
   function paint(ctx, type, biome) {
-    c = ctx; A = []; B = biome; SNOW = biome.id === 'frostpeak';
-    rs = 977; for (let i = 0; i < type.length; i++) rs = (rs * 31 + type.charCodeAt(i)) >>> 0;
-    const Y = biome.id === 'frostpeak' ? '#c4ced6' : sh(biome.road, -0.05);
-    (BUILD[type] || BUILD.event)(Y);
-    c = null; const out = A; A = null; return out;
+    c = ctx; B = biome; SNOW = (biome.kin || biome.id) === 'frostpeak';
+    let seed = 977; for (let i = 0; i < type.length; i++) seed = (seed * 31 + type.charCodeAt(i)) >>> 0;
+    const Y = (biome.kin || biome.id) === 'frostpeak' ? '#c4ced6' : sh(biome.road, -0.05), build = BUILD[type] || BUILD.event, m = musterAt(type);
+    const run = function () { rs = seed; A = []; build(Y); return A; };
+    if (!m) { const all = run(); c = null; A = null; return all; }
+    const split = MG[type], out = [];
+    // the road and the right yard, as they are
+    YCOL = null; PROPS = false;
+    c.save(); c.beginPath(); c.rect(-266, -HALF - 20, 770, HALF * 2 + 40); c.clip();
+    for (const a of run()) if (!(a.x < -266)) out.push(a);
+    c.restore();
+    // the left yard: its ground, then what stands on it, smaller, above and below the muster ground
+    c.save(); c.beginPath(); c.rect(-480, -HALF - 20, 214, HALF * 2 + 40); c.clip();
+    rs = seed + 7; A = [];
+    if (type === 'sanctuary') pave(-458, -262, 200, 524, '#e4dece', 22); else if (YCOL) yards(YCOL, -1);
+    for (const low of [0, 1]) {
+      const py = low ? 262 : -262;
+      c.save(); c.translate(MX, py); c.scale(MK, MK); c.translate(-MX, -py);
+      c.beginPath(); if (low) c.rect(-500, split, 234, 320 - split); else c.rect(-500, -320, 234, split + 320); c.clip();
+      PROPS = true; const L = run(); PROPS = false;
+      c.restore();
+      for (const a of L) if (a.x < -266 && (low ? a.y >= split : a.y < split)) { a.x = MX + (a.x - MX) * MK; a.y = py + (a.y - py) * MK; out.push(a); }
+    }
+    A = out; rs = seed + 13;
+    musterGround(m, type);
+    c.restore();
+    c = null; A = null; return out;
+  }
+  // the muster ground itself: trodden earth roped off from the yard, three marks to stand on, and the recruiter's banner
+  function musterGround(m, type) {
+    const x0 = -446, x1 = -268, y0 = m.y0 + 5, y1 = m.y0 + m.h - 5, dark = type === 'altar', pale = type === 'sanctuary';
+    c.fillStyle = pale ? 'rgba(120,100,60,0.2)' : dark ? 'rgba(0,0,0,0.3)' : 'rgba(40,26,12,0.24)';
+    c.beginPath(); c.moveTo(x0 + 10, y0); c.lineTo(x1 - 10, y0); c.quadraticCurveTo(x1, y0, x1, y0 + 10); c.lineTo(x1, y1 - 10); c.quadraticCurveTo(x1, y1, x1 - 10, y1); c.lineTo(x0 + 10, y1); c.quadraticCurveTo(x0, y1, x0, y1 - 10); c.lineTo(x0, y0 + 10); c.quadraticCurveTo(x0, y0, x0 + 10, y0); c.fill();
+    c.globalAlpha = 0.5; for (let i = 0; i < 12; i++) ell(x0 + 14 + rnd() * (x1 - x0 - 28), y0 + 10 + rnd() * (y1 - y0 - 20), 6 + rnd() * 14, 4 + rnd() * 7, 'rgba(0,0,0,0.1)', rnd() * 3); c.globalAlpha = 1;
+    fence([[x1 - 2, y0 + 1], [x0 + 2, y0 + 1]], pale ? '#b8a880' : '#6a5236'); fence([[x1 - 2, y1 - 1], [x0 + 2, y1 - 1]], pale ? '#b8a880' : '#6a5236');
+    for (const dx of [-54, 0, 54]) { ell(m.x + dx, m.y + 4, 19, 12, pale ? 'rgba(90,70,40,0.22)' : 'rgba(0,0,0,0.2)'); ring(m.x + dx, m.y + 4, 15, pale ? 'rgba(140,110,50,0.45)' : 'rgba(240,226,190,0.3)', 1.6); }
+    flag(x0 + 6, y0 + 1, '#c8a040', 20, 1); flag(x1 - 6, y0 + 1, '#c8a040', 20, 1);
   }
 
   // ---------------- what moves: flags, flames, smoke, light ----------------
@@ -560,5 +603,5 @@
     }
   }
 
-  G.Sites = { paint: paint, anim: anim, HALF: HALF, OFF: OFF, TYPES: Object.keys(BUILD) };
+  G.Sites = { musterAt: musterAt, paint: paint, anim: anim, HALF: HALF, OFF: OFF, TYPES: Object.keys(BUILD) };
 })(typeof window !== 'undefined' ? window : globalThis);

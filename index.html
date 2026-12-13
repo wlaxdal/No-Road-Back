@@ -18,65 +18,43 @@
 <div id="stage">
   <!-- left sidebar: the march and the squad -->
   <aside id="left" class="side hidden">
-    <div class="sbox" id="stagebox">
-      <div id="legname"></div>
-      <div id="legsub"></div>
-      <div id="legbar"><div id="legfill"></div><div id="legmarks"></div></div>
-      <div class="srow"><span id="leagues" class="dim"></span><span id="status"></span></div>
-    </div>
+    <button class="sbox" id="chipRelics" title="Relics, pacts and everything in effect"><span class="purse"><i class="coin"></i><b id="goldv">0</b></span><span class="relc" id="relico"><b id="relicv">0</b></span></button>
+    <div id="renbox" title="Slain champions (1), stage guardians (2) and lords (4) earn renown. A full bar raises squad capacity by one."><div id="renfill"></div><span id="renownv"></span></div>
+    <div id="capv" title="Soldiers in the squad, and how many it can hold"></div>
     <div class="sbox hidden" id="bossbox">
       <div id="bossname"></div>
       <div id="bossbar"><div id="bossfill"></div></div>
     </div>
-    <div class="sbox srow">
-      <span class="purse"><i class="coin"></i><b id="goldv">0</b></span>
-      <button class="lnk" id="chipRelics">Relics <b id="relicv">0</b></button>
-    </div>
     <div class="sbox" id="squadbox">
-      <div class="shead"><span>Squad <b id="squadv"></b></span><button class="lnk" id="chipSquad" title="Open the warband (Tab)">Open</button></div>
-      <div class="renown" id="renownv" title="Slain champions (1), stage guardians (2) and lords (4) earn renown. Renown raises squad capacity."></div>
       <div id="roster"></div>
     </div>
-    <div class="sbox" id="formbox">
-      <div class="shead"><span>Formation</span><span id="formstate"></span></div>
-      <div id="forms"></div>
-    </div>
-    <div class="sgrow"></div>
-    <div class="sbox ctrl">
-      <button class="rbtn" id="bspeed" title="Game speed (F)">1x</button>
-      <button class="rbtn" id="bpause" title="Pause (Space)">Pause</button>
-      <button class="rbtn" id="bsound" title="Sound (M)">Sound on</button>
-      <button class="rbtn" id="bmenu" title="Menu (Esc)">Menu</button>
-    </div>
+    <div class="sbox" id="fxbox"><div id="effects"></div></div>
   </aside>
 
   <canvas id="cv" width="880" height="720"></canvas>
 
-  <!-- right sidebar: the satchel, what is in effect, dispatches -->
+  <!-- right sidebar: the backpack, what is in effect, dispatches -->
   <aside id="right" class="side hidden">
+    <div class="ctrl2"><button class="ibtn" id="bpace" title="Speed: 1x, 2x, 3x (F)"></button><button class="ibtn" id="bpause" title="Pause (Space)"></button></div>
     <div class="sbox" id="bagbox">
-      <div class="shead"><span>Satchel <b id="bagv"></b></span></div>
       <div id="bag"></div>
     </div>
-    <div class="sbox" id="fxbox">
-      <div class="shead"><span>In effect</span></div>
-      <div id="effects"></div>
-    </div>
-    <div class="sbox" id="logbox">
-      <div class="shead" id="logtabs"><button class="on" data-t="log">Dispatches</button><button data-t="battle" title="Damage meter: this battle (D)">Battle</button><button data-t="run" title="Damage meter: the whole march (D)">March</button></div>
-      <div id="toasts"></div>
-      <div id="meter" class="hidden"></div>
-    </div>
+    <div class="ctrl2 low"><button class="ibtn" id="blog" title="Menu and dispatches (Esc)"></button><button class="ibtn" id="bmeter" title="Damage meters: this battle and the whole march (D)"></button></div>
+    <span id="npv" class="hidden"></span>
   </aside>
 
   <!-- layers over the field only: the sidebars stay in reach at every stop -->
   <div id="formhint" class="hidden"></div>
+  <div id="toasts"></div>
+  <div id="stoplabel"></div>
+  <div id="unitinfo" class="tipc hidden"></div>
   <div id="overlay" class="hidden"></div>
 
   <!-- layers over everything -->
   <div id="menu" class="layer"></div>
+  <div id="nptitle" class="np" title="The music now playing"><i>&#9834;</i><span id="npt"></span></div>
   <div id="modal" class="layer hidden"></div>
-  <div id="tip" class="hidden"></div>
+  <div id="tip" class="tipc" class="hidden"></div>
   <div id="fade" class="layer"></div>
 </div>
 <div id="rotate" class="hidden"><div><b>Turn your phone sideways</b><span>No Road Back is played in landscape.</span></div></div>
@@ -93,12 +71,16 @@
 <script src="js/bot.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/figures.js"></script>
+<script src="js/itemart.js"></script>
+<script src="js/portraits.js"></script>
 <script src="js/scenery.js"></script>
 <script src="js/sites.js"></script>
 <script src="js/vfx.js"></script>
 <script src="js/render.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/ui_panels.js"></script>
+<script src="js/ui_stop.js"></script>
+<script src="js/ui_side.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

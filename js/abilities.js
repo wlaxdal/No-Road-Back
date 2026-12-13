@@ -242,6 +242,57 @@
     return true;
   };
 
+  // ---------------------------------------------------------------- the later recruits
+  // every ally nearby shakes off what ails them, and is healed a little
+  A.purify = function (S, u, a) {
+    if (u.team === 0 && !S.combat) return false;
+    const list = S.alliesNear(u.side, u.x, u.y, a.r);
+    let need = 0;
+    for (const v of list) if (v.stun > 0 || v.root > 0 || v.slowT > 0 || v.fearT > 0 || v.silT > 0 || v.burnT > 0 || v.poisT > 0 || v.hp < v.maxHp * 0.8) need++;
+    if (!need) return false;
+    for (const v of list) { S.cleanse(v); S.heal(u, v, a.amt * u.ap); }
+    S.emit({ t: 'ring', x: u.x, y: u.y, r: a.r, c: '#cfe' });
+    return true;
+  };
+  // every ally nearby takes less damage for a while
+  A.bulwark = function (S, u, a) {
+    if (u.team === 0 && !S.combat) return false;
+    const list = S.alliesNear(u.side, u.x, u.y, a.r);
+    let fighting = 0;
+    for (const v of list) if (v.target) fighting++;
+    if (fighting < 2) return false;
+    for (const v of list) S.guard(v, 1 - a.cut, a.dur);
+    S.emit({ t: 'ring', x: u.x, y: u.y, r: a.r, c: '#bdf' });
+    return true;
+  };
+  // the most dangerous enemy in reach takes more damage from everyone
+  A.mark = function (S, u, a) {
+    let best = null, bs = -1e9;
+    for (const e of foesOf(S, u)) {
+      if (!valid(u, e) || e.vulnT > 1) continue;
+      const d = dist(u, e);
+      if (d > a.range + e.r) continue;
+      const s = Math.min(80, e.hp * 0.04) + (e.def.boss ? 60 : 0) + (e.champ ? 40 : 0) - d * 0.02 + rand() * 6;
+      if (s > bs) { bs = s; best = e; }
+    }
+    if (!best) return false;
+    S.vuln(best, a.vuln, a.dur);
+    S.emit({ t: 'beam', x: u.x, y: u.y, x2: best.x, y2: best.y, c: '#f66' });
+    S.emit({ t: 'ring', x: best.x, y: best.y, r: best.r + 16, c: '#f66', q: 1 });
+    return true;
+  };
+  // life torn out of an enemy and given to whoever needs it most (or kept)
+  A.drain = function (S, u, a) {
+    let t = u.target && valid(u, u.target) && dist(u, u.target) <= a.range + u.target.r ? u.target : null;
+    if (!t) { let bd = 1e9; for (const e of foesOf(S, u)) { if (!valid(u, e)) continue; const d = dist(u, e); if (d <= a.range + e.r && d < bd) { bd = d; t = e; } } }
+    if (!t) return false;
+    const got = S.damage(u, t, a.dmg * u.ap, 'magic', null) || 0;
+    const to = a.self ? u : (S.hurtAlly(u, 400, 0.95) || u);
+    if (got > 0 && !to.dead) S.heal(u, to, got * a.heal);
+    S.emit({ t: 'beam', x: t.x, y: t.y, x2: to.x, y2: to.y, c: '#c6f' });
+    return true;
+  };
+
   // ---------------------------------------------------------------- movers
   A.charge = function (S, u, a) {
     const t = u.target;
@@ -347,6 +398,7 @@
       if (Math.abs(da) < a.arc || dist(u, e) < u.r + e.r + 12) {
         S.damage(u, e, a.dmg * u.ap, 'magic', null);
         if (!e.dead && a.burn) S.burn(e, a.burn[0] * u.ap, a.burn[1], u);
+        if (!e.dead && a.poison) S.poison(e, a.poison[0] * u.ap, a.poison[1], u);
       }
     }
     S.emit({ t: 'cone', x: u.x, y: u.y, ang, len: a.len, arc: a.arc });
@@ -381,7 +433,6 @@
     let t = null, bs = 1e9;
     for (const e of foesOf(S, u)) {
       if (!valid(u, e) || e.mass > 4 || S.isImmune(e, 'knock')) continue;
-      if (e.team === 0 && S.bFirm) continue;
       const d = dist(u, e);
       if (d < 90 || d > a.range) continue;
       const s = d - (isBack(e) ? 200 : 0);
@@ -496,7 +547,11 @@
     warsong: ['War Song', a => 'Nearby allies attack ' + pc(a.haste - 1) + ' faster' + (a.might ? ' and hit ' + pc(a.might - 1) + ' harder' : '') + ' for ' + sec(a.dur) + '.'],
     warcry: ['War Cry', a => 'Terrifies nearby enemies for ' + sec(a.fear) + '; allies hit ' + pc(a.might - 1) + ' harder for ' + sec(a.dur) + '.'],
     bloodrage: ['Blood Rage', a => 'Spends ' + pc(a.cost) + ' of its health to attack faster and hit harder for ' + sec(a.dur) + '.'],
-    breath: ['Breath', a => 'Breathes a cone of flame' + (a.burn ? ' that sets its victims burning' : '') + '.'],
+    breath: [a => (a.poison ? 'Venom Breath' : 'Breath'), a => (a.poison ? 'Breathes a cone of venom that leaves its victims poisoned.' : 'Breathes a cone of flame' + (a.burn ? ' that sets its victims burning' : '') + '.')],
+    purify: ['Purge', a => 'Nearby allies shake off burning, poison, slows, stuns and fear, and are healed a little.'],
+    bulwark: ['Bulwark', a => 'Every ally nearby takes ' + pc(a.cut) + ' less damage for ' + sec(a.dur) + '.'],
+    mark: ['Mark for Death', a => 'The strongest enemy in reach takes ' + pc(a.vuln - 1) + ' more damage from every source for ' + sec(a.dur) + '.'],
+    drain: [a => (a.self ? 'Feast' : 'Soul Drain'), a => 'Tears the life from an enemy and ' + (a.self ? 'keeps it' : 'gives ' + pc(a.heal) + ' of it to a hurt ally') + '.'],
     net: ['Net', a => 'Throws a net over its target, rooting it for ' + sec(a.dur) + '.'],
     webshot: ['Web Shot', a => 'Spits ' + (a.n > 1 ? a.n + ' webs' : 'a web') + ': those caught are held fast for ' + sec(a.root) + ' and slowed ' + pc(a.slow[0]) + ' for ' + sec(a.slow[1]) + '.'],
     tongue: ['Tongue Lash', a => 'Drags a distant soldier out of the formation and into its jaws.'],
@@ -514,6 +569,6 @@
     if (!e) return { name: a.id, text: '' };
     let text = '';
     try { text = e[1](a); } catch (err) { text = ''; }
-    return { name: typeof e[0] === 'function' ? e[0](a) : e[0], text, cd: a.cd };
+    return { name: a.name || (typeof e[0] === 'function' ? e[0](a) : e[0]), text: a.text || text, cd: a.cd };
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -17,23 +17,23 @@ then visit http://localhost:5173.
 
 - Your warband marches up the road by itself and **halts only to fight**: when enemies reach the field the column stops, the view holds still (it slides up-field only if soldiers would leave the screen), and the march resumes once the field is clear. Enemies arrive unannounced from ahead and from both flanks - there are no arrival markers - and where each warband waits is rolled afresh for every stage of every run. Reinforcements can still turn up in the middle of a battle. Each stage ends where its guardian - or, every fifth stage, the lord of the land - makes a stand. Beyond it is a stop.
 - You start by choosing one of **three random companies** of equal worth (soldiers plus whatever gold was not spent on them).
-- Your soldiers fight on their own, and stay in the fight until the last enemy on the field is down. Only then do they fall back in. The column marches low on the screen, and the view slides up-field when the melee moves there.
+- Your soldiers fight on their own, and stay in the fight until the last enemy on the field is down. Only then do they fall back in. The column marches low on the screen; when the fight spills past the edge of the view, the view draws back to take it in.
 - Each soldier wears a health bar and, beneath it, a blue bar for their ability's cooldown (bright when ready).
-- You decide **who marches** (48 unit types in 5 tiers), **where they stand**, **which road to take**, and **when to open the satchel**.
-- **Left sidebar**: the stage, your gold, the squad at a glance, and the formation. Pick a formation whenever the field is clear, or drag a soldier on the field to a new post (the game pauses while one is held). The grid has seven ranks: presets fill the middle five, and one more rank ahead and one behind can be filled by hand. The ranks are also locked while the land itself strikes (webs, gas, blizzards...). Fallen soldiers stay on the damage meter, marked with a dagger. Item prices in shops rise by 7% of the base price per stage. The ranks are locked while enemies are on the field.
-- **Right sidebar**: the satchel, what is in effect, and dispatches.
+- You decide **who marches** (48 unit types in 5 tiers), **where they stand**, **which road to take**, and **when to open the backpack**.
+- **Left sidebar**: the stage, your gold, the squad at a glance, and the selected unit. Click any soldier or enemy to see everything about it there. Out of battle the march pauses while a unit is selected and the grid of posts appears: click a post or another soldier, or drag, to move your soldier there (the two trade places). The ranks are locked while enemies are on the field. The land itself (webs, gas, blizzards...) strikes only during battles. Fallen soldiers stay on the damage meter, marked with a dagger. Item prices in shops rise by 7% of the base price per stage.
+- **Right sidebar**: the backpack, what is in effect, and dispatches.
   - 26 items, usable **at any time on the march**, in a fight or out of one. Colour says what an item is for: *offensive* (red: damage, haste, stuns, fire), *defensive* (blue: heals, shields, mending, cures), *summons* (purple: hounds, a sellsword) and *other* (gold).
   - The **damage meter** shares the dispatch box: `Battle` shows the current (or last) fight, `March` the whole run. One row per soldier: total damage split into attacks, abilities, burn/poison, summons and other, plus healing done and damage taken. Hover a row for the full breakdown. `D` cycles the tabs.
   - Click an item or press its number (`1`-`9`, `0`). Items are never found on the road: apothecaries, merchants and smiths sell them.
 - Point at any soldier or enemy (or tap it) to see everything about it: health, damage, armor, abilities and their cooldowns, traits, and what currently ails it.
 - Wounds leave **scars** (lost maximum health) and **afflictions**. A soldier struck down gets back up after the battle, scarred and injured; struck down while gravely scarred, they die for good.
-- Mending is scarce: Healers (gold), Campsites (rest), the Sanctuary after each lord, and bandages, kits and elixirs from the satchel.
+- Mending is scarce: Healers (gold), Campsites (rest), the Sanctuary after each lord, and bandages, kits and elixirs from the backpack.
 - **Renown** raises squad capacity, slowly: champions give 1, stage guardians 2, lords 4, and each new place costs more than the last (10, 14, 18 ...). Renown stops at 15 soldiers. Beyond that only rare relics, pacts and one rare event add capacity, up to 30 at the very most.
 - Soldiers do **not** gain experience or levels. The company grows by who you hire, what the Forge tempers (up to three times per soldier), relics, and permanent blessings from events and camp drill.
 - The enemy grows every stage; the march always ends eventually. The goal is distance.
 - Risk pays: perilous roads, cursed relics, pacts, investments, lairs and the moneylender all hurt now and pay later.
 
-Controls: `1`-`9`, `0` use a satchel item, `E` edit posts, `Space` pause, `F` speed, `Tab` warband, `D` damage meter, `M` mute, `Esc` menu. Everything can also be clicked or tapped.
+Controls: `Space` pause, `F` speed, `Tab` warband, `D` damage meter, `M` mute, `Esc` menu. Everything can also be clicked or tapped.
 
 Progress is saved at every stop (browser local storage).
 
@@ -44,7 +44,7 @@ Progress is saved at every stop (browser local storage).
 | `js/data_units.js`, `js/data_enemies.js`, `js/data_items.js` | All content: units, enemies, bosses, biomes, items, relics, afflictions |
 | `js/sim.js`, `js/abilities.js` | Battle simulation: movement, collision, knockback, projectiles, telegraphed area hits, statuses, abilities |
 | `js/world.js` | Run director: stages, waves, scaling, loot, experience. `G.BAL` holds the balance knobs |
-| `js/poi.js`, `js/events.js` | Formations, the satchel, stops (mustering post, merchant, apothecary, healer, camp, forge...), road events, save/load |
+| `js/poi.js`, `js/events.js` | Posts, the backpack, recruits at every stop, stops (merchant, apothecary, healer, camp, forge...), road events, save/load |
 | `js/figures.js` | Top-down vector figures for every player unit, enemy and lord (kits of armour, head, weapon; separate drawers for beasts, mounts, fliers and machines), posed from the simulation state; also renders the sidebar portraits and the rings that tell the sides apart (pale: yours, red: foes, spiked gold: champions, spiked red: lords) |
 | `js/scenery.js` | Ground, road, decorations, trees and rocks, and the weather of each land (painted per 400px chunk and cached; glowing and bubbling things animated on top). Add `?biome=0..6` to the URL to start a run in a given land |
 | `js/sites.js` | The twelve kinds of stop, each drawn as its own settlement or structure on both sides of the road, with a court across it (painted once per site and cached; flags, fires, smoke and lights animated on top). `sites.html` shows them all, in any land |
@@ -74,7 +74,7 @@ Current tuning (estimated real time = simulated march time + 32 s per stop scree
 | average (`--skill 1`) | 48 | 14 / 14 / 4-27 | 38 / 35 / 11-73 min |
 | careful (`--skill 2`) | 32 | 14 / 14 / 2-29 | 39 / 37 / 6-84 min |
 
-A regular stage lasts about 95 s of march, a little under half of it in combat, with five or six quiet spells of four seconds or more in which the formation can be changed.
+A regular stage lasts about 95 s of march, a little under half of it in combat, with five or six quiet spells of four seconds or more in which soldiers can be moved.
 
 
 ## Audio

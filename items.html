@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>No Road Back - item and relic pictures</title>
+<style>
+  body { margin: 0; background: #12141a; color: #e6e2d6; font: 14px/1.45 Georgia, 'Times New Roman', serif; }
+  header { padding: 18px 24px 6px; }
+  h1 { margin: 0 0 4px; font-size: 24px; }
+  header p { margin: 0; color: #9aa0b4; }
+  a { color: #8fc0ff; }
+  h2 { margin: 22px 24px 8px; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; padding: 0 24px; }
+  .it { display: flex; gap: 12px; align-items: center; background: #1c2029; border: 1px solid #2c3242; border-radius: 10px; padding: 10px; }
+  .it canvas { flex: none; width: 96px; height: 96px; }
+  .it b { display: block; font-size: 15px; }
+  .it .tag { font: 700 10px system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+  .it .d { color: #a9aebf; font-size: 12.5px; margin-top: 3px; }
+  .sizes { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+  .sizes img { display: block; }
+  footer { padding: 18px 24px 30px; color: #7c8296; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Item and relic pictures</h1>
+  <p>Every item and every relic, drawn large, and at the sizes used in shops (34) and the satchel (20). &nbsp; <a href="compendium.html">Compendium</a> &middot; <a href="index.html">Game</a></p>
+</header>
+<div id="out"></div>
+<footer>All pictures are drawn in code by js/itemart.js; there are no image files.</footer>
+<script>window.G = {};</script>
+<script src="js/util.js"></script><script src="js/data_units.js"></script><script src="js/data_enemies.js"></script><script src="js/data_items.js"></script><script src="js/itemart.js"></script>
+<script>
+(function () {
+  const out = document.getElementById('out');
+  G.CAT_ORDER.forEach(function (cat) {
+    const C = G.CONS_CATS[cat];
+    const h = document.createElement('h2'); h.textContent = C.name; h.style.color = C.col; out.appendChild(h);
+    const grid = document.createElement('div'); grid.className = 'grid'; out.appendChild(grid);
+    G.CONS_IDS.filter(function (id) { return G.CONSUMABLES[id].cat === cat; }).forEach(function (id) {
+      const it = G.CONSUMABLES[id], el = document.createElement('div'); el.className = 'it';
+      const cv = document.createElement('canvas'); cv.width = cv.height = 192; G.ItemArt.draw(cv.getContext('2d'), id, 0, 0, 192);
+      const tx = document.createElement('div');
+      tx.innerHTML = '<span class="tag" style="color:' + C.col + '">' + it.tag + '</span><b></b><div class="d"></div><div class="sizes">' + G.ItemArt.img(id, 34) + G.ItemArt.img(id, 20) + '</div>';
+      tx.querySelector('b').textContent = it.name; tx.querySelector('.d').textContent = it.desc;
+      el.appendChild(cv); el.appendChild(tx); grid.appendChild(el);
+    });
+  });
+  const KIND = { boon: ['Relics', '#e3a94a'], cursed: ['Cursed relics', '#c05a5a'], invest: ['Investments', '#62c46e'], pact: ['Pacts', '#b672ea'] };
+  Object.keys(KIND).forEach(function (kind) {
+    const h = document.createElement('h2'); h.textContent = KIND[kind][0]; h.style.color = KIND[kind][1]; out.appendChild(h);
+    const grid = document.createElement('div'); grid.className = 'grid'; out.appendChild(grid);
+    Object.keys(G.RELICS).filter(function (id) { const r = G.RELICS[id]; return (r.kind === 'order' ? 'boon' : r.kind) === kind; }).forEach(function (id) {
+      const it = G.RELICS[id], el = document.createElement('div'); el.className = 'it'; el.dataset.relic = id;
+      const cv = document.createElement('canvas'); cv.width = cv.height = 192; G.ItemArt.drawRelic(cv.getContext('2d'), id, 0, 0, 192);
+      const tx = document.createElement('div');
+      tx.innerHTML = '<b></b><div class="d"></div><div class="sizes">' + G.ItemArt.relicImg(id, 34) + G.ItemArt.relicImg(id, 20) + '</div>';
+      tx.querySelector('b').textContent = it.name; tx.querySelector('.d').textContent = it.desc;
+      el.appendChild(cv); el.appendChild(tx); grid.appendChild(el);
+    });
+  });
+})();
+</script>
+</body>
+</html>

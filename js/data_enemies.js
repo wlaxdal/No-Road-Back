@@ -155,6 +155,151 @@
       { id: 'callhelp', cd: 13, types: ['blightling', 'blightling', 'blightling', 'void_stalker', 'blightling', 'void_spitter'], n: 7 },
       { id: 'nova', cd: 10, r: 150, dmg: 55, dtype: 'magic', knock: 300 }] });
 
+
+  // =====================================================================================================
+  // The other lands. Each stands in for one of the seven above: as hard, met at the same point of the march.
+  // =====================================================================================================
+  // ============ The Amber Coast (wreckers & sea-raiders) - for the Greenwood Road ============
+  def('wrecker', { name: 'Wrecker', grp: 'line', u: 0, hp: 44, dmg: 6, cd: 1.05, speed: 64, r: 10, mass: 1, shape: 'axe', color: '#3a6a7a', tags: ['raider'] });
+  def('smuggler', { name: 'Smuggler', grp: 'ranged', u: 0, hp: 30, dmg: 7, cd: 1.9, range: 220, speed: 56, r: 9.5, mass: 0.9, shape: 'gun', color: '#5a5a4a', proj: { kind: 'shot', speed: 800 }, tags: ['raider'] });
+  def('mastiff', { name: 'Wreckers\' Mastiff', grp: 'flank', u: 0, hp: 32, dmg: 5, cd: 0.8, speed: 108, r: 8.5, mass: 0.8, shape: 'beast', color: '#4a3a2a', prefer: 'back', tags: ['beast'] });
+  def('rock_crab', { name: 'Giant Crab', grp: 'line', u: 1, hp: 84, dmg: 8, cd: 1.3, speed: 58, armor: 18, r: 12, mass: 2, shape: 'beast', color: '#c8663a', onHit: { slow: [0.2, 1.2] }, tags: ['beast'] });
+  def('harpooner', { name: 'Harpooner', grp: 'ranged', u: 1, hp: 44, dmg: 8, cd: 1.7, range: 210, speed: 58, r: 9.5, mass: 0.9, shape: 'spear', color: '#4a7a8a', proj: { kind: 'javelin', speed: 520 }, tags: ['raider'],
+    abil: { id: 'tongue', name: 'Harpoon', text: 'Hooks a distant soldier and drags them out of the formation.', cd: 13, range: 240, dmg: 5 } });
+  def('bosun', { name: 'Bosun', grp: 'heavy', u: 2, hp: 165, dmg: 16, cd: 1.8, speed: 52, armor: 12, r: 14, mass: 2.6, shape: 'hammer', color: '#2a4a5a', cleave: 26, tags: ['raider'],
+    onHit: { knock: 120 } });
+  def('corsair', { name: 'Corsair', grp: 'flank', u: 2, hp: 100, dmg: 13, cd: 0.9, speed: 96, r: 10, mass: 1, dodge: 0.15, shape: 'dagger', color: '#8a2a3a', prefer: 'back', tags: ['raider'],
+    abil: { id: 'backstab', cd: 7, crit: 2.0, flank: 1.5 } });
+  def('tide_witch', { name: 'Tide Witch', grp: 'support', u: 3, hp: 160, dmg: 12, cd: 1.5, range: 220, speed: 56, r: 10, mass: 1, dtype: 'magic', shape: 'staff', color: '#3a9ab8', proj: { kind: 'ice', speed: 440 }, onHit: { slow: [0.2, 1] }, tags: ['raider', 'caster'],
+    abil: { id: 'frost', name: 'Riptide', cd: 9, dmg: 12, aoe: 80, slow: [0.4, 3], range: 250 } });
+  def('wrecker_queen', { name: 'Mara Blacktide, the Wrecker Queen', boss: true, bm: 0.9, hp: 1450, dmg: 26, cd: 1.25, speed: 74, armor: 20, r: 24, mass: 11, shape: 'sword', color: '#1e3a4a', cleave: 40, tags: ['raider', 'large'], immune: ['charm', 'fear'],
+    enrage: { at: 0.4, as: 1.4 },
+    abils: [{ id: 'dive', name: 'Boarding Leap', cd: 11, mul: 1.3, aoe: 60, stun: 0.4, range: 380, knock: 180 },
+      { id: 'callhelp', cd: 15, types: ['wrecker', 'wrecker', 'smuggler', 'mastiff', 'wrecker'], n: 5 },
+      { id: 'lobshot', name: 'Broadside', text: 'A cannon shot from the ship offshore crushes an area.', cd: 11, dmg: 16, aoe: 64, range: 440, knock: 160 }] });
+
+  // ============ The Sporewood (fungus) - for the Gloomweald ============
+  def('sporeling', { name: 'Sporeling', grp: 'swarm', u: 0, hp: 17, dmg: 3, cd: 0.7, speed: 94, r: 6, mass: 0.5, shape: 'beast', color: '#c8a0d8', tags: ['fungus'] });
+  def('myconid', { name: 'Myconid', grp: 'line', u: 0, hp: 82, dmg: 8, cd: 1.1, speed: 70, r: 11, mass: 1.3, shape: 'fist', color: '#b87a9a', regen: 0.015, tags: ['fungus'] });
+  def('puffcap', { name: 'Puffcap', grp: 'ranged', u: 0, hp: 34, dmg: 5, cd: 1.3, range: 205, speed: 66, r: 8.5, mass: 0.8, shape: 'sling', color: '#d8c86a', proj: { kind: 'thorn', speed: 460 }, onHit: { poison: [2, 3] }, tags: ['fungus'] });
+  def('gas_bloat', { name: 'Gas Bloat', grp: 'ranged', u: 1, hp: 56, dmg: 7, cd: 1.9, range: 220, speed: 60, r: 11, mass: 1.2, shape: 'bomb', color: '#9ab84a', proj: { kind: 'acid', speed: 300, lob: true, aoe: 30 }, tags: ['fungus'],
+    abil: { id: 'acid', name: 'Spore Burst', cd: 10, aoe: 65, dur: 4, vuln: 1.2, dmg: 8, poison: [3, 4], range: 250 } });
+  def('lantern_moth', { name: 'Lantern Moth', grp: 'ranged', u: 1, hp: 30, dmg: 9, cd: 1.5, range: 190, speed: 82, r: 7, mass: 0.5, flying: true, dtype: 'magic', shape: 'wing', color: '#f0d86a', proj: { kind: 'arcane', speed: 460 }, tags: ['beast', 'caster'] });
+  def('mold_stalker', { name: 'Mold Stalker', grp: 'flank', u: 2, hp: 72, dmg: 13, cd: 0.9, speed: 98, r: 9.5, mass: 0.9, lifesteal: 0.3, shape: 'dagger', color: '#5a7a5a', prefer: 'weak', tags: ['fungus'],
+    abil: { id: 'dive', cd: 8, mul: 1.5, aoe: 30, stun: 0.3, range: 240, knock: 40 } });
+  def('rot_shambler', { name: 'Rot Shambler', grp: 'heavy', u: 2, hp: 340, dmg: 17, cd: 1.6, speed: 44, armor: 5, r: 20, mass: 5, shape: 'giant', color: '#7a5a6a', regen: 0.01, tags: ['fungus', 'large'],
+    onDeath: { split: { type: 'sporeling', n: 6 } } });
+  def('elder_cap', { name: 'Elder Cap', grp: 'heavy', u: 3, hp: 400, dmg: 20, cd: 2.1, speed: 38, armor: 25, r: 22, mass: 7, shape: 'tree', color: '#a83a5a', cleave: 38, tags: ['fungus', 'large'],
+    abil: { id: 'nova', name: 'Spore Cloud', text: 'A choking cloud that poisons everything around it.', cd: 9, r: 90, dmg: 12, dtype: 'magic', poison: [5, 4] } });
+  def('spore_tyrant', { name: 'Old Rot, the Spore Tyrant', boss: true, bm: 1.1, hp: 2500, dmg: 32, cd: 1.5, speed: 52, armor: 25, r: 30, mass: 13, shape: 'tree', color: '#8a2a5a', cleave: 44, tags: ['fungus', 'large'], immune: ['charm', 'fear', 'poison'],
+    enrage: { at: 0.4, as: 1.4 },
+    abils: [{ id: 'roots', name: 'Mycelium', cd: 12, dmg: 12, aoe: 90, dur: 1.5, range: 400 },
+      { id: 'summon', cd: 9, type: 'sporeling', n: 6, max: 18, life: 60 },
+      { id: 'nova', name: 'Spore Cloud', text: 'A choking cloud that poisons everything around it.', cd: 12, r: 125, dmg: 24, dtype: 'magic', poison: [6, 4], knock: 160 }] });
+
+  // ============ The Red Steppe (jackal-men & horse-lords) - for the Sunken Mire ============
+  def('jackal_raider', { name: 'Jackal Raider', grp: 'swarm', u: 0, hp: 35, dmg: 5, cd: 0.85, speed: 80, r: 8.5, mass: 0.8, shape: 'sword', color: '#b8843a', tags: ['gnoll'] });
+  def('jackal_archer', { name: 'Jackal Archer', grp: 'ranged', u: 0, hp: 28, dmg: 5, cd: 1.3, range: 200, speed: 70, r: 8.5, mass: 0.8, shape: 'bow', color: '#a87a4a', proj: { kind: 'arrow', speed: 500 }, tags: ['gnoll'] });
+  def('hyena', { name: 'Hyena', grp: 'flank', u: 1, hp: 46, dmg: 6, cd: 0.7, speed: 112, r: 8.5, mass: 0.8, shape: 'beast', color: '#9a8a5a', prefer: 'weak', lifesteal: 0.25, tags: ['beast'] });
+  def('bone_reader', { name: 'Bone Reader', grp: 'support', u: 1, hp: 60, dmg: 6, cd: 1.5, range: 180, speed: 66, r: 9, mass: 0.9, dtype: 'magic', shape: 'staff', color: '#d8c8a0', proj: { kind: 'orb', speed: 400 }, tags: ['gnoll', 'caster'],
+    abil: { id: 'warsong', name: 'Blood Howl', cd: 11, r: 150, haste: 1.3, dur: 4 } });
+  def('steppe_pikeman', { name: 'Steppe Pikeman', grp: 'line', u: 1, hp: 90, dmg: 12, cd: 1.25, reach: 26, speed: 64, armor: 12, r: 11, mass: 1.2, shape: 'spear', color: '#8a5a3a', antiLarge: 1.5, tags: ['gnoll'] });
+  def('horse_archer', { name: 'Horse Archer', grp: 'ranged', u: 2, hp: 115, dmg: 10, cd: 1.3, range: 195, speed: 100, armor: 5, r: 13, mass: 2.2, shape: 'bow', color: '#a8523a', proj: { kind: 'arrow', speed: 560 }, tags: ['cav'] });
+  def('steppe_lancer', { name: 'Steppe Lancer', grp: 'flank', u: 2, hp: 130, dmg: 14, cd: 1.2, speed: 100, armor: 8, r: 13, mass: 2.4, shape: 'lance', color: '#b83a2a', tags: ['cav'],
+    abil: { id: 'charge', cd: 7, speed: 400, dist: 300, mul: 2.0, knock: 240, min: 90, max: 360 } });
+  def('wind_caller', { name: 'Wind Caller', grp: 'support', u: 3, hp: 110, dmg: 12, cd: 1.5, range: 220, speed: 56, r: 10, mass: 1, dtype: 'magic', shape: 'staff', color: '#7ab8d8', proj: { kind: 'spark', speed: 520 }, tags: ['gnoll', 'caster'],
+    abil: { id: 'chain', cd: 8, dmg: 14, n: 4, jump: 120, fall: 0.85, range: 250 } });
+  def('thunderhorn', { name: 'Thunderhorn', grp: 'heavy', u: 3, hp: 540, dmg: 27, cd: 1.9, speed: 60, armor: 25, r: 21, mass: 8, shape: 'beast', color: '#7a6a5a', onHit: { knock: 200 }, tags: ['beast', 'large'],
+    abil: { id: 'charge', name: 'Stampede', cd: 10, speed: 340, dist: 300, mul: 1.8, knock: 340, min: 80, max: 360 } });
+  def('steppe_khan', { name: 'Tolgan, Khan of the Red Steppe', boss: true, bm: 0.66, hp: 3400, dmg: 42, cd: 1.4, speed: 90, armor: 25, r: 30, mass: 13, shape: 'lance', color: '#8a1e1a', cleave: 48, onHit: { knock: 180 }, tags: ['cav', 'large'], immune: ['charm', 'fear'],
+    enrage: { at: 0.4, as: 1.4 },
+    abils: [{ id: 'charge', cd: 8, speed: 460, dist: 380, mul: 1.7, knock: 340, min: 100, max: 420 },
+      { id: 'warcry', cd: 12, r: 150, fear: 1.5, might: 1.25, dur: 5 },
+      { id: 'callhelp', cd: 14, types: ['jackal_raider', 'jackal_raider', 'jackal_archer', 'hyena', 'jackal_raider', 'steppe_pikeman'], n: 7 }] });
+
+  // ============ The Iron Ruins (the broken legion of an old empire) - for the Barrowlands ============
+  def('scrap_walker', { name: 'Scrap Walker', grp: 'swarm', u: 0, hp: 38, dmg: 7, cd: 1.0, speed: 62, armor: 10, r: 9, mass: 1, shape: 'sword', color: '#9a7a5a', tags: ['construct'] });
+  def('bolt_thrower', { name: 'Bolt Thrower', grp: 'ranged', u: 0, hp: 32, dmg: 8, cd: 1.9, range: 250, speed: 54, r: 9.5, mass: 1, shape: 'xbow', color: '#7a8a8a', proj: { kind: 'bolt', speed: 640 }, tags: ['construct'] });
+  def('rust_legionary', { name: 'Rusted Legionary', grp: 'line', u: 0, hp: 120, dmg: 10, cd: 1.4, speed: 44, armor: 30, r: 11, mass: 1.8, shape: 'shield', color: '#8a5a3a', tags: ['construct'] });
+  def('blade_spinner', { name: 'Blade Spinner', grp: 'flank', u: 1, hp: 84, dmg: 8, cd: 0.6, speed: 102, r: 10, mass: 1, shape: 'dagger', color: '#b8c0c8', cleave: 18, prefer: 'back', tags: ['construct'] });
+  def('mad_artificer', { name: 'Mad Artificer', grp: 'support', u: 1, hp: 100, dmg: 10, cd: 1.5, range: 230, speed: 52, r: 10, mass: 1, dtype: 'magic', shape: 'staff', color: '#c8862a', proj: { kind: 'spark', speed: 500 }, tags: ['caster'],
+    abil: { id: 'summon', cd: 6, type: 'scrap_walker', n: 2, max: 8, life: 60 } });
+  def('arc_spark', { name: 'Arc Spark', grp: 'flank', u: 2, hp: 100, dmg: 15, cd: 1.3, speed: 80, r: 9, mass: 0.6, flying: true, dtype: 'magic', dodge: 0.2, shape: 'wing', color: '#7ad0ff', prefer: 'back', onHit: { stun: [0.15, 0.5] }, tags: ['construct'] });
+  def('furnace_priest', { name: 'Furnace Priest', grp: 'support', u: 2, hp: 125, dmg: 12, cd: 1.5, range: 200, speed: 56, armor: 10, r: 10, mass: 1.2, dtype: 'magic', shape: 'holy', color: '#d8642a', proj: { kind: 'fire', speed: 440 }, tags: ['caster'],
+    abil: { id: 'runeshield', name: 'Iron Ward', cd: 6, cut: 0.4, dur: 4, range: 230 } });
+  def('clockwork_charger', { name: 'Clockwork Charger', grp: 'heavy', u: 3, hp: 460, dmg: 27, cd: 1.3, speed: 86, armor: 50, r: 15, mass: 4, shape: 'lance', color: '#8a8a9a', cleave: 24, tags: ['construct', 'cav'],
+    abil: { id: 'charge', cd: 8, speed: 420, dist: 320, mul: 2.0, knock: 280, min: 90, max: 380 } });
+  def('siege_automaton', { name: 'Siege Automaton', grp: 'heavy', u: 3, hp: 800, dmg: 38, cd: 2.3, speed: 38, armor: 45, r: 26, mass: 10, shape: 'golem', color: '#6a6a5a', cleave: 46, immune: ['poison'], tags: ['construct', 'large'],
+    abil: { id: 'lobshot', name: 'Catapult Arm', cd: 9, dmg: 30, aoe: 60, range: 380, knock: 200 } });
+  def('iron_magister', { name: 'The Iron Magister', boss: true, bm: 1.12, hp: 4600, dmg: 40, cd: 1.5, range: 300, speed: 48, armor: 35, r: 28, mass: 13, dtype: 'magic', shape: 'golem', color: '#4a5a6a', proj: { kind: 'spark', speed: 560, r: 6 }, tags: ['construct', 'caster', 'large'], immune: ['charm', 'fear', 'silence', 'poison'],
+    enrage: { at: 0.4, as: 1.35 },
+    abils: [{ id: 'summon', cd: 9, type: 'scrap_walker', n: 5, max: 16, life: 90 },
+      { id: 'firerain', name: 'Bombardment', cd: 12, aoe: 85, dmg: 30, range: 480, delay: 1.2, n: 3 },
+      { id: 'beam', cd: 8, dmg: 80, len: 520, width: 44, delay: 1.1 }] });
+
+  // ============ The Scorched Dunes (sand raiders & buried things) - for Frostpeak Pass ============
+  def('dune_raider', { name: 'Dune Raider', grp: 'line', u: 0, hp: 104, dmg: 13, cd: 1.05, speed: 66, armor: 8, r: 11, mass: 1.2, shape: 'sword', color: '#c8a05a', tags: ['raider'] });
+  def('javelineer', { name: 'Javelineer', grp: 'ranged', u: 0, hp: 78, dmg: 13, cd: 1.6, range: 240, speed: 60, armor: 5, r: 10.5, mass: 1, shape: 'spear', color: '#b88a4a', proj: { kind: 'javelin', speed: 520 }, tags: ['raider'] });
+  def('jackal', { name: 'Desert Jackal', grp: 'flank', u: 0, hp: 66, dmg: 9, cd: 0.75, speed: 118, r: 9, mass: 0.8, shape: 'beast', color: '#c8a868', prefer: 'back', lifesteal: 0.2, tags: ['beast'] });
+  def('scorpion', { name: 'Giant Scorpion', grp: 'line', u: 1, hp: 130, dmg: 13, cd: 1.1, speed: 70, armor: 20, r: 12, mass: 1.8, shape: 'beast', color: '#8a5a2a', onHit: { poison: [5, 4], afflict: ['venom', 0.05] }, tags: ['beast'] });
+  def('vulture', { name: 'Carrion Vulture', grp: 'flank', u: 1, hp: 68, dmg: 11, cd: 0.9, speed: 122, r: 9.5, mass: 0.8, flying: true, shape: 'wing', color: '#5a4a3a', prefer: 'weak', tags: ['beast'] });
+  def('dune_lancer', { name: 'Dune Lancer', grp: 'flank', u: 2, hp: 175, dmg: 17, cd: 1.1, speed: 104, armor: 10, r: 13.5, mass: 2.6, shape: 'lance', color: '#d8b060', prefer: 'back', tags: ['raider', 'cav'],
+    abil: { id: 'charge', cd: 7, speed: 420, dist: 320, mul: 2.0, knock: 260, min: 90, max: 380 } });
+  def('sun_priest', { name: 'Sun Priest', grp: 'support', u: 2, hp: 110, dmg: 12, cd: 1.5, range: 220, speed: 56, r: 10.5, mass: 1, dtype: 'magic', shape: 'holy', color: '#f0c040', proj: { kind: 'fire', speed: 480 }, tags: ['raider', 'caster'],
+    abil: { id: 'fireball', name: 'Sunfire', cd: 8, dmg: 24, aoe: 60, burn: [5, 3], range: 250 } });
+  def('sandstone_colossus', { name: 'Sandstone Colossus', grp: 'heavy', u: 3, hp: 740, dmg: 40, cd: 2.1, speed: 44, armor: 30, r: 23, mass: 9, shape: 'golem', color: '#c8a870', cleave: 42, immune: ['poison'], tags: ['construct', 'large'],
+    abil: { id: 'slam', cd: 10, r: 95, mul: 1.0, knock: 300, stun: 0.7 } });
+  def('dune_wurm', { name: 'Dune Wurm', grp: 'heavy', u: 4, hp: 1350, dmg: 62, cd: 2.2, speed: 56, armor: 20, r: 30, mass: 13, shape: 'dragon', color: '#b8905a', cleave: 50, tags: ['beast', 'large'],
+    abil: { id: 'dive', name: 'Burrow', text: 'Dives under the sand and bursts up beneath a distant soldier, stunning those above.', cd: 9, mul: 1.2, aoe: 90, stun: 0.8, range: 360, knock: 240 } });
+  def('buried_king', { name: 'Amun-Sek, the Buried King', boss: true, bm: 0.78, hp: 6200, dmg: 60, cd: 1.5, speed: 62, armor: 30, r: 32, mass: 14, shape: 'sword', color: '#d8b040', cleave: 52, onHit: { burn: [7, 3], knock: 160 }, tags: ['undead', 'large'], immune: ['charm', 'fear', 'burn'],
+    enrage: { at: 0.4, as: 1.4 },
+    abils: [{ id: 'firerain', name: 'Wrath of the Sun', cd: 11, aoe: 95, dmg: 44, burn: [7, 3], range: 500, delay: 1.3, n: 3 },
+      { id: 'callhelp', cd: 14, types: ['dune_raider', 'dune_raider', 'javelineer', 'jackal', 'scorpion', 'dune_raider'], n: 6 },
+      { id: 'slam', cd: 9, r: 115, mul: 1.2, knock: 320, stun: 0.9 }] });
+
+  // ============ The Shattered Peaks (storm-sworn) - for the Ashen Wastes ============
+  def('storm_zealot', { name: 'Storm Zealot', grp: 'swarm', u: 0, hp: 78, dmg: 11, cd: 1.0, speed: 68, r: 10, mass: 1, shape: 'sword', color: '#5a6ab8', onHit: { stun: [0.08, 0.4] }, tags: ['cultist'] });
+  def('spark_sprite', { name: 'Spark Sprite', grp: 'ranged', u: 0, cm: 1.15, hp: 48, dmg: 10, cd: 1.3, range: 200, speed: 92, r: 8, mass: 0.5, flying: true, dtype: 'magic', shape: 'wing', color: '#a8d0ff', proj: { kind: 'spark', speed: 560 }, tags: ['storm'] });
+  def('cliff_lynx', { name: 'Cliff Lynx', grp: 'flank', u: 0, cm: 1.1, hp: 112, dmg: 13, cd: 0.75, speed: 120, r: 10, mass: 1, shape: 'beast', color: '#a8a8b8', prefer: 'back', tags: ['beast'],
+    abil: { id: 'dive', cd: 9, mul: 1.4, aoe: 24, stun: 0.3, range: 240, knock: 40 } });
+  def('gale_elemental', { name: 'Gale Elemental', grp: 'line', u: 1, cm: 1.2, hp: 180, dmg: 14, cd: 1.1, speed: 74, r: 12, mass: 1.4, dtype: 'magic', dodge: 0.2, shape: 'golem', color: '#b8d8f0', onHit: { knock: 120 }, immune: ['poison'], tags: ['storm'] });
+  def('storm_shaman', { name: 'Storm Shaman', grp: 'support', u: 1, hp: 140, dmg: 15, cd: 1.5, range: 240, speed: 54, r: 10, mass: 1, dtype: 'magic', shape: 'staff', color: '#3a5ac8', proj: { kind: 'spark', speed: 520 }, tags: ['cultist', 'caster'],
+    abil: { id: 'chain', cd: 8, dmg: 22, n: 4, jump: 120, fall: 0.85, range: 280 } });
+  def('sky_siren', { name: 'Sky Siren', grp: 'support', u: 2, hp: 165, dmg: 14, cd: 1.4, range: 220, speed: 84, r: 10, mass: 0.9, flying: true, dtype: 'magic', shape: 'wing', color: '#d8e8ff', proj: { kind: 'note', speed: 440 }, tags: ['storm', 'caster'],
+    abil: { id: 'scream', name: 'Siren Song', cd: 11, r: 130, fear: 1.5, silence: 3 } });
+  def('cloud_giant', { name: 'Cloud Giant', grp: 'heavy', u: 2, hp: 760, dmg: 42, cd: 1.8, speed: 52, armor: 25, r: 23, mass: 9, shape: 'giant', color: '#8a9ac8', cleave: 42, onHit: { knock: 220 }, tags: ['large'],
+    abil: { id: 'lobshot', cd: 9, dmg: 34, aoe: 64, range: 360, knock: 220 } });
+  def('thunderbird', { name: 'Thunderbird', grp: 'heavy', u: 3, hp: 900, dmg: 44, cd: 1.6, speed: 96, armor: 20, r: 24, mass: 7, flying: true, shape: 'wing', color: '#3a4a8a', cleave: 36, tags: ['beast', 'large', 'storm'],
+    abil: { id: 'dive', name: 'Thunderclap', cd: 8, mul: 1.5, aoe: 80, stun: 0.8, range: 400, knock: 220 } });
+  def('storm_tyrant', { name: 'Vael, the Storm Tyrant', boss: true, bm: 0.66, hp: 8200, dmg: 74, cd: 1.5, speed: 66, armor: 35, r: 34, mass: 15, shape: 'wing', color: '#2a3a8a', cleave: 58, onHit: { stun: [0.2, 0.6], knock: 180 }, tags: ['storm', 'large'], immune: ['charm', 'fear'],
+    enrage: { at: 0.4, as: 1.4 },
+    abils: [{ id: 'chain', name: 'Tempest', cd: 7, dmg: 62, n: 8, jump: 170, fall: 0.9, range: 440 },
+      { id: 'nova', name: 'Thunderclap', text: 'A shockwave that hurls back and slows everything around.', cd: 9, r: 170, dmg: 56, dtype: 'magic', slow: [0.4, 3], knock: 260 },
+      { id: 'callhelp', cd: 14, types: ['spark_sprite', 'spark_sprite', 'cliff_lynx', 'storm_zealot', 'storm_zealot', 'cliff_lynx'], n: 6 },
+      { id: 'dive', name: 'Skyfall', cd: 10, mul: 1.5, aoe: 110, stun: 1.0, range: 420, knock: 280 }] });
+
+  // ============ The Glass Garden (the cruel fey court) - for the Blight ============
+  def('shardling', { name: 'Shardling', grp: 'swarm', u: 0, hp: 58, dmg: 9, cd: 0.8, speed: 94, r: 8, mass: 0.7, shape: 'dagger', color: '#a8e8f0', thorns: 0.2, tags: ['fey'] });
+  def('briar_archer', { name: 'Briar Archer', grp: 'ranged', u: 0, hp: 105, dmg: 16, cd: 1.7, range: 270, speed: 58, r: 10.5, mass: 1, shape: 'bow', color: '#5aa86a', proj: { kind: 'thorn', speed: 540 }, tags: ['fey'],
+    abil: { id: 'volley', cd: 8, n: 3 } });
+  def('mirror_knight', { name: 'Mirror Knight', grp: 'line', u: 0, hp: 500, dmg: 28, cd: 1.2, speed: 64, armor: 45, r: 12.5, mass: 2.2, shape: 'sword', color: '#d0e8f0', thorns: 0.3, tags: ['fey'] });
+  def('dream_stalker', { name: 'Dream Stalker', grp: 'flank', u: 1, hp: 145, dmg: 21, cd: 0.9, speed: 102, r: 10, mass: 0.9, dodge: 0.25, shape: 'dagger', color: '#b87ad8', prefer: 'back', tags: ['fey'],
+    abil: { id: 'backstab', cd: 7, crit: 2.2, flank: 1.4 } });
+  def('enchantress', { name: 'Enchantress', grp: 'support', u: 1, hp: 175, dmg: 16, cd: 1.5, range: 240, speed: 60, r: 10.5, mass: 1, dtype: 'magic', shape: 'staff', color: '#f0a0d8', proj: { kind: 'arcane', speed: 460 }, tags: ['fey', 'caster'],
+    abils: [{ id: 'charm', cd: 13, dur: 4, range: 270 }, { id: 'heal', cd: 5, amt: 90, range: 240 }] });
+  def('briar_hulk', { name: 'Briar Hulk', grp: 'heavy', u: 2, hp: 860, dmg: 38, cd: 1.8, speed: 50, armor: 20, r: 24, mass: 9, shape: 'tree', color: '#3a8a5a', cleave: 44, thorns: 0.3, regen: 0.008, tags: ['fey', 'large'],
+    abil: { id: 'roots', cd: 11, dmg: 20, aoe: 90, dur: 2, range: 240 } });
+  def('hour_weaver', { name: 'Hour Weaver', grp: 'support', u: 3, hp: 660, dmg: 28, cd: 1.6, range: 220, speed: 46, armor: 15, r: 20, mass: 5, dtype: 'magic', shape: 'staff', color: '#70e0d0', proj: { kind: 'arcane', speed: 440, r: 6 }, tags: ['fey', 'large', 'caster'],
+    abil: { id: 'timewarp', cd: 12, r: 140, dur: 4, slow: 0.45, haste: 1.3, range: 300 } });
+  def('glass_stag', { name: 'Glass Stag', grp: 'heavy', u: 3, hp: 1400, dmg: 60, cd: 1.9, speed: 80, armor: 35, r: 26, mass: 10, shape: 'beast', color: '#c8f0f8', cleave: 46, onHit: { knock: 260 }, tags: ['fey', 'beast', 'large'],
+    abil: { id: 'charge', cd: 9, speed: 400, dist: 340, mul: 1.6, knock: 340, min: 90, max: 400 } });
+  def('glass_queen', { name: 'Ysolde, the Glass Queen', boss: true, bm: 0.8, hp: 11500, dmg: 90, cd: 1.5, range: 280, speed: 56, armor: 35, r: 32, mass: 14, dtype: 'magic', shape: 'wing', color: '#e0f4ff', proj: { kind: 'arcane', speed: 520, r: 6 }, thorns: 0.2, tags: ['fey', 'caster', 'large'], immune: ['charm', 'fear', 'silence'],
+    enrage: { at: 0.4, as: 1.4 },
+    abils: [{ id: 'beam', name: 'Prism Ray', cd: 7, dmg: 105, len: 560, width: 50, delay: 1.0, kind: 'ice' },
+      { id: 'prison', name: 'Glass Cage', cd: 12, n: 5, dur: 3 },
+      { id: 'callhelp', cd: 13, types: ['shardling', 'shardling', 'shardling', 'dream_stalker', 'shardling', 'briar_archer'], n: 7 },
+      { id: 'timewarp', cd: 14, r: 170, dur: 4, slow: 0.5, haste: 1.3, range: 420 }] });
+
   // ---------------- normalise + auto threat-cost ----------------
   // cost ~ Lanchester power: sqrt(effective hp * effective dps), with premiums for range/aoe/speed/abilities
   G.powerOf = function (d) {
@@ -196,7 +341,7 @@
     { id: 'frenzied', name: 'Frenzied', as: 1.5 },
     { id: 'warded', name: 'Warded', guard: 0.5 },
     { id: 'venomous', name: 'Venomous', onHit: { poison: [6, 4] } },
-    { id: 'blazing', name: 'Blazing', onHit: { burn: [6, 3] }, explode: true },
+    { id: 'blazing', name: 'Blazing', onHit: { burn: [9, 4] } },
     { id: 'frost', name: 'Frostbound', onHit: { slow: [0.4, 2] } },
     { id: 'warlord', name: 'Commanding', aura: { r: 170, dmg: 0.25 } },
     { id: 'regen', name: 'Regenerating', regen: 0.02 },
@@ -235,4 +380,46 @@
       hazard: { kind: 'rift', every: [10, 16], r: 125, warn: 1.5, dmg: 6, pct: 0.09, pull: 420 } },
   ];
   G.BIOMES.forEach((b, i) => { b.idx = i; b.enemies.forEach(id => { E[id].biome = i; }); E[b.boss].biome = i; });
+
+  // The other land of each pair. A march meets one of the two at each step, chosen by chance when it sets out;
+  // a second cycle walks the ones the first did not. kin: the land whose small scenery habits (and music) it shares.
+  G.BIOMES_ALT = [
+    { id: 'coast', kin: 'greenwood', name: 'The Amber Coast', sub: 'Wreckers light false beacons along the cliff road.', lord: '#7ad0e8',
+      ground: '#7a8a4a', ground2: '#8a9a54', road: '#c8b684', deco: ['#5a7a3a', '#a8b060', '#c8b878'], tree: '#4a7a3a', rock: '#9a9488',
+      enemies: ['wrecker', 'smuggler', 'mastiff', 'rock_crab', 'harpooner', 'bosun', 'corsair', 'tide_witch'], boss: 'wrecker_queen',
+      hazard: null },
+    { id: 'sporewood', kin: 'gloomweald', name: 'The Sporewood', sub: 'Everything here is rotting, and all of it is alive.', lord: '#e080c0',
+      ground: '#3a3044', ground2: '#443a50', road: '#5e5260', deco: ['#5a3a6a', '#7a5a8a', '#2a2234'], tree: '#5a2a5a', rock: '#5a5060',
+      enemies: ['sporeling', 'myconid', 'puffcap', 'gas_bloat', 'lantern_moth', 'mold_stalker', 'rot_shambler', 'elder_cap'], boss: 'spore_tyrant',
+      hazard: { kind: 'spores', name: 'Spore clouds', look: 'gas', every: [9, 16], r: 70, warn: 1.4, silence: 3, slow: [0.3, 4] } },
+    { id: 'steppe', kin: 'greenwood', name: 'The Red Steppe', sub: 'Grass to the sky, and riders on every ridge.', lord: '#ffb060',
+      ground: '#8a7a40', ground2: '#96864a', road: '#a8885a', deco: ['#a89648', '#6a6a34', '#b8a858'], tree: '#6a5a34', rock: '#8a7a6a',
+      enemies: ['jackal_raider', 'jackal_archer', 'hyena', 'bone_reader', 'steppe_pikeman', 'horse_archer', 'steppe_lancer', 'wind_caller', 'thunderhorn'], boss: 'steppe_khan',
+      hazard: { kind: 'grassfire', name: 'Grass fires', look: 'vent', every: [10, 18], r: 80, warn: 1.5, dmg: 3, pct: 0.04, burn: [2, 4, 0.02] } },
+    { id: 'ruins', kin: 'barrow', name: 'The Iron Ruins', sub: 'An empire fell here. Its soldiers were never told.', lord: '#ffc880',
+      ground: '#55574a', ground2: '#5f6152', road: '#7a7468', deco: ['#44463a', '#6e7060', '#34362c'], tree: '#3a3a30', rock: '#8a8478',
+      enemies: ['scrap_walker', 'bolt_thrower', 'rust_legionary', 'blade_spinner', 'mad_artificer', 'arc_spark', 'furnace_priest', 'clockwork_charger', 'siege_automaton'], boss: 'iron_magister',
+      hazard: { kind: 'wards', name: 'Old wards', look: 'grave', every: [9, 15], r: 62, warn: 1.8, dmg: 6, pct: 0.09, stun: 1.0 } },
+    { id: 'dunes', kin: 'steppe', name: 'The Scorched Dunes', sub: 'No shade, no water, and the sand moves.', lord: '#ffd860', tm: 1.1,
+      ground: '#d0b070', ground2: '#dcbc7c', road: '#e8d098', deco: ['#b89858', '#e4c888', '#a88848'], tree: '#7a6a44', rock: '#b89870',
+      enemies: ['dune_raider', 'javelineer', 'jackal', 'scorpion', 'vulture', 'dune_lancer', 'sun_priest', 'sandstone_colossus', 'dune_wurm'], boss: 'buried_king',
+      hazard: { kind: 'sinkhole', name: 'Sinkholes', look: 'rift', every: [12, 20], r: 110, warn: 1.7, dmg: 5, pct: 0.07, root: 1.5, pull: 320 } },
+    { id: 'peaks', kin: 'barrow', name: 'The Shattered Peaks', sub: 'The storm never leaves. It has a master.', lord: '#8ab8ff',
+      ground: '#4a4e5e', ground2: '#565a6a', road: '#70727e', deco: ['#3a3e4e', '#6a6e80', '#2a2c38'], tree: '#34363e', rock: '#7a7e8e',
+      enemies: ['storm_zealot', 'spark_sprite', 'cliff_lynx', 'gale_elemental', 'storm_shaman', 'sky_siren', 'cloud_giant', 'thunderbird'], boss: 'storm_tyrant',
+      hazard: { kind: 'lightning', name: 'Lightning', look: 'vent', every: [8, 14], r: 62, warn: 1.3, dmg: 12, pct: 0.13, stun: 0.8, air: true } },
+    { id: 'garden', kin: 'blight', name: 'The Glass Garden', sub: 'Beautiful, endless, and it does not want you to leave.', lord: '#a8f0ff',
+      ground: '#2a4a4a', ground2: '#325656', road: '#6a8a8a', deco: ['#3a6a62', '#70c0b8', '#1e3636'], tree: '#3a7a7a', rock: '#7ab0b8',
+      enemies: ['shardling', 'briar_archer', 'mirror_knight', 'dream_stalker', 'enchantress', 'briar_hulk', 'hour_weaver', 'glass_stag'], boss: 'glass_queen',
+      hazard: { kind: 'glamour', name: 'Glamours', look: 'web', every: [10, 16], r: 105, warn: 1.5, dmg: 5, pct: 0.08, fear: 1.5, silence: 3 } },
+  ];
+  G.BIOMES_ALT.forEach((b, i) => { b.idx = G.BIOMES.length + i; b.slot = i; b.alt = true; b.enemies.forEach(id => { E[id].biome = b.idx; }); E[b.boss].biome = b.idx; });
+  G.BIOMES.forEach((b, i) => { b.slot = i; });
+  G.LANDS = G.BIOMES.concat(G.BIOMES_ALT);
+  // which land a march is in: step is run.biome (it counts lords slain), lands the run's own choice of each pair
+  G.landAt = function (step, lands) {
+    const n = G.BIOMES.length, s = ((step % n) + n) % n, cyc = Math.floor(step / n);
+    return ((((lands && lands[s]) || 0) + cyc) % 2) ? G.BIOMES_ALT[s] : G.BIOMES[s];
+  };
+
 })(typeof window !== 'undefined' ? window : globalThis);

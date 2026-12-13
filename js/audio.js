@@ -114,29 +114,23 @@
     // ---- the satchel: each item sounds like what it does
     i_draught: { label: 'Healing Draught', grp: 'Items: in battle', pv: 0.02, max: 2, flat: 1, fn: function (A) { A.tone(240, 0.06, 'sine', 0.12, 420); A.tone(260, 0.06, 'sine', 0.12, 460, 0.09); [523, 659, 784, 1047].forEach(function (f, i) { A.tone(f, 0.2, 'sine', 0.08, 0, 0.18 + i * 0.07); }); } },
     i_warhorn: { label: 'War Horn', grp: 'Items: in battle', pv: 0.02, max: 2, flat: 1, fn: function (A) { A.tone(147, 0.8, 'sawtooth', 0.14, 155); A.tone(220, 0.8, 'sawtooth', 0.09, 233, 0.04); A.tone(294, 0.6, 'triangle', 0.06, 0, 0.18); A.noise(0.6, 0.06, 900, 'bandpass', 0, 0.7); } },
-    i_ironbark: { label: 'Ironbark Tonic', grp: 'Items: in battle', pv: 0.03, max: 2, flat: 1, fn: function (A) { A.tone(120, 0.22, 'sawtooth', 0.08, 85); A.sweep(0.22, 0.1, 400, 900, 'bandpass', 0, 4); A.metal(500, 0.3, 0.08, 0.2); A.noise(0.08, 0.18, 700, 'lowpass', 0.2); } },
+    i_ironbark: { label: 'Mending Tonic', grp: 'Items: in battle', pv: 0.03, max: 2, flat: 1, fn: function (A) { A.tone(120, 0.22, 'sawtooth', 0.08, 85); A.sweep(0.22, 0.1, 400, 900, 'bandpass', 0, 4); A.metal(500, 0.3, 0.08, 0.2); A.noise(0.08, 0.18, 700, 'lowpass', 0.2); } },
     i_quickoil: { label: 'Quickening Oil', grp: 'Items: in battle', pv: 0.03, max: 2, flat: 1, fn: function (A) { for (let i = 0; i < 4; i++) A.tone(500 + i * 120, 0.09, 'triangle', 0.08, 1500 + i * 300, i * 0.06); A.sweep(0.3, 0.07, 1500, 8000, 'bandpass', 0, 2); } },
     i_aegis: { label: 'Aegis Scroll', grp: 'Items: in battle', pv: 0.02, max: 2, flat: 1, fn: function (A) { A.metal(784, 0.9, 0.08, 0, 1); A.tone(196, 0.7, 'sine', 0.12); A.tone(294, 0.7, 'sine', 0.07, 0, 0.05); A.sweep(0.5, 0.05, 2000, 8000, 'highpass'); } },
     i_bloodwine: { label: 'Blood Wine', grp: 'Items: in battle', pv: 0.03, max: 2, flat: 1, fn: function (A) { A.tone(110, 0.14, 'sine', 0.28, 70); A.tone(110, 0.16, 'sine', 0.24, 65, 0.2); A.tone(233, 0.6, 'sawtooth', 0.05, 220, 0.05); A.tone(240, 0.06, 'sine', 0.08, 380); } },
     i_berserk: { label: 'Berserker Brew', grp: 'Items: in battle', pv: 0.04, max: 2, flat: 1, fn: function (A) { A.tone(130, 0.55, 'sawtooth', 0.14, 85); A.tone(138, 0.55, 'sawtooth', 0.1, 92); A.noise(0.45, 0.2, 900, 'bandpass', 0, 0.7); A.tone(70, 0.2, 'sine', 0.3, 35); } },
     i_smoke: { label: 'Smoke Bomb', grp: 'Items: in battle', pv: 0.05, max: 2, flat: 1, fn: function (A) { A.noise(0.05, 0.3, 1200, 'lowpass'); A.tone(140, 0.08, 'sine', 0.2, 60); A.sweep(1.0, 0.12, 4000, 700, 'bandpass', 0.03, 0.7); } },
-    i_ash: { label: 'Phoenix Ash', grp: 'Items: in battle', pv: 0.02, max: 2, flat: 1, fn: function (A) { A.sweep(0.6, 0.14, 400, 3200, 'bandpass', 0, 0.8); [659, 880, 1175, 1568].forEach(function (f, i) { A.tone(f, 0.25, 'triangle', 0.07, 0, 0.2 + i * 0.08); }); A.noise(0.4, 0.1, 600, 'lowpass'); } },
-    i_banner: { label: 'Rally Banner', grp: 'Items: in battle', pv: 0.02, max: 2, flat: 1, fn: function (A) { A.tone(90, 0.12, 'sine', 0.3, 50); A.noise(0.06, 0.16, 700, 'lowpass'); [392, 523, 659].forEach(function (f, i) { A.tone(f, i === 2 ? 0.4 : 0.14, 'triangle', 0.1, 0, 0.12 + i * 0.12); }); A.sweep(0.3, 0.05, 1200, 2400, 'bandpass', 0.1, 1); } },
     i_salts: { label: 'Smelling Salts', grp: 'Items: in battle', pv: 0.03, max: 2, flat: 1, fn: function (A) { A.sweep(0.22, 0.1, 5000, 9000, 'highpass'); A.tone(440, 0.3, 'sine', 0.1, 1320, 0.12); } },
-    i_hounds: { label: 'Hunting Horn', grp: 'Items: in battle', pv: 0.03, max: 2, flat: 1, fn: function (A) { A.tone(330, 0.22, 'sawtooth', 0.09, 335); A.tone(440, 0.4, 'sawtooth', 0.09, 445, 0.22); for (let i = 0; i < 3; i++) { A.tone(420 + Math.random() * 80, 0.07, 'sawtooth', 0.1, 200, 0.6 + i * 0.16); A.noise(0.05, 0.1, 1200, 'bandpass', 0.6 + i * 0.16, 1); } } },
-    i_fireflask: { label: 'Fire Flasks', grp: 'Items: in battle', pv: 0.05, max: 2, flat: 1, fn: function (A) { A.sweep(0.25, 0.1, 700, 2400, 'bandpass', 0, 1.4); for (let i = 0; i < 5; i++) A.noise(0.03, 0.12, 4500 + Math.random() * 3000, 'highpass', 0.44 + i * 0.04); A.noise(0.5, 0.3, 700, 'lowpass', 0.46); A.sweep(0.5, 0.12, 2200, 300, 'bandpass', 0.46); A.tone(95, 0.3, 'sine', 0.22, 40, 0.46); } },
-    i_frostbomb: { label: 'Frost Bomb', grp: 'Items: in battle', pv: 0.04, max: 2, flat: 1, fn: function (A) { A.sweep(0.3, 0.1, 600, 2000, 'bandpass', 0, 1.4); A.noise(0.3, 0.26, 600, 'lowpass', 0.5); A.metal(2400, 0.5, 0.08, 0.5); for (let i = 0; i < 6; i++) A.noise(0.03, 0.1, 4000 + Math.random() * 3000, 'bandpass', 0.52 + i * 0.045, 5); A.tone(1800, 0.3, 'sine', 0.05, 700, 0.5); } },
+    i_fireflask: { label: 'Fire Flasks', grp: 'Items: in battle', pv: 0.04, max: 2, flat: 1, fn: function (A) { A.noise(0.1, 0.12, 2600, 'bandpass', 0, 1.2); A.sweep(0.42, 0.24, 300, 2600, 'bandpass', 0.08, 0.9); A.noise(0.7, 0.2, 520, 'lowpass', 0.12); A.tone(80, 0.5, 'sine', 0.2, 48, 0.1); for (let i = 0; i < 9; i++) A.noise(0.025, 0.09, 3500 + Math.random() * 3500, 'highpass', 0.3 + i * 0.06 + Math.random() * 0.03); } },
+    i_frostbomb: { label: 'Frost Bomb', grp: 'Items: in battle', pv: 0.03, max: 2, flat: 1, fn: function (A) { A.sweep(0.6, 0.14, 5200, 900, 'bandpass', 0, 1.6); A.noise(0.5, 0.07, 6500, 'highpass', 0.05); for (let i = 0; i < 8; i++) A.noise(0.02, 0.08, 5000 + Math.random() * 3500, 'bandpass', 0.12 + i * 0.055 + Math.random() * 0.02, 7); A.metal(2900, 0.7, 0.07, 0.18, 1); A.metal(3900, 0.5, 0.045, 0.34, 1); A.tone(2200, 0.4, 'sine', 0.04, 1500, 0.2); } },
     i_thunder: { label: 'Thunder Rune', grp: 'Items: in battle', pv: 0.04, max: 2, flat: 1, fn: function (A) { A.noise(0.05, 0.4, 5000, 'highpass'); A.noise(0.6, 0.4, 500, 'lowpass', 0.02); A.tone(60, 0.7, 'sine', 0.4, 28, 0.02); for (let i = 0; i < 5; i++) A.noise(0.03, 0.14, 3000 + Math.random() * 3000, 'bandpass', 0.06 + i * 0.05, 4); A.noise(0.9, 0.16, 180, 'lowpass', 0.3); } },
-    i_nets: { label: 'Weighted Nets', grp: 'Items: in battle', pv: 0.05, max: 2, flat: 1, fn: function (A) { for (let i = 0; i < 3; i++) A.sweep(0.12, 0.09, 600, 1800, 'bandpass', i * 0.13, 3); A.noise(0.08, 0.18, 500, 'lowpass', 0.44); A.noise(0.04, 0.1, 2500, 'bandpass', 0.44, 2); } },
     i_holywater: { label: 'Holy Water', grp: 'Items: in battle', pv: 0.02, max: 2, flat: 1, fn: function (A) { A.noise(0.2, 0.16, 2500, 'bandpass', 0, 1); A.sweep(0.25, 0.08, 1500, 5000, 'bandpass', 0.03, 2); A.metal(880, 0.9, 0.08, 0.25, 1); A.tone(1320, 0.6, 'sine', 0.05, 0, 0.25); } },
     i_bandage: { label: 'Bandages and field kits', grp: 'Items: in camp', pv: 0.05, max: 2, flat: 1, fn: function (A) { A.sweep(0.22, 0.1, 1500, 4000, 'bandpass', 0, 1.5); A.sweep(0.22, 0.09, 1800, 4500, 'bandpass', 0.2, 1.5); A.tone(523, 0.2, 'sine', 0.06, 0, 0.36); } },
     i_elixir: { label: 'Elixir of Purity', grp: 'Items: in camp', pv: 0.03, max: 2, flat: 1, fn: function (A) { for (let i = 0; i < 5; i++) { const f = 400 + Math.random() * 500; A.tone(f, 0.05, 'sine', 0.07, f * 1.8, i * 0.06); } A.metal(1047, 0.6, 0.06, 0.32, 1); } },
     i_whetstone: { label: 'Whetstones', grp: 'Items: in camp', pv: 0.05, max: 2, flat: 1, fn: function (A) { A.sweep(0.2, 0.12, 3000, 6500, 'bandpass', 0, 6); A.sweep(0.2, 0.12, 3200, 7000, 'bandpass', 0.26, 6); A.metal(2600, 0.3, 0.05, 0.5); } },
     i_rivets: { label: 'Armor Rivets', grp: 'Items: in camp', pv: 0.05, max: 2, flat: 1, fn: function (A) { for (let i = 0; i < 3; i++) { A.metal(900, 0.12, 0.08, i * 0.16); A.tone(140, 0.05, 'sine', 0.16, 80, i * 0.16); } } },
     i_rations: { label: 'Hearty Rations', grp: 'Items: in camp', pv: 0.03, max: 2, flat: 1, fn: function (A) { for (let i = 0; i < 3; i++) A.noise(0.04, 0.12, 900 + Math.random() * 400, 'bandpass', i * 0.11, 2); A.tone(330, 0.12, 'triangle', 0.08, 0, 0.36); A.tone(392, 0.2, 'triangle', 0.08, 0, 0.47); } },
-    i_salve: { label: 'Stoneskin Salve', grp: 'Items: in camp', pv: 0.04, max: 2, flat: 1, fn: function (A) { A.sweep(0.25, 0.14, 300, 900, 'lowpass', 0, 3); A.tone(100, 0.2, 'sine', 0.2, 70, 0.2); A.noise(0.1, 0.12, 500, 'lowpass', 0.2); } },
-    i_contract: { label: 'Sellsword\'s Contract', grp: 'Items: in camp', pv: 0.03, max: 2, flat: 1, fn: function (A) { A.sweep(0.18, 0.09, 2500, 5000, 'bandpass', 0, 2); A.tone(1250, 0.05, 'square', 0.04, 0, 0.2); A.tone(1700, 0.08, 'square', 0.04, 0, 0.25); A.tone(1250, 0.05, 'square', 0.03, 0, 0.33); A.tone(1700, 0.08, 'square', 0.03, 0, 0.38); } },
-    i_bounty: { label: 'Bounty Notice', grp: 'Items: in camp', pv: 0.03, max: 2, flat: 1, fn: function (A) { A.tone(90, 0.12, 'sine', 0.3, 50); A.noise(0.06, 0.16, 600, 'lowpass'); A.tone(196, 0.45, 'sawtooth', 0.08, 185, 0.1); A.tone(147, 0.5, 'sawtooth', 0.07, 139, 0.3); } },
+    i_swiftroot: { label: 'Swiftroot', grp: 'Items: in camp', pv: 0.04, max: 2, flat: 1, fn: function (A) { A.sweep(0.25, 0.14, 300, 900, 'lowpass', 0, 3); A.tone(100, 0.2, 'sine', 0.2, 70, 0.2); A.noise(0.1, 0.12, 500, 'lowpass', 0.2); } },
     // ---- melee, by what does the hitting
     slash: { label: 'Blade: sword or dagger slash', grp: 'Melee', pv: 0.09, max: 4, fn: function (A) { A.sweep(0.09, 0.12, 5200, 1800, 'bandpass', 0, 1.2); A.metal(1900, 0.12, 0.05); } },
     stab: { label: 'Point: spear or lance thrust', grp: 'Melee', pv: 0.09, max: 3, fn: function (A) { A.sweep(0.05, 0.1, 3000, 6000, 'bandpass', 0, 1.5); A.noise(0.045, 0.13, 900, 'lowpass', 0.02); } },
@@ -209,25 +203,33 @@
     dive: 'adash', backstab: 'adash', bladedance: 'adash', palm: 'adash', aimed: 'adash', volley: 'adash', heal: 'aheal', healpulse: 'aheal', chainheal: 'aheal', divine: 'aheal', consecrate: 'aheal', frost: 'afrost', nova: 'afrost', chain: 'sspark',
     vortex: 'adark', timewarp: 'adark', hex: 'adark', silence: 'adark', charm: 'adark', scream: 'adark', shieldwall: 'ashield', runeshield: 'ashield', acid: 'sacid', slam: null };
   // each land's bed (wind level and pitch, low air, hiss, drone) and the small sounds heard there by day and by night: name, seconds between
+  const TUNE_OF = {};      // a land may borrow another's tunes (none does now)
   const AMB = {
+    coast: { wind: 0.075, wf: 560, air: 0.05, day: ['a_bird2', 5, 'a_gust', 14, 'a_crow', 24], night: ['a_cricket', 3, 'a_gust', 12, 'a_owl', 18] },
+    sporewood: { wind: 0.035, wf: 320, air: 0.11, day: ['a_drip', 3, 'a_ping', 9, 'a_creak', 10, 'a_plop', 7], night: ['a_drip', 3, 'a_ping', 7, 'a_bat', 6, 'a_creak', 9] },
+    steppe: { wind: 0.085, wf: 600, air: 0.05, day: ['a_gust', 9, 'a_bird', 8, 'a_crow', 18], night: ['a_cricket', 2, 'a_howl', 14, 'a_gust', 11] },
+    ruins: { wind: 0.07, wf: 520, air: 0.07, day: ['a_creak', 8, 'a_crow', 12, 'a_bell', 30, 'a_ping', 14], night: ['a_creak', 7, 'a_owl', 13, 'a_bell', 28, 'a_ping', 12] },
+    dunes: { wind: 0.095, wf: 700, air: 0.05, day: ['a_gust', 7, 'a_crow', 28], night: ['a_gust', 8, 'a_howl', 22, 'a_cricket', 5] },
+    peaks: { wind: 0.1, wf: 760, air: 0.06, day: ['a_gust', 6, 'a_quake', 20, 'a_crow', 26], night: ['a_gust', 6, 'a_quake', 18, 'a_howl', 24] },
+    garden: { wind: 0.03, wf: 880, air: 0.09, day: ['a_ping', 4, 'a_bird2', 7, 'a_whisper', 12], night: ['a_ping', 4, 'a_whisper', 6, 'a_owl', 14] },
     greenwood: { wind: 0.05, wf: 500, air: 0.05, day: ['a_bird', 3.5, 'a_bird2', 6, 'a_crow', 22], night: ['a_cricket', 2.2, 'a_owl', 11, 'a_howl', 30] },
     gloomweald: { wind: 0.04, wf: 340, air: 0.1, day: ['a_creak', 9, 'a_drip', 3, 'a_crow', 14, 'a_bat', 12], night: ['a_creak', 8, 'a_drip', 3, 'a_bat', 5, 'a_owl', 12] },
     mire: { wind: 0.035, wf: 420, air: 0.08, day: ['a_frog', 3, 'a_plop', 4, 'a_drip', 6, 'a_bird2', 16], night: ['a_frog', 2, 'a_plop', 4, 'a_cricket', 3] },
     barrow: { wind: 0.09, wf: 620, air: 0.07, day: ['a_moan', 10, 'a_crow', 9, 'a_bell', 34], night: ['a_moan', 7, 'a_owl', 14, 'a_bell', 30, 'a_howl', 26] },
-    frostpeak: { wind: 0.1, wf: 820, air: 0.07, day: ['a_gust', 7, 'a_icecrack', 13, 'a_howl', 32], night: ['a_gust', 6, 'a_icecrack', 12, 'a_howl', 18] },
+    frostpeak: { wind: 0.055, wf: 820, air: 0.06, day: ['a_gust', 11, 'a_icecrack', 13, 'a_howl', 32], night: ['a_gust', 10, 'a_icecrack', 12, 'a_howl', 18] },
     ashen: { wind: 0.05, wf: 300, air: 0.2, hiss: 0.012, day: ['a_lava', 2.6, 'a_crackle', 2.2, 'a_quake', 17], night: ['a_lava', 2.6, 'a_crackle', 2.2, 'a_quake', 15] },
     blight: { wind: 0.04, wf: 900, air: 0.1, drone: 0.02, day: ['a_whisper', 6, 'a_ping', 5, 'a_quake', 24], night: ['a_whisper', 4, 'a_ping', 5, 'a_quake', 20] }
   };
   // what the weather adds: to the wind and its pitch, rain, hiss, and small sounds of its own
   const WXS = {
     clear: { wind: 0 }, clouds: { wind: 0.02 }, shafts: { wind: 0 }, mist: { wind: -0.01, air: 0.03 },
-    rain: { wind: 0.03, rain: 0.028, v: ['a_patter', 1.1] }, drizzle: { wind: 0.01, rain: 0.018, v: ['a_patter', 2.2] }, storm: { wind: 0.06, wf: 150, rain: 0.042, air: 0.04, v: ['a_patter', 0.8, 'a_gust', 8] },
-    snow: { wind: 0.03, hiss: 0.006, hf: 6000 }, blizzard: { wind: 0.08, wf: 250, hiss: 0.015, hf: 6000, v: ['a_gust', 4] },
+    rain: { wind: 0.02, rain: 0.015, v: ['a_patter', 2] }, drizzle: { wind: 0.01, rain: 0.009, v: ['a_patter', 3.6] }, storm: { wind: 0.045, wf: 150, rain: 0.024, air: 0.03, v: ['a_patter', 1.4, 'a_gust', 10] },
+    snow: { wind: 0.015, hiss: 0.0025, hf: 6000 }, blizzard: { wind: 0.045, wf: 250, hiss: 0.007, hf: 6000, v: ['a_gust', 7] },
     embers: { wind: 0, v: ['a_crackle', 1.6] }, ashfall: { wind: 0.02, hiss: 0.02, hf: 3500 }, spores: { wind: 0, hiss: 0.008, hf: 7000, v: ['a_ping', 4] }, pulse: { wind: 0.01, v: ['a_throb', 3.2] }
   };
   // what is heard at each kind of stop: name, seconds between
   const SITE = { recruit: ['p_murmur', 2.5, 'a_gear', 3, 'p_flag', 6], merchant: ['p_murmur', 2.2, 'p_coins', 4, 'p_cart', 11], healer: ['p_chime', 4, 'p_water', 2.5], camp: ['p_fire', 1.6, 'a_crackle', 2.4],
-    smith: ['p_anvil', 3.5, 'p_bellows', 5, 'p_quench', 13, 'a_crackle', 4], apothecary: ['p_bubble', 1.8, 'p_glass', 5, 'p_fire', 6], shrine: ['p_chime', 3.5, 'p_hum', 6], altar: ['p_darkhum', 5, 'a_whisper', 4],
+    smith: ['p_anvil', 3.5, 'p_bellows', 5, 'p_quench', 13, 'a_crackle', 4], apothecary: ['p_bubble', 1.8, 'p_glass', 5, 'p_fire', 6], shrine: ['p_fire', 2.2, 'a_crackle', 3, 'p_anvil', 9, 'p_hum', 8], altar: ['p_darkhum', 5, 'a_whisper', 4],
     lair: ['p_growl', 7, 'a_drip', 2.5], moneylender: ['p_coins', 3, 'p_quill', 4], event: [], sanctuary: ['p_hum', 5, 'p_chime', 5, 'a_bell', 14] };
   const STEP = { dirt: 'st_dirt', mud: 'st_mud', flag: 'st_stone', basalt: 'st_stone', snow: 'st_snow', warp: 'st_stone' };
   // ---------------- music ----------------
@@ -245,7 +247,8 @@
     bell: { w: [['sine', 1, 1], ['sine', 2, 0.5], ['sine', 3.01, 0.3], ['sine', 4.2, 0.18]], a: 0.004, r: 0.2, bell: 1 },
     glass: { w: [['sine', 1, 1], ['sine', 1.012, 0.6], ['sine', 2.76, 0.3]], a: 0.01, r: 0.3, bell: 1 }
   };
-  const SCALE = { mixo: [0, 2, 4, 5, 7, 9, 10], aeol: [0, 2, 3, 5, 7, 8, 10], phry: [0, 1, 3, 5, 7, 8, 10], dor: [0, 2, 3, 5, 7, 9, 10], harm: [0, 2, 3, 5, 7, 8, 11], locr: [0, 1, 3, 5, 6, 8, 10] };
+  const SCALE = { mixo: [0, 2, 4, 5, 7, 9, 10], aeol: [0, 2, 3, 5, 7, 8, 10], phry: [0, 1, 3, 5, 7, 8, 10], dor: [0, 2, 3, 5, 7, 9, 10], harm: [0, 2, 3, 5, 7, 8, 11], locr: [0, 1, 3, 5, 6, 8, 10],
+    lyd: [0, 2, 4, 6, 7, 9, 11], pdom: [0, 1, 4, 5, 7, 8, 10] };
   // A tune is written in eighth notes, a bar between each pair of bars: a number is a step of the scale (7 is the octave),
   // "-" holds the note before, "." is a rest. a and b are its two four-bar halves; prog is the chord under each of the eight bars.
   const TUNES = {
@@ -264,7 +267,22 @@
     ashen: { root: 130.81, scale: 'harm', bpm: 104, lead: 'brass', oct: 1, pad: 'pad', prog: [0, 0, 3, 4, 0, 5, 4, 0],
       a: '0 - - 2 3 - 2 0 | 4 - - - 3 - 2 - | 3 - - 4 5 - 4 3 | 4 - - - 6 - 4 .', b: '7 - - 6 5 - 4 - | 5 - 4 3 2 - 0 - | 4 - 3 - 2 - 6 - | 7 - - - . . . .' },
     blight: { root: 123.47, scale: 'locr', bpm: 84, lead: 'glass', oct: 2, pad: 'choir', prog: [0, 0, 4, 0, 0, 1, 4, 0],
-      a: '0 - - - 4 - - 3 | 1 - - - . . . . | 0 - 3 - 4 - 6 - | 5 - - - - - . .', b: '7 - - 6 4 - - - | 3 - 1 - 0 - - - | . . 4 - 3 - 1 - | 0 - - - . . . .' }
+      a: '0 - - - 4 - - 3 | 1 - - - . . . . | 0 - 3 - 4 - 6 - | 5 - - - - - . .', b: '7 - - 6 4 - - - | 3 - 1 - 0 - - - | . . 4 - 3 - 1 - | 0 - - - . . . .' },
+    // the other seven lands
+    coast: { root: 130.81, scale: 'dor', bpm: 108, lead: 'reed', oct: 2, pad: 'pad', prog: [0, 6, 0, 3, 0, 6, 3, 0],
+      a: '0 - 2 4 4 - 2 0 | 6 - 4 - 2 - - . | 0 - 2 4 4 - 5 7 | 7 - 5 - 4 - - .', b: '7 - 7 5 4 - 2 - | 3 - 2 0 2 - - . | 4 - 5 4 2 - 0 2 | 0 - - - . . . .' },
+    sporewood: { root: 103.83, scale: 'phry', bpm: 82, lead: 'glass', oct: 2, pad: 'choir', prog: [0, 1, 0, 5, 0, 1, 3, 0],
+      a: '0 . . 3 1 - - . | 4 - 3 - 1 - 0 - | . . 5 - 4 - 3 - | 1 - - - - - . .', b: '7 - 5 - 4 - - 3 | 1 - - - 3 - - . | 4 . 3 . 1 . 0 . | 0 - - - . . . .' },
+    steppe: { root: 146.83, scale: 'dor', bpm: 112, lead: 'pluck', oct: 2, pad: 'pad', prog: [0, 0, 6, 0, 3, 3, 6, 0],
+      a: '0 0 4 - 0 0 4 - | 6 - 4 2 0 - - . | 0 0 4 - 4 4 7 - | 6 - 7 - 4 - - .', b: '7 7 9 - 7 - 6 4 | 3 - 4 6 4 - - . | 6 6 4 - 2 2 0 - | 0 - - - . . . .' },
+    ruins: { root: 98, scale: 'aeol', bpm: 78, lead: 'bell', oct: 2, pad: 'pad', prog: [0, 5, 3, 4, 0, 5, 6, 0],
+      a: '0 . 0 4 . 0 . 2 | 5 . 5 7 . 5 . 4 | 3 . 3 5 . 3 . 2 | 4 - - - 6 - - .', b: '7 . 7 4 . 7 . 5 | 5 . 4 2 . 0 . 2 | 6 . 6 4 . 2 . 1 | 0 - - - . . . .' },
+    dunes: { root: 110, scale: 'pdom', bpm: 90, lead: 'reed', oct: 2, pad: 'pad', prog: [0, 0, 1, 0, 0, 3, 1, 0],
+      a: '0 - 1 2 1 - 0 - | 4 - - 3 2 - 1 - | 0 - 1 2 4 - 5 4 | 4 - - - - - . .', b: '7 - 8 7 5 - 4 - | 5 4 2 1 2 - - . | 4 - 2 1 0 - 1 - | 0 - - - . . . .' },
+    peaks: { root: 87.31, scale: 'dor', bpm: 96, lead: 'brass', oct: 2, pad: 'choir', prog: [0, 3, 6, 0, 5, 3, 4, 0],
+      a: '0 - - - 4 - - - | 7 - - 6 4 - - . | 6 - - 4 6 - 7 - | 9 - - - 7 - - .', b: '11 - - 9 7 - - - | 6 - 7 - 4 - - . | 3 - 4 - 2 - 0 - | 0 - - - - - . .' },
+    garden: { root: 123.47, scale: 'lyd', bpm: 86, lead: 'glass', oct: 3, pad: 'choir', prog: [0, 1, 0, 4, 0, 1, 5, 0],
+      a: '4 . 7 . 3 . 7 . | 2 - - 3 4 - - . | 4 . 7 . 9 . 7 . | 8 - - - - - . .', b: '7 . 4 . 3 . 2 . | 1 - 2 - 4 - - . | 5 . 4 . 3 . 1 . | 0 - - - . . . .' }
   };
   // in a fight every land shares one shape: a driving bass under short stabs, in that land's own key
   const FIGHT = { prog: [0, 0, 0, 0, 5, 5, 4, 4], ost: [0, 0, 7, 0, 0, 0, 7, 0], a: '0 . 0 . 3 . 2 . | 0 . 0 . 4 - 3 . | 0 . 0 . 3 . 2 . | 4 - 3 - 2 - 0 .', b: '5 . 5 . 7 - 5 . | 5 . 5 . 4 - 2 . | 4 . 4 . 6 - 4 . | 4 - 3 - 2 - 0 -' };
@@ -273,10 +291,139 @@
   // how loud each part is in each mood: pad, bass, tune, marching drums, war drums + driving bass, the lord's part; and how fast
   const MOOD = { title: [0.8, 0.35, 0.8, 0, 0, 0, 1], march: [0.5, 0.6, 0.8, 1, 0, 0, 1], stop: [0.5, 0.3, 0.4, 0, 0, 0, 0.9], battle: [0.3, 0, 0, 0, 1, 0, 1.34], lord: [0.35, 0, 0, 0, 1, 1, 1.44], over: [0.35, 0, 0, 0, 0, 0, 0.8], off: [0, 0, 0, 0, 0, 0, 1] };
   const PARTS = ['pad', 'bass', 'mel', 'percM', 'war', 'lord'];
+  // ---------------- the playlist ----------------
+  // Every scenario (the title screen, each land, a fight) has several tracks and the band moves between them at random.
+  // The first of each is written out by hand above; the rest are composed when the game loads from a short recipe:
+  // key (root), scale, tempo, lead instrument, the chord under each bar, a style of rhythm, and a seed for the melody.
+  // To drop a track, delete its line; to change one, change its recipe (a new seed gives a new melody in the same manner).
+  const NAMES = { title: 'The Long Road', greenwood: 'The Greenwood Road', gloomweald: 'Gloomweald', mire: 'The Sunken Mire', barrow: 'The Barrowlands', frostpeak: 'Frostpeak', ashen: 'The Ashen Waste', blight: 'The Blight',
+    coast: 'The Amber Coast', sporewood: 'The Sporewood', steppe: 'The Red Steppe', ruins: 'The Iron Ruins', dunes: 'The Scorched Dunes', peaks: 'The Shattered Peaks', garden: 'The Glass Garden' };
+  const RECIPES = [
+    // scenario, name, root, scale, bpm, lead, octave, pad, chords, style, seed, (highest note)
+    ['title', 'Ashes of Home', 110, 'aeol', 66, 'voice', 2, 'choir', [0, 3, 6, 4, 0, 3, 5, 0], 'slow', 11],
+    ['title', 'Roll of the Fallen', 146.83, 'dor', 70, 'pluck', 2, 'pad', [0, 6, 5, 6, 0, 2, 6, 0], 'call', 12],
+    ['title', 'Lantern at the Gate', 130.81, 'aeol', 76, 'glass', 2, 'choir', [0, 5, 3, 4, 0, 5, 6, 0], 'arp', 13],
+    ['title', 'Before the March', 98, 'dor', 80, 'flute', 3, 'pad', [0, 3, 0, 6, 0, 3, 4, 0], 'flow', 14],
+    ['greenwood', 'King\'s Highway', 130.81, 'mixo', 100, 'brass', 1, 'pad', [0, 4, 3, 0, 5, 3, 4, 0], 'call', 25],
+    ['greenwood', 'Poacher\'s Jig', 98, 'mixo', 116, 'pluck', 3, 'pad', [0, 6, 0, 3, 0, 6, 3, 0], 'dance', 22],
+    ['greenwood', 'Under the Oaks', 130.81, 'mixo', 92, 'flute', 1, 'pad', [0, 3, 0, 4, 5, 3, 6, 0], 'flow', 23],
+    ['greenwood', 'Morning Muster', 110, 'dor', 100, 'reed', 2, 'pad', [0, 6, 3, 0, 0, 6, 2, 0], 'call', 24],
+    ['gloomweald', 'Webs in the Canopy', 110, 'phry', 84, 'pluck', 2, 'pad', [0, 1, 0, 6, 0, 1, 6, 0], 'arp', 31],
+    ['gloomweald', 'No Sun Here', 98, 'aeol', 80, 'voice', 2, 'choir', [0, 5, 0, 3, 0, 5, 4, 0], 'slow', 32],
+    ['gloomweald', 'The Old Trees Watch', 123.47, 'aeol', 90, 'reed', 2, 'pad', [0, 6, 5, 4, 0, 6, 3, 0], 'flow', 33],
+    ['gloomweald', 'Lost Path', 110, 'dor', 86, 'flute', 2, 'pad', [0, 0, 3, 6, 0, 0, 2, 0], 'sparse', 34],
+    ['mire', 'Slow Water', 82.41, 'phry', 72, 'voice', 2, 'choir', [0, 0, 1, 0, 0, 6, 1, 0], 'slow', 41],
+    ['mire', 'Lights in the Fog', 87.31, 'aeol', 78, 'glass', 3, 'pad', [0, 5, 0, 6, 0, 5, 3, 0], 'sparse', 42],
+    ['mire', 'Rot and Reed', 82.41, 'phry', 84, 'reed', 2, 'pad', [0, 1, 6, 0, 0, 1, 3, 0], 'call', 43],
+    ['mire', 'The Drowned Bell', 73.42, 'phry', 76, 'bell', 3, 'choir', [0, 0, 6, 0, 0, 1, 6, 0], 'arp', 44],
+    ['barrow', 'Kings Under Stone', 146.83, 'aeol', 70, 'brass', 1, 'choir', [0, 5, 6, 0, 3, 5, 4, 0], 'slow', 51],
+    ['barrow', 'Cold Vigil', 130.81, 'dor', 74, 'glass', 2, 'choir', [0, 0, 3, 3, 6, 6, 0, 0], 'sparse', 52],
+    ['barrow', 'Procession', 110, 'aeol', 80, 'voice', 2, 'choir', [0, 6, 0, 6, 5, 5, 4, 0], 'call', 53],
+    ['barrow', 'Names Worn Away', 123.47, 'dor', 68, 'bell', 2, 'pad', [0, 3, 0, 6, 0, 3, 2, 0], 'slow', 54],
+    ['frostpeak', 'The High Pass', 92.5, 'aeol', 96, 'flute', 3, 'pad', [0, 5, 6, 0, 0, 5, 4, 0], 'flow', 61],
+    ['frostpeak', 'Snowblind', 98, 'dor', 88, 'glass', 3, 'choir', [0, 3, 6, 5, 0, 3, 4, 0], 'arp', 62, 11],
+    ['frostpeak', 'Ice Chimes', 110, 'aeol', 100, 'bell', 3, 'pad', [0, 6, 5, 6, 0, 2, 6, 0], 'arp', 63, 11],
+    ['frostpeak', 'Thin Air', 82.41, 'aeol', 84, 'voice', 2, 'choir', [0, 5, 0, 2, 0, 5, 6, 0], 'sparse', 64],
+    ['ashen', 'Cinder March', 130.81, 'harm', 108, 'brass', 1, 'pad', [0, 0, 5, 4, 0, 3, 4, 0], 'call', 71],
+    ['ashen', 'Forge of the Mountain', 110, 'phry', 100, 'reed', 2, 'pad', [0, 1, 0, 6, 0, 1, 3, 0], 'dance', 72],
+    ['ashen', 'Red Sky', 146.83, 'harm', 96, 'voice', 1, 'choir', [0, 5, 3, 4, 0, 5, 4, 0], 'slow', 73],
+    ['ashen', 'Brimstone', 98, 'harm', 112, 'pluck', 2, 'pad', [0, 3, 4, 0, 5, 3, 4, 0], 'arp', 74],
+    ['blight', 'Wrong Stars', 123.47, 'locr', 80, 'glass', 2, 'choir', [0, 4, 0, 1, 0, 4, 1, 0], 'sparse', 81],
+    ['blight', 'The Rift Hums', 110, 'locr', 76, 'voice', 2, 'choir', [0, 0, 1, 0, 0, 2, 1, 0], 'slow', 82],
+    ['blight', 'Unmaking', 130.81, 'phry', 88, 'reed', 2, 'pad', [0, 1, 6, 1, 0, 1, 4, 0], 'call', 83],
+    ['blight', 'What Walks Behind', 92.5, 'locr', 84, 'bell', 3, 'choir', [0, 2, 4, 0, 0, 2, 1, 0], 'arp', 84],
+    ['coast', 'False Beacons', 110, 'dor', 96, 'flute', 2, 'pad', [0, 3, 6, 0, 0, 3, 4, 0], 'flow', 101],
+    ['coast', 'Wreckers\' Reel', 146.83, 'mixo', 120, 'pluck', 2, 'pad', [0, 6, 0, 4, 0, 6, 3, 0], 'dance', 102],
+    ['coast', 'Salt on the Wind', 130.81, 'dor', 88, 'voice', 1, 'choir', [0, 0, 3, 6, 0, 5, 6, 0], 'slow', 103],
+    ['sporewood', 'Soft Ground', 98, 'phry', 76, 'voice', 2, 'choir', [0, 1, 0, 3, 0, 1, 6, 0], 'slow', 111],
+    ['sporewood', 'Glowcaps', 116.54, 'aeol', 90, 'bell', 3, 'pad', [0, 5, 3, 0, 0, 5, 1, 0], 'arp', 112, 11],
+    ['sporewood', 'It Breathes', 103.83, 'locr', 80, 'reed', 2, 'choir', [0, 0, 1, 4, 0, 0, 1, 0], 'sparse', 113],
+    ['steppe', 'Riders on the Ridge', 130.81, 'dor', 118, 'brass', 1, 'pad', [0, 6, 0, 3, 0, 6, 4, 0], 'call', 121],
+    ['steppe', 'Grass to the Sky', 146.83, 'mixo', 100, 'flute', 2, 'pad', [0, 0, 6, 3, 0, 4, 6, 0], 'flow', 122],
+    ['steppe', 'The Khan\'s Fires', 110, 'aeol', 108, 'pluck', 3, 'pad', [0, 5, 0, 6, 0, 5, 4, 0], 'dance', 123],
+    ['ruins', 'The Broken Legion', 110, 'aeol', 84, 'brass', 1, 'pad', [0, 0, 5, 3, 0, 6, 4, 0], 'call', 131],
+    ['ruins', 'Still Turning', 98, 'dor', 92, 'pluck', 3, 'pad', [0, 3, 0, 5, 0, 3, 6, 0], 'arp', 132],
+    ['ruins', 'Dust of Empire', 123.47, 'aeol', 70, 'glass', 2, 'choir', [0, 5, 0, 3, 6, 5, 4, 0], 'sparse', 133],
+    ['dunes', 'No Shade', 98, 'pdom', 80, 'voice', 2, 'choir', [0, 0, 1, 0, 3, 1, 0, 0], 'slow', 141],
+    ['dunes', 'Caravan', 123.47, 'pdom', 104, 'pluck', 2, 'pad', [0, 1, 0, 3, 0, 1, 6, 0], 'dance', 142],
+    ['dunes', 'The Buried King', 110, 'harm', 86, 'brass', 1, 'choir', [0, 3, 4, 0, 5, 3, 4, 0], 'call', 143],
+    ['peaks', 'Thunderhead', 98, 'aeol', 104, 'brass', 1, 'pad', [0, 5, 6, 0, 3, 5, 4, 0], 'call', 151],
+    ['peaks', 'Above the Cloud Line', 87.31, 'dor', 84, 'flute', 3, 'choir', [0, 3, 0, 6, 0, 3, 4, 0], 'flow', 152],
+    ['peaks', 'Stormglass', 92.5, 'dor', 100, 'bell', 3, 'pad', [0, 6, 3, 5, 0, 6, 4, 0], 'arp', 153, 11],
+    ['garden', 'Petals of Glass', 130.81, 'lyd', 92, 'bell', 3, 'pad', [0, 1, 4, 0, 0, 1, 5, 0], 'arp', 161, 11],
+    ['garden', 'The Court Dances', 110, 'lyd', 104, 'flute', 2, 'pad', [0, 4, 1, 0, 5, 4, 1, 0], 'dance', 162],
+    ['garden', 'Stay a While', 123.47, 'lyd', 74, 'voice', 2, 'choir', [0, 0, 1, 5, 0, 4, 1, 0], 'slow', 163]
+  ];
+  // fights: name, chords, the bass figure under each bar, where the kick drum falls, seed for the stabs
+  const FIGHTS = [
+    ['Shield to Shield', [0, 0, 5, 5, 3, 3, 4, 4], [0, 7, 0, 7, 0, 7, 0, 7], [0, 4, 6], 91],
+    ['Blood and Iron', [0, 6, 0, 6, 5, 5, 4, 4], [0, 0, 0, 7, 0, 0, 4, 7], [0, 3, 6], 92],
+    ['No Quarter', [0, 0, 3, 3, 0, 0, 4, 4], [0, 4, 7, 4, 0, 4, 7, 4], [0, 2, 4, 6], 93],
+    ['The Charge', [0, 5, 0, 5, 3, 4, 0, 0], [0, 0, 7, 7, 0, 0, 4, 4], [0, 3, 4, 7], 94]
+  ];
+  // rhythms a bar may take, by style: x - a note begins, "-" it holds, "." silence
+  const RHY = {
+    flow: ['x - x x x - x -', 'x x x - x - - -', 'x - - x x - x x', 'x - x - x x x -'],
+    slow: ['x - - - x - - -', 'x - - - - - x -', 'x - - x - - - -', 'x - x - - - - -'],
+    sparse: ['x - - - . . x -', '. . x - x - - -', 'x - - - - - . .', '. . . . x - x -'],
+    arp: ['x . x . x . x .', 'x . x . x - x .', 'x x x . x . x .'],
+    dance: ['x - x x x - x x', 'x x x x x - x -', 'x - x x x x x -'],
+    call: ['x - - x x - - -', 'x x x - - - . .', 'x - x - x - - -'],
+    stab: ['x . x . x . x .', 'x . x . x - x .', 'x . . x . . x .', 'x x . x x . x .', 'x - x . x - x .']
+  };
+  const END_A = ['x - x - x - - .', 'x - - - - - . .', 'x - - x x - - .'], END_B = ['x - - - . . . .', 'x - x - x - - -', 'x x x - x - - .'];
+  function rngOf(seed) { let a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  // Writes a melody in the notation above: the strong beats land on notes of the bar's chord, the rest move by step
+  // (rising through the first half, falling through the second), the first bar's rhythm comes back in the third, and
+  // the tune comes home to the key note at the end.
+  function compose(prog, style, seed, hi, stab) {
+    const R = rngOf(seed * 7919 + 13), pick = function (a) { return a[Math.floor(R() * a.length)]; }, T = RHY[style] || RHY.flow, top = hi || (stab ? 7 : 9);
+    const near = function (tones, to) { tones.sort(function (x, y) { return Math.abs(x - to) - Math.abs(y - to); }); return tones[R() < 0.3 && tones.length > 1 ? 1 : 0]; };
+    const halves = [];
+    let prev = pick([0, 2, 4]);
+    for (let h = 0; h < 2; h++) {
+      if (h && !stab) prev = pick([4, 7, 7]);
+      const r0 = pick(T), r1 = pick(T), out = [];
+      for (let b = 0; b < 4; b++) {
+        const ch = prog[h * 4 + b], last = b === 3;
+        const rh = (last ? (stab ? 'x - x - x - x .' : pick(h ? END_B : END_A)) : b === 0 ? r0 : b === 1 ? r1 : R() < 0.7 ? r0 : pick(T)).split(' ');
+        const tones = [];
+        for (let k = 0; k <= top; k++) { const m = (((k - ch) % 7) + 7) % 7; if (m === 0 || m === 2 || m === 4) tones.push(k); }
+        let n = 0, ons = 0; for (const x of rh) if (x === 'x') ons++;
+        const row = [];
+        for (let p = 0; p < 8; p++) {
+          if (rh[p] !== 'x') { row.push(rh[p]); continue; }
+          n++;
+          let d;
+          if (last && n === ons && h && !stab) d = prev > 5 && top >= 7 ? 7 : 0;
+          else if (style === 'arp') d = near(tones.filter(function (x) { return x !== prev; }), prev + pick([-2, 2, 2, 3, -3]));
+          else if (last && n === ons) d = near(tones.slice(), prev);
+          else if (p === 0 || p === 4) d = near(R() < 0.75 ? tones.filter(function (x) { return x !== prev; }) : tones.slice(), prev);
+          else { d = prev + pick(h ? [-1, -1, -2, 1, 1] : [1, 1, 2, -1, -1]); if (d < 0) d = prev + 1; else if (d > top) d = prev - 1; }
+          d = Math.max(0, Math.min(top, d)); row.push(String(d)); prev = d;
+        }
+        out.push(row.join(' '));
+      }
+      halves.push(out.join(' | '));
+    }
+    return halves;
+  }
+  const TRACKS = [], POOL = {}, BYID = {};
+  function addTrack(t) { TRACKS.push(t); BYID[t.id] = t; (POOL[t.scn] || (POOL[t.scn] = [])).push(t); }
+  for (const k in TUNES) { const t = TUNES[k]; t.id = k; t.name = NAMES[k]; t.scn = k; t.kind = 'tune'; addTrack(t); }
+  RECIPES.forEach(function (r) {
+    const m = compose(r[8], r[9], r[10], r[11]);
+    addTrack({ id: r[0] + '_' + r[10], name: r[1], scn: r[0], kind: 'tune', root: r[2], scale: r[3], bpm: r[4], lead: r[5], oct: r[6], pad: r[7], prog: r[8], style: r[9], seed: r[10], a: m[0], b: m[1], A: bars(m[0]), B: bars(m[1]) });
+  });
+  FIGHT.id = 'battle'; FIGHT.name = 'To Arms'; FIGHT.scn = 'battle'; FIGHT.kind = 'fight'; FIGHT.kick = [0, 3, 4]; addTrack(FIGHT);
+  FIGHTS.forEach(function (r) {
+    const m = compose(r[1], 'stab', r[4], 0, true);
+    addTrack({ id: 'battle_' + r[4], name: r[0], scn: 'battle', kind: 'fight', prog: r[1], ost: r[2], kick: r[3], seed: r[4], a: m[0], b: m[1], A: bars(m[0]), B: bars(m[1]) });
+  });
   const BUSES = ['sfx', 'amb', 'music'], VOICES = 48;     // VOICES: the most single tones and noises that may sound at once, over everything
 
   const A = G.Audio = {
-    ctx: null, master: null, bus: null, limiter: null, meter: null, on: true, vol: 0.5, vols: { master: 0.5, sfx: 1, amb: 0.8, music: 0.45 },
+    ctx: null, master: null, bus: null, limiter: null, meter: null, on: true, vol: 0.5, vols: { master: 0.5, sfx: 1, amb: 0.55, music: 0.45 },
     last: {}, vq: [], voices: 0, recent: {}, drumT: 0, beat: 0, noiseBuf: null, revBuf: null, out: null, pitch: 1, t0: 0, files: {}, dropped: 0,
     SOUNDS: SOUNDS, BUSES: BUSES,
 
@@ -545,18 +692,31 @@ drum() { /* the drum is part of the music now */ },
       if (!M) { M = this.mus = { G: {}, t: 0, step: 0, bpm: 90, mood: '', tune: '', lastHit: -9 }; for (const p of PARTS) { const g = c.createGain(); g.gain.value = 0; g.connect(this.bus.music); M.G[p] = g; } }
       const now = c.currentTime + (st.at || 0), mood = this.on && MOOD[st.mood] ? st.mood : 'off', L = MOOD[mood], dim = st.paused ? 0.45 : 1;
       for (let i = 0; i < PARTS.length; i++) M.G[PARTS[i]].gain.setTargetAtTime(L[i] * dim, now, mood === 'battle' || mood === 'lord' ? 0.12 : 0.5);
-      const name = mood === 'title' || mood === 'over' || mood === 'off' ? 'title' : TUNES[st.biome] ? st.biome : 'greenwood', tune = TUNES[name];
-      if (M.tune !== name) { M.tune = name; M.step = 0; M.t = now + 0.08; }
+      // which track: the scenario's pool, one at random (or the one the sound page asks for)
+      const tb = TUNE_OF[st.biome] || st.biome, scn = mood === 'title' || mood === 'over' || mood === 'off' ? 'title' : TUNES[tb] ? tb : 'greenwood';
+      const asked = st.track && BYID[st.track] && BYID[st.track].kind === 'tune' ? BYID[st.track] : null;
+      if (asked) { if (M.tr !== asked) { M.tr = asked; M.step = 0; M.t = now + 0.08; } M.scn = asked.scn; }
+      else if (M.scn !== scn || !M.tr || M.asked) { M.scn = scn; M.tr = this.pickTrack(scn, M.tr); M.step = 0; M.t = now + 0.08; }
+      M.asked = !!asked;
+      let tune = M.tr;
       // a fight breaks out, or the lord arrives: say so at once, do not wait for the bar
       const war = mood === 'battle' || mood === 'lord';
+      const askedF = st.fight && BYID[st.fight] && BYID[st.fight].kind === 'fight' ? BYID[st.fight] : null;
+      if (askedF) M.ft = askedF; else if (!M.ft || (war && !M.war) || M.askedF) { M.ft = this.pickTrack('battle', M.ft); M.fstep = 0; }
+      M.askedF = !!askedF;
+      this.now = mood === 'off' ? null : { tune: tune.name, id: tune.id, fight: war ? M.ft.name : null, fid: war ? M.ft.id : null };
       if (war && !M.war && now - M.lastHit > 2) { M.lastHit = now; this.t0 = now - c.currentTime; this.out = this.bus.music; this.hit('timp', 0, 0.3); this.hit('snare', 0, 0.22); const r = tune.root; this.note('brass', r * 2, 0, 0.35, 0.09); this.note('brass', r * 3, 0, 0.35, 0.06); this.t0 = 0; this.out = null; M.step = Math.ceil(M.step / 8) * 8; M.t = Math.min(M.t, now + 0.3); }
       M.war = war; M.mood = mood;
       if (mood === 'off' || st.paused) { if (M.t < now) M.t = now + 0.05; return; }
       if (M.t < now - 0.3) M.t = now + 0.05;                       // the page was asleep: do not play the backlog
-      const sc = SCALE[tune.scale], deg = function (d, oct) { const n = sc.length, o = Math.floor(d / n); return tune.root * Math.pow(2, (sc[((d % n) + n) % n] + 12 * (o + (oct || 0))) / 12); };
+      let sc = SCALE[tune.scale]; const deg = function (d, oct) { const n = sc.length, o = Math.floor(d / n); return tune.root * Math.pow(2, (sc[((d % n) + n) % n] + 12 * (o + (oct || 0))) / 12); };
       while (M.t < now + 0.22) {
         M.bpm += (tune.bpm * L[6] - M.bpm) * 0.3;
-        const sd = 30 / M.bpm, T = M.t, step = M.step, pos = step % 8, bar = (step >> 3) % 8, phrase = (step >> 6) % 4, F = war ? FIGHT : tune, ch = F.prog[bar];
+        // the tune has been played through (four times round, about a minute and a half): another from the same pool
+        if (!war && !asked && M.step > 0 && M.step % 256 === 0) { tune = M.tr = this.pickTrack(M.scn, M.tr); sc = SCALE[tune.scale]; M.step = 0; this.now = { tune: tune.name, id: tune.id, fight: null, fid: null }; }
+        if (war && !askedF && M.fstep > 0 && M.fstep % 256 === 0 && M.step % 64 === 0) { M.ft = this.pickTrack('battle', M.ft); M.fstep = 0; this.now = { tune: tune.name, id: tune.id, fight: M.ft.name, fid: M.ft.id }; }
+        if (war) M.fstep++;
+        const sd = 30 / M.bpm, T = M.t, step = M.step, pos = step % 8, bar = (step >> 3) % 8, phrase = (step >> 6) % 4, F = war ? M.ft : tune, ch = F.prog[bar];
         this.t0 = T - c.currentTime;
         // pad: the chord of the bar, held
         if (pos === 0) { this.out = M.G.pad; for (const k of [0, 2, 4]) this.note(tune.pad, deg(ch + k, 1), 0, sd * 8, 0.035); }
@@ -578,7 +738,7 @@ drum() { /* the drum is part of the music now */ },
         // war: drums, a driving bass, and stabs
         if (war) {
           this.out = M.G.war;
-          if (pos === 0 || pos === 3 || pos === 4) this.hit('kick', 0, 0.3); if (pos === 2 || pos === 6) this.hit('snare', 0, 0.2); this.hit('hat', 0, pos % 2 ? 0.07 : 0.12);
+          if (F.kick.indexOf(pos) >= 0) this.hit('kick', 0, 0.3); if (pos === 2 || pos === 6) this.hit('snare', 0, 0.2); this.hit('hat', 0, pos % 2 ? 0.07 : 0.12);
           if (bar % 4 === 3 && pos >= 4) this.hit('tom', 0, 0.16 + (pos - 4) * 0.03);
           this.note('bass', deg(ch + F.ost[pos], 0), 0, sd * 0.9, 0.2);
           const row = (bar < 4 ? F.A : F.B)[bar % 4], tok = row[pos];
@@ -592,6 +752,18 @@ drum() { /* the drum is part of the music now */ },
         M.t += sd; M.step++;
       }
     },
+    // one of a scenario's tracks at random, but not the one that has just been played
+    pickTrack(scn, not) { const p = POOL[scn] || POOL.title; if (p.length < 2) return p[0]; let t; do { t = p[Math.floor(Math.random() * p.length)]; } while (t === not); return t; },
+    // the next (or the last) track of whatever is being played: the land's tunes on the march, the battle tunes in a fight
+    skip(dir) {
+      const M = this.mus; if (!M || !M.tr) return false;
+      const pool = POOL[M.war ? 'battle' : M.scn] || [], cur = M.war ? M.ft : M.tr;
+      if (pool.length < 2) return false;
+      const t = pool[(pool.indexOf(cur) + (dir < 0 ? -1 : 1) + pool.length) % pool.length];
+      if (M.war) { M.ft = t; M.fstep = 0; } else { M.tr = t; M.step = 0; }
+      return true;
+    },
+    now: null, TRACKS: TRACKS, POOL: POOL,
     pos: { x: 440, vol: 1, d: 0 }, WEAPON: WEAPON, MISSILE: MISSILE, BLAST: BLAST, ABIL: ABIL, AMB: AMB, WXS: WXS, SITE: SITE, amb: null, mus: null, TUNES: TUNES, MOOD: MOOD, INST: INST,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
