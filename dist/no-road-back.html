@@ -44,7 +44,7 @@ html, body { margin: 0; height: 100%; background: #050403; overflow: hidden; col
   font-family: var(--sans); font-size: 14px; user-select: none; -webkit-user-select: none; touch-action: none; -webkit-tap-highlight-color: transparent; }
 /* a 1280x720 stage: sidebar 200 | field 880 | sidebar 200 */
 #stage { --sw: 200px; --z: 1; --zs: 1; --zo: 1; position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: center center; overflow: hidden; background: var(--ink1); }
-#cv { position: absolute; left: var(--sw); top: 0; width: 880px; height: 720px; display: block; }
+#cv { position: absolute; left: var(--sw); top: 0; width: 880px; height: 720px; display: block; will-change: transform; }
 .layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .hidden { display: none !important; }
 h1, h2, h3, h4 { margin: 0; font-family: var(--serif); font-weight: 700; letter-spacing: .01em; }
@@ -81,7 +81,7 @@ b { font-weight: 700; }
 /* =====================================================================================================================
    THE SIDEBARS: two boards of dark wood either side of the field
    ===================================================================================================================== */
-.side { position: absolute; top: 0; zoom: var(--zs); width: calc(var(--sw) / var(--zs)); height: calc(720px / var(--zs)); padding: 8px; display: flex; flex-direction: column; gap: 7px; z-index: 3;
+.side { contain: layout; position: absolute; top: 0; zoom: var(--zs); width: calc(var(--sw) / var(--zs)); height: calc(720px / var(--zs)); padding: 8px; display: flex; flex-direction: column; gap: 7px; z-index: 3;
   background-color: #17120d; background-image: var(--fibers), var(--speck), linear-gradient(180deg, #241b13 0%, #17110c 60%, #110d09 100%);
   background-blend-mode: soft-light, overlay, normal; }
 #left { left: 0; box-shadow: inset -1px 0 0 var(--edge), inset -3px 0 0 rgba(201, 160, 88, .16), inset -4px 0 0 rgba(0, 0, 0, .6), 8px 0 18px rgba(0, 0, 0, .5); }
@@ -112,8 +112,12 @@ b { font-weight: 700; }
 #capv i { font-style: normal; color: var(--good); }
 #renbox { position: relative; flex: 1; height: 18px; border-radius: 9px; background: #0a0705; border: 1px solid var(--edge); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 226, 170, .08); overflow: hidden; }
 #renfill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 8px; transition: width .5s cubic-bezier(.3, .8, .3, 1);
-  background: repeating-linear-gradient(115deg, rgba(255, 255, 255, .1) 0 5px, transparent 5px 10px), linear-gradient(180deg, #e8c372, #a87b2e 60%, #7d5a1e); background-size: 22px 100%, 100% 100%; animation: renshine 2.4s linear infinite; }
-@keyframes renshine { to { background-position: 22px 0, 0 0; } }
+  background: linear-gradient(180deg, #e8c372, #a87b2e 60%, #7d5a1e); overflow: hidden; }
+/* Whatever moves all the time moves by transform or opacity only: the browser can then slide a finished picture about
+   instead of painting the sidebars afresh on every frame, which a phone cannot keep up with. */
+#renfill::after { content: ''; position: absolute; left: -22px; right: 0; top: 0; bottom: 0; pointer-events: none; will-change: transform;
+  background: repeating-linear-gradient(115deg, rgba(255, 255, 255, .1) 0 5px, transparent 5px 10px); background-size: 22px 100%; animation: renshine 2.4s linear infinite; }
+@keyframes renshine { to { transform: translateX(22px); } }
 #renownv { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 3px; font: 700 11.5px/1 var(--serif); color: #fff3d6; text-shadow: 0 1px 1px #000, 0 0 3px #000; font-variant-numeric: lining-nums; letter-spacing: .02em; }
 #renownv .ico { width: 11px; height: 11px; color: var(--gold); }
 
@@ -152,7 +156,12 @@ b { font-weight: 700; }
 #rail { position: absolute; right: 6px; top: 8px; bottom: 8px; width: 21px; }
 #rail .rtrk { position: absolute; left: 50%; top: 13px; bottom: 5px; width: 4px; margin-left: -2px; border-radius: 2px; background: linear-gradient(90deg, #2c2117, #54422a 50%, #2c2117);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, .75), 0 1px 3px rgba(0, 0, 0, .6); }
-#rail .rfill { position: absolute; left: 0; right: 0; bottom: 0; height: 0; border-radius: 2px; background: linear-gradient(90deg, #7a5a26, #f2d796 50%, #7a5a26); box-shadow: 0 0 6px rgba(236, 200, 120, .3); }
+#rail .rfill { position: absolute; left: 0; right: 0; transform: scaleY(0); transform-origin: 50% 100%; will-change: transform; border-radius: 2px; background: linear-gradient(90deg, #7a5a26, #f2d796 50%, #7a5a26); box-shadow: 0 0 6px rgba(236, 200, 120, .3); }
+#rail .rfill.d0 { background: linear-gradient(90deg, #2f7a3a, #8fe89a 50%, #2f7a3a); box-shadow: 0 0 6px rgba(111, 212, 122, .35); }
+#rail .rfill.d1 { background: linear-gradient(90deg, #8a5c1c, #f2c060 50%, #8a5c1c); box-shadow: 0 0 6px rgba(227, 169, 74, .35); }
+#rail .rfill.d2 { background: linear-gradient(90deg, #8a2a20, #ff8272 50%, #8a2a20); box-shadow: 0 0 6px rgba(255, 106, 90, .4); }
+#rail .rpw { position: absolute; inset: 0; pointer-events: none; will-change: transform; }
+#rail.stop .rpw { display: none; }
 #rail .rpen { position: absolute; left: 50%; bottom: 0; z-index: 1; width: 11px; height: 14px; transform: translate(-50%, 50%); filter: drop-shadow(0 0 .6px #000) drop-shadow(0 1px 1px rgba(0, 0, 0, .8)); }
 #rail .rpen::before { content: ''; position: absolute; inset: 0; background: var(--brassg); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%); }
 #rail.stop .rpen { display: none; }
@@ -162,25 +171,30 @@ b { font-weight: 700; }
 #rail .rn .ico { width: 11px; height: 11px; color: var(--brass2); }
 #rail .rn.past { border-color: #54422c; } #rail .rn.past img { opacity: .5; filter: saturate(.4); }
 #rail .rn.next { border-color: var(--brass2); box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 0 7px rgba(236, 208, 142, .45); }
-#rail .rn.here { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 0 6px rgba(244, 200, 83, .5); animation: railhere 1.8s ease-in-out infinite; }
+#rail .rn.here { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 0 6px rgba(244, 200, 83, .5); }
+#rail .rn.here::after, #rail .rlord.now::after, .fxi.live::after, .cell.live::after { content: ''; position: absolute; inset: -1.5px; border-radius: inherit; pointer-events: none; opacity: 0; will-change: opacity; animation: glowp 1.8s ease-in-out infinite; }
+#rail .rn.here::after { box-shadow: 0 0 12px rgba(244, 200, 83, .85); }
+#rail .rlord.now::after { box-shadow: 0 0 13px rgba(239, 106, 78, .9); animation-duration: 1.5s; }
+.fxi.live::after { box-shadow: 0 0 0 1px rgba(122, 214, 110, .8), 0 0 13px rgba(122, 214, 110, .75); animation-duration: 1.6s; }
+.cell.live::after { inset: 0; box-shadow: 0 0 0 2px #93e88a, 0 0 18px rgba(111, 208, 103, .8); animation-duration: 1.6s; }
+@keyframes glowp { 50% { opacity: 1; } }
 #rail .rn.open { width: 11px; height: 11px; background: #110d09; border-color: #4a3b29; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .8); }
 #rail .rlord { width: 25px; height: 25px; color: var(--gold); background: radial-gradient(circle at 50% 35%, #6e2a1c, #2a0a06 75%); border: 1.5px solid #ef6a4e;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, .65), 0 2px 4px rgba(0, 0, 0, .7); }
 #rail .rlord .ico { width: 15px; height: 15px; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .7)); }
-#rail .rlord.now { animation: lordnow 1.5s ease-in-out infinite; }
+
 #rail .rlord.beaten { color: var(--brass2); border-color: var(--brass); background: radial-gradient(circle at 50% 35%, #4d3c1e, #1a130a 75%); }
-@keyframes railhere { 50% { box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 0 12px rgba(244, 200, 83, .85); } }
-@keyframes lordnow { 50% { box-shadow: 0 0 0 1px rgba(0, 0, 0, .65), 0 0 13px rgba(239, 106, 78, .9); } }
+
 .fxi { position: relative; flex: none; width: 26px; height: 26px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
   background: linear-gradient(180deg, #30261c, #1d1712); border: 1px solid var(--edge); box-shadow: inset 0 1px 0 rgba(255, 230, 180, .1); }
 .fxi img { width: 100%; height: 100%; border-radius: 5px; pointer-events: none; }
 .fxi em { font-style: normal; font: 700 14px/1 var(--serif); color: var(--text); pointer-events: none; display: flex; }
 .fxi em .ico { width: 15px; height: 15px; }
 .fxi b { position: absolute; right: -2px; bottom: -3px; min-width: 13px; padding: 0 3px; border-radius: 7px; font: 700 10px/13px var(--sans); text-align: center; color: #fff; background: rgba(8, 6, 4, .85); box-shadow: 0 0 0 1px rgba(0, 0, 0, .7); pointer-events: none; }
-.fxi.live { border-color: #5fbf58; box-shadow: 0 0 0 1px rgba(122, 214, 110, .5), 0 0 8px rgba(122, 214, 110, .5); animation: live 1.6s ease-in-out infinite; }
+.fxi.live { border-color: #5fbf58; box-shadow: 0 0 0 1px rgba(122, 214, 110, .5), 0 0 8px rgba(122, 214, 110, .5); }
 .fxi.stage { border-color: #3f7a3a; }
 .fxi.bad { border-color: #8a3222; } .fxi.bad em { color: #ff9a80; }
-@keyframes live { 50% { box-shadow: 0 0 0 1px rgba(122, 214, 110, .8), 0 0 13px rgba(122, 214, 110, .75); } }
+
 
 /* ---- the right board: speed, pause, the backpack, the menu and the meters */
 .ctrl2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: none; padding: 0 7px; }
@@ -211,8 +225,7 @@ b { font-weight: 700; }
 .cell img { width: auto !important; height: min(62px, 80%) !important; max-width: 82%; aspect-ratio: 1; object-fit: contain; pointer-events: none; border-radius: 7px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .5)); }
 .cell b { position: absolute; right: 5px; bottom: 6px; min-width: 18px; padding: 1px 5px; border-radius: 8px; font: 700 12px/14px var(--sans); text-align: center; color: #fff6dc; background: rgba(8, 6, 4, .82); box-shadow: 0 0 0 1px rgba(0, 0, 0, .8); pointer-events: none; font-variant-numeric: tabular-nums; }
 .cell.off img { filter: grayscale(.85) brightness(.5); } .cell.off b { color: var(--mute); }
-.cell.live { box-shadow: 0 0 0 2px #6fd067, 0 0 12px rgba(111, 208, 103, .6), inset 0 -3px 0 var(--k, transparent); animation: livecell 1.6s ease-in-out infinite; }
-@keyframes livecell { 50% { box-shadow: 0 0 0 2px #93e88a, 0 0 18px rgba(111, 208, 103, .8), inset 0 -3px 0 var(--k, transparent); } }
+.cell.live { box-shadow: 0 0 0 2px #6fd067, 0 0 12px rgba(111, 208, 103, .6), inset 0 -3px 0 var(--k, transparent); }
 .cell.lift { opacity: .3; }
 .cell.dropt { outline: 2px solid var(--brass2); outline-offset: -2px; }
 .bagghost, .flyer { position: fixed; pointer-events: none; z-index: 99; border-radius: 7px; }
@@ -240,7 +253,7 @@ b { font-weight: 700; }
 @keyframes tin { from { transform: translateX(16px); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* whoever is selected: a card at the foot of the field, on the left */
-#unitinfo { position: absolute; left: calc(var(--sw) + 8px); bottom: 10px; width: 200px; max-height: 560px; overflow: hidden; pointer-events: none; z-index: 3; font-size: 11px; line-height: 1.34; padding: 8px 10px 9px;
+#unitinfo { contain: layout; position: absolute; left: calc(var(--sw) + 8px); bottom: 10px; width: 200px; max-height: 560px; overflow: hidden; pointer-events: none; z-index: 3; font-size: 11px; line-height: 1.34; padding: 8px 10px 9px;
   background: linear-gradient(180deg, rgba(30, 23, 17, .9), rgba(16, 12, 9, .9)); border: 1px solid var(--edge); border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(201, 160, 88, .3), 0 6px 16px rgba(0, 0, 0, .5); }
 #unitinfo h4 { font-size: 13.5px; }
 #unitinfo .tg { grid-template-columns: 1fr; }
@@ -440,9 +453,9 @@ b { font-weight: 700; }
   100% { opacity: 1; transform: none; } }
 .sopts.o-lender .fb.act .gl { position: relative; overflow: hidden; }
 .sopts.o-lender .fb.act .gl::after { content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
-  background: linear-gradient(115deg, transparent 38%, rgba(255, 250, 220, .6) 50%, transparent 62%) no-repeat 120% 0 / 300% 100%;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 250, 220, .6) 50%, transparent 70%); transform: translateX(120%); will-change: transform;
   animation: o-glint 3.4s ease-in-out infinite; animation-delay: calc((var(--ph, 0) + var(--i) * .45) * -1s); }
-@keyframes o-glint { 0%, 55% { background-position: 120% 0; } 85%, 100% { background-position: -20% 0; } }
+@keyframes o-glint { 0%, 55% { transform: translateX(120%); } 85%, 100% { transform: translateX(-120%); } }
 /* spoils: they burst out of one heap and spring into place, with a bright quick shimmer */
 .sopts.o-spoils { --an: o-burst; --ad: .85s; --ae: cubic-bezier(.25, 1.45, .45, 1); --a0: .2s; --as: .12s; --amp: 4px; --bt: 3.2s; --oc: rgba(255, 224, 128, .9); --gt: 1.8s; }
 @keyframes o-burst {
@@ -4098,6 +4111,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         n, li, isBoss, biome: this.biome, length: isBoss ? BAL.BOSS_LEG_LEN : BAL.LEG_LEN, dist: 0, waves: [], road,
         hazT: 6 + run.rng.next() * 6, ambient: { alive: 0, spawned: true, cleared: false, ambient: true }, bossUnit: null, guardUnit: null, skirmish: false, hpMul: 1, dmgMul: 1, done: false,
       };
+      (run.roadD || (run.roadD = []))[n] = isBoss ? 2 : road.danger;      // how dangerous each road was, for the colours of the rail beside the squad
       this.buildLegWaves(leg);
       sim.rangeMul = road.mod === 'fog' ? 0.75 : 1;
       sim.recalcTeam();
@@ -4775,7 +4789,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   G.HIRES = { merchant: 1, smith: 1, camp: 1 };
   G.SELLS = { merchant: 1, smith: 1, healer: 1, shrine: 1 };      // the stops with items for sale      // the stops where soldiers can be hired
   P.musterOffers = function () { const o = this.rollOffers(BAL.MUSTER); for (const x of o) x.price = Math.round(x.price * BAL.MUSTER_COST); return o; };
-  P.rerollCost = function (poi) { return 5 + 5 * poi.rerolls; };
+  // what a fresh look costs: more with every look at this stop, and more the farther north the stop is (as the purse grows)
+  P.rerollBase = function (k) { return Math.round((5 + 5 * k) * (1 + 0.15 * this.run.legsDone)); };
+  P.rerollCost = function (poi) { return this.rerollBase(poi.rerolls); };
   P.reroll = function (poi) {
     const c = this.rerollCost(poi);
     if (this.run.gold < c) return 'gold';
@@ -4785,7 +4801,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   
 
   // a shop's items sent away for others
-  P.shopRerollCost = function (poi) { return 5 + 5 * (poi.rr || 0); };
+  P.shopRerollCost = function (poi) { return this.rerollBase(poi.rr || 0); };
   P.rerollShop = function (poi) {
     if (!poi || !poi.cons) return 'sold';
     const c = this.shopRerollCost(poi);
@@ -5053,7 +5069,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       sim.recalcTeam();
     } else {
       this.panels.push(this.makePoi(leg.road.poi));
-      if (leg.road.poi === 'healer') { for (const u of run.roster) this.fullMend(u); sim.emit({ t: 'sitefx', c: '#fff0a0', s: '\u271A', big: 1 }); }
+      if (leg.road.poi === 'healer') { for (const u of run.roster) { sim.mend(u, 0.4); u.affl.length = 0; sim.recalc(u); if (!u.noRegen) u.hp = u.maxHp; } sim.emit({ t: 'sitefx', c: '#fff0a0', s: '\u271A', big: 1 }); }
       else if (leg.road.poi === 'camp') { for (const u of run.roster) { sim.mend(u, 0.2); if (!u.noRegen) u.hp = u.maxHp; } sim.emit({ t: 'sitefx', c: '#7dfa8a', s: '\u271A' }); }
     }
     run.lastPoi = [leg.road.poi];
@@ -11627,7 +11643,7 @@ drum() { /* the drum is part of the music now */ },
 
   class Renderer {
     constructor(canvas, game) {
-      this.cv = canvas; this.ctx = canvas.getContext('2d');
+      this.cv = canvas; this.ctx = canvas.getContext('2d', { alpha: false });      // the field is painted edge to edge: nothing shows through it, so nothing need be blended under it
       this.game = game;
       this.q = 1;
       this.parts = [];
@@ -12292,13 +12308,18 @@ drum() { /* the drum is part of the music now */ },
     drawSlots(ctx, g) {
       const sim = g.sim, sp = CFG.SLOT * sim.spread, spx = CFG.SLOT_X * sim.spread, ui = this.ui;
       const held = ui.sel, wide = ui.buyWide || (!!held && held.def.wide), hc = ui.hover ? (wide ? Math.min(ui.hover.c, CFG.COLS - 2) : ui.hover.c) : -9;
-      for (let r = CFG.ROW_MIN; r <= CFG.ROW_MAX; r++) for (let c = 0; c < CFG.COLS; c++) {
-        const x = sim.anchor.x + (c - (CFG.COLS - 1) / 2) * spx, y = sim.anchor.y + (r - CFG.ROW_MID) * sp;
-        const hov = ui.hover && ui.hover.r === r && (c === hc || (wide && c === hc + 1));
-        ctx.strokeStyle = hov ? 'rgba(255,228,90,0.95)' : r >= 0 && r < 2 ? 'rgba(255,255,255,0.42)' : 'rgba(255,255,255,0.24)';
-        ctx.lineWidth = hov ? 2.5 : 1.2;
-        ctx.beginPath(); ctx.arc(x, y, 18, 0, TAU); ctx.stroke();
-        if (hov) { ctx.fillStyle = 'rgba(255,228,90,0.18)'; ctx.fill(); }
+      // all the posts of one kind in one stroke: three strokes for the grid, not one for each post
+      for (let pass = 0; pass < 3; pass++) {
+        ctx.beginPath();
+        for (let r = CFG.ROW_MIN; r <= CFG.ROW_MAX; r++) for (let c = 0; c < CFG.COLS; c++) {
+          const hov = !!ui.hover && ui.hover.r === r && (c === hc || (wide && c === hc + 1));
+          if ((hov ? 2 : r >= 0 && r < 2 ? 1 : 0) !== pass) continue;
+          const x = sim.anchor.x + (c - (CFG.COLS - 1) / 2) * spx, y = sim.anchor.y + (r - CFG.ROW_MID) * sp;
+          ctx.moveTo(x + 18, y); ctx.arc(x, y, 18, 0, TAU);
+        }
+        ctx.strokeStyle = pass === 2 ? 'rgba(255,228,90,0.95)' : pass === 1 ? 'rgba(255,255,255,0.42)' : 'rgba(255,255,255,0.24)';
+        ctx.lineWidth = pass === 2 ? 2.5 : 1.2; ctx.stroke();
+        if (pass === 2) { ctx.fillStyle = 'rgba(255,228,90,0.18)'; ctx.fill(); }
       }
       if (ui.drag) { const u = ui.drag; ctx.globalAlpha = 0.6; ctx.fillStyle = u.def.color; ctx.strokeStyle = '#ffe45a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ui.dx, ui.dy, u.r, 0, TAU); ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1; }
       ctx.font = '700 11px ' + SERIF; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(244,230,196,0.75)';
@@ -12920,8 +12941,11 @@ drum() { /* the drum is part of the music now */ },
     }
 
     // ------------------------------------------------------------------ pointer: tooltips in the sidebars, clicks on the field
+    // Where the field sits in the window. Measured once and kept until the window changes (main.js clears it): asking
+    // on every movement of a finger makes the browser lay the whole page out again each time, which a phone cannot do.
+    cvBox() { return this.cvRect || (this.cvRect = this.el.cv.getBoundingClientRect()); }
     fieldXY(e) {
-      const rc = this.el.cv.getBoundingClientRect();
+      const rc = this.cvBox();
       return { x: (e.clientX - rc.left) * CFG.W / rc.width, y: (e.clientY - rc.top) * CFG.H / rc.height };
     }
     ptr(kind, e) {
@@ -13345,7 +13369,7 @@ drum() { /* the drum is part of the music now */ },
       sect('arrow', 'The march', ['The column marches north on its own, and <b>halts to fight</b>.', 'Foes come from ahead and both flanks, unannounced.', 'Each stage ends at a guardian or a lord. Then a stop.', 'Foes grow stronger every stage, whether you do or not.']) +
       sect('flask', 'Backpack', ['<b>Any item, any time</b>: click it, or drag it onto the field.', 'Drag a healing item onto a soldier to treat that one.', 'Edge: <span style="color:var(--road)">green</span> lasts to the next stop, <span style="color:var(--now)">blue</span> works at once.', 'Glowing: in effect. Dim: not now. Up to 5 per pocket.', 'Sold at stops only, never found.']) +
       sect('person', 'Posts', ['Out of battle, click a soldier: the march pauses.', 'Click or drag to a post. Drop on a soldier to swap.', 'In battle the ranks are locked.']) +
-      sect('heart', 'Wounds', ['Health returns after a battle. <b>Scars</b> cut max health until mended.', 'Struck down: rises after the battle, badly scarred.', 'Struck down at 40% scars (red edge): <b>dies</b>.', 'Mend at healers, camps and sanctuaries, or with items.']) +
+      sect('heart', 'Wounds', ['Health returns after a battle. <b>Scars</b> cut max health until mended.', 'Struck down: rises after the battle, badly scarred.', 'Struck down at 60% scars (red edge): <b>dies</b>.', 'Mend at healers, camps and sanctuaries, or with items.']) +
       sect('coin', 'Stops', ['Wares and recruits hang at the sides; roads are the signs.', 'Click once to look, again to buy, hire or go.', 'Dots on a sign: danger. More danger, more gold.']) +
       sect('star', 'Growing', ['No levels: hire, temper at forges, gather relics.', '<b>Renown</b> adds squad places, up to 15: champion 1, guardian 2, lord 4.', 'Rare relics and pacts go beyond, up to 24.', 'Pacts and investments: pay now, gain later.']) +
       sect('scroll', 'Controls', ['<kbd>Space</kbd> pause &middot; <kbd>F</kbd> speed &middot; <kbd>Tab</kbd> warband', '<kbd>D</kbd> damage &middot; <kbd>M</kbd> mute &middot; <kbd>Esc</kbd> menu', 'Click any unit to see all about it.']) +
@@ -13557,7 +13581,7 @@ drum() { /* the drum is part of the music now */ },
   };
   // what each kind of stop does, as a badge on its signpost: c badge colour, t text colour, p picture, s what the note says
   const DOES = {
-    healer: { c: '#b8383a', t: '#ff9a94', s: 'Mends every scar.', p: 'cross' },
+    healer: { c: '#b8383a', t: '#ff9a94', s: 'Mends 40% of scars. Cures afflictions.', p: 'cross' },
     shrine: { c: '#2a8a84', t: '#7fe0d8', s: 'A blessing to win.', p: 'star' },
     camp: { c: '#cc561c', t: '#ffb07a', s: 'One rest: eat, drill or forage.', p: 'flame' },
     altar: { c: '#5a3a94', t: '#c0a0f4', s: 'Swear a pact: suffer now, gain later.', p: 'drop' },
@@ -13799,7 +13823,7 @@ drum() { /* the drum is part of the music now */ },
     };
     const cellAt = function (e) { const t = document.elementFromPoint(e.clientX, e.clientY); return t && t.closest ? t.closest('#bag .cell[data-slot]') : null; };
     const postAt = function (e) {
-      const rc = self.el.cv.getBoundingClientRect();
+      const rc = self.cvBox();
       if (e.clientX < rc.left || e.clientX > rc.right || e.clientY < rc.top || e.clientY > rc.bottom) return null;
       const t = document.elementFromPoint(e.clientX, e.clientY);
       if (t && t.closest && t.closest('#overlay .fb, #overlay .pop')) return null;      // over the stop's own buttons: not a drop
@@ -13867,17 +13891,19 @@ drum() { /* the drum is part of the music now */ },
     for (let i = 0; i < hb.length; i++) {
       const u = this.findUnit(+hb[i].dataset.u);
       if (!u) { hb[i].style.display = 'none'; continue; }
-      hb[i].style.left = ((u.x - CFG.W / 2) * R.zoom + CFG.W / 2) + 'px';
-      hb[i].style.top = ((u.y - R.camY) * R.zoom - (u.r + 16) * R.zoom) + 'px';
+      const hx = Math.round((u.x - CFG.W / 2) * R.zoom + CFG.W / 2), hy = Math.round((u.y - R.camY) * R.zoom - (u.r + 16) * R.zoom), hk = hx + ',' + hy;
+      if (hb[i]._at !== hk) { hb[i]._at = hk; hb[i].style.left = hx + 'px'; hb[i].style.top = hy + 'px'; }      // written only when it moves: a style written every frame is laid out every frame
     }
     const mu = ov.querySelector('.smuster');
     if (mu) {
       const site = g.siteOf && g.leg ? g.siteOf(g.leg) : null, at = site && G.Sites && G.Sites.musterAt ? G.Sites.musterAt(site.type) : null;
-      if (at) { mu.style.left = (at.x * R.zoom + CFG.W / 2) + 'px'; mu.style.top = ((site.wy + R.scroll + at.y - 5 - R.camY) * R.zoom) + 'px'; mu.style.setProperty('--mz', (R.zoom / 0.9).toFixed(3)); }
-      else { mu.style.left = '96px'; mu.style.top = '430px'; mu.style.setProperty('--mz', 1); }
+      const ml = at ? Math.round(at.x * R.zoom + CFG.W / 2) : 96, mt = at ? Math.round((site.wy + R.scroll + at.y - 5 - R.camY) * R.zoom) : 430, mz = at ? (R.zoom / 0.9).toFixed(3) : '1', mk = ml + ',' + mt + ',' + mz;
+      if (mu._at !== mk) { mu._at = mk; mu.style.left = ml + 'px'; mu.style.top = mt + 'px'; mu.style.setProperty('--mz', mz); }
     }
     const pop = ov.querySelector('.pop'), on = ov.querySelector('.fb.on');
     if (!pop || !on) return;
+    if (pop._placed === on && pop._z === R.zoom) return;      // measured and placed once; measuring forces a layout
+    pop._placed = on; pop._z = R.zoom;
     const o = ov.getBoundingClientRect(), b = on.getBoundingClientRect(), k = o.width / ov.offsetWidth || 1;
     const bx = (b.left - o.left) / k, by = (b.top - o.top) / k, bw = b.width / k, bh = b.height / k, pw = pop.offsetWidth, ph = pop.offsetHeight;
     let x = bx + bw / 2 - pw / 2, y = by + bh + 8;
@@ -13952,16 +13978,20 @@ drum() { /* the drum is part of the music now */ },
     }
     let left = 0;
     for (const x of stops) if (x[0] === 'next' || x[0] === 'open') left++;
-    return { n: n, at: (li + f) / N, stop: !road, land: land, stops: stops, lord: li === N - 1 ? (road ? 'now' : 'beaten') : 'ahead', left: left };
+    const dz = []; for (let j = 0; j < N; j++) { const d = (run.roadD || [])[first + j]; dz.push(first + j <= n && d !== undefined && d !== null ? d : 'x'); }
+    return { n: n, dz: dz, li: li, f: f, at: (li + f) / N, stop: !road, land: land, stops: stops, lord: li === N - 1 ? (road ? 'now' : 'beaten') : 'ahead', left: left };
   };
   P.renderRail = function () {
     const el = this.el.rail || (this.el.rail = $('rail'));
     if (!el || !this.g.run) return;
     const s = this.railState(), N = BAL.LEGS_PER_BIOME, ia = G.ItemArt;
-    const key = s.land.id + '|' + s.n + '|' + s.stop + '|' + s.lord + '|' + s.stops.join(',');
+    const key = s.land.id + '|' + s.n + '|' + s.stop + '|' + s.lord + '|' + s.stops.join(',') + '|' + s.dz.join('');
     if (key !== this.railKey) {
       this.railKey = key; this.railAt = -1;
-      let h = '<div class="rtrk"><i class="rfill"></i><i class="rpen"></i>';
+      let h = '<div class="rtrk">';
+      // one length of the bar for each road of the land, in the colour of that road's danger: green, amber, red
+      for (let j = 0; j < N; j++) h += '<i class="rfill d' + s.dz[j] + '" style="bottom:' + j * 100 / N + '%;height:' + 100 / N + '%' + (j < s.li ? ';transform:none' : '') + '"></i>';
+      h += '<i class="rpw"><i class="rpen"></i></i>';
       s.stops.forEach(function (x, j) {
         const at = ' style="bottom:' + (j + 1) * 100 / N + '%"';
         if (x[0] === 'open') { h += '<b class="rn open"' + at + '></b>'; return; }
@@ -13970,10 +14000,10 @@ drum() { /* the drum is part of the music now */ },
       });
       el.innerHTML = h + '<b class="rlord ' + s.lord + '" style="bottom:100%" data-tk="lord:' + s.lord + '">' + G.icon('crown') + '</b></div>';
       el.classList.toggle('stop', s.stop);
-      this.railFill = el.querySelector('.rfill'); this.railPen = el.querySelector('.rpen');
+      this.railFill = el.querySelectorAll('.rfill')[s.li]; this.railPen = el.querySelector('.rpw');
     }
     const at = Math.round(s.at * 1000) / 10;
-    if (at !== this.railAt) { this.railAt = at; this.railFill.style.height = at + '%'; this.railPen.style.bottom = at + '%'; }
+    if (at !== this.railAt) { this.railAt = at; this.railFill.style.transform = 'scaleY(' + s.f.toFixed(3) + ')'; this.railPen.style.transform = 'translateY(' + -at + '%)'; }      // by transform: nothing is laid out or painted again
   };
   P.railTip = function (kind, id) {
     const s = this.railState(), boss = G.ENEMIES[s.land.boss];
@@ -14220,11 +14250,19 @@ drum() { /* the drum is part of the music now */ },
 
   // fit the 1280x720 stage (sidebar | field | sidebar) into the window, letterboxed, and match the canvas resolution to it
   // On a wide screen (most phones held sideways) the stage grows sideways to fill it, and the room goes to the sidebars.
-  // On a small screen everything but the field is drawn larger (--z and friends), so it can be read and tapped.
+  // On a small screen everything but the field is drawn larger (--z and friends), so it can be read and tapped - all but
+  // the sidebars in the phone build (dist/no-road-back-phone.html, or ?phone=1 here): those keep the big screen's layout,
+  // only smaller, with the whole squad and backpack in view at once.
+  const PHONE = !!window.NRB_PHONE || qs.get('phone') === '1';
+  // The field is drawn at up to twice its size for sharp screens. A phone has the pixels but not always the strength:
+  // there it starts lower, and comes down a step whenever frames are being missed (see frame()).
+  const TOUCH = PHONE || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  let qCap = TOUCH ? 1.5 : 2, slowN = 0, slowT = 0, slowRuns = 0;
   let fitW = 0, fitH = 0;
   const safe = document.getElementById('safe'), rotate = document.getElementById('rotate');
   function fit() {
     fitW = window.innerWidth; fitH = window.innerHeight;
+    ui.cvRect = null;                                        // the field has moved in the window: measure it afresh when next needed
     let inset = 0;                                           // a notch or rounded corner: keep clear of it on both sides
     if (safe) { const cs = getComputedStyle(safe); inset = Math.max(parseFloat(cs.paddingLeft) || 0, parseFloat(cs.paddingRight) || 0); }
     const w = Math.max(200, fitW - inset * 2), h = fitH;
@@ -14232,7 +14270,7 @@ drum() { /* the drum is part of the music now */ },
     const W = Math.round(Math.max(CFG.STAGE_W, Math.min(CFG.STAGE_MAX, w / s)) / 2) * 2;
     const side = (W - CFG.W) / 2;
     const z = s < 0.8 ? Math.min(1.45, 0.8 / s) : 1;        // panels, menus, tooltips
-    const zs = Math.min(z, side / CFG.SIDE);                 // sidebars: no wider than the room beside the field
+    const zs = PHONE ? 1 : Math.min(z, side / CFG.SIDE);     // sidebars: no wider than the room beside the field
     const zo = Math.min(z, 1.3);                             // panels over the field only
     G.stageW = W; G.uiZoom = z; G.sideZoom = zs;
     const st = stage.style;
@@ -14242,7 +14280,7 @@ drum() { /* the drum is part of the music now */ },
     document.body.classList.toggle('compact', z > 1.01);
     document.body.classList.toggle('roomy', zs > 1.15);     // sidebars wide enough to be laid out afresh
     if (rotate) rotate.classList.toggle('hidden', !(fitH > fitW * 1.15 && fitW < 700));
-    const q = Math.max(1, Math.min(2, Math.round(s * (window.devicePixelRatio || 1) * 4) / 4));
+    const q = Math.max(1, Math.min(qCap, Math.round(s * (window.devicePixelRatio || 1) * 4) / 4));
     if (q !== R.q || !R.ready) { R.setQuality(q); R.ready = true; }
   }
   window.addEventListener('resize', fit);
@@ -14279,7 +14317,7 @@ drum() { /* the drum is part of the music now */ },
         if (game.state !== 'march') { acc = 0; break; }
       }
       if (acc > STEP * 3) acc = 0;                 // the machine cannot keep up: drop time rather than spiral
-    } else if (game.sim && (game.state === 'poi' || (game.state === 'march' && ui.halt && !game.sim.combat))) game.settle(dt);   // halted or paused in a lull: the ranks still re-form as posts are edited
+    } else if (game.sim && game.state === 'poi') game.settle(dt);   // at a stop the ranks re-form as posts are edited; on the road nobody takes a step while the march is held or paused
     if (ui.auto && game.run) {
       if (!bot || botRun !== game.run) { bot = new G.Bot(game, { skill: qs.get('skill') === null ? 1 : +qs.get('skill') }); botRun = game.run; }
       if (game.state === 'march') { botT += dt; if (botT > 0.25) { botT = 0; bot.tick(); } }
@@ -14288,10 +14326,19 @@ drum() { /* the drum is part of the music now */ },
   }
   function frame(now) {
     let dt = (now - last) / 1000;
+    const raw = dt;
     last = now;
     if (dt > 0.1) dt = 0.1;
     if (dt < 0) dt = 0;
     if (window.innerWidth !== fitW || window.innerHeight !== fitH) fit();   // some mobile browsers resize without telling anyone
+    // frames arriving late for a second and a half, twice running: draw the field a step coarser
+    if (TOUCH && qCap > 1 && game.run && raw > 0 && raw < 0.25 && !document.hidden) {
+      slowT += raw; slowN++;
+      if (slowN >= 90) {
+        slowRuns = slowT / slowN > 0.0215 ? slowRuns + 1 : 0; slowT = 0; slowN = 0;
+        if (slowRuns >= 2) { slowRuns = 0; qCap = Math.max(1, Math.min(qCap, R.q) - 0.25); fit(); }
+      }
+    }
     const t0 = performance.now();
     advance(dt);
     const t1 = performance.now();

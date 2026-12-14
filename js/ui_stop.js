@@ -128,7 +128,7 @@
   };
   // what each kind of stop does, as a badge on its signpost: c badge colour, t text colour, p picture, s what the note says
   const DOES = {
-    healer: { c: '#b8383a', t: '#ff9a94', s: 'Mends every scar.', p: 'cross' },
+    healer: { c: '#b8383a', t: '#ff9a94', s: 'Mends 40% of scars. Cures afflictions.', p: 'cross' },
     shrine: { c: '#2a8a84', t: '#7fe0d8', s: 'A blessing to win.', p: 'star' },
     camp: { c: '#cc561c', t: '#ffb07a', s: 'One rest: eat, drill or forage.', p: 'flame' },
     altar: { c: '#5a3a94', t: '#c0a0f4', s: 'Swear a pact: suffer now, gain later.', p: 'drop' },
@@ -370,7 +370,7 @@
     };
     const cellAt = function (e) { const t = document.elementFromPoint(e.clientX, e.clientY); return t && t.closest ? t.closest('#bag .cell[data-slot]') : null; };
     const postAt = function (e) {
-      const rc = self.el.cv.getBoundingClientRect();
+      const rc = self.cvBox();
       if (e.clientX < rc.left || e.clientX > rc.right || e.clientY < rc.top || e.clientY > rc.bottom) return null;
       const t = document.elementFromPoint(e.clientX, e.clientY);
       if (t && t.closest && t.closest('#overlay .fb, #overlay .pop')) return null;      // over the stop's own buttons: not a drop
@@ -438,17 +438,19 @@
     for (let i = 0; i < hb.length; i++) {
       const u = this.findUnit(+hb[i].dataset.u);
       if (!u) { hb[i].style.display = 'none'; continue; }
-      hb[i].style.left = ((u.x - CFG.W / 2) * R.zoom + CFG.W / 2) + 'px';
-      hb[i].style.top = ((u.y - R.camY) * R.zoom - (u.r + 16) * R.zoom) + 'px';
+      const hx = Math.round((u.x - CFG.W / 2) * R.zoom + CFG.W / 2), hy = Math.round((u.y - R.camY) * R.zoom - (u.r + 16) * R.zoom), hk = hx + ',' + hy;
+      if (hb[i]._at !== hk) { hb[i]._at = hk; hb[i].style.left = hx + 'px'; hb[i].style.top = hy + 'px'; }      // written only when it moves: a style written every frame is laid out every frame
     }
     const mu = ov.querySelector('.smuster');
     if (mu) {
       const site = g.siteOf && g.leg ? g.siteOf(g.leg) : null, at = site && G.Sites && G.Sites.musterAt ? G.Sites.musterAt(site.type) : null;
-      if (at) { mu.style.left = (at.x * R.zoom + CFG.W / 2) + 'px'; mu.style.top = ((site.wy + R.scroll + at.y - 5 - R.camY) * R.zoom) + 'px'; mu.style.setProperty('--mz', (R.zoom / 0.9).toFixed(3)); }
-      else { mu.style.left = '96px'; mu.style.top = '430px'; mu.style.setProperty('--mz', 1); }
+      const ml = at ? Math.round(at.x * R.zoom + CFG.W / 2) : 96, mt = at ? Math.round((site.wy + R.scroll + at.y - 5 - R.camY) * R.zoom) : 430, mz = at ? (R.zoom / 0.9).toFixed(3) : '1', mk = ml + ',' + mt + ',' + mz;
+      if (mu._at !== mk) { mu._at = mk; mu.style.left = ml + 'px'; mu.style.top = mt + 'px'; mu.style.setProperty('--mz', mz); }
     }
     const pop = ov.querySelector('.pop'), on = ov.querySelector('.fb.on');
     if (!pop || !on) return;
+    if (pop._placed === on && pop._z === R.zoom) return;      // measured and placed once; measuring forces a layout
+    pop._placed = on; pop._z = R.zoom;
     const o = ov.getBoundingClientRect(), b = on.getBoundingClientRect(), k = o.width / ov.offsetWidth || 1;
     const bx = (b.left - o.left) / k, by = (b.top - o.top) / k, bw = b.width / k, bh = b.height / k, pw = pop.offsetWidth, ph = pop.offsetHeight;
     let x = bx + bw / 2 - pw / 2, y = by + bh + 8;

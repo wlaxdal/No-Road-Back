@@ -466,8 +466,11 @@
     }
 
     // ------------------------------------------------------------------ pointer: tooltips in the sidebars, clicks on the field
+    // Where the field sits in the window. Measured once and kept until the window changes (main.js clears it): asking
+    // on every movement of a finger makes the browser lay the whole page out again each time, which a phone cannot do.
+    cvBox() { return this.cvRect || (this.cvRect = this.el.cv.getBoundingClientRect()); }
     fieldXY(e) {
-      const rc = this.el.cv.getBoundingClientRect();
+      const rc = this.cvBox();
       return { x: (e.clientX - rc.left) * CFG.W / rc.width, y: (e.clientY - rc.top) * CFG.H / rc.height };
     }
     ptr(kind, e) {

@@ -13,11 +13,19 @@
 
   // fit the 1280x720 stage (sidebar | field | sidebar) into the window, letterboxed, and match the canvas resolution to it
   // On a wide screen (most phones held sideways) the stage grows sideways to fill it, and the room goes to the sidebars.
-  // On a small screen everything but the field is drawn larger (--z and friends), so it can be read and tapped.
+  // On a small screen everything but the field is drawn larger (--z and friends), so it can be read and tapped - all but
+  // the sidebars in the phone build (dist/no-road-back-phone.html, or ?phone=1 here): those keep the big screen's layout,
+  // only smaller, with the whole squad and backpack in view at once.
+  const PHONE = !!window.NRB_PHONE || qs.get('phone') === '1';
+  // The field is drawn at up to twice its size for sharp screens. A phone has the pixels but not always the strength:
+  // there it starts lower, and comes down a step whenever frames are being missed (see frame()).
+  const TOUCH = PHONE || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  let qCap = TOUCH ? 1.5 : 2, slowN = 0, slowT = 0, slowRuns = 0;
   let fitW = 0, fitH = 0;
   const safe = document.getElementById('safe'), rotate = document.getElementById('rotate');
   function fit() {
     fitW = window.innerWidth; fitH = window.innerHeight;
+    ui.cvRect = null;                                        // the field has moved in the window: measure it afresh when next needed
     let inset = 0;                                           // a notch or rounded corner: keep clear of it on both sides
     if (safe) { const cs = getComputedStyle(safe); inset = Math.max(parseFloat(cs.paddingLeft) || 0, parseFloat(cs.paddingRight) || 0); }
     const w = Math.max(200, fitW - inset * 2), h = fitH;
@@ -25,7 +33,7 @@
     const W = Math.round(Math.max(CFG.STAGE_W, Math.min(CFG.STAGE_MAX, w / s)) / 2) * 2;
     const side = (W - CFG.W) / 2;
     const z = s < 0.8 ? Math.min(1.45, 0.8 / s) : 1;        // panels, menus, tooltips
-    const zs = Math.min(z, side / CFG.SIDE);                 // sidebars: no wider than the room beside the field
+    const zs = PHONE ? 1 : Math.min(z, side / CFG.SIDE);     // sidebars: no wider than the room beside the field
     const zo = Math.min(z, 1.3);                             // panels over the field only
     G.stageW = W; G.uiZoom = z; G.sideZoom = zs;
     const st = stage.style;
@@ -35,7 +43,7 @@
     document.body.classList.toggle('compact', z > 1.01);
     document.body.classList.toggle('roomy', zs > 1.15);     // sidebars wide enough to be laid out afresh
     if (rotate) rotate.classList.toggle('hidden', !(fitH > fitW * 1.15 && fitW < 700));
-    const q = Math.max(1, Math.min(2, Math.round(s * (window.devicePixelRatio || 1) * 4) / 4));
+    const q = Math.max(1, Math.min(qCap, Math.round(s * (window.devicePixelRatio || 1) * 4) / 4));
     if (q !== R.q || !R.ready) { R.setQuality(q); R.ready = true; }
   }
   window.addEventListener('resize', fit);
@@ -72,7 +80,7 @@
         if (game.state !== 'march') { acc = 0; break; }
       }
       if (acc > STEP * 3) acc = 0;                 // the machine cannot keep up: drop time rather than spiral
-    } else if (game.sim && (game.state === 'poi' || (game.state === 'march' && ui.halt && !game.sim.combat))) game.settle(dt);   // halted or paused in a lull: the ranks still re-form as posts are edited
+    } else if (game.sim && game.state === 'poi') game.settle(dt);   // at a stop the ranks re-form as posts are edited; on the road nobody takes a step while the march is held or paused
     if (ui.auto && game.run) {
       if (!bot || botRun !== game.run) { bot = new G.Bot(game, { skill: qs.get('skill') === null ? 1 : +qs.get('skill') }); botRun = game.run; }
       if (game.state === 'march') { botT += dt; if (botT > 0.25) { botT = 0; bot.tick(); } }
@@ -81,10 +89,19 @@
   }
   function frame(now) {
     let dt = (now - last) / 1000;
+    const raw = dt;
     last = now;
     if (dt > 0.1) dt = 0.1;
     if (dt < 0) dt = 0;
     if (window.innerWidth !== fitW || window.innerHeight !== fitH) fit();   // some mobile browsers resize without telling anyone
+    // frames arriving late for a second and a half, twice running: draw the field a step coarser
+    if (TOUCH && qCap > 1 && game.run && raw > 0 && raw < 0.25 && !document.hidden) {
+      slowT += raw; slowN++;
+      if (slowN >= 90) {
+        slowRuns = slowT / slowN > 0.0215 ? slowRuns + 1 : 0; slowT = 0; slowN = 0;
+        if (slowRuns >= 2) { slowRuns = 0; qCap = Math.max(1, Math.min(qCap, R.q) - 0.25); fit(); }
+      }
+    }
     const t0 = performance.now();
     advance(dt);
     const t1 = performance.now();

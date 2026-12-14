@@ -59,16 +59,20 @@
     }
     let left = 0;
     for (const x of stops) if (x[0] === 'next' || x[0] === 'open') left++;
-    return { n: n, at: (li + f) / N, stop: !road, land: land, stops: stops, lord: li === N - 1 ? (road ? 'now' : 'beaten') : 'ahead', left: left };
+    const dz = []; for (let j = 0; j < N; j++) { const d = (run.roadD || [])[first + j]; dz.push(first + j <= n && d !== undefined && d !== null ? d : 'x'); }
+    return { n: n, dz: dz, li: li, f: f, at: (li + f) / N, stop: !road, land: land, stops: stops, lord: li === N - 1 ? (road ? 'now' : 'beaten') : 'ahead', left: left };
   };
   P.renderRail = function () {
     const el = this.el.rail || (this.el.rail = $('rail'));
     if (!el || !this.g.run) return;
     const s = this.railState(), N = BAL.LEGS_PER_BIOME, ia = G.ItemArt;
-    const key = s.land.id + '|' + s.n + '|' + s.stop + '|' + s.lord + '|' + s.stops.join(',');
+    const key = s.land.id + '|' + s.n + '|' + s.stop + '|' + s.lord + '|' + s.stops.join(',') + '|' + s.dz.join('');
     if (key !== this.railKey) {
       this.railKey = key; this.railAt = -1;
-      let h = '<div class="rtrk"><i class="rfill"></i><i class="rpen"></i>';
+      let h = '<div class="rtrk">';
+      // one length of the bar for each road of the land, in the colour of that road's danger: green, amber, red
+      for (let j = 0; j < N; j++) h += '<i class="rfill d' + s.dz[j] + '" style="bottom:' + j * 100 / N + '%;height:' + 100 / N + '%' + (j < s.li ? ';transform:none' : '') + '"></i>';
+      h += '<i class="rpw"><i class="rpen"></i></i>';
       s.stops.forEach(function (x, j) {
         const at = ' style="bottom:' + (j + 1) * 100 / N + '%"';
         if (x[0] === 'open') { h += '<b class="rn open"' + at + '></b>'; return; }
@@ -77,10 +81,10 @@
       });
       el.innerHTML = h + '<b class="rlord ' + s.lord + '" style="bottom:100%" data-tk="lord:' + s.lord + '">' + G.icon('crown') + '</b></div>';
       el.classList.toggle('stop', s.stop);
-      this.railFill = el.querySelector('.rfill'); this.railPen = el.querySelector('.rpen');
+      this.railFill = el.querySelectorAll('.rfill')[s.li]; this.railPen = el.querySelector('.rpw');
     }
     const at = Math.round(s.at * 1000) / 10;
-    if (at !== this.railAt) { this.railAt = at; this.railFill.style.height = at + '%'; this.railPen.style.bottom = at + '%'; }
+    if (at !== this.railAt) { this.railAt = at; this.railFill.style.transform = 'scaleY(' + s.f.toFixed(3) + ')'; this.railPen.style.transform = 'translateY(' + -at + '%)'; }      // by transform: nothing is laid out or painted again
   };
   P.railTip = function (kind, id) {
     const s = this.railState(), boss = G.ENEMIES[s.land.boss];

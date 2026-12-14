@@ -36,7 +36,7 @@
 
   class Renderer {
     constructor(canvas, game) {
-      this.cv = canvas; this.ctx = canvas.getContext('2d');
+      this.cv = canvas; this.ctx = canvas.getContext('2d', { alpha: false });      // the field is painted edge to edge: nothing shows through it, so nothing need be blended under it
       this.game = game;
       this.q = 1;
       this.parts = [];
@@ -701,13 +701,18 @@
     drawSlots(ctx, g) {
       const sim = g.sim, sp = CFG.SLOT * sim.spread, spx = CFG.SLOT_X * sim.spread, ui = this.ui;
       const held = ui.sel, wide = ui.buyWide || (!!held && held.def.wide), hc = ui.hover ? (wide ? Math.min(ui.hover.c, CFG.COLS - 2) : ui.hover.c) : -9;
-      for (let r = CFG.ROW_MIN; r <= CFG.ROW_MAX; r++) for (let c = 0; c < CFG.COLS; c++) {
-        const x = sim.anchor.x + (c - (CFG.COLS - 1) / 2) * spx, y = sim.anchor.y + (r - CFG.ROW_MID) * sp;
-        const hov = ui.hover && ui.hover.r === r && (c === hc || (wide && c === hc + 1));
-        ctx.strokeStyle = hov ? 'rgba(255,228,90,0.95)' : r >= 0 && r < 2 ? 'rgba(255,255,255,0.42)' : 'rgba(255,255,255,0.24)';
-        ctx.lineWidth = hov ? 2.5 : 1.2;
-        ctx.beginPath(); ctx.arc(x, y, 18, 0, TAU); ctx.stroke();
-        if (hov) { ctx.fillStyle = 'rgba(255,228,90,0.18)'; ctx.fill(); }
+      // all the posts of one kind in one stroke: three strokes for the grid, not one for each post
+      for (let pass = 0; pass < 3; pass++) {
+        ctx.beginPath();
+        for (let r = CFG.ROW_MIN; r <= CFG.ROW_MAX; r++) for (let c = 0; c < CFG.COLS; c++) {
+          const hov = !!ui.hover && ui.hover.r === r && (c === hc || (wide && c === hc + 1));
+          if ((hov ? 2 : r >= 0 && r < 2 ? 1 : 0) !== pass) continue;
+          const x = sim.anchor.x + (c - (CFG.COLS - 1) / 2) * spx, y = sim.anchor.y + (r - CFG.ROW_MID) * sp;
+          ctx.moveTo(x + 18, y); ctx.arc(x, y, 18, 0, TAU);
+        }
+        ctx.strokeStyle = pass === 2 ? 'rgba(255,228,90,0.95)' : pass === 1 ? 'rgba(255,255,255,0.42)' : 'rgba(255,255,255,0.24)';
+        ctx.lineWidth = pass === 2 ? 2.5 : 1.2; ctx.stroke();
+        if (pass === 2) { ctx.fillStyle = 'rgba(255,228,90,0.18)'; ctx.fill(); }
       }
       if (ui.drag) { const u = ui.drag; ctx.globalAlpha = 0.6; ctx.fillStyle = u.def.color; ctx.strokeStyle = '#ffe45a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ui.dx, ui.dy, u.r, 0, TAU); ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1; }
       ctx.font = '700 11px ' + SERIF; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(244,230,196,0.75)';

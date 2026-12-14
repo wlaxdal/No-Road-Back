@@ -242,7 +242,9 @@
   G.HIRES = { merchant: 1, smith: 1, camp: 1 };
   G.SELLS = { merchant: 1, smith: 1, healer: 1, shrine: 1 };      // the stops with items for sale      // the stops where soldiers can be hired
   P.musterOffers = function () { const o = this.rollOffers(BAL.MUSTER); for (const x of o) x.price = Math.round(x.price * BAL.MUSTER_COST); return o; };
-  P.rerollCost = function (poi) { return 5 + 5 * poi.rerolls; };
+  // what a fresh look costs: more with every look at this stop, and more the farther north the stop is (as the purse grows)
+  P.rerollBase = function (k) { return Math.round((5 + 5 * k) * (1 + 0.15 * this.run.legsDone)); };
+  P.rerollCost = function (poi) { return this.rerollBase(poi.rerolls); };
   P.reroll = function (poi) {
     const c = this.rerollCost(poi);
     if (this.run.gold < c) return 'gold';
@@ -252,7 +254,7 @@
   
 
   // a shop's items sent away for others
-  P.shopRerollCost = function (poi) { return 5 + 5 * (poi.rr || 0); };
+  P.shopRerollCost = function (poi) { return this.rerollBase(poi.rr || 0); };
   P.rerollShop = function (poi) {
     if (!poi || !poi.cons) return 'sold';
     const c = this.shopRerollCost(poi);
@@ -520,7 +522,7 @@
       sim.recalcTeam();
     } else {
       this.panels.push(this.makePoi(leg.road.poi));
-      if (leg.road.poi === 'healer') { for (const u of run.roster) this.fullMend(u); sim.emit({ t: 'sitefx', c: '#fff0a0', s: '\u271A', big: 1 }); }
+      if (leg.road.poi === 'healer') { for (const u of run.roster) { sim.mend(u, 0.4); u.affl.length = 0; sim.recalc(u); if (!u.noRegen) u.hp = u.maxHp; } sim.emit({ t: 'sitefx', c: '#fff0a0', s: '\u271A', big: 1 }); }
       else if (leg.road.poi === 'camp') { for (const u of run.roster) { sim.mend(u, 0.2); if (!u.noRegen) u.hp = u.maxHp; } sim.emit({ t: 'sitefx', c: '#7dfa8a', s: '\u271A' }); }
     }
     run.lastPoi = [leg.road.poi];

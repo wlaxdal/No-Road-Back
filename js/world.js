@@ -272,6 +272,7 @@
         n, li, isBoss, biome: this.biome, length: isBoss ? BAL.BOSS_LEG_LEN : BAL.LEG_LEN, dist: 0, waves: [], road,
         hazT: 6 + run.rng.next() * 6, ambient: { alive: 0, spawned: true, cleared: false, ambient: true }, bossUnit: null, guardUnit: null, skirmish: false, hpMul: 1, dmgMul: 1, done: false,
       };
+      (run.roadD || (run.roadD = []))[n] = isBoss ? 2 : road.danger;      // how dangerous each road was, for the colours of the rail beside the squad
       this.buildLegWaves(leg);
       sim.rangeMul = road.mod === 'fog' ? 0.75 : 1;
       sim.recalcTeam();

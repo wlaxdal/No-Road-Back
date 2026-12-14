@@ -90,3 +90,5 @@ Music (`G.Audio.music`) is a small sequencer: each land's tune is written out in
 ## Playing on a phone
 
 Run `node server.js 8080 --lan` and open the address it prints on a phone on the same Wi-Fi (Windows may ask to let Node through the firewall: allow it on private networks). Hold the phone sideways. On a wide phone screen the stage widens to fill it and the sidebars, panels and buttons are drawn larger. "Fullscreen" on the title screen hides the browser bars on Android; on an iPhone use Share > Add to Home Screen and start it from there.
+
+Or skip the server: `node tools/bundle.js` writes the whole game into one file, `dist/no-road-back.html`, plus `dist/no-road-back-phone.html`. Copy either to a phone and open it in its browser. The phone file keeps the sidebars as they are on a big screen, only smaller, so the whole squad and backpack stay in view, in fullscreen too; panels, menus and tooltips are still drawn larger. `?phone=1` gives the same layout on the server.
