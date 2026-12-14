@@ -132,6 +132,32 @@ b { font-weight: 700; }
 #fxbox { flex: 1 1 0; min-height: 0; overflow: hidden; padding: 6px; cursor: pointer; transition: box-shadow .15s, border-color .15s; }
 #fxbox:hover { border-color: var(--brass3); box-shadow: inset 0 2px 7px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(236, 208, 142, .4), inset 0 0 18px rgba(236, 200, 120, .1); }     /* a click opens everything in effect */
 #effects { display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; }
+
+/* the road north: a brass rail down the left board's inner edge, beside the field. This land's stops rise from the bottom,
+   each its picture once known; the lord's crest waits at the top; the column's pennant climbs as it marches */
+#left { padding-right: 31px; }
+#rail { position: absolute; right: 6px; top: 8px; bottom: 8px; width: 21px; }
+#rail .rtrk { position: absolute; left: 50%; top: 13px; bottom: 5px; width: 4px; margin-left: -2px; border-radius: 2px; background: linear-gradient(90deg, #2c2117, #54422a 50%, #2c2117);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .75), 0 1px 3px rgba(0, 0, 0, .6); }
+#rail .rfill { position: absolute; left: 0; right: 0; bottom: 0; height: 0; border-radius: 2px; background: linear-gradient(90deg, #7a5a26, #f2d796 50%, #7a5a26); box-shadow: 0 0 6px rgba(236, 200, 120, .3); }
+#rail .rpen { position: absolute; left: 50%; bottom: 0; z-index: 1; width: 11px; height: 14px; transform: translate(-50%, 50%); filter: drop-shadow(0 0 .6px #000) drop-shadow(0 1px 1px rgba(0, 0, 0, .8)); }
+#rail .rpen::before { content: ''; position: absolute; inset: 0; background: var(--brassg); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%); }
+#rail.stop .rpen { display: none; }
+#rail .rn, #rail .rlord { position: absolute; left: 50%; z-index: 2; transform: translate(-50%, 50%); box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+#rail .rn { width: 20px; height: 20px; background: radial-gradient(circle at 50% 35%, #3a2e22, #14100b 75%); border: 1.5px solid #6b5534; box-shadow: 0 1px 3px rgba(0, 0, 0, .7); }
+#rail .rn img { width: 14px; height: 14px; }
+#rail .rn .ico { width: 11px; height: 11px; color: var(--brass2); }
+#rail .rn.past { border-color: #54422c; } #rail .rn.past img { opacity: .5; filter: saturate(.4); }
+#rail .rn.next { border-color: var(--brass2); box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 0 7px rgba(236, 208, 142, .45); }
+#rail .rn.here { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 0 6px rgba(244, 200, 83, .5); animation: railhere 1.8s ease-in-out infinite; }
+#rail .rn.open { width: 11px; height: 11px; background: #110d09; border-color: #4a3b29; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .8); }
+#rail .rlord { width: 25px; height: 25px; color: var(--gold); background: radial-gradient(circle at 50% 35%, #6e2a1c, #2a0a06 75%); border: 1.5px solid #ef6a4e;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .65), 0 2px 4px rgba(0, 0, 0, .7); }
+#rail .rlord .ico { width: 15px; height: 15px; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .7)); }
+#rail .rlord.now { animation: lordnow 1.5s ease-in-out infinite; }
+#rail .rlord.beaten { color: var(--brass2); border-color: var(--brass); background: radial-gradient(circle at 50% 35%, #4d3c1e, #1a130a 75%); }
+@keyframes railhere { 50% { box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 0 12px rgba(244, 200, 83, .85); } }
+@keyframes lordnow { 50% { box-shadow: 0 0 0 1px rgba(0, 0, 0, .65), 0 0 13px rgba(239, 106, 78, .9); } }
 .fxi { position: relative; flex: none; width: 26px; height: 26px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
   background: linear-gradient(180deg, #30261c, #1d1712); border: 1px solid var(--edge); box-shadow: inset 0 1px 0 rgba(255, 230, 180, .1); }
 .fxi img { width: 100%; height: 100%; border-radius: 5px; pointer-events: none; }

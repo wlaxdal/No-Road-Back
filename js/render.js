@@ -532,7 +532,6 @@
       if (u.guardT > 0) { ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, by, r + 2, face - 1.2, face + 1.2); ctx.stroke(); }
       if (u.burnT > 0) { ctx.fillStyle = '#ff8a30'; const a = this.time * 9 + u.id; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * 0.6, by - r * 0.6 - Math.abs(Math.sin(a)) * 4, 2.4, 0, TAU); ctx.arc(x - Math.cos(a * 0.7) * r * 0.5, by - r * 0.3 - Math.abs(Math.cos(a)) * 5, 2, 0, TAU); ctx.fill(); }
       if (u.poisT > 0) { ctx.fillStyle = '#8fe040'; const a = this.time * 5 + u.id; ctx.beginPath(); ctx.arc(x + Math.sin(a) * r * 0.5, by - r - 2 - ((this.time * 12 + u.id) % 6), 2, 0, TAU); ctx.fill(); }
-      if (u.slowT > 0 || u.root > 0) { ctx.strokeStyle = u.root > 0 ? 'rgba(120,180,70,0.95)' : 'rgba(150,215,255,0.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(u.x, u.y + r * 0.5, r * 1.05, r * 0.5, 0, 0, TAU); ctx.stroke(); }
       if (u.stun > 0) { ctx.fillStyle = '#ffe45a'; for (let k = 0; k < 3; k++) { const a = this.time * 6 + k * 2.1; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * 0.8, by - r - 5 + Math.sin(a) * 2.5, 2, 0, TAU); ctx.fill(); } }
       if (u.mightT > 0 || u.hasteT > 0 || u.enraged) { ctx.strokeStyle = u.enraged ? 'rgba(255,60,40,0.9)' : u.mightT > 0 ? 'rgba(255,170,60,0.85)' : 'rgba(255,240,140,0.8)'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(x, by, r + 5.5, this.time * 3, this.time * 3 + TAU); ctx.stroke(); ctx.setLineDash([]); }
       if (u.silT > 0) { ctx.strokeStyle = '#d0d0d0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 4, by - r - 8); ctx.lineTo(x + 4, by - r - 3); ctx.moveTo(x + 4, by - r - 8); ctx.lineTo(x - 4, by - r - 3); ctx.stroke(); }
@@ -624,7 +623,7 @@
         }
         if (u.down) continue;
         const player = u.team === 0;
-        G.Vfx.status(ctx, u, u.x, u.y - (u.h || 0) - (u.flying ? 12 : 0) - u.r - (d.boss ? 40 : player ? 20 : 18), this.time);
+        G.Vfx.status(ctx, u, u.x, u.y - (u.h || 0) - (u.flying ? 12 : 0) - u.r - (d.boss ? 38 : player ? 17 : u.champ ? 26 : 15), this.time);   // just over the health bar, or over the name a lord or champion wears
         if (d.boss) {                            // the lord of the land wears its health where everyone can see it
           const w = 104, x = u.x - w / 2, y = u.y - (u.flying ? 12 : 0) - u.r - 18;
           ctx.fillStyle = 'rgba(10,10,12,0.8)'; ctx.fillRect(x - 1, y - 1, w + 2, 8);

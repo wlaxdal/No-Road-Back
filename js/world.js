@@ -176,7 +176,7 @@
       this.run = {
         seed, rng: new U.RNG(seed), lands: (function () { const r = new U.RNG(seed ^ 0x51ed27); return G.BIOMES.map(function () { return r.next() < 0.5 ? 1 : 0; }); })(), landLock: G.devLands ? G.devLands() : null, gold: wb.gold, cap: BAL.START_CAP, relics: [], cons: Object.assign({}, wb.kit || {}), stage: {}, renown: 0,
         roster: [], fallen: [], legsDone: 0, biome: 0, cycle: 0, dist: 0, time: 0, kills: 0, goldEarned: 0, lost: 0, bosses: 0, recruited: 0, capBought: 0,
-        debt: null, invest: null, mods: {}, bless: { dmg: 0, hp: 0, as: 0 }, warband: wb.id, lastPoi: [], usedEvents: [], phoenixUsed: false, champs: 0,
+        debt: null, invest: null, mods: {}, bless: { dmg: 0, hp: 0, as: 0 }, warband: wb.id, lastPoi: [], trail: [], usedEvents: [], phoenixUsed: false, champs: 0,
       };
       this.sim = new G.Sim(this); this.leg = null; this.prevSite = null;
       this.panels = []; this.muster = null; this.roads = null; this.fight = null; this.waveId = 0; this.obsChunk = null;

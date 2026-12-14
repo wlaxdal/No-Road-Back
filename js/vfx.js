@@ -222,11 +222,11 @@
     if (u.stun > 0) ST.push('stun'); if (u.root > 0) ST.push('root'); if (u.burnT > 0) ST.push('burn'); if (u.poisT > 0) ST.push('pois');
     if (u.slowT > 0) ST.push('slow'); if (u.fearT > 0) ST.push('fear'); if (u.silT > 0) ST.push('sil'); if (u.vulnT > 0) ST.push('vuln'); if (u.charmT > 0) ST.push('charm');
     const n = Math.min(ST.length, 5); if (!n) return;
-    const sp = 14, x0 = x - (n - 1) * sp / 2;
+    const sp = 9, x0 = x - (n - 1) * sp / 2;
     for (let i = 0; i < n; i++) {
       const I = ICON[ST[i]], cx = x0 + i * sp;
-      ctx.fillStyle = 'rgba(12,12,16,0.82)'; ctx.beginPath(); ctx.arc(cx, y, 6.6, 0, TAU); ctx.fill(); ctx.strokeStyle = I[0]; ctx.lineWidth = 1.2; ctx.stroke();
-      ctx.save(); ctx.translate(cx, y); ctx.scale(0.95, 0.95); I[1](ctx, t + u.id); ctx.restore();
+      ctx.fillStyle = 'rgba(12,12,16,0.8)'; ctx.beginPath(); ctx.arc(cx, y, 4.2, 0, TAU); ctx.fill(); ctx.strokeStyle = I[0]; ctx.lineWidth = 0.9; ctx.stroke();
+      ctx.save(); ctx.translate(cx, y); ctx.scale(0.6, 0.6); I[1](ctx, t + u.id); ctx.restore();
     }
   }
 

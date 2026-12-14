@@ -109,7 +109,7 @@
     recruit: { name: 'Mustering Post', icon: 'tent', desc: 'Sellswords and volunteers wait by the road, eager for coin.', retired: true },   // no longer a stop: there are recruits at every stop now
     merchant: { name: 'Trading Post', icon: 'cart', desc: 'Goods of every kind, and soldiers seeking a banner.' },
     healer: { name: 'Healer\'s Tent', icon: 'cross', desc: 'The Sisters of the Lamp mend what battle breaks.' },
-    camp: { name: 'Campsite', icon: 'fire', desc: 'A sheltered hollow. Time for one thing.' },
+    camp: { name: 'Campsite', icon: 'fire', desc: 'A sheltered hollow, and soldiers by the fire. Time for one thing.' },
     smith: { name: 'Field Forge', icon: 'anvil', desc: 'Supplies for the road, and soldiers seeking work.' },
     shrine: { name: 'War Shrine', icon: 'shrine', desc: 'The old gods of battle still listen here.' },
     altar: { name: 'Altar of Pacts', icon: 'altar', desc: 'Suffer now. Be rewarded later.' },
@@ -238,7 +238,7 @@
     return true;
   };
   // the few who wait at every stop: hiring on the road costs more than it did at a mustering post
-  G.HIRES = { merchant: 1, smith: 1 };
+  G.HIRES = { merchant: 1, smith: 1, camp: 1 };
   G.SELLS = { merchant: 1, smith: 1, healer: 1, shrine: 1 };      // the stops with items for sale      // the stops where soldiers can be hired
   P.musterOffers = function () { const o = this.rollOffers(BAL.MUSTER); for (const x of o) x.price = Math.round(x.price * BAL.MUSTER_COST); return o; };
   P.rerollCost = function (poi) { return 5 + 5 * poi.rerolls; };
@@ -467,7 +467,7 @@
     sim.marchOn = false; sim.zones.length = 0; sim.projs.length = 0; sim.beams.length = 0;
     sim.clearBoons(); sim.combat = false; sim.reserves = false; sim.joined = false; sim.vel = 0;
     sim.reviveDowned();
-    // would-be soldiers wait at the merchant and the apothecary (G.HIRES)
+    // would-be soldiers wait at the trading post, the field forge and the campsite (G.HIRES)
     const shop = !leg.skirmish && !leg.isBoss && !!leg.road && !!G.HIRES[leg.road.poi];
     this.muster = shop ? { type: 'recruit', n: BAL.MUSTER, offers: this.musterOffers(), rerolls: 0 } : null;
     for (const u of sim.units) if (u.summon && u.life > 0) u.dead = true;
@@ -475,6 +475,7 @@
     this.state = 'poi';
     if (leg.skirmish) { this.healUp(); this.fire('poi'); this.save(); return; }
     run.legsDone++;
+    (run.trail || (run.trail = []))[run.legsDone - 1] = leg.road.poi;        // the stops passed, for the rail beside the squad
     this.panels = [];
     // what was bought for one stage ends here: supplies wear off, and the sellsword takes their leave
     run.stage = {};
@@ -595,6 +596,7 @@
     this.sim.scroll = s.scroll || 0; this.sim.spread = 1;
     if (!run.cons) run.cons = {};
     if (!run.stage) run.stage = {};
+    if (!run.trail) { run.trail = []; if (run.legsDone && run.lastPoi && run.lastPoi[0]) run.trail[run.legsDone - 1] = run.lastPoi[0]; }     // a save from before the rail
     this.syncSlots();
     this.waveId = s.wid || 0; this.obsChunk = null;
     this.refreshRelics();

@@ -1,6 +1,7 @@
 // NO ROAD BACK - DOM user interface, part 4: the two sidebars.
 // Left: the purse (which opens relics and everything in effect), the squad as a grid of cells, whoever is selected.
 // Right: speed and menu, the backpack, dispatches and the damage meters behind a button each, and the song.
+// Down the left board's inner edge runs the road north: where the column is in this land, and where its lord waits.
 (function (root) {
   'use strict';
   const G = root.G, CFG = G.CFG, BAL = G.BAL, A = G.Audio, H = G.uih, $ = H.$, pct = H.pct;
@@ -20,7 +21,7 @@
     box.addEventListener('click', function (e) { const t = e.target.closest ? e.target.closest('[data-tk]') : null; self.openEffects(t && t !== box ? t.dataset.tk : null); });
     const full = function () { document.removeEventListener('click', full, true); try { if (!document.fullscreenElement) self.fullscreen(); } catch (e) { /* not allowed here */ } };
     document.addEventListener('click', full, true);
-    this.g.on('start', function () { self.fxSig = null; self.log = []; $('blog').classList.remove('new'); self.paceKey = null; });
+    this.g.on('start', function () { self.fxSig = null; self.log = []; $('blog').classList.remove('new'); self.paceKey = null; self.railKey = null; });
   };
   // set a sidebar element's markup, only when it changes
   P.html = function (id, v) { if (this.cache[id] !== v) { this.cache[id] = v; $(id).innerHTML = v; } };
@@ -35,6 +36,61 @@
     this.paceKey = k;
     const bp = $('bpace'); bp.innerHTML = ic(PACE[sp - 1]) + '<b class="spd">' + sp + '&times;</b>'; bp.title = 'Speed ' + sp + 'x (F)';
     const b = $('bpause'); b.innerHTML = halt ? ic('play') : ic('pause'); b.classList.toggle('on', halt); b.title = halt ? 'Resume (Space)' : 'Pause (Space)';
+  };
+
+  // ================================================================ the road north: a brass rail down the left board's inner edge
+  // This land's five stages from the bottom up: four stops, each shown by its picture once it is reached or named on its sign
+  // (a "?" when the sign kept quiet, a bare stud while its road is unchosen), and the lord's crest at the top. The brass fills
+  // in behind the column's pennant as it marches. Nothing on it tells where enemies wait, or what a road hides.
+  P.railState = function () {
+    const g = this.g, run = g.run, leg = g.leg, N = BAL.LEGS_PER_BIOME, trail = run.trail || [];
+    const road = g.state !== 'poi' && !!leg && !leg.skirmish && leg.length > 1;      // on the march (a fight at a stop is fought at that stop)
+    let n = road ? leg.n : run.legsDone - 1, f = road ? Math.max(0, Math.min(1, leg.dist / leg.length)) : 1;
+    if (n < 0) { n = 0; f = 0; }
+    const li = n % N, first = n - li, stops = [];
+    // the land this stage crosses: at the sanctuary the column still stands in the land whose lord it has just beaten
+    const land = G.landAt(run.biome - Math.floor(run.legsDone / N) + Math.floor(n / N), run.lands, run.landLock);
+    for (let j = 0; j < N - 1; j++) {
+      const s = first + j;
+      if (s < n) stops.push(['past', trail[s] || '']);
+      else if (s > n) stops.push(['open', '']);
+      else if (road) stops.push(['next', leg.road && leg.road.poi && leg.road.known !== false ? leg.road.poi : '?']);
+      else stops.push(['here', trail[s] || '']);
+    }
+    let left = 0;
+    for (const x of stops) if (x[0] === 'next' || x[0] === 'open') left++;
+    return { n: n, at: (li + f) / N, stop: !road, land: land, stops: stops, lord: li === N - 1 ? (road ? 'now' : 'beaten') : 'ahead', left: left };
+  };
+  P.renderRail = function () {
+    const el = this.el.rail || (this.el.rail = $('rail'));
+    if (!el || !this.g.run) return;
+    const s = this.railState(), N = BAL.LEGS_PER_BIOME, ia = G.ItemArt;
+    const key = s.land.id + '|' + s.n + '|' + s.stop + '|' + s.lord + '|' + s.stops.join(',');
+    if (key !== this.railKey) {
+      this.railKey = key; this.railAt = -1;
+      let h = '<div class="rtrk"><i class="rfill"></i><i class="rpen"></i>';
+      s.stops.forEach(function (x, j) {
+        const at = ' style="bottom:' + (j + 1) * 100 / N + '%"';
+        if (x[0] === 'open') { h += '<b class="rn open"' + at + '></b>'; return; }
+        const pic = x[1] === '?' ? G.icon('question') : x[1] && ia ? ia.poiImg(x[1], 14) : '';
+        h += '<b class="rn ' + x[0] + '"' + at + ' data-tk="stop:' + x[0] + '.' + x[1] + '">' + pic + '</b>';
+      });
+      el.innerHTML = h + '<b class="rlord ' + s.lord + '" style="bottom:100%" data-tk="lord:' + s.lord + '">' + G.icon('crown') + '</b></div>';
+      el.classList.toggle('stop', s.stop);
+      this.railFill = el.querySelector('.rfill'); this.railPen = el.querySelector('.rpen');
+    }
+    const at = Math.round(s.at * 1000) / 10;
+    if (at !== this.railAt) { this.railAt = at; this.railFill.style.height = at + '%'; this.railPen.style.bottom = at + '%'; }
+  };
+  P.railTip = function (kind, id) {
+    const s = this.railState(), boss = G.ENEMIES[s.land.boss];
+    const away = s.lord === 'beaten' ? 'beaten' : s.lord === 'now' ? 'this stage' : s.left ? s.left + (s.left === 1 ? ' stop away' : ' stops away') : 'next stage';
+    if (kind === 'lord') return '<h4>' + (boss ? boss.name : 'The lord') + '</h4><div>' + away.charAt(0).toUpperCase() + away.slice(1) + '</div>';
+    if (kind === 'stop') {
+      const d = id.indexOf('.'), D = G.POI[id.slice(d + 1)];
+      return '<h4>' + (D ? D.name : 'Unknown stop') + '</h4><div>' + ({ past: 'Passed', here: 'You are here', next: 'Next stop' }[id.slice(0, d)] || '') + '</div>';
+    }
+    return '<h4>' + s.land.name + ' <span class="dim">stage ' + (s.n + 1) + '</span></h4><div>Lord: ' + away + '</div>';
   };
 
   // ================================================================ the squad: thirty cells, three wide

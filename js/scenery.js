@@ -267,7 +267,8 @@
     if (!S || S.key !== key) {
       const kind = L.weather[(U.hash(((g.run ? g.run.seed : 1) ^ (legN * 7919)) >>> 0) * L.weather.length) | 0];
       const rp = function () { return { x: Math.random() * W, y: Math.random() * H, s: 0.5 + Math.random(), p: Math.random() * TAU }; };
-      S = R.wx = { key, kind, parts: [], drops: [], mist: [], clouds: [], flock: [], flockT: 4 + Math.random() * 8, bolt: 0, boltT: 5 + Math.random() * 8, gust: 0, gustT: 3, bugs: [] };
+      S = R.wx = { key, kind, parts: [], drops: [], mist: [], clouds: [], flock: [], flockT: 4 + Math.random() * 8, bolt: 0, boltT: 5 + Math.random() * 8, gust: 0, gustT: 3, bugs: [], puffs: [] };
+      S.shards = (biome.kin || biome.id) === 'blight';            // only the broken world has shards hanging in its air
       const heavy = kind === 'blizzard' || kind === 'ashfall';
       if (kind === 'snow' || kind === 'blizzard') S.parts = mk(heavy ? 150 : 70, rp);
       if (kind === 'embers' || kind === 'ashfall') { S.parts = mk(46, rp); if (heavy) S.drops = mk(80, rp); S.mist = mk(4, function () { return { x: Math.random() * W, y: Math.random() * H, rx: 120 + Math.random() * 120, ry: 50 + Math.random() * 40, v: 6 + Math.random() * 8 }; }); }
@@ -276,6 +277,7 @@
       if (kind === 'mist' || kind === 'storm' || kind === 'drizzle' || kind === 'shafts') S.mist = mk(kind === 'shafts' ? 3 : 6, function () { return { x: Math.random() * W, y: Math.random() * H, rx: 200 + Math.random() * 140, ry: 44 + Math.random() * 40, v: 8 + Math.random() * 10 }; });
       if (kind === 'clear' || kind === 'clouds') { S.clouds = mk(kind === 'clouds' ? 5 : 3, function () { return { x: Math.random() * W, y: Math.random() * H, rx: 140 + Math.random() * 120, ry: 70 + Math.random() * 60 }; }); S.bugs = mk(7, rp); }
       if ((biome.kin || biome.id) === 'gloomweald' || biome.id === 'mire') S.bugs = mk(34, rp);
+      if (kind === 'spores' && !S.shards) S.puffs = mk(9, rp);   // anywhere else, spores rise as soft puffs
     }
     const kind = S.kind;
     ctx.fillStyle = L.tint; ctx.fillRect(0, 0, W, H);
@@ -307,7 +309,23 @@
       ctx.globalAlpha = 0.07 + 0.03 * Math.sin(t * 0.9); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
     } else if (kind === 'spores' || kind === 'pulse') {
       for (const a of P) { a.y -= 12 * a.s * dt - ds; a.x += Math.cos(t * 0.7 + a.p) * 10 * dt; if (a.y < -6) { a.y = H + 4; a.x = Math.random() * W; } else if (a.y > H + 8) a.y = -4; ctx.fillStyle = 'rgba(200,130,255,' + (0.3 + 0.3 * Math.sin(t * 1.5 + a.p)).toFixed(2) + ')'; ctx.beginPath(); ctx.arc(a.x, a.y, 1 + a.s * 1.2, 0, TAU); ctx.fill(); }
-      for (const a of S.bugs) {                         // shards of the broken world hang in the air
+      // spores breathed out by the rot: faint lilac puffs that drift up, swell and thin
+      if (S.puffs.length) {
+        const spr = R.sporeS || (R.sporeS = (function () {
+          const c = document.createElement('canvas'); c.width = c.height = 48;
+          const x = c.getContext('2d'), q = x.createRadialGradient(24, 24, 0, 24, 24, 24);
+          q.addColorStop(0, 'rgba(255,218,246,1)'); q.addColorStop(0.3, 'rgba(232,162,226,0.5)'); q.addColorStop(1, 'rgba(200,120,220,0)');
+          x.fillStyle = q; x.fillRect(0, 0, 48, 48); return c;
+        })());
+        for (const a of S.puffs) {
+          a.y -= (5 + 6 * a.s) * dt - ds; a.x += Math.cos(t * 0.45 + a.p) * 9 * dt;
+          if (a.y < -24) { a.y = H + 18; a.x = Math.random() * W; } else if (a.y > H + 28) a.y = -18;
+          const br = 0.5 + 0.5 * Math.sin(t * 0.8 + a.p * 3), r = 8 + a.s * 7 + br * 3;
+          ctx.globalAlpha = 0.14 + 0.16 * br; ctx.drawImage(spr, a.x - r, a.y - r, r * 2, r * 2);
+        }
+        ctx.globalAlpha = 1;
+      }
+      if (S.shards) for (const a of S.bugs) {           // shards of the broken world hang in the air
         a.y += ds * 0.5 + Math.sin(t * 0.6 + a.p) * 4 * dt; if (a.y > H + 20) { a.y = -16; a.x = Math.random() * W; }
         const s = 5 + a.s * 6, rot = t * 0.3 * (a.s - 1) + a.p;
         ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.ellipse(a.x + 14, a.y + 26, s, s * 0.5, 0, 0, TAU); ctx.fill();

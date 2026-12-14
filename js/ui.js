@@ -555,6 +555,7 @@
           escort: '<h4>Caravan escort</h4><div>+25% enemies this stage. Paid on arrival.</div>' }[id] || '';
       }
       if (kind === 'relic') { const r = G.RELICS[id]; return r ? '<h4>' + r.name + '</h4><div>' + r.desc + '</div>' : ''; }
+      if (kind === 'rail' || kind === 'stop' || kind === 'lord') return this.railTip(kind, id);
       if (kind === 'fx') return '<h4>In effect</h4><div>Click to see everything.</div>';
       if (kind === 'bless') {
         const b = g.run.bless || {}, p = [];
@@ -632,6 +633,7 @@
         }
       }
       this.renderRoster();
+      this.renderRail();
       if (this.panelKey === 'stop') this.placeStop();
       this.bagT -= dt;
       if (this.bagT <= 0) { this.bagT = 0.15; this.renderBag(); }
