@@ -210,11 +210,11 @@
       let ds = this.lastScroll === null ? 0 : scroll - this.lastScroll;
       if (ds < 0 || ds > 60) ds = 0;
       this.lastScroll = scroll; this.ds = ds; this.lead = lead;
-      // the view draws back (sim.zoom below 1) when the fight spills over its edges: more of the land shows on every side
+      // the view follows the squad (sim.updateCam): its middle slides up the road in a fight, and it draws back
+      // (sim.zoom below 1) when the squad spreads too far to fit
       const z = this.zoom = sim.zoom || 1, vh = this.viewH = CFG.H / z, vl = this.viewL = CFG.W / 2 - CFG.W / (2 * z);
-      let camY = sim.anchor.y - CFG.ANCHOR_SY;
-      camY -= this.lordStep(dt, camY);
-      camY = this.camY = camY - (vh - CFG.H) * (sim.zoomUp || 0);
+      let camY = sim.anchor.y - CFG.ANCHOR_SY + CFG.H / 2 + (sim.pan || 0) - vh / 2;
+      camY = this.camY = camY - this.lordStep(dt, camY);
       if (z !== 1) { ctx.translate(CFG.W / 2, 0); ctx.scale(z, z); ctx.translate(-CFG.W / 2, 0); }
       ctx.translate(Math.round(sx), Math.round(sy) - camY);
 

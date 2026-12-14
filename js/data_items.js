@@ -143,13 +143,12 @@
   relic('pact_meek', { name: 'Pact of the Meek', kind: 'pact', desc: 'Burden (3 stages): -10% max health and -10% damage. Then: +3 squad capacity, permanent.', timer: 3 });
   relic('pact_hunted', { name: 'Pact of Chains', kind: 'pact', desc: 'Burden (4 stages): -20% attack speed. Then: choose a relic.', timer: 4 });
   relic('pact_hunger', { name: 'Pact of Hunger', kind: 'pact', desc: 'Burden (4 stages): -50% gold from all sources. Then: +40% gold from all sources, permanent.', timer: 4 });
-  relic('pact_silence', { name: 'Pact of Rust', kind: 'pact', desc: 'Burden (4 stages): -20 armor. Then: +5 backpack cells, and shops charge 15% less for items and supplies.', timer: 4 });
+  relic('pact_silence', { name: 'Pact of Rust', kind: 'pact', desc: 'Burden (4 stages): -20 armor. Then: shops charge 30% less for items and supplies.', timer: 4 });
 
   G.RELIC_POOL = Object.keys(R).filter(id => R[id].kind === 'boon');
   G.INVEST_POOL = Object.keys(R).filter(id => R[id].kind === 'invest');
   G.PACT_POOL = Object.keys(R).filter(id => R[id].kind === 'pact');
-  G.COIN_POOL = Object.keys(R).filter(id => R[id].coin);               // the moneylender's stock
-  G.SHOP_POOL = G.RELIC_POOL.filter(id => !R[id].coin);                // every other stop that sells a relic
+  G.SALE_POOL = G.RELIC_POOL.concat(G.INVEST_POOL);                   // what the relic shops sell: every relic but the pacts, gold ones too
 
   // live modifiers of timed relics (pacts / growing investments). inst = {id, c: stages held, k: lords slain while held}
   G.relicLive = function (inst, run) {
@@ -168,7 +167,7 @@
       case 'pact_meek': return c >= d.timer ? { g: { cap: 3 } } : { mod: { hp: -0.1, dmg: -0.1 } };
       case 'pact_hunted': return { mod: c >= d.timer ? {} : { as: -0.2 } };
       case 'pact_hunger': return { g: { gold: c >= d.timer ? 0.4 : -0.5 } };
-      case 'pact_silence': return c >= d.timer ? { g: { bag: 5, consCost: -0.15 } } : { mod: { armor: -20 } };
+      case 'pact_silence': return c >= d.timer ? { g: { consCost: -0.3 } } : { mod: { armor: -20 } };      // with Deep Pockets, prices meet their floor: half
       default: return d;
     }
   };

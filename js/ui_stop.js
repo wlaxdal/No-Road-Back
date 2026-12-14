@@ -137,6 +137,9 @@
     boss: { c: '#a02a22', t: '#ff9a94', s: 'A battle to the death.', p: 'skull' },
     unknown: { c: '#6a6258', t: '#d8d0c0', s: '', p: 'question' },
   };
+  // the flask on a sign is coloured for what is sold there: defensive items at the healer's, offensive at a shrine,
+  // supplies that last the road at the forge
+  const SELLK = { healer: 'def', shrine: 'off', smith: 'road' };
   P.showRoads = function () { this.stopSel = null; this.stopView(); };
   P.showPanel = function () { this.stopView(); };
   P.refreshOverlay = function () { if (this.g.state === 'poi' && !this.form) this.stopView(); };
@@ -173,10 +176,10 @@
       self.bagSig = null; self.renderBag();
       self.fly(r, self.el.bag.querySelector('.cell[data-id="' + o.id + '"]'), src);
     }; };
-    const buyRelic = function (el) {
-      const r = el ? el.getBoundingClientRect() : null, src = ia ? ia.relicIcon(p.relic.id, 46) : '';
-      if (self.did(g.buyRelic(p), 'relic')) self.fly(r, document.getElementById('chipRelics'), src);
-    };
+    const buyRelic = function (i) { return function (el) {
+      const r = el ? el.getBoundingClientRect() : null, src = ia ? ia.relicIcon(p.relicShelf[i].id, 46) : '';
+      if (self.did(g.buyRelic(p, i), 'relic')) self.fly(r, document.getElementById('chipRelics'), src);
+    }; };
 
     let opts = '', okind = '', title = '', sub = '', cap = '', wares = '', acts = '', pills = '', heads = '', shopRe = '', relicW = '';
     if (p) {
@@ -192,13 +195,15 @@
           go: 'buy', cost: o.price, why: full || (run.gold < o.price ? 'Not enough gold.' : ''), act: buyCons(i), dim: !can,
         });
       });
-      if (p.relic && !p.relic.sold) {
-        const r = G.RELICS[p.relic.id], rp = g.relicPrice(p.relic), can = run.gold >= rp;
-        relicW += fb('relic', 'ware rel', tile(ia ? ia.relicImg(p.relic.id, 46) : esc(r.name), price(rp, can)), {
+      // ---- relics, at the altar and the moneylender's
+      if (p.relicShelf) p.relicShelf.forEach(function (o, i) {
+        if (o.sold) { relicW += '<div class="fb ware sold"></div>'; return; }      // bought: its place stays, empty
+        const r = G.RELICS[o.id], rp = g.relicPrice(o), can = run.gold >= rp;
+        relicW += fb('r' + i, 'ware rel', tile(ia ? ia.relicImg(o.id, 46) : esc(r.name), price(rp, can)), {
           pop: '<h4>' + r.name + '</h4><div class="k" style="color:' + KCOL[r.kind] + '">' + KIND[r.kind] + '</div><p>' + r.desc + '</p>',
-          go: 'buy', cost: rp, why: can ? '' : 'Not enough gold.', act: buyRelic, dim: !can,
+          go: 'buy', cost: rp, why: can ? '' : 'Not enough gold.', act: buyRelic(i), dim: !can,
         });
-      }
+      });
       if (p.cons) {
         const rc = g.shopRerollCost(p);
         shopRe = '<button class="fb reroll shop' + (run.gold >= rc ? '' : ' dim') + '" data-a="rerollshop" title="New wares (the relic stays)"><em>' + G.icon('reroll') + '</em>' + price(rc, run.gold >= rc) + '</button>';
@@ -292,16 +297,16 @@
       roads.forEach(function (r, i) {
         const D = G.POI[r.poi] || G.POI.event, dc = boss ? '#ff6a5a' : DCOL[r.danger];
         const hire = !boss && r.known && !!G.HIRES[r.poi], sells = !boss && r.known && !!G.SELLS[r.poi];
-        const lends = !boss && r.known && r.poi === 'moneylender' && G.COIN_POOL.some(id => !g.hasRelic(id));      // the moneylender's gold relic
+        const rel = !boss && r.known && !!G.RELIC_SHOPS[r.poi] && G.SALE_POOL.some(id => !g.hasRelic(id));      // relics for sale
         // what the stop itself does, in whichever corner of the sign is still free
         const dz = DOES[boss ? 'boss' : r.known ? r.poi : 'unknown'];
-        const does = dz ? '<i class="does ' + (!sells && !lends ? 'tr' : !hire ? 'tl' : 'br') + '" style="background:' + dz.c + '">' + G.icon(dz.p) + '</i>' : '';
+        const does = dz ? '<i class="does ' + (!sells && !rel ? 'tr' : !hire ? 'tl' : 'br') + '" style="background:' + dz.c + '">' + G.icon(dz.p) + '</i>' : '';
         let pips = ''; for (let j = 0; j <= (boss ? 2 : r.danger); j++) pips += '<i></i>';
         const turn = roads.length === 3 ? (i - 1) * 50 : roads.length === 2 ? (i ? 45 : -45) : 0;
         const arrow = '<svg class="arw" viewBox="0 0 24 24" style="transform:rotate(' + turn + 'deg)"><path d="M12 2l8 9h-5v11H9V11H4z"/></svg>';
-        signs += fb('road' + i, 'sign', (ia ? ia.poiImg(boss ? 'boss' : r.known ? r.poi : 'unknown', 50) : '') + '<span class="dgr">' + arrow + '<span class="dg" style="--dc:' + dc + '">' + pips + '</span></span>' + (sells ? '<i class="sell">' + G.icon('flask') + '</i>' : '') + (lends ? '<i class="relic">' + G.icon('relic') + '</i>' : '') + (hire ? '<i class="hire">' + G.icon('person') + '</i>' : '') + does, {
+        signs += fb('road' + i, 'sign', (ia ? ia.poiImg(boss ? 'boss' : r.known ? r.poi : 'unknown', 50) : '') + '<span class="dgr">' + arrow + '<span class="dg" style="--dc:' + dc + '">' + pips + '</span></span>' + (sells ? '<i class="sell' + (SELLK[r.poi] ? ' ' + SELLK[r.poi] : '') + '">' + G.icon('flask') + '</i>' : '') + (rel ? '<i class="relic">' + G.icon('relic') + '</i>' : '') + (hire ? '<i class="hire">' + G.icon('person') + '</i>' : '') + does, {
           pop: boss ? '<h4>' + r.bossName + '</h4><div class="k" style="color:' + dc + '">Lord of this land</div><p>Two warbands, then the lord. No halt between.</p><div class="s">Beyond: a sanctuary and a new land.</div>' :
-            '<h4>' + G.DANGER_NAME[r.danger] + '</h4><div class="k" style="color:' + dc + '">' + FOES[r.danger] + '</div><p>To <b>' + (r.known ? D.name : 'the unknown') + '</b></p>' + (r.known && dz && dz.s ? '<div class="s doesl" style="color:' + dz.t + '">' + dz.s + '</div>' : '') + (lends ? '<div class="s doesl" style="color:#f0c860">Sells a gold relic.</div>' : ''),
+            '<h4>' + G.DANGER_NAME[r.danger] + '</h4><div class="k" style="color:' + dc + '">' + FOES[r.danger] + '</div><p>To <b>' + (r.known ? D.name : 'the unknown') + '</b></p>' + (r.known && dz && dz.s ? '<div class="s doesl" style="color:' + dz.t + '">' + dz.s + '</div>' : '') + (rel ? '<div class="s doesl" style="color:#f0c860">Sells relics.</div>' : ''),
           go: boss ? 'face them' : 'march', act: function () { self.takeRoad(i); },
         });
       });

@@ -93,7 +93,7 @@
         if (g.panels.length) {
           this.pois++;
           this.panel(g.panels[0]);
-          { const pr = g.panels[0].relic; if (pr && !pr.sold && g.run.gold > g.relicPrice(pr) + 60) g.buyRelic(g.panels[0]); }      // a relic is for sale at most stops
+          { const sh = g.panels[0].relicShelf; if (sh) for (let i = 0; i < sh.length; i++) if (!sh[i].sold && g.run.gold > g.relicPrice(sh[i]) + 60) g.buyRelic(g.panels[0], i); }      // relics: at the altar and the moneylender's
           this.housekeeping();
           if (g.closePanel() === 'fight') return;
         } else if (g.roads) {
@@ -249,8 +249,9 @@
       if (roads.length === 1) return 0;
       const sc = this.avgScar(), full = g.headcount() / g.cap;
       const grave = run.roster.filter(u => u.scar >= 0.3).length;
+      const shop = run.gold > 250 ? 1.2 : 0;        // gold to spare: the two stops that sell relics
       const want = { recruit: full < 0.9 ? 3 : (run.gold > 150 ? 2 : 0.6), merchant: full < 0.9 ? 3 : run.gold > 110 ? 2 : 0.6, healer: (sc > 0.2 ? 3.5 : sc > 0.1 ? 1.5 : 0.2) + grave * 0.8, camp: (sc > 0.15 ? 3 : 1.6) + grave * 0.5, smith: run.gold > 160 ? 1.6 : 0.5,
-        shrine: 1.6, event: 1.4, altar: 1.2, lair: sc < 0.15 ? 1.8 : 0.3, moneylender: 1 };
+        shrine: 1.6, event: 1.4, altar: 1.2 + shop, lair: sc < 0.15 ? 1.8 : 0.3, moneylender: 1 + shop };
       let bi = 0, bs = -1e9;
       roads.forEach((r, i) => {
         let s = (r.known ? (want[r.poi] || 1) : 1.3) + run.rng.next() * (this.skill >= 2 ? 0.3 : 1.2);

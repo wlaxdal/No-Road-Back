@@ -332,6 +332,9 @@ b { font-weight: 700; }
 .sign .sell, .sign .hire, .sign .does, .sign .relic { position: absolute; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #1c1208; display: flex; align-items: center; justify-content: center; color: #fff;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 2px 3px rgba(0, 0, 0, .55); }
 .sign .sell { right: -9px; top: -9px; background: radial-gradient(circle at 40% 30%, #e8b060, #9a6624); }
+.sign .sell.def { background: radial-gradient(circle at 40% 30%, #a6d8fa, #3a82c4); }      /* defensive items for sale: the healer's */
+.sign .sell.off { background: radial-gradient(circle at 40% 30%, #ffa898, #c4473a); }      /* offensive items for sale: a shrine */
+.sign .sell.road { background: radial-gradient(circle at 40% 30%, #b2eca6, #3e9638); }      /* supplies that last the road: the field forge */
 .sign .hire { left: -9px; top: -9px; background: radial-gradient(circle at 40% 30%, #6c94d0, #2f5288); }
 .sign .relic { right: -9px; top: -9px; background: radial-gradient(circle at 40% 30%, #6a4c2c, #241608); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 0 0 1px rgba(240, 200, 96, .7), 0 0 8px rgba(240, 200, 96, .55), 0 2px 3px rgba(0, 0, 0, .55); }
 .sign .does.tr { right: -9px; top: -9px; } .sign .does.tl { left: -9px; top: -9px; } .sign .does.br { right: -9px; bottom: -9px; }
@@ -1820,13 +1823,12 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   relic('pact_meek', { name: 'Pact of the Meek', kind: 'pact', desc: 'Burden (3 stages): -10% max health and -10% damage. Then: +3 squad capacity, permanent.', timer: 3 });
   relic('pact_hunted', { name: 'Pact of Chains', kind: 'pact', desc: 'Burden (4 stages): -20% attack speed. Then: choose a relic.', timer: 4 });
   relic('pact_hunger', { name: 'Pact of Hunger', kind: 'pact', desc: 'Burden (4 stages): -50% gold from all sources. Then: +40% gold from all sources, permanent.', timer: 4 });
-  relic('pact_silence', { name: 'Pact of Rust', kind: 'pact', desc: 'Burden (4 stages): -20 armor. Then: +5 backpack cells, and shops charge 15% less for items and supplies.', timer: 4 });
+  relic('pact_silence', { name: 'Pact of Rust', kind: 'pact', desc: 'Burden (4 stages): -20 armor. Then: shops charge 30% less for items and supplies.', timer: 4 });
 
   G.RELIC_POOL = Object.keys(R).filter(id => R[id].kind === 'boon');
   G.INVEST_POOL = Object.keys(R).filter(id => R[id].kind === 'invest');
   G.PACT_POOL = Object.keys(R).filter(id => R[id].kind === 'pact');
-  G.COIN_POOL = Object.keys(R).filter(id => R[id].coin);               // the moneylender's stock
-  G.SHOP_POOL = G.RELIC_POOL.filter(id => !R[id].coin);                // every other stop that sells a relic
+  G.SALE_POOL = G.RELIC_POOL.concat(G.INVEST_POOL);                   // what the relic shops sell: every relic but the pacts, gold ones too
 
   // live modifiers of timed relics (pacts / growing investments). inst = {id, c: stages held, k: lords slain while held}
   G.relicLive = function (inst, run) {
@@ -1845,7 +1847,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       case 'pact_meek': return c >= d.timer ? { g: { cap: 3 } } : { mod: { hp: -0.1, dmg: -0.1 } };
       case 'pact_hunted': return { mod: c >= d.timer ? {} : { as: -0.2 } };
       case 'pact_hunger': return { g: { gold: c >= d.timer ? 0.4 : -0.5 } };
-      case 'pact_silence': return c >= d.timer ? { g: { bag: 5, consCost: -0.15 } } : { mod: { armor: -20 } };
+      case 'pact_silence': return c >= d.timer ? { g: { consCost: -0.3 } } : { mod: { armor: -20 } };      // with Deep Pockets, prices meet their floor: half
       default: return d;
     }
   };
@@ -1900,7 +1902,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       this.frontRow = 0;
       this.combat = false; this.calmT = 99; this.combatT = 0; this.joined = false;
       this.marchOn = false; this.marchSpeed = CFG.MARCH; this.moved = 0; this.vel = 0; this.scroll = 0;
-      this.cam = 0; this.camT = 0; this.zoom = 1; this.zoomWant = 1; this.zoomUp = 0; this.zoomUpWant = 0; this.zoomHold = 0;
+      this.cam = 0; this.camT = 0; this.zoom = 1; this.zoomWant = 1; this.zoomHold = 0; this.pan = 0; this.panWant = 0; this.panHold = 0;
       this.kind = 'atk'; this.mx = { b: Sim.mzero(), r: Sim.mzero() };   // damage meter: what is dealing damage right now; items + unowned allies
       this.grid = new U.Grid(80, 28, 40);
       this.boons = {};                 // squad-wide effects of battle items: id -> seconds left
@@ -2010,49 +2012,55 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       out.y = this.anchor.y + ((s ? s.r : CFG.ROW_MID) - CFG.ROW_MID) * sp;
       return out;
     }
-    // top edge of what the player sees, in field coordinates
+    // Top edge of the field, in field coordinates. Soldiers stay inside the field, and a foe counts as on it once
+    // inside. It sits where the march keeps it; the view may show more of the land around it (see updateCam).
     viewTop() { return this.anchor.y - CFG.ANCHOR_SY - this.cam; }
-    // In a fight the view slides up-field to frame it: as far as it can without dropping anyone off the bottom - the
-    // squad's rear, the fallen, or an enemy already in sight down there - so no empty ground is left below the melee.
-    // If soldiers push further ahead than that allows, the rear is kept and the van runs off the top. It comes back
-    // when the field is clear.
-    // The view: it stays where it is, and draws back when one of your own soldiers is at its edge
-    // or just beyond it. Only so far, though: what strays further than that is left out of the picture.
+    // where foes come in unseen: above the field, and above as much of the road as the view shows (now, or once it settles)
+    spawnTop() {
+      const z = Math.min(this.zoom, this.zoomWant), c = Math.min(this.pan, this.panWant);
+      return Math.min(this.viewTop(), this.anchor.y - CFG.ANCHOR_SY + CFG.H / 2 + c - CFG.H / (2 * z));
+    }
+    // The view follows the squad. On the march it keeps the column low on the screen, the road ahead above it. In a
+    // fight it slides up the road to keep your soldiers in the middle (pan: how far its middle has moved from the
+    // march's), and draws back, as far as ZOOM_MIN, when they spread too wide or too deep to fit. It shows no empty
+    // ground below the field that nobody stands on. Only your own move it, never the enemy, and once the fight is
+    // over it settles back to the march view.
     updateCam(dt) {
       this.camT -= dt;
       if (this.camT <= 0) {
         this.camT = 0.2;
-        let z = 1, upF = this.zoomUpWant;
+        const mid = this.anchor.y - CFG.ANCHOR_SY + CFG.H / 2, bot0 = mid + CFG.H / 2, M = 46;
+        let z = 1, top = 1e9, bot = -1e9, side = 0;
         if (this.combat) {
-          const top0 = this.anchor.y - CFG.ANCHOR_SY, bot0 = top0 + CFG.H, us = this.units, M = 46, ZM = CFG.ZOOM_MIN;
-          const ry = CFG.H / ZM - CFG.H, rx = (CFG.W / ZM - CFG.W) / 2;
-          let a = 0, b = 0, s = 0;
-          const see = function (u) {
-            const t = top0 + M + 14 - (u.y - u.r), d = u.y + u.r - (bot0 - M), l = M - (u.x - u.r), r = u.x + u.r - (CFG.W - M);
-            if (t > ry + 80 || d > ry + 80 || l > rx + 80 || r > rx + 80) return;         // too far gone to bring back in
-            if (t > a) a = t;
-            if (d > b) b = d;
-            if (l > s) s = l;
-            if (r > s) s = r;
-          };
+          const us = this.units;
           for (let i = 0; i < us.length; i++) {
             const u = us[i];
             if (u.dead || u.team !== 0 || u.down) continue;
-            see(u);          // only your own: the enemy never moves the camera
+            const t = u.y - u.r - (u.h || 0) - (u.flying ? 12 : 0) - 22, b = u.y + u.r + 6;      // the bars and badges riding over it count too
+            if (t < top) top = t;
+            if (b > bot) bot = b;
+            const l = M - (u.x - u.r), r = u.x + u.r - (CFG.W - M);
+            if (l > side) side = l;
+            if (r > side) side = r;
           }
-          z = Math.max(ZM, Math.min(1, CFG.H / (CFG.H + a + b), CFG.W / (CFG.W + 2 * s)));
+          if (bot > top) z = Math.max(CFG.ZOOM_MIN, Math.min(1, CFG.H / (bot - top + 2 * M), CFG.W / (CFG.W + 2 * side)));
           z = Math.floor(z * 50 + 1e-6) / 50;
-          if (a + b > 0) upF = a / (a + b);
         }
         if (z > this.zoomWant) {                 // coming back in: only after the edges have been clear for a moment
           this.zoomHold += 0.2;
           if (this.zoomHold < 1.4 || z - this.zoomWant < 0.04 && z < 1) z = this.zoomWant;
           else this.zoomHold = 1;
         } else this.zoomHold = 0;
-        this.zoomWant = z; this.zoomUpWant = upF;
+        this.zoomWant = z;
+        if (this.combat && bot > top) {
+          // the squad in the middle, but the view's lower edge no lower than the field's (or the lowest soldier's)
+          const c = Math.min((top + bot) / 2, Math.max(bot0, bot + M) - CFG.H / (2 * z)) - mid;
+          this.panHold = 0;
+          if (Math.abs(c - this.panWant) > 24) this.panWant = c;       // not after every step anyone takes
+        } else if ((this.panHold += 0.2) >= 1.2) this.panWant = 0;      // the fight is over: back to the march view
       }
       if (this.zoom !== this.zoomWant) { const d = this.zoomWant - this.zoom; this.zoom = Math.abs(d) < 0.002 ? this.zoomWant : this.zoom + d * Math.min(1, dt * (d < 0 ? 4.5 : 2)); }
-      if (this.zoomUp !== this.zoomUpWant) { const d = this.zoomUpWant - this.zoomUp; this.zoomUp = Math.abs(d) < 0.004 ? this.zoomUpWant : this.zoomUp + d * Math.min(1, dt * 3); }
+      if (this.pan !== this.panWant) { const d = this.panWant - this.pan; this.pan = Math.abs(d) < 0.5 ? this.panWant : this.pan + d * Math.min(1, dt * 2.2); }
     }
     // recompute derived stats from def + level + item + relics + afflictions (+ enemy scaling)
     recalc(u) {
@@ -4237,7 +4245,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
           let x, y;
           if (g.side === 'top') {
             x = U.clamp(cx + (k - (m - 1) / 2) * sp + rng.range(-6, 6), 40, CFG.W - 40);
-            y = sim.viewTop() - 130 - r * 46 - rng.range(0, 20) - Math.floor(k / 18) * 30;
+            y = sim.spawnTop() - 130 - r * 46 - rng.range(0, 20) - Math.floor(k / 18) * 30;
           } else {
             const off = 50 + r * 44 + rng.range(0, 18);
             x = g.side === 'left' ? -off : CFG.W + off;
@@ -4245,7 +4253,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
           }
           const o = { hpMul: leg.hpMul, dmgMul: leg.dmgMul, wave: w, grp };
           if (s.champ) o.champ = G.AFFIXES.find(a => a.id === s.champ);
-          if (s.boss) { o.hpMul *= leg.bossHp || 1; o.dmgMul *= leg.bossDmg || 1; o.grp = null; x = CFG.W / 2; y = sim.viewTop() - 190; }
+          if (s.boss) { o.hpMul *= leg.bossHp || 1; o.dmgMul *= leg.bossDmg || 1; o.grp = null; x = CFG.W / 2; y = sim.spawnTop() - 190; }
           const u = sim.spawnEnemy(s.type, x, y, o);
           if (night > 1) { u.spdBonus = night; sim.recalc(u); }
           u.goldVal = d.cost * (s.champ ? BAL.CHAMP_COST : 1) * leg.goldPer;
@@ -4262,7 +4270,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       for (let i = 0; i < n; i++) {
         const type = types[i % types.length];
         let x, y;
-        if (side === 'top') { x = rng.range(160, CFG.W - 160); y = sim.viewTop() - 110 - rng.range(0, 60); }
+        if (side === 'top') { x = rng.range(160, CFG.W - 160); y = sim.spawnTop() - 110 - rng.range(0, 60); }
         else { x = side === 'left' ? -40 - rng.range(0, 50) : CFG.W + 40 + rng.range(0, 50); y = an.y + rng.range(-260, 40); }
         const u = sim.spawnEnemy(type, x, y, { hpMul: leg.hpMul, dmgMul: leg.dmgMul, wave: src.wave, grp, summon: true });
         u.goldVal = 0;
@@ -4652,12 +4660,14 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   // soldiers on the roll (a sellsword hired for one stage does not take up a place)
   P.headcount = function () { let c = 0; for (const u of this.run.roster) if (!u.temp) c++; return c; };
   P.makeReward = function (title, text, options) { return { type: 'reward', title, text, options, taken: false }; };
-  // a relic for sale: every shop has one, and so do shrines and the altars where pacts are sworn; the moneylender sells
-  // gold relics, and only he does. Never one the company already carries. Its price rises along the road on the same
-  // curve as the items do (about 104 at the first stop, 270 at the eighth, 415 at the twentieth)
-  P.relicOffer = function (pool) {
-    const run = this.run, c = pool.filter(id => !this.hasRelic(id));
-    return c.length ? { id: run.rng.pick(c), price: Math.round(173 * G.BAL.itemCost(run.legsDone) * run.rng.range(0.93, 1.07)), sold: false } : null;
+  // Relics are sold at two stops only: the altar where pacts are sworn and the moneylender's. Each lays out four, drawn
+  // from every relic but the pacts (gold relics among them), never one the company already carries, and there is no
+  // second look. A relic's price rises along the road on the same curve as the items do (about 104 at the first stop,
+  // 270 at the eighth, 415 at the twentieth)
+  G.RELIC_SHOPS = { altar: 1, moneylender: 1 };
+  P.relicOffers = function (n) {
+    const run = this.run, c = G.SALE_POOL.filter(id => !this.hasRelic(id));
+    return run.rng.sample(c, Math.min(n, c.length)).map(id => ({ id: id, price: Math.round(173 * G.BAL.itemCost(run.legsDone) * run.rng.range(0.93, 1.07)), sold: false }));
   };
   // what a relic for sale costs now: a Fence's Token takes a quarter off
   P.relicPrice = function (o) { return Math.round(o.price * Math.max(0.5, 1 + this.g('relicCost'))); };
@@ -4668,8 +4678,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   };
   P.makePoi = function (type) {
     const p = this.makePoi0(type);
-    if (p && !p.relic && (p.type === 'merchant' || p.type === 'smith' || p.type === 'healer' || type === 'shrine' || type === 'altar')) p.relic = this.relicOffer(G.SHOP_POOL);
-    else if (p && type === 'moneylender') p.relic = this.relicOffer(G.COIN_POOL);
+    if (p && G.RELIC_SHOPS[type]) p.relicShelf = this.relicOffers(4);
     return p;
   };
   P.makePoi0 = function (type) {
@@ -4733,8 +4742,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     this.run.gold -= o.price; o.left--; this.addCons(o.id, 1, true);
     return true;
   };
-  P.buyRelic = function (poi) {
-    const o = poi.relic;
+  P.buyRelic = function (poi, i) {
+    const o = poi.relicShelf && poi.relicShelf[i];
     if (!o || o.sold) return 'sold';
     const pr = this.relicPrice(o);
     if (this.run.gold < pr) return 'gold';
@@ -5072,7 +5081,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     this.snapToSlots();
     this.panels = s.panels || []; this.roads = s.roads || null; this.muster = s.muster || null; this.fight = s.fight || null;
     for (const p of this.panels) {                                         // ...and any still on offer
-      if (p.relic && !G.RELICS[p.relic.id]) p.relic = null;
+      if (p.relic) { if (G.RELIC_SHOPS[p.ev] && !p.relicShelf && G.RELICS[p.relic.id]) p.relicShelf = [p.relic]; delete p.relic; }     // a save from when most stops sold a relic
+      if (p.relicShelf) p.relicShelf = p.relicShelf.filter(o => G.RELICS[o.id]);
       if (p.relics) p.relics = p.relics.filter(id => G.RELICS[id]);
       if (p.options) p.options = p.options.filter(o => o.kind !== 'relic' || G.RELICS[o.id]);
     }
@@ -5667,7 +5677,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         if (g.panels.length) {
           this.pois++;
           this.panel(g.panels[0]);
-          { const pr = g.panels[0].relic; if (pr && !pr.sold && g.run.gold > g.relicPrice(pr) + 60) g.buyRelic(g.panels[0]); }      // a relic is for sale at most stops
+          { const sh = g.panels[0].relicShelf; if (sh) for (let i = 0; i < sh.length; i++) if (!sh[i].sold && g.run.gold > g.relicPrice(sh[i]) + 60) g.buyRelic(g.panels[0], i); }      // relics: at the altar and the moneylender's
           this.housekeeping();
           if (g.closePanel() === 'fight') return;
         } else if (g.roads) {
@@ -5823,8 +5833,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       if (roads.length === 1) return 0;
       const sc = this.avgScar(), full = g.headcount() / g.cap;
       const grave = run.roster.filter(u => u.scar >= 0.3).length;
+      const shop = run.gold > 250 ? 1.2 : 0;        // gold to spare: the two stops that sell relics
       const want = { recruit: full < 0.9 ? 3 : (run.gold > 150 ? 2 : 0.6), merchant: full < 0.9 ? 3 : run.gold > 110 ? 2 : 0.6, healer: (sc > 0.2 ? 3.5 : sc > 0.1 ? 1.5 : 0.2) + grave * 0.8, camp: (sc > 0.15 ? 3 : 1.6) + grave * 0.5, smith: run.gold > 160 ? 1.6 : 0.5,
-        shrine: 1.6, event: 1.4, altar: 1.2, lair: sc < 0.15 ? 1.8 : 0.3, moneylender: 1 };
+        shrine: 1.6, event: 1.4, altar: 1.2 + shop, lair: sc < 0.15 ? 1.8 : 0.3, moneylender: 1 + shop };
       let bi = 0, bs = -1e9;
       roads.forEach((r, i) => {
         let s = (r.known ? (want[r.poi] || 1) : 1.3) + run.rng.next() * (this.skill >= 2 ? 0.3 : 1.2);
@@ -11425,11 +11436,11 @@ drum() { /* the drum is part of the music now */ },
       let ds = this.lastScroll === null ? 0 : scroll - this.lastScroll;
       if (ds < 0 || ds > 60) ds = 0;
       this.lastScroll = scroll; this.ds = ds; this.lead = lead;
-      // the view draws back (sim.zoom below 1) when the fight spills over its edges: more of the land shows on every side
+      // the view follows the squad (sim.updateCam): its middle slides up the road in a fight, and it draws back
+      // (sim.zoom below 1) when the squad spreads too far to fit
       const z = this.zoom = sim.zoom || 1, vh = this.viewH = CFG.H / z, vl = this.viewL = CFG.W / 2 - CFG.W / (2 * z);
-      let camY = sim.anchor.y - CFG.ANCHOR_SY;
-      camY -= this.lordStep(dt, camY);
-      camY = this.camY = camY - (vh - CFG.H) * (sim.zoomUp || 0);
+      let camY = sim.anchor.y - CFG.ANCHOR_SY + CFG.H / 2 + (sim.pan || 0) - vh / 2;
+      camY = this.camY = camY - this.lordStep(dt, camY);
       if (z !== 1) { ctx.translate(CFG.W / 2, 0); ctx.scale(z, z); ctx.translate(-CFG.W / 2, 0); }
       ctx.translate(Math.round(sx), Math.round(sy) - camY);
 
@@ -13190,6 +13201,9 @@ drum() { /* the drum is part of the music now */ },
     boss: { c: '#a02a22', t: '#ff9a94', s: 'A battle to the death.', p: 'skull' },
     unknown: { c: '#6a6258', t: '#d8d0c0', s: '', p: 'question' },
   };
+  // the flask on a sign is coloured for what is sold there: defensive items at the healer's, offensive at a shrine,
+  // supplies that last the road at the forge
+  const SELLK = { healer: 'def', shrine: 'off', smith: 'road' };
   P.showRoads = function () { this.stopSel = null; this.stopView(); };
   P.showPanel = function () { this.stopView(); };
   P.refreshOverlay = function () { if (this.g.state === 'poi' && !this.form) this.stopView(); };
@@ -13226,10 +13240,10 @@ drum() { /* the drum is part of the music now */ },
       self.bagSig = null; self.renderBag();
       self.fly(r, self.el.bag.querySelector('.cell[data-id="' + o.id + '"]'), src);
     }; };
-    const buyRelic = function (el) {
-      const r = el ? el.getBoundingClientRect() : null, src = ia ? ia.relicIcon(p.relic.id, 46) : '';
-      if (self.did(g.buyRelic(p), 'relic')) self.fly(r, document.getElementById('chipRelics'), src);
-    };
+    const buyRelic = function (i) { return function (el) {
+      const r = el ? el.getBoundingClientRect() : null, src = ia ? ia.relicIcon(p.relicShelf[i].id, 46) : '';
+      if (self.did(g.buyRelic(p, i), 'relic')) self.fly(r, document.getElementById('chipRelics'), src);
+    }; };
 
     let opts = '', okind = '', title = '', sub = '', cap = '', wares = '', acts = '', pills = '', heads = '', shopRe = '', relicW = '';
     if (p) {
@@ -13245,13 +13259,15 @@ drum() { /* the drum is part of the music now */ },
           go: 'buy', cost: o.price, why: full || (run.gold < o.price ? 'Not enough gold.' : ''), act: buyCons(i), dim: !can,
         });
       });
-      if (p.relic && !p.relic.sold) {
-        const r = G.RELICS[p.relic.id], rp = g.relicPrice(p.relic), can = run.gold >= rp;
-        relicW += fb('relic', 'ware rel', tile(ia ? ia.relicImg(p.relic.id, 46) : esc(r.name), price(rp, can)), {
+      // ---- relics, at the altar and the moneylender's
+      if (p.relicShelf) p.relicShelf.forEach(function (o, i) {
+        if (o.sold) { relicW += '<div class="fb ware sold"></div>'; return; }      // bought: its place stays, empty
+        const r = G.RELICS[o.id], rp = g.relicPrice(o), can = run.gold >= rp;
+        relicW += fb('r' + i, 'ware rel', tile(ia ? ia.relicImg(o.id, 46) : esc(r.name), price(rp, can)), {
           pop: '<h4>' + r.name + '</h4><div class="k" style="color:' + KCOL[r.kind] + '">' + KIND[r.kind] + '</div><p>' + r.desc + '</p>',
-          go: 'buy', cost: rp, why: can ? '' : 'Not enough gold.', act: buyRelic, dim: !can,
+          go: 'buy', cost: rp, why: can ? '' : 'Not enough gold.', act: buyRelic(i), dim: !can,
         });
-      }
+      });
       if (p.cons) {
         const rc = g.shopRerollCost(p);
         shopRe = '<button class="fb reroll shop' + (run.gold >= rc ? '' : ' dim') + '" data-a="rerollshop" title="New wares (the relic stays)"><em>' + G.icon('reroll') + '</em>' + price(rc, run.gold >= rc) + '</button>';
@@ -13345,16 +13361,16 @@ drum() { /* the drum is part of the music now */ },
       roads.forEach(function (r, i) {
         const D = G.POI[r.poi] || G.POI.event, dc = boss ? '#ff6a5a' : DCOL[r.danger];
         const hire = !boss && r.known && !!G.HIRES[r.poi], sells = !boss && r.known && !!G.SELLS[r.poi];
-        const lends = !boss && r.known && r.poi === 'moneylender' && G.COIN_POOL.some(id => !g.hasRelic(id));      // the moneylender's gold relic
+        const rel = !boss && r.known && !!G.RELIC_SHOPS[r.poi] && G.SALE_POOL.some(id => !g.hasRelic(id));      // relics for sale
         // what the stop itself does, in whichever corner of the sign is still free
         const dz = DOES[boss ? 'boss' : r.known ? r.poi : 'unknown'];
-        const does = dz ? '<i class="does ' + (!sells && !lends ? 'tr' : !hire ? 'tl' : 'br') + '" style="background:' + dz.c + '">' + G.icon(dz.p) + '</i>' : '';
+        const does = dz ? '<i class="does ' + (!sells && !rel ? 'tr' : !hire ? 'tl' : 'br') + '" style="background:' + dz.c + '">' + G.icon(dz.p) + '</i>' : '';
         let pips = ''; for (let j = 0; j <= (boss ? 2 : r.danger); j++) pips += '<i></i>';
         const turn = roads.length === 3 ? (i - 1) * 50 : roads.length === 2 ? (i ? 45 : -45) : 0;
         const arrow = '<svg class="arw" viewBox="0 0 24 24" style="transform:rotate(' + turn + 'deg)"><path d="M12 2l8 9h-5v11H9V11H4z"/></svg>';
-        signs += fb('road' + i, 'sign', (ia ? ia.poiImg(boss ? 'boss' : r.known ? r.poi : 'unknown', 50) : '') + '<span class="dgr">' + arrow + '<span class="dg" style="--dc:' + dc + '">' + pips + '</span></span>' + (sells ? '<i class="sell">' + G.icon('flask') + '</i>' : '') + (lends ? '<i class="relic">' + G.icon('relic') + '</i>' : '') + (hire ? '<i class="hire">' + G.icon('person') + '</i>' : '') + does, {
+        signs += fb('road' + i, 'sign', (ia ? ia.poiImg(boss ? 'boss' : r.known ? r.poi : 'unknown', 50) : '') + '<span class="dgr">' + arrow + '<span class="dg" style="--dc:' + dc + '">' + pips + '</span></span>' + (sells ? '<i class="sell' + (SELLK[r.poi] ? ' ' + SELLK[r.poi] : '') + '">' + G.icon('flask') + '</i>' : '') + (rel ? '<i class="relic">' + G.icon('relic') + '</i>' : '') + (hire ? '<i class="hire">' + G.icon('person') + '</i>' : '') + does, {
           pop: boss ? '<h4>' + r.bossName + '</h4><div class="k" style="color:' + dc + '">Lord of this land</div><p>Two warbands, then the lord. No halt between.</p><div class="s">Beyond: a sanctuary and a new land.</div>' :
-            '<h4>' + G.DANGER_NAME[r.danger] + '</h4><div class="k" style="color:' + dc + '">' + FOES[r.danger] + '</div><p>To <b>' + (r.known ? D.name : 'the unknown') + '</b></p>' + (r.known && dz && dz.s ? '<div class="s doesl" style="color:' + dz.t + '">' + dz.s + '</div>' : '') + (lends ? '<div class="s doesl" style="color:#f0c860">Sells a gold relic.</div>' : ''),
+            '<h4>' + G.DANGER_NAME[r.danger] + '</h4><div class="k" style="color:' + dc + '">' + FOES[r.danger] + '</div><p>To <b>' + (r.known ? D.name : 'the unknown') + '</b></p>' + (r.known && dz && dz.s ? '<div class="s doesl" style="color:' + dz.t + '">' + dz.s + '</div>' : '') + (rel ? '<div class="s doesl" style="color:#f0c860">Sells relics.</div>' : ''),
           go: boss ? 'face them' : 'march', act: function () { self.takeRoad(i); },
         });
       });

@@ -187,12 +187,14 @@
   // soldiers on the roll (a sellsword hired for one stage does not take up a place)
   P.headcount = function () { let c = 0; for (const u of this.run.roster) if (!u.temp) c++; return c; };
   P.makeReward = function (title, text, options) { return { type: 'reward', title, text, options, taken: false }; };
-  // a relic for sale: every shop has one, and so do shrines and the altars where pacts are sworn; the moneylender sells
-  // gold relics, and only he does. Never one the company already carries. Its price rises along the road on the same
-  // curve as the items do (about 104 at the first stop, 270 at the eighth, 415 at the twentieth)
-  P.relicOffer = function (pool) {
-    const run = this.run, c = pool.filter(id => !this.hasRelic(id));
-    return c.length ? { id: run.rng.pick(c), price: Math.round(173 * G.BAL.itemCost(run.legsDone) * run.rng.range(0.93, 1.07)), sold: false } : null;
+  // Relics are sold at two stops only: the altar where pacts are sworn and the moneylender's. Each lays out four, drawn
+  // from every relic but the pacts (gold relics among them), never one the company already carries, and there is no
+  // second look. A relic's price rises along the road on the same curve as the items do (about 104 at the first stop,
+  // 270 at the eighth, 415 at the twentieth)
+  G.RELIC_SHOPS = { altar: 1, moneylender: 1 };
+  P.relicOffers = function (n) {
+    const run = this.run, c = G.SALE_POOL.filter(id => !this.hasRelic(id));
+    return run.rng.sample(c, Math.min(n, c.length)).map(id => ({ id: id, price: Math.round(173 * G.BAL.itemCost(run.legsDone) * run.rng.range(0.93, 1.07)), sold: false }));
   };
   // what a relic for sale costs now: a Fence's Token takes a quarter off
   P.relicPrice = function (o) { return Math.round(o.price * Math.max(0.5, 1 + this.g('relicCost'))); };
@@ -203,8 +205,7 @@
   };
   P.makePoi = function (type) {
     const p = this.makePoi0(type);
-    if (p && !p.relic && (p.type === 'merchant' || p.type === 'smith' || p.type === 'healer' || type === 'shrine' || type === 'altar')) p.relic = this.relicOffer(G.SHOP_POOL);
-    else if (p && type === 'moneylender') p.relic = this.relicOffer(G.COIN_POOL);
+    if (p && G.RELIC_SHOPS[type]) p.relicShelf = this.relicOffers(4);
     return p;
   };
   P.makePoi0 = function (type) {
@@ -268,8 +269,8 @@
     this.run.gold -= o.price; o.left--; this.addCons(o.id, 1, true);
     return true;
   };
-  P.buyRelic = function (poi) {
-    const o = poi.relic;
+  P.buyRelic = function (poi, i) {
+    const o = poi.relicShelf && poi.relicShelf[i];
     if (!o || o.sold) return 'sold';
     const pr = this.relicPrice(o);
     if (this.run.gold < pr) return 'gold';
@@ -607,7 +608,8 @@
     this.snapToSlots();
     this.panels = s.panels || []; this.roads = s.roads || null; this.muster = s.muster || null; this.fight = s.fight || null;
     for (const p of this.panels) {                                         // ...and any still on offer
-      if (p.relic && !G.RELICS[p.relic.id]) p.relic = null;
+      if (p.relic) { if (G.RELIC_SHOPS[p.ev] && !p.relicShelf && G.RELICS[p.relic.id]) p.relicShelf = [p.relic]; delete p.relic; }     // a save from when most stops sold a relic
+      if (p.relicShelf) p.relicShelf = p.relicShelf.filter(o => G.RELICS[o.id]);
       if (p.relics) p.relics = p.relics.filter(id => G.RELICS[id]);
       if (p.options) p.options = p.options.filter(o => o.kind !== 'relic' || G.RELICS[o.id]);
     }

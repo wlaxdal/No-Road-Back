@@ -44,7 +44,7 @@
       this.frontRow = 0;
       this.combat = false; this.calmT = 99; this.combatT = 0; this.joined = false;
       this.marchOn = false; this.marchSpeed = CFG.MARCH; this.moved = 0; this.vel = 0; this.scroll = 0;
-      this.cam = 0; this.camT = 0; this.zoom = 1; this.zoomWant = 1; this.zoomUp = 0; this.zoomUpWant = 0; this.zoomHold = 0;
+      this.cam = 0; this.camT = 0; this.zoom = 1; this.zoomWant = 1; this.zoomHold = 0; this.pan = 0; this.panWant = 0; this.panHold = 0;
       this.kind = 'atk'; this.mx = { b: Sim.mzero(), r: Sim.mzero() };   // damage meter: what is dealing damage right now; items + unowned allies
       this.grid = new U.Grid(80, 28, 40);
       this.boons = {};                 // squad-wide effects of battle items: id -> seconds left
@@ -154,49 +154,55 @@
       out.y = this.anchor.y + ((s ? s.r : CFG.ROW_MID) - CFG.ROW_MID) * sp;
       return out;
     }
-    // top edge of what the player sees, in field coordinates
+    // Top edge of the field, in field coordinates. Soldiers stay inside the field, and a foe counts as on it once
+    // inside. It sits where the march keeps it; the view may show more of the land around it (see updateCam).
     viewTop() { return this.anchor.y - CFG.ANCHOR_SY - this.cam; }
-    // In a fight the view slides up-field to frame it: as far as it can without dropping anyone off the bottom - the
-    // squad's rear, the fallen, or an enemy already in sight down there - so no empty ground is left below the melee.
-    // If soldiers push further ahead than that allows, the rear is kept and the van runs off the top. It comes back
-    // when the field is clear.
-    // The view: it stays where it is, and draws back when one of your own soldiers is at its edge
-    // or just beyond it. Only so far, though: what strays further than that is left out of the picture.
+    // where foes come in unseen: above the field, and above as much of the road as the view shows (now, or once it settles)
+    spawnTop() {
+      const z = Math.min(this.zoom, this.zoomWant), c = Math.min(this.pan, this.panWant);
+      return Math.min(this.viewTop(), this.anchor.y - CFG.ANCHOR_SY + CFG.H / 2 + c - CFG.H / (2 * z));
+    }
+    // The view follows the squad. On the march it keeps the column low on the screen, the road ahead above it. In a
+    // fight it slides up the road to keep your soldiers in the middle (pan: how far its middle has moved from the
+    // march's), and draws back, as far as ZOOM_MIN, when they spread too wide or too deep to fit. It shows no empty
+    // ground below the field that nobody stands on. Only your own move it, never the enemy, and once the fight is
+    // over it settles back to the march view.
     updateCam(dt) {
       this.camT -= dt;
       if (this.camT <= 0) {
         this.camT = 0.2;
-        let z = 1, upF = this.zoomUpWant;
+        const mid = this.anchor.y - CFG.ANCHOR_SY + CFG.H / 2, bot0 = mid + CFG.H / 2, M = 46;
+        let z = 1, top = 1e9, bot = -1e9, side = 0;
         if (this.combat) {
-          const top0 = this.anchor.y - CFG.ANCHOR_SY, bot0 = top0 + CFG.H, us = this.units, M = 46, ZM = CFG.ZOOM_MIN;
-          const ry = CFG.H / ZM - CFG.H, rx = (CFG.W / ZM - CFG.W) / 2;
-          let a = 0, b = 0, s = 0;
-          const see = function (u) {
-            const t = top0 + M + 14 - (u.y - u.r), d = u.y + u.r - (bot0 - M), l = M - (u.x - u.r), r = u.x + u.r - (CFG.W - M);
-            if (t > ry + 80 || d > ry + 80 || l > rx + 80 || r > rx + 80) return;         // too far gone to bring back in
-            if (t > a) a = t;
-            if (d > b) b = d;
-            if (l > s) s = l;
-            if (r > s) s = r;
-          };
+          const us = this.units;
           for (let i = 0; i < us.length; i++) {
             const u = us[i];
             if (u.dead || u.team !== 0 || u.down) continue;
-            see(u);          // only your own: the enemy never moves the camera
+            const t = u.y - u.r - (u.h || 0) - (u.flying ? 12 : 0) - 22, b = u.y + u.r + 6;      // the bars and badges riding over it count too
+            if (t < top) top = t;
+            if (b > bot) bot = b;
+            const l = M - (u.x - u.r), r = u.x + u.r - (CFG.W - M);
+            if (l > side) side = l;
+            if (r > side) side = r;
           }
-          z = Math.max(ZM, Math.min(1, CFG.H / (CFG.H + a + b), CFG.W / (CFG.W + 2 * s)));
+          if (bot > top) z = Math.max(CFG.ZOOM_MIN, Math.min(1, CFG.H / (bot - top + 2 * M), CFG.W / (CFG.W + 2 * side)));
           z = Math.floor(z * 50 + 1e-6) / 50;
-          if (a + b > 0) upF = a / (a + b);
         }
         if (z > this.zoomWant) {                 // coming back in: only after the edges have been clear for a moment
           this.zoomHold += 0.2;
           if (this.zoomHold < 1.4 || z - this.zoomWant < 0.04 && z < 1) z = this.zoomWant;
           else this.zoomHold = 1;
         } else this.zoomHold = 0;
-        this.zoomWant = z; this.zoomUpWant = upF;
+        this.zoomWant = z;
+        if (this.combat && bot > top) {
+          // the squad in the middle, but the view's lower edge no lower than the field's (or the lowest soldier's)
+          const c = Math.min((top + bot) / 2, Math.max(bot0, bot + M) - CFG.H / (2 * z)) - mid;
+          this.panHold = 0;
+          if (Math.abs(c - this.panWant) > 24) this.panWant = c;       // not after every step anyone takes
+        } else if ((this.panHold += 0.2) >= 1.2) this.panWant = 0;      // the fight is over: back to the march view
       }
       if (this.zoom !== this.zoomWant) { const d = this.zoomWant - this.zoom; this.zoom = Math.abs(d) < 0.002 ? this.zoomWant : this.zoom + d * Math.min(1, dt * (d < 0 ? 4.5 : 2)); }
-      if (this.zoomUp !== this.zoomUpWant) { const d = this.zoomUpWant - this.zoomUp; this.zoomUp = Math.abs(d) < 0.004 ? this.zoomUpWant : this.zoomUp + d * Math.min(1, dt * 3); }
+      if (this.pan !== this.panWant) { const d = this.panWant - this.pan; this.pan = Math.abs(d) < 0.5 ? this.panWant : this.pan + d * Math.min(1, dt * 2.2); }
     }
     // recompute derived stats from def + level + item + relics + afflictions (+ enemy scaling)
     recalc(u) {

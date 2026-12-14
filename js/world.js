@@ -478,7 +478,7 @@
           let x, y;
           if (g.side === 'top') {
             x = U.clamp(cx + (k - (m - 1) / 2) * sp + rng.range(-6, 6), 40, CFG.W - 40);
-            y = sim.viewTop() - 130 - r * 46 - rng.range(0, 20) - Math.floor(k / 18) * 30;
+            y = sim.spawnTop() - 130 - r * 46 - rng.range(0, 20) - Math.floor(k / 18) * 30;
           } else {
             const off = 50 + r * 44 + rng.range(0, 18);
             x = g.side === 'left' ? -off : CFG.W + off;
@@ -486,7 +486,7 @@
           }
           const o = { hpMul: leg.hpMul, dmgMul: leg.dmgMul, wave: w, grp };
           if (s.champ) o.champ = G.AFFIXES.find(a => a.id === s.champ);
-          if (s.boss) { o.hpMul *= leg.bossHp || 1; o.dmgMul *= leg.bossDmg || 1; o.grp = null; x = CFG.W / 2; y = sim.viewTop() - 190; }
+          if (s.boss) { o.hpMul *= leg.bossHp || 1; o.dmgMul *= leg.bossDmg || 1; o.grp = null; x = CFG.W / 2; y = sim.spawnTop() - 190; }
           const u = sim.spawnEnemy(s.type, x, y, o);
           if (night > 1) { u.spdBonus = night; sim.recalc(u); }
           u.goldVal = d.cost * (s.champ ? BAL.CHAMP_COST : 1) * leg.goldPer;
@@ -503,7 +503,7 @@
       for (let i = 0; i < n; i++) {
         const type = types[i % types.length];
         let x, y;
-        if (side === 'top') { x = rng.range(160, CFG.W - 160); y = sim.viewTop() - 110 - rng.range(0, 60); }
+        if (side === 'top') { x = rng.range(160, CFG.W - 160); y = sim.spawnTop() - 110 - rng.range(0, 60); }
         else { x = side === 'left' ? -40 - rng.range(0, 50) : CFG.W + 40 + rng.range(0, 50); y = an.y + rng.range(-260, 40); }
         const u = sim.spawnEnemy(type, x, y, { hpMul: leg.hpMul, dmgMul: leg.dmgMul, wave: src.wave, grp, summon: true });
         u.goldVal = 0;
