@@ -293,7 +293,7 @@
       this.fallenN = (this.fallenN || 0) + 1;
       // those who take up the sword of the fallen
       if (this.combat) for (const u of this.units) { const av = u.def.avenge; if (av && u.team === 0 && !u.dead && u.avN < av.max) { u.avN++; this.recalc(u); if (this.fxOn) this.emit({ t: 'cast', x: u.x, y: u.y, r: u.r, k: 'warcry', team: 0 }); } }
-      if (!this.lastStand && this.combat && this.startN > 1 && this.fallenN * 2 >= this.startN && this.host.g('lastStand')) { this.lastStand = true; this.host.toast('Half the company is down - the rest make their stand!', 'bad'); }
+      if (!this.lastStand && this.combat && this.startN > 1 && this.fallenN * 2 >= this.startN && this.host.g('lastStand')) { this.lastStand = true; this.host.toast('Last stand!', 'bad'); }
     }
     tenacity(t) { return t.team === 0 ? 1 : t.ten; }
     stun(t, dur, src) {

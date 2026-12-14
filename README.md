@@ -51,7 +51,8 @@ Progress is saved at every stop (browser local storage).
 | `js/vfx.js` | Combat effects: turns what the simulation reports (hits, casts, blasts, deaths) into particles, and draws missiles, area warnings and gathering beams. Also what each satchel item looks like when used and the lasting marks of item buffs on soldiers. The land's own attacks (lava bombs, snowballs, silk, gas, skulls, rift shards) fly in from off screen with a ground shadow instead of a warning circle. Status badges over units live here too; soft shadows and the torch-lit night are in scenery.js, the lord entrance in render.js (lordEnter). `effects.html` replays every effect in a grid |
 | `js/render.js`, `js/audio.js` | Field rendering and synthesised sound |
 | `preview.html` | Review page: every figure in every pose, live (open `/preview.html` on the dev server) |
-| `js/ui.js`, `js/ui_panels.js`, `js/main.js` | Sidebars, tooltips and input; stops, squad screen and menus; the frame loop |
+| `js/ui.js`, `js/ui_panels.js`, `js/ui_stop.js`, `js/ui_side.js`, `js/main.js` | Sidebars, tooltips and input; stops, squad screen and menus; the frame loop |
+| `js/icons.js`, `css/style.css` | The interface's icons (`G.icon`; `G.glyphs` draws `{heart}`-style tokens in item texts) and its look: dark wood, leather and brass, all drawn in CSS and SVG, no image files |
 | `js/bot.js`, `test/sim.js` | Autoplayer and the headless balance harness |
 
 The simulation is independent of rendering, so it also runs in Node. The squad is simulated in the frame of the marching column: soldiers on their posts stand still while the ground scrolls beneath them, which is what keeps the march smooth.

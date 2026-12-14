@@ -532,7 +532,7 @@
     const fc = frameCol(d), P = { cloth: k.cloth || d.color || '#888888', trim: k.trim || '#dddddd', h: hash(id), foe: d.side !== 0 };
     const clip = function () { c.beginPath(); c.moveTo(12, 1); c.arcTo(63, 1, 63, 63, 11); c.arcTo(63, 63, 1, 63, 11); c.arcTo(1, 63, 1, 1, 11); c.arcTo(1, 1, 63, 1, 11); c.closePath(); };
     c.save(); clip(); c.clip();
-    c.fillStyle = grad(0, 0, 0, 64, P.foe ? '#33262c' : '#2b3040', P.foe ? '#19141a' : '#171a23'); c.fillRect(0, 0, 64, 64);
+    c.fillStyle = grad(0, 0, 0, 64, P.foe ? '#3c2522' : '#3a3027', P.foe ? '#180e0c' : '#17120e'); c.fillRect(0, 0, 64, 64);
     glow(32, 30, 40, P.cloth, 0.3);
     paint(d, k, P);
     c.restore();

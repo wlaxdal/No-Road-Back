@@ -6,6 +6,8 @@
   const G = root.G;
   const CFG = G.CFG, U = G.util;
   const TAU = Math.PI * 2;
+  // the interface's book face (the same as the sidebars'), and its plain face for small numbers
+  const SERIF = '"Palatino Linotype", "Book Antiqua", Palatino, "URW Palladio L", Georgia, serif', SANS = '"Segoe UI", Candara, system-ui, sans-serif';
 
   const ZONE_COL = {
     fire: [255, 120, 40], acid: [160, 220, 60], web: [225, 225, 235], holy: [255, 236, 150], time: [90, 230, 220], vortex: [150, 80, 220], meteor: [255, 90, 40],
@@ -102,10 +104,10 @@
       ctx.fillRect(W / 2 - lw, cy - 44, lw * 2, 1.5); ctx.fillRect(W / 2 - lw, cy + 38, lw * 2, 1.5);
       for (const s of [-1, 1]) { ctx.save(); ctx.translate(W / 2 + s * lw, cy - 43.2); ctx.rotate(Math.PI / 4); ctx.fillRect(-3, -3, 6, 6); ctx.restore(); ctx.save(); ctx.translate(W / 2 + s * lw, cy + 38.8); ctx.rotate(Math.PI / 4); ctx.fillRect(-3, -3, 6, 6); ctx.restore(); }
       ctx.save(); ctx.translate(W / 2, cy); ctx.scale(sc, sc);
-      ctx.font = '700 40px Georgia, "Times New Roman", serif'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,0.8)'; ctx.strokeText(L.u.def.name, 0, 4); ctx.fillStyle = '#ffe2d4'; ctx.fillText(L.u.def.name, 0, 4);
+      ctx.font = '700 40px ' + SERIF; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,0.8)'; ctx.strokeText(L.u.def.name, 0, 4); ctx.fillStyle = '#ffe2d4'; ctx.fillText(L.u.def.name, 0, 4);
       ctx.restore();
       ctx.globalAlpha = a * Math.min(1, Math.max(0, (n - 0.25) / 0.4));
-      ctx.fillStyle = '#d8ccb0'; ctx.font = 'italic 16px Georgia, "Times New Roman", serif'; ctx.fillText(L.sub || '', W / 2, cy + 28);
+      ctx.fillStyle = '#d8ccb0'; ctx.font = 'italic 16px ' + SERIF; ctx.fillText(L.sub || '', W / 2, cy + 28);
       ctx.globalAlpha = 1;
     }
 
@@ -312,9 +314,10 @@
           const left = leg.length - leg.dist, al = Math.max(0, Math.min(1, (left - 60) / 200));
           if (al > 0) {
             const P = G.POI[s.type] || G.POI.event, ly = y - S.HALF + 2;
-            ctx.globalAlpha = al; ctx.font = '600 15px system-ui, sans-serif'; ctx.textAlign = 'center';
-            const w = ctx.measureText(P.name).width + 22; ctx.fillStyle = 'rgba(14,14,18,0.7)'; ctx.fillRect(CFG.W / 2 - w / 2, ly, w, 25);
-            ctx.fillStyle = '#f4ead0'; ctx.fillText(P.name, CFG.W / 2, ly + 17.5); ctx.globalAlpha = 1;
+            ctx.globalAlpha = al; ctx.font = '700 16px ' + SERIF; ctx.textAlign = 'center';
+            const w = ctx.measureText(P.name).width + 28; ctx.fillStyle = 'rgba(14,10,7,0.78)'; ctx.fillRect(CFG.W / 2 - w / 2, ly, w, 26);
+            ctx.fillStyle = 'rgba(201,160,88,0.55)'; ctx.fillRect(CFG.W / 2 - w / 2 + 4, ly + 3, w - 8, 1); ctx.fillRect(CFG.W / 2 - w / 2 + 4, ly + 22, w - 8, 1);
+            ctx.fillStyle = '#f4e6c4'; ctx.fillText(P.name, CFG.W / 2, ly + 18); ctx.globalAlpha = 1;
           }
         }
       }
@@ -626,7 +629,7 @@
           const w = 104, x = u.x - w / 2, y = u.y - (u.flying ? 12 : 0) - u.r - 18;
           ctx.fillStyle = 'rgba(10,10,12,0.8)'; ctx.fillRect(x - 1, y - 1, w + 2, 8);
           ctx.fillStyle = u.enraged ? '#ff7a30' : '#e0402e'; ctx.fillRect(x, y, w * Math.max(0, u.hp / u.maxHp), 6);
-          ctx.font = '700 11px system-ui, sans-serif'; ctx.textAlign = 'center';
+          ctx.font = '700 12px ' + SERIF; ctx.textAlign = 'center';
           ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.strokeText(d.name, u.x, y - 5);
           ctx.fillStyle = '#ffb4a0'; ctx.fillText(d.name, u.x, y - 5);
           continue;
@@ -656,7 +659,7 @@
           ctx.fillStyle = player ? '#8fd0a0' : u.champ ? '#ffb030' : '#e05a4a';
           ctx.fillRect(x, y, w * Math.max(0, u.hp / u.maxHp), h);
         }
-        if (u.champ) { ctx.font = '700 10px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd040'; ctx.fillText(u.champ.name + ' ' + d.name, u.x, y - 4); }
+        if (u.champ) { ctx.font = '700 11px ' + SERIF; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd040'; ctx.fillText(u.champ.name + ' ' + d.name, u.x, y - 4); }
       }
     }
 
@@ -676,7 +679,7 @@
           case 'stain': ctx.fillStyle = p.c; ctx.globalAlpha = 0.35 * Math.min(1, f * 3); ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r, p.r * 0.6, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; break;
           case 'text':
             if (p.grav) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.grav * dt; p.vx *= 0.97; } else { p.y += p.vy * dt; p.vy *= 0.96; }
-            ctx.globalAlpha = Math.min(1, f * 2.5); ctx.font = '800 ' + (p.size * (f > 0.82 ? 1 + (f - 0.82) * 3.4 : 1)).toFixed(1) + 'px system-ui, sans-serif'; ctx.textAlign = 'center';
+            ctx.globalAlpha = Math.min(1, f * 2.5); ctx.font = '800 ' + (p.size * (f > 0.82 ? 1 + (f - 0.82) * 3.4 : 1)).toFixed(1) + 'px ' + SANS; ctx.textAlign = 'center';
             ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.strokeText(p.s, p.x, p.y); ctx.fillStyle = p.c; ctx.fillText(p.s, p.x, p.y); ctx.globalAlpha = 1;
             break;
           case 'dot': p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy *= 0.92; ctx.globalAlpha = f; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.5 + f * 0.5), 0, TAU); ctx.fill(); ctx.globalAlpha = 1; break;
@@ -708,7 +711,7 @@
         if (hov) { ctx.fillStyle = 'rgba(255,228,90,0.18)'; ctx.fill(); }
       }
       if (ui.drag) { const u = ui.drag; ctx.globalAlpha = 0.6; ctx.fillStyle = u.def.color; ctx.strokeStyle = '#ffe45a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ui.dx, ui.dy, u.r, 0, TAU); ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1; }
-      ctx.font = '600 11px system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255,255,255,0.7)';
+      ctx.font = '700 11px ' + SERIF; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(244,230,196,0.75)';
       ctx.fillText('FRONT', sim.anchor.x - (CFG.COLS / 2 + 0.2) * spx, sim.anchor.y + (CFG.ROW_MIN - CFG.ROW_MID) * sp + 4);
       ctx.fillText('REAR', sim.anchor.x - (CFG.COLS / 2 + 0.2) * spx, sim.anchor.y + (CFG.ROW_MAX - CFG.ROW_MID) * sp + 4);
     }
@@ -746,18 +749,23 @@
       const T = 3.4;
       if (c.t >= T) { this.card = null; return; }
       const a = c.t < 0.5 ? c.t / 0.5 : c.t > T - 0.8 ? (T - c.t) / 0.8 : 1;
-      ctx.textAlign = 'center';
-      if (c.low) {
-        ctx.fillStyle = 'rgba(8,9,12,' + (0.7 * a) + ')'; ctx.fillRect(0, 566, CFG.W, 72);
-        ctx.globalAlpha = a;
-        ctx.fillStyle = '#ffb4a0'; ctx.font = '700 30px Georgia, "Times New Roman", serif'; ctx.fillText(c.name, CFG.W / 2, 600);
-        ctx.fillStyle = '#c8bfa4'; ctx.font = 'italic 15px Georgia, "Times New Roman", serif'; ctx.fillText(c.sub || '', CFG.W / 2, 624);
-      } else {
-        ctx.fillStyle = 'rgba(8,9,12,' + (0.62 * a) + ')'; ctx.fillRect(0, 250, CFG.W, 150);
-        ctx.globalAlpha = a;
-        ctx.fillStyle = '#f4ead0'; ctx.font = '700 44px Georgia, "Times New Roman", serif'; ctx.fillText(c.name, CFG.W / 2, 322);
-        ctx.fillStyle = '#c8bfa4'; ctx.font = 'italic 19px Georgia, "Times New Roman", serif'; ctx.fillText(c.sub || '', CFG.W / 2, 360);
+      const W = CFG.W, low = !!c.low, top = low ? 562 : 248, h = low ? 80 : 154, mid = W / 2;
+      const gr = ctx.createLinearGradient(0, 0, W, 0), k = (low ? 0.74 : 0.68) * a;
+      gr.addColorStop(0, 'rgba(12,8,6,0)'); gr.addColorStop(0.2, 'rgba(12,8,6,' + k.toFixed(3) + ')'); gr.addColorStop(0.8, 'rgba(12,8,6,' + k.toFixed(3) + ')'); gr.addColorStop(1, 'rgba(12,8,6,0)');
+      ctx.fillStyle = gr; ctx.fillRect(0, top, W, h);
+      ctx.globalAlpha = a;
+      const lw = (low ? 190 : 270) * Math.min(1, c.t / 0.7);
+      ctx.fillStyle = '#c9a058';
+      for (const y of [top + 8, top + h - 9]) {
+        ctx.fillRect(mid - lw, y, lw * 2, 1.3);
+        ctx.save(); ctx.translate(mid, y + 0.6); ctx.rotate(Math.PI / 4); ctx.fillRect(-3.2, -3.2, 6.4, 6.4); ctx.restore();
       }
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+      ctx.font = '700 ' + (low ? 30 : 44) + 'px ' + SERIF; ctx.fillStyle = low ? '#ffb4a0' : '#f6e8c6';
+      ctx.strokeText(c.name, mid, low ? 603 : 324); ctx.fillText(c.name, mid, low ? 603 : 324);
+      ctx.font = 'italic ' + (low ? 15 : 19) + 'px ' + SERIF; ctx.fillStyle = '#cdbf9c';
+      ctx.fillText(c.sub || '', mid, low ? 627 : 362);
       ctx.globalAlpha = 1;
     }
 

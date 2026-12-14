@@ -757,7 +757,7 @@
     c = ctx; c.save(); c.translate(x, y); c.scale(size / 64, size / 64);
     c.lineJoin = 'round'; c.lineCap = 'round';
     c.save(); c.beginPath(); c.moveTo(12, 1); c.arcTo(63, 1, 63, 63, 11); c.arcTo(63, 63, 1, 63, 11); c.arcTo(1, 63, 1, 1, 11); c.arcTo(1, 1, 63, 1, 11); c.closePath(); c.clip();
-    c.fillStyle = grad(0, 0, 0, 64, '#322c3a', '#18161e'); c.fillRect(0, 0, 64, 64);
+    c.fillStyle = grad(0, 0, 0, 64, '#3a2a30', '#1a1213'); c.fillRect(0, 0, 64, 64);
     c.globalAlpha = 0.3; glow(32, 36, 34, col); c.globalAlpha = 1;
     if (RART[id]) RART[id]();
     c.restore();
@@ -780,7 +780,7 @@
     c = ctx; c.save(); c.translate(x, y); c.scale(size / 64, size / 64);
     c.lineJoin = 'round'; c.lineCap = 'round';
     if (!bare) {
-      rr(1, 1, 62, 62, 11, grad(0, 0, 0, 64, '#2b3040', '#171a23'), null);
+      rr(1, 1, 62, 62, 11, grad(0, 0, 0, 64, '#3a2d22', '#18120d'), null);
       c.save(); c.beginPath(); c.arc(32, 34, 31, 0, TAU); c.clip(); c.globalAlpha = 0.3; glow(32, 36, 32, col); c.restore();
       rr(1, 1, 62, 62, 11, null, col, 1.6);
     }
@@ -846,8 +846,8 @@
     },
     boss: function () { glow(32, 34, 30, 'rgba(230,50,60,0.55)'); skull(32, 40, 1.35); crown(32, 14, 0.95); },
     unknown: function () {
-      circ(32, 32, 24, grad(8, 8, 56, 56, '#5a6280', '#2a2f3e'), INK, 2.4);
-      c.fillStyle = '#f0e6c8'; c.strokeStyle = INK; c.lineWidth = 3; c.font = '700 36px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.strokeText('?', 32, 34); c.fillText('?', 32, 34);
+      circ(32, 32, 24, grad(8, 8, 56, 56, '#6e5c46', '#2e241b'), INK, 2.4);
+      c.fillStyle = '#f0e6c8'; c.strokeStyle = INK; c.lineWidth = 3; c.font = '700 36px "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.strokeText('?', 32, 34); c.fillText('?', 32, 34);
     },
   };
   SART.event = SART.unknown;

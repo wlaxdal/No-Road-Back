@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#08090c">
+<meta name="theme-color" content="#0a0806">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.svg">
@@ -18,9 +18,11 @@
 <div id="stage">
   <!-- left sidebar: the march and the squad -->
   <aside id="left" class="side hidden">
-    <button class="sbox" id="chipRelics" title="Relics, pacts and everything in effect"><span class="purse"><i class="coin"></i><b id="goldv">0</b></span><span class="relc" id="relico"><b id="relicv">0</b></span></button>
-    <div id="renbox" title="Slain champions (1), stage guardians (2) and lords (4) earn renown. A full bar raises squad capacity by one."><div id="renfill"></div><span id="renownv"></span></div>
-    <div id="capv" title="Soldiers in the squad, and how many it can hold"></div>
+    <button id="chipRelics" title="Gold and relics (click for details)"><span class="purse"><i class="coin"></i><b id="goldv">0</b></span><span class="relc" id="relico"><b id="relicv">0</b></span></button>
+    <div id="squadhead">
+      <span id="capv" title="Soldiers / squad places"></span>
+      <div id="renbox" title="Renown: champion 1, guardian 2, lord 4. Full bar: +1 squad place."><div id="renfill"></div><span id="renownv"></span></div>
+    </div>
     <div class="sbox hidden" id="bossbox">
       <div id="bossname"></div>
       <div id="bossbar"><div id="bossfill"></div></div>
@@ -35,16 +37,17 @@
 
   <!-- right sidebar: the backpack, what is in effect, dispatches -->
   <aside id="right" class="side hidden">
-    <div class="ctrl2"><button class="ibtn" id="bpace" title="Speed: 1x, 2x, 3x (F)"></button><button class="ibtn" id="bpause" title="Pause (Space)"></button></div>
+    <div class="ctrl2"><button class="ibtn" id="bpace" title="Speed 1x, 2x, 3x (F)"></button><button class="ibtn" id="bpause" title="Pause (Space)"></button></div>
     <div class="sbox" id="bagbox">
       <div id="bag"></div>
     </div>
-    <div class="ctrl2 low"><button class="ibtn" id="blog" title="Menu and dispatches (Esc)"></button><button class="ibtn" id="bmeter" title="Damage meters: this battle and the whole march (D)"></button></div>
+    <div class="ctrl2 low"><button class="ibtn" id="blog" title="Menu (Esc)"></button><button class="ibtn" id="bmeter" title="Damage dealt (D)"></button></div>
     <span id="npv" class="hidden"></span>
   </aside>
 
   <!-- layers over the field only: the sidebars stay in reach at every stop -->
   <div id="formhint" class="hidden"></div>
+  <div id="pausev" class="hidden"><span>Paused</span></div>
   <div id="toasts"></div>
   <div id="stoplabel"></div>
   <div id="unitinfo" class="tipc hidden"></div>
@@ -54,10 +57,10 @@
   <div id="menu" class="layer"></div>
   <div id="nptitle" class="np" title="The music now playing"><i>&#9834;</i><span id="npt"></span></div>
   <div id="modal" class="layer hidden"></div>
-  <div id="tip" class="tipc" class="hidden"></div>
+  <div id="tip" class="tipc hidden"></div>
   <div id="fade" class="layer"></div>
 </div>
-<div id="rotate" class="hidden"><div><b>Turn your phone sideways</b><span>No Road Back is played in landscape.</span></div></div>
+<div id="rotate" class="hidden"><div><b>Turn your phone sideways</b><span>No Road Back plays in landscape.</span></div></div>
 
 <script src="js/util.js"></script>
 <script src="js/data_units.js"></script>
@@ -77,6 +80,7 @@
 <script src="js/sites.js"></script>
 <script src="js/vfx.js"></script>
 <script src="js/render.js"></script>
+<script src="js/icons.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/ui_panels.js"></script>
 <script src="js/ui_stop.js"></script>

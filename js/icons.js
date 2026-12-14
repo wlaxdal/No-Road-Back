@@ -1,0 +1,55 @@
+// NO ROAD BACK - the interface's own little pictures: one set of 24x24 glyphs, drawn in the colour of the text around
+// them, so they look the same on every machine (unlike the symbols of a font, which some draw as coloured emoji).
+(function (root) {
+  'use strict';
+  const G = root.G || (root.G = {});
+  const S = function (d, w) { return '<g fill="none" stroke="currentColor" stroke-width="' + (w || 2.3) + '" stroke-linecap="round" stroke-linejoin="round">' + d + '</g>'; };
+  const P = {
+    play: '<path d="M7.5 4.8v14.4c0 .8.9 1.3 1.6.8l11-7.2c.6-.4.6-1.2 0-1.6l-11-7.2c-.7-.5-1.6 0-1.6.8z"/>',
+    ff2: '<path d="M2.5 6.2v11.6c0 .7.8 1.1 1.4.7l8.1-5.8c.5-.4.5-1.1 0-1.4L3.9 5.5c-.6-.4-1.4 0-1.4.7zM12 6.2v11.6c0 .7.8 1.1 1.4.7l8.1-5.8c.5-.4.5-1.1 0-1.4l-8.1-5.8c-.6-.4-1.4 0-1.4.7z"/>',
+    ff3: '<path d="M1 7.4v9.2c0 .6.7.9 1.2.6l6.2-4.6c.4-.3.4-.9 0-1.2L2.2 6.8C1.7 6.5 1 6.8 1 7.4zM8.4 7.4v9.2c0 .6.7.9 1.2.6l6.2-4.6c.4-.3.4-.9 0-1.2L9.6 6.8c-.5-.3-1.2 0-1.2.6zM15.8 7.4v9.2c0 .6.7.9 1.2.6l6.2-4.6c.4-.3.4-.9 0-1.2L17 6.8c-.5-.3-1.2 0-1.2.6z"/>',
+    pause: '<rect x="6" y="4.5" width="4.5" height="15" rx="1.3"/><rect x="13.5" y="4.5" width="4.5" height="15" rx="1.3"/>',
+    // the march's speed: one, two or three chevrons
+    sp1: S('<path d="M9 5l7 7-7 7"/>', 3),
+    sp2: S('<path d="M5.5 5l7 7-7 7M12.5 5l7 7-7 7"/>', 3),
+    sp3: S('<path d="M2.5 5.5l6 6.5-6 6.5M9 5.5l6 6.5-6 6.5M15.5 5.5l6 6.5-6 6.5"/>', 2.8),
+    // a rolled letter: the menu, and the dispatches behind it
+    scroll: '<path fill-rule="evenodd" d="M6.2 5.8h11.6v12.4H6.2zM8.7 8.9h6.6v1.5H8.7zm0 2.8h6.6v1.5H8.7zm0 2.8h4.2v1.5H8.7z"/><rect x="3.4" y="2.8" width="17.2" height="4.4" rx="2.2"/><rect x="3.4" y="16.8" width="17.2" height="4.4" rx="2.2"/>',
+    meter: '<rect x="3.4" y="11.5" width="4.6" height="9.5" rx="1.1"/><rect x="9.7" y="3.5" width="4.6" height="17.5" rx="1.1"/><rect x="16" y="7.5" width="4.6" height="13.5" rx="1.1"/>',
+    gem: '<path d="M7 3.5h10l4 5.2L12 21 3 8.7z"/>',
+    // the relic count: a cut gem, in its own colours
+    relic: '<path d="M7 3.5h10l4 5.2L12 21 3 8.7z" fill="#e9c66c" stroke="#5c4014" stroke-width="1.1" stroke-linejoin="round"/><path d="M3 8.7h18M8 8.7L12 3.5l4 5.2M9.6 3.5L8 8.7 12 21l4-12.3-1.6-5.2" fill="none" stroke="#5c4014" stroke-width=".9" stroke-linejoin="round"/><path d="M8.4 4.6h2.2L9.3 7.7H6.4z" fill="#fff6d0" opacity=".7"/>',
+    heart: '<path d="M12 20.6c-.3 0-.6-.1-.8-.3C8 17.8 3.2 14 3.2 9.3c0-2.7 2.1-4.8 4.7-4.8 1.7 0 3.2.9 4.1 2.3.9-1.4 2.4-2.3 4.1-2.3 2.6 0 4.7 2.1 4.7 4.8 0 4.7-4.8 8.5-8 11-.2.2-.5.3-.8.3z"/>',
+    skull: '<path fill-rule="evenodd" d="M12 2.6c-4.7 0-8.2 3.3-8.2 7.8 0 2.6 1.2 4.5 3 5.6v2.7c0 .9.7 1.6 1.6 1.6h7.2c.9 0 1.6-.7 1.6-1.6V16c1.8-1.1 3-3 3-5.6 0-4.5-3.5-7.8-8.2-7.8zM9 9.2a2 2 0 1 0 0 4 2 2 0 1 0 0-4zm6 0a2 2 0 1 0 0 4 2 2 0 1 0 0-4zm-3 4.7l-1.2 2.2h2.4zm-1.7 3.7h1.1v2.7h-1.1zm2.3 0h1.1v2.7h-1.1z"/>',
+    coin: '<circle cx="12" cy="12" r="8.8"/><circle cx="12" cy="12" r="5.8" fill="none" stroke="#000" stroke-opacity=".32" stroke-width="1.6"/>',
+    star: '<path d="M12 2.4l2.8 6.1 6.7.7-5 4.5 1.4 6.6L12 16.9l-5.9 3.4 1.4-6.6-5-4.5 6.7-.7z"/>',
+    swords: S('<path d="M4 4l12.2 12.2M20 4L7.8 16.2"/><path d="M13.8 18.6l4.8-4.8M5.4 13.8l4.8 4.8" stroke-width="2.1"/><path d="M16.6 16.6l3.4 3.4M7.4 16.6L4 20" stroke-width="2.7"/>', 2.4),
+    bolt: '<path d="M13.6 1.8L4.5 13.6h6l-1.2 8.6 9.2-12h-6.1z"/>',
+    moon: '<path d="M15 2.6a9.6 9.6 0 1 0 6.4 14.6A7.8 7.8 0 0 1 15 2.6z"/>',
+    leaf: '<path d="M20.5 3.5C10.2 3.6 4 8.8 4 15.6c0 1.6.4 3 1.1 4.2C6.7 13.8 10.6 10.3 16 8.2c-4.6 2.9-7.9 6.6-9.6 12.2 1.2.5 2.5.7 3.9.7 6.6 0 10.3-6.2 10.2-17.6z"/>',
+    cross: '<path d="M9.6 3h4.8c.3 0 .5.2.5.5v5.6h5.6c.3 0 .5.2.5.5v4.8c0 .3-.2.5-.5.5h-5.6v5.6c0 .3-.2.5-.5.5H9.6c-.3 0-.5-.2-.5-.5v-5.6H3.5c-.3 0-.5-.2-.5-.5V9.6c0-.3.2-.5.5-.5h5.6V3.5c0-.3.2-.5.5-.5z"/>',
+    shield: '<path d="M12 2.2l8.3 3.1v6.4c0 5.2-3.5 8.9-8.3 10.9-4.8-2-8.3-5.7-8.3-10.9V5.3z"/>',
+    flame: '<path d="M12.2 1.8c.9 4.6 6.6 6.6 6.6 12.6 0 4.2-3 7.4-6.8 7.4s-6.8-3.2-6.8-7.2c0-2.9 1.4-4.7 2.9-6.3.2 2.2 1.2 3.4 2.4 3.8-.6-3.6.1-7.2 1.7-10.3z"/>',
+    snow: S('<path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6"/><path d="M9.5 4.3L12 6.6l2.5-2.3M9.5 19.7l2.5-2.3 2.5 2.3" stroke-width="1.8"/>', 2.1),
+    hourglass: '<path d="M6 2.5h12v2.2h-1.3c-.1 3.4-2.2 5.2-3.6 7.3 1.4 2.1 3.5 3.9 3.6 7.3H18v2.2H6v-2.2h1.3c.1-3.4 2.2-5.2 3.6-7.3-1.4-2.1-3.5-3.9-3.6-7.3H6z"/>',
+    flask: '<path d="M9 2h6v2.2h-1.2v3.4c3.2 1.3 5.2 4.2 5.2 7.4 0 4-3 7-7 7s-7-3-7-7c0-3.2 2-6.1 5.2-7.4V4.2H9z"/>',
+    person: '<circle cx="12" cy="7.3" r="4.3"/><path d="M3.5 22c0-5.6 3.6-9.1 8.5-9.1s8.5 3.5 8.5 9.1z"/>',
+    helm: '<path fill-rule="evenodd" d="M12 2.5c-4.6 0-7.8 3.3-7.8 7.9V20c0 .8.7 1.5 1.5 1.5h12.6c.8 0 1.5-.7 1.5-1.5v-9.6c0-4.6-3.2-7.9-7.8-7.9zM6.8 10.4h10.4v2H6.8zm4.2 3.8h2v5.4h-2z"/>',
+    drop: '<path d="M12 2.2c4 5.9 7 9.3 7 13a7 7 0 0 1-14 0c0-3.7 3-7.1 7-13z"/>',
+    lock: '<path fill-rule="evenodd" d="M7 10.2V7.6a5 5 0 0 1 10 0v2.6h.8c.9 0 1.6.7 1.6 1.6v8.1c0 .9-.7 1.6-1.6 1.6H6.2c-.9 0-1.6-.7-1.6-1.6v-8.1c0-.9.7-1.6 1.6-1.6zm2.5 0h5V7.6a2.5 2.5 0 0 0-5 0z"/>',
+    reroll: S('<path d="M19.3 10.4A7.4 7.4 0 0 0 6.3 7.1M4.7 13.6a7.4 7.4 0 0 0 13 3.3"/>', 2.5) + '<path d="M4.4 9.4l4.4-1.5-4-3.2zM19.6 14.6l-4.4 1.5 4 3.2z"/>',
+    arrow: '<path d="M12 2l8 9h-5v11H9V11H4z"/>',
+    question: S('<path d="M8.4 8.6a3.8 3.8 0 1 1 5.9 3.2c-1.3.9-2.3 1.6-2.3 3.3"/>', 2.9) + '<circle cx="12" cy="19.6" r="1.8"/>',
+    check: S('<path d="M4.5 12.5l5 5L19.5 6.5"/>', 3),
+    dagger: '<path d="M11 1.8h2l.6 11.4h-3.2zM6.5 13.2h11v1.9h-11zM10.9 15.1h2.2v4.4h-2.2z"/><circle cx="12" cy="20.6" r="1.6"/>',
+  };
+  // the colours the item texts give their little pictures (see data_items FX)
+  const TINT = { heart: '#f08a7a', swords: '#f2b26a', shield: '#8fc2f2', bolt: '#f3d35a', snow: '#a9dcff', cross: '#9ad36f', flame: '#ff9a4a', hourglass: '#d2bd8e', skull: '#e8e0d0', star: '#f3c652',
+    leaf: '#9ad36f', coin: '#f0c860', drop: '#ff8a80', moon: '#b8c8f0' };
+  G.ICONS = P; G.ICON_TINT = TINT;
+  G.icon = function (name, cls, col) {
+    return '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true"' + (col ? ' style="color:' + col + '"' : '') + '>' + (P[name] || P.question) + '</svg>';
+  };
+  // "{heart} +30% health" -> the same, with the picture drawn in
+  G.glyphs = function (s) { return String(s).replace(/\{(\w+)\}/g, function (m, k) { return P[k] ? G.icon(k, 'ii', TINT[k]) : m; }); };
+})(typeof window !== 'undefined' ? window : globalThis);

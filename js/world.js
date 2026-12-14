@@ -124,7 +124,7 @@
       if (take > 0) { this.run.cons[id] = have + take; this.syncSlots(); }
       if (take < n) {
         const gold = this.addGold(Math.round(G.CONSUMABLES[id].price * 0.35 * (n - take) / (1 + this.g('gold'))));
-        if (!quiet) this.toast('No room in the backpack: ' + G.CONSUMABLES[id].name + ' sold for ' + gold + ' gold', 'gold');
+        if (!quiet) this.toast('Backpack full: ' + G.CONSUMABLES[id].name + ' sold, +' + gold + ' gold', 'gold');
       }
       return take;
     }
@@ -139,7 +139,7 @@
       let up = 0;
       while (run.cap < BAL.RENOWN_CAP && run.renown >= this.renownNeed()) { run.renown -= this.renownNeed(); run.cap++; up++; }
       if (run.cap >= BAL.RENOWN_CAP) run.renown = 0;
-      if (up) { this.toast('Renown grows: +' + up + ' squad capacity', 'gold'); this.sim.recalcTeam(); }
+      if (up) { this.toast('Renown: +' + up + ' squad place' + (up > 1 ? 's' : ''), 'gold'); this.sim.recalcTeam(); }
     }
 
     // ---------------------------------------------------------------- run setup
@@ -202,7 +202,7 @@
       this.sim.recalcTeam();
       u.hp = u.maxHp;
       this.updateFrontRow();
-      if (!quiet) this.toast(name + ' the ' + u.def.name + ' joins the march', 'good');
+      if (!quiet) this.toast(name + ' the ' + u.def.name + ' joins', 'good');
       if (this.state === 'poi') this.enterLeft(u);
       return u;
     }
@@ -537,7 +537,7 @@
     tryPhoenix(u) {
       return false;                        // nothing cheats death any more
     }
-    onAfflict(u, id) { this.toast(u.name + ' is ' + G.AFFLICTIONS[id].name, 'bad'); }
+    onAfflict(u, id) { this.toast(u.name + ': ' + G.AFFLICTIONS[id].name, 'bad'); }
     onKill(src, t) {
       const kh = this.g('killHaste');
       if (kh && src && src.team === 0 && !src.summon && !src.dead) this.sim.haste(src, 1 + kh, 4);
@@ -561,7 +561,7 @@
     }
     onUnitDown(u) {
       this.run.downs = (this.run.downs || 0) + 1;
-      this.toast(u.name + ' the ' + u.def.name + ' is struck down!', 'bad');
+      this.toast(u.name + ' is down', 'bad');
       this.fire('down', u);
       this.sim.recalcTeam();
     }

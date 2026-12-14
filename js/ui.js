@@ -23,18 +23,18 @@
   const MSHORT = { atk: 'Attack', abil: 'Ability', dot: 'Burn/poison', sum: 'Summon', oth: 'Other' };
   function fmt(v) { return v >= 100000 ? (v / 1000).toFixed(0) + 'k' : v >= 10000 ? (v / 1000).toFixed(1) + 'k' : String(Math.round(v)); }
   const WHY = {
-    none: 'You have none left.',
-    stop: 'Not at a stop: it would wear off before the road resumes.',
-    field: 'No enemy has reached the field yet.',
-    noneed: 'Nobody needs it right now.',
-    noneed1: 'That soldier has no scars to mend.',
-    noneed2: 'That soldier is not hurt.',
+    none: 'None left.',
+    stop: 'Not at a stop: it would wear off.',
+    field: 'No enemy on the field yet.',
+    noneed: 'No one needs it.',
+    noneed1: 'No scars to mend.',
+    noneed2: 'Not hurt.',
     active: 'Already in effect.',
-    march: 'Only on the open road, with most of the stage still ahead.',
-    pact: 'Your pact forbids these items until it is fulfilled.',
+    march: 'Only early on the open road.',
+    pact: 'Forbidden by your pact.',
   };
   const IMMUNE = { stun: 'stuns', fear: 'fear', charm: 'charm', root: 'roots', knock: 'knockback', burn: 'burning', poison: 'poison', silence: 'silence', slow: 'slows' };
-  const PREFER = { back: ['Hunter', 'goes for the rear ranks'], weak: ['Finisher', 'goes for the weakest foe in reach'], busy: ['Opportunist', 'goes for foes that are busy fighting someone else'] };
+  const PREFER = { back: ['Hunter', 'goes for the rear ranks'], weak: ['Finisher', 'goes for the weakest foe in reach'], busy: ['Opportunist', 'goes for foes busy with someone else'] };
 
   function hpBar(u) {
     const base = u.baseMaxHp || u.maxHp || 1, f = u.down ? 0 : Math.max(0, Math.min(1, u.hp / base)), s = u.team === 0 ? Math.min(1, u.scar) : 0;
@@ -58,14 +58,14 @@
   // ---- what a unit is and does, in words (shared by the hover tooltip and the squad screen)
   function onHitText(o) {
     const p = [];
-    if (o.slow) p.push('slows by ' + pct(o.slow[0]) + ' for ' + sec(o.slow[1]));
+    if (o.slow) p.push('slows ' + pct(o.slow[0]) + ' for ' + sec(o.slow[1]));
     if (o.stun) p.push(pct(o.stun[0]) + ' chance to stun for ' + sec(o.stun[1]));
-    if (o.burn) p.push('sets the target burning for ' + sec(o.burn[1]));
+    if (o.burn) p.push('burns for ' + sec(o.burn[1]));
     if (o.poison) p.push('poisons for ' + sec(o.poison[1]));
-    if (o.knock) p.push('knocks the target back');
+    if (o.knock) p.push('knocks back');
     if (o.rot) p.push('its wounds scar ' + pct(o.rot - 1) + ' more');
-    if (o.afflict) p.push(pct(o.afflict[1]) + ' chance to leave ' + G.AFFLICTIONS[o.afflict[0]].name + ' (' + G.AFFLICTIONS[o.afflict[0]].desc + ')');
-    if (o.vuln) p.push('the target takes ' + pct(o.vuln[0] - 1) + ' more damage for ' + sec(o.vuln[1]));
+    if (o.afflict) p.push(pct(o.afflict[1]) + ' chance of ' + G.AFFLICTIONS[o.afflict[0]].name + ' (' + G.AFFLICTIONS[o.afflict[0]].desc + ')');
+    if (o.vuln) p.push('target takes +' + pct(o.vuln[0] - 1) + ' damage for ' + sec(o.vuln[1]));
     return p.join('; ');
   }
   function auraText(a) {
@@ -80,44 +80,44 @@
   function traits(u) {
     const d = u.def, t = [];
     if (u.champ) {
-      const c = u.champ, p = ['three times the health, hits 45% harder'];
-      if (c.hp) p.push('even more health');
-      if (c.lifesteal) p.push('heals from the wounds it deals');
-      if (c.as && !c.speed) p.push('attacks ' + pct(c.as - 1) + ' faster');
-      if (c.speed) p.push('moves ' + pct(c.speed - 1) + ' and attacks ' + pct((c.as || 1) - 1) + ' faster');
-      if (c.guard) p.push('braces now and then: half damage for a few seconds');
-      if (c.regen) p.push('regenerates ' + pct(c.regen) + ' health a second');
+      const c = u.champ, p = ['3x health, +45% damage'];
+      if (c.hp) p.push('more health');
+      if (c.lifesteal) p.push('life steal');
+      if (c.as && !c.speed) p.push('+' + pct(c.as - 1) + ' attack speed');
+      if (c.speed) p.push('+' + pct(c.speed - 1) + ' speed, +' + pct((c.as || 1) - 1) + ' attack speed');
+      if (c.guard) p.push('braces: half damage, briefly');
+      if (c.regen) p.push('regenerates ' + pct(c.regen) + ' a second');
       if (c.thorns) p.push('returns ' + pct(c.thorns) + ' of melee damage');
       t.push(['Champion - ' + c.name, p.join(', ')]);
     }
-    if (d.flying) t.push(['Flying', 'crosses over the battle line; most ground hazards pass beneath it']);
-    if (d.cleave) t.push(['Cleave', 'every blow also hits those standing close to the target']);
-    if (d.proj && d.proj.aoe) t.push(['Explosive shot', 'bursts over an area' + (d.proj.knock ? ' and throws its victims back' : '')]);
-    if (d.proj && d.proj.pierce) t.push(['Piercing shot', 'passes through several enemies' + (d.proj.apierce ? ' and ignores ' + pct(d.proj.apierce) + ' of their armor' : '')]);
+    if (d.flying) t.push(['Flying', 'flies over the line and most hazards']);
+    if (d.cleave) t.push(['Cleave', 'blows also hit those beside the target']);
+    if (d.proj && d.proj.aoe) t.push(['Explosive shot', 'bursts over an area' + (d.proj.knock ? ', knocking back' : '')]);
+    if (d.proj && d.proj.pierce) t.push(['Piercing shot', 'passes through several foes' + (d.proj.apierce ? ', ignores ' + pct(d.proj.apierce) + ' armor' : '')]);
     if (d.range <= 60 && d.reach > 12) t.push(['Long reach', 'strikes from behind the first rank']);
     if (d.antiLarge) t.push(['Giant-killer', '+' + pct(d.antiLarge - 1) + ' damage to large foes and riders']);
-    if (d.brace) t.push(['Brace', 'stops a charge dead on contact']);
+    if (d.brace) t.push(['Brace', 'stops charges dead']);
     if (d.vsTag) t.push(['Bane', Object.keys(d.vsTag).map(function (k) { return '+' + pct(d.vsTag[k] - 1) + ' vs ' + (k === 'summon' ? 'summoned' : k); }).join(', ')]);
-    if (d.riposte) t.push(['Riposte', pct(d.riposte) + ' chance to strike back when hit in melee']);
-    if (d.frenzy) t.push(['Frenzy', 'attacks faster the more it is hurt (up to +' + pct(d.frenzy) + ')']);
-    if (d.pack) t.push(['Shoulder to shoulder', '+' + pct(d.pack.per) + ' damage for every other soldier in the squad (max +' + pct(d.pack.max) + ')']);
-    if (d.avenge) t.push(['Take up the sword', '+' + pct(d.avenge.dmg) + ' damage and +' + pct(d.avenge.as) + ' attack speed each time one of your soldiers falls in this battle' + (u.avN ? ' (now ' + u.avN + ' of ' + d.avenge.max + ')' : ' (up to ' + d.avenge.max + ' times)')]);
-    if (d.income) t.push(['Requisition', 'earns ' + d.income + ' gold after every battle']);
-    if (d.grow) t.push(['Promising', 'becomes a ' + G.UNITS[d.grow.into].name + ' after ' + d.grow.legs + ' stages' + (u.team === 0 && !u.summon ? ' (' + Math.max(0, d.grow.legs - u.grown) + ' to go)' : '')]);
+    if (d.riposte) t.push(['Riposte', pct(d.riposte) + ' chance to strike back in melee']);
+    if (d.frenzy) t.push(['Frenzy', 'faster the more it is hurt (up to +' + pct(d.frenzy) + ')']);
+    if (d.pack) t.push(['Shoulder to shoulder', '+' + pct(d.pack.per) + ' damage per other soldier (max +' + pct(d.pack.max) + ')']);
+    if (d.avenge) t.push(['Take up the sword', '+' + pct(d.avenge.dmg) + ' damage, +' + pct(d.avenge.as) + ' attack speed per ally fallen this battle' + (u.avN ? ' (now ' + u.avN + '/' + d.avenge.max + ')' : ' (max ' + d.avenge.max + ')')]);
+    if (d.income) t.push(['Requisition', '+' + d.income + ' gold after each battle']);
+    if (d.grow) t.push(['Promising', 'becomes a ' + G.UNITS[d.grow.into].name + ' after ' + d.grow.legs + ' stages' + (u.team === 0 && !u.summon ? ' (' + Math.max(0, d.grow.legs - u.grown) + ' left)' : '')]);
     if (d.companion) t.push(['Companion', 'a ' + G.UNITS[d.companion].name + ' fights at its side']);
     if (d.resurrect) t.push(['Intercession', 'once a battle, saves a dying ally']);
-    if (d.rebirth) t.push(['Rebirth', 'once a battle, rises from death in a burst of flame']);
+    if (d.rebirth) t.push(['Rebirth', 'once a battle, rises again in flame']);
     if (d.noHeal) t.push(['Unliving', 'cannot be healed']);
-    if (d.minRange) t.push(['Siege engine', 'cannot fire at enemies closer than ' + d.minRange]);
+    if (d.minRange) t.push(['Siege engine', 'cannot fire closer than ' + d.minRange]);
     if (d.scarRate && d.scarRate < 1) t.push(['Hardy', 'wounds scar ' + pct(1 - d.scarRate) + ' less']);
     if (d.suicide) t.push(['Volatile', 'runs at the line and blows itself up']);
     if (d.onDeath) {
       const od = d.onDeath;
       if (od.split) t.push(['Brood', 'bursts into ' + od.split.n + ' ' + G.ENEMIES[od.split.type].name + 's when killed']);
       if (od.explode) t.push(['Death burst', 'explodes when killed']);
-      if (od.buff) t.push(['Death cry', 'its death drives nearby allies into a fury']);
+      if (od.buff) t.push(['Death cry', 'its death enrages nearby allies']);
     }
-    if (d.enrage) t.push(['Enrage', 'below ' + pct(d.enrage.at) + ' health it attacks ' + pct(d.enrage.as - 1) + ' faster']);
+    if (d.enrage) t.push(['Enrage', 'below ' + pct(d.enrage.at) + ' health, +' + pct(d.enrage.as - 1) + ' attack speed']);
     if (d.prefer && PREFER[d.prefer]) t.push(PREFER[d.prefer]);
     if (u.onHit) for (const o of u.onHit) { const s = onHitText(o); if (s) t.push(['On hit', s]); }
     if (u.auras) for (const a of u.auras) t.push(['Aura', auraText(a)]);
@@ -127,7 +127,7 @@
   function conditions(u) {
     const s = [];
     const bad = function (x) { s.push('<span class="st bad">' + x + '</span>'); }, good = function (x) { s.push('<span class="st good">' + x + '</span>'); };
-    if (u.down) bad('Struck down - rises when the fighting ends');
+    if (u.down) bad('Down: rises after the battle');
     if (u.enraged) bad('Enraged');
     if (u.stun > 0) bad('Stunned ' + sec(u.stun));
     if (u.root > 0) bad('Rooted ' + sec(u.root));
@@ -145,7 +145,7 @@
     if (u.invisT > 0) good('Unseen');
     if (u.aDmg > 0) good('Inspired +' + pct(u.aDmg) + ' damage');
     if (u.aAs > 0) good('Quickened +' + pct(u.aAs));
-    if (u.aArmor > 0) good('Shielded by an ally +' + Math.round(u.aArmor) + ' armor');
+    if (u.aArmor > 0) good('Shielded +' + Math.round(u.aArmor) + ' armor');
     return s;
   }
   function statGrid(g, u) {
@@ -188,10 +188,10 @@
     if (foe) {
       title = (u.champ ? u.champ.name + ' ' : '') + d.name;
       const tags = d.tags.filter(function (t) { return t !== 'caster'; }).map(cap);
-      sub = (d.boss ? 'Lord of the land' : u.champ ? 'Champion' : u.summon ? 'Summoned enemy' : 'Enemy') + (tags.length ? ' &middot; ' + tags.join(' &middot; ') : '');
+      sub = (d.boss ? 'Lord' : u.champ ? 'Champion' : u.summon ? 'Summoned' : 'Enemy') + (tags.length ? ' &middot; ' + tags.join(' &middot; ') : '');
       col = d.boss ? '#ff6a5a' : u.champ ? '#ffd040' : '#ff9a8a';
     } else if (u.summon) {
-      title = d.name; sub = 'Summoned ally' + (u.life > 0 ? ' &middot; ' + Math.ceil(u.life) + 's left' : '');
+      title = d.name; sub = 'Summoned' + (u.life > 0 ? ' &middot; ' + Math.ceil(u.life) + 's left' : '');
       col = '#8fd0a0';
     } else {
       title = u.name + ' <small>the ' + d.name + '</small>';
@@ -201,7 +201,7 @@
     let h = '<h4>' + ic(d, 34) + title + '</h4><div class="tsub" style="color:' + col + '">' + sub + '</div>' + hpBar(u) + statGrid(g, u);
     const cond = conditions(u);
     if (!foe && !u.summon) {
-      if (u.scar > 0.005) cond.push('<span class="st bad">Scars -' + pct(u.scar) + ' max health' + (u.scar >= CFG.DOWN_SCAR ? ' - will die if struck down' : '') + '</span>');
+      if (u.scar > 0.005) cond.push('<span class="st bad">Scars -' + pct(u.scar) + ' max health' + (u.scar >= CFG.DOWN_SCAR ? ' &middot; dies if struck down' : '') + '</span>');
       for (const a of u.affl) cond.push('<span class="st bad">' + G.AFFLICTIONS[a].name + ': ' + G.AFFLICTIONS[a].desc + '</span>');
       if (u.forge > 0) cond.push('<span class="st good">Tempered x' + u.forge + '</span>');
     }
@@ -293,7 +293,7 @@
       });
       g.on('leg', function (leg) { self.hideOverlay(); self.buildMarks(leg); });
       g.on('boss', function (u) { R.lordEnter(u, 'Lord of ' + g.leg.biome.name.replace(/^The /, 'the '), (g.leg.biome.lord || LORD_COL[g.leg.biome.id]), function () { A.play('boss', 0); }); });
-      g.on('champion', function (u) { self.toast('A champion approaches: ' + u.champ.name + ' ' + u.def.name, 'bad'); A.play('champion', 0.5); });
+      g.on('champion', function (u) { self.toast('Champion: ' + u.champ.name + ' ' + u.def.name, 'bad'); A.play('champion', 0.5); });
       g.on('toast', function (t, k) { self.toast(t, k); });
       g.on('lost', function () { A.play('lost', 0.3); });
       g.on('item', function () { self.bagT = 0; });
@@ -366,11 +366,11 @@
       for (const r of rows) {
         let bar = '';
         for (const k of MKEYS) if (r.o[k] > 0) bar += '<i style="width:' + (r.o[k] / max * 100).toFixed(1) + '%;background:' + MCOL[k] + '"></i>';
-        h += '<div class="mt" data-tk="meter:' + r.id + '"><div class="l1"><span>' + (r.u ? ic(r.u.def, 18) + r.u.name : r.f ? '<span class="gone">' + ic(G.UNITS[r.f.type], 18) + '&dagger; ' + r.f.name + '</span>' : 'Items &amp; allies') + '</span><b>' + fmt(r.tot) + '</b></div><div class="bar">' + bar + '</div>' +
+        h += '<div class="mt" data-tk="meter:' + r.id + '"><div class="l1"><span>' + (r.u ? ic(r.u.def, 18) + r.u.name : r.f ? '<span class="gone">' + ic(G.UNITS[r.f.type], 18) + '&dagger; ' + r.f.name + '</span>' : 'Items and allies') + '</span><b>' + fmt(r.tot) + '</b></div><div class="bar">' + bar + '</div>' +
           '<div class="l2"><span class="h">+' + fmt(r.o.heal) + '</span>' + (r.u || r.f ? '<span class="t">-' + fmt(r.o.taken) + '</span>' : '') + '</div></div>';
       }
       if (!rows.length) h = '<div class="empty">No one is left.</div>';
-      const head = '<div class="mlegend">' + MKEYS.map(function (k) { return '<span><i style="background:' + MCOL[k] + '"></i>' + MSHORT[k] + '</span>'; }).join('') + '</div><div class="mhint">totals: damage &middot; <span class="h">+healing</span> &middot; <span class="t">-taken</span></div>';
+      const head = '<div class="mlegend">' + MKEYS.map(function (k) { return '<span><i style="background:' + MCOL[k] + '"></i>' + MSHORT[k] + '</span>'; }).join('') + '</div><div class="mhint">damage &middot; <span class="h">+healed</span> &middot; <span class="t">-taken</span></div>';
       return { head: head, rows: h };
     }
     renderEffects() {
@@ -434,7 +434,7 @@
       const form = !!u && !noPause && !this.auto && this.canForm() && (g.state === 'march' || this.movable(u));
       this.form = form; ui.form = form && this.movable(u);
       this.el.formhint.classList.toggle('hidden', !form);
-      if (form) this.el.formhint.innerHTML = '<span>' + (ui.form ? 'Click or drag to a post, or to another soldier to trade places.' : 'This one cannot be moved.') + '</span><button class="btn small primary">Done</button>';
+      if (form) this.el.formhint.innerHTML = '<span>' + (ui.form ? 'Drag or click to a post. Drop on a soldier to swap.' : 'Cannot be moved.') + '</span><button class="btn small primary">Done</button>';
       if (g.state === 'poi') {
         if (form) this.el.overlay.classList.add('ghost');            // the stop stays in view, out of the way, while the ranks are set
         else if (was) { g.save(); this.el.overlay.classList.remove('ghost'); this.refreshOverlay(); }
@@ -533,27 +533,27 @@
         const part = function (t, o) {
           const tot = o.atk + o.abil + o.dot + o.sum + o.oth;
           const line = function (k) { const v = o[k]; return v > 0.5 ? '<div class="mrow"><span><i style="background:' + MCOL[k] + '"></i>' + MNAME[k] + '</span><b>' + fmt(v) + '</b><em>' + (tot ? Math.round(v / tot * 100) : 0) + '%</em></div>' : ''; };
-          return '<div class="tsub">' + t + (u ? ' &middot; ' + Math.round(o.t) + 's in combat' : '') + '</div>' +
+          return '<div class="tsub">' + t + (u ? ' &middot; ' + Math.round(o.t) + 's fighting' : '') + '</div>' +
             '<div class="mrow tot"><span>Damage dealt</span><b>' + fmt(tot) + '</b><em></em></div>' + line('atk') + line('abil') + line('dot') + line('sum') + line('oth') +
             '<div class="mrow"><span><i style="background:#58d068"></i>Healing done</span><b>' + fmt(o.heal) + '</b><em></em></div>' +
             (u ? '<div class="mrow"><span><i style="background:#e85040"></i>Damage taken</span><b>' + fmt(o.taken) + '</b><em></em></div>' : '');
         };
-        return '<h4>' + (u ? u.name + ' <span class="dim">the ' + u.def.name + (f ? ' &middot; fallen at stage ' + (f.leg + 1) : '') + '</span>' : 'Items and unled allies') + '</h4>' + part('This battle', m.b) + part('Whole march', m.r);
+        return '<h4>' + (u ? u.name + ' <span class="dim">the ' + u.def.name + (f ? ' &middot; fell on stage ' + (f.leg + 1) : '') + '</span>' : 'Items and allies') + '</h4>' + part('This battle', m.b) + part('Whole march', m.r);
       }
       if (kind === 'cons' || kind === 'boon') {
         const c = G.CONSUMABLES[id];
         if (!c) return '';
         const n = g.run.cons[id] || 0;
         let h = '<h4>' + c.name + '</h4><div class="tsub" style="color:' + G.CONS_CATS[c.cat].col + '">' + G.CONS_CATS[c.cat].name + ' &middot; ' + c.tag + '</div><div>' + c.desc + '</div>';
-        if (kind === 'boon') return h + '<div class="ok">In effect for ' + Math.ceil(g.sim.boons[id] || 0) + 's more.</div>';
+        if (kind === 'boon') return h + '<div class="ok">' + Math.ceil(g.sim.boons[id] || 0) + 's left.</div>';
         if (g.run.stage[id]) h += '<div class="ok">In effect until the next stop.</div>';
-        if (n > 0) { const why = g.itemBlock(id); h += why ? '<div class="why">' + WHY[why] + '</div>' : '<div class="ok">' + (c.target ? 'Click to use on your most ' + (id === 'sip' ? 'wounded' : 'scarred') + ' soldier, or drag it onto a soldier to use it on that one.' : 'Click to use, or drag it onto the field.') + '</div>'; }
+        if (n > 0) { const why = g.itemBlock(id); h += why ? '<div class="why">' + WHY[why] + '</div>' : '<div class="ok">' + (c.target ? 'Click: your most ' + (id === 'sip' ? 'wounded' : 'scarred') + '. Or drag onto a soldier.' : 'Click, or drag onto the field.') + '</div>'; }
         return h;
       }
       if (kind === 'mod') {
-        return { ambush: '<h4>Hunted</h4><div>Hunters are on your trail: more warbands, led by champions, striking from the flanks.</div>',
+        return { ambush: '<h4>Hunted</h4><div>More warbands, led by champions, from the flanks.</div>',
           comet: '<h4>The Comet</h4><div>20% more enemies, 50% more gold.</div>',
-          escort: '<h4>Caravan escort</h4><div>25% more enemies on this stage. The caravan master pays on arrival.</div>' }[id] || '';
+          escort: '<h4>Caravan escort</h4><div>+25% enemies this stage. Paid on arrival.</div>' }[id] || '';
       }
       if (kind === 'relic') { const r = G.RELICS[id]; return r ? '<h4>' + r.name + '</h4><div>' + r.desc + '</div>' : ''; }
       return '';
@@ -610,6 +610,7 @@
       this.renownBar();
       this.set('relicv', run.relics.length);
       this.paceIcon();
+      this.cls('pausev', 'hidden', !(this.paused && march && !this.modalOpen));
       if (leg) {
         const bu = leg.bossUnit && !leg.bossUnit.dead ? leg.bossUnit : leg.guardUnit && !leg.guardUnit.dead ? leg.guardUnit : null;
         const showBoss = !!bu && march;

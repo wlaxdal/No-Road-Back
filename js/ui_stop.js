@@ -45,7 +45,7 @@
       if (!id) { h += '<div class="cell none" data-slot="' + i + '"></div>'; return; }
       const c = G.CONSUMABLES[id], s = st[i];
       h += '<div class="cell ' + (c.stage ? 'k-road' : 'k-now') + (s.off ? ' off' : '') + (s.live ? ' live' : '') + '" data-slot="' + i + '" data-id="' + id + '" data-tk="cons:' + id + '">' +
-        (IA() ? IA().img(id, 64) : '<span>' + c.name + '</span>') + '<b>x' + (run.cons[id] || 0) + '</b></div>';
+        (IA() ? IA().img(id, 64) : '<span>' + c.name + '</span>') + '<b>&times;' + (run.cons[id] || 0) + '</b></div>';
     });
     this.el.bag.innerHTML = h;
     this.el.bag.parentNode.style.setProperty('--rows', Math.ceil(slots.length / 2));
@@ -127,25 +127,32 @@
     this.stopView();
   };
   // what each kind of stop does, as a badge on its signpost: c badge colour, t text colour, p picture, s what the note says
-  const SWORDS = '<path d="M4 4l13 13M20 4L7 17M4.500 20l3.500-3.500M19.500 20L16 16.500" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/>';
   const DOES = {
-    healer: { c: '#b8383a', t: '#ff9a94', s: 'Every scar is mended there.', p: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>' },
-    shrine: { c: '#2a8a84', t: '#7fe0d8', s: 'A blessing can be won there.', p: '<path d="M12 2l2.900 6.600 7.100.700-5.400 4.800 1.600 7L12 17.400l-6.200 3.700 1.600-7L2 9.300l7.100-.700z"/>' },
-    camp: { c: '#cc561c', t: '#ffb07a', s: 'One rest there: eat, drill or forage.', p: '<path d="M12 2c1 4 6 6.500 6 12a6 6 0 0 1-12 0c0-2.500 1.200-4 2.500-5.500.300 2 1.200 3 2.200 3.300C10 8.500 10.500 5 12 2z"/>' },
-    altar: { c: '#5a3a94', t: '#c0a0f4', s: 'A pact can be sworn there: suffer now, gain later.', p: '<path d="M12 2c4 6 7 9.300 7 13a7 7 0 0 1-14 0c0-3.700 3-7 7-13z"/>' },
-    lair: { c: '#3a3530', t: '#e0d6c4', s: 'A beast can be fought there for its hoard.', p: SWORDS },
-    moneylender: { c: '#3d8a48', t: '#9ce0a4', s: 'Gold can be invested or borrowed there.', p: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.200" fill="none" stroke="#3d8a48" stroke-width="2"/>' },
-    boss: { c: '#a02a22', t: '#ff9a94', s: 'A battle to the death with the lord.', p: SWORDS },
-    unknown: { c: '#6a6258', t: '#d8d0c0', s: '', p: '<path d="M8 9a4 4 0 1 1 6.200 3.300c-1.400 1-2.200 1.700-2.200 3.200" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round"/><circle cx="12" cy="19.500" r="1.700"/>' },
+    healer: { c: '#b8383a', t: '#ff9a94', s: 'Mends every scar.', p: 'cross' },
+    shrine: { c: '#2a8a84', t: '#7fe0d8', s: 'A blessing to win.', p: 'star' },
+    camp: { c: '#cc561c', t: '#ffb07a', s: 'One rest: eat, drill or forage.', p: 'flame' },
+    altar: { c: '#5a3a94', t: '#c0a0f4', s: 'Swear a pact: suffer now, gain later.', p: 'drop' },
+    lair: { c: '#4a4038', t: '#e0d6c4', s: 'Fight a beast for its hoard.', p: 'swords' },
+    moneylender: { c: '#3d8a48', t: '#9ce0a4', s: 'Invest or borrow gold.', p: 'coin' },
+    boss: { c: '#a02a22', t: '#ff9a94', s: 'A battle to the death.', p: 'skull' },
+    unknown: { c: '#6a6258', t: '#d8d0c0', s: '', p: 'question' },
   };
   P.showRoads = function () { this.stopSel = null; this.stopView(); };
   P.showPanel = function () { this.stopView(); };
   P.refreshOverlay = function () { if (this.g.state === 'poi' && !this.form) this.stopView(); };
 
-  const tile = function (pic, tag, n) { return pic + (n > 1 ? '<i class="n">x' + n + '</i>' : '') + (tag ? '<span class="pr">' + tag + '</span>' : ''); };
-  const act = function (pic, name, sub) { return (pic.charAt(0) === '<' ? pic : '<em class="gl">' + pic + '</em>') + '<span class="at"><b>' + name + '</b>' + (sub ? '<i>' + sub + '</i>' : '') + '</span>'; };
+  const tile = function (pic, tag, n) { return pic + (n > 1 ? '<i class="n">&times;' + n + '</i>' : '') + (tag ? '<span class="pr">' + tag + '</span>' : ''); };
+  const gl = function (pic, col, cls) { col = col || (!cls && G.ICON_TINT[pic]) || ''; return '<em class="gl' + (cls ? ' ' + cls : '') + '"' + (col ? ' style="color:' + col + '"' : '') + '>' + (G.ICONS[pic] ? G.icon(pic) : pic) + '</em>'; };
+  const act = function (pic, name, sub) { return (pic.charAt(0) === '<' ? pic : gl(pic)) + '<span class="at"><b>' + name + '</b>' + (sub ? '<i>' + sub + '</i>' : '') + '</span>'; };
   const price = function (n, can) { return '<span class="g' + (can ? '' : ' no') + '"><i class="coin"></i>' + n + '</span>'; };
 
+  // a stop's offers arrive once, then float and glow on through every redraw a click makes: --el is how long they
+  // have stood, --ph the clock their motions keep (so a redraw picks each one up where it was), --n how many there are
+  P.optsClock = function (p, opts) {
+    const now = performance.now();
+    if (this.optsFor !== p) { this.optsFor = p; this.optsAt = now; }
+    return '--ph:' + (now / 1000).toFixed(3) + ';--el:' + ((now - this.optsAt) / 1000).toFixed(3) + ';--n:' + (opts.split('class="fb act').length - 1);
+  };
   P.stopView = function () {
     const g = this.g, run = g.run, self = this;
     if (g.state !== 'poi' || !run) return;
@@ -171,7 +178,7 @@
       if (self.did(g.buyRelic(p), 'relic')) self.fly(r, document.getElementById('chipRelics'), src);
     };
 
-    let opts = '', title = '', sub = '', cap = '', wares = '', acts = '', pills = '', heads = '', shopRe = '', relicW = '';
+    let opts = '', okind = '', title = '', sub = '', cap = '', wares = '', acts = '', pills = '', heads = '', shopRe = '', relicW = '';
     if (p) {
       const D = G.POI[p.type];
       title = D ? D.name : ''; sub = D ? D.desc : '';
@@ -180,8 +187,8 @@
         if (!(o.left > 0)) { wares += '<div class="fb ware sold"></div>'; return; }      // bought: its place stays, empty
         const c = G.CONSUMABLES[o.id], cat = G.CONS_CATS[c.cat], have = run.cons[o.id] || 0, room = g.canCarry(o.id), can = run.gold >= o.price && room;
         wares += fb('c' + i, 'ware ' + (c.stage ? 'k-road' : 'k-now'), tile(ia ? ia.img(o.id, 46) : esc(c.name), price(o.price, can), o.left), {
-          pop: '<h4>' + c.name + '</h4><div class="k" style="color:' + (c.stage ? '#8fd88a' : '#8cc0f0') + '">' + (c.stage ? 'Lasts until the next stop' : c.dur ? 'Lasts ' + c.dur + 's' : 'Used at once') + ' &middot; ' + c.tag + '</div><p>' + c.fx + '</p><div class="s">' + o.left + ' left' + (have ? ' &middot; you carry ' + have : '') + '</div>',
-          go: 'buy', cost: o.price, why: !room ? (have ? 'You carry as many as fit.' : 'Your backpack is full.') : run.gold < o.price ? 'Not enough gold.' : '', act: buyCons(i), dim: !can,
+          pop: '<h4>' + c.name + '</h4><div class="k" style="color:' + (c.stage ? 'var(--road)' : 'var(--now)') + '">' + (c.stage ? 'Until the next stop' : c.dur ? c.dur + ' seconds' : 'Instant') + ' &middot; ' + c.tag + '</div><p>' + G.glyphs(c.fx) + '</p><div class="s">' + o.left + ' left' + (have ? ' &middot; carrying ' + have : '') + '</div>',
+          go: 'buy', cost: o.price, why: !room ? (have ? 'Carrying the most.' : 'Backpack full.') : run.gold < o.price ? 'Not enough gold.' : '', act: buyCons(i), dim: !can,
         });
       });
       if (p.relic && !p.relic.sold) {
@@ -193,54 +200,58 @@
       }
       if (p.cons) {
         const rc = g.shopRerollCost(p);
-        shopRe = '<button class="fb reroll shop' + (run.gold >= rc ? '' : ' dim') + '" data-a="rerollshop" title="' + (p.shop === 'stage' ? 'Have the smith lay out a fresh set of supplies (the relic stays)' : 'Send the items away and see what else there is (the relic stays)') + '"><em>&#8635;</em>' + price(rc, run.gold >= rc) + '</button>';
+        shopRe = '<button class="fb reroll shop' + (run.gold >= rc ? '' : ' dim') + '" data-a="rerollshop" title="New wares (the relic stays)"><em>' + G.icon('reroll') + '</em>' + price(rc, run.gold >= rc) + '</button>';
       }
       // ---- what each kind of stop does
       if (p.type === 'camp') {
         if (!p.used) {
+          okind = 'camp';
           const camp = function (k, pic, name, text, snd) {
-            opts += fb('camp' + k, 'act', act(pic, name, fx({ eat: '+3% max health for every soldier, for the rest of the march', drill: '+3% damage for every soldier, for the rest of the march', forage: '+' + Math.round((45 + 9 * run.legsDone) * (1 + g.g('gold'))) + ' gold, right away' }[k])), { pop: '<h4>' + name + '</h4><p>' + text + '</p><div class="s">One of the three, once.</div>', go: name.toLowerCase(), act: function () { self.did(g.campAction(p, k), snd); } });
+            opts += fb('camp' + k, 'act', act(pic, name, fx({ eat: '+3% max health, all soldiers, permanent', drill: '+3% damage, all soldiers, permanent', forage: '+' + Math.round((45 + 9 * run.legsDone) * (1 + g.g('gold'))) + ' gold' }[k])), { pop: '<h4>' + name + '</h4><p>' + text + '</p><div class="s">One rest per camp.</div>', go: name.toLowerCase(), act: function () { self.did(g.campAction(p, k), snd); } });
           };
-          camp('eat', '&#9829;', 'Eat', '&#9829; Every soldier gains +3% maximum health for the rest of the march.', 'aheal');
-          camp('drill', '&#9876;', 'Drill', '&#9876; Every soldier deals +3% damage for the rest of the march.', 'levelup');
-          camp('forage', '&#10047;', 'Forage', 'Gain ' + Math.round((45 + 9 * run.legsDone) * (1 + g.g('gold'))) + ' gold right away.', 'levelup');
+          camp('eat', 'heart', 'Eat', 'A hot meal and a long sleep.', 'aheal');
+          camp('drill', 'swords', 'Drill', 'Drill until the arms ache.', 'levelup');
+          camp('forage', 'leaf', 'Forage', 'Strip the countryside.', 'levelup');
         }
       } else if (p.type === 'event') {
         const info = g.eventInfo(p), free = G.freeEvent(p.ev);
         title = info.title; sub = '';
         cap = p.done || free ? '' : info.text;
         // a shrine or the altar: three offers as pictures, and the card on each says what it does
-        if (!p.done && free) info.choices.forEach(function (c, i) {
-          const can = !c.dis, pic = c.relic && ia ? ia.relicImg(c.relic, 46) : '<em class="gl" style="color:' + (c.col || '#e9d5ff') + '">' + (c.pic || '&#9733;') + '</em>';
-          opts += fb('ev' + i, 'act', act(pic, esc(c.label), fx(c.sub, c.bad, c.cost)), {
-            pop: '<h4>' + esc(c.label) + '</h4><p>' + c.hint + '</p><div class="s">One of the three, once.</div>', go: 'choose', why: c.dis || '', dim: !can,
-            act: function () { if (g.eventChoose(p, i)) { A.play('ui_pick', 0); self.stopSel = null; } },
+        if (!p.done && free) {
+          okind = p.ev === 'altar' ? 'pact' : p.ev === 'lair' ? 'lair' : p.ev === 'moneylender' ? 'lender' : 'shrine';
+          info.choices.forEach(function (c, i) {
+            const can = !c.dis, pic = c.relic && ia ? ia.relicImg(c.relic, 46) : gl(c.pic || 'star', c.col || '#e9d5ff');
+            opts += fb('ev' + i, 'act', act(pic, esc(c.label), fx(c.sub, c.bad, c.cost)), {
+              pop: '<h4>' + esc(c.label) + '</h4><p>' + c.hint + '</p><div class="s">Choose one.</div>', go: 'choose', why: c.dis || '', dim: !can,
+              act: function () { if (g.eventChoose(p, i)) { A.play('ui_pick', 0); self.stopSel = null; } },
+            });
           });
-        });
+        }
         else if (!p.done) info.choices.forEach(function (c, i) {
           pills += fb('ev' + i, 'pill', esc(c.label), { pop: (c.hint ? '<p>' + c.hint + '</p>' : '<p>' + esc(c.label) + '</p>'), go: 'choose', why: c.dis || '', dim: !!c.dis, act: function () { if (g.eventChoose(p, i)) A.play('ui_pick', 0); } });
         });
         else if (g.fight) pills += '<button class="fb pill go" data-a="go">To arms!</button>';
       } else if (p.type === 'reward') {
-        title = p.title; sub = '';
+        title = p.title; sub = ''; okind = 'spoils';
         p.options.forEach(function (o, i) {
           const l = g.rewardLabel(o);
           const pic = !ia ? '' : o.kind === 'relic' ? ia.relicImg(o.id, 46) : o.kind === 'cons' ? ia.img(o.id, 46) : o.kind === 'unit' ? '<img class="iic" alt="" style="width:46px;height:46px" src="' + G.Fig.icon(o.id, 46) + '">' :
-            (o.kind === 'gold' ? '<em class="gl gold">&#9679;</em>' : o.kind === 'renown' ? '<em class="gl">&#9733;</em>' : '<em class="gl">&#10010;</em>');
+            (o.kind === 'gold' ? gl('coin', '', 'gold') : o.kind === 'renown' ? gl('star', 'var(--gold)') : gl('cross', 'var(--good)'));
           const full = o.kind === 'unit' && g.headcount() >= g.cap;
-          const eff = o.kind === 'gold' ? '+' + Math.round(o.amt * (1 + g.g('gold'))) + ' gold, right away' : o.kind === 'renown' ? '+' + o.amt + ' renown, towards the next squad place' : o.kind === 'unit' ? 'Joins your squad. ' + l.desc : l.desc;
-          opts += fb('rw' + i, 'act', act(pic || '<em class="gl">&#9733;</em>', o.kind === 'gold' ? 'Gold' : o.kind === 'renown' ? 'Renown' : l.title, fx(eff, full ? 'Your squad is full' : '')), {
+          const eff = o.kind === 'gold' ? '+' + Math.round(o.amt * (1 + g.g('gold'))) + ' gold' : o.kind === 'renown' ? '+' + o.amt + ' renown' : o.kind === 'unit' ? 'Joins the squad' : l.desc;
+          opts += fb('rw' + i, 'act', act(pic || gl('star'), o.kind === 'gold' ? 'Gold' : o.kind === 'renown' ? 'Renown' : l.title, fx(eff, full ? 'Squad full' : '')), {
             pop: '<h4>' + l.title + '</h4><div class="k">' + (o.kind === 'relic' ? KIND[G.RELICS[o.id].kind] : l.sub) + '</div><p>' + l.desc + '</p>' + (o.kind === 'unit' ? '<div class="s">' + defStats(G.UNITS[o.id], o.level || 1) + '</div>' : ''),
-            go: 'take', why: full ? 'Your squad is full.' : '', dim: full, act: function () { const r = g.takeReward(p, i); if (r === true) { A.play('loot', 0); self.leave(); } else self.did(r); },
+            go: 'take', why: full ? 'Squad full.' : '', dim: full, act: function () { const r = g.takeReward(p, i); if (r === true) { A.play('loot', 0); self.leave(); } else self.did(r); },
           });
         });
         pills += '<button class="fb pill" data-a="go">Take nothing</button>';
       } else if (p.type === 'sanctuary') {
         if (!p.taken) {
-
+          okind = 'sanct';
           p.relics.forEach(function (id, i) {
             const r = G.RELICS[id];
-            opts += fb('sx' + i, 'act', act(ia ? ia.relicImg(id, 46) : '&#9733;', r.name, fx(r.desc)), {
+            opts += fb('sx' + i, 'act', act(ia ? ia.relicImg(id, 46) : 'star', r.name, fx(r.desc)), {
               pop: '<h4>' + r.name + '</h4><div class="k" style="color:' + KCOL[r.kind] + '">' + KIND[r.kind] + '</div><p>' + r.desc + '</p>', go: 'take',
               act: function (el) { const rc = el ? el.getBoundingClientRect() : null, src = ia ? ia.relicIcon(id, 46) : ''; if (g.takeRelic(p, i)) { A.play('relic', 0); g.save(); self.fly(rc, document.getElementById('chipRelics'), src); } },
             });
@@ -260,12 +271,12 @@
         const d = G.UNITS[o.unit], tc = TC(d.tier), can = run.gold >= o.price && !full, pf = face(o.unit, 92) || standing(o.unit);
         row += fb('u' + i, 'ware unit', tile('<img class="iic" alt="" style="width:46px;height:46px;--tc:' + tc + '" src="' + pf + '">', price(o.price, can)), {
           pop: '<h4>' + d.name + '</h4><div class="k" style="color:' + tc + '">' + G.TIERS[d.tier].name + ' &middot; ' + G.ROLE_NAMES[d.role] + '</div><div class="s">' + defStats(d, o.level) + '</div><p>' + (d.adesc || d.desc) + '</p>',
-          go: 'hire', cost: o.price, why: full ? 'Your squad is full (' + g.cap + ').' : run.gold < o.price ? 'Not enough gold.' : '', dim: !can,
+          go: 'hire', cost: o.price, why: full ? 'Squad full.' : run.gold < o.price ? 'Not enough gold.' : '', dim: !can,
           act: function (el) { const r = el ? el.getBoundingClientRect() : null; if (self.did(g.buyUnit(m, i), 'ui_recruit')) self.flyHire(r, pf); },
         });
       });
       const rc = g.rerollCost(m);
-      muster = '<div class="swares hire">' + row + '</div><button class="fb reroll shop' + (run.gold >= rc ? '' : ' dim') + '" data-a="reroll" title="Send these away and see who else is here"><em>&#8635;</em>' + price(rc, run.gold >= rc) + '</button>';
+      muster = '<div class="swares hire">' + row + '</div><button class="fb reroll shop' + (run.gold >= rc ? '' : ' dim') + '" data-a="reroll" title="New recruits"><em>' + G.icon('reroll') + '</em>' + price(rc, run.gold >= rc) + '</button>';
     }
 
     // ---- the roads onward
@@ -282,14 +293,14 @@
         const hire = !boss && r.known && !!G.HIRES[r.poi], sells = !boss && r.known && !!G.SELLS[r.poi];
         // what the stop itself does, in whichever corner of the sign is still free
         const dz = DOES[boss ? 'boss' : r.known ? r.poi : 'unknown'];
-        const does = dz ? '<i class="does ' + (!sells ? 'tr' : !hire ? 'tl' : 'br') + '" style="background:' + dz.c + '"><svg viewBox="0 0 24 24">' + dz.p + '</svg></i>' : '';
+        const does = dz ? '<i class="does ' + (!sells ? 'tr' : !hire ? 'tl' : 'br') + '" style="background:' + dz.c + '">' + G.icon(dz.p) + '</i>' : '';
         let pips = ''; for (let j = 0; j <= (boss ? 2 : r.danger); j++) pips += '<i></i>';
         const turn = roads.length === 3 ? (i - 1) * 50 : roads.length === 2 ? (i ? 45 : -45) : 0;
         const arrow = '<svg class="arw" viewBox="0 0 24 24" style="transform:rotate(' + turn + 'deg)"><path d="M12 2l8 9h-5v11H9V11H4z"/></svg>';
-        signs += fb('road' + i, 'sign', (ia ? ia.poiImg(boss ? 'boss' : r.known ? r.poi : 'unknown', 50) : '') + '<span class="dgr">' + arrow + '<span class="dg" style="--dc:' + dc + '">' + pips + '</span></span>' + (r.mod ? '<i class="mod">!</i>' : '') + (sells ? '<i class="sell"><svg viewBox="0 0 24 24"><path d="M9 2h6v2.2h-1.2v3.4c3.2 1.3 5.2 4.2 5.2 7.4 0 4-3 7-7 7s-7-3-7-7c0-3.2 2-6.1 5.2-7.4V4.2H9z"/></svg></i>' : '') + (hire ? '<i class="hire"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4.2"/><path d="M3.5 22c0-5.5 3.6-9 8.5-9s8.5 3.5 8.5 9z"/></svg></i>' : '') + does, {
-          pop: boss ? '<h4>' + r.bossName + '</h4><div class="k" style="color:' + dc + '">Lord of this land</div><p>Two warbands guard the approach, then the lord. The march does not halt until it reaches them.</p><div class="s doesl" style="color:' + dz.t + '">' + dz.s + '</div><div class="s">Beyond: a sanctuary, and a new land.</div>' :
-            '<h4>' + G.DANGER_NAME[r.danger] + (r.mod ? ' - ' + G.ROAD_MODS[r.mod].name : '') + '</h4><div class="k" style="color:' + dc + '">' + FOES[r.danger] + '</div><p>To <b>' + (r.known ? D.name : 'somewhere unknown') + '</b></p>',
-          go: boss ? 'face them' : 'take this road', act: function () { self.takeRoad(i); },
+        signs += fb('road' + i, 'sign', (ia ? ia.poiImg(boss ? 'boss' : r.known ? r.poi : 'unknown', 50) : '') + '<span class="dgr">' + arrow + '<span class="dg" style="--dc:' + dc + '">' + pips + '</span></span>' + (r.mod ? '<i class="mod">!</i>' : '') + (sells ? '<i class="sell">' + G.icon('flask') + '</i>' : '') + (hire ? '<i class="hire">' + G.icon('person') + '</i>' : '') + does, {
+          pop: boss ? '<h4>' + r.bossName + '</h4><div class="k" style="color:' + dc + '">Lord of this land</div><p>Two warbands, then the lord. No halt between.</p><div class="s">Beyond: a sanctuary and a new land.</div>' :
+            '<h4>' + G.DANGER_NAME[r.danger] + (r.mod ? ' &middot; ' + G.ROAD_MODS[r.mod].name : '') + '</h4><div class="k" style="color:' + dc + '">' + FOES[r.danger] + '</div><p>To <b>' + (r.known ? D.name : 'the unknown') + '</b></p>' + (r.known && dz && dz.s ? '<div class="s doesl" style="color:' + dz.t + '">' + dz.s + '</div>' : ''),
+          go: boss ? 'face them' : 'march', act: function () { self.takeRoad(i); },
         });
       });
     }
@@ -302,10 +313,10 @@
     if (wares || acts || relicW) h += '<div class="scol right">' + (wares ? '<div class="swares">' + wares + '</div>' + shopRe : '') + (relicW ? '<div class="swares relic">' + relicW + '</div>' : '') + (acts ? '<div class="sacts">' + acts + '</div>' : '') + '</div>';
     if (this.stopAnnounce && title) { this.stopAnnounce = false; const lb = document.getElementById('stoplabel'); lb.textContent = title.replace(/&amp;/g, '&').replace(/&#39;/g, "'"); lb.classList.remove('show'); void lb.offsetWidth; lb.classList.add('show'); }
     if (signs) h += '<div class="sroads">' + signs + '</div>';
-    h += '<div class="smid' + (signs || opts ? ' low' : '') + '">' + (cap ? '<div class="scap">' + cap + '</div>' : '') + (opts ? '<div class="sopts">' + opts + '</div>' : '') + (pills ? '<div class="spills">' + pills + '</div>' : '') + '</div>' + heads;
+    h += '<div class="smid' + (signs || opts ? ' low' : '') + '">' + (cap ? '<div class="scap">' + cap + '</div>' : '') + (opts ? '<div class="sopts o-' + okind + '" style="' + this.optsClock(p, opts) + '">' + opts + '</div>' : '') + (pills ? '<div class="spills">' + pills + '</div>' : '') + '</div>' + heads;
     const sel = this.stopSel && items[this.stopSel];
     if (!sel) this.stopSel = null;
-    else h += '<div class="pop">' + sel.pop + (sel.why ? '<div class="why">' + sel.why + '</div>' : '<div class="go">Click again to ' + sel.go + (sel.cost != null ? ' &middot; ' + coin(sel.cost) : '') + '</div>') + '</div>';
+    else h += '<div class="pop">' + sel.pop + (sel.why ? '<div class="why">' + sel.why + '</div>' : '<div class="go">Click again to ' + sel.go + (sel.cost != null ? coin(sel.cost) : '') + '</div>') + '</div>';
 
     const ov = this.el.overlay;
     ov.innerHTML = h;

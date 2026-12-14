@@ -107,16 +107,16 @@
   // ================================================================ POI catalogue
   G.POI = {
     recruit: { name: 'Mustering Post', icon: 'tent', desc: 'Sellswords and volunteers wait by the road, eager for coin.', retired: true },   // no longer a stop: there are recruits at every stop now
-    merchant: { name: 'Trading Post', icon: 'cart', desc: 'Goods of every kind, and soldiers looking for a banner to follow.' },
-    healer: { name: 'Healer\'s Tent', icon: 'cross', desc: 'The Sisters of the Lamp mend what battle has broken, and sell what keeps soldiers alive.' },
-    camp: { name: 'Campsite', icon: 'fire', desc: 'A defensible hollow. There is time for one thing before you must move on.' },
-    smith: { name: 'Field Forge', icon: 'anvil', desc: 'A travelling smith sells supplies for the road, and soldiers gather at his fire looking for work.' },
-    shrine: { name: 'War Shrine', icon: 'shrine', desc: 'The old gods of battle still listen here, and their keepers sell the means to make war.' },
+    merchant: { name: 'Trading Post', icon: 'cart', desc: 'Goods of every kind, and soldiers seeking a banner.' },
+    healer: { name: 'Healer\'s Tent', icon: 'cross', desc: 'The Sisters of the Lamp mend what battle breaks.' },
+    camp: { name: 'Campsite', icon: 'fire', desc: 'A sheltered hollow. Time for one thing.' },
+    smith: { name: 'Field Forge', icon: 'anvil', desc: 'Supplies for the road, and soldiers seeking work.' },
+    shrine: { name: 'War Shrine', icon: 'shrine', desc: 'The old gods of battle still listen here.' },
     altar: { name: 'Altar of Pacts', icon: 'altar', desc: 'Suffer now. Be rewarded later.' },
     lair: { name: 'Monster Lair', icon: 'skull', desc: 'Something guards a hoard.' },
     moneylender: { name: 'Moneylender', icon: 'coin', desc: 'Gold now, or gold later.' },
     event: { retired: true, name: 'Something on the Road', icon: 'question', desc: 'Who can say?' },
-    sanctuary: { name: 'Sanctuary', icon: 'star', desc: 'A moment of peace, and the spoils of a fallen lord.' },
+    sanctuary: { name: 'Sanctuary', icon: 'star', desc: 'Peace, and the spoils of a fallen lord.' },
   };
 
   P.poiWeights = function () {
@@ -338,7 +338,7 @@
         if (!b) for (const u of run.roster) if (!b || u.scar > b.scar) b = u;
         sim.mend(b, 1); if (this.state === 'poi' && !b.noRegen) b.hp = b.maxHp;
         one = b;
-        this.toast(b.name + ' the ' + b.def.name + ' is bandaged: scars mended', 'good');
+        this.toast(b.name + ': scars mended', 'good');
         break;
       }
       case 'kit': for (const u of run.roster) { sim.mend(u, 0.4); if (this.state === 'poi' && !u.noRegen) u.hp = u.maxHp; } break;
@@ -434,8 +434,8 @@
   P.rewardLabel = function (o) {
     if (o.kind === 'relic') return { title: G.RELICS[o.id].name, sub: 'Relic', desc: G.RELICS[o.id].desc };
     if (o.kind === 'gold') return { title: o.amt + ' gold', sub: 'Coin', desc: 'Cold, reliable coin.' };
-    if (o.kind === 'renown') return { title: o.amt + ' renown', sub: 'Fame', desc: 'Word of the deed travels ahead of you. Renown raises how many soldiers will follow your banner.' };
-    if (o.kind === 'mend') return { title: 'Field surgeons', sub: 'Mending', desc: 'Every soldier has ' + Math.round(o.amt * 100) + '% of their scars mended.' };
+    if (o.kind === 'renown') return { title: o.amt + ' renown', sub: 'Fame', desc: 'Word travels ahead. Renown adds squad places.' };
+    if (o.kind === 'mend') return { title: 'Field surgeons', sub: 'Mending', desc: 'Mends ' + Math.round(o.amt * 100) + '% of every soldier\'s scars.' };
     return { title: G.UNITS[o.id].name, sub: 'Recruit', desc: G.UNITS[o.id].adesc || G.UNITS[o.id].desc };
   };
 
@@ -446,7 +446,7 @@
   P.relicMatured = function (r) {
     const d = G.RELICS[r.id];
     if (r.id === 'dragon_egg') return;                    // handled each arrival (needs a free place)
-    this.toast(d.name + ' is fulfilled!', 'gold');
+    this.toast(d.name + ': fulfilled', 'gold');
     if (r.id === 'pact_hunted') this.panels.push(this.makeReward('The Chains Fall', 'You have carried the weight long enough. Claim your prize.', this.randomRelic(null, 3).map(id => ({ kind: 'relic', id }))));
   };
   P.arrive = function () {
@@ -468,7 +468,7 @@
     for (const u of run.roster.slice()) {
       if (!u.temp) continue;
       this.removeUnit(u); u.dead = true;
-      this.toast(u.name + ' the ' + u.def.name + ' has earned their coin and moves on', '');
+      this.toast(u.name + ' takes their pay and leaves', '');
     }
     sim.units = sim.units.filter(u => !u.dead);
     for (const u of run.roster) if (!u.temp) u.legs = (u.legs || 0) + 1;        // another stage marched under the banner
@@ -477,23 +477,23 @@
     if (egg && egg.c >= G.RELICS.dragon_egg.timer && this.headcount() < this.cap) {
       run.relics.splice(run.relics.indexOf(egg), 1);
       this.addRecruit('dragon', 1, true);
-      this.toast('The Dragon Egg hatches! A Dragon joins the march.', 'gold');
+      this.toast('The Dragon Egg hatches!', 'gold');
     }
     for (const k in run.mods) if (run.mods[k] > 0) run.mods[k]--;
-    if (run.mods.escortPay && !(run.mods.escort > 0)) { this.addGold(run.mods.escortPay); this.toast('The caravan master pays what he owes.', 'gold'); run.mods.escortPay = 0; }
+    if (run.mods.escortPay && !(run.mods.escort > 0)) { const got = this.addGold(run.mods.escortPay); this.toast('Escort paid: +' + got + ' gold', 'gold'); run.mods.escortPay = 0; }
     for (const u of run.roster.slice()) {
       if (u.def.grow) {
         u.grown++;
-        if (u.grown >= u.def.grow.legs) { const old = u.def.name; this.transform(u, u.def.grow.into); this.toast(u.name + ' the ' + old + ' is now a ' + u.def.name + '!', 'gold'); }
+        if (u.grown >= u.def.grow.legs) { const old = u.def.name; this.transform(u, u.def.grow.into); this.toast(u.name + ' becomes a ' + u.def.name, 'gold'); }
       }
     }
     this.refreshRelics();
     const it = this.g('interest');
     if (it) { const amt = Math.min(40, Math.floor(run.gold * it)); if (amt > 0) { run.gold += amt; run.goldEarned += amt; this.toast('Vault interest: +' + amt + ' gold', 'gold'); } }
-    if (run.invest && run.legsDone >= run.invest.due) { run.gold += run.invest.amt; this.toast('Your investment returns ' + run.invest.amt + ' gold', 'gold'); run.invest = null; }
+    if (run.invest && run.legsDone >= run.invest.due) { run.gold += run.invest.amt; this.toast('Investment returns: +' + run.invest.amt + ' gold', 'gold'); run.invest = null; }
     if (run.debt && run.legsDone >= run.debt.due) {
-      if (run.gold >= run.debt.amt) { run.gold -= run.debt.amt; this.toast('Debt of ' + run.debt.amt + ' gold repaid', ''); }
-      else { run.gold = 0; run.mods.ambush = 3; this.toast('You cannot pay. The collectors take everything - and send hunters.', 'bad'); }
+      if (run.gold >= run.debt.amt) { run.gold -= run.debt.amt; this.toast('Debt repaid: -' + run.debt.amt + ' gold', ''); }
+      else { run.gold = 0; run.mods.ambush = 3; this.toast('Debt unpaid: all gold taken, hunters sent', 'bad'); }
       run.debt = null;
     }
     this.healUp();
