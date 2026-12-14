@@ -9,6 +9,8 @@
   const pct = function (f) { return Math.round(f * 100) + '%'; };
   const sec = function (v) { return (Math.round(v * 10) / 10) + 's'; };
   const coin = function (n) { return '<span class="g"><i class="coin"></i>' + n + '</span>'; };
+  // an item's card, in a shop or in the backpack: its name with its picture, then who it works on, what it does and for how long
+  const itemCard = function (c) { return '<h4>' + c.name + G.icon(c.ico, 'ii hi', G.ICON_TINT[c.ico]) + '</h4><div class="ifx">' + c.fx + '</div>'; };
   const dot = function (c) { return '<span class="dot" style="background:' + c + '"></span>'; };
   // a unit's portrait where it has a drawn figure, else its colour
   const face = function (id, px) { return (G.Portrait && G.Portrait.icon(id, px)) || (G.Fig ? G.Fig.icon(id, px) : ''); };      // the portrait; failing that, the figure seen from above
@@ -543,12 +545,9 @@
       if (kind === 'cons' || kind === 'boon') {
         const c = G.CONSUMABLES[id];
         if (!c) return '';
-        const n = g.run.cons[id] || 0;
-        let h = '<h4>' + c.name + '</h4><div class="tsub" style="color:' + G.CONS_CATS[c.cat].col + '">' + G.CONS_CATS[c.cat].name + ' &middot; ' + c.tag + '</div><div>' + c.desc + '</div>';
-        if (kind === 'boon') return h + '<div class="ok">' + Math.ceil(g.sim.boons[id] || 0) + 's left.</div>';
-        if (g.run.stage[id]) h += '<div class="ok">In effect until the next stop.</div>';
-        if (n > 0) { const why = g.itemBlock(id); h += why ? '<div class="why">' + WHY[why] + '</div>' : '<div class="ok">' + (c.target ? 'Click: your most ' + (id === 'sip' ? 'wounded' : 'scarred') + '. Or drag onto a soldier.' : 'Click, or drag onto the field.') + '</div>'; }
-        return h;
+        // a dimmed cell already says it cannot be used now, and trying says why (see use)
+        if (kind === 'boon') return itemCard(c) + '<div class="ilft">' + G.icon('hourglass', 'ii', G.ICON_TINT.hourglass) + Math.ceil(g.sim.boons[id] || 0) + 's left</div>';
+        return itemCard(c);
       }
       if (kind === 'mod') {
         return { ambush: '<h4>Hunted</h4><div>More warbands, led by champions, from the flanks.</div>',
@@ -556,6 +555,17 @@
           escort: '<h4>Caravan escort</h4><div>+25% enemies this stage. Paid on arrival.</div>' }[id] || '';
       }
       if (kind === 'relic') { const r = G.RELICS[id]; return r ? '<h4>' + r.name + '</h4><div>' + r.desc + '</div>' : ''; }
+      if (kind === 'fx') return '<h4>In effect</h4><div>Click to see everything.</div>';
+      if (kind === 'bless') {
+        const b = g.run.bless || {}, p = [];
+        if (b.dmg) p.push('+' + pct(b.dmg) + ' damage'); if (b.hp) p.push('+' + pct(b.hp) + ' max health'); if (b.as) p.push('+' + pct(b.as) + ' attack speed');
+        return '<h4>Blessings</h4><div>All soldiers ' + p.join(', ') + '</div>';
+      }
+      if (kind === 'gold') {
+        const o = g.run[id]; if (!o) return '';
+        const n = Math.max(0, o.due - g.run.legsDone), when = n + (n === 1 ? ' stage' : ' stages');
+        return id === 'debt' ? '<h4>Debt</h4><div>' + o.amt + ' gold due in ' + when + '. Unpaid: all gold taken, and hunters.</div>' : '<h4>Investment</h4><div>Returns ' + o.amt + ' gold in ' + when + '.</div>';
+      }
       return '';
     }
     showTip(key) {
@@ -663,5 +673,5 @@
   };
 
   G.UI = UI;
-  G.uih = { $: $, TC: TC, pct: pct, coin: coin, dot: dot, ic: ic, kv: kv, hpBar: hpBar, unitName: unitName, woes: woes, defStats: defStats, traits: traits, abilityLines: abilityLines, conditions: conditions, WHY: WHY };
+  G.uih = { $: $, TC: TC, pct: pct, coin: coin, itemCard: itemCard, dot: dot, ic: ic, kv: kv, hpBar: hpBar, unitName: unitName, woes: woes, defStats: defStats, traits: traits, abilityLines: abilityLines, conditions: conditions, WHY: WHY };
 })(typeof window !== 'undefined' ? window : globalThis);

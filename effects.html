@@ -17,7 +17,7 @@
 <script>
 (function () {
   const V = G.Vfx, TAU = Math.PI * 2, CW = 220, CH = 170, COLS = 5;
-  const ITEMS = { draught: 'Healing Scroll', sip: 'Healing Draught', warhorn: 'War Horn', ironbark: 'Mending Tonic', quickoil: 'Quickening Oil', aegis: 'Aegis Scroll', bloodwine: 'Blood Wine', berserk: 'Berserker Brew', smoke: 'Smoke Bomb', salts: 'Smelling Salts', fireflask: 'Fire Flasks', frostbomb: 'Frost Bomb', thunder: 'Thunder Rune', holywater: 'Holy Water', bandage: 'Bandages', elixir: 'Elixir of Purity', whetstone: 'Whetstones', rivets: 'Armor Rivets', rations: 'Hearty Rations', swiftroot: 'Swiftroot' };
+  const ITEMS = { draught: 'Healing Scroll', sip: 'Healing Draught', warhorn: 'War Horn', ironbark: 'Mending Scroll', tonic: 'Mending Tonic', quickoil: 'Quickening Oil', aegis: 'Aegis Scroll', bloodwine: 'Blood Wine', berserk: 'Berserker Brew', smoke: 'Smoke Bomb', salts: 'Smelling Salts', fireflask: 'Fire Flasks', frostbomb: 'Frost Bomb', thunder: 'Thunder Rune', holywater: 'Holy Water', bandage: 'Bandages', elixir: 'Elixir of Purity', whetstone: 'Whetstones', rivets: 'Armor Rivets', rations: 'Hearty Rations', swiftroot: 'Swiftroot' };
   const IW = 440, IH = 300;
   const R = { parts: [], shake: 0, time: 0, camY: 0, all: true, game: { sim: { units: [], boons: {} } } };
   const sim = { projs: [], zones: [], beams: [] };

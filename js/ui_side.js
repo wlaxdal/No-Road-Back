@@ -3,7 +3,7 @@
 // Right: speed and menu, the backpack, dispatches and the damage meters behind a button each, and the song.
 (function (root) {
   'use strict';
-  const G = root.G, CFG = G.CFG, BAL = G.BAL, A = G.Audio, H = G.uih, $ = H.$;
+  const G = root.G, CFG = G.CFG, BAL = G.BAL, A = G.Audio, H = G.uih, $ = H.$, pct = H.pct;
   const P = G.UI.prototype;
   const ic = function (k) { return G.icon(k); };
   const face = function (id, px) { return (G.Portrait && G.Portrait.icon(id, px)) || (G.Fig ? G.Fig.icon(id, px) : ''); };
@@ -15,6 +15,9 @@
     const self = this;
     $('blog').innerHTML = ic('scroll'); $('bmeter').innerHTML = ic('meter');
     $('relico').insertAdjacentHTML('afterbegin', ic('relic'));
+    // the box of little pictures under the squad opens everything in effect (on the picture clicked, if one was)
+    const box = $('fxbox'); box.dataset.tk = 'fx:all';
+    box.addEventListener('click', function (e) { const t = e.target.closest ? e.target.closest('[data-tk]') : null; self.openEffects(t && t !== box ? t.dataset.tk : null); });
     const full = function () { document.removeEventListener('click', full, true); try { if (!document.fullscreenElement) self.fullscreen(); } catch (e) { /* not allowed here */ } };
     document.addEventListener('click', full, true);
     this.g.on('start', function () { self.fxSig = null; self.log = []; $('blog').classList.remove('new'); self.paceKey = null; });
@@ -74,7 +77,7 @@
     this.html('renownv', ic('star') + (max ? 'Max' : have + ' / ' + need));
     const w = (max ? 100 : Math.max(0, Math.min(100, have / Math.max(1, need) * 100))).toFixed(0) + '%';
     let hired = 0; for (const u of g.run.roster) if (u.temp) hired++;
-    this.html('capv', 'Squad <b>' + g.headcount() + '/' + g.cap + '</b>' + (hired ? ' <i>+' + hired + '</i>' : ''));
+    this.html('capv', G.icon('person', 'cico') + '<b>' + g.headcount() + '/' + g.cap + '</b>' + (hired ? ' <i>+' + hired + '</i>' : ''));
     if (this.cache.renw !== w) { this.cache.renw = w; $('renfill').style.width = w; }
   };
 
@@ -151,16 +154,82 @@
     if (m.ambush > 0) it.push(['mod:ambush', ic('swords'), m.ambush, 'bad']);
     if (m.comet > 0) it.push(['mod:comet', ic('star'), m.comet, 'bad']);
     if (m.escort > 0) it.push(['mod:escort', ic('person'), '', 'stage']);
-    if (run.debt) it.push(['', ic('coin'), Math.max(0, run.debt.due - run.legsDone), 'bad', 'Debt: ' + run.debt.amt + ' gold due in ' + Math.max(0, run.debt.due - run.legsDone) + ' stages']);
-    if (run.invest) it.push(['', ic('coin'), Math.max(0, run.invest.due - run.legsDone), 'stage', 'Investment: ' + run.invest.amt + ' gold in ' + Math.max(0, run.invest.due - run.legsDone) + ' stages']);
+    if (run.debt) it.push(['gold:debt', ic('coin'), Math.max(0, run.debt.due - run.legsDone), 'bad']);
+    if (run.invest) it.push(['gold:invest', ic('coin'), Math.max(0, run.invest.due - run.legsDone), 'stage']);
+    const b = run.bless || {};
+    if (b.dmg || b.hp || b.as) it.push(['bless:all', G.icon('star', '', G.ICON_TINT.star), '', '']);     // shrine blessings and camp drills, for good
     for (const r of run.relics) { const d = G.RELICS[r.id], left = d.timer > 0 && r.c < d.timer ? d.timer - r.c : 0; it.push(['relic:' + r.id, ia.relicIcon(r.id, 44), left || '', left ? 'bad' : '']); }
     let sig = '';
     for (const e of it) sig += e[0] + e[2] + e[3] + '|';
     if (sig === this.fxSig) return;
     this.fxSig = sig;
     let h = '';
-    for (const e of it) h += '<div class="fxi ' + e[3] + '"' + (e[0] ? ' data-tk="' + e[0] + '"' : '') + (e[4] ? ' title="' + e[4] + '"' : '') + '>' + (e[1].indexOf('data:') === 0 ? '<img alt="" src="' + e[1] + '">' : '<em>' + e[1] + '</em>') + (e[2] !== '' ? '<b>' + e[2] + '</b>' : '') + '</div>';
+    for (const e of it) h += '<div class="fxi ' + e[3] + '" data-tk="' + e[0] + '">' + (e[1].indexOf('data:') === 0 ? '<img alt="" src="' + e[1] + '">' : '<em>' + e[1] + '</em>') + (e[2] !== '' ? '<b>' + e[2] + '</b>' : '') + '</div>';
     this.el.effects.innerHTML = h;
+  };
+
+  // ================================================================ everything in effect, in one panel: a click on that box opens it
+  // Grouped by how long it lasts (seconds, to the next stop, a few stages, for good), then wounds. The edge of each card says
+  // whom it serves: green for you, red against you, amber both ways.
+  const stg = function (n) { return n + (n === 1 ? ' stage' : ' stages'); };
+  const bare = function (s) { return String(s).replace(/ (for [\d.]+s|until next stop)$/, ''); };     // an item's line, less how long: the badge says that
+  const glyph = function (k, col) { return G.icon(k, '', col || G.ICON_TINT[k]); };
+  const efCard = function (k, cls, pic, name, text, left, bar, note) {
+    return '<div class="efc ' + cls + '" data-k="' + k + '"><div class="efp">' + pic + '</div><div class="eft"><h4>' + name + '</h4>' + (text ? '<p>' + text + '</p>' : '') + (note ? '<div class="efn">' + note + '</div>' : '') + '</div>' +
+      (left ? '<b class="efd">' + left + '</b>' : '') + (bar != null ? '<i class="efb" style="width:' + (Math.max(0, Math.min(1, bar)) * 100).toFixed(0) + '%"></i>' : '') + '</div>';
+  };
+  const EFSEC = { now: 'Right now', stop: 'Until the next stop', soon: 'Next few stages', bless: 'Blessings', relic: 'Relics', wound: 'Wounds' };
+  P.openEffects = function (focus) {
+    const g = this.g, self = this;
+    if (!g.run || g.state === 'menu' || g.state === 'over') return;
+    const run = g.run, sim = g.sim, ia = G.ItemArt, m = run.mods || {}, b = run.bless || {};
+    const item = function (id) { return ia ? ia.img(id, 40, 'efi') : glyph('flask'); };
+    const who = function (u) { const s = face(u.def.id, 40); return s ? '<img class="efi" alt="" src="' + s + '">' : glyph('person'); };
+    const sec = { now: [], stop: [], soon: [], bless: [], relic: [], wound: [] }, tally = { good: 0, bad: 0, ev: 0 };
+    const add = function (s, k, cls, pic, name, text, left, bar, note) { tally[cls]++; sec[s].push(efCard(k, cls, pic, name, text, left, bar, note)); };
+    // items at work, for seconds
+    for (const id in sim.boons) { const c = G.CONSUMABLES[id]; add('now', 'boon:' + id, id === 'berserk' ? 'ev' : 'good', item(id), c.name, bare(c.fx), Math.ceil(sim.boons[id]) + 's', sim.boons[id] / (c.dur || 1)); }
+    for (const u of sim.units) if (u.team === 0 && !u.dead && u.tonicT > 0) { const c = G.CONSUMABLES.tonic; add('now', 'tonic:' + u.id, 'good', item('tonic'), c.name, bare(c.fx).replace(/^One /, u.name + ' '), Math.ceil(u.tonicT) + 's', u.tonicT / c.dur); }
+    // until the next stop
+    for (const id in run.stage) { const c = G.CONSUMABLES[id]; add('stop', 'cons:' + id, 'good', item(id), c.name, bare(c.fx), 'Next stop'); }
+    for (const u of run.roster) if (u.temp) add('stop', 'unit:' + u.id, 'good', who(u), 'Sellsword', u.name + ' the ' + u.def.name, 'Next stop');
+    if (m.escort > 0) add('stop', 'mod:escort', 'ev', glyph('person', '#e3a94a'), 'Caravan escort', '+25% enemies' + (m.escortPay ? ', +' + m.escortPay + ' gold on arrival' : ''), 'Next stop');
+    // the next few stages
+    if (m.ambush > 0) add('soon', 'mod:ambush', 'bad', glyph('swords', '#ff9a80'), 'Hunted', 'More warbands, led by champions', stg(m.ambush));
+    if (m.comet > 0) add('soon', 'mod:comet', 'ev', glyph('star'), 'The Comet', '+20% enemies, +50% gold', stg(m.comet));
+    if (run.debt) add('soon', 'gold:debt', 'bad', glyph('coin'), 'Debt', run.debt.amt + ' gold due. Unpaid: all gold taken, and hunters', stg(Math.max(0, run.debt.due - run.legsDone)));
+    if (run.invest) add('soon', 'gold:invest', 'good', glyph('coin'), 'Investment', 'Returns ' + run.invest.amt + ' gold', stg(Math.max(0, run.invest.due - run.legsDone)));
+    // for good: blessings, then every relic (a pact under its burden counts against you until it pays)
+    for (const x of [['dmg', 'swords', 'damage'], ['hp', 'heart', 'max health'], ['as', 'bolt', 'attack speed']]) if (b[x[0]]) add('bless', 'bless:all', 'good', glyph(x[1]), '+' + pct(b[x[0]]) + ' ' + x[2], 'All soldiers');
+    for (const r of run.relics) {
+      const d = G.RELICS[r.id]; if (!d) continue;
+      const live = G.relicLive(r, run) || {}, c = r.c || 0, wait = d.timer > 0 && c < d.timer;
+      let cls = 'good', note = live.now ? 'Now: ' + live.now : '';
+      if (d.kind === 'pact') { if (wait) cls = 'bad'; else note = 'Fulfilled'; }
+      else if (note.indexOf('Now: -') === 0) cls = 'ev';
+      add('relic', 'relic:' + r.id, cls, ia ? ia.relicImg(r.id, 40, 'efi') : glyph('relic'), d.name, d.desc, wait ? stg(d.timer - c) : '', wait ? c / d.timer : null, note);
+    }
+    // wounds that stay until treated
+    for (const u of run.roster) {
+      const w = [];
+      for (const a of u.affl || []) { const f = G.AFFLICTIONS[a]; if (f) w.push(f.name + ': ' + f.desc); }
+      if (u.scar > 0.005) w.push('Scars: -' + pct(u.scar) + ' max health');
+      if (w.length) add('wound', 'unit:' + u.id, 'bad', who(u), u.name + ' <small>' + u.def.name + '</small>', w.join('<br>'));
+    }
+    let h = '';
+    for (const k in EFSEC) if (sec[k].length) h += '<div class="sec">' + EFSEC[k] + '</div><div class="efgrid">' + sec[k].join('') + '</div>';
+    if (!h) h = '<div class="efnone">' + G.icon('hourglass') + '<h4>Nothing in effect.</h4><p>Items at work, blessings, relics and wounds show here.</p></div>';
+    const tl = function (cls, n, t) { return n ? '<span class="eftl ' + cls + '"><i></i><b>' + n + '</b>' + t + '</span>' : ''; };
+    this.openModal();
+    this.el.modal.innerHTML = '<div class="panel fxp"><div class="phead"><h2>In effect</h2><div class="sub">' + tl('good', tally.good, 'for you') + tl('bad', tally.bad, 'against you') + tl('ev', tally.ev, 'mixed') + '</div></div>' +
+      '<div class="pbody">' + h + '</div><div class="pfoot"><span class="sp"></span><button class="btn primary" data-a="close">Close</button></div></div>';
+    this.mhandlers = { close: function () { self.closeModal(); } };
+    if (focus) {
+      const hit = this.el.modal.querySelectorAll('[data-k="' + focus + '"]');
+      for (const e of hit) e.classList.add('hl');
+      const pb = this.el.modal.querySelector('.pbody'), e0 = hit[0];        // scrolled to the middle of the panel (both share the panel as offset parent)
+      if (e0 && pb) pb.scrollTop = e0.offsetTop - pb.offsetTop - (pb.clientHeight - e0.offsetHeight) / 2;
+    }
   };
   P.statusHTML = function () {
     const g = this.g, sim = g.sim, run = g.run, rows = [];

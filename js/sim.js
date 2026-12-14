@@ -249,7 +249,6 @@
         m.dmg += 0.1 * u.forge; m.hp += 0.1 * u.forge; m.armor += 6 * u.forge;
       } else {
         hpMul = u.hpMul; dmgMul = u.dmgMul;
-        if (host && !d.boss) hpMul *= 1 + host.g('enemyHp');
         const af = u.champ;
         if (af) {
           if (af.onHit) (onHit || (onHit = [])).push(af.onHit);
@@ -484,6 +483,7 @@
           if ((k = H.g('lordDmg')) && (t.def.boss || t.champ)) mul *= 1 + k;
           if ((k = H.g('grudge')) && src.scar > 0) mul *= 1 + k * src.scar;
           if ((k = H.g('cornered')) && src.hp < src.maxHp * 0.5) mul *= 1 + k;
+          if ((k = H.g('miser'))) mul *= 1 + Math.min(0.2, k * Math.floor(H.run.gold / 25));       // a Miser's Strongbox: the fuller the purse, the harder they hit
         }
         if (o && o.crit) crit = true;
         else if (src.crit > 0 && o && (o.melee || o.proj) && rand() < src.crit) { crit = true; mul *= 2 + (src.team === 0 ? this.host.g('critDmg') : 0); }
@@ -862,7 +862,9 @@
 
     // ------------------------------------------------------------------ boons: squad-wide effects of battle items
     addBoon(id, dur) { if (!(this.boons[id] > dur)) this.boons[id] = dur; this.calcBoons(); }
-    clearBoons() { this.boons = {}; this.calcBoons(); }
+    clearBoons() { this.boons = {}; this.calcBoons(); for (const u of this.units) u.tonicT = 0; }
+    // a Mending Tonic: one soldier regenerates rate of their health a second, for dur seconds
+    tonic(u, rate, dur) { u.tonicR = rate; u.tonicT = Math.max(u.tonicT || 0, dur); }
     calcBoons() {
       let dmg = 0, taken = 1, as = 0, spd = 0, ls = 0, dodge = 0, regen = 0, burn = 0, chill = 0;
       for (const id in this.boons) {
@@ -1100,7 +1102,8 @@
         u.dotT += 0.5;
         if (u.burnT > 0) { u.burnT -= 0.5; this.kind = 'dot'; this.damage(u.burnSrc && u.burnSrc.team !== u.team ? u.burnSrc : null, u, u.burnD * 0.5, 'magic', null); this.kind = 'atk'; if (u.dead) return; }
         if (u.poisT > 0) { u.poisT -= 0.5; this.kind = 'dot'; this.damage(u.poisSrc && u.poisSrc.team !== u.team ? u.poisSrc : null, u, u.poisD * 0.5, 'magic', null); this.kind = 'atk'; if (u.dead) return; }
-        if (u.team === 0 && this.bRegen > 0 && !u.def.noHeal && u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.baseMaxHp * this.bRegen * 0.5);   // Mending Tonic: in a fight or on the march
+        if (u.team === 0 && this.bRegen > 0 && !u.def.noHeal && u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.baseMaxHp * this.bRegen * 0.5);   // Mending Scroll: in a fight or on the march
+        if (u.tonicT > 0) { u.tonicT -= 0.5; if (!u.def.noHeal && u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.baseMaxHp * u.tonicR * 0.5); }    // Mending Tonic: the same, for one
         if (this.combat) {
           const rg = u.regen + (u.def.noHeal ? 0 : u.aRegen);
           if (rg > 0 && u.hp < u.maxHp) { const ir = Math.min(rg, u.iRegen || 0); u.hp = Math.min(u.maxHp, u.hp + (u.maxHp * (rg - ir) + u.baseMaxHp * ir) * 0.5); }

@@ -154,16 +154,6 @@
       ];
     },
   };
-  EV.cursed_chest = {
-    title: 'The Whispering Chest', w: 6, min: 2, icon: 'altar',
-    text: 'A chest of black iron sits alone on a hilltop, ringed by dead grass. It is whispering your name.',
-    choices: function () {
-      return [
-        { label: 'Open it', hint: 'A cursed relic - great power with a lasting price - and gold.', go: function (g) { const id = g.randomRelic(G.CURSED_POOL, 1)[0]; g.addRelic(id, true); const got = g.addGold(40 + 5 * N(g)); return 'Inside: ' + got + ' gold, and ' + G.RELICS[id].name + '. ' + G.RELICS[id].desc; } },
-        leave('Leave it shut', 'The whispering follows you for a mile, then stops.'),
-      ];
-    },
-  };
   EV.fey_ring = {
     title: 'The Fey Ring', w: 6, min: 2, icon: 'shrine',
     text: 'A perfect ring of pale mushrooms. The air inside it shimmers like heat over a forge. Something in there is laughing.',
@@ -314,9 +304,9 @@
     choices: function (g) {
       const price = 80 + 3 * N(g);
       return [
-        { label: 'Buy the mystery relic', hint: '-' + price + ' gold. Could be anything - blessed, cursed, or slow to ripen.', dis: g.run.gold < price ? 'Not enough gold' : null, go: function (g) {
+        { label: 'Buy the mystery relic', hint: '-' + price + ' gold. Could be anything - blessed or slow to ripen.', dis: g.run.gold < price ? 'Not enough gold' : null, go: function (g) {
           g.run.gold -= price;
-          const pool = g.run.rng.chance(0.55) ? G.RELIC_POOL : g.run.rng.chance(0.5) ? G.CURSED_POOL : G.INVEST_POOL;
+          const pool = g.run.rng.chance(0.55) ? G.RELIC_POOL : G.INVEST_POOL;
           const id = g.randomRelic(pool, 1)[0]; g.addRelic(id, true);
           return 'Under the cloth: ' + G.RELICS[id].name + '. ' + G.RELICS[id].desc;
         } },
@@ -428,10 +418,13 @@
     title: 'The Moneylender', w: 0, icon: 'coin',
     text: 'A fat man under a parasol, flanked by four guards and a clerk. "Gold grows, commander, if you are patient. Or it can arrive early, if you are not."',
     choices: function (g) {
+      // the stakes grow with what a stage pays (as they stand at stage 2, where he first sets up); the rates never change
+      const s = Math.max(1, G.BAL.gold(N(g)) / G.BAL.gold(2)), r = v => v < 100 ? Math.round(v / 5) * 5 : Math.round(v / 10) * 10;
+      const a = r(50 * s), ra = r(a * 2), b = r(120 * s), rb = r(b * 2.25), c = r(100 * s), rc = r(c * 1.5);
       return [
-        { label: 'Invest 50', pic: 'coin', col: '#9ce0a4', sub: '100 gold in 4 stages', cost: 50, hint: 'Receive 100 gold in 4 stages.', dis: g.run.invest ? 'Already invested' : g.run.gold < 50 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 50; g.run.invest = { amt: 100, due: N(g) + 4 }; return 'The clerk writes. "A pleasure."'; } },
-        { label: 'Invest 120', pic: 'coin', col: '#9ce0a4', sub: '270 gold in 5 stages', cost: 120, hint: 'Receive 270 gold in 5 stages.', dis: g.run.invest ? 'Already invested' : g.run.gold < 120 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 120; g.run.invest = { amt: 270, due: N(g) + 5 }; return 'The clerk writes. "A great pleasure."'; } },
-        { label: 'Borrow 100', pic: 'coin', col: '#ff9a94', sub: '+100 gold now', bad: 'Owe 150 in 4 stages', hint: 'Owe 150 gold in 4 stages, or the collectors come.', dis: g.run.debt ? 'Already in debt' : null, go: function (g) { g.run.gold += 100; g.run.debt = { amt: 150, due: N(g) + 4 }; return 'The gold is warm from his hand. His smile is not.'; } },
+        { label: 'Invest ' + a, pic: 'coin', col: '#9ce0a4', sub: ra + ' gold in 4 stages', cost: a, hint: 'Receive ' + ra + ' gold in 4 stages.', dis: g.run.invest ? 'Already invested' : g.run.gold < a ? 'Not enough gold' : null, go: function (g) { g.run.gold -= a; g.run.invest = { amt: ra, due: N(g) + 4 }; return 'The clerk writes. "A pleasure."'; } },
+        { label: 'Invest ' + b, pic: 'coin', col: '#9ce0a4', sub: rb + ' gold in 5 stages', cost: b, hint: 'Receive ' + rb + ' gold in 5 stages.', dis: g.run.invest ? 'Already invested' : g.run.gold < b ? 'Not enough gold' : null, go: function (g) { g.run.gold -= b; g.run.invest = { amt: rb, due: N(g) + 5 }; return 'The clerk writes. "A great pleasure."'; } },
+        { label: 'Borrow ' + c, pic: 'coin', col: '#ff9a94', sub: '+' + c + ' gold now', bad: 'Owe ' + rc + ' in 4 stages', hint: 'Owe ' + rc + ' gold in 4 stages, or the collectors come.', dis: g.run.debt ? 'Already in debt' : null, go: function (g) { g.run.gold += c; g.run.debt = { amt: rc, due: N(g) + 4 }; return 'The gold is warm from his hand. His smile is not.'; } },
       ];
     },
   };

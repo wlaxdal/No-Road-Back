@@ -5,7 +5,7 @@
   const G = root.G, CFG = G.CFG, BAL = G.BAL, A = G.Audio, H = G.uih;
   const P = G.UI.prototype;
   const TC = H.TC, pct = H.pct, coin = H.coin, dot = H.dot, ic = H.ic, kv = H.kv, hpBar = H.hpBar, unitName = H.unitName, woes = H.woes, defStats = H.defStats;
-  const KIND = { boon: 'Relic', order: 'Relic', cursed: 'Cursed relic', invest: 'Investment', pact: 'Pact' };
+  const KIND = { boon: 'Relic', order: 'Relic', invest: 'Investment', pact: 'Pact' };
   const I = function (k) { return G.icon(k); };
 
   // ------------------------------------------------------------------ overlay plumbing
@@ -115,7 +115,7 @@
         const d = G.RELICS[r.id];
         let t = '';
         if (d.timer > 0) t = r.c >= d.timer ? '<div class="stat good">Fulfilled</div>' : '<div class="stat bad">Pays in ' + (d.timer - r.c) + ' stop' + (d.timer - r.c > 1 ? 's' : '') + '</div>';
-        else if (d.grows) t = '<div class="stat good">Now: ' + G.relicLive(r).now + '</div>';
+        else if (d.grows) t = '<div class="stat good">Now: ' + G.relicLive(r, run).now + '</div>';
         h += '<div class="card"><div class="tag" style="color:' + (d.kind === 'boon' || d.kind === 'order' ? TC(5) : d.kind === 'invest' ? TC(2) : '#ff8a70') + '">' + KIND[d.kind] + '</div><h3 class="ih">' + (G.ItemArt ? G.ItemArt.relicImg(r.id, 40) : '') + '<span>' + d.name + '</span></h3><div class="desc">' + d.desc + '</div>' + t + '</div>';
       }
       h += '</div>';
@@ -211,7 +211,7 @@
       sect('person', 'Posts', ['Out of battle, click a soldier: the march pauses.', 'Click or drag to a post. Drop on a soldier to swap.', 'In battle the ranks are locked.']) +
       sect('heart', 'Wounds', ['Health returns after a battle. <b>Scars</b> cut max health until mended.', 'Struck down: rises after the battle, badly scarred.', 'Struck down at 40% scars (red edge): <b>dies</b>.', 'Mend at healers, camps and sanctuaries, or with items.']) +
       sect('coin', 'Stops', ['Wares and recruits hang at the sides; roads are the signs.', 'Click once to look, again to buy, hire or go.', 'Dots on a sign: danger. More danger, more gold.']) +
-      sect('star', 'Growing', ['No levels: hire, temper at forges, gather relics.', '<b>Renown</b> adds squad places, up to 15: champion 1, guardian 2, lord 4.', 'Rare relics and pacts go beyond, up to 30.', 'Curses, pacts and investments: pay now, gain later.']) +
+      sect('star', 'Growing', ['No levels: hire, temper at forges, gather relics.', '<b>Renown</b> adds squad places, up to 15: champion 1, guardian 2, lord 4.', 'Rare relics and pacts go beyond, up to 24.', 'Pacts and investments: pay now, gain later.']) +
       sect('scroll', 'Controls', ['<kbd>Space</kbd> pause &middot; <kbd>F</kbd> speed &middot; <kbd>Tab</kbd> warband', '<kbd>D</kbd> damage &middot; <kbd>M</kbd> mute &middot; <kbd>Esc</kbd> menu', 'Click any unit to see all about it.']) +
       '</div></div><div class="pfoot"><span class="sp"></span><button class="btn primary" data-a="close">Onward</button></div></div>';
     this.mhandlers = { close: function () { self.closeModal(); } };

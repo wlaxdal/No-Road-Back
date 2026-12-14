@@ -53,6 +53,7 @@
       if (downed >= (sk >= 2 ? 1 : 2) && this.use('salts')) return;
       if (f < 0.45 && this.use('draught')) return;
       if (f < 0.6 && this.use('sip')) return;
+      if (f < 0.7 && this.use('tonic')) return;
       if (f < 0.5 && hard && this.any(['aegis', 'ironbark', 'smoke'])) return;
       if (!hard || !s.joined || s.combatT < 1.5) return;
       // a hard fight: break their charge, then pour it on
@@ -92,7 +93,7 @@
         if (g.panels.length) {
           this.pois++;
           this.panel(g.panels[0]);
-          { const pr = g.panels[0].relic; if (pr && !pr.sold && g.run.gold > pr.price + 60) g.buyRelic(g.panels[0]); }      // a relic is for sale at most stops
+          { const pr = g.panels[0].relic; if (pr && !pr.sold && g.run.gold > g.relicPrice(pr) + 60) g.buyRelic(g.panels[0]); }      // a relic is for sale at most stops
           this.housekeeping();
           if (g.closePanel() === 'fight') return;
         } else if (g.roads) {

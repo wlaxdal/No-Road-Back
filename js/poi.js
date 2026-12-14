@@ -187,12 +187,15 @@
   // soldiers on the roll (a sellsword hired for one stage does not take up a place)
   P.headcount = function () { let c = 0; for (const u of this.run.roster) if (!u.temp) c++; return c; };
   P.makeReward = function (title, text, options) { return { type: 'reward', title, text, options, taken: false }; };
-  // a relic for sale: every shop has one, and so do shrines and the altars where pacts are sworn. Its price rises along
-  // the road on the same curve as the items do (about 104 at the first stop, 270 at the eighth, 415 at the twentieth)
-  P.relicOffer = function () {
-    const run = this.run, id = this.randomRelic(null, 1)[0];
-    return id ? { id, price: Math.round(173 * G.BAL.itemCost(run.legsDone) * run.rng.range(0.93, 1.07)), sold: false } : null;
+  // a relic for sale: every shop has one, and so do shrines and the altars where pacts are sworn; the moneylender sells
+  // gold relics, and only he does. Never one the company already carries. Its price rises along the road on the same
+  // curve as the items do (about 104 at the first stop, 270 at the eighth, 415 at the twentieth)
+  P.relicOffer = function (pool) {
+    const run = this.run, c = pool.filter(id => !this.hasRelic(id));
+    return c.length ? { id: run.rng.pick(c), price: Math.round(173 * G.BAL.itemCost(run.legsDone) * run.rng.range(0.93, 1.07)), sold: false } : null;
   };
+  // what a relic for sale costs now: a Fence's Token takes a quarter off
+  P.relicPrice = function (o) { return Math.round(o.price * Math.max(0.5, 1 + this.g('relicCost'))); };
   // four things on the rug: anything at the trading post, what keeps soldiers alive at the healer's, what kills at a shrine
   P.shopCons = function (kind) {
     if (kind === 'stage') return this.rollCons([null, null, null, null], 0.85, 1, null, c => !!c.stage);              // the forge: supplies that last the road
@@ -200,7 +203,8 @@
   };
   P.makePoi = function (type) {
     const p = this.makePoi0(type);
-    if (p && !p.relic && (p.type === 'merchant' || p.type === 'smith' || p.type === 'healer' || type === 'shrine' || type === 'altar')) p.relic = this.relicOffer();
+    if (p && !p.relic && (p.type === 'merchant' || p.type === 'smith' || p.type === 'healer' || type === 'shrine' || type === 'altar')) p.relic = this.relicOffer(G.SHOP_POOL);
+    else if (p && type === 'moneylender') p.relic = this.relicOffer(G.COIN_POOL);
     return p;
   };
   P.makePoi0 = function (type) {
@@ -230,7 +234,7 @@
     if (this.headcount() >= this.cap) return 'full';
     if (run.gold < o.price) return 'gold';
     run.gold -= o.price; o.sold = true;
-    this.addRecruit(o.unit, 1, false, this.g('recruitForge') ? { forge: 1 } : null);
+    this.addRecruit(o.unit, 1, false, null);
     return true;
   };
   // the few who wait at every stop: hiring on the road costs more than it did at a mustering post
@@ -267,8 +271,9 @@
   P.buyRelic = function (poi) {
     const o = poi.relic;
     if (!o || o.sold) return 'sold';
-    if (this.run.gold < o.price) return 'gold';
-    this.run.gold -= o.price; o.sold = true; this.addRelic(o.id);
+    const pr = this.relicPrice(o);
+    if (this.run.gold < pr) return 'gold';
+    this.run.gold -= pr; o.sold = true; this.addRelic(o.id);
     return true;
   };
 
@@ -284,9 +289,9 @@
     const march = this.state === 'march';
     if (!march && this.state !== 'poi') return 'stop';
     if (c.use === 'battle') {
-      if (!march && c.boon) return 'stop';   // it would run out before the road resumes
+      if (!march && c.dur) return 'stop';    // it would run out before the road resumes
       if (id === 'salts') return sim.downed.length ? '' : 'noneed';
-      if (id === 'draught' || id === 'sip') return sim.units.some(u => u.team === 0 && !u.dead && !u.down && u.hp < u.maxHp * 0.98) ? '' : 'noneed';
+      if (id === 'draught' || id === 'sip' || id === 'tonic') return sim.units.some(u => u.team === 0 && !u.dead && !u.down && u.hp < u.maxHp * 0.98) ? '' : 'noneed';
       if (id === 'thunder' || id === 'holywater') {
         if (sim.fieldCount === 0) return 'field';
         if (id === 'holywater' && !sim.units.some(e => e.team === 1 && !e.dead && e.inF && (e.def.tags.indexOf('undead') >= 0 || e.def.tags.indexOf('demon') >= 0))) return 'noneed';
@@ -306,7 +311,7 @@
     if (why) return why;
     if (target && (!G.CONSUMABLES[id].target || this.run.roster.indexOf(target) < 0)) target = null;
     if (target && id === 'bandage' && !(target.scar > 0.005)) return 'noneed1';
-    if (target && id === 'sip' && (target.dead || target.down || target.hp >= target.maxHp * 0.98)) return 'noneed2';
+    if (target && (id === 'sip' || id === 'tonic') && (target.dead || target.down || target.hp >= target.maxHp * 0.98)) return 'noneed2';
     const run = this.run, sim = this.sim, c = G.CONSUMABLES[id], n = run.legsDone, an = sim.anchor;
     const squad = sim.units.filter(u => u.team === 0 && !u.dead);
     const foes = sim.units.filter(u => u.team === 1 && !u.dead && u.inF);
@@ -320,6 +325,14 @@
         if (!b) for (const u of squad) if (!u.summon && !u.down && (!b || u.hp / u.maxHp < b.hp / b.maxHp)) b = u;
         if (!b) b = squad[0];
         sim.heal(null, b, b.baseMaxHp * 0.3);
+        one = b;
+        break;
+      }
+      case 'tonic': {                                  // one soldier: the one it was dropped on, or whoever is worst hurt and not already mending
+        let b = target || null;
+        if (!b) for (const u of squad) if (!u.summon && !u.down && u.hp < u.maxHp * 0.98 && (!b || (u.tonicT > 2) < (b.tonicT > 2) || ((u.tonicT > 2) === (b.tonicT > 2) && u.hp / u.maxHp < b.hp / b.maxHp))) b = u;
+        if (!b) b = squad[0];
+        sim.tonic(b, c.regen, c.dur);
         one = b;
         break;
       }
@@ -499,6 +512,8 @@
     this.healUp();
     if (leg.isBoss) {
       run.bosses++; run.biome++; run.cycle = Math.floor(run.biome / G.BIOMES.length);
+      const levy = run.relics.find(r => r.id === 'conq_levy');
+      if (levy && (levy.k || 0) < 3) { levy.k = (levy.k || 0) + 1; this.refreshRelics(); this.toast('Conqueror\'s Levy: +1 squad place', 'gold'); }
       this.panels.unshift(this.makePoi('sanctuary'));
       sim.recalcTeam();
     } else {
@@ -572,6 +587,7 @@
   };
   P.restore = function (s) {
     const run = this.run = Object.assign({}, s.run);
+    run.relics = (run.relics || []).filter(r => G.RELICS[r.id]);          // relics retired since the save was made...
     run.rng = new U.RNG(1); run.rng.s = s.rs;
     G.rng = new U.RNG(1); G.rng.s = s.cs;
     run.roster = [];
@@ -588,6 +604,11 @@
     for (const u of run.roster) u.hp = u.maxHp;
     this.snapToSlots();
     this.panels = s.panels || []; this.roads = s.roads || null; this.muster = s.muster || null; this.fight = s.fight || null;
+    for (const p of this.panels) {                                         // ...and any still on offer
+      if (p.relic && !G.RELICS[p.relic.id]) p.relic = null;
+      if (p.relics) p.relics = p.relics.filter(id => G.RELICS[id]);
+      if (p.options) p.options = p.options.filter(o => o.kind !== 'relic' || G.RELICS[o.id]);
+    }
     const n = Math.max(0, run.legsDone - 1);
     this.leg = { n, li: n % BAL.LEGS_PER_BIOME, isBoss: false, biome: this.biome, length: 1, dist: 1, waves: [], road: { danger: 1, mod: null, poi: (run.lastPoi || [])[0] || null }, hazT: 999,
       ambient: { alive: 0, spawned: true, cleared: false, ambient: true }, bossUnit: null, guardUnit: null, skirmish: false, hpMul: 1, dmgMul: 1, done: true };

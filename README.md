@@ -22,16 +22,17 @@ then visit http://localhost:5173.
 - You decide **who marches** (48 unit types in 5 tiers), **where they stand**, **which road to take**, and **when to open the backpack**.
 - **Left sidebar**: the stage, your gold, the squad at a glance, and the selected unit. Click any soldier or enemy to see everything about it there. Out of battle the march pauses while a unit is selected and the grid of posts appears: click a post or another soldier, or drag, to move your soldier there (the two trade places). The ranks are locked while enemies are on the field. The land itself (webs, gas, blizzards...) strikes only during battles. Fallen soldiers stay on the damage meter, marked with a dagger. Item prices in shops rise by 7% of the base price per stage.
 - **Right sidebar**: the backpack, what is in effect, and dispatches.
-  - 26 items, usable **at any time on the march**, in a fight or out of one. Colour says what an item is for: *offensive* (red: damage, haste, stuns, fire), *defensive* (blue: heals, shields, mending, cures), *summons* (purple: hounds, a sellsword) and *other* (gold).
+  - 22 items, usable **at any time on the march**, in a fight or out of one. Colour says what an item is for: *offensive* (red: damage, haste, stuns, fire) or *defensive* (blue: heals, shields, mending, cures). Most work on the whole squad; a few (Healing Draught, Mending Tonic, Bandages) on one soldier: the one you drop them on, or whoever needs them most.
   - The **damage meter** shares the dispatch box: `Battle` shows the current (or last) fight, `March` the whole run. One row per soldier: total damage split into attacks, abilities, burn/poison, summons and other, plus healing done and damage taken. Hover a row for the full breakdown. `D` cycles the tabs.
   - Click an item or press its number (`1`-`9`, `0`). Items are never found on the road: apothecaries, merchants and smiths sell them.
 - Point at any soldier or enemy (or tap it) to see everything about it: health, damage, armor, abilities and their cooldowns, traits, and what currently ails it.
 - Wounds leave **scars** (lost maximum health) and **afflictions**. A soldier struck down gets back up after the battle, scarred and injured; struck down while gravely scarred, they die for good.
 - Mending is scarce: Healers (gold), Campsites (rest), the Sanctuary after each lord, and bandages, kits and elixirs from the backpack.
-- **Renown** raises squad capacity, slowly: champions give 1, stage guardians 2, lords 4, and each new place costs more than the last (10, 14, 18 ...). Renown stops at 15 soldiers. Beyond that only rare relics, pacts and one rare event add capacity, up to 30 at the very most.
+- **Renown** raises squad capacity, slowly: champions give 1, stage guardians 2, lords 4, and each new place costs more than the last (10, 14, 18 ...). Renown stops at 15 soldiers. Beyond that only rare relics and pacts add capacity, up to 24 at the very most.
 - Soldiers do **not** gain experience or levels. The company grows by who you hire, relics, and permanent blessings from events and camp drill.
 - The enemy grows every stage; the march always ends eventually. The goal is distance.
-- Risk pays: perilous roads, cursed relics, pacts, investments, lairs and the moneylender all hurt now and pay later.
+- Risk pays: perilous roads, pacts, investments, lairs and the moneylender all hurt now and pay later.
+- Gold relics (more gold, lower prices, interest) are sold only by the moneylender; every other stop that sells a relic sells the rest.
 
 Controls: `Space` pause, `F` speed, `Tab` warband, `D` damage meter, `M` mute, `Esc` menu. Everything can also be clicked or tapped.
 

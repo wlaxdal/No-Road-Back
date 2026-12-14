@@ -59,7 +59,7 @@
     get leagues() { return this.run.dist / CFG.LEAGUE; }
 
     refreshRelics() {
-      this.liveRelics = this.run.relics.map(G.relicLive);
+      this.liveRelics = this.run.relics.map(r => G.relicLive(r, this.run));
       if (this.run.bless) this.liveRelics.push({ mod: this.run.bless });   // permanent shrine blessings
       const s = {};
       for (const r of this.liveRelics) if (r.g) for (const k in r.g) s[k] = (s[k] || 0) + r.g[k];
@@ -110,7 +110,9 @@
     }
     canCarry(id) { const have = this.run.cons[id] || 0; return have > 0 ? have < BAL.STACK : this.bagCount() < this.bagCap; }
     addGold(n, x, y) {
-      n = Math.round(n * (1 + this.g('gold')));
+      // gold picked up on the field of a Perilous Road: a Highwayman's Map adds to it
+      const peril = x !== undefined && this.state === 'march' && this.leg && this.leg.road && this.leg.road.danger === 2 ? this.g('perilGold') : 0;
+      n = Math.round(n * (1 + this.g('gold') + peril));
       if (n <= 0) return 0;
       this.run.gold += n; this.run.goldEarned += n;
       if (x !== undefined) this.sim.emit({ t: 'coin', x, y, n });
@@ -130,7 +132,7 @@
     }
     // Renown is how the company grows: champions, guardians and lords slain add to it, and every time it fills
     // another soldier may march under the banner.
-    renownNeed() { return BAL.RENOWN_NEED + BAL.RENOWN_STEP * (this.run.cap - BAL.START_CAP); }
+    renownNeed() { return Math.round((BAL.RENOWN_NEED + BAL.RENOWN_STEP * (this.run.cap - BAL.START_CAP)) * (1 - this.g('renownLess'))); }
     renownMaxed() { return this.run.cap >= BAL.RENOWN_CAP; }
     addRenown(n) {
       const run = this.run;
@@ -304,7 +306,7 @@
       // up between them, and the stage's last and largest fight waits at the end.
       const endAt = Math.max(0, L - BAL.END_LEAD);
       // extra champions: on perilous roads, when hunted, and now and then anywhere
-      const wantElite = road.danger === 2 || this.g('beacon') > 0 || run.mods.ambush > 0 || (n >= 3 && rng.chance(0.15));
+      const wantElite = road.danger === 2 || run.mods.ambush > 0 || (n >= 3 && rng.chance(0.15));
       if (leg.isBoss) {
         const boss = G.ENEMIES[leg.biome.boss];
         const rb = Math.max(0.2, BAL.BOSS_SHARE * (boss.bm || 1) * Bu / boss.cost);
@@ -315,7 +317,6 @@
         bw.groups.unshift({ delay: 0, side: 'top', units: [{ type: boss.id, boss: true }] });
         bw.boss = true; bw.last = true;
         leg.waves.push(bw);
-        if (this.g('beacon') > 0) leg.waves.push(this.makeWave(leg, 'elite', Bu * 0.2, L * 0.25));
       } else {
         const giants = road.mod === 'giants';
         // the guardian of the stage: a champion and their following
@@ -552,7 +553,7 @@
       } else if (e.champ) {
         run.champs++;
         this.addGold(((e.goldVal || 0) + 14 + 2 * this.leg.n) * bounty, e.x, e.y);
-        let rn = (this.leg.guardUnit === e ? BAL.RENOWN_GUARD : BAL.RENOWN_CHAMP) * (this.g('beacon') > 0 ? 2 : 1);
+        let rn = this.leg.guardUnit === e ? BAL.RENOWN_GUARD : BAL.RENOWN_CHAMP;
         if (e.wave && e.wave.bounty) { this.addGold(40 + 8 * this.leg.n, e.x, e.y); rn += 2; }
         this.addRenown(rn);
       } else {

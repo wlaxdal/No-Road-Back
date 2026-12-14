@@ -52,6 +52,7 @@ p { margin: 0; }
 b { font-weight: 700; }
 .ico { width: 1em; height: 1em; fill: currentColor; flex: none; display: inline-block; vertical-align: -.14em; overflow: visible; }
 .ii { width: 1.05em; height: 1.05em; margin-right: .18em; vertical-align: -.17em; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .6)); }
+.ii.hi { margin: 0 0 0 .35em; }                 /* the picture after an item's name */
 
 /* ---------------------------------------------------------------- words in colour, and a coin */
 .g { color: var(--gold); font-weight: 700; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
@@ -105,8 +106,9 @@ b { font-weight: 700; }
 
 /* ---- the squad's head: how many march, and renown towards the next place */
 #squadhead { flex: none; display: flex; align-items: center; gap: 8px; padding: 0 2px; }
-#capv { flex: none; font: 700 13px/1 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .06em; color: var(--dim); white-space: nowrap; font-variant-numeric: lining-nums; }
+#capv { flex: none; display: flex; align-items: center; gap: 4px; font: 700 13px/1 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .06em; color: var(--dim); white-space: nowrap; font-variant-numeric: lining-nums; }
 #capv b { color: var(--text); font-size: 15px; letter-spacing: .02em; }
+#capv .cico { width: 15px; height: 15px; color: #fff; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .8)); }     /* the squad: a soldier's head and shoulders */
 #capv i { font-style: normal; color: var(--good); }
 #renbox { position: relative; flex: 1; height: 18px; border-radius: 9px; background: #0a0705; border: 1px solid var(--edge); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 226, 170, .08); overflow: hidden; }
 #renfill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 8px; transition: width .5s cubic-bezier(.3, .8, .3, 1);
@@ -140,7 +142,8 @@ b { font-weight: 700; }
 @keyframes got { 0% { transform: scale(1); } 40% { transform: scale(1.16); filter: brightness(1.7); } 100% { transform: scale(1); } }
 
 /* ---- what is in effect: little tiles under the squad */
-#fxbox { flex: 1 1 0; min-height: 0; overflow: hidden; padding: 6px; }
+#fxbox { flex: 1 1 0; min-height: 0; overflow: hidden; padding: 6px; cursor: pointer; transition: box-shadow .15s, border-color .15s; }
+#fxbox:hover { border-color: var(--brass3); box-shadow: inset 0 2px 7px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(236, 208, 142, .4), inset 0 0 18px rgba(236, 200, 120, .1); }     /* a click opens everything in effect */
 #effects { display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; }
 .fxi { position: relative; flex: none; width: 26px; height: 26px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
   background: linear-gradient(180deg, #30261c, #1d1712); border: 1px solid var(--edge); box-shadow: inset 0 1px 0 rgba(255, 230, 180, .1); }
@@ -300,13 +303,13 @@ b { font-weight: 700; }
 .sign .dg { display: flex; gap: 4px; height: 10px; }
 .sign .dg i { width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 10%, var(--dc) 45%); box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .7), 0 0 6px var(--dc); }
 /* badges in the corners of a sign: what the place sells, who it hires, what it does, what the road holds */
-.sign .mod, .sign .sell, .sign .hire, .sign .does { position: absolute; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #1c1208; display: flex; align-items: center; justify-content: center; color: #fff;
+.sign .sell, .sign .hire, .sign .does, .sign .relic { position: absolute; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #1c1208; display: flex; align-items: center; justify-content: center; color: #fff;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 2px 3px rgba(0, 0, 0, .55); }
-.sign .mod { left: 50%; top: -10px; transform: translateX(-50%); background: radial-gradient(circle at 40% 30%, #d49cff, #8a48c8); color: #fff; font: 700 13px/19px var(--serif); font-style: normal; text-align: center; }
 .sign .sell { right: -9px; top: -9px; background: radial-gradient(circle at 40% 30%, #e8b060, #9a6624); }
 .sign .hire { left: -9px; top: -9px; background: radial-gradient(circle at 40% 30%, #6c94d0, #2f5288); }
+.sign .relic { right: -9px; top: -9px; background: radial-gradient(circle at 40% 30%, #6a4c2c, #241608); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 0 0 1px rgba(240, 200, 96, .7), 0 0 8px rgba(240, 200, 96, .55), 0 2px 3px rgba(0, 0, 0, .55); }
 .sign .does.tr { right: -9px; top: -9px; } .sign .does.tl { left: -9px; top: -9px; } .sign .does.br { right: -9px; bottom: -9px; }
-.sign .sell .ico, .sign .hire .ico, .sign .does .ico { width: 13px; height: 13px; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .45)); }
+.sign .sell .ico, .sign .hire .ico, .sign .does .ico, .sign .relic .ico { width: 13px; height: 13px; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .45)); }
 
 /* ---- the middle of a stop: its choices */
 .smid { position: absolute; left: 50%; top: 128px; transform: translateX(-50%); width: 600px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
@@ -445,6 +448,11 @@ b { font-weight: 700; }
 .pop .dimt { color: var(--dim); }
 .pop .go, .pop .why { margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(201, 160, 88, .25); font: 700 12.5px var(--serif); display: flex; align-items: center; gap: 6px; }
 .pop .go { color: var(--brass2); } .pop .why { color: var(--bad); }
+/* an item's card: its name and picture, one line of what it does, and in a shop its price */
+.pop .ifx, .tipc .ifx { margin-top: 5px; color: #e6dabf; font-size: 13px; }
+.pop .ipr { margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(201, 160, 88, .25); display: flex; align-items: center; font: 700 14px var(--serif); color: var(--gold); }
+.pop .ipr .g.no { color: var(--bad); }
+.tipc .ilft { margin-top: 5px; display: flex; align-items: center; font: 700 12.5px var(--serif); color: var(--dim); }
 .pop .go::before { content: ''; width: 0; height: 0; border-left: 6px solid currentColor; border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
 .pop .go .g { margin-left: auto; }
 .pop .doesl { font-weight: 700; } .pop .selll { color: #f0c070; font-weight: 700; } .pop .hirel { color: #9cc4f5; font-weight: 700; }
@@ -553,6 +561,38 @@ h3.ih { display: flex; align-items: center; gap: 9px; }
 .fxlist { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 14px; }
 .fxr { display: flex; justify-content: space-between; gap: 8px; padding: 5px 9px; border-radius: 6px; font-size: 12.5px; background: rgba(0, 0, 0, .22); border: 1px solid rgba(0, 0, 0, .45); }
 .fxr b { color: var(--gold); font-weight: 600; white-space: nowrap; } .fxr.good b { color: var(--good); } .fxr.bad b { color: #ff9a80; }
+
+/* ---- everything in effect: a card for each, edged by whom it serves (green for you, red against, amber both ways) */
+.panel.fxp { width: 880px; }
+.fxp .phead .sub { display: flex; align-items: center; gap: 16px; font-style: normal; }
+.efc, .eftl { --efc: var(--brass); }
+.efc.good, .eftl.good { --efc: var(--good); } .efc.bad, .eftl.bad { --efc: var(--bad); } .efc.ev, .eftl.ev { --efc: #e3a94a; }
+.eftl { display: inline-flex; align-items: center; gap: 6px; font: 700 13px var(--serif); color: var(--dim); }
+.eftl i { width: 8px; height: 8px; transform: rotate(45deg); background: var(--efc); box-shadow: 0 0 6px var(--efc); }
+.eftl b { color: var(--text); font-size: 14px; font-variant-numeric: lining-nums; }
+.efgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.efc { position: relative; display: flex; align-items: center; gap: 11px; min-height: 60px; padding: 8px 11px 9px 14px; border-radius: 8px; overflow: hidden;
+  background: linear-gradient(180deg, rgba(255, 236, 200, .045), rgba(0, 0, 0, .14)), rgba(0, 0, 0, .24); border: 1px solid rgba(0, 0, 0, .55); box-shadow: inset 0 1px 0 rgba(255, 230, 186, .06); }
+.efc::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--efc); box-shadow: 0 0 9px var(--efc); opacity: .9; }
+.efp { flex: none; width: 44px; height: 44px; border-radius: 7px; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 38%, rgba(255, 236, 200, .1), rgba(0, 0, 0, .38)); box-shadow: inset 0 0 0 1px rgba(201, 160, 88, .32), 0 1px 0 rgba(0, 0, 0, .6); }
+.efp .efi { width: 40px; height: 40px; border-radius: 6px; }
+.efp .ico { width: 24px; height: 24px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .75)); }
+.eft { flex: 1; min-width: 0; }
+.eft h4 { font-size: 14.5px; line-height: 1.2; color: #fbefd2; text-shadow: 0 1px 0 #000; }
+.eft h4 small { margin-left: 4px; font: italic 400 12.5px var(--serif); color: var(--dim); }
+.eft p { margin-top: 2px; font-size: 12.5px; line-height: 1.35; color: #d6caae; }
+.efn { margin-top: 3px; font: 700 12.5px var(--serif); color: var(--gold); }
+.efc.ev .efn { color: #f0b860; }
+.efd { flex: none; align-self: flex-start; padding: 2px 8px; border-radius: 10px; font: 700 12px/1.4 var(--serif); font-variant-numeric: lining-nums; white-space: nowrap;
+  color: var(--efc); background: rgba(0, 0, 0, .42); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .65); }
+.efb { position: absolute; left: 3px; bottom: 0; height: 2px; background: var(--efc); opacity: .8; }
+.efc.hl { animation: efhl 1.6s ease-out 1; }
+@keyframes efhl { 0%, 45% { filter: brightness(1.3); box-shadow: inset 0 0 0 1px var(--brass2), 0 0 16px rgba(236, 200, 120, .45); } 100% { filter: none; box-shadow: inset 0 1px 0 rgba(255, 230, 186, .06); } }
+.efnone { padding: 30px 0 24px; text-align: center; color: var(--dim); }
+.efnone .ico { width: 34px; height: 34px; color: var(--mute); }
+.efnone h4 { margin-top: 8px; font-size: 16px; color: var(--text); }
+.efnone p { margin-top: 3px; font: italic 13px var(--serif); }
 
 /* ---- the halt: buttons on the left, the dispatches on the right */
 .haltgrid { display: grid; grid-template-columns: 340px 1fr; min-height: 0; }
@@ -1628,8 +1668,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   G.INJURIES = ['arm', 'limp', 'shaken'];   // possible results of a near-death blow
 
   // ---- the satchel: things the squad carries and uses up ----
-  // Every item can be used at any time on the march, in a fight or out of one. They act on the whole squad (or the
-  // whole enemy) at once - there is nothing to aim and nobody to pick. 'use' only says which shop shelf stocks it.
+  // Every item can be used at any time on the march, in a fight or out of one. Most act on the whole squad (or the
+  // whole enemy) at once; a target item works on one soldier: the one it is dropped on, or the one who needs it most.
+  // 'use' only says which shop shelf stocks it.
   // boon:  a squad-wide effect that lasts dur seconds.   stage: a squad-wide bonus that lasts until the next stop.
   // w: how often it turns up as loot / in shops.   Everything else an item does is in Game.useItem (poi.js).
   const C = G.CONSUMABLES = {};
@@ -1637,7 +1678,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   cons('draught', { name: 'Healing Scroll', use: 'battle', price: 30, w: 10, tag: 'Heal', desc: 'Every soldier recovers 30% health.' });
   cons('sip', { name: 'Healing Draught', use: 'battle', price: 14, w: 10, tag: 'Heal', target: true, desc: 'One soldier recovers 30% health: the one you drop it on, or your most wounded.' });
   cons('warhorn', { name: 'War Horn', use: 'battle', price: 40, w: 8, tag: 'Damage', dur: 12, boon: { dmg: 0.35 }, desc: '+35% damage for 12s.' });
-  cons('ironbark', { name: 'Mending Tonic', use: 'battle', price: 40, w: 8, tag: 'Regen', dur: 10, boon: { regen: 0.04 }, desc: 'Every soldier regenerates 4% health a second for 10s.' });
+  cons('ironbark', { name: 'Mending Scroll', use: 'battle', price: 40, w: 8, tag: 'Regen', dur: 10, boon: { regen: 0.04 }, desc: 'Every soldier regenerates 4% health a second for 10s.' });
+  cons('tonic', { name: 'Mending Tonic', use: 'battle', price: 18, w: 8, tag: 'Regen', target: true, dur: 10, regen: 0.04, desc: 'One soldier regenerates 4% health a second for 10s: the one you drop it on, or your most wounded.' });
   cons('quickoil', { name: 'Quickening Oil', use: 'battle', price: 40, w: 7, tag: 'Speed', dur: 10, boon: { as: 0.4, speed: 0.25 }, desc: '+40% attack speed and +25% movement for 10s.' });
   cons('aegis', { name: 'Aegis Scroll', use: 'battle', price: 45, w: 6, tag: 'Guard', dur: 6, boon: { taken: 0.5 }, desc: '-50% damage taken for 6s.' });
   cons('bloodwine', { name: 'Blood Wine', use: 'battle', price: 40, w: 6, tag: 'Leech', dur: 12, boon: { ls: 0.25 }, desc: 'Attacks heal 25% of the damage dealt, for 12s.' });
@@ -1655,14 +1697,21 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   cons('rivets', { name: 'Armor Rivets', use: 'camp', price: 40, w: 6, tag: 'Stage', stage: { armor: 15 }, desc: '+15 armor until the next stop.' });
   cons('rations', { name: 'Hearty Rations', use: 'camp', price: 35, w: 6, tag: 'Stage', stage: { regen: 0.012 }, desc: 'Soldiers regenerate 1.2% health a second in battle, until the next stop.' });
   cons('swiftroot', { name: 'Swiftroot', use: 'camp', price: 40, w: 6, tag: 'Stage', stage: { as: 0.15 }, desc: '+15% attack speed until the next stop.' });
-  // the same, said as briefly as it can be (for the little cards at a stop)
-  const FX = { draught: '{heart} +30% health, all soldiers', sip: '{heart} +30% health, one soldier', warhorn: '{swords} +35% damage', ironbark: '{heart} +4% health a second',
-    quickoil: '{bolt} +40% attack speed, +25% pace', aegis: '{shield} -50% damage taken', bloodwine: '{heart} Hits heal 25% of damage', berserk: '{swords} +60% damage, +25% taken',
-    smoke: '{shield} Dodge 45% of attacks', salts: '{cross} The downed rise at 40% health', fireflask: '{flame} Hits burn 25% a second', frostbomb: '{snow} Hits slow 40%',
-    thunder: '{bolt} Stuns every enemy 3s', holywater: '{skull} Undead and demons: -28% health, stunned 2s', bandage: '{cross} Mends one soldier\'s scars',
-    kit: '{cross} Mends 40% of all scars', elixir: '{cross} Lifts 1 affliction from each', whetstone: '{swords} +15% damage', rivets: '{shield} +15 armor',
-    rations: '{heart} +1.2% health a second in battle', swiftroot: '{bolt} +15% attack speed' };
-  for (const id in C) C[id].fx = FX[id] || C[id].desc;
+  // the same, said as briefly as it can be: the picture beside its name, then who it works on, what it does and for how
+  // long. An item's card (in a shop, in the backpack) says only this, and its price where it is for sale.
+  const FX = {
+    draught: ['heart', 'All +30% health'], sip: ['heart', 'One +30% health'], warhorn: ['swords', 'All +35% damage for 12s'],
+    ironbark: ['heart', 'All +4% health/s for 10s'], tonic: ['heart', 'One +4% health/s for 10s'],
+    quickoil: ['bolt', 'All +40% attack speed, +25% move speed for 10s'], aegis: ['shield', 'All -50% damage taken for 6s'],
+    bloodwine: ['heart', 'All hits heal 25% of damage for 12s'], berserk: ['swords', 'All +60% damage, +25% taken for 10s'],
+    smoke: ['shield', 'All dodge +45% for 8s'], salts: ['cross', 'All downed rise at 40% health'],
+    fireflask: ['flame', 'All hits burn 25%/s for 12s'], frostbomb: ['snow', 'All hits slow 40% for 12s'],
+    thunder: ['bolt', 'All foes stunned for 3s'], holywater: ['skull', 'Undead and demons -28% health, stunned for 2s'],
+    bandage: ['cross', 'One scars -100%'], kit: ['cross', 'All scars -40%'], elixir: ['cross', 'All -1 affliction'],
+    whetstone: ['swords', 'All +15% damage until next stop'], rivets: ['shield', 'All +15 armor until next stop'],
+    rations: ['heart', 'All +1.2% health/s in battle until next stop'], swiftroot: ['bolt', 'All +15% attack speed until next stop'],
+  };
+  for (const id in C) { const f = FX[id]; if (!f) throw new Error('item without a card line: ' + id); C[id].ico = f[0]; C[id].fx = f[1]; }
   // what an item is for - this is what its colour in the backpack and in shops says
   G.CONS_CATS = {
     off: { name: 'Offensive', col: '#e8744a' }, def: { name: 'Defensive', col: '#5aa8e8' },
@@ -1671,7 +1720,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   G.CAT_ORDER = ['off', 'def', 'sum', 'other'];
   const CAT = {
     off: ['warhorn', 'quickoil', 'berserk', 'fireflask', 'frostbomb', 'thunder', 'holywater', 'whetstone', 'swiftroot'],
-    def: ['draught', 'sip', 'ironbark', 'aegis', 'bloodwine', 'smoke', 'salts', 'bandage', 'kit', 'elixir', 'rivets', 'rations'],
+    def: ['draught', 'sip', 'ironbark', 'tonic', 'aegis', 'bloodwine', 'smoke', 'salts', 'bandage', 'kit', 'elixir', 'rivets', 'rations'],
     sum: [], other: [],
   };
   for (const k in CAT) for (const id of CAT[k]) C[id].cat = k;
@@ -1680,7 +1729,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   G.CONS_BATTLE = G.CONS_IDS.filter(function (id) { return C[id].use === 'battle'; });
   G.CONS_CAMP = G.CONS_IDS.filter(function (id) { return C[id].use === 'camp'; });
 
-  // ---- relics: squad-wide. kind: boon | order | cursed | invest ----
+  // ---- relics: squad-wide. kind: boon | order | invest | pact. coin: a gold relic, which only the moneylender sells ----
   const R = G.RELICS = {};
   function relic(id, o) { o.id = id; o.kind = o.kind || 'boon'; R[id] = o; }
   relic('war_drum', { name: 'War Drum', desc: 'All units attack 10% faster.', mod: { as: 0.1 } });
@@ -1689,9 +1738,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   relic('tower_shields', { name: 'Headsman\'s Axe', desc: 'Soldiers deal +30% damage to enemies below 35% health.', mod: { exec: 0.3 } });
   relic('field_surgeon', { name: 'Ogre-Tooth Charm', desc: 'Soldiers deal +25% damage to large enemies.', mod: { vsLarge: 0.25 } });
   relic('royal_charter', { name: 'Royal Charter', desc: '+2 squad capacity.', g: { cap: 2 } });
-  relic('kings_colours', { name: 'The King\'s Colours', desc: '+2 squad capacity. Recruits cost 10% more.', g: { cap: 2, recruitCost: 0.1 } });
-  relic('muster_roll', { name: 'Old Muster Roll', desc: '+1 squad capacity. +5% gold from all sources.', g: { cap: 1, gold: 0.05 } });
-  relic('tax_ledger', { name: 'Tax Ledger', desc: '+25% gold from all sources.', g: { gold: 0.25 } });
+  relic('muster_roll', { name: 'Old Muster Roll', desc: '+1 squad capacity. +5% gold from all sources.', g: { cap: 1, gold: 0.05 }, coin: 1 });
+  relic('tax_ledger', { name: 'Tax Ledger', desc: '+25% gold from all sources.', g: { gold: 0.25 }, coin: 1 });
   relic('banner_valor', { name: 'Sanguine Edge', desc: 'Melee soldiers heal for 8% of the damage they deal.', mod: { ls: 0.08 }, cond: 'melee' });
   relic('vampiric_chalice', { name: 'Bloodlust Charm', desc: 'A soldier who kills attacks 25% faster for 4s.', g: { killHaste: 0.25 } });
   relic('thorned_banner', { name: 'Thorned Banner', desc: 'Melee attackers take 15% of their damage back.', mod: { thorns: 0.15 } });
@@ -1701,7 +1749,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   relic('holy_symbol', { name: 'Holy Symbol', desc: 'Healing is 30% stronger. +25% damage to undead and demons.', mod: { heal: 0.3 }, g: { holy: 0.25 } });
   relic('stormglass', { name: 'Stormglass Rod', desc: '+20% ability power.', mod: { ap: 0.2 } });
   relic('lucky_clover', { name: 'Four-Leaf Clover', desc: '+8% critical chance.', mod: { crit: 0.08 } });
-  relic('merc_contract', { name: 'Mercenary Contract', desc: 'Recruits cost 20% less.', g: { recruitCost: -0.2 } });
+  relic('merc_contract', { name: 'Mercenary Contract', desc: 'Recruits cost 20% less.', g: { recruitCost: -0.2 }, coin: 1 });
   relic('vanguard_boots', { name: 'Veterans\' Roll', desc: '+1.5% damage and max health per stage a soldier has marched with you (max +24%).', g: { veteran: 0.015 } });
   relic('oil_flasks', { name: 'Pitch Arrows', desc: 'Marksmen set their targets ablaze.', onHit: { burn: [4, 3] }, cond: 'ranged' });
   relic('frost_rune', { name: 'Frost Rune', desc: 'Melee attacks slow enemies by 20%.', onHit: { slow: [0.2, 1.5] }, cond: 'melee' });
@@ -1719,26 +1767,26 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   relic('second_standard', { name: 'Second Standard', desc: '+1 squad capacity. All units gain +5% max health.', mod: { hp: 0.05 }, g: { cap: 1 } });
   relic('beast_totem', { name: 'Totem of the Pack', desc: 'Summoned creatures have +40% health and damage.', mod: { hp: 0.4, dmg: 0.4 }, cond: 'summon' });
   relic('pilgrim_staff', { name: 'Pilgrim\'s Staff', desc: 'Units regenerate 0.6% health per second in battle.', mod: { regen: 0.006 } });
-  relic('bounty_board', { name: 'Bounty Board', desc: 'Champions and lords drop double gold.', g: { bounty: 1 } });
+  relic('bounty_board', { name: 'Bounty Board', desc: 'Champions and lords drop double gold.', g: { bounty: 1 }, coin: 1 });
   relic('iron_rations', { name: 'Whetted by War', desc: 'Nothing now. Soldiers gain +2% damage for every stage you carry it (to +30%).', grows: 1 });
   relic('steel_nerves', { name: 'Mixed Arms Manual', desc: '+2% damage per different kind of soldier in the squad (max +24%).', g: { mixed: 0.02 } });
   // relics of desperate hours, and of the satchel
   relic('horn_thunder', { name: 'Grudge-Keeper\'s Tally', desc: 'Scarred soldiers hit harder: +3% damage for every 4% of health lost to scars.', g: { grudge: 0.75 } });
   relic('aegis_standard', { name: 'Cornered Wolf Pelt', desc: 'Soldiers below half health deal +20% damage.', g: { cornered: 0.2 } });
-  relic('drill_whistle', { name: 'Deep Pockets', desc: '+4 backpack cells. Shops charge 20% less for items and supplies.', g: { bag: 4, consCost: -0.2 } });
-  // cursed: power with a price
-  relic('golden_idol', { name: 'Golden Idol', kind: 'cursed', desc: '+60% gold from all sources. Enemies have +15% health.', g: { gold: 0.6, enemyHp: 0.15 } });
-  relic('blood_pact', { name: 'Blood Oath', kind: 'cursed', desc: 'All units deal +25% damage but scar twice as fast.', mod: { dmg: 0.25, scar: 1.0 } });
-  relic('glass_sigil', { name: 'Glass Sigil', kind: 'cursed', desc: 'All units deal +40% damage but have -25% max health.', mod: { dmg: 0.4, hp: -0.25 } });
-  relic('reckless_banner', { name: 'Reckless Banner', kind: 'cursed', desc: '+25% attack speed, -15 armor.', mod: { as: 0.25, armor: -15 } });
-  relic('hungry_crown', { name: 'The Hungry Crown', kind: 'cursed', desc: '+3 squad capacity. Recruits cost 30% more.', g: { cap: 3, recruitCost: 0.3 } });
-  relic('beacon', { name: 'Doom Beacon', kind: 'cursed', desc: 'An extra champion every stage. Champions give double renown.', g: { beacon: 1 } });
+  relic('drill_whistle', { name: 'Deep Pockets', desc: 'Shops charge 20% less for items and supplies.', g: { consCost: -0.2 }, coin: 1 });
+  // more places in the column
+  relic('heralds_tabard', { name: 'Herald\'s Tabard', desc: '+1 squad capacity. The renown bar needs 25% less to fill.', g: { cap: 1, renownLess: 0.25 } });
+  relic('conq_levy', { name: 'Conqueror\'s Levy', desc: '+1 squad capacity per lord slain while carried (to +3).', grows: 1 });
+  // gold: the moneylender sells these, and no other stop does
+  relic('highway_map', { name: 'Highwayman\'s Map', desc: '+40% gold on Perilous Roads.', g: { perilGold: 0.4 }, coin: 1 });
+  relic('miser_chest', { name: 'Miser\'s Strongbox', desc: '+1% damage per 25 gold carried (to +20%).', g: { miser: 0.01 }, coin: 1, grows: 1 });
+  relic('fence_token', { name: 'Fence\'s Token', desc: 'Relics for sale cost 25% less.', g: { relicCost: -0.25 }, coin: 1 });
   // investments: weak now, strong later
   relic('dragon_egg', { name: 'Dragon Egg', kind: 'invest', desc: 'Warm, heavy, useless. Hatches into a Dragon after 8 stages.', timer: 8 });
   relic('world_seed', { name: 'Seed of the World Tree', kind: 'invest', desc: '-10% max health now. Grows +2.5% max health every stage (to +50%).', timer: 0 });
-  relic('dwarven_vault', { name: 'Dwarven Vault', kind: 'invest', desc: 'At every stop, earn 10% interest on your gold (max 40).', g: { interest: 0.1 } });
+  relic('dwarven_vault', { name: 'Dwarven Vault', kind: 'invest', desc: 'At every stop, earn 10% interest on your gold (max 40).', g: { interest: 0.1 }, coin: 1 });
+  relic('usurer_abacus', { name: 'Usurer\'s Abacus', kind: 'invest', desc: 'Nothing now. +2% gold per stage carried (to +40%).', grows: 1, coin: 1 });
   relic('grimoire', { name: 'Grimoire of Slow Mastery', kind: 'invest', desc: '-15% ability power now. Grows +3% every stage (to +60%).', timer: 0 });
-  relic('war_college', { name: 'War College Charter', kind: 'invest', desc: 'Recruits join tempered (+10% damage, +10% max health, +6 armor) but cost 15% more.', g: { recruitForge: 1, recruitCost: 0.15 } });
   // pacts (from the Altar of Pacts): a burden for some legs, then a permanent boon
   relic('pact_iron', { name: 'Pact of Iron', kind: 'pact', desc: 'Burden (4 stages): -20% damage. Then: +18% damage, permanent.', timer: 4 });
   relic('pact_flesh', { name: 'Pact of Flesh', kind: 'pact', desc: 'Burden (4 stages): -20% max health. Then: +22% max health, permanent.', timer: 4 });
@@ -1748,18 +1796,23 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   relic('pact_silence', { name: 'Pact of Rust', kind: 'pact', desc: 'Burden (4 stages): -20 armor. Then: +5 backpack cells, and shops charge 15% less for items and supplies.', timer: 4 });
 
   G.RELIC_POOL = Object.keys(R).filter(id => R[id].kind === 'boon');
-  G.CURSED_POOL = Object.keys(R).filter(id => R[id].kind === 'cursed');
   G.INVEST_POOL = Object.keys(R).filter(id => R[id].kind === 'invest');
   G.PACT_POOL = Object.keys(R).filter(id => R[id].kind === 'pact');
+  G.COIN_POOL = Object.keys(R).filter(id => R[id].coin);               // the moneylender's stock
+  G.SHOP_POOL = G.RELIC_POOL.filter(id => !R[id].coin);                // every other stop that sells a relic
 
-  // live modifiers of timed relics (pacts / growing investments). inst = {id, c: legs held}
-  G.relicLive = function (inst) {
+  // live modifiers of timed relics (pacts / growing investments). inst = {id, c: stages held, k: lords slain while held}
+  G.relicLive = function (inst, run) {
     const d = R[inst.id], c = inst.c || 0;
+    const sg = function (v) { return (v >= 0 ? '+' : '') + Math.round(v * 1000) / 10; };     // -0.075 -> "-7.5"
     switch (inst.id) {
       case 'iron_rations': return { mod: { dmg: Math.min(0.3, 0.02 * c) }, now: '+' + Math.round(Math.min(0.3, 0.02 * c) * 100) + '% damage' };
       case 'mercy_bell': return { mod: { as: Math.min(0.27, 0.015 * c) }, now: '+' + (Math.min(0.27, 0.015 * c) * 100).toFixed(1).replace('.0', '') + '% attack speed' };
-      case 'world_seed': return { mod: { hp: Math.min(0.5, -0.1 + 0.025 * c) } };
-      case 'grimoire': return { mod: { ap: Math.min(0.6, -0.15 + 0.03 * c) } };
+      case 'conq_levy': { const n = Math.min(3, inst.k || 0); return { g: { cap: n }, now: '+' + n + ' squad capacity' }; }
+      case 'miser_chest': return { g: d.g, now: '+' + Math.min(20, Math.floor(((run && run.gold) || 0) / 25)) + '% damage' };
+      case 'usurer_abacus': { const v = Math.min(0.4, 0.02 * c); return { g: { gold: v }, now: '+' + Math.round(v * 100) + '% gold' }; }
+      case 'world_seed': { const v = Math.min(0.5, -0.1 + 0.025 * c); return { mod: { hp: v }, now: sg(v) + '% max health' }; }
+      case 'grimoire': { const v = Math.min(0.6, -0.15 + 0.03 * c); return { mod: { ap: v }, now: sg(v) + '% ability power' }; }
       case 'pact_iron': return { mod: { dmg: c >= d.timer ? 0.18 : -0.2 } };
       case 'pact_flesh': return { mod: { hp: c >= d.timer ? 0.22 : -0.2 } };
       case 'pact_meek': return c >= d.timer ? { g: { cap: 3 } } : { mod: { hp: -0.1, dmg: -0.1 } };
@@ -2025,7 +2078,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         m.dmg += 0.1 * u.forge; m.hp += 0.1 * u.forge; m.armor += 6 * u.forge;
       } else {
         hpMul = u.hpMul; dmgMul = u.dmgMul;
-        if (host && !d.boss) hpMul *= 1 + host.g('enemyHp');
         const af = u.champ;
         if (af) {
           if (af.onHit) (onHit || (onHit = [])).push(af.onHit);
@@ -2260,6 +2312,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
           if ((k = H.g('lordDmg')) && (t.def.boss || t.champ)) mul *= 1 + k;
           if ((k = H.g('grudge')) && src.scar > 0) mul *= 1 + k * src.scar;
           if ((k = H.g('cornered')) && src.hp < src.maxHp * 0.5) mul *= 1 + k;
+          if ((k = H.g('miser'))) mul *= 1 + Math.min(0.2, k * Math.floor(H.run.gold / 25));       // a Miser's Strongbox: the fuller the purse, the harder they hit
         }
         if (o && o.crit) crit = true;
         else if (src.crit > 0 && o && (o.melee || o.proj) && rand() < src.crit) { crit = true; mul *= 2 + (src.team === 0 ? this.host.g('critDmg') : 0); }
@@ -2638,7 +2691,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
 
     // ------------------------------------------------------------------ boons: squad-wide effects of battle items
     addBoon(id, dur) { if (!(this.boons[id] > dur)) this.boons[id] = dur; this.calcBoons(); }
-    clearBoons() { this.boons = {}; this.calcBoons(); }
+    clearBoons() { this.boons = {}; this.calcBoons(); for (const u of this.units) u.tonicT = 0; }
+    // a Mending Tonic: one soldier regenerates rate of their health a second, for dur seconds
+    tonic(u, rate, dur) { u.tonicR = rate; u.tonicT = Math.max(u.tonicT || 0, dur); }
     calcBoons() {
       let dmg = 0, taken = 1, as = 0, spd = 0, ls = 0, dodge = 0, regen = 0, burn = 0, chill = 0;
       for (const id in this.boons) {
@@ -2876,7 +2931,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         u.dotT += 0.5;
         if (u.burnT > 0) { u.burnT -= 0.5; this.kind = 'dot'; this.damage(u.burnSrc && u.burnSrc.team !== u.team ? u.burnSrc : null, u, u.burnD * 0.5, 'magic', null); this.kind = 'atk'; if (u.dead) return; }
         if (u.poisT > 0) { u.poisT -= 0.5; this.kind = 'dot'; this.damage(u.poisSrc && u.poisSrc.team !== u.team ? u.poisSrc : null, u, u.poisD * 0.5, 'magic', null); this.kind = 'atk'; if (u.dead) return; }
-        if (u.team === 0 && this.bRegen > 0 && !u.def.noHeal && u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.baseMaxHp * this.bRegen * 0.5);   // Mending Tonic: in a fight or on the march
+        if (u.team === 0 && this.bRegen > 0 && !u.def.noHeal && u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.baseMaxHp * this.bRegen * 0.5);   // Mending Scroll: in a fight or on the march
+        if (u.tonicT > 0) { u.tonicT -= 0.5; if (!u.def.noHeal && u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.baseMaxHp * u.tonicR * 0.5); }    // Mending Tonic: the same, for one
         if (this.combat) {
           const rg = u.regen + (u.def.noHeal ? 0 : u.aRegen);
           if (rg > 0 && u.hp < u.maxHp) { const ir = Math.min(rg, u.iRegen || 0); u.hp = Math.min(u.maxHp, u.hp + (u.maxHp * (rg - ir) + u.baseMaxHp * ir) * 0.5); }
@@ -3735,7 +3791,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     get leagues() { return this.run.dist / CFG.LEAGUE; }
 
     refreshRelics() {
-      this.liveRelics = this.run.relics.map(G.relicLive);
+      this.liveRelics = this.run.relics.map(r => G.relicLive(r, this.run));
       if (this.run.bless) this.liveRelics.push({ mod: this.run.bless });   // permanent shrine blessings
       const s = {};
       for (const r of this.liveRelics) if (r.g) for (const k in r.g) s[k] = (s[k] || 0) + r.g[k];
@@ -3786,7 +3842,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     }
     canCarry(id) { const have = this.run.cons[id] || 0; return have > 0 ? have < BAL.STACK : this.bagCount() < this.bagCap; }
     addGold(n, x, y) {
-      n = Math.round(n * (1 + this.g('gold')));
+      // gold picked up on the field of a Perilous Road: a Highwayman's Map adds to it
+      const peril = x !== undefined && this.state === 'march' && this.leg && this.leg.road && this.leg.road.danger === 2 ? this.g('perilGold') : 0;
+      n = Math.round(n * (1 + this.g('gold') + peril));
       if (n <= 0) return 0;
       this.run.gold += n; this.run.goldEarned += n;
       if (x !== undefined) this.sim.emit({ t: 'coin', x, y, n });
@@ -3806,7 +3864,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     }
     // Renown is how the company grows: champions, guardians and lords slain add to it, and every time it fills
     // another soldier may march under the banner.
-    renownNeed() { return BAL.RENOWN_NEED + BAL.RENOWN_STEP * (this.run.cap - BAL.START_CAP); }
+    renownNeed() { return Math.round((BAL.RENOWN_NEED + BAL.RENOWN_STEP * (this.run.cap - BAL.START_CAP)) * (1 - this.g('renownLess'))); }
     renownMaxed() { return this.run.cap >= BAL.RENOWN_CAP; }
     addRenown(n) {
       const run = this.run;
@@ -3980,7 +4038,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       // up between them, and the stage's last and largest fight waits at the end.
       const endAt = Math.max(0, L - BAL.END_LEAD);
       // extra champions: on perilous roads, when hunted, and now and then anywhere
-      const wantElite = road.danger === 2 || this.g('beacon') > 0 || run.mods.ambush > 0 || (n >= 3 && rng.chance(0.15));
+      const wantElite = road.danger === 2 || run.mods.ambush > 0 || (n >= 3 && rng.chance(0.15));
       if (leg.isBoss) {
         const boss = G.ENEMIES[leg.biome.boss];
         const rb = Math.max(0.2, BAL.BOSS_SHARE * (boss.bm || 1) * Bu / boss.cost);
@@ -3991,7 +4049,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         bw.groups.unshift({ delay: 0, side: 'top', units: [{ type: boss.id, boss: true }] });
         bw.boss = true; bw.last = true;
         leg.waves.push(bw);
-        if (this.g('beacon') > 0) leg.waves.push(this.makeWave(leg, 'elite', Bu * 0.2, L * 0.25));
       } else {
         const giants = road.mod === 'giants';
         // the guardian of the stage: a champion and their following
@@ -4228,7 +4285,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       } else if (e.champ) {
         run.champs++;
         this.addGold(((e.goldVal || 0) + 14 + 2 * this.leg.n) * bounty, e.x, e.y);
-        let rn = (this.leg.guardUnit === e ? BAL.RENOWN_GUARD : BAL.RENOWN_CHAMP) * (this.g('beacon') > 0 ? 2 : 1);
+        let rn = this.leg.guardUnit === e ? BAL.RENOWN_GUARD : BAL.RENOWN_CHAMP;
         if (e.wave && e.wave.bounty) { this.addGold(40 + 8 * this.leg.n, e.x, e.y); rn += 2; }
         this.addRenown(rn);
       } else {
@@ -4568,12 +4625,15 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   // soldiers on the roll (a sellsword hired for one stage does not take up a place)
   P.headcount = function () { let c = 0; for (const u of this.run.roster) if (!u.temp) c++; return c; };
   P.makeReward = function (title, text, options) { return { type: 'reward', title, text, options, taken: false }; };
-  // a relic for sale: every shop has one, and so do shrines and the altars where pacts are sworn. Its price rises along
-  // the road on the same curve as the items do (about 104 at the first stop, 270 at the eighth, 415 at the twentieth)
-  P.relicOffer = function () {
-    const run = this.run, id = this.randomRelic(null, 1)[0];
-    return id ? { id, price: Math.round(173 * G.BAL.itemCost(run.legsDone) * run.rng.range(0.93, 1.07)), sold: false } : null;
+  // a relic for sale: every shop has one, and so do shrines and the altars where pacts are sworn; the moneylender sells
+  // gold relics, and only he does. Never one the company already carries. Its price rises along the road on the same
+  // curve as the items do (about 104 at the first stop, 270 at the eighth, 415 at the twentieth)
+  P.relicOffer = function (pool) {
+    const run = this.run, c = pool.filter(id => !this.hasRelic(id));
+    return c.length ? { id: run.rng.pick(c), price: Math.round(173 * G.BAL.itemCost(run.legsDone) * run.rng.range(0.93, 1.07)), sold: false } : null;
   };
+  // what a relic for sale costs now: a Fence's Token takes a quarter off
+  P.relicPrice = function (o) { return Math.round(o.price * Math.max(0.5, 1 + this.g('relicCost'))); };
   // four things on the rug: anything at the trading post, what keeps soldiers alive at the healer's, what kills at a shrine
   P.shopCons = function (kind) {
     if (kind === 'stage') return this.rollCons([null, null, null, null], 0.85, 1, null, c => !!c.stage);              // the forge: supplies that last the road
@@ -4581,7 +4641,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   };
   P.makePoi = function (type) {
     const p = this.makePoi0(type);
-    if (p && !p.relic && (p.type === 'merchant' || p.type === 'smith' || p.type === 'healer' || type === 'shrine' || type === 'altar')) p.relic = this.relicOffer();
+    if (p && !p.relic && (p.type === 'merchant' || p.type === 'smith' || p.type === 'healer' || type === 'shrine' || type === 'altar')) p.relic = this.relicOffer(G.SHOP_POOL);
+    else if (p && type === 'moneylender') p.relic = this.relicOffer(G.COIN_POOL);
     return p;
   };
   P.makePoi0 = function (type) {
@@ -4611,7 +4672,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     if (this.headcount() >= this.cap) return 'full';
     if (run.gold < o.price) return 'gold';
     run.gold -= o.price; o.sold = true;
-    this.addRecruit(o.unit, 1, false, this.g('recruitForge') ? { forge: 1 } : null);
+    this.addRecruit(o.unit, 1, false, null);
     return true;
   };
   // the few who wait at every stop: hiring on the road costs more than it did at a mustering post
@@ -4648,8 +4709,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   P.buyRelic = function (poi) {
     const o = poi.relic;
     if (!o || o.sold) return 'sold';
-    if (this.run.gold < o.price) return 'gold';
-    this.run.gold -= o.price; o.sold = true; this.addRelic(o.id);
+    const pr = this.relicPrice(o);
+    if (this.run.gold < pr) return 'gold';
+    this.run.gold -= pr; o.sold = true; this.addRelic(o.id);
     return true;
   };
 
@@ -4665,9 +4727,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     const march = this.state === 'march';
     if (!march && this.state !== 'poi') return 'stop';
     if (c.use === 'battle') {
-      if (!march && c.boon) return 'stop';   // it would run out before the road resumes
+      if (!march && c.dur) return 'stop';    // it would run out before the road resumes
       if (id === 'salts') return sim.downed.length ? '' : 'noneed';
-      if (id === 'draught' || id === 'sip') return sim.units.some(u => u.team === 0 && !u.dead && !u.down && u.hp < u.maxHp * 0.98) ? '' : 'noneed';
+      if (id === 'draught' || id === 'sip' || id === 'tonic') return sim.units.some(u => u.team === 0 && !u.dead && !u.down && u.hp < u.maxHp * 0.98) ? '' : 'noneed';
       if (id === 'thunder' || id === 'holywater') {
         if (sim.fieldCount === 0) return 'field';
         if (id === 'holywater' && !sim.units.some(e => e.team === 1 && !e.dead && e.inF && (e.def.tags.indexOf('undead') >= 0 || e.def.tags.indexOf('demon') >= 0))) return 'noneed';
@@ -4687,7 +4749,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     if (why) return why;
     if (target && (!G.CONSUMABLES[id].target || this.run.roster.indexOf(target) < 0)) target = null;
     if (target && id === 'bandage' && !(target.scar > 0.005)) return 'noneed1';
-    if (target && id === 'sip' && (target.dead || target.down || target.hp >= target.maxHp * 0.98)) return 'noneed2';
+    if (target && (id === 'sip' || id === 'tonic') && (target.dead || target.down || target.hp >= target.maxHp * 0.98)) return 'noneed2';
     const run = this.run, sim = this.sim, c = G.CONSUMABLES[id], n = run.legsDone, an = sim.anchor;
     const squad = sim.units.filter(u => u.team === 0 && !u.dead);
     const foes = sim.units.filter(u => u.team === 1 && !u.dead && u.inF);
@@ -4701,6 +4763,14 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         if (!b) for (const u of squad) if (!u.summon && !u.down && (!b || u.hp / u.maxHp < b.hp / b.maxHp)) b = u;
         if (!b) b = squad[0];
         sim.heal(null, b, b.baseMaxHp * 0.3);
+        one = b;
+        break;
+      }
+      case 'tonic': {                                  // one soldier: the one it was dropped on, or whoever is worst hurt and not already mending
+        let b = target || null;
+        if (!b) for (const u of squad) if (!u.summon && !u.down && u.hp < u.maxHp * 0.98 && (!b || (u.tonicT > 2) < (b.tonicT > 2) || ((u.tonicT > 2) === (b.tonicT > 2) && u.hp / u.maxHp < b.hp / b.maxHp))) b = u;
+        if (!b) b = squad[0];
+        sim.tonic(b, c.regen, c.dur);
         one = b;
         break;
       }
@@ -4880,6 +4950,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     this.healUp();
     if (leg.isBoss) {
       run.bosses++; run.biome++; run.cycle = Math.floor(run.biome / G.BIOMES.length);
+      const levy = run.relics.find(r => r.id === 'conq_levy');
+      if (levy && (levy.k || 0) < 3) { levy.k = (levy.k || 0) + 1; this.refreshRelics(); this.toast('Conqueror\'s Levy: +1 squad place', 'gold'); }
       this.panels.unshift(this.makePoi('sanctuary'));
       sim.recalcTeam();
     } else {
@@ -4953,6 +5025,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   };
   P.restore = function (s) {
     const run = this.run = Object.assign({}, s.run);
+    run.relics = (run.relics || []).filter(r => G.RELICS[r.id]);          // relics retired since the save was made...
     run.rng = new U.RNG(1); run.rng.s = s.rs;
     G.rng = new U.RNG(1); G.rng.s = s.cs;
     run.roster = [];
@@ -4969,6 +5042,11 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     for (const u of run.roster) u.hp = u.maxHp;
     this.snapToSlots();
     this.panels = s.panels || []; this.roads = s.roads || null; this.muster = s.muster || null; this.fight = s.fight || null;
+    for (const p of this.panels) {                                         // ...and any still on offer
+      if (p.relic && !G.RELICS[p.relic.id]) p.relic = null;
+      if (p.relics) p.relics = p.relics.filter(id => G.RELICS[id]);
+      if (p.options) p.options = p.options.filter(o => o.kind !== 'relic' || G.RELICS[o.id]);
+    }
     const n = Math.max(0, run.legsDone - 1);
     this.leg = { n, li: n % BAL.LEGS_PER_BIOME, isBoss: false, biome: this.biome, length: 1, dist: 1, waves: [], road: { danger: 1, mod: null, poi: (run.lastPoi || [])[0] || null }, hazT: 999,
       ambient: { alive: 0, spawned: true, cleared: false, ambient: true }, bossUnit: null, guardUnit: null, skirmish: false, hpMul: 1, dmgMul: 1, done: true };
@@ -5156,16 +5234,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       ];
     },
   };
-  EV.cursed_chest = {
-    title: 'The Whispering Chest', w: 6, min: 2, icon: 'altar',
-    text: 'A chest of black iron sits alone on a hilltop, ringed by dead grass. It is whispering your name.',
-    choices: function () {
-      return [
-        { label: 'Open it', hint: 'A cursed relic - great power with a lasting price - and gold.', go: function (g) { const id = g.randomRelic(G.CURSED_POOL, 1)[0]; g.addRelic(id, true); const got = g.addGold(40 + 5 * N(g)); return 'Inside: ' + got + ' gold, and ' + G.RELICS[id].name + '. ' + G.RELICS[id].desc; } },
-        leave('Leave it shut', 'The whispering follows you for a mile, then stops.'),
-      ];
-    },
-  };
   EV.fey_ring = {
     title: 'The Fey Ring', w: 6, min: 2, icon: 'shrine',
     text: 'A perfect ring of pale mushrooms. The air inside it shimmers like heat over a forge. Something in there is laughing.',
@@ -5316,9 +5384,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     choices: function (g) {
       const price = 80 + 3 * N(g);
       return [
-        { label: 'Buy the mystery relic', hint: '-' + price + ' gold. Could be anything - blessed, cursed, or slow to ripen.', dis: g.run.gold < price ? 'Not enough gold' : null, go: function (g) {
+        { label: 'Buy the mystery relic', hint: '-' + price + ' gold. Could be anything - blessed or slow to ripen.', dis: g.run.gold < price ? 'Not enough gold' : null, go: function (g) {
           g.run.gold -= price;
-          const pool = g.run.rng.chance(0.55) ? G.RELIC_POOL : g.run.rng.chance(0.5) ? G.CURSED_POOL : G.INVEST_POOL;
+          const pool = g.run.rng.chance(0.55) ? G.RELIC_POOL : G.INVEST_POOL;
           const id = g.randomRelic(pool, 1)[0]; g.addRelic(id, true);
           return 'Under the cloth: ' + G.RELICS[id].name + '. ' + G.RELICS[id].desc;
         } },
@@ -5430,10 +5498,13 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     title: 'The Moneylender', w: 0, icon: 'coin',
     text: 'A fat man under a parasol, flanked by four guards and a clerk. "Gold grows, commander, if you are patient. Or it can arrive early, if you are not."',
     choices: function (g) {
+      // the stakes grow with what a stage pays (as they stand at stage 2, where he first sets up); the rates never change
+      const s = Math.max(1, G.BAL.gold(N(g)) / G.BAL.gold(2)), r = v => v < 100 ? Math.round(v / 5) * 5 : Math.round(v / 10) * 10;
+      const a = r(50 * s), ra = r(a * 2), b = r(120 * s), rb = r(b * 2.25), c = r(100 * s), rc = r(c * 1.5);
       return [
-        { label: 'Invest 50', pic: 'coin', col: '#9ce0a4', sub: '100 gold in 4 stages', cost: 50, hint: 'Receive 100 gold in 4 stages.', dis: g.run.invest ? 'Already invested' : g.run.gold < 50 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 50; g.run.invest = { amt: 100, due: N(g) + 4 }; return 'The clerk writes. "A pleasure."'; } },
-        { label: 'Invest 120', pic: 'coin', col: '#9ce0a4', sub: '270 gold in 5 stages', cost: 120, hint: 'Receive 270 gold in 5 stages.', dis: g.run.invest ? 'Already invested' : g.run.gold < 120 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 120; g.run.invest = { amt: 270, due: N(g) + 5 }; return 'The clerk writes. "A great pleasure."'; } },
-        { label: 'Borrow 100', pic: 'coin', col: '#ff9a94', sub: '+100 gold now', bad: 'Owe 150 in 4 stages', hint: 'Owe 150 gold in 4 stages, or the collectors come.', dis: g.run.debt ? 'Already in debt' : null, go: function (g) { g.run.gold += 100; g.run.debt = { amt: 150, due: N(g) + 4 }; return 'The gold is warm from his hand. His smile is not.'; } },
+        { label: 'Invest ' + a, pic: 'coin', col: '#9ce0a4', sub: ra + ' gold in 4 stages', cost: a, hint: 'Receive ' + ra + ' gold in 4 stages.', dis: g.run.invest ? 'Already invested' : g.run.gold < a ? 'Not enough gold' : null, go: function (g) { g.run.gold -= a; g.run.invest = { amt: ra, due: N(g) + 4 }; return 'The clerk writes. "A pleasure."'; } },
+        { label: 'Invest ' + b, pic: 'coin', col: '#9ce0a4', sub: rb + ' gold in 5 stages', cost: b, hint: 'Receive ' + rb + ' gold in 5 stages.', dis: g.run.invest ? 'Already invested' : g.run.gold < b ? 'Not enough gold' : null, go: function (g) { g.run.gold -= b; g.run.invest = { amt: rb, due: N(g) + 5 }; return 'The clerk writes. "A great pleasure."'; } },
+        { label: 'Borrow ' + c, pic: 'coin', col: '#ff9a94', sub: '+' + c + ' gold now', bad: 'Owe ' + rc + ' in 4 stages', hint: 'Owe ' + rc + ' gold in 4 stages, or the collectors come.', dis: g.run.debt ? 'Already in debt' : null, go: function (g) { g.run.gold += c; g.run.debt = { amt: rc, due: N(g) + 4 }; return 'The gold is warm from his hand. His smile is not.'; } },
       ];
     },
   };
@@ -5527,6 +5598,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       if (downed >= (sk >= 2 ? 1 : 2) && this.use('salts')) return;
       if (f < 0.45 && this.use('draught')) return;
       if (f < 0.6 && this.use('sip')) return;
+      if (f < 0.7 && this.use('tonic')) return;
       if (f < 0.5 && hard && this.any(['aegis', 'ironbark', 'smoke'])) return;
       if (!hard || !s.joined || s.combatT < 1.5) return;
       // a hard fight: break their charge, then pour it on
@@ -5566,7 +5638,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         if (g.panels.length) {
           this.pois++;
           this.panel(g.panels[0]);
-          { const pr = g.panels[0].relic; if (pr && !pr.sold && g.run.gold > pr.price + 60) g.buyRelic(g.panels[0]); }      // a relic is for sale at most stops
+          { const pr = g.panels[0].relic; if (pr && !pr.sold && g.run.gold > g.relicPrice(pr) + 60) g.buyRelic(g.panels[0]); }      // a relic is for sale at most stops
           this.housekeeping();
           if (g.closePanel() === 'fight') return;
         } else if (g.roads) {
@@ -5859,7 +5931,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     // ---- the satchel: each item sounds like what it does
     i_draught: { label: 'Healing Scroll', grp: 'Items: in battle', pv: 0.02, max: 2, flat: 1, fn: function (A) { A.tone(240, 0.06, 'sine', 0.12, 420); A.tone(260, 0.06, 'sine', 0.12, 460, 0.09); [523, 659, 784, 1047].forEach(function (f, i) { A.tone(f, 0.2, 'sine', 0.08, 0, 0.18 + i * 0.07); }); } },
     i_warhorn: { label: 'War Horn', grp: 'Items: in battle', pv: 0.02, max: 2, flat: 1, fn: function (A) { A.tone(147, 0.8, 'sawtooth', 0.14, 155); A.tone(220, 0.8, 'sawtooth', 0.09, 233, 0.04); A.tone(294, 0.6, 'triangle', 0.06, 0, 0.18); A.noise(0.6, 0.06, 900, 'bandpass', 0, 0.7); } },
-    i_ironbark: { label: 'Mending Tonic', grp: 'Items: in battle', pv: 0.03, max: 2, flat: 1, fn: function (A) { A.tone(120, 0.22, 'sawtooth', 0.08, 85); A.sweep(0.22, 0.1, 400, 900, 'bandpass', 0, 4); A.metal(500, 0.3, 0.08, 0.2); A.noise(0.08, 0.18, 700, 'lowpass', 0.2); } },
+    i_ironbark: { label: 'Mending Scroll', grp: 'Items: in battle', pv: 0.03, max: 2, flat: 1, fn: function (A) { A.tone(120, 0.22, 'sawtooth', 0.08, 85); A.sweep(0.22, 0.1, 400, 900, 'bandpass', 0, 4); A.metal(500, 0.3, 0.08, 0.2); A.noise(0.08, 0.18, 700, 'lowpass', 0.2); } },
     i_quickoil: { label: 'Quickening Oil', grp: 'Items: in battle', pv: 0.03, max: 2, flat: 1, fn: function (A) { for (let i = 0; i < 4; i++) A.tone(500 + i * 120, 0.09, 'triangle', 0.08, 1500 + i * 300, i * 0.06); A.sweep(0.3, 0.07, 1500, 8000, 'bandpass', 0, 2); } },
     i_aegis: { label: 'Aegis Scroll', grp: 'Items: in battle', pv: 0.02, max: 2, flat: 1, fn: function (A) { A.metal(784, 0.9, 0.08, 0, 1); A.tone(196, 0.7, 'sine', 0.12); A.tone(294, 0.7, 'sine', 0.07, 0, 0.05); A.sweep(0.5, 0.05, 2000, 8000, 'highpass'); } },
     i_bloodwine: { label: 'Blood Wine', grp: 'Items: in battle', pv: 0.03, max: 2, flat: 1, fn: function (A) { A.tone(110, 0.14, 'sine', 0.28, 70); A.tone(110, 0.16, 'sine', 0.24, 65, 0.2); A.tone(233, 0.6, 'sawtooth', 0.05, 220, 0.05); A.tone(240, 0.06, 'sine', 0.08, 380); } },
@@ -5939,6 +6011,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     biome: { label: 'A new land', grp: 'Tunes', bus: 'music', pv: 0, max: 1, flat: 1, fn: function (A) { [[293.66, 0, 0.22], [329.63, 0.24, 0.22], [349.23, 0.48, 0.22], [440, 0.72, 1.3]].forEach(function (n) { A.note('flute', n[0], n[1], n[2], 0.1); A.note('bell', n[0] * 2, n[1], n[2], 0.04); }); for (const f of [146.83, 174.61, 220]) A.note('pad', f, 0.5, 1.6, 0.05); A.hit('kick', 0.72, 0.22); } },
   };
   SOUNDS.i_sip = Object.assign({}, SOUNDS.i_draught, { label: 'Healing Draught' });      // one soldier's draught sounds like the scroll's
+  SOUNDS.i_tonic = Object.assign({}, SOUNDS.i_ironbark, { label: 'Mending Tonic' });     // and one soldier's tonic like the mending scroll
   // which melee sound a weapon makes, and which sound a missile makes as it is loosed
   const WEAPON = { sword: 'slash', dagger: 'slash', lance: 'stab', spear: 'stab', halberd: 'chop', axe: 'chop', hammer: 'thud', staff: 'thud', fist: 'thud', shield: 'thud', banner: 'thud', holy: 'thud', lute: 'thud', coin: 'thud', orb: 'thud', rune: 'thud',
     giant: 'smash', golem: 'smash', tree: 'smash', cannon: 'smash', ballista: 'smash', beast: 'claw', claw: 'claw', spider: 'claw', wing: 'claw', dragon: 'claw', ghost: 'claw', bow: 'thud', xbow: 'thud', sling: 'thud', gun: 'thud', bomb: 'thud' };
@@ -7902,7 +7975,18 @@ drum() { /* the drum is part of the music now */ },
       line([50, 5, 53, 1.5], '#ffd27a', 2.4); line([56, 10, 61, 6], '#ffd27a', 2.4); line([59, 17, 63.5, 16], '#ffd27a', 2.4);
       horn(false, '#f6ecd0', '#a8895c', '#e0a83a', '#c8323c');
     },
-    ironbark: function () {
+    ironbark: function () {                         // a mending scroll: parchment on two rods, a green cross ringed by a turning arrow
+      glow(32, 33, 26, 'rgba(120,240,140,0.4)');
+      paper([15, 14, 49, 14, 49, 50, 15, 50]);
+      rr(11, 9, 42, 7, 3.5, '#c9ad74', INK, 2); rr(11, 48, 42, 7, 3.5, '#c9ad74', INK, 2);
+      circ(11.5, 12.5, 2.6, '#8a5a2a', INK, 1.4); circ(52.5, 12.5, 2.6, '#8a5a2a', INK, 1.4); circ(11.5, 51.5, 2.6, '#8a5a2a', INK, 1.4); circ(52.5, 51.5, 2.6, '#8a5a2a', INK, 1.4);
+      const R = 12.5, a1 = Math.PI * 0.62, a2 = Math.PI * 2.3, ex = 32 + R * Math.cos(a2), ey = 32 + R * Math.sin(a2), tx = -Math.sin(a2), ty = Math.cos(a2), nx = Math.cos(a2), ny = Math.sin(a2);
+      path(function () { c.arc(32, 32, R, a1, a2 - 0.1); }, null, INK, 4.4); path(function () { c.arc(32, 32, R, a1, a2 - 0.1); }, null, '#4cc466', 2.2);
+      poly([ex + tx * 4.6, ey + ty * 4.6, ex + nx * 3.6, ey + ny * 3.6, ex - nx * 3.6, ey - ny * 3.6], '#4cc466', INK, 1.4);
+      circ(32, 32, 8.5, grad(23.5, 23.5, 40.5, 40.5, '#8cf09a', '#2f9a4a'), '#1f6a2e', 1.6);
+      rr(29.7, 26.2, 4.6, 11.6, 1, '#ffffff', '#1f6a2e', 1); rr(26.2, 29.7, 11.6, 4.6, 1, '#ffffff', '#1f6a2e', 1); rr(30.2, 30.2, 3.6, 3.6, 0, '#ffffff', null);
+    },
+    tonic: function () {
       glow(32, 38, 22, 'rgba(120,240,140,0.5)');
       path(function () { c.moveTo(27, 12); c.lineTo(27, 24); c.quadraticCurveTo(12, 30, 12, 44); c.quadraticCurveTo(12, 58, 32, 58); c.quadraticCurveTo(52, 58, 52, 44); c.quadraticCurveTo(52, 30, 37, 24); c.lineTo(37, 12); c.closePath(); }, 'rgba(200,235,225,0.35)', INK, 2.2);
       path(function () { c.moveTo(14.5, 38); c.quadraticCurveTo(32, 33, 49.5, 38); c.quadraticCurveTo(51, 56, 32, 56); c.quadraticCurveTo(13, 56, 14.5, 38); }, grad(14, 34, 50, 56, '#8cf09a', '#2f9a4a'), null);
@@ -8222,7 +8306,6 @@ drum() { /* the drum is part of the music now */ },
       line([20, 32, 44, 32], '#8a7a58', 1.4); line([20, 37, 44, 37], '#8a7a58', 1.4); line([20, 42, 36, 42], '#8a7a58', 1.4);
       poly([40, 50, 37, 62, 42, 59, 47, 62, 46, 50], '#2f6fc8', INK, 1.4); circ(43, 50, 6, grad(37, 44, 49, 56, '#ffe680', '#c98a14'), INK, 1.8); star(43, 50, 3.2, '#fff6c0');
     },
-    kings_colours: function () { flag('#3f6fd0', '#1c3a8a'); crown(37, 25, 0.66); path(function () { c.moveTo(18.5, 37); c.quadraticCurveTo(32, 33, 40, 37); c.quadraticCurveTo(48, 41, 56, 37); }, null, '#ffd75a', 1.8); line([12, 58, 23, 58], INK, 3.4); },
     muster_roll: function () {
       paper([15, 8, 47, 8, 47, 50, 15, 50], '#cdb688');
       path(function () { c.moveTo(15, 50); c.quadraticCurveTo(15, 58, 23, 58); c.lineTo(49, 58); c.quadraticCurveTo(54, 58, 54, 53); c.quadraticCurveTo(54, 50, 47, 50); }, '#e2d1a4', INK, 2);
@@ -8476,55 +8559,6 @@ drum() { /* the drum is part of the music now */ },
       rr(13, 42, 14, 12, 2, '#8a5226', INK, 1.6); rr(37, 42, 14, 12, 2, '#8a5226', INK, 1.6); line([13, 46, 27, 46], '#3a2010', 1.2); line([37, 46, 51, 46], '#3a2010', 1.2);
       coin(42, 42, 3.6); coin(47, 41.5, 3.2);
     },
-    golden_idol: function () {
-      glow(32, 30, 30, 'rgba(255,215,90,0.6)');
-      rr(14, 50, 36, 9, 2, grad(14, 50, 50, 59, '#8d93a0', '#4a4e5a'), INK, 2);
-      path(function () { c.moveTo(19, 50); c.quadraticCurveTo(15, 36, 24, 32); c.lineTo(40, 32); c.quadraticCurveTo(49, 36, 45, 50); c.closePath(); }, grad(17, 32, 47, 50, '#ffe680', '#b07a14'), INK, 2.2);
-      both2(function (s) { oval(32 - s * 13.5, 20, 2, 5, '#d9a020', INK, 1.4); });
-      rr(20, 8, 24, 26, 6, grad(20, 8, 44, 34, '#fff0a0', '#c08a18'), INK, 2.2);
-      rr(17, 5, 30, 6, 2, '#d9a020', INK, 1.8);
-      both2(function (s) { glow(32 - s * 5.5, 19, 5, 'rgba(255,60,60,0.9)'); poly([32 - s * 9, 17, 32 - s * 2.5, 19.5, 32 - s * 8, 22], '#ff3a3a', INK, 1.1); });
-      path(function () { c.moveTo(26, 27); c.quadraticCurveTo(32, 31, 38, 27); c.quadraticCurveTo(32, 29, 26, 27); }, '#6a4208', INK, 1.2);
-      circ(32, 41, 3.4, '#e0463c', INK, 1.3); line([24, 11, 26, 16], 'rgba(255,255,255,0.7)', 1.6);
-    },
-    blood_pact: function () {
-      glow(32, 34, 28, 'rgba(220,40,50,0.45)');
-      path(function () { c.moveTo(20, 60); c.lineTo(19, 40); c.lineTo(11, 30); c.quadraticCurveTo(10, 25, 15, 26); c.lineTo(21, 32); c.lineTo(21, 12); c.quadraticCurveTo(23.5, 8, 26, 12); c.lineTo(26.5, 26); c.lineTo(27.5, 8); c.quadraticCurveTo(30, 4, 32.5, 8); c.lineTo(33, 26); c.lineTo(35, 10); c.quadraticCurveTo(37.5, 6.5, 40, 10.5); c.lineTo(39.5, 28); c.lineTo(42.5, 16); c.quadraticCurveTo(45, 13, 47, 17); c.lineTo(45, 44); c.lineTo(43, 60); c.closePath(); }, grad(11, 6, 47, 60, '#ecc8a0', '#b88a5e'), INK, 2.2);
-      line([23, 40, 41, 35], '#7a0f1a', 3.2); line([23, 40, 41, 35], '#e0283a', 1.6);
-      path(function () { c.moveTo(30, 40); c.quadraticCurveTo(34, 49, 30, 53); c.quadraticCurveTo(26, 49, 30, 40); }, '#d8202e', INK, 1.3);
-      path(function () { c.moveTo(38, 38); c.quadraticCurveTo(40.5, 44, 38, 46.5); c.quadraticCurveTo(35.5, 44, 38, 38); }, '#d8202e', INK, 1.1);
-    },
-    glass_sigil: function () {
-      glow(32, 32, 30, 'rgba(160,230,255,0.6)');
-      poly([32, 4, 54, 32, 32, 60, 10, 32], grad(10, 4, 54, 60, 'rgba(230,250,255,0.9)', 'rgba(90,170,220,0.75)'), INK, 2.2);
-      poly([32, 4, 40, 32, 32, 60, 24, 32], 'rgba(255,255,255,0.25)', null);
-      line([32, 4, 29, 20, 36, 30, 27, 42, 32, 60], '#1e3a52', 1.5); line([36, 30, 48, 27], '#1e3a52', 1.3); line([29, 20, 19, 25], '#1e3a52', 1.3); line([27, 42, 18, 40], '#1e3a52', 1.3); line([33, 36, 43, 44], '#1e3a52', 1.2);
-      star(44, 16, 3.6, '#ffffff'); star(17, 48, 2.6, '#ffffff');
-      poly([52, 50, 58, 52, 55, 58], 'rgba(200,240,255,0.9)', INK, 1); poly([8, 12, 13, 10, 12, 16], 'rgba(200,240,255,0.9)', INK, 1);
-    },
-    reckless_banner: function () {
-      glow(40, 20, 24, 'rgba(255,140,40,0.6)');
-      flag('#e0463c', '#8a1420', true);
-      poly([30, 20, 40, 31, 36, 31, 44, 34, 34, 22, 38, 22], '#ffd75a', '#7a4a10', 1.2);
-      flame(50, 16, 1.2, '#ff7a2a', '#ffe08a'); flame(54, 34, 0.9, '#ff7a2a', '#ffe08a'); flame(42, 10, 0.8, '#ff5a1e', '#ffb040');
-      line([12, 58, 23, 58], INK, 3.4);
-    },
-    hungry_crown: function () {
-      glow(32, 30, 28, 'rgba(150,40,200,0.45)');
-      poly([10, 40, 10, 14, 20, 26, 32, 8, 44, 26, 54, 14, 54, 40], grad(10, 8, 54, 40, '#5a4a6a', '#1e1826'), INK, 2.2);
-      for (let i = 0; i < 7; i++) { const x = 11 + i * 6.1; poly([x, 44, x + 3, 56 - (i % 2) * 3, x + 6, 44], '#f1ead6', INK, 1.2); }
-      rr(9, 37, 46, 8, 2, grad(9, 37, 55, 45, '#d9b04a', '#8a6410'), INK, 2);
-      glow(32, 27, 9, 'rgba(255,60,90,0.9)'); oval(32, 27, 6, 3.6, '#ff3a5a', INK, 1.4); oval(32, 27, 1.3, 3.2, '#14121a', null);
-      circ(18, 40.6, 1.6, '#b672ea', INK, 0.8); circ(46, 40.6, 1.6, '#b672ea', INK, 0.8);
-    },
-    beacon: function () {
-      glow(32, 18, 26, 'rgba(230,60,90,0.7)');
-      flame(22, 22, 1.1, '#c8203a', '#ff7a8a'); flame(42, 22, 1.1, '#c8203a', '#ff7a8a'); flame(32, 18, 1.7, '#e0283a', '#ffb0a0');
-      line([32, 40, 32, 58], INK, 6); line([32, 40, 32, 58], '#3a3f4a', 3.4); line([28, 40, 18, 60], INK, 4.4); line([28, 40, 18, 60], '#3a3f4a', 2.2); line([36, 40, 46, 60], INK, 4.4); line([36, 40, 46, 60], '#3a3f4a', 2.2);
-      path(function () { c.moveTo(14, 26); c.lineTo(50, 26); c.quadraticCurveTo(48, 38, 38, 40); c.lineTo(26, 40); c.quadraticCurveTo(16, 38, 14, 26); }, grad(14, 26, 50, 40, '#5a606c', '#22262e'), INK, 2.2);
-      line([16, 30, 48, 30], '#8a919d', 1.2);
-      skull(32, 34, 0.34);
-    },
     dragon_egg: function () {
       glow(32, 30, 28, 'rgba(255,140,50,0.5)');
       path(function () { c.moveTo(32, 5); c.bezierCurveTo(48, 12, 54, 52, 32, 54); c.bezierCurveTo(10, 52, 16, 12, 32, 5); }, grad(14, 5, 50, 54, '#e0463c', '#5a0f1a'), INK, 2.2);
@@ -8557,12 +8591,61 @@ drum() { /* the drum is part of the music now */ },
       rr(48, 28, 8, 8, 1.5, '#d9b04a', INK, 1.5);
       star(8, 12, 2.6, '#e8d0ff'); star(57, 54, 2.2, '#e8d0ff');
     },
-    war_college: function () {
-      paper([12, 6, 52, 6, 52, 50, 12, 50]);
-      line([18, 12, 46, 12], '#6a5a3c', 1.8); line([18, 44, 40, 44], '#8a7a58', 1.3);
-      path(function () { c.moveTo(21, 17); c.lineTo(43, 17); c.quadraticCurveTo(44, 33, 32, 40); c.quadraticCurveTo(20, 33, 21, 17); }, grad(21, 17, 43, 40, '#62c46e', '#1f6a2e'), INK, 2);
-      sword(27, 33, 39, 20, 1.3); sword(37, 33, 25, 20, 1.3);
-      poly([42, 48, 40, 61, 45, 57.5, 50, 61, 48, 48], '#3f6fd0', INK, 1.4); circ(45, 49, 6, grad(39, 43, 51, 55, '#ffe680', '#c98a14'), INK, 1.8); star(45, 49, 3.2, '#fff6c0');
+    heralds_tabard: function () {
+      const sh = function () { c.moveTo(20, 9); c.lineTo(27, 9); c.quadraticCurveTo(32, 15, 37, 9); c.lineTo(44, 9); c.lineTo(51, 16); c.lineTo(47, 20); c.lineTo(47, 55); c.lineTo(17, 55); c.lineTo(17, 20); c.lineTo(13, 16); c.closePath(); };
+      path(sh, grad(13, 9, 51, 55, '#4a7ad8', '#1c3a8a'), null);
+      c.save(); c.beginPath(); sh(); c.clip();
+      c.fillStyle = grad(32, 9, 51, 32, '#ffe680', '#c98a14'); c.fillRect(32, 0, 32, 32);
+      c.fillStyle = grad(0, 32, 32, 56, '#ffe680', '#c98a14'); c.fillRect(0, 32, 32, 32);
+      c.restore();
+      path(sh, null, INK, 2.2);
+      for (let i = 0; i < 7; i++) line([19.5 + i * 4.2, 55, 19.5 + i * 4.2, 60], '#d9b04a', 1.6);
+      circ(32, 32, 7.4, grad(25, 25, 39, 39, '#e8404a', '#8a1420'), INK, 1.8); star(32, 32, 4.6, '#fff6c0');
+    },
+    conq_levy: function () {
+      for (let i = -1; i <= 1; i++) { const x = 32 + i * 13, t = i ? 8 : 4; line([x, 58, x, t + 12], INK, 4.6); line([x, 58, x, t + 12], '#a8763c', 2.4); poly([x, t, x + 4.4, t + 10, x, t + 13, x - 4.4, t + 10], grad(x - 4, t, x + 4, t + 13, '#eef2f7', '#7b8592'), INK, 1.5); }
+      poly([33.5, 19, 46, 22.5, 33.5, 26], '#d8202e', INK, 1.3);
+      c.save(); c.translate(32, 45); c.rotate(-0.2); crown(0, 0, 0.9); c.restore();
+    },
+    highway_map: function () {
+      paper([9, 12, 55, 8, 57, 52, 7, 56], '#cdb688');
+      line([24, 11, 22, 55], 'rgba(120,96,60,0.35)', 1.2); line([40, 9.6, 41, 54], 'rgba(120,96,60,0.35)', 1.2);
+      c.save(); c.setLineDash([3, 2.6]); path(function () { c.moveTo(13, 47); c.bezierCurveTo(22, 39, 18, 28, 30, 30); c.bezierCurveTo(42, 32, 37, 19, 46, 17); }, null, '#7a1a22', 2); c.restore();
+      line([44, 11, 52, 19], '#d8202e', 2.8); line([52, 11, 44, 19], '#d8202e', 2.8);
+      sword(21, 49, 40, 33, 2.3);
+      coin(50, 47, 5);
+    },
+    miser_chest: function () {
+      path(function () { c.moveTo(9, 30); c.lineTo(9, 22); c.quadraticCurveTo(9, 12, 20, 12); c.lineTo(44, 12); c.quadraticCurveTo(55, 12, 55, 22); c.lineTo(55, 30); c.closePath(); }, grad(9, 12, 55, 30, '#8a5a30', '#4e3018'), INK, 2.2);
+      rr(9, 29, 46, 25, 2, grad(9, 29, 55, 54, '#7a4e28', '#3e2410'), INK, 2.2);
+      rr(15, 12.5, 5, 41.5, 1, grad(15, 0, 20, 0, '#b3bac5', '#5a606c'), INK, 1.4); rr(44, 12.5, 5, 41.5, 1, grad(44, 0, 49, 0, '#b3bac5', '#5a606c'), INK, 1.4);
+      rr(8, 27.5, 48, 4.5, 1, grad(0, 27, 0, 32, '#b3bac5', '#5a606c'), INK, 1.4);
+      path(function () { c.arc(32, 33.5, 4.4, Math.PI, 0); }, null, INK, 3.8); path(function () { c.arc(32, 33.5, 4.4, Math.PI, 0); }, null, '#d8dde4', 1.8);
+      rr(26, 33.5, 12, 10, 2, grad(26, 33, 38, 44, '#ffe680', '#a8760e'), INK, 1.6); circ(32, 37.4, 1.5, INK, null); line([32, 37.4, 32, 41], INK, 1.4);
+      coin(14, 56, 5); coin(22, 59, 4.2); coin(51, 57, 4.6);
+    },
+    fence_token: function () {
+      path(function () { c.moveTo(32, 15); c.quadraticCurveTo(17, 2, 9, 14); }, null, INK, 3.2); path(function () { c.moveTo(32, 15); c.quadraticCurveTo(17, 2, 9, 14); }, null, '#a8763c', 1.6);
+      path(function () { c.moveTo(32, 15); c.quadraticCurveTo(47, 2, 55, 14); }, null, INK, 3.2); path(function () { c.moveTo(32, 15); c.quadraticCurveTo(47, 2, 55, 14); }, null, '#a8763c', 1.6);
+      circ(32, 16.5, 3.2, null, INK, 3); circ(32, 16.5, 3.2, null, '#c9ced6', 1.4);
+      circ(32, 38, 19.5, grad(13, 19, 51, 57, '#dfe3e9', '#5c6470'), INK, 2.2);
+      circ(32, 38, 15.4, null, 'rgba(40,40,50,0.5)', 1.3);
+      for (let i = 0; i < 16; i++) { const a = i * TAU / 16; circ(32 + Math.cos(a) * 17.6, 38 + Math.sin(a) * 17.6, 0.8, '#4a505c', null); }
+      circ(25, 38, 4.8, null, '#30343c', 2.8);
+      line([29.8, 38, 42, 38], '#30343c', 2.8); line([38.2, 38, 38.2, 42.6], '#30343c', 2.4); line([41.6, 38, 41.6, 41.6], '#30343c', 2.4);
+    },
+    usurer_abacus: function () {
+      rr(7, 9, 50, 45, 3, grad(7, 9, 57, 54, '#a8763c', '#5a381c'), INK, 2.2);
+      rr(12, 14, 40, 35, 1.5, '#2a1d14', INK, 1.4);
+      for (let i = 0; i < 4; i++) {
+        const y = 19.5 + i * 8.6, k = [3, 1, 4, 2][i];
+        line([12, y, 52, y], '#c9ced6', 1.2);
+        for (let j = 0; j < 5; j++) {
+          const x = j < k ? 16 + j * 5 : 48 - (4 - j) * 5, gold = j < k;
+          oval(x, y, 2.5, 3.2, gold ? grad(x - 2, y - 3, x + 2, y + 3, '#ffe680', '#b07a10') : grad(x - 2, y - 3, x + 2, y + 3, '#b06a44', '#5a2a16'), INK, 1);
+        }
+      }
+      coin(50, 55, 6); coin(41, 58, 4.8);
     },
     pact_iron: function () { pact(function () { poly([22, 27, 42, 27, 39, 32, 36, 32, 36, 36, 41, 39, 23, 39, 28, 36, 28, 32, 25, 32], grad(22, 27, 42, 39, '#e8edf3', '#6c7684'), INK, 1.6); }); },
     pact_flesh: function () { pact(function () { path(function () { c.moveTo(32, 42); c.bezierCurveTo(17, 32, 22, 21, 32, 28); c.bezierCurveTo(42, 21, 47, 32, 32, 42); }, grad(20, 22, 44, 42, '#ff8a8a', '#a0141e'), INK, 1.6); line([28, 28.5, 26, 32], '#ffffff', 1.2); }); },
@@ -8571,7 +8654,7 @@ drum() { /* the drum is part of the music now */ },
     pact_hunger: function () { pact(function () { path(function () { c.moveTo(21, 31); c.lineTo(43, 31); c.quadraticCurveTo(42, 42, 32, 42); c.quadraticCurveTo(22, 42, 21, 31); }, grad(21, 31, 43, 42, '#f1ead6', '#a89a78'), INK, 1.6); oval(32, 31, 11, 2.8, '#2a1a22', INK, 1.3); line([28, 22, 28, 26], '#e8d0ff', 1.4); line([36, 22, 36, 26], '#e8d0ff', 1.4); line([32, 21, 32, 25], '#e8d0ff', 1.4); }); },
     pact_silence: function () { pact(function () { path(function () { c.moveTo(23, 23); c.lineTo(41, 23); c.quadraticCurveTo(42, 36, 32, 43); c.quadraticCurveTo(22, 36, 23, 23); }, grad(23, 23, 41, 43, '#c98a5a', '#7a3e1e'), INK, 1.6); line([33, 23, 30, 29, 34, 33, 31, 42], '#2a140a', 1.5); circ(27, 28, 1.6, '#5a2a12', null); circ(37, 35, 1.3, '#5a2a12', null); circ(36, 27, 1, '#e8a868', null); }); },
   };
-  const RCOL = { boon: '#e3a94a', order: '#e3a94a', cursed: '#c05a5a', invest: '#62c46e', pact: '#b672ea' };
+  const RCOL = { boon: '#e3a94a', order: '#e3a94a', invest: '#62c46e', pact: '#b672ea' };
   function drawRelic(ctx, id, x, y, size) {
     const R = G.RELICS && G.RELICS[id], col = (R && RCOL[R.kind]) || '#e3a94a';
     c = ctx; c.save(); c.translate(x, y); c.scale(size / 64, size / 64);
@@ -8617,11 +8700,29 @@ drum() { /* the drum is part of the music now */ },
     return (cache[key] = cv.toDataURL());
   }
   // ------------------------------------------------------------------ where a road leads: one picture per kind of stop
+  // a striped awning: stripes fan out from the rail (x0..x1 at y0) to the hem (X0..X1 at y1), one scallop per stripe
+  function awning(x0, x1, X0, X1, y0, y1, n, a, b, dip) {
+    const top = function (i) { return x0 + (x1 - x0) * i / n; }, bot = function (i) { return X0 + (X1 - X0) * i / n; }, rx = (X1 - X0) / n / 2;
+    const hem = function (i) { c.ellipse((bot(i) + bot(i + 1)) / 2, y1, rx, dip, 0, 0, Math.PI); };
+    const all = function () { c.moveTo(x0, y0); c.lineTo(x1, y0); c.lineTo(X1, y1); for (let i = n - 1; i >= 0; i--) hem(i); c.closePath(); };
+    path(all, b, null);
+    for (let i = 0; i < n; i += 2) path(function () { c.moveTo(top(i), y0); c.lineTo(top(i + 1), y0); c.lineTo(bot(i + 1), y1); hem(i); c.closePath(); }, a, null);
+    path(all, null, INK, 2.2);
+  }
   const SART = {
-    merchant: function () {
-      path(function () { c.moveTo(14, 26); c.quadraticCurveTo(6, 58, 32, 58); c.quadraticCurveTo(58, 58, 50, 26); c.quadraticCurveTo(32, 20, 14, 26); }, grad(12, 22, 54, 58, '#b8763e', '#5e3418'), INK, 2.4);
-      path(function () { c.moveTo(18, 24); c.quadraticCurveTo(32, 8, 46, 24); c.quadraticCurveTo(32, 31, 18, 24); }, '#8a5226', INK, 2); line([19, 26, 45, 26], '#e8d8a0', 2);
-      coin(32, 42, 8.5); coin(15, 54, 5); coin(51, 55, 4.4);
+    merchant: function () {                           // a market stall: a red and cream awning over a counter of wares
+      rr(10, 17, 44, 25, 1, '#2a1a12', INK, 1.6);
+      both2(function (s) { const x = s > 0 ? 7 : 52; rr(x, 15, 5, 43, 1.2, grad(x, 0, x + 5, 0, '#c08a50', '#6a4022'), INK, 1.8); });
+      [[15.5, 37.6], [22.5, 37.6], [19, 32]].forEach(function (p) { circ(p[0], p[1], 3.7, grad(p[0] - 3, p[1] - 3, p[0] + 3, p[1] + 3, '#ff7a5a', '#a8241c'), INK, 1.4); circ(p[0] - 1.2, p[1] - 1.3, 0.9, 'rgba(255,255,255,0.7)', null); });
+      poly([19, 28.5, 21.5, 26.5, 20.5, 29.2], '#5ab04a', INK, 0.9);
+      bottle(32, 26.5, 35.4, 5.6, 2.1, '#4aa8e8', 0.68); cork(32, 23.6, 4.2, 3.4);
+      for (let k = 0; k < 3; k++) oval(43.5, 39 - k * 2.7, 5.4, 2.3, grad(38, 0, 49, 0, '#ffe08a', '#c98a14'), INK, 1.3);
+      coin(47.5, 32.5, 3.4);
+      rr(4, 40.5, 56, 5, 1.5, grad(0, 40, 0, 46, '#e8b474', '#9a6430'), INK, 2);
+      rr(7, 45.5, 50, 11.5, 1, grad(0, 45, 0, 57, '#94603a', '#5a361a'), INK, 2);
+      [19.5, 32, 44.5].forEach(function (x) { line([x, 46.5, x, 56], '#3a2210', 1.2); });
+      awning(13, 51, 3, 61, 7, 19, 7, grad(0, 6, 0, 24, '#f2604c', '#a8241c'), grad(0, 6, 0, 24, '#fcf3dc', '#d4c096'), 3.6);
+      rr(11, 4.5, 42, 4, 1.5, grad(0, 4, 0, 8.5, '#c08a50', '#6a4022'), INK, 1.8);
     },
     apothecary: function () { ART.sip(); },
     healer: function () {
@@ -10384,6 +10485,9 @@ drum() { /* the drum is part of the music now */ },
         wave('#8ce696', 200);
         for (const u of S) { add({ k: 'pillar', x: u.x, y: u.y, w: u.r * 1.4, h: 46, life: 0.8, delay: dl(u), c: '140,230,150' }); sparkles(u, 3, '#b8f5c0', 1); }
         break;
+      case 'tonic':
+        for (const u of S) { if (e.one && u.id !== e.one) continue; add({ k: 'pillar', x: u.x, y: u.y, w: u.r * 1.4, h: 46, life: 0.8, c: '140,230,150' }); sparkles(u, 4, '#b8f5c0', 1); }
+        break;
       case 'quickoil':
         wave('#fff08c', 200);
         for (const u of S) { for (let i = 0; i < 4; i++) add({ k: 'streak', x: u.x + (rnd() - 0.5) * u.r * 2, y: u.y + u.r, len: 16 + rnd() * 18, vy: -160 - rnd() * 80, life: 0.35, delay: dl(u) + rnd() * 0.2, c: '#fff08c' }); }
@@ -10458,9 +10562,11 @@ drum() { /* the drum is part of the music now */ },
     const b = sim.boons, t = R.time, r = u.r, x = u.x, y = u.y;
     if (u.team === 0 && b) {
       let i = 0;
-      for (const id in b) {
-        const c = AURA[id]; if (!c) continue;
-        const a = Math.min(1, b[id]) * 0.9, ph = t * 2 + u.id * 1.3 + i * 2.1;
+      const ids = Object.keys(b);
+      if (u.tonicT > 0 && !b.ironbark) ids.push('tonic');          // a Mending Tonic looks like the Mending Scroll, on the one soldier it mends
+      for (const k of ids) {
+        const id = k === 'tonic' ? 'ironbark' : k, c = AURA[id]; if (!c) continue;
+        const a = Math.min(1, k === 'tonic' ? u.tonicT : b[k]) * 0.9, ph = t * 2 + u.id * 1.3 + i * 2.1;
         if (!over) {
           ctx.strokeStyle = 'rgba(' + c + ',' + (a * (0.7 + 0.25 * Math.sin(t * 5 + u.id))).toFixed(3) + ')'; ctx.lineWidth = 2.6;
           for (let j = 0; j < 2; j++) { ctx.beginPath(); ctx.ellipse(x, y + r * 0.2, r + 4 + i * 3, (r + 4 + i * 3) * 0.86, 0, ph + j * Math.PI, ph + j * Math.PI + 2); ctx.stroke(); }
@@ -11082,7 +11188,7 @@ drum() { /* the drum is part of the music now */ },
   const BOOM_COL = { fire: '#ff8a30', blast: '#ffd080', slam: '#d8c8a0', frost: '#a8e4ff', roots: '#7fbf50', holy: '#fff0a0', grave: '#9a9ab0', meteor: '#ff6a20', blizzard: '#c8ecff', vortex: '#a060e0', acid: '#b8e040',
     web: '#e8e8f0', gas: '#a8c850', vent: '#ff7a20', rift: '#a060e0', time: '#7fe6dc' };
   // battle items and camp supplies: the colour of the signal that goes up when one is used
-  const ITEM_COL = { draught: '#7dfa8a', sip: '#7dfa8a', warhorn: '#ffb040', ironbark: '#8ce696', quickoil: '#fff08c', aegis: '#bfe4ff', bloodwine: '#ff6a7a', berserk: '#ff5030', smoke: '#c8c8c8',
+  const ITEM_COL = { draught: '#7dfa8a', sip: '#7dfa8a', warhorn: '#ffb040', ironbark: '#8ce696', tonic: '#8ce696', quickoil: '#fff08c', aegis: '#bfe4ff', bloodwine: '#ff6a7a', berserk: '#ff5030', smoke: '#c8c8c8',
     banner: '#a8f0a0', salts: '#fff6c0', hounds: '#cfa070', fireflask: '#ff8a30', frostbomb: '#a8e4ff', thunder: '#fff0a0', holywater: '#fff6c0' };
   const ITEM_FLASH = { thunder: [255, 244, 170], holywater: [255, 246, 192] };
 
@@ -11934,6 +12040,8 @@ drum() { /* the drum is part of the music now */ },
   const pct = function (f) { return Math.round(f * 100) + '%'; };
   const sec = function (v) { return (Math.round(v * 10) / 10) + 's'; };
   const coin = function (n) { return '<span class="g"><i class="coin"></i>' + n + '</span>'; };
+  // an item's card, in a shop or in the backpack: its name with its picture, then who it works on, what it does and for how long
+  const itemCard = function (c) { return '<h4>' + c.name + G.icon(c.ico, 'ii hi', G.ICON_TINT[c.ico]) + '</h4><div class="ifx">' + c.fx + '</div>'; };
   const dot = function (c) { return '<span class="dot" style="background:' + c + '"></span>'; };
   // a unit's portrait where it has a drawn figure, else its colour
   const face = function (id, px) { return (G.Portrait && G.Portrait.icon(id, px)) || (G.Fig ? G.Fig.icon(id, px) : ''); };      // the portrait; failing that, the figure seen from above
@@ -12468,12 +12576,9 @@ drum() { /* the drum is part of the music now */ },
       if (kind === 'cons' || kind === 'boon') {
         const c = G.CONSUMABLES[id];
         if (!c) return '';
-        const n = g.run.cons[id] || 0;
-        let h = '<h4>' + c.name + '</h4><div class="tsub" style="color:' + G.CONS_CATS[c.cat].col + '">' + G.CONS_CATS[c.cat].name + ' &middot; ' + c.tag + '</div><div>' + c.desc + '</div>';
-        if (kind === 'boon') return h + '<div class="ok">' + Math.ceil(g.sim.boons[id] || 0) + 's left.</div>';
-        if (g.run.stage[id]) h += '<div class="ok">In effect until the next stop.</div>';
-        if (n > 0) { const why = g.itemBlock(id); h += why ? '<div class="why">' + WHY[why] + '</div>' : '<div class="ok">' + (c.target ? 'Click: your most ' + (id === 'sip' ? 'wounded' : 'scarred') + '. Or drag onto a soldier.' : 'Click, or drag onto the field.') + '</div>'; }
-        return h;
+        // a dimmed cell already says it cannot be used now, and trying says why (see use)
+        if (kind === 'boon') return itemCard(c) + '<div class="ilft">' + G.icon('hourglass', 'ii', G.ICON_TINT.hourglass) + Math.ceil(g.sim.boons[id] || 0) + 's left</div>';
+        return itemCard(c);
       }
       if (kind === 'mod') {
         return { ambush: '<h4>Hunted</h4><div>More warbands, led by champions, from the flanks.</div>',
@@ -12481,6 +12586,17 @@ drum() { /* the drum is part of the music now */ },
           escort: '<h4>Caravan escort</h4><div>+25% enemies this stage. Paid on arrival.</div>' }[id] || '';
       }
       if (kind === 'relic') { const r = G.RELICS[id]; return r ? '<h4>' + r.name + '</h4><div>' + r.desc + '</div>' : ''; }
+      if (kind === 'fx') return '<h4>In effect</h4><div>Click to see everything.</div>';
+      if (kind === 'bless') {
+        const b = g.run.bless || {}, p = [];
+        if (b.dmg) p.push('+' + pct(b.dmg) + ' damage'); if (b.hp) p.push('+' + pct(b.hp) + ' max health'); if (b.as) p.push('+' + pct(b.as) + ' attack speed');
+        return '<h4>Blessings</h4><div>All soldiers ' + p.join(', ') + '</div>';
+      }
+      if (kind === 'gold') {
+        const o = g.run[id]; if (!o) return '';
+        const n = Math.max(0, o.due - g.run.legsDone), when = n + (n === 1 ? ' stage' : ' stages');
+        return id === 'debt' ? '<h4>Debt</h4><div>' + o.amt + ' gold due in ' + when + '. Unpaid: all gold taken, and hunters.</div>' : '<h4>Investment</h4><div>Returns ' + o.amt + ' gold in ' + when + '.</div>';
+      }
       return '';
     }
     showTip(key) {
@@ -12588,7 +12704,7 @@ drum() { /* the drum is part of the music now */ },
   };
 
   G.UI = UI;
-  G.uih = { $: $, TC: TC, pct: pct, coin: coin, dot: dot, ic: ic, kv: kv, hpBar: hpBar, unitName: unitName, woes: woes, defStats: defStats, traits: traits, abilityLines: abilityLines, conditions: conditions, WHY: WHY };
+  G.uih = { $: $, TC: TC, pct: pct, coin: coin, itemCard: itemCard, dot: dot, ic: ic, kv: kv, hpBar: hpBar, unitName: unitName, woes: woes, defStats: defStats, traits: traits, abilityLines: abilityLines, conditions: conditions, WHY: WHY };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -12600,7 +12716,7 @@ drum() { /* the drum is part of the music now */ },
   const G = root.G, CFG = G.CFG, BAL = G.BAL, A = G.Audio, H = G.uih;
   const P = G.UI.prototype;
   const TC = H.TC, pct = H.pct, coin = H.coin, dot = H.dot, ic = H.ic, kv = H.kv, hpBar = H.hpBar, unitName = H.unitName, woes = H.woes, defStats = H.defStats;
-  const KIND = { boon: 'Relic', order: 'Relic', cursed: 'Cursed relic', invest: 'Investment', pact: 'Pact' };
+  const KIND = { boon: 'Relic', order: 'Relic', invest: 'Investment', pact: 'Pact' };
   const I = function (k) { return G.icon(k); };
 
   // ------------------------------------------------------------------ overlay plumbing
@@ -12710,7 +12826,7 @@ drum() { /* the drum is part of the music now */ },
         const d = G.RELICS[r.id];
         let t = '';
         if (d.timer > 0) t = r.c >= d.timer ? '<div class="stat good">Fulfilled</div>' : '<div class="stat bad">Pays in ' + (d.timer - r.c) + ' stop' + (d.timer - r.c > 1 ? 's' : '') + '</div>';
-        else if (d.grows) t = '<div class="stat good">Now: ' + G.relicLive(r).now + '</div>';
+        else if (d.grows) t = '<div class="stat good">Now: ' + G.relicLive(r, run).now + '</div>';
         h += '<div class="card"><div class="tag" style="color:' + (d.kind === 'boon' || d.kind === 'order' ? TC(5) : d.kind === 'invest' ? TC(2) : '#ff8a70') + '">' + KIND[d.kind] + '</div><h3 class="ih">' + (G.ItemArt ? G.ItemArt.relicImg(r.id, 40) : '') + '<span>' + d.name + '</span></h3><div class="desc">' + d.desc + '</div>' + t + '</div>';
       }
       h += '</div>';
@@ -12806,7 +12922,7 @@ drum() { /* the drum is part of the music now */ },
       sect('person', 'Posts', ['Out of battle, click a soldier: the march pauses.', 'Click or drag to a post. Drop on a soldier to swap.', 'In battle the ranks are locked.']) +
       sect('heart', 'Wounds', ['Health returns after a battle. <b>Scars</b> cut max health until mended.', 'Struck down: rises after the battle, badly scarred.', 'Struck down at 40% scars (red edge): <b>dies</b>.', 'Mend at healers, camps and sanctuaries, or with items.']) +
       sect('coin', 'Stops', ['Wares and recruits hang at the sides; roads are the signs.', 'Click once to look, again to buy, hire or go.', 'Dots on a sign: danger. More danger, more gold.']) +
-      sect('star', 'Growing', ['No levels: hire, temper at forges, gather relics.', '<b>Renown</b> adds squad places, up to 15: champion 1, guardian 2, lord 4.', 'Rare relics and pacts go beyond, up to 30.', 'Curses, pacts and investments: pay now, gain later.']) +
+      sect('star', 'Growing', ['No levels: hire, temper at forges, gather relics.', '<b>Renown</b> adds squad places, up to 15: champion 1, guardian 2, lord 4.', 'Rare relics and pacts go beyond, up to 24.', 'Pacts and investments: pay now, gain later.']) +
       sect('scroll', 'Controls', ['<kbd>Space</kbd> pause &middot; <kbd>F</kbd> speed &middot; <kbd>Tab</kbd> warband', '<kbd>D</kbd> damage &middot; <kbd>M</kbd> mute &middot; <kbd>Esc</kbd> menu', 'Click any unit to see all about it.']) +
       '</div></div><div class="pfoot"><span class="sp"></span><button class="btn primary" data-a="close">Onward</button></div></div>';
     this.mhandlers = { close: function () { self.closeModal(); } };
@@ -12894,9 +13010,9 @@ drum() { /* the drum is part of the music now */ },
   'use strict';
   const G = root.G, CFG = G.CFG, BAL = G.BAL, A = G.Audio, H = G.uih;
   const P = G.UI.prototype;
-  const TC = H.TC, pct = H.pct, coin = H.coin, defStats = H.defStats;
-  const KIND = { boon: 'Relic', order: 'Relic', cursed: 'Cursed relic', invest: 'Investment', pact: 'Pact' };
-  const KCOL = { boon: '#e3a94a', order: '#e3a94a', cursed: '#e0705e', invest: '#62c46e', pact: '#b672ea' };
+  const TC = H.TC, pct = H.pct, coin = H.coin, itemCard = H.itemCard, defStats = H.defStats;
+  const KIND = { boon: 'Relic', order: 'Relic', invest: 'Investment', pact: 'Pact' };
+  const KCOL = { boon: '#e3a94a', order: '#e3a94a', invest: '#62c46e', pact: '#b672ea' };
   const FOES = ['Few enemies', 'More enemies', 'Many enemies'];
   const DCOL = ['#6fd47a', '#e3a94a', '#ff6a5a'];
   const IA = function () { return G.ItemArt; };
@@ -13073,17 +13189,18 @@ drum() { /* the drum is part of the music now */ },
       // ---- things for sale
       if (p.cons) p.cons.forEach(function (o, i) {
         if (!(o.left > 0)) { wares += '<div class="fb ware sold"></div>'; return; }      // bought: its place stays, empty
-        const c = G.CONSUMABLES[o.id], cat = G.CONS_CATS[c.cat], have = run.cons[o.id] || 0, room = g.canCarry(o.id), can = run.gold >= o.price && room;
+        const c = G.CONSUMABLES[o.id], have = run.cons[o.id] || 0, room = g.canCarry(o.id), can = run.gold >= o.price && room;
+        const full = room ? '' : have ? 'Carrying the most.' : 'Backpack full.';
         wares += fb('c' + i, 'ware ' + (c.stage ? 'k-road' : 'k-now'), tile(ia ? ia.img(o.id, 46) : esc(c.name), price(o.price, can), o.left), {
-          pop: '<h4>' + c.name + '</h4><div class="k" style="color:' + (c.stage ? 'var(--road)' : 'var(--now)') + '">' + (c.stage ? 'Until the next stop' : c.dur ? c.dur + ' seconds' : 'Instant') + ' &middot; ' + c.tag + '</div><p>' + G.glyphs(c.fx) + '</p><div class="s">' + o.left + ' left' + (have ? ' &middot; carrying ' + have : '') + '</div>',
-          go: 'buy', cost: o.price, why: !room ? (have ? 'Carrying the most.' : 'Backpack full.') : run.gold < o.price ? 'Not enough gold.' : '', act: buyCons(i), dim: !can,
+          pop: itemCard(c), bare: true, full: full,       // an item's card ends on its price alone (in red when it is too dear)
+          go: 'buy', cost: o.price, why: full || (run.gold < o.price ? 'Not enough gold.' : ''), act: buyCons(i), dim: !can,
         });
       });
       if (p.relic && !p.relic.sold) {
-        const r = G.RELICS[p.relic.id], can = run.gold >= p.relic.price;
-        relicW += fb('relic', 'ware rel', tile(ia ? ia.relicImg(p.relic.id, 46) : esc(r.name), price(p.relic.price, can)), {
+        const r = G.RELICS[p.relic.id], rp = g.relicPrice(p.relic), can = run.gold >= rp;
+        relicW += fb('relic', 'ware rel', tile(ia ? ia.relicImg(p.relic.id, 46) : esc(r.name), price(rp, can)), {
           pop: '<h4>' + r.name + '</h4><div class="k" style="color:' + KCOL[r.kind] + '">' + KIND[r.kind] + '</div><p>' + r.desc + '</p>',
-          go: 'buy', cost: p.relic.price, why: can ? '' : 'Not enough gold.', act: buyRelic, dim: !can,
+          go: 'buy', cost: rp, why: can ? '' : 'Not enough gold.', act: buyRelic, dim: !can,
         });
       }
       if (p.cons) {
@@ -13179,15 +13296,16 @@ drum() { /* the drum is part of the music now */ },
       roads.forEach(function (r, i) {
         const D = G.POI[r.poi] || G.POI.event, dc = boss ? '#ff6a5a' : DCOL[r.danger];
         const hire = !boss && r.known && !!G.HIRES[r.poi], sells = !boss && r.known && !!G.SELLS[r.poi];
+        const lends = !boss && r.known && r.poi === 'moneylender' && G.COIN_POOL.some(id => !g.hasRelic(id));      // the moneylender's gold relic
         // what the stop itself does, in whichever corner of the sign is still free
         const dz = DOES[boss ? 'boss' : r.known ? r.poi : 'unknown'];
-        const does = dz ? '<i class="does ' + (!sells ? 'tr' : !hire ? 'tl' : 'br') + '" style="background:' + dz.c + '">' + G.icon(dz.p) + '</i>' : '';
+        const does = dz ? '<i class="does ' + (!sells && !lends ? 'tr' : !hire ? 'tl' : 'br') + '" style="background:' + dz.c + '">' + G.icon(dz.p) + '</i>' : '';
         let pips = ''; for (let j = 0; j <= (boss ? 2 : r.danger); j++) pips += '<i></i>';
         const turn = roads.length === 3 ? (i - 1) * 50 : roads.length === 2 ? (i ? 45 : -45) : 0;
         const arrow = '<svg class="arw" viewBox="0 0 24 24" style="transform:rotate(' + turn + 'deg)"><path d="M12 2l8 9h-5v11H9V11H4z"/></svg>';
-        signs += fb('road' + i, 'sign', (ia ? ia.poiImg(boss ? 'boss' : r.known ? r.poi : 'unknown', 50) : '') + '<span class="dgr">' + arrow + '<span class="dg" style="--dc:' + dc + '">' + pips + '</span></span>' + (r.mod ? '<i class="mod">!</i>' : '') + (sells ? '<i class="sell">' + G.icon('flask') + '</i>' : '') + (hire ? '<i class="hire">' + G.icon('person') + '</i>' : '') + does, {
+        signs += fb('road' + i, 'sign', (ia ? ia.poiImg(boss ? 'boss' : r.known ? r.poi : 'unknown', 50) : '') + '<span class="dgr">' + arrow + '<span class="dg" style="--dc:' + dc + '">' + pips + '</span></span>' + (sells ? '<i class="sell">' + G.icon('flask') + '</i>' : '') + (lends ? '<i class="relic">' + G.icon('relic') + '</i>' : '') + (hire ? '<i class="hire">' + G.icon('person') + '</i>' : '') + does, {
           pop: boss ? '<h4>' + r.bossName + '</h4><div class="k" style="color:' + dc + '">Lord of this land</div><p>Two warbands, then the lord. No halt between.</p><div class="s">Beyond: a sanctuary and a new land.</div>' :
-            '<h4>' + G.DANGER_NAME[r.danger] + (r.mod ? ' &middot; ' + G.ROAD_MODS[r.mod].name : '') + '</h4><div class="k" style="color:' + dc + '">' + FOES[r.danger] + '</div><p>To <b>' + (r.known ? D.name : 'the unknown') + '</b></p>' + (r.known && dz && dz.s ? '<div class="s doesl" style="color:' + dz.t + '">' + dz.s + '</div>' : ''),
+            '<h4>' + G.DANGER_NAME[r.danger] + '</h4><div class="k" style="color:' + dc + '">' + FOES[r.danger] + '</div><p>To <b>' + (r.known ? D.name : 'the unknown') + '</b></p>' + (r.known && dz && dz.s ? '<div class="s doesl" style="color:' + dz.t + '">' + dz.s + '</div>' : '') + (lends ? '<div class="s doesl" style="color:#f0c860">Sells a gold relic.</div>' : ''),
           go: boss ? 'face them' : 'march', act: function () { self.takeRoad(i); },
         });
       });
@@ -13204,7 +13322,8 @@ drum() { /* the drum is part of the music now */ },
     h += '<div class="smid' + (signs || opts ? ' low' : '') + '">' + (cap ? '<div class="scap">' + cap + '</div>' : '') + (opts ? '<div class="sopts o-' + okind + '" style="' + this.optsClock(p, opts) + '">' + opts + '</div>' : '') + (pills ? '<div class="spills">' + pills + '</div>' : '') + '</div>' + heads;
     const sel = this.stopSel && items[this.stopSel];
     if (!sel) this.stopSel = null;
-    else h += '<div class="pop">' + sel.pop + (sel.why ? '<div class="why">' + sel.why + '</div>' : '<div class="go">Click again to ' + sel.go + (sel.cost != null ? coin(sel.cost) : '') + '</div>') + '</div>';
+    else h += '<div class="pop">' + sel.pop + (sel.bare ? (sel.full ? '<div class="why">' + sel.full + '</div>' : '<div class="ipr">' + price(sel.cost, !sel.why) + '</div>') :
+      sel.why ? '<div class="why">' + sel.why + '</div>' : '<div class="go">Click again to ' + sel.go + (sel.cost != null ? coin(sel.cost) : '') + '</div>') + '</div>';
 
     const ov = this.el.overlay;
     ov.innerHTML = h;
@@ -13346,7 +13465,7 @@ drum() { /* the drum is part of the music now */ },
 // Right: speed and menu, the backpack, dispatches and the damage meters behind a button each, and the song.
 (function (root) {
   'use strict';
-  const G = root.G, CFG = G.CFG, BAL = G.BAL, A = G.Audio, H = G.uih, $ = H.$;
+  const G = root.G, CFG = G.CFG, BAL = G.BAL, A = G.Audio, H = G.uih, $ = H.$, pct = H.pct;
   const P = G.UI.prototype;
   const ic = function (k) { return G.icon(k); };
   const face = function (id, px) { return (G.Portrait && G.Portrait.icon(id, px)) || (G.Fig ? G.Fig.icon(id, px) : ''); };
@@ -13358,6 +13477,9 @@ drum() { /* the drum is part of the music now */ },
     const self = this;
     $('blog').innerHTML = ic('scroll'); $('bmeter').innerHTML = ic('meter');
     $('relico').insertAdjacentHTML('afterbegin', ic('relic'));
+    // the box of little pictures under the squad opens everything in effect (on the picture clicked, if one was)
+    const box = $('fxbox'); box.dataset.tk = 'fx:all';
+    box.addEventListener('click', function (e) { const t = e.target.closest ? e.target.closest('[data-tk]') : null; self.openEffects(t && t !== box ? t.dataset.tk : null); });
     const full = function () { document.removeEventListener('click', full, true); try { if (!document.fullscreenElement) self.fullscreen(); } catch (e) { /* not allowed here */ } };
     document.addEventListener('click', full, true);
     this.g.on('start', function () { self.fxSig = null; self.log = []; $('blog').classList.remove('new'); self.paceKey = null; });
@@ -13417,7 +13539,7 @@ drum() { /* the drum is part of the music now */ },
     this.html('renownv', ic('star') + (max ? 'Max' : have + ' / ' + need));
     const w = (max ? 100 : Math.max(0, Math.min(100, have / Math.max(1, need) * 100))).toFixed(0) + '%';
     let hired = 0; for (const u of g.run.roster) if (u.temp) hired++;
-    this.html('capv', 'Squad <b>' + g.headcount() + '/' + g.cap + '</b>' + (hired ? ' <i>+' + hired + '</i>' : ''));
+    this.html('capv', G.icon('person', 'cico') + '<b>' + g.headcount() + '/' + g.cap + '</b>' + (hired ? ' <i>+' + hired + '</i>' : ''));
     if (this.cache.renw !== w) { this.cache.renw = w; $('renfill').style.width = w; }
   };
 
@@ -13494,16 +13616,82 @@ drum() { /* the drum is part of the music now */ },
     if (m.ambush > 0) it.push(['mod:ambush', ic('swords'), m.ambush, 'bad']);
     if (m.comet > 0) it.push(['mod:comet', ic('star'), m.comet, 'bad']);
     if (m.escort > 0) it.push(['mod:escort', ic('person'), '', 'stage']);
-    if (run.debt) it.push(['', ic('coin'), Math.max(0, run.debt.due - run.legsDone), 'bad', 'Debt: ' + run.debt.amt + ' gold due in ' + Math.max(0, run.debt.due - run.legsDone) + ' stages']);
-    if (run.invest) it.push(['', ic('coin'), Math.max(0, run.invest.due - run.legsDone), 'stage', 'Investment: ' + run.invest.amt + ' gold in ' + Math.max(0, run.invest.due - run.legsDone) + ' stages']);
+    if (run.debt) it.push(['gold:debt', ic('coin'), Math.max(0, run.debt.due - run.legsDone), 'bad']);
+    if (run.invest) it.push(['gold:invest', ic('coin'), Math.max(0, run.invest.due - run.legsDone), 'stage']);
+    const b = run.bless || {};
+    if (b.dmg || b.hp || b.as) it.push(['bless:all', G.icon('star', '', G.ICON_TINT.star), '', '']);     // shrine blessings and camp drills, for good
     for (const r of run.relics) { const d = G.RELICS[r.id], left = d.timer > 0 && r.c < d.timer ? d.timer - r.c : 0; it.push(['relic:' + r.id, ia.relicIcon(r.id, 44), left || '', left ? 'bad' : '']); }
     let sig = '';
     for (const e of it) sig += e[0] + e[2] + e[3] + '|';
     if (sig === this.fxSig) return;
     this.fxSig = sig;
     let h = '';
-    for (const e of it) h += '<div class="fxi ' + e[3] + '"' + (e[0] ? ' data-tk="' + e[0] + '"' : '') + (e[4] ? ' title="' + e[4] + '"' : '') + '>' + (e[1].indexOf('data:') === 0 ? '<img alt="" src="' + e[1] + '">' : '<em>' + e[1] + '</em>') + (e[2] !== '' ? '<b>' + e[2] + '</b>' : '') + '</div>';
+    for (const e of it) h += '<div class="fxi ' + e[3] + '" data-tk="' + e[0] + '">' + (e[1].indexOf('data:') === 0 ? '<img alt="" src="' + e[1] + '">' : '<em>' + e[1] + '</em>') + (e[2] !== '' ? '<b>' + e[2] + '</b>' : '') + '</div>';
     this.el.effects.innerHTML = h;
+  };
+
+  // ================================================================ everything in effect, in one panel: a click on that box opens it
+  // Grouped by how long it lasts (seconds, to the next stop, a few stages, for good), then wounds. The edge of each card says
+  // whom it serves: green for you, red against you, amber both ways.
+  const stg = function (n) { return n + (n === 1 ? ' stage' : ' stages'); };
+  const bare = function (s) { return String(s).replace(/ (for [\d.]+s|until next stop)$/, ''); };     // an item's line, less how long: the badge says that
+  const glyph = function (k, col) { return G.icon(k, '', col || G.ICON_TINT[k]); };
+  const efCard = function (k, cls, pic, name, text, left, bar, note) {
+    return '<div class="efc ' + cls + '" data-k="' + k + '"><div class="efp">' + pic + '</div><div class="eft"><h4>' + name + '</h4>' + (text ? '<p>' + text + '</p>' : '') + (note ? '<div class="efn">' + note + '</div>' : '') + '</div>' +
+      (left ? '<b class="efd">' + left + '</b>' : '') + (bar != null ? '<i class="efb" style="width:' + (Math.max(0, Math.min(1, bar)) * 100).toFixed(0) + '%"></i>' : '') + '</div>';
+  };
+  const EFSEC = { now: 'Right now', stop: 'Until the next stop', soon: 'Next few stages', bless: 'Blessings', relic: 'Relics', wound: 'Wounds' };
+  P.openEffects = function (focus) {
+    const g = this.g, self = this;
+    if (!g.run || g.state === 'menu' || g.state === 'over') return;
+    const run = g.run, sim = g.sim, ia = G.ItemArt, m = run.mods || {}, b = run.bless || {};
+    const item = function (id) { return ia ? ia.img(id, 40, 'efi') : glyph('flask'); };
+    const who = function (u) { const s = face(u.def.id, 40); return s ? '<img class="efi" alt="" src="' + s + '">' : glyph('person'); };
+    const sec = { now: [], stop: [], soon: [], bless: [], relic: [], wound: [] }, tally = { good: 0, bad: 0, ev: 0 };
+    const add = function (s, k, cls, pic, name, text, left, bar, note) { tally[cls]++; sec[s].push(efCard(k, cls, pic, name, text, left, bar, note)); };
+    // items at work, for seconds
+    for (const id in sim.boons) { const c = G.CONSUMABLES[id]; add('now', 'boon:' + id, id === 'berserk' ? 'ev' : 'good', item(id), c.name, bare(c.fx), Math.ceil(sim.boons[id]) + 's', sim.boons[id] / (c.dur || 1)); }
+    for (const u of sim.units) if (u.team === 0 && !u.dead && u.tonicT > 0) { const c = G.CONSUMABLES.tonic; add('now', 'tonic:' + u.id, 'good', item('tonic'), c.name, bare(c.fx).replace(/^One /, u.name + ' '), Math.ceil(u.tonicT) + 's', u.tonicT / c.dur); }
+    // until the next stop
+    for (const id in run.stage) { const c = G.CONSUMABLES[id]; add('stop', 'cons:' + id, 'good', item(id), c.name, bare(c.fx), 'Next stop'); }
+    for (const u of run.roster) if (u.temp) add('stop', 'unit:' + u.id, 'good', who(u), 'Sellsword', u.name + ' the ' + u.def.name, 'Next stop');
+    if (m.escort > 0) add('stop', 'mod:escort', 'ev', glyph('person', '#e3a94a'), 'Caravan escort', '+25% enemies' + (m.escortPay ? ', +' + m.escortPay + ' gold on arrival' : ''), 'Next stop');
+    // the next few stages
+    if (m.ambush > 0) add('soon', 'mod:ambush', 'bad', glyph('swords', '#ff9a80'), 'Hunted', 'More warbands, led by champions', stg(m.ambush));
+    if (m.comet > 0) add('soon', 'mod:comet', 'ev', glyph('star'), 'The Comet', '+20% enemies, +50% gold', stg(m.comet));
+    if (run.debt) add('soon', 'gold:debt', 'bad', glyph('coin'), 'Debt', run.debt.amt + ' gold due. Unpaid: all gold taken, and hunters', stg(Math.max(0, run.debt.due - run.legsDone)));
+    if (run.invest) add('soon', 'gold:invest', 'good', glyph('coin'), 'Investment', 'Returns ' + run.invest.amt + ' gold', stg(Math.max(0, run.invest.due - run.legsDone)));
+    // for good: blessings, then every relic (a pact under its burden counts against you until it pays)
+    for (const x of [['dmg', 'swords', 'damage'], ['hp', 'heart', 'max health'], ['as', 'bolt', 'attack speed']]) if (b[x[0]]) add('bless', 'bless:all', 'good', glyph(x[1]), '+' + pct(b[x[0]]) + ' ' + x[2], 'All soldiers');
+    for (const r of run.relics) {
+      const d = G.RELICS[r.id]; if (!d) continue;
+      const live = G.relicLive(r, run) || {}, c = r.c || 0, wait = d.timer > 0 && c < d.timer;
+      let cls = 'good', note = live.now ? 'Now: ' + live.now : '';
+      if (d.kind === 'pact') { if (wait) cls = 'bad'; else note = 'Fulfilled'; }
+      else if (note.indexOf('Now: -') === 0) cls = 'ev';
+      add('relic', 'relic:' + r.id, cls, ia ? ia.relicImg(r.id, 40, 'efi') : glyph('relic'), d.name, d.desc, wait ? stg(d.timer - c) : '', wait ? c / d.timer : null, note);
+    }
+    // wounds that stay until treated
+    for (const u of run.roster) {
+      const w = [];
+      for (const a of u.affl || []) { const f = G.AFFLICTIONS[a]; if (f) w.push(f.name + ': ' + f.desc); }
+      if (u.scar > 0.005) w.push('Scars: -' + pct(u.scar) + ' max health');
+      if (w.length) add('wound', 'unit:' + u.id, 'bad', who(u), u.name + ' <small>' + u.def.name + '</small>', w.join('<br>'));
+    }
+    let h = '';
+    for (const k in EFSEC) if (sec[k].length) h += '<div class="sec">' + EFSEC[k] + '</div><div class="efgrid">' + sec[k].join('') + '</div>';
+    if (!h) h = '<div class="efnone">' + G.icon('hourglass') + '<h4>Nothing in effect.</h4><p>Items at work, blessings, relics and wounds show here.</p></div>';
+    const tl = function (cls, n, t) { return n ? '<span class="eftl ' + cls + '"><i></i><b>' + n + '</b>' + t + '</span>' : ''; };
+    this.openModal();
+    this.el.modal.innerHTML = '<div class="panel fxp"><div class="phead"><h2>In effect</h2><div class="sub">' + tl('good', tally.good, 'for you') + tl('bad', tally.bad, 'against you') + tl('ev', tally.ev, 'mixed') + '</div></div>' +
+      '<div class="pbody">' + h + '</div><div class="pfoot"><span class="sp"></span><button class="btn primary" data-a="close">Close</button></div></div>';
+    this.mhandlers = { close: function () { self.closeModal(); } };
+    if (focus) {
+      const hit = this.el.modal.querySelectorAll('[data-k="' + focus + '"]');
+      for (const e of hit) e.classList.add('hl');
+      const pb = this.el.modal.querySelector('.pbody'), e0 = hit[0];        // scrolled to the middle of the panel (both share the panel as offset parent)
+      if (e0 && pb) pb.scrollTop = e0.offsetTop - pb.offsetTop - (pb.clientHeight - e0.offsetHeight) / 2;
+    }
   };
   P.statusHTML = function () {
     const g = this.g, sim = g.sim, run = g.run, rows = [];

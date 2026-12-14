@@ -18,8 +18,9 @@
   G.INJURIES = ['arm', 'limp', 'shaken'];   // possible results of a near-death blow
 
   // ---- the satchel: things the squad carries and uses up ----
-  // Every item can be used at any time on the march, in a fight or out of one. They act on the whole squad (or the
-  // whole enemy) at once - there is nothing to aim and nobody to pick. 'use' only says which shop shelf stocks it.
+  // Every item can be used at any time on the march, in a fight or out of one. Most act on the whole squad (or the
+  // whole enemy) at once; a target item works on one soldier: the one it is dropped on, or the one who needs it most.
+  // 'use' only says which shop shelf stocks it.
   // boon:  a squad-wide effect that lasts dur seconds.   stage: a squad-wide bonus that lasts until the next stop.
   // w: how often it turns up as loot / in shops.   Everything else an item does is in Game.useItem (poi.js).
   const C = G.CONSUMABLES = {};
@@ -27,7 +28,8 @@
   cons('draught', { name: 'Healing Scroll', use: 'battle', price: 30, w: 10, tag: 'Heal', desc: 'Every soldier recovers 30% health.' });
   cons('sip', { name: 'Healing Draught', use: 'battle', price: 14, w: 10, tag: 'Heal', target: true, desc: 'One soldier recovers 30% health: the one you drop it on, or your most wounded.' });
   cons('warhorn', { name: 'War Horn', use: 'battle', price: 40, w: 8, tag: 'Damage', dur: 12, boon: { dmg: 0.35 }, desc: '+35% damage for 12s.' });
-  cons('ironbark', { name: 'Mending Tonic', use: 'battle', price: 40, w: 8, tag: 'Regen', dur: 10, boon: { regen: 0.04 }, desc: 'Every soldier regenerates 4% health a second for 10s.' });
+  cons('ironbark', { name: 'Mending Scroll', use: 'battle', price: 40, w: 8, tag: 'Regen', dur: 10, boon: { regen: 0.04 }, desc: 'Every soldier regenerates 4% health a second for 10s.' });
+  cons('tonic', { name: 'Mending Tonic', use: 'battle', price: 18, w: 8, tag: 'Regen', target: true, dur: 10, regen: 0.04, desc: 'One soldier regenerates 4% health a second for 10s: the one you drop it on, or your most wounded.' });
   cons('quickoil', { name: 'Quickening Oil', use: 'battle', price: 40, w: 7, tag: 'Speed', dur: 10, boon: { as: 0.4, speed: 0.25 }, desc: '+40% attack speed and +25% movement for 10s.' });
   cons('aegis', { name: 'Aegis Scroll', use: 'battle', price: 45, w: 6, tag: 'Guard', dur: 6, boon: { taken: 0.5 }, desc: '-50% damage taken for 6s.' });
   cons('bloodwine', { name: 'Blood Wine', use: 'battle', price: 40, w: 6, tag: 'Leech', dur: 12, boon: { ls: 0.25 }, desc: 'Attacks heal 25% of the damage dealt, for 12s.' });
@@ -45,14 +47,21 @@
   cons('rivets', { name: 'Armor Rivets', use: 'camp', price: 40, w: 6, tag: 'Stage', stage: { armor: 15 }, desc: '+15 armor until the next stop.' });
   cons('rations', { name: 'Hearty Rations', use: 'camp', price: 35, w: 6, tag: 'Stage', stage: { regen: 0.012 }, desc: 'Soldiers regenerate 1.2% health a second in battle, until the next stop.' });
   cons('swiftroot', { name: 'Swiftroot', use: 'camp', price: 40, w: 6, tag: 'Stage', stage: { as: 0.15 }, desc: '+15% attack speed until the next stop.' });
-  // the same, said as briefly as it can be (for the little cards at a stop)
-  const FX = { draught: '{heart} +30% health, all soldiers', sip: '{heart} +30% health, one soldier', warhorn: '{swords} +35% damage', ironbark: '{heart} +4% health a second',
-    quickoil: '{bolt} +40% attack speed, +25% pace', aegis: '{shield} -50% damage taken', bloodwine: '{heart} Hits heal 25% of damage', berserk: '{swords} +60% damage, +25% taken',
-    smoke: '{shield} Dodge 45% of attacks', salts: '{cross} The downed rise at 40% health', fireflask: '{flame} Hits burn 25% a second', frostbomb: '{snow} Hits slow 40%',
-    thunder: '{bolt} Stuns every enemy 3s', holywater: '{skull} Undead and demons: -28% health, stunned 2s', bandage: '{cross} Mends one soldier\'s scars',
-    kit: '{cross} Mends 40% of all scars', elixir: '{cross} Lifts 1 affliction from each', whetstone: '{swords} +15% damage', rivets: '{shield} +15 armor',
-    rations: '{heart} +1.2% health a second in battle', swiftroot: '{bolt} +15% attack speed' };
-  for (const id in C) C[id].fx = FX[id] || C[id].desc;
+  // the same, said as briefly as it can be: the picture beside its name, then who it works on, what it does and for how
+  // long. An item's card (in a shop, in the backpack) says only this, and its price where it is for sale.
+  const FX = {
+    draught: ['heart', 'All +30% health'], sip: ['heart', 'One +30% health'], warhorn: ['swords', 'All +35% damage for 12s'],
+    ironbark: ['heart', 'All +4% health/s for 10s'], tonic: ['heart', 'One +4% health/s for 10s'],
+    quickoil: ['bolt', 'All +40% attack speed, +25% move speed for 10s'], aegis: ['shield', 'All -50% damage taken for 6s'],
+    bloodwine: ['heart', 'All hits heal 25% of damage for 12s'], berserk: ['swords', 'All +60% damage, +25% taken for 10s'],
+    smoke: ['shield', 'All dodge +45% for 8s'], salts: ['cross', 'All downed rise at 40% health'],
+    fireflask: ['flame', 'All hits burn 25%/s for 12s'], frostbomb: ['snow', 'All hits slow 40% for 12s'],
+    thunder: ['bolt', 'All foes stunned for 3s'], holywater: ['skull', 'Undead and demons -28% health, stunned for 2s'],
+    bandage: ['cross', 'One scars -100%'], kit: ['cross', 'All scars -40%'], elixir: ['cross', 'All -1 affliction'],
+    whetstone: ['swords', 'All +15% damage until next stop'], rivets: ['shield', 'All +15 armor until next stop'],
+    rations: ['heart', 'All +1.2% health/s in battle until next stop'], swiftroot: ['bolt', 'All +15% attack speed until next stop'],
+  };
+  for (const id in C) { const f = FX[id]; if (!f) throw new Error('item without a card line: ' + id); C[id].ico = f[0]; C[id].fx = f[1]; }
   // what an item is for - this is what its colour in the backpack and in shops says
   G.CONS_CATS = {
     off: { name: 'Offensive', col: '#e8744a' }, def: { name: 'Defensive', col: '#5aa8e8' },
@@ -61,7 +70,7 @@
   G.CAT_ORDER = ['off', 'def', 'sum', 'other'];
   const CAT = {
     off: ['warhorn', 'quickoil', 'berserk', 'fireflask', 'frostbomb', 'thunder', 'holywater', 'whetstone', 'swiftroot'],
-    def: ['draught', 'sip', 'ironbark', 'aegis', 'bloodwine', 'smoke', 'salts', 'bandage', 'kit', 'elixir', 'rivets', 'rations'],
+    def: ['draught', 'sip', 'ironbark', 'tonic', 'aegis', 'bloodwine', 'smoke', 'salts', 'bandage', 'kit', 'elixir', 'rivets', 'rations'],
     sum: [], other: [],
   };
   for (const k in CAT) for (const id of CAT[k]) C[id].cat = k;
@@ -70,7 +79,7 @@
   G.CONS_BATTLE = G.CONS_IDS.filter(function (id) { return C[id].use === 'battle'; });
   G.CONS_CAMP = G.CONS_IDS.filter(function (id) { return C[id].use === 'camp'; });
 
-  // ---- relics: squad-wide. kind: boon | order | cursed | invest ----
+  // ---- relics: squad-wide. kind: boon | order | invest | pact. coin: a gold relic, which only the moneylender sells ----
   const R = G.RELICS = {};
   function relic(id, o) { o.id = id; o.kind = o.kind || 'boon'; R[id] = o; }
   relic('war_drum', { name: 'War Drum', desc: 'All units attack 10% faster.', mod: { as: 0.1 } });
@@ -79,9 +88,8 @@
   relic('tower_shields', { name: 'Headsman\'s Axe', desc: 'Soldiers deal +30% damage to enemies below 35% health.', mod: { exec: 0.3 } });
   relic('field_surgeon', { name: 'Ogre-Tooth Charm', desc: 'Soldiers deal +25% damage to large enemies.', mod: { vsLarge: 0.25 } });
   relic('royal_charter', { name: 'Royal Charter', desc: '+2 squad capacity.', g: { cap: 2 } });
-  relic('kings_colours', { name: 'The King\'s Colours', desc: '+2 squad capacity. Recruits cost 10% more.', g: { cap: 2, recruitCost: 0.1 } });
-  relic('muster_roll', { name: 'Old Muster Roll', desc: '+1 squad capacity. +5% gold from all sources.', g: { cap: 1, gold: 0.05 } });
-  relic('tax_ledger', { name: 'Tax Ledger', desc: '+25% gold from all sources.', g: { gold: 0.25 } });
+  relic('muster_roll', { name: 'Old Muster Roll', desc: '+1 squad capacity. +5% gold from all sources.', g: { cap: 1, gold: 0.05 }, coin: 1 });
+  relic('tax_ledger', { name: 'Tax Ledger', desc: '+25% gold from all sources.', g: { gold: 0.25 }, coin: 1 });
   relic('banner_valor', { name: 'Sanguine Edge', desc: 'Melee soldiers heal for 8% of the damage they deal.', mod: { ls: 0.08 }, cond: 'melee' });
   relic('vampiric_chalice', { name: 'Bloodlust Charm', desc: 'A soldier who kills attacks 25% faster for 4s.', g: { killHaste: 0.25 } });
   relic('thorned_banner', { name: 'Thorned Banner', desc: 'Melee attackers take 15% of their damage back.', mod: { thorns: 0.15 } });
@@ -91,7 +99,7 @@
   relic('holy_symbol', { name: 'Holy Symbol', desc: 'Healing is 30% stronger. +25% damage to undead and demons.', mod: { heal: 0.3 }, g: { holy: 0.25 } });
   relic('stormglass', { name: 'Stormglass Rod', desc: '+20% ability power.', mod: { ap: 0.2 } });
   relic('lucky_clover', { name: 'Four-Leaf Clover', desc: '+8% critical chance.', mod: { crit: 0.08 } });
-  relic('merc_contract', { name: 'Mercenary Contract', desc: 'Recruits cost 20% less.', g: { recruitCost: -0.2 } });
+  relic('merc_contract', { name: 'Mercenary Contract', desc: 'Recruits cost 20% less.', g: { recruitCost: -0.2 }, coin: 1 });
   relic('vanguard_boots', { name: 'Veterans\' Roll', desc: '+1.5% damage and max health per stage a soldier has marched with you (max +24%).', g: { veteran: 0.015 } });
   relic('oil_flasks', { name: 'Pitch Arrows', desc: 'Marksmen set their targets ablaze.', onHit: { burn: [4, 3] }, cond: 'ranged' });
   relic('frost_rune', { name: 'Frost Rune', desc: 'Melee attacks slow enemies by 20%.', onHit: { slow: [0.2, 1.5] }, cond: 'melee' });
@@ -109,26 +117,26 @@
   relic('second_standard', { name: 'Second Standard', desc: '+1 squad capacity. All units gain +5% max health.', mod: { hp: 0.05 }, g: { cap: 1 } });
   relic('beast_totem', { name: 'Totem of the Pack', desc: 'Summoned creatures have +40% health and damage.', mod: { hp: 0.4, dmg: 0.4 }, cond: 'summon' });
   relic('pilgrim_staff', { name: 'Pilgrim\'s Staff', desc: 'Units regenerate 0.6% health per second in battle.', mod: { regen: 0.006 } });
-  relic('bounty_board', { name: 'Bounty Board', desc: 'Champions and lords drop double gold.', g: { bounty: 1 } });
+  relic('bounty_board', { name: 'Bounty Board', desc: 'Champions and lords drop double gold.', g: { bounty: 1 }, coin: 1 });
   relic('iron_rations', { name: 'Whetted by War', desc: 'Nothing now. Soldiers gain +2% damage for every stage you carry it (to +30%).', grows: 1 });
   relic('steel_nerves', { name: 'Mixed Arms Manual', desc: '+2% damage per different kind of soldier in the squad (max +24%).', g: { mixed: 0.02 } });
   // relics of desperate hours, and of the satchel
   relic('horn_thunder', { name: 'Grudge-Keeper\'s Tally', desc: 'Scarred soldiers hit harder: +3% damage for every 4% of health lost to scars.', g: { grudge: 0.75 } });
   relic('aegis_standard', { name: 'Cornered Wolf Pelt', desc: 'Soldiers below half health deal +20% damage.', g: { cornered: 0.2 } });
-  relic('drill_whistle', { name: 'Deep Pockets', desc: '+4 backpack cells. Shops charge 20% less for items and supplies.', g: { bag: 4, consCost: -0.2 } });
-  // cursed: power with a price
-  relic('golden_idol', { name: 'Golden Idol', kind: 'cursed', desc: '+60% gold from all sources. Enemies have +15% health.', g: { gold: 0.6, enemyHp: 0.15 } });
-  relic('blood_pact', { name: 'Blood Oath', kind: 'cursed', desc: 'All units deal +25% damage but scar twice as fast.', mod: { dmg: 0.25, scar: 1.0 } });
-  relic('glass_sigil', { name: 'Glass Sigil', kind: 'cursed', desc: 'All units deal +40% damage but have -25% max health.', mod: { dmg: 0.4, hp: -0.25 } });
-  relic('reckless_banner', { name: 'Reckless Banner', kind: 'cursed', desc: '+25% attack speed, -15 armor.', mod: { as: 0.25, armor: -15 } });
-  relic('hungry_crown', { name: 'The Hungry Crown', kind: 'cursed', desc: '+3 squad capacity. Recruits cost 30% more.', g: { cap: 3, recruitCost: 0.3 } });
-  relic('beacon', { name: 'Doom Beacon', kind: 'cursed', desc: 'An extra champion every stage. Champions give double renown.', g: { beacon: 1 } });
+  relic('drill_whistle', { name: 'Deep Pockets', desc: 'Shops charge 20% less for items and supplies.', g: { consCost: -0.2 }, coin: 1 });
+  // more places in the column
+  relic('heralds_tabard', { name: 'Herald\'s Tabard', desc: '+1 squad capacity. The renown bar needs 25% less to fill.', g: { cap: 1, renownLess: 0.25 } });
+  relic('conq_levy', { name: 'Conqueror\'s Levy', desc: '+1 squad capacity per lord slain while carried (to +3).', grows: 1 });
+  // gold: the moneylender sells these, and no other stop does
+  relic('highway_map', { name: 'Highwayman\'s Map', desc: '+40% gold on Perilous Roads.', g: { perilGold: 0.4 }, coin: 1 });
+  relic('miser_chest', { name: 'Miser\'s Strongbox', desc: '+1% damage per 25 gold carried (to +20%).', g: { miser: 0.01 }, coin: 1, grows: 1 });
+  relic('fence_token', { name: 'Fence\'s Token', desc: 'Relics for sale cost 25% less.', g: { relicCost: -0.25 }, coin: 1 });
   // investments: weak now, strong later
   relic('dragon_egg', { name: 'Dragon Egg', kind: 'invest', desc: 'Warm, heavy, useless. Hatches into a Dragon after 8 stages.', timer: 8 });
   relic('world_seed', { name: 'Seed of the World Tree', kind: 'invest', desc: '-10% max health now. Grows +2.5% max health every stage (to +50%).', timer: 0 });
-  relic('dwarven_vault', { name: 'Dwarven Vault', kind: 'invest', desc: 'At every stop, earn 10% interest on your gold (max 40).', g: { interest: 0.1 } });
+  relic('dwarven_vault', { name: 'Dwarven Vault', kind: 'invest', desc: 'At every stop, earn 10% interest on your gold (max 40).', g: { interest: 0.1 }, coin: 1 });
+  relic('usurer_abacus', { name: 'Usurer\'s Abacus', kind: 'invest', desc: 'Nothing now. +2% gold per stage carried (to +40%).', grows: 1, coin: 1 });
   relic('grimoire', { name: 'Grimoire of Slow Mastery', kind: 'invest', desc: '-15% ability power now. Grows +3% every stage (to +60%).', timer: 0 });
-  relic('war_college', { name: 'War College Charter', kind: 'invest', desc: 'Recruits join tempered (+10% damage, +10% max health, +6 armor) but cost 15% more.', g: { recruitForge: 1, recruitCost: 0.15 } });
   // pacts (from the Altar of Pacts): a burden for some legs, then a permanent boon
   relic('pact_iron', { name: 'Pact of Iron', kind: 'pact', desc: 'Burden (4 stages): -20% damage. Then: +18% damage, permanent.', timer: 4 });
   relic('pact_flesh', { name: 'Pact of Flesh', kind: 'pact', desc: 'Burden (4 stages): -20% max health. Then: +22% max health, permanent.', timer: 4 });
@@ -138,18 +146,23 @@
   relic('pact_silence', { name: 'Pact of Rust', kind: 'pact', desc: 'Burden (4 stages): -20 armor. Then: +5 backpack cells, and shops charge 15% less for items and supplies.', timer: 4 });
 
   G.RELIC_POOL = Object.keys(R).filter(id => R[id].kind === 'boon');
-  G.CURSED_POOL = Object.keys(R).filter(id => R[id].kind === 'cursed');
   G.INVEST_POOL = Object.keys(R).filter(id => R[id].kind === 'invest');
   G.PACT_POOL = Object.keys(R).filter(id => R[id].kind === 'pact');
+  G.COIN_POOL = Object.keys(R).filter(id => R[id].coin);               // the moneylender's stock
+  G.SHOP_POOL = G.RELIC_POOL.filter(id => !R[id].coin);                // every other stop that sells a relic
 
-  // live modifiers of timed relics (pacts / growing investments). inst = {id, c: legs held}
-  G.relicLive = function (inst) {
+  // live modifiers of timed relics (pacts / growing investments). inst = {id, c: stages held, k: lords slain while held}
+  G.relicLive = function (inst, run) {
     const d = R[inst.id], c = inst.c || 0;
+    const sg = function (v) { return (v >= 0 ? '+' : '') + Math.round(v * 1000) / 10; };     // -0.075 -> "-7.5"
     switch (inst.id) {
       case 'iron_rations': return { mod: { dmg: Math.min(0.3, 0.02 * c) }, now: '+' + Math.round(Math.min(0.3, 0.02 * c) * 100) + '% damage' };
       case 'mercy_bell': return { mod: { as: Math.min(0.27, 0.015 * c) }, now: '+' + (Math.min(0.27, 0.015 * c) * 100).toFixed(1).replace('.0', '') + '% attack speed' };
-      case 'world_seed': return { mod: { hp: Math.min(0.5, -0.1 + 0.025 * c) } };
-      case 'grimoire': return { mod: { ap: Math.min(0.6, -0.15 + 0.03 * c) } };
+      case 'conq_levy': { const n = Math.min(3, inst.k || 0); return { g: { cap: n }, now: '+' + n + ' squad capacity' }; }
+      case 'miser_chest': return { g: d.g, now: '+' + Math.min(20, Math.floor(((run && run.gold) || 0) / 25)) + '% damage' };
+      case 'usurer_abacus': { const v = Math.min(0.4, 0.02 * c); return { g: { gold: v }, now: '+' + Math.round(v * 100) + '% gold' }; }
+      case 'world_seed': { const v = Math.min(0.5, -0.1 + 0.025 * c); return { mod: { hp: v }, now: sg(v) + '% max health' }; }
+      case 'grimoire': { const v = Math.min(0.6, -0.15 + 0.03 * c); return { mod: { ap: v }, now: sg(v) + '% ability power' }; }
       case 'pact_iron': return { mod: { dmg: c >= d.timer ? 0.18 : -0.2 } };
       case 'pact_flesh': return { mod: { hp: c >= d.timer ? 0.22 : -0.2 } };
       case 'pact_meek': return c >= d.timer ? { g: { cap: 3 } } : { mod: { hp: -0.1, dmg: -0.1 } };

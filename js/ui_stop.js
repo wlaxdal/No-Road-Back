@@ -6,9 +6,9 @@
   'use strict';
   const G = root.G, CFG = G.CFG, BAL = G.BAL, A = G.Audio, H = G.uih;
   const P = G.UI.prototype;
-  const TC = H.TC, pct = H.pct, coin = H.coin, defStats = H.defStats;
-  const KIND = { boon: 'Relic', order: 'Relic', cursed: 'Cursed relic', invest: 'Investment', pact: 'Pact' };
-  const KCOL = { boon: '#e3a94a', order: '#e3a94a', cursed: '#e0705e', invest: '#62c46e', pact: '#b672ea' };
+  const TC = H.TC, pct = H.pct, coin = H.coin, itemCard = H.itemCard, defStats = H.defStats;
+  const KIND = { boon: 'Relic', order: 'Relic', invest: 'Investment', pact: 'Pact' };
+  const KCOL = { boon: '#e3a94a', order: '#e3a94a', invest: '#62c46e', pact: '#b672ea' };
   const FOES = ['Few enemies', 'More enemies', 'Many enemies'];
   const DCOL = ['#6fd47a', '#e3a94a', '#ff6a5a'];
   const IA = function () { return G.ItemArt; };
@@ -185,17 +185,18 @@
       // ---- things for sale
       if (p.cons) p.cons.forEach(function (o, i) {
         if (!(o.left > 0)) { wares += '<div class="fb ware sold"></div>'; return; }      // bought: its place stays, empty
-        const c = G.CONSUMABLES[o.id], cat = G.CONS_CATS[c.cat], have = run.cons[o.id] || 0, room = g.canCarry(o.id), can = run.gold >= o.price && room;
+        const c = G.CONSUMABLES[o.id], have = run.cons[o.id] || 0, room = g.canCarry(o.id), can = run.gold >= o.price && room;
+        const full = room ? '' : have ? 'Carrying the most.' : 'Backpack full.';
         wares += fb('c' + i, 'ware ' + (c.stage ? 'k-road' : 'k-now'), tile(ia ? ia.img(o.id, 46) : esc(c.name), price(o.price, can), o.left), {
-          pop: '<h4>' + c.name + '</h4><div class="k" style="color:' + (c.stage ? 'var(--road)' : 'var(--now)') + '">' + (c.stage ? 'Until the next stop' : c.dur ? c.dur + ' seconds' : 'Instant') + ' &middot; ' + c.tag + '</div><p>' + G.glyphs(c.fx) + '</p><div class="s">' + o.left + ' left' + (have ? ' &middot; carrying ' + have : '') + '</div>',
-          go: 'buy', cost: o.price, why: !room ? (have ? 'Carrying the most.' : 'Backpack full.') : run.gold < o.price ? 'Not enough gold.' : '', act: buyCons(i), dim: !can,
+          pop: itemCard(c), bare: true, full: full,       // an item's card ends on its price alone (in red when it is too dear)
+          go: 'buy', cost: o.price, why: full || (run.gold < o.price ? 'Not enough gold.' : ''), act: buyCons(i), dim: !can,
         });
       });
       if (p.relic && !p.relic.sold) {
-        const r = G.RELICS[p.relic.id], can = run.gold >= p.relic.price;
-        relicW += fb('relic', 'ware rel', tile(ia ? ia.relicImg(p.relic.id, 46) : esc(r.name), price(p.relic.price, can)), {
+        const r = G.RELICS[p.relic.id], rp = g.relicPrice(p.relic), can = run.gold >= rp;
+        relicW += fb('relic', 'ware rel', tile(ia ? ia.relicImg(p.relic.id, 46) : esc(r.name), price(rp, can)), {
           pop: '<h4>' + r.name + '</h4><div class="k" style="color:' + KCOL[r.kind] + '">' + KIND[r.kind] + '</div><p>' + r.desc + '</p>',
-          go: 'buy', cost: p.relic.price, why: can ? '' : 'Not enough gold.', act: buyRelic, dim: !can,
+          go: 'buy', cost: rp, why: can ? '' : 'Not enough gold.', act: buyRelic, dim: !can,
         });
       }
       if (p.cons) {
@@ -291,15 +292,16 @@
       roads.forEach(function (r, i) {
         const D = G.POI[r.poi] || G.POI.event, dc = boss ? '#ff6a5a' : DCOL[r.danger];
         const hire = !boss && r.known && !!G.HIRES[r.poi], sells = !boss && r.known && !!G.SELLS[r.poi];
+        const lends = !boss && r.known && r.poi === 'moneylender' && G.COIN_POOL.some(id => !g.hasRelic(id));      // the moneylender's gold relic
         // what the stop itself does, in whichever corner of the sign is still free
         const dz = DOES[boss ? 'boss' : r.known ? r.poi : 'unknown'];
-        const does = dz ? '<i class="does ' + (!sells ? 'tr' : !hire ? 'tl' : 'br') + '" style="background:' + dz.c + '">' + G.icon(dz.p) + '</i>' : '';
+        const does = dz ? '<i class="does ' + (!sells && !lends ? 'tr' : !hire ? 'tl' : 'br') + '" style="background:' + dz.c + '">' + G.icon(dz.p) + '</i>' : '';
         let pips = ''; for (let j = 0; j <= (boss ? 2 : r.danger); j++) pips += '<i></i>';
         const turn = roads.length === 3 ? (i - 1) * 50 : roads.length === 2 ? (i ? 45 : -45) : 0;
         const arrow = '<svg class="arw" viewBox="0 0 24 24" style="transform:rotate(' + turn + 'deg)"><path d="M12 2l8 9h-5v11H9V11H4z"/></svg>';
-        signs += fb('road' + i, 'sign', (ia ? ia.poiImg(boss ? 'boss' : r.known ? r.poi : 'unknown', 50) : '') + '<span class="dgr">' + arrow + '<span class="dg" style="--dc:' + dc + '">' + pips + '</span></span>' + (r.mod ? '<i class="mod">!</i>' : '') + (sells ? '<i class="sell">' + G.icon('flask') + '</i>' : '') + (hire ? '<i class="hire">' + G.icon('person') + '</i>' : '') + does, {
+        signs += fb('road' + i, 'sign', (ia ? ia.poiImg(boss ? 'boss' : r.known ? r.poi : 'unknown', 50) : '') + '<span class="dgr">' + arrow + '<span class="dg" style="--dc:' + dc + '">' + pips + '</span></span>' + (sells ? '<i class="sell">' + G.icon('flask') + '</i>' : '') + (lends ? '<i class="relic">' + G.icon('relic') + '</i>' : '') + (hire ? '<i class="hire">' + G.icon('person') + '</i>' : '') + does, {
           pop: boss ? '<h4>' + r.bossName + '</h4><div class="k" style="color:' + dc + '">Lord of this land</div><p>Two warbands, then the lord. No halt between.</p><div class="s">Beyond: a sanctuary and a new land.</div>' :
-            '<h4>' + G.DANGER_NAME[r.danger] + (r.mod ? ' &middot; ' + G.ROAD_MODS[r.mod].name : '') + '</h4><div class="k" style="color:' + dc + '">' + FOES[r.danger] + '</div><p>To <b>' + (r.known ? D.name : 'the unknown') + '</b></p>' + (r.known && dz && dz.s ? '<div class="s doesl" style="color:' + dz.t + '">' + dz.s + '</div>' : ''),
+            '<h4>' + G.DANGER_NAME[r.danger] + '</h4><div class="k" style="color:' + dc + '">' + FOES[r.danger] + '</div><p>To <b>' + (r.known ? D.name : 'the unknown') + '</b></p>' + (r.known && dz && dz.s ? '<div class="s doesl" style="color:' + dz.t + '">' + dz.s + '</div>' : '') + (lends ? '<div class="s doesl" style="color:#f0c860">Sells a gold relic.</div>' : ''),
           go: boss ? 'face them' : 'march', act: function () { self.takeRoad(i); },
         });
       });
@@ -316,7 +318,8 @@
     h += '<div class="smid' + (signs || opts ? ' low' : '') + '">' + (cap ? '<div class="scap">' + cap + '</div>' : '') + (opts ? '<div class="sopts o-' + okind + '" style="' + this.optsClock(p, opts) + '">' + opts + '</div>' : '') + (pills ? '<div class="spills">' + pills + '</div>' : '') + '</div>' + heads;
     const sel = this.stopSel && items[this.stopSel];
     if (!sel) this.stopSel = null;
-    else h += '<div class="pop">' + sel.pop + (sel.why ? '<div class="why">' + sel.why + '</div>' : '<div class="go">Click again to ' + sel.go + (sel.cost != null ? coin(sel.cost) : '') + '</div>') + '</div>';
+    else h += '<div class="pop">' + sel.pop + (sel.bare ? (sel.full ? '<div class="why">' + sel.full + '</div>' : '<div class="ipr">' + price(sel.cost, !sel.why) + '</div>') :
+      sel.why ? '<div class="why">' + sel.why + '</div>' : '<div class="go">Click again to ' + sel.go + (sel.cost != null ? coin(sel.cost) : '') + '</div>') + '</div>';
 
     const ov = this.el.overlay;
     ov.innerHTML = h;

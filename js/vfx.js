@@ -102,6 +102,9 @@
         wave('#8ce696', 200);
         for (const u of S) { add({ k: 'pillar', x: u.x, y: u.y, w: u.r * 1.4, h: 46, life: 0.8, delay: dl(u), c: '140,230,150' }); sparkles(u, 3, '#b8f5c0', 1); }
         break;
+      case 'tonic':
+        for (const u of S) { if (e.one && u.id !== e.one) continue; add({ k: 'pillar', x: u.x, y: u.y, w: u.r * 1.4, h: 46, life: 0.8, c: '140,230,150' }); sparkles(u, 4, '#b8f5c0', 1); }
+        break;
       case 'quickoil':
         wave('#fff08c', 200);
         for (const u of S) { for (let i = 0; i < 4; i++) add({ k: 'streak', x: u.x + (rnd() - 0.5) * u.r * 2, y: u.y + u.r, len: 16 + rnd() * 18, vy: -160 - rnd() * 80, life: 0.35, delay: dl(u) + rnd() * 0.2, c: '#fff08c' }); }
@@ -176,9 +179,11 @@
     const b = sim.boons, t = R.time, r = u.r, x = u.x, y = u.y;
     if (u.team === 0 && b) {
       let i = 0;
-      for (const id in b) {
-        const c = AURA[id]; if (!c) continue;
-        const a = Math.min(1, b[id]) * 0.9, ph = t * 2 + u.id * 1.3 + i * 2.1;
+      const ids = Object.keys(b);
+      if (u.tonicT > 0 && !b.ironbark) ids.push('tonic');          // a Mending Tonic looks like the Mending Scroll, on the one soldier it mends
+      for (const k of ids) {
+        const id = k === 'tonic' ? 'ironbark' : k, c = AURA[id]; if (!c) continue;
+        const a = Math.min(1, k === 'tonic' ? u.tonicT : b[k]) * 0.9, ph = t * 2 + u.id * 1.3 + i * 2.1;
         if (!over) {
           ctx.strokeStyle = 'rgba(' + c + ',' + (a * (0.7 + 0.25 * Math.sin(t * 5 + u.id))).toFixed(3) + ')'; ctx.lineWidth = 2.6;
           for (let j = 0; j < 2; j++) { ctx.beginPath(); ctx.ellipse(x, y + r * 0.2, r + 4 + i * 3, (r + 4 + i * 3) * 0.86, 0, ph + j * Math.PI, ph + j * Math.PI + 2); ctx.stroke(); }
