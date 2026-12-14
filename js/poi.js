@@ -110,7 +110,7 @@
     merchant: { name: 'Trading Post', icon: 'cart', desc: 'Goods of every kind, and soldiers looking for a banner to follow.' },
     healer: { name: 'Healer\'s Tent', icon: 'cross', desc: 'The Sisters of the Lamp mend what battle has broken, and sell what keeps soldiers alive.' },
     camp: { name: 'Campsite', icon: 'fire', desc: 'A defensible hollow. There is time for one thing before you must move on.' },
-    smith: { name: 'Field Forge', icon: 'anvil', desc: 'A travelling smith will temper your arms and armor.' },
+    smith: { name: 'Field Forge', icon: 'anvil', desc: 'A travelling smith sells supplies for the road, and soldiers gather at his fire looking for work.' },
     shrine: { name: 'War Shrine', icon: 'shrine', desc: 'The old gods of battle still listen here, and their keepers sell the means to make war.' },
     altar: { name: 'Altar of Pacts', icon: 'altar', desc: 'Suffer now. Be rewarded later.' },
     lair: { name: 'Monster Lair', icon: 'skull', desc: 'Something guards a hoard.' },
@@ -187,10 +187,11 @@
   // soldiers on the roll (a sellsword hired for one stage does not take up a place)
   P.headcount = function () { let c = 0; for (const u of this.run.roster) if (!u.temp) c++; return c; };
   P.makeReward = function (title, text, options) { return { type: 'reward', title, text, options, taken: false }; };
-  // a relic for sale: every shop has one, and so do shrines and the altars where pacts are sworn
+  // a relic for sale: every shop has one, and so do shrines and the altars where pacts are sworn. Its price rises along
+  // the road on the same curve as the items do (about 104 at the first stop, 270 at the eighth, 415 at the twentieth)
   P.relicOffer = function () {
     const run = this.run, id = this.randomRelic(null, 1)[0];
-    return id ? { id, price: Math.round(190 + run.legsDone * 10 + run.rng.range(-15, 15)), sold: false } : null;
+    return id ? { id, price: Math.round(173 * G.BAL.itemCost(run.legsDone) * run.rng.range(0.93, 1.07)), sold: false } : null;
   };
   // four things on the rug: anything at the trading post, what keeps soldiers alive at the healer's, what kills at a shrine
   P.shopCons = function (kind) {
@@ -285,7 +286,7 @@
     if (c.use === 'battle') {
       if (!march && c.boon) return 'stop';   // it would run out before the road resumes
       if (id === 'salts') return sim.downed.length ? '' : 'noneed';
-      if (id === 'draught') return sim.units.some(u => u.team === 0 && !u.dead && !u.down && u.hp < u.maxHp * 0.98) ? '' : 'noneed';
+      if (id === 'draught' || id === 'sip') return sim.units.some(u => u.team === 0 && !u.dead && !u.down && u.hp < u.maxHp * 0.98) ? '' : 'noneed';
       if (id === 'thunder' || id === 'holywater') {
         if (sim.fieldCount === 0) return 'field';
         if (id === 'holywater' && !sim.units.some(e => e.team === 1 && !e.dead && e.inF && (e.def.tags.indexOf('undead') >= 0 || e.def.tags.indexOf('demon') >= 0))) return 'noneed';
@@ -305,6 +306,7 @@
     if (why) return why;
     if (target && (!G.CONSUMABLES[id].target || this.run.roster.indexOf(target) < 0)) target = null;
     if (target && id === 'bandage' && !(target.scar > 0.005)) return 'noneed1';
+    if (target && id === 'sip' && (target.dead || target.down || target.hp >= target.maxHp * 0.98)) return 'noneed2';
     const run = this.run, sim = this.sim, c = G.CONSUMABLES[id], n = run.legsDone, an = sim.anchor;
     const squad = sim.units.filter(u => u.team === 0 && !u.dead);
     const foes = sim.units.filter(u => u.team === 1 && !u.dead && u.inF);
@@ -313,6 +315,14 @@
     let one = null;                                    // the single soldier an item was used on, if it was
     switch (id) {
       case 'draught': for (const u of squad) sim.heal(null, u, u.baseMaxHp * 0.3); break;      // of their health before scars
+      case 'sip': {                                    // one soldier: the one it was dropped on, or whoever is worst hurt
+        let b = target || null;
+        if (!b) for (const u of squad) if (!u.summon && !u.down && (!b || u.hp / u.maxHp < b.hp / b.maxHp)) b = u;
+        if (!b) b = squad[0];
+        sim.heal(null, b, b.baseMaxHp * 0.3);
+        one = b;
+        break;
+      }
       case 'salts': sim.reviveDowned(0.4, true); break;
       case 'thunder': for (const e of foes) sim.stun(e, 3, null); break;
       case 'holywater':
@@ -503,7 +513,7 @@
   // A stop that asks nothing of you (a shop, a camp, an event already settled) leaves the roads open while you linger.
   P.lingers = function (p) {
     if (!p) return false;
-    if (p.type === 'event') return p.done && !this.fight;
+    if (p.type === 'event') return (p.done || G.freeEvent(p.ev)) && !this.fight;
     return p.type === 'merchant' || p.type === 'smith' || p.type === 'healer' || p.type === 'camp' || p.type === 'sanctuary';
   };
   P.syncRoads = function () {
@@ -550,7 +560,7 @@
   P.serialize = function () {
     const run = this.run, o = {};
     for (const k in run) if (k !== 'rng' && k !== 'roster') o[k] = run[k];
-    return { v: 11, run: o, rs: run.rng.s, cs: G.rng.s, roster: run.roster.map(packUnit), panels: this.panels, muster: this.muster || null, roads: this.roads, fight: this.fight, scroll: this.sim.scroll, spread: this.sim.spread, wid: this.waveId, grid: 8 };
+    return { v: 12, run: o, rs: run.rng.s, cs: G.rng.s, roster: run.roster.map(packUnit), panels: this.panels, muster: this.muster || null, roads: this.roads, fight: this.fight, scroll: this.sim.scroll, spread: this.sim.spread, wid: this.waveId, grid: 8 };
   };
   // storage may be missing (headless) or blocked (private mode, sandboxed frames): never let it throw
   function store() { try { return typeof localStorage !== 'undefined' && localStorage ? localStorage : null; } catch (e) { return null; } }
@@ -589,7 +599,7 @@
   G.loadSave = function () {
     const st = store();
     if (!st) return null;
-    try { const s = st.getItem('noroadback_save'); const o = s ? JSON.parse(s) : null; return o && o.v === 10 ? o : null; } catch (e) { return null; }
+    try { const s = st.getItem('noroadback_save'); const o = s ? JSON.parse(s) : null; return o && o.v === 12 ? o : null; } catch (e) { return null; }
   };
   G.clearSave = function () { const st = store(); if (st) try { st.removeItem('noroadback_save'); } catch (e) { /* ignore */ } };
   G.loadBest = function () {

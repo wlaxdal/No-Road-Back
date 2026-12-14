@@ -361,9 +361,10 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
 .cell.off img { filter: grayscale(.85) brightness(.55); } .cell.off b { color: #9aa1b0; }
 .cell.live { box-shadow: 0 0 0 2px #6fd47a, 0 0 10px rgba(111, 212, 122, .6); }
 .cell.lift { opacity: .3; }
-.cell.got, #chipRelics.got { animation: got .42s ease-out; }
+.cell.got, .sc.got, #chipRelics.got { animation: got .42s ease-out; }
 @keyframes got { 0% { transform: scale(1); } 40% { transform: scale(1.18); filter: brightness(1.6); } 100% { transform: scale(1); } }
 .bagghost, .flyer { position: fixed; pointer-events: none; z-index: 99; border-radius: 6px; }
+.cell.dropt { outline: 2px solid #f4ead0; outline-offset: -2px; }
 .bagghost { transform: translate(-50%, -50%); filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .6)); }
 
 /* ---------- a stop, on the field: floating buttons, no screens ---------- */
@@ -373,7 +374,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
 .stitle { position: absolute; left: 10px; top: 10px; max-width: 196px; background: rgba(16, 18, 24, .84); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px 8px; }
 .stitle b { display: block; font: 700 16px Georgia, 'Times New Roman', serif; color: #f6ecd2; }
 .stitle span { display: block; font-size: 11.5px; line-height: 1.35; color: var(--dim); margin-top: 3px; }
-.sroads { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); display: flex; gap: 44px; }
+.sroads { position: absolute; left: 50%; top: 82px; transform: translateX(-50%); display: flex; gap: 44px; }
 .smid { position: absolute; left: 50%; top: 122px; transform: translateX(-50%); width: 690px; display: flex; flex-direction: column; align-items: center; gap: 7px; }
 .scap { background: rgba(16, 18, 24, .86); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; font-size: 12.5px; line-height: 1.4; max-height: 96px; overflow-y: auto; text-align: center; color: #d9d3c2; }
 .swares { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 9px; padding: 9px 13px 8px; border-radius: 6px; border: 2px solid #4a2c1c;
@@ -559,6 +560,15 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
 .scol.right .fb.ware:hover, .scol.right .fb.ware.on { transform: translateX(-3px); }
 .fb.ware.gone { height: 76px; }
 .smid { top: 128px; width: 560px; }
+.smid.low { top: 196px; }      /* signs are up: what the stop offers sits below their posts */
+.sopts { display: flex; gap: 8px; justify-content: center; align-items: stretch; }
+.sopts .fb.act { width: 182px; }
+.sopts .fb.act .at b { white-space: normal; }
+.fb.act .at .pos, .fb.act .at .neg { display: block; }
+.fb.act .at .pos { color: #a9e0b2; } .fb.act .at .neg { color: #ff9a94; }
+.fb.act .at .neg .g { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.sopts .fb.act { border-radius: 22px 10px 10px 22px; }
+.sopts .fb.act:hover, .sopts .fb.act.on { transform: translateY(2px); }
 
 #capv { flex: none; text-align: center; font-size: 11.5px; font-weight: 700; color: #c9c4b6; margin: -2px 0 -1px; }
 
@@ -575,7 +585,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
 .fb.act .at i { font-style: normal; font-size: 11.5px; color: var(--dim); }
 .fb.act .at .g { font-weight: 700; color: var(--gold); } .fb.act .at .g.no { color: var(--bad); }
 /* the name of the place, once, as the column arrives */
-#stoplabel { position: absolute; left: calc(var(--sw) + 440px); top: 206px; transform: translateX(-50%); padding: 7px 22px 8px; background: rgba(12, 13, 18, .72); border-top: 1px solid rgba(244, 234, 208, .35); border-bottom: 1px solid rgba(244, 234, 208, .35); font: 700 22px Georgia, 'Times New Roman', serif; color: #f6ecd2; white-space: nowrap; pointer-events: none; opacity: 0; z-index: 2; }
+#stoplabel { position: absolute; left: calc(var(--sw) + 440px); top: 22px; transform: translateX(-50%); padding: 7px 22px 8px; background: rgba(12, 13, 18, .72); border-top: 1px solid rgba(244, 234, 208, .35); border-bottom: 1px solid rgba(244, 234, 208, .35); font: 700 22px Georgia, 'Times New Roman', serif; color: #f6ecd2; white-space: nowrap; pointer-events: none; opacity: 0; z-index: 2; }
 #stoplabel.show { animation: stoplabel 2.8s ease-out forwards; }
 @keyframes stoplabel { 0% { opacity: 0; transform: translateX(-50%) translateY(8px); } 12% { opacity: 1; transform: translateX(-50%); } 75% { opacity: 1; } 100% { opacity: 0; } }
 
@@ -634,6 +644,13 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
 .sign .does svg { width: 13px; height: 13px; fill: #fff; }
 .pop .doesl { font-weight: 600; }
 .pop .selll { color: #f0c070; font-weight: 600; }
+.wbg { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.wbk { display: inline-flex; gap: 8px; }
+.wbk > span { position: relative; display: inline-flex; padding: 3px; border-radius: 7px; background: #1a1d26; border: 1px solid #3a4156; }
+.wbk img { width: 30px !important; height: 30px !important; display: block; }
+.wbk i { position: absolute; right: -4px; bottom: -5px; font: 700 10.5px system-ui, sans-serif; font-style: normal; color: #f0e6c8; background: #10131a; border-radius: 6px; padding: 0 3px; }
+.wbn { margin-top: 7px; text-align: center; font-size: 11.5px; color: var(--dim); }
+#overlay .fb img { pointer-events: none; -webkit-user-drag: none; }
 </style>
 </head>
 <body>
@@ -910,8 +927,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     shape: 'hammer', color: '#8d8f98', immune: ['knock'], abil: { id: 'slam', cd: 9, r: 85, mul: 1.2, stun: 1.2, knock: 60 },
     desc: 'Dwarf in a walking fortress of plate. Cannot be shoved.', adesc: 'Ground Slam: stuns every enemy around him. Immune to knockback.' });
   def('beastmaster', { name: 'Beastmaster', tier: 3, cost: 145, role: 'ranged', hp: 92, dmg: 13, cd: 1.4, range: 195, speed: 60, armor: 5, r: 10, mass: 1,
-    shape: 'spear', color: '#b0763a', proj: { kind: 'javelin', speed: 500 }, companion: 'bear_ally',
-    desc: 'Fights alongside a great bear that returns for every battle.', adesc: 'Companion: a war bear joins each battle.' });
+    shape: 'spear', color: '#b0763a', proj: { kind: 'javelin', speed: 500 }, companion: 'boar_ally',
+    desc: 'Fights alongside a great boar that returns for every battle.', adesc: 'Companion: a war boar joins each battle.' });
   def('witchhunter', { name: 'Witch Hunter', tier: 3, cost: 135, role: 'ranged', hp: 80, dmg: 18, cd: 1.6, range: 265, speed: 60, armor: 5, r: 9.5, mass: 1,
     shape: 'gun', color: '#5a5f6e', proj: { kind: 'shot', speed: 900 }, vsTag: { caster: 1.6, summon: 1.6, undead: 1.25, demon: 1.25 }, abil: { id: 'silence', cd: 7, mul: 2.5, dur: 5, range: 340 },
     desc: 'Hunts spellcasters and their creatures.', adesc: 'Silver Shot: a heavy shot that silences an enemy caster for 5s. +60% damage to casters and summons.' });
@@ -946,6 +963,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   def('griffin', { name: 'Griffin Rider', tier: 4, cost: 280, role: 'cav', hp: 265, dmg: 30, cd: 1.2, speed: 122, armor: 20, r: 16, mass: 3, flying: true,
     shape: 'wing', color: '#d9c07a', tags: ['cav', 'large'], prefer: 'back', abil: { id: 'dive', cd: 8, mul: 1.8, aoe: 70, stun: 0.8, range: 420, knock: 180 },
     desc: 'Flies over the battle line to strike wherever you need.', adesc: 'Flying. Dive: crashes into the enemy backline, stunning everything it lands on.' });
+  def('conjurer', { name: 'Conjurer', tier: 4, cost: 300, role: 'caster', hp: 100, dmg: 16, cd: 1.4, range: 250, speed: 54, armor: 0, r: 10, mass: 0.9, dtype: 'magic',
+    shape: 'staff', color: '#5ac8d8', proj: { kind: 'arcane', speed: 500 }, abil: { id: 'summon', cd: 8, type: 'bound_elemental', n: 1, max: 2, life: 45, name: 'Bind Elemental', text: 'Binds a hulking elemental to fight in the front line (up to 2 at once).' },
+    desc: 'Why hire a shield wall when you can summon one?', adesc: 'Bind Elemental: conjures a hulking elemental to hold the line (up to 2 at once).' });
   def('archmage', { name: 'Archmage', tier: 4, cost: 300, role: 'caster', hp: 92, dmg: 20, cd: 1.3, range: 285, speed: 54, armor: 0, r: 10, mass: 0.9, dtype: 'magic',
     shape: 'staff', color: '#a06cf0', proj: { kind: 'arcane', speed: 540 }, abil: { id: 'meteor', cd: 10, dmg: 90, aoe: 110, delay: 1.2, range: 340, burn: [6, 3] },
     desc: 'Calls down the sky itself.', adesc: 'Meteor: after a short delay, obliterates a wide area.' });
@@ -1011,8 +1031,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     desc: 'The weather follows him about like a dog.', adesc: 'Tempest: lightning that leaps between up to 9 enemies. His bolts sometimes stun.' });
   def('dragoncannon', { tier: 5, name: 'Dragon Cannon', cost: 540, role: 'siege', hp: 300, dmg: 150, cd: 5.0, range: 520, minRange: 120, speed: 28, armor: 20, r: 16, mass: 5, shape: 'cannon', color: '#8a3a2a', proj: { kind: 'shell', speed: 340, lob: true, aoe: 110, knock: 260, burn: [10, 4] },
     desc: 'Cast in the shape of a dragon, by someone who had met one.', adesc: 'Each shell bursts across a wide area and sets it burning. Cannot fire at enemies close by.' });
-  def('beastking', { tier: 5, name: 'Beast King', cost: 540, role: 'ranged', hp: 420, dmg: 30, cd: 1.2, range: 210, speed: 62, armor: 12, r: 11, mass: 1.4, shape: 'spear', color: '#a86a2a', proj: { kind: 'javelin', speed: 540 }, companion: 'bear_ally', abil: { id: 'summon', cd: 6, type: 'hound', n: 2, max: 6, life: 30 },
-    desc: 'Never learned to speak. Never needed to.', adesc: 'Fights beside a war bear. Call of the Pack: keeps up to 6 war hounds in the fight.' });
+  def('beastking', { tier: 5, name: 'Beast King', cost: 540, role: 'ranged', hp: 420, dmg: 30, cd: 1.2, range: 210, speed: 62, armor: 12, r: 11, mass: 1.4, shape: 'spear', color: '#a86a2a', proj: { kind: 'javelin', speed: 540 }, companion: 'tiger_ally', abil: { id: 'summon', cd: 6, type: 'hound', n: 2, max: 6, life: 30 },
+    desc: 'Never learned to speak. Never needed to.', adesc: 'Fights beside a war tiger. Call of the Pack: keeps up to 6 war hounds in the fight.' });
   def('oracle', { tier: 5, name: 'Oracle', cost: 560, role: 'support', hp: 280, dmg: 14, cd: 1.4, range: 240, speed: 56, armor: 5, r: 10, mass: 0.9, dtype: 'magic', shape: 'holy', color: '#e0c8ff', proj: { kind: 'holy', speed: 520 }, abils: [{ id: 'chainheal', cd: 3.5, amt: 46, n: 4, range: 260 }, { id: 'timewarp', cd: 14, r: 150, dur: 5, slow: 0.5, haste: 1.35, range: 300 }],
     desc: 'Saw this battle years ago. Says it goes well, mostly.', adesc: 'Chain Heal: leaps between 4 hurt allies. Foresight: slows enemies and hastens allies in an area.' });
   def('deadeye', { tier: 5, name: 'Deadeye', cost: 540, role: 'ranged', hp: 240, dmg: 48, cd: 1.5, range: 400, speed: 62, armor: 5, r: 10, mass: 0.9, crit: 0.3, shape: 'bow', color: '#3a6a5a', proj: { kind: 'arrow', speed: 800, pierce: 2, apierce: 0.5 }, abil: { id: 'aimed', cd: 4, mul: 4.5, range: 520 },
@@ -1023,29 +1043,43 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     desc: 'Studied the hole in the world until it studied back.', adesc: 'Implosion: after a short warning, everything in a wide area is wrenched to its centre and hurt.' });
 
   // ---------------- Tier 6: Ancient (second cycle and later) ----------------
-  def('elderdragon', { tier: 6, name: 'Elder Dragon', cost: 1300, role: 'melee', hp: 2000, dmg: 90, cd: 1.3, speed: 96, armor: 50, r: 30, mass: 14, wide: true, flying: true, shape: 'dragon', color: '#3a2a4a', cleave: 60, immune: ['fear', 'charm', 'knock', 'burn'], tags: ['large', 'beast'], abil: { id: 'breath', cd: 6, dmg: 150, len: 250, arc: 0.65, burn: [18, 5] },
-    desc: 'It remembers when the mountains were islands.', adesc: 'Flying. Dragonfire: a vast cone of flame. Cleaves.' });
-  def('mountainking', { tier: 6, name: 'Mountain King', cost: 1200, role: 'melee', hp: 2400, dmg: 110, cd: 1.7, speed: 54, armor: 55, r: 30, mass: 15, wide: true, shape: 'giant', color: '#9a9aa8', cleave: 60, aura: { r: 170, dmg: 0.12 }, immune: ['knock', 'fear', 'stun'], tags: ['large'], abil: { id: 'slam', cd: 7, r: 130, mul: 1.4, stun: 1.5, knock: 340 },
-    desc: 'Crowned under the stone before men had kings.', adesc: 'Allies nearby deal +12% damage. Avalanche: stuns and scatters everything around him.' });
-  def('worldtree', { tier: 6, name: 'Worldroot', cost: 1200, role: 'tank', hp: 3000, dmg: 70, cd: 1.9, speed: 38, armor: 60, r: 30, mass: 16, wide: true, shape: 'tree', color: '#3a7a4a', cleave: 50, regen: 0.02, scarRate: 0.4, aura: { r: 190, regen: 0.02 }, immune: ['knock', 'fear'], tags: ['large'], abil: { id: 'roots', cd: 8, dmg: 40, aoe: 140, dur: 3, range: 260 },
-    desc: 'A cutting of the first tree, and it knows it.', adesc: 'Regenerates, and allies nearby regenerate 2% health a second. Entangle: roots a wide area for 3s.' });
-  def('ironsentinel', { tier: 6, name: 'Iron Sentinel', cost: 1250, role: 'tank', hp: 2600, dmg: 80, cd: 1.7, speed: 44, armor: 90, r: 30, mass: 16, wide: true, shape: 'golem', color: '#5a6a7a', cleave: 56, onHit: { knock: 260 }, thorns: 0.3, scarRate: 0.4, immune: ['stun', 'fear', 'poison', 'charm', 'root', 'knock', 'burn'], tags: ['construct', 'large'], abil: { id: 'shieldwall', cd: 10, dur: 5, r: 170, taunt: 4 },
-    desc: 'Built to guard a gate that is no longer there. It has not been told.', adesc: 'Immune to almost everything. Returns 30% of melee damage. Taunts nearby enemies.' });
-  def('archangel', { tier: 6, name: 'Archangel', cost: 1250, role: 'support', hp: 900, dmg: 36, cd: 1.1, range: 260, speed: 86, armor: 35, r: 14, mass: 2.4, flying: true, dtype: 'magic', shape: 'wing', color: '#ffe9a0', proj: { kind: 'holy', speed: 680 }, resurrect: true, vsTag: { undead: 1.5, demon: 1.5 }, abils: [{ id: 'divine', cd: 10, heal: 0.3, dmg: 60, r: 260 }, { id: 'bulwark', cd: 14, r: 220, cut: 0.4, dur: 4 }],
-    desc: 'Came when called. Nobody is sure who called.', adesc: 'Flying. Raises one fallen ally each battle. Divine Light heals 30%; Aegis cuts damage taken by 40%.' });
-  def('firstblade', { tier: 6, name: 'The First Blade', cost: 1150, role: 'melee', hp: 850, dmg: 70, cd: 0.5, speed: 104, armor: 30, r: 11.5, mass: 1.6, dodge: 0.35, crit: 0.25, shape: 'sword', color: '#f4f0e0', abil: { id: 'bladedance', cd: 6, hits: 10, mul: 1.6, range: 170 },
-    desc: 'Every school of the sword is a poor copy of this one.', adesc: 'Dodges a third of all attacks. Blade Dance: ten cuts shared among the enemies around.' });
-  def('deathlessking', { tier: 6, name: 'Deathless King', cost: 1200, role: 'caster', hp: 620, dmg: 44, cd: 1.3, range: 280, speed: 52, armor: 20, r: 11, mass: 1.4, dtype: 'magic', lifesteal: 0.2, shape: 'staff', color: '#b080ff', proj: { kind: 'shadow', speed: 500 }, abils: [{ id: 'summon', cd: 4, type: 'skeleton_ally', n: 3, max: 10, life: 40 }, { id: 'drain', cd: 5, dmg: 120, heal: 0.8, range: 300 }],
-    desc: 'Abdicated death. His court came with him.', adesc: 'Raise Dead: keeps up to 10 thralls in the fight. Soul Drain: wounds an enemy and gives the life to a hurt ally.' });
-  def('chronarch', { tier: 6, name: 'Chronarch', cost: 1200, role: 'caster', hp: 520, dmg: 40, cd: 1.2, range: 300, speed: 56, armor: 10, r: 10.5, mass: 1, dtype: 'magic', shape: 'staff', color: '#40f0d8', proj: { kind: 'arcane', speed: 560 }, abils: [{ id: 'timewarp', cd: 11, r: 180, dur: 6, slow: 0.6, haste: 1.45, range: 320 }, { id: 'meteor', cd: 9, dmg: 220, aoe: 130, delay: 1.0, range: 360, burn: [10, 3] }],
-    desc: 'Has already seen how this ends, several times, and prefers this one.', adesc: 'Time Warp: enemies slowed 60%, allies hastened 45%. Meteor: a falling star on a wide area.' });
-  def('sunbird', { tier: 6, name: 'Sunbird', cost: 1200, role: 'ranged', hp: 1000, dmg: 52, cd: 0.9, range: 230, speed: 104, armor: 20, r: 18, mass: 3, flying: true, dtype: 'magic', shape: 'wing', color: '#ffd84a', proj: { kind: 'fire', speed: 580 }, onHit: { burn: [14, 3] }, rebirth: { r: 160, dmg: 200 }, immune: ['burn'], tags: ['beast'], abil: { id: 'firerain', cd: 6, aoe: 110, dmg: 90, burn: [14, 3], range: 300, delay: 0.6 },
-    desc: 'The first phoenix. The others are its embers.', adesc: 'Flying. Reborn once each battle in a burst of fire. Rain of Fire on a wide area.' });
-  def('wardeneternal', { tier: 6, name: 'Warden Eternal', cost: 1150, role: 'tank', hp: 1700, dmg: 50, cd: 1.2, speed: 54, armor: 85, r: 12.5, mass: 5, shape: 'shield', color: '#d8d8e8', thorns: 0.5, aura: { r: 160, armor: 15 }, immune: ['knock', 'stun', 'fear'], abils: [{ id: 'shieldwall', cd: 9, dur: 5, r: 160, taunt: 4 }, { id: 'bulwark', cd: 13, r: 170, cut: 0.35, dur: 4 }],
-    desc: 'Has held the same oath for a thousand years and one shield for most of them.', adesc: 'Allies nearby gain +15 armor. Returns half of melee damage. Taunts, and shields nearby allies.' });
+  def('spiderqueen', { tier: 6, name: 'Spider Queen', cost: 1200, role: 'tank', hp: 2600, dmg: 70, cd: 1.4, speed: 62, armor: 45, r: 30, mass: 14, wide: true, shape: 'beast', color: '#3a2a3a', cleave: 50, onHit: { poison: [16, 5] }, immune: ['poison', 'knock', 'root'], tags: ['large', 'beast'],
+    abils: [{ id: 'webshot', cd: 7, aoe: 90, slow: [0.55, 4.5], root: 2, range: 420, n: 3, text: 'Spits 3 webs: enemies caught are held fast for 2s and slowed 55% for 4.5s.' }, { id: 'summon', cd: 6, type: 'broodling', n: 2, max: 6, life: 30, name: 'Brood', text: 'Hatches venomous broodlings, up to 6 at once.' }],
+    desc: 'Older than the roads. Every spider in every cellar is a rumour of her.', adesc: 'Her bite poisons. Web Shot: three webs that hold enemies fast. Brood: keeps up to 6 venomous broodlings in the fight.' });
+  def('watcher', { tier: 6, name: 'The Unblinking', cost: 1300, role: 'caster', hp: 1500, dmg: 60, cd: 1.2, range: 300, speed: 60, armor: 30, r: 30, mass: 12, wide: true, flying: true, dtype: 'magic', shape: 'staff', color: '#3a5a8a', proj: { kind: 'arcane', speed: 600 }, immune: ['fear', 'charm', 'knock'], tags: ['large'],
+    abils: [{ id: 'beam', cd: 7, dmg: 260, len: 560, width: 56, delay: 1.0, name: 'Annihilating Gaze' }, { id: 'scream', cd: 10, r: 170, fear: 2.5, silence: 4, name: 'Dread Stare', text: 'Terrifies the enemies around it for 2.5s and silences them for 4s.' }],
+    desc: 'It was looking at you before you were born.', adesc: 'Flying. Annihilating Gaze: after a moment, burns everything along a line. Dread Stare: terrifies and silences the enemies around it.' });
+  def('primordial', { tier: 6, name: 'Cinder Primordial', cost: 1250, role: 'melee', hp: 2300, dmg: 95, cd: 1.4, speed: 70, armor: 40, r: 30, mass: 15, wide: true, dtype: 'magic', shape: 'beast', color: '#ff7a2a', cleave: 60, onHit: { burn: [16, 4] }, enrage: { at: 0.5, as: 1.5 }, immune: ['burn', 'knock', 'fear'], tags: ['large', 'elemental'],
+    abil: { id: 'nova', cd: 4, r: 130, dmg: 70, dtype: 'magic', burn: [14, 4], name: 'Eruption', text: 'A burst of flame that sets every enemy around it burning.' },
+    desc: 'The fire the world was forged in, still looking for something to finish.', adesc: 'Its blows set enemies burning. Eruption: a burst of flame all around it, every 4s. Below half health it attacks 50% faster.' });
+  def('gulper', { tier: 6, name: 'Mire Leviathan', cost: 1200, role: 'tank', hp: 3200, dmg: 85, cd: 1.6, speed: 56, armor: 40, r: 30, mass: 16, wide: true, shape: 'beast', color: '#3a7a5a', cleave: 50, regen: 0.015, scarRate: 0.5, immune: ['knock', 'poison'], tags: ['large', 'beast'],
+    abils: [{ id: 'tongue', cd: 4, range: 380, dmg: 110, text: 'Drags a distant enemy - by choice a marksman or caster - out of its line and into the Leviathan\'s jaws.' }, { id: 'slam', cd: 8, r: 130, mul: 1.3, stun: 1.5, knock: 300, name: 'Belly Flop' }],
+    desc: 'The swamp is not a place. It is an animal, and this is its mouth.', adesc: 'Regenerates. Tongue Lash: drags enemy marksmen and casters into its jaws. Belly Flop: stuns and scatters everything around it.' });
+  def('unseen', { tier: 6, name: 'The Unseen', cost: 1150, role: 'skirm', hp: 800, dmg: 85, cd: 0.6, speed: 120, armor: 20, r: 11.5, mass: 1.4, dodge: 0.4, crit: 0.3, shape: 'dagger', color: '#1e1c2a', prefer: 'back',
+    abils: [{ id: 'dive', cd: 6, mul: 2.5, aoe: 40, stun: 1.2, range: 460, knock: 0, name: 'Shadowstep', text: 'Vanishes, and reappears on a distant marksman or caster: 250% damage and a 1.2s stun.' }, { id: 'backstab', cd: 5, crit: 3, flank: 1.5 }],
+    desc: 'There is no record of this soldier. There is a record of the gaps.', adesc: 'Dodges 40% of attacks and hunts the enemy rear. Shadowstep: appears on a distant marksman or caster. Backstab: triple damage, more if the victim is busy.' });
+  def('winterqueen', { tier: 6, name: 'Rime Empress', cost: 1200, role: 'caster', hp: 700, dmg: 46, cd: 1.1, range: 290, speed: 70, armor: 15, r: 12, mass: 1.2, flying: true, dtype: 'magic', shape: 'staff', color: '#a8d8f0', proj: { kind: 'ice', speed: 520 }, onHit: { slow: [0.4, 2] }, immune: ['fear'],
+    abils: [{ id: 'frost', cd: 6, dmg: 110, aoe: 140, slow: [0.7, 4], range: 320, name: 'Blizzard', text: 'A storm of ice on a wide area: heavy damage, and everything in it is slowed 70% for 4s.' }, { id: 'prison', cd: 10, n: 4, dur: 3.5, name: 'Ice Tomb', text: 'Freezes 4 enemies solid: held fast for 3.5s, and silenced.' }],
+    desc: 'She did not conquer the north. It simply stopped moving when she arrived.', adesc: 'Flying. Her bolts slow. Blizzard: a wide storm that slows by 70%. Ice Tomb: freezes 4 enemies in place.' });
+  def('siren', { tier: 6, name: 'Siren', cost: 1200, role: 'support', hp: 650, dmg: 34, cd: 1.2, range: 280, speed: 60, armor: 10, r: 10.5, mass: 1, dtype: 'magic', shape: 'holy', color: '#5ad0c0', proj: { kind: 'arcane', speed: 540 }, immune: ['charm', 'fear'],
+    abils: [{ id: 'charm', cd: 7, dur: 6, range: 320, name: 'Beguile', text: 'Turns the most dangerous enemy in reach against its own side for 6s. Lords cannot be turned.' }, { id: 'warsong', cd: 10, r: 200, haste: 1.4, might: 1.25, dur: 5, name: 'Siren Song' }],
+    desc: 'Sailors drowned to hear her. Soldiers are easier.', adesc: 'Beguile: the most dangerous enemy in reach fights for you for 6s. Siren Song: nearby allies attack 40% faster and hit 25% harder.' });
+  def('palerider', { tier: 6, name: 'Pale Rider', cost: 1250, role: 'cav', hp: 1400, dmg: 80, cd: 1.1, speed: 112, armor: 50, r: 15, mass: 6, lifesteal: 0.15, shape: 'lance', color: '#e8e8dc', immune: ['knock', 'fear'], tags: ['cav'],
+    abils: [{ id: 'charge', cd: 6, speed: 460, dist: 380, mul: 3.2, knock: 360, min: 90, max: 460 }, { id: 'warcry', cd: 10, r: 170, fear: 2.5, might: 1.2, dur: 5, name: 'Dread' }],
+    desc: 'The fourth horseman. The other three sent their regrets.', adesc: 'Heals for 15% of the damage dealt. Charge: 320% damage through a whole line. Dread: terrifies nearby enemies; allies hit harder.' });
+  def('lastguard', { tier: 6, name: 'The Last Guard', cost: 1150, role: 'tank', hp: 1800, dmg: 64, cd: 1.1, speed: 56, armor: 70, r: 12.5, mass: 5, shape: 'shield', color: '#8a8a98', cleave: 24, avenge: { dmg: 0.2, as: 0.12, max: 8 }, immune: ['knock', 'stun', 'fear'],
+    abil: { id: 'shieldwall', cd: 9, dur: 5, r: 160, taunt: 4 },
+    desc: 'Has outlived every banner he ever served. He is tired of it.', adesc: 'Each time one of your soldiers falls in a battle he gains +20% damage and +12% attack speed (up to 8 times). Taunts nearby enemies.' });
+  def('goldking', { tier: 6, name: 'The Gilded King', cost: 1300, role: 'ranged', hp: 900, dmg: 44, cd: 1.0, range: 250, speed: 56, armor: 30, r: 11, mass: 1.6, shape: 'holy', color: '#f0c040', proj: { kind: 'shot', speed: 760 }, income: 20, pierce: 1,
+    abil: { id: 'mark', cd: 7, range: 360, vuln: 1.5, dur: 7, name: 'Bounty', text: 'Puts a price on the strongest enemy in reach: it takes 50% more damage from every source for 7s.' },
+    desc: 'He does not fight wars. He buys them, and keeps the change.', adesc: 'Earns 20 gold after every battle. Bounty: the strongest enemy in reach takes 50% more damage for 7s.' });
 
   // ---------------- Summons (not recruitable) ----------------
   def('skeleton_ally', { name: 'Thrall', tier: 0, role: 'melee', hp: 55, dmg: 9, cd: 1.0, speed: 68, armor: 0, r: 9, mass: 0.9, shape: 'sword', color: '#d8d8c4', tags: ['undead', 'summon'] });
+  def('boar_ally', { name: 'War Boar', tier: 0, role: 'melee', hp: 240, dmg: 20, cd: 1.2, speed: 84, armor: 10, r: 13, mass: 3, shape: 'beast', color: '#5a4030', cleave: 20, tags: ['beast', 'summon'] });
+  def('bound_elemental', { name: 'Bound Elemental', tier: 0, role: 'melee', hp: 300, dmg: 24, cd: 1.3, speed: 66, armor: 18, r: 14, mass: 3.5, dtype: 'magic', shape: 'beast', color: '#5ac8d8', cleave: 24, tags: ['elemental', 'summon'] });
+  def('tiger_ally', { name: 'War Tiger', tier: 0, role: 'melee', hp: 240, dmg: 20, cd: 1.2, speed: 88, armor: 10, r: 14, mass: 3, shape: 'beast', color: '#e08a2a', cleave: 20, tags: ['beast', 'summon'] });
+  def('broodling', { name: 'Broodling', tier: 0, role: 'skirm', hp: 90, dmg: 14, cd: 0.7, speed: 110, armor: 0, r: 8, mass: 0.7, shape: 'beast', color: '#3a2a3a', onHit: { poison: [5, 3] }, tags: ['beast', 'summon'] });
   def('bear_ally', { name: 'War Bear', tier: 0, role: 'melee', hp: 240, dmg: 20, cd: 1.2, speed: 80, armor: 10, r: 14, mass: 3, shape: 'beast', color: '#6a4a32', cleave: 20, tags: ['beast', 'summon'] });
 
   for (const id in T) {
@@ -1492,8 +1526,11 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   G.BIOMES.forEach((b, i) => { b.slot = i; });
   G.LANDS = G.BIOMES.concat(G.BIOMES_ALT);
   // which land a march is in: step is run.biome (it counts lords slain), lands the run's own choice of each pair
-  G.landAt = function (step, lands) {
+  // lock (a testing aid, set from the dev menu): 'old' or 'new' keeps a whole march, every cycle of it, to one set of lands
+  G.landAt = function (step, lands, lock) {
     const n = G.BIOMES.length, s = ((step % n) + n) % n, cyc = Math.floor(step / n);
+    if (lock === 'old') return G.BIOMES[s];
+    if (lock === 'new') return G.BIOMES_ALT[s];
     return ((((lands && lands[s]) || 0) + cyc) % 2) ? G.BIOMES_ALT[s] : G.BIOMES[s];
   };
 
@@ -1527,7 +1564,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   // w: how often it turns up as loot / in shops.   Everything else an item does is in Game.useItem (poi.js).
   const C = G.CONSUMABLES = {};
   function cons(id, o) { o.id = id; C[id] = o; }
-  cons('draught', { name: 'Healing Draught', use: 'battle', price: 30, w: 10, tag: 'Heal', desc: 'Every soldier recovers 30% of their health at once.' });
+  cons('draught', { name: 'Healing Scroll', use: 'battle', price: 30, w: 10, tag: 'Heal', desc: 'Every soldier recovers 30% of their health at once.' });
+  cons('sip', { name: 'Healing Draught', use: 'battle', price: 14, w: 10, tag: 'Heal', target: true, desc: 'One soldier recovers 30% of their health at once: the one you drop it on, or else your most wounded.' });
   cons('warhorn', { name: 'War Horn', use: 'battle', price: 40, w: 8, tag: 'Damage', dur: 12, boon: { dmg: 0.35 }, desc: '+35% damage for 12s.' });
   cons('ironbark', { name: 'Mending Tonic', use: 'battle', price: 40, w: 8, tag: 'Regen', dur: 10, boon: { regen: 0.04 }, desc: 'Every soldier regenerates 4% of their health per second for 10s.' });
   cons('quickoil', { name: 'Quickening Oil', use: 'battle', price: 40, w: 7, tag: 'Speed', dur: 10, boon: { as: 0.4, speed: 0.25 }, desc: '+40% attack speed and +25% movement for 10s.' });
@@ -1548,12 +1586,12 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   cons('rations', { name: 'Hearty Rations', use: 'camp', price: 35, w: 6, tag: 'Stage', stage: { regen: 0.012 }, desc: 'Soldiers regenerate 1.2% health per second in battle until the next stop.' });
   cons('swiftroot', { name: 'Swiftroot', use: 'camp', price: 40, w: 6, tag: 'Stage', stage: { as: 0.15 }, desc: '+15% attack speed until the next stop.' });
   // the same, said as briefly as it can be (for the little cards at a stop)
-  const FX = { draught: '♥ +30% health, at once', warhorn: '⚔ +35% damage · 12s', ironbark: '♥ +4% health a second · 10s', quickoil: '⚡ +40% attack speed, +25% pace · 10s',
+  const FX = { draught: '♥ +30% health, at once', sip: '♥ +30% health, one soldier', warhorn: '⚔ +35% damage · 12s', ironbark: '♥ +4% health a second · 10s', quickoil: '⚡ +40% attack speed, +25% pace · 10s',
     aegis: '⛨ -50% damage taken · 6s', bloodwine: '♥ hits heal 25% · 12s', berserk: '⚔ +60% damage, +25% taken · 10s', smoke: '⛨ dodge 45% · 8s',
     salts: 'The fallen rise at 40% ♥', fireflask: '⚔ hits burn 25% a second · 12s',
     frostbomb: '❄ hits slow 40% · 12s', thunder: '⚡ stuns every enemy 3s', holywater: 'Undead and demons -28% ♥, stunned 2s', bandage: '✚ mends one soldier\'s scars',
-    kit: '✚ mends 40% of all scars', elixir: '✚ lifts 1 affliction each', whetstone: '⚔ +15% damage · this stage', rivets: '⛨ +15 armor · this stage',
-    rations: '♥ +1.2% a second in battle · this stage', swiftroot: '⚡ +15% attack speed · this stage' };
+    kit: '✚ mends 40% of all scars', elixir: '✚ lifts 1 affliction each', whetstone: '⚔ +15% damage · this road', rivets: '⛨ +15 armor · this road',
+    rations: '♥ +1.2% a second in battle · this road', swiftroot: '⚡ +15% attack speed · this road' };
   for (const id in C) C[id].fx = FX[id] || C[id].desc;
   // what an item is for - this is what its colour in the backpack and in shops says
   G.CONS_CATS = {
@@ -1563,7 +1601,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   G.CAT_ORDER = ['off', 'def', 'sum', 'other'];
   const CAT = {
     off: ['warhorn', 'quickoil', 'berserk', 'fireflask', 'frostbomb', 'thunder', 'holywater', 'whetstone', 'swiftroot'],
-    def: ['draught', 'ironbark', 'aegis', 'bloodwine', 'smoke', 'salts', 'bandage', 'kit', 'elixir', 'rivets', 'rations'],
+    def: ['draught', 'sip', 'ironbark', 'aegis', 'bloodwine', 'smoke', 'salts', 'bandage', 'kit', 'elixir', 'rivets', 'rations'],
     sum: [], other: [],
   };
   for (const k in CAT) for (const id of CAT[k]) C[id].cat = k;
@@ -1686,7 +1724,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     MARCH: 45,             // march speed px/s
     SCAR_RATE: 0.08,       // fraction of damage taken that becomes a permanent scar
     SCAR_CAP: 0.6,
-    DOWN_SCAR: 0.4,        // a unit struck down with less scarring than this is only knocked out of the battle...
+    DOWN_SCAR: 0.6,        // a unit struck down with less scarring than this is only knocked out of the battle...
     DOWN_ADD: 0.2,         // ...and gets back up afterwards with this much extra scarring and an injury
     DOWN_HP: 0.3,
     REGEN_OOC: 0.07,       // out-of-combat recovery per second (fraction of max hp)
@@ -2811,11 +2849,11 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
           const res = G.ABIL[a.id](this, u, a);
           this.kind = 'atk';
           if (res) {
-            u.abT[i] = res === 'reset' ? 0.7 : a.cd * u.acd * (0.9 + 0.2 * rand());
+            u.abT[i] = res === 'reset' ? 0.7 : a.cd * u.acd * (0.9 + 0.2 * rand()); if (i === 0) u.abW = false;
             u.castA = 0.45;
             if (this.fxOn && !a.quiet) this.emit({ t: 'cast', x: u.x, y: u.y, r: u.r, k: a.id, team: u.team });
             if (u.dead || u.charge || u.leap || u.chanT > 0) return;
-          } else u.abT[i] = 0.3 + rand() * 0.25;
+          } else { u.abT[i] = 0.3 + rand() * 0.25; if (i === 0) u.abW = true; }      // ready, with nothing to use it on yet: looks again shortly (abW keeps its bar full meanwhile)
         }
       }
       this.act(u, dt);
@@ -2912,7 +2950,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       }
 
       // the march: the column halts to fight, and moves on when the field is clear; it stops at the end of the stage
-      const want = !this.marchOn || this.combat ? 0 : this.marchSpeed;
+      const want = !this.marchOn || this.combat ? 0 : this.marchSpeed * (this.quick || 1);
       this.vel += (want - this.vel) * Math.min(1, dt * (want ? 2.4 : 5));
       if (want === 0 && this.vel < 0.4) this.vel = 0;
       this.moved = this.vel * dt;
@@ -3579,7 +3617,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     GUARD_SHARE: 0.24,      // share of a stage's threat that waits at its end, led by a champion
     MIN_CALM: 5,          // after the field is cleared, nothing new is sprung for at least this long
     SATCHEL: 12,            // cells in the backpack: each holds one kind of item
-    STACK: 5,               // how many of one item fit in a cell
+    STACK: Infinity,        // how many of one item fit in a cell: no limit, only the cells are counted
     START_CAP: 8, MAX_CAP: 24, ITEM_COST: 0.07,
     B0: 22, B1: 0.9, B2: 0.07, BG: 1.045, HPG: 1.02, DMGG: 1.012, G0: 60, G1: 11,
     budget: function (n) { return (BAL.B0 + BAL.B1 * n + BAL.B2 * n * n) * Math.pow(BAL.BG, n); },   // enemy threat budget of stage n (more bodies)
@@ -3588,7 +3626,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     itemCost: function (n) { const late = 1 + BAL.ITEM_COST * n; return n >= 8 ? late : 0.6 + (1 + BAL.ITEM_COST * 8 - 0.6) * n / 8; },             // shop prices of items rise with every stage
     gold: function (n) { return BAL.G0 + BAL.G1 * n; },                   // expected gold dropped over stage n
     maxUnits: function (n) { return Math.min(130, 36 + n * 3); },         // body-count cap per leg (excess budget makes each enemy tougher)
-    MUSTER: 4, MUSTER_COST: 1.3,              // soldiers offered for hire at every stop
+    QUICK_MARCH: 2.6, MUSTER: 4, MUSTER_COST: 1.3,              // soldiers offered for hire at every stop
     DANGER: [0.8, 1.0, 1.3], DANGER_GOLD: [0.85, 1.0, 1.25],
     BOSS_SHARE: 0.42,       // a boss is worth this share of its leg's whole threat budget...
     BOSS_HP: 2.1,          // ...skewed towards toughness, so the fight lasts
@@ -3623,7 +3661,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     toast(text, kind) { this.fire('toast', text, kind || ''); }
     g(k) { return this.gsum[k] || 0; }
     get cap() { return Math.min(BAL.MAX_CAP, this.run.cap + this.g('cap') + (this.run.capExtra || 0)); }
-    get biome() { return G.landAt(this.run.biome, this.run.lands); }
+    get biome() { return G.landAt(this.run.biome, this.run.lands, this.run.landLock); }
     get leagues() { return this.run.dist / CFG.LEAGUE; }
 
     refreshRelics() {
@@ -3732,7 +3770,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
           }
         } while ((units.length < 3 || out.some(o => o.units.slice().sort().join() === units.slice().sort().join())) && guard++ < 60);
         units.sort((a, b) => G.UNITS[b].cost - G.UNITS[a].cost);
-        out.push({ id: 'c' + k, name: 'Company ' + (k + 1), units, gold: BAL.START_VALUE - spent, value: BAL.START_VALUE, relic: null, kit: null });
+        out.push({ id: 'c' + k, name: 'Company ' + (k + 1), units, gold: BAL.START_VALUE - spent, value: BAL.START_VALUE, relic: null, kit: { sip: 1, bandage: 1 } });      // every company sets out with one draught and one roll of bandages
       }
       return out;
     }
@@ -3740,7 +3778,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       seed = (seed || (Date.now() & 0x7fffffff)) >>> 0;
       G.rng = new U.RNG(seed ^ 0x9e3779b9);
       this.run = {
-        seed, rng: new U.RNG(seed), lands: (function () { const r = new U.RNG(seed ^ 0x51ed27); return G.BIOMES.map(function () { return r.next() < 0.5 ? 1 : 0; }); })(), gold: wb.gold, cap: BAL.START_CAP, relics: [], cons: Object.assign({}, wb.kit || {}), stage: {}, renown: 0,
+        seed, rng: new U.RNG(seed), lands: (function () { const r = new U.RNG(seed ^ 0x51ed27); return G.BIOMES.map(function () { return r.next() < 0.5 ? 1 : 0; }); })(), landLock: G.devLands ? G.devLands() : null, gold: wb.gold, cap: BAL.START_CAP, relics: [], cons: Object.assign({}, wb.kit || {}), stage: {}, renown: 0,
         roster: [], fallen: [], legsDone: 0, biome: 0, cycle: 0, dist: 0, time: 0, kills: 0, goldEarned: 0, lost: 0, bosses: 0, recruited: 0, capBought: 0,
         debt: null, invest: null, mods: {}, bless: { dmg: 0, hp: 0, as: 0 }, warband: wb.id, lastPoi: [], usedEvents: [], phoenixUsed: false, champs: 0,
       };
@@ -3771,7 +3809,13 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       u.hp = u.maxHp;
       this.updateFrontRow();
       if (!quiet) this.toast(name + ' the ' + u.def.name + ' joins the march', 'good');
+      if (this.state === 'poi') this.enterLeft(u);
       return u;
+    }
+    // a soldier who joins at a stop walks in from the left edge of the field to their post
+    enterLeft(u) {
+      const p = {}; this.sim.slotPos(u, p);
+      u.x = this.sim.anchor.x - 470 - (u.r || 12); u.y = p.y; u.face = 0;
     }
     pickName() {
       const used = this.run.roster.map(u => u.name);
@@ -3888,12 +3932,12 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         const shares = [];
         let tot = 0;
         for (let i = 0; i < count; i++) { const sh = 0.75 + rng.next() * 0.5; shares.push(sh); tot += sh; }
-        // where along the stage each warband waits is rolled afresh for every stage of every march: they may come
-        // early or late, far apart or hard on each other's heels (in the first stages they keep some distance)
-        const a0 = L * 0.05, a1 = Math.max(a0, endAt - 300);
-        const ats = [];
-        for (let i = 0; i < count; i++) ats.push(rng.range(a0, a1));
-        ats.sort((x, y) => x - y);
+        // where along the stage each warband waits is rolled afresh for every stage of every march, but they are
+        // spread along it: the road is cut into as many stretches as there are warbands and each waits somewhere in
+        // the first three quarters of its own, so the first comes early and the march is never long without a fight
+        const a0 = L * 0.04, a1 = Math.max(a0, endAt - 300);
+        const ats = [], seg = (a1 - a0) / count;
+        for (let i = 0; i < count; i++) ats.push(a0 + seg * (i + rng.range(0, 0.75)));
         const gap = L * (n < 3 ? 0.13 : n < 8 ? 0.07 : 0.03);
         for (let i = 1; i < count; i++) if (ats[i] - ats[i - 1] < gap) ats[i] = Math.min(a1, ats[i - 1] + gap);
         let gotWarband = false;
@@ -4168,13 +4212,18 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       // still as full as the opening pack made it), or at once when only a few foes are left.
       const atEnd = leg.dist >= leg.length;
       let busy = sim.enemyCount > 0, pending = false;
+      // with nobody hurt there is nothing to wait for, and the column steps out at a quick march; while anyone is still
+      // getting their health back (or lying where they fell) it keeps its usual pace
+      let hale = !busy && !sim.combat && !sim.downed.length;
+      if (hale) for (const u of sim.units) if (u.team === 0 && !u.dead && !u.summon && !u.noRegen && u.hp < u.maxHp * 0.995) { hale = false; break; }
+      sim.quick = hale ? BAL.QUICK_MARCH : 1;
       for (let i = 0; i < leg.waves.length; i++) { const w = leg.waves[i]; if (w.triggered && !w.spawned) { busy = true; break; } }
       const hold = busy || sim.calmT < (atEnd ? 1.5 : BAL.MIN_CALM);
       let allSpawned = true;
       for (let i = 0; i < leg.waves.length; i++) {
         const w = leg.waves[i];
         if (!w.triggered) {
-          if ((leg.dist >= w.at || atEnd) && !hold && !busy) { w.triggered = true; w.t = 0; w.next = 0; busy = true; } else { allSpawned = false; continue; }
+          if ((leg.dist >= w.at || atEnd) && !hold && !busy) { w.triggered = true; sim.quick = 1; w.t = 0; w.next = 0; busy = true; } else { allSpawned = false; continue; }
         }
         if (!w.spawned) {
           w.t += dt;
@@ -4372,7 +4421,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     merchant: { name: 'Trading Post', icon: 'cart', desc: 'Goods of every kind, and soldiers looking for a banner to follow.' },
     healer: { name: 'Healer\'s Tent', icon: 'cross', desc: 'The Sisters of the Lamp mend what battle has broken, and sell what keeps soldiers alive.' },
     camp: { name: 'Campsite', icon: 'fire', desc: 'A defensible hollow. There is time for one thing before you must move on.' },
-    smith: { name: 'Field Forge', icon: 'anvil', desc: 'A travelling smith will temper your arms and armor.' },
+    smith: { name: 'Field Forge', icon: 'anvil', desc: 'A travelling smith sells supplies for the road, and soldiers gather at his fire looking for work.' },
     shrine: { name: 'War Shrine', icon: 'shrine', desc: 'The old gods of battle still listen here, and their keepers sell the means to make war.' },
     altar: { name: 'Altar of Pacts', icon: 'altar', desc: 'Suffer now. Be rewarded later.' },
     lair: { name: 'Monster Lair', icon: 'skull', desc: 'Something guards a hoard.' },
@@ -4449,10 +4498,11 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   // soldiers on the roll (a sellsword hired for one stage does not take up a place)
   P.headcount = function () { let c = 0; for (const u of this.run.roster) if (!u.temp) c++; return c; };
   P.makeReward = function (title, text, options) { return { type: 'reward', title, text, options, taken: false }; };
-  // a relic for sale: every shop has one, and so do shrines and the altars where pacts are sworn
+  // a relic for sale: every shop has one, and so do shrines and the altars where pacts are sworn. Its price rises along
+  // the road on the same curve as the items do (about 104 at the first stop, 270 at the eighth, 415 at the twentieth)
   P.relicOffer = function () {
     const run = this.run, id = this.randomRelic(null, 1)[0];
-    return id ? { id, price: Math.round(190 + run.legsDone * 10 + run.rng.range(-15, 15)), sold: false } : null;
+    return id ? { id, price: Math.round(173 * G.BAL.itemCost(run.legsDone) * run.rng.range(0.93, 1.07)), sold: false } : null;
   };
   // four things on the rug: anything at the trading post, what keeps soldiers alive at the healer's, what kills at a shrine
   P.shopCons = function (kind) {
@@ -4547,7 +4597,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     if (c.use === 'battle') {
       if (!march && c.boon) return 'stop';   // it would run out before the road resumes
       if (id === 'salts') return sim.downed.length ? '' : 'noneed';
-      if (id === 'draught') return sim.units.some(u => u.team === 0 && !u.dead && !u.down && u.hp < u.maxHp * 0.98) ? '' : 'noneed';
+      if (id === 'draught' || id === 'sip') return sim.units.some(u => u.team === 0 && !u.dead && !u.down && u.hp < u.maxHp * 0.98) ? '' : 'noneed';
       if (id === 'thunder' || id === 'holywater') {
         if (sim.fieldCount === 0) return 'field';
         if (id === 'holywater' && !sim.units.some(e => e.team === 1 && !e.dead && e.inF && (e.def.tags.indexOf('undead') >= 0 || e.def.tags.indexOf('demon') >= 0))) return 'noneed';
@@ -4567,6 +4617,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     if (why) return why;
     if (target && (!G.CONSUMABLES[id].target || this.run.roster.indexOf(target) < 0)) target = null;
     if (target && id === 'bandage' && !(target.scar > 0.005)) return 'noneed1';
+    if (target && id === 'sip' && (target.dead || target.down || target.hp >= target.maxHp * 0.98)) return 'noneed2';
     const run = this.run, sim = this.sim, c = G.CONSUMABLES[id], n = run.legsDone, an = sim.anchor;
     const squad = sim.units.filter(u => u.team === 0 && !u.dead);
     const foes = sim.units.filter(u => u.team === 1 && !u.dead && u.inF);
@@ -4575,6 +4626,14 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     let one = null;                                    // the single soldier an item was used on, if it was
     switch (id) {
       case 'draught': for (const u of squad) sim.heal(null, u, u.baseMaxHp * 0.3); break;      // of their health before scars
+      case 'sip': {                                    // one soldier: the one it was dropped on, or whoever is worst hurt
+        let b = target || null;
+        if (!b) for (const u of squad) if (!u.summon && !u.down && (!b || u.hp / u.maxHp < b.hp / b.maxHp)) b = u;
+        if (!b) b = squad[0];
+        sim.heal(null, b, b.baseMaxHp * 0.3);
+        one = b;
+        break;
+      }
       case 'salts': sim.reviveDowned(0.4, true); break;
       case 'thunder': for (const e of foes) sim.stun(e, 3, null); break;
       case 'holywater':
@@ -4765,7 +4824,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   // A stop that asks nothing of you (a shop, a camp, an event already settled) leaves the roads open while you linger.
   P.lingers = function (p) {
     if (!p) return false;
-    if (p.type === 'event') return p.done && !this.fight;
+    if (p.type === 'event') return (p.done || G.freeEvent(p.ev)) && !this.fight;
     return p.type === 'merchant' || p.type === 'smith' || p.type === 'healer' || p.type === 'camp' || p.type === 'sanctuary';
   };
   P.syncRoads = function () {
@@ -4812,7 +4871,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   P.serialize = function () {
     const run = this.run, o = {};
     for (const k in run) if (k !== 'rng' && k !== 'roster') o[k] = run[k];
-    return { v: 11, run: o, rs: run.rng.s, cs: G.rng.s, roster: run.roster.map(packUnit), panels: this.panels, muster: this.muster || null, roads: this.roads, fight: this.fight, scroll: this.sim.scroll, spread: this.sim.spread, wid: this.waveId, grid: 8 };
+    return { v: 12, run: o, rs: run.rng.s, cs: G.rng.s, roster: run.roster.map(packUnit), panels: this.panels, muster: this.muster || null, roads: this.roads, fight: this.fight, scroll: this.sim.scroll, spread: this.sim.spread, wid: this.waveId, grid: 8 };
   };
   // storage may be missing (headless) or blocked (private mode, sandboxed frames): never let it throw
   function store() { try { return typeof localStorage !== 'undefined' && localStorage ? localStorage : null; } catch (e) { return null; } }
@@ -4851,7 +4910,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   G.loadSave = function () {
     const st = store();
     if (!st) return null;
-    try { const s = st.getItem('noroadback_save'); const o = s ? JSON.parse(s) : null; return o && o.v === 10 ? o : null; } catch (e) { return null; }
+    try { const s = st.getItem('noroadback_save'); const o = s ? JSON.parse(s) : null; return o && o.v === 12 ? o : null; } catch (e) { return null; }
   };
   G.clearSave = function () { const st = store(); if (st) try { st.removeItem('noroadback_save'); } catch (e) { /* ignore */ } };
   G.loadBest = function () {
@@ -4898,6 +4957,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     return g.run.rng.pick(ids);
   }
   function best(g) { let b = g.run.roster[0]; for (const u of g.run.roster) if ((u.forge || 0) * 1000 + u.maxHp > (b.forge || 0) * 1000 + b.maxHp) b = u; return b; }
+  function dies(g) { const u = weakest(g); return u ? u.name + ' the ' + u.def.name + ' dies (your cheapest soldier)' : 'Your cheapest soldier dies'; }
+  function gain(g, amt) { return '+' + Math.round(amt * (1 + g.g('gold'))) + ' gold, right away'; }
   function weakest(g) { let b = g.run.roster[0]; for (const u of g.run.roster) if ((u.def.cost || 0) * (1 + (u.forge || 0) * 0.2) < (b.def.cost || 0) * (1 + (b.forge || 0) * 0.2)) b = u; return b; }
   function killUnit(g, u) {
     g.run.lost++;
@@ -5153,7 +5214,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     text: 'His eyebrows are gone and his hut is on fire, a little. He seems delighted to have visitors.',
     choices: function (g) {
       return [
-        { label: 'Buy a field kit', hint: '-45 gold. 2 Bandages, an Elixir of Purity and a Healing Draught.', dis: g.run.gold < 45 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 45; g.addCons('bandage', 2); g.addCons('elixir', 1); g.addCons('draught', 1); return 'He throws in a jar of something green "for luck". You bury it.'; } },
+        { label: 'Buy a field kit', hint: '-45 gold. 2 Bandages, an Elixir of Purity and a Healing Scroll.', dis: g.run.gold < 45 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 45; g.addCons('bandage', 2); g.addCons('elixir', 1); g.addCons('draught', 1); return 'He throws in a jar of something green "for luck". You bury it.'; } },
         { label: 'Volunteer a test subject', hint: '50%: tempered twice (+20% damage, +20% max health, +12 armor). 50%: hexed and maimed.', go: function (g) {
           const u = randUnits(g, 1)[0];
           if (g.run.rng.chance(0.5)) { g.temper(u, 2); return u.name + ' drinks the blue one. For a moment their eyes glow. Then they smile.'; }
@@ -5216,10 +5277,11 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     title: 'Shrine of the Red Mother', w: 0, icon: 'shrine',
     text: 'A basalt idol, its lap stained black. She gives strength to those who bleed for it.',
     choices: function (g) {
+      const price = 60 + 4 * N(g);
       return [
-        { label: 'Offer blood', hint: 'Every unit is scarred (10%). All units deal +8% damage forever.', go: function (g) { scarAll(g, 0.1); g.run.bless.dmg += 0.08; g.refreshRelics(); return 'One by one they open their palms over the bowl. The idol\'s eyes are wet.'; } },
-        { label: 'Offer a life', hint: 'Your weakest soldier dies. All units deal +10% damage forever.', dis: g.run.roster.length < 3 ? 'Too few to spare' : null, go: function (g) { const u = weakest(g); const nm = u.name + ' the ' + u.def.name; killUnit(g, u); bless(g, 'dmg', 0.1); return nm + ' walks to the altar without being asked. The rest of you will remember what you learned today.'; } },
-        leave(),
+        { label: 'Offer blood', pic: '&#9829;', col: '#ff8a80', sub: '+8% damage for every soldier, for the rest of the march', bad: 'Every soldier is scarred: -10% max health until mended', hint: 'Every unit is scarred (10%). All units deal +8% damage forever.', go: function (g) { scarAll(g, 0.1); g.run.bless.dmg += 0.08; g.refreshRelics(); return 'One by one they open their palms over the bowl. The idol\'s eyes are wet.'; } },
+        { label: 'Offer a life', pic: '&#9760;', col: '#e8e0d0', sub: '+10% damage for every soldier, for the rest of the march', bad: dies(g), hint: 'Your weakest soldier dies. All units deal +10% damage forever.', dis: g.run.roster.length < 3 ? 'Too few to spare' : null, go: function (g) { const u = weakest(g); const nm = u.name + ' the ' + u.def.name; killUnit(g, u); bless(g, 'dmg', 0.1); return nm + ' walks to the altar without being asked. The rest of you will remember what you learned today.'; } },
+        { label: 'Offer gold', pic: '&#9679;', col: '#f0c860', sub: '+6% damage for every soldier, for the rest of the march', cost: price, hint: '-' + price + ' gold. All units deal +6% damage forever.', dis: g.run.gold < price ? 'Not enough gold' : null, go: function (g) { g.run.gold -= price; bless(g, 'dmg', 0.06); return 'The coins sink into the bowl as if it were deeper than it looks.'; } },
       ];
     },
   };
@@ -5239,10 +5301,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     text: 'A grinning brass face with a slot for a mouth. It gives fair weight for whatever it is fed, and it never cheats.',
     choices: function (g) {
       return [
-        { label: 'Feed it 60 gold', hint: '-60 gold. +1 renown.', dis: g.run.gold < 60 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 60; g.addRenown(1); return 'It laughs until the hills ring, and by morning the story is ahead of you on the road: +1 renown.'; } },
-        { label: 'Buy its blessing', hint: '-50 gold. All units gain +4% max health forever.', dis: g.run.gold < 50 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 50; g.run.bless.hp += 0.04; g.refreshRelics(); return 'It swallows, and warmth settles into your bones and stays.'; } },
-        { label: 'Hold out your hand', hint: 'About ' + (30 + 3 * N(g)) + ' gold.', go: function (g) { return 'It spits a neat stack of coin into your palm: ' + purse(g, 30 + 3 * N(g)) + '.'; } },
-        leave(),
+        { label: 'Feed it', pic: '&#9733;', col: '#f0c860', sub: '+1 renown, towards the next squad place', cost: 60, hint: '-60 gold. +1 renown.', dis: g.run.gold < 60 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 60; g.addRenown(1); return 'It laughs until the hills ring, and by morning the story is ahead of you on the road: +1 renown.'; } },
+        { label: 'Buy its blessing', pic: '&#9829;', col: '#a9e0b2', sub: '+4% max health for every soldier, for the rest of the march', cost: 50, hint: '-50 gold. All units gain +4% max health forever.', dis: g.run.gold < 50 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 50; g.run.bless.hp += 0.04; g.refreshRelics(); return 'It swallows, and warmth settles into your bones and stays.'; } },
+        { label: 'Hold out your hand', pic: '&#9679;', col: '#f0c860', sub: gain(g, 30 + 3 * N(g)), hint: 'About ' + (30 + 3 * N(g)) + ' gold.', go: function (g) { return 'It spits a neat stack of coin into your palm: ' + purse(g, 30 + 3 * N(g)) + '.'; } },
       ];
     },
   };
@@ -5252,9 +5313,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     choices: function (g) {
       const price = 50 + 3 * N(g);
       return [
-        { label: 'Keep the night vigil', hint: 'Every unit is scarred (6%). All units attack 4% faster forever.', go: function (g) { scarAll(g, 0.06); bless(g, 'as', 0.04); return 'No sleep. No fire. At dawn they are harder, and more tired.'; } },
-        { label: 'Swear the Vanguard\'s Oath', hint: '-' + price + ' gold. All units attack 6% faster forever.', dis: g.run.gold < price ? 'Not enough gold' : null, go: function (g) { g.run.gold -= price; g.run.bless.as += 0.06; g.refreshRelics(); return 'You leave your gold among the swords. Your soldiers\' hands feel lighter.'; } },
-        leave(),
+        { label: 'Keep the vigil', pic: '&#9790;', col: '#b8c8f0', sub: '+4% attack speed for every soldier, for the rest of the march', bad: 'Every soldier is scarred: -6% max health until mended', hint: 'Every unit is scarred (6%). All units attack 4% faster forever.', go: function (g) { scarAll(g, 0.06); bless(g, 'as', 0.04); return 'No sleep. No fire. At dawn they are harder, and more tired.'; } },
+        { label: 'Swear the oath', pic: '&#9889;', col: '#f0c860', sub: '+6% attack speed for every soldier, for the rest of the march', cost: price, hint: '-' + price + ' gold. All units attack 6% faster forever.', dis: g.run.gold < price ? 'Not enough gold' : null, go: function (g) { g.run.gold -= price; g.run.bless.as += 0.06; g.refreshRelics(); return 'You leave your gold among the swords. Your soldiers\' hands feel lighter.'; } },
+        { label: 'Blood the swords', pic: '&#9760;', col: '#e8e0d0', sub: '+8% attack speed for every soldier, for the rest of the march', bad: dies(g), hint: 'Your weakest soldier dies. All units attack 8% faster forever.', dis: g.run.roster.length < 3 ? 'Too few to spare' : null, go: function (g) { const u = weakest(g); const nm = u.name + ' the ' + u.def.name; killUnit(g, u); bless(g, 'as', 0.08); return nm + ' kneels among the swords. They are not rusted any more.'; } },
       ];
     },
   };
@@ -5267,24 +5328,31 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     choices: function (g, poi) {
       const out = poi.d.pacts.map(function (id) {
         const d = G.RELICS[id];
-        return { label: 'Swear the ' + d.name, hint: d.desc, go: function (g) { g.addRelic(id, true); return 'The stone drinks your oath. ' + d.desc; } };
+        const m = /^Burden \((\d+) stages\): (.*?)\. Then: (.*?)\.?$/.exec(d.desc);
+        return { label: d.name, relic: id, sub: m ? m[3].charAt(0).toUpperCase() + m[3].slice(1) : 'Pact', bad: m ? m[2] + ' for ' + m[1] + ' stages' : '', hint: d.desc, go: function (g) { g.addRelic(id, true); return 'The stone drinks your oath. ' + d.desc; } };
       });
-      out.push(leave('Swear nothing'));
       return out;
     },
   };
   EV.lair = {
     title: 'The Monster\'s Lair', w: 0, icon: 'skull',
     text: 'Gnawed bones, a reek of old blood, and - deeper in - the unmistakable gleam of a hoard. Whatever lives here is home.',
-    choices: function () {
+    choices: function (g) {
+      const loot = 50 + 6 * N(g);
       return [
-        { label: 'Attack the lair', hint: 'Fight a champion and its pack now. Reward: choose a relic.', go: function (g) {
+        { label: 'Attack the lair', pic: '&#9876;', col: '#ffb0a0', sub: 'Choose a relic or gold', bad: 'Fight a champion', hint: 'Fight a champion and its pack now. Reward: choose a relic.', go: function (g) {
           g.fight = { type: 'elite', mul: 0.6, gold: 0.4 };
           const rel = g.randomRelic(null, 2);
           g.panels.splice(1, 0, g.makeReward('The Hoard', 'The beast is dead. Its hoard is yours - what you can carry of it.', [{ kind: 'relic', id: rel[0] }, { kind: 'relic', id: rel[1] }, { kind: 'gold', amt: 80 + 10 * N(g) }]));
           return 'You form up and advance into the dark.';
         } },
-        leave('Leave it sleeping'),
+        { label: 'Wake the whole den', pic: '&#9760;', col: '#e8e0d0', sub: 'Choose 1 of 3 relics', bad: 'A far larger fight', hint: 'Fight a champion and a far larger pack now. Reward: choose one of three relics.', go: function (g) {
+          g.fight = { type: 'elite', mul: 1, gold: 0.6 };
+          const rel = g.randomRelic(null, 3);
+          g.panels.splice(1, 0, g.makeReward('The Hoard', 'The den is silent. All of its hoard is yours - what you can carry of it.', rel.map(function (id) { return { kind: 'relic', id: id }; })));
+          return 'You beat your shields until the whole hill answers.';
+        } },
+        { label: 'Rob it quietly', pic: '&#9679;', col: '#f0c860', sub: gain(g, loot), bad: '2 random soldiers are scarred: -15% max health until mended', hint: 'About ' + loot + ' gold. Two soldiers are scarred (15%).', go: function (g) { for (const u of randUnits(g, 2)) scarUnit(g, u, 0.15); return 'In and out with ' + purse(g, loot) + ', and something\'s claws across two backs.'; } },
       ];
     },
   };
@@ -5293,10 +5361,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     text: 'A fat man under a parasol, flanked by four guards and a clerk. "Gold grows, commander, if you are patient. Or it can arrive early, if you are not."',
     choices: function (g) {
       return [
-        { label: 'Invest 50 gold', hint: 'Receive 100 gold in 4 stages.', dis: g.run.invest ? 'You already hold an investment' : g.run.gold < 50 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 50; g.run.invest = { amt: 100, due: N(g) + 4 }; return 'The clerk writes. "A pleasure."'; } },
-        { label: 'Invest 120 gold', hint: 'Receive 270 gold in 5 stages.', dis: g.run.invest ? 'You already hold an investment' : g.run.gold < 120 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 120; g.run.invest = { amt: 270, due: N(g) + 5 }; return 'The clerk writes. "A great pleasure."'; } },
-        { label: 'Borrow 100 gold', hint: 'Owe 150 gold in 4 stages - or the collectors come.', dis: g.run.debt ? 'You already owe a debt' : null, go: function (g) { g.run.gold += 100; g.run.debt = { amt: 150, due: N(g) + 4 }; return 'The gold is warm from his hand. His smile is not.'; } },
-        leave('Decline'),
+        { label: 'Invest 50', pic: '&#9679;', col: '#9ce0a4', sub: '100 gold in 4 stages', cost: 50, hint: 'Receive 100 gold in 4 stages.', dis: g.run.invest ? 'You already hold an investment' : g.run.gold < 50 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 50; g.run.invest = { amt: 100, due: N(g) + 4 }; return 'The clerk writes. "A pleasure."'; } },
+        { label: 'Invest 120', pic: '&#9679;', col: '#9ce0a4', sub: '270 gold in 5 stages', cost: 120, hint: 'Receive 270 gold in 5 stages.', dis: g.run.invest ? 'You already hold an investment' : g.run.gold < 120 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 120; g.run.invest = { amt: 270, due: N(g) + 5 }; return 'The clerk writes. "A great pleasure."'; } },
+        { label: 'Borrow 100', pic: '&#9679;', col: '#ff9a94', sub: '+100 gold now', bad: 'Owe 150 in 4 stages', hint: 'Owe 150 gold in 4 stages - or the collectors come.', dis: g.run.debt ? 'You already owe a debt' : null, go: function (g) { g.run.gold += 100; g.run.debt = { amt: 150, due: N(g) + 4 }; return 'The gold is warm from his hand. His smile is not.'; } },
       ];
     },
   };
@@ -5320,6 +5387,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     const e = EV[poi.ev];
     return { title: e.title, icon: e.icon || 'question', text: typeof e.text === 'function' ? e.text(this, poi) : e.text, choices: e.choices(this, poi) };
   };
+  // shrines, the altar, the lair and the moneylender are an offer, not a halt: the roads onward stand open beside their three choices
+  G.freeEvent = function (ev) { return ev === 'altar' || ev === 'lair' || ev === 'moneylender' || (ev || '').indexOf('shrine_') === 0; };
   P.eventChoose = function (poi, i) {
     if (poi.done) return false;
     const c = EV[poi.ev].choices(this, poi)[i];
@@ -5387,6 +5456,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       // emergencies
       if (downed >= (sk >= 2 ? 1 : 2) && this.use('salts')) return;
       if (f < 0.45 && this.use('draught')) return;
+      if (f < 0.6 && this.use('sip')) return;
       if (f < 0.5 && hard && this.any(['aegis', 'ironbark', 'smoke'])) return;
       if (!hard || !s.joined || s.combatT < 1.5) return;
       // a hard fight: break their charge, then pour it on
@@ -5458,6 +5528,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         if (id === 'bandage') return (sc > 0.08 ? 3 : 1) - have;
         if (id === 'kit') return sc > 0.12 ? 1 - have : 0;
         if (id === 'draught') return 2 - have;
+        if (id === 'sip') return 2 - have;
         if (id === 'holywater') return run.gold > 160 ? 1 - have : 0;
         return (c.use === 'battle' && run.gold > 320 && sk >= 1 ? 2 : 1) - have;
       };
@@ -5490,8 +5561,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         case 'recruit': this.recruit(p); break;
         case 'merchant': this.merchant(p); break;
         case 'smith': {
-          const c = run.roster.filter(u => u.forge < 3 && !u.temp).sort((a, b) => this.value(b) - this.value(a));
-          for (const u of c) { if (run.gold - g.forgeCost(u) < 60) break; g.forgeUnit(u); }
           this.shop(p);
           break;
         }
@@ -5559,23 +5628,24 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       const info = g.eventInfo(p);
       const ch = info.choices;
       const healthy = this.avgScar() < 0.2 && g.headcount() >= Math.min(g.cap, 6);
-      let pick = ch.length - 1, bs = -1;
+      const free = G.freeEvent(p.ev);                                  // nothing to click to walk away: taking a road is leaving
+      let pick = free ? -1 : ch.length - 1, bs = free ? rng.next() : -1;
       ch.forEach((c, i) => {
         if (c.dis) return;
         let s = rng.next();
         const h = (c.hint || '') + ' ' + c.label;
-        if (i < ch.length - 1) s += 0.5;                               // doing something beats walking away
+        if (free || i < ch.length - 1) s += 0.5;                       // doing something beats walking away
         if (/Fight|Attack/.test(h)) s += healthy ? 0.5 : -2;
         if (/dies|soul|life/i.test(h)) s -= this.skill >= 1 ? 1.2 : 0.3;
         if (/joins/.test(h)) s += 0.5;
         if (/relic/i.test(h) && !/cursed/i.test(h)) s += 0.3;
         if (/collectors/.test(h)) s -= 0.6;
         if (/scarred|hurt|maimed|hexed|fall ill/.test(h) && !healthy) s -= 0.8;
-        if (p.ev === 'altar' && i < ch.length - 1) s += healthy && run.legsDone < 22 ? 0.3 : -1;
+        if (p.ev === 'altar') s += healthy && run.legsDone < 22 ? 0.3 : -1;
         if (p.ev === 'shrine_mercy') s += i === 0 ? 0.6 : (this.avgScar() > 0.25 ? 1 : -0.5);
         if (s > bs) { bs = s; pick = i; }
       });
-      g.eventChoose(p, pick);
+      if (pick >= 0) g.eventChoose(p, pick);
     }
     pickRoad(roads) {
       const g = this.g, run = g.run;
@@ -5612,6 +5682,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   //   max  - how many of this sound may be heard at once; more than that and the new one is dropped
   //   flat - not placed left or right in the field (interface sounds, fanfares)
   // To use a recorded file for a sound in place of its recipe: G.Audio.useFile('hit', 'audio/hit.ogg').
+  // how loud each bus is at a given slider setting: music and ambience sit well under the effects
+  const BASE = { music: 0.55, amb: 0.6 };
   const SOUNDS = {
 // ---- arriving at a place on the road: a few notes that say what kind of place it is
     s_recruit: { label: 'Arrive: muster post', grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { for (let i = 0; i < 4; i++) A.noise(0.03, 0.1, 2400, 'bandpass', i * 0.07, 1.5); A.tone(294, 0.22, 'sawtooth', 0.06, 296, 0.3); A.tone(392, 0.5, 'sawtooth', 0.06, 394, 0.5); A.tone(196, 0.6, 'triangle', 0.08, 0, 0.5); } },
@@ -5715,7 +5787,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     ashield: { label: 'Ability: shields up', grp: 'Abilities', pv: 0.05, max: 2, fn: function (A) { A.metal(600, 0.3, 0.08); A.tone(150, 0.12, 'sine', 0.2, 80); A.noise(0.05, 0.14, 1200, 'lowpass'); } },
     apoof: { label: 'Vanishing or appearing', grp: 'Abilities', pv: 0.12, max: 2, fn: function (A) { A.sweep(0.16, 0.1, 2500, 500, 'bandpass', 0, 1); A.tone(600, 0.1, 'sine', 0.04, 200); } },
     // ---- the satchel: each item sounds like what it does
-    i_draught: { label: 'Healing Draught', grp: 'Items: in battle', pv: 0.02, max: 2, flat: 1, fn: function (A) { A.tone(240, 0.06, 'sine', 0.12, 420); A.tone(260, 0.06, 'sine', 0.12, 460, 0.09); [523, 659, 784, 1047].forEach(function (f, i) { A.tone(f, 0.2, 'sine', 0.08, 0, 0.18 + i * 0.07); }); } },
+    i_draught: { label: 'Healing Scroll', grp: 'Items: in battle', pv: 0.02, max: 2, flat: 1, fn: function (A) { A.tone(240, 0.06, 'sine', 0.12, 420); A.tone(260, 0.06, 'sine', 0.12, 460, 0.09); [523, 659, 784, 1047].forEach(function (f, i) { A.tone(f, 0.2, 'sine', 0.08, 0, 0.18 + i * 0.07); }); } },
     i_warhorn: { label: 'War Horn', grp: 'Items: in battle', pv: 0.02, max: 2, flat: 1, fn: function (A) { A.tone(147, 0.8, 'sawtooth', 0.14, 155); A.tone(220, 0.8, 'sawtooth', 0.09, 233, 0.04); A.tone(294, 0.6, 'triangle', 0.06, 0, 0.18); A.noise(0.6, 0.06, 900, 'bandpass', 0, 0.7); } },
     i_ironbark: { label: 'Mending Tonic', grp: 'Items: in battle', pv: 0.03, max: 2, flat: 1, fn: function (A) { A.tone(120, 0.22, 'sawtooth', 0.08, 85); A.sweep(0.22, 0.1, 400, 900, 'bandpass', 0, 4); A.metal(500, 0.3, 0.08, 0.2); A.noise(0.08, 0.18, 700, 'lowpass', 0.2); } },
     i_quickoil: { label: 'Quickening Oil', grp: 'Items: in battle', pv: 0.03, max: 2, flat: 1, fn: function (A) { for (let i = 0; i < 4; i++) A.tone(500 + i * 120, 0.09, 'triangle', 0.08, 1500 + i * 300, i * 0.06); A.sweep(0.3, 0.07, 1500, 8000, 'bandpass', 0, 2); } },
@@ -5796,6 +5868,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     beam: { label: 'Beam fires', grp: 'Explosions', pv: 0.06, max: 2, fn: function (A) { A.tone(900, 0.4, 'sawtooth', 0.1, 120); A.tone(450, 0.4, 'square', 0.05, 60); A.noise(0.35, 0.22, 1500, 'bandpass'); A.tone(70, 0.3, 'sine', 0.3, 35); } },
     biome: { label: 'A new land', grp: 'Tunes', bus: 'music', pv: 0, max: 1, flat: 1, fn: function (A) { [[293.66, 0, 0.22], [329.63, 0.24, 0.22], [349.23, 0.48, 0.22], [440, 0.72, 1.3]].forEach(function (n) { A.note('flute', n[0], n[1], n[2], 0.1); A.note('bell', n[0] * 2, n[1], n[2], 0.04); }); for (const f of [146.83, 174.61, 220]) A.note('pad', f, 0.5, 1.6, 0.05); A.hit('kick', 0.72, 0.22); } },
   };
+  SOUNDS.i_sip = Object.assign({}, SOUNDS.i_draught, { label: 'Healing Draught' });      // one soldier's draught sounds like the scroll's
   // which melee sound a weapon makes, and which sound a missile makes as it is loosed
   const WEAPON = { sword: 'slash', dagger: 'slash', lance: 'stab', spear: 'stab', halberd: 'chop', axe: 'chop', hammer: 'thud', staff: 'thud', fist: 'thud', shield: 'thud', banner: 'thud', holy: 'thud', lute: 'thud', coin: 'thud', orb: 'thud', rune: 'thud',
     giant: 'smash', golem: 'smash', tree: 'smash', cannon: 'smash', ballista: 'smash', beast: 'claw', claw: 'claw', spider: 'claw', wing: 'claw', dragon: 'claw', ghost: 'claw', bow: 'thud', xbow: 'thud', sling: 'thud', gun: 'thud', bomb: 'thud' };
@@ -6045,7 +6118,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         this.master.connect(trim); trim.connect(lim); lim.connect(c.destination);
         if (c.createAnalyser) { this.meter = c.createAnalyser(); this.meter.fftSize = 1024; lim.connect(this.meter); }
         this.bus = {};
-        for (const b of BUSES) { const g = this.bus[b] = c.createGain(); g.gain.value = this.vols[b]; g.connect(this.master); }
+        for (const b of BUSES) { const g = this.bus[b] = c.createGain(); g.gain.value = this.vols[b] * (BASE[b] || 1); g.connect(this.master); }
         const len = c.sampleRate * 1.0, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
         for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
         this.noiseBuf = buf;
@@ -6062,7 +6135,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     setVol(which, v) {
       v = Math.max(0, Math.min(1, +v || 0)); this.vols[which] = v; if (which === 'master') this.vol = v;
       const node = which === 'master' ? this.master : this.bus && this.bus[which];
-      if (node && this.ctx) { const g = which === 'master' && !this.on ? 0 : v; if (node.gain.setTargetAtTime) node.gain.setTargetAtTime(g, this.ctx.currentTime, 0.02); else node.gain.value = g; }
+      if (node && this.ctx) { const g = which === 'master' && !this.on ? 0 : v * (BASE[which] || 1); if (node.gain.setTargetAtTime) node.gain.setTargetAtTime(g, this.ctx.currentTime, 0.02); else node.gain.value = g; }
       try { localStorage.setItem('noroadback_audio', JSON.stringify(this.vols)); } catch (e) { /* ignore */ }
     },
     loadPref() {
@@ -6459,6 +6532,10 @@ drum() { /* the drum is part of the music now */ },
     // summoned
     skeleton_ally: { cloth: '#d8d8c4', trim: '#8a8a78', armor: 'bone', head: 'skull', weapon: 'sword', skin: '#e4e4d0' },
     bear_ally: { custom: 'bear', cloth: '#6a4a32', trim: '#3a2a1c' },
+    tiger_ally: { custom: 'tiger', cloth: '#e08a2a', trim: '#1c1410', eye: '#f0e060' },
+    boar_ally: { custom: 'boar', cloth: '#5a4030', trim: '#e8d8b0' },
+    bound_elemental: { custom: 'elemental', cloth: '#5ac8d8', trim: '#e8ffff' },
+    conjurer: { cloth: '#1f6a7a', trim: '#e8ffff', armor: 'robe', head: 'hood', weapon: 'staff', top: 'star', glow: '#7ae8f0', back: 'cloak' },
   };
   // riders and crews borrow the soldier drawing
   const SUB = {
@@ -7021,6 +7098,10 @@ drum() { /* the drum is part of the music now */ },
     if (o.tail) { ctx.beginPath(); ctx.moveTo(-L + 1, 0); ctx.quadraticCurveTo(-L - 3, Math.sin(t * 8 + id) * 2, -L - 5.5, Math.sin(t * 8 + id + 1) * 3.2); ctx.strokeStyle = OUT; ctx.lineWidth = 2.6; ctx.stroke(); ctx.strokeStyle = fur; ctx.lineWidth = 1.5; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; }
     ell(ctx, 0, walk * 0.4, L, W, fur);
     ell(ctx, -L * 0.25, walk * 0.4, L * 0.5, W * 0.62, P.clothL);
+    if (o.stripes) for (const fx of [-0.66, -0.4, -0.14, 0.12, 0.38]) {       // a tiger's coat: dark bars in from either flank
+      const sx = fx * L, hh = W * Math.sqrt(1 - fx * fx) * 0.92, y0 = walk * 0.4;
+      for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sx, y0 + s * hh); ctx.lineTo(sx - 0.7, y0 + s * hh * 0.3); ctx.strokeStyle = P.trim; ctx.lineWidth = 1.25; ctx.lineCap = 'round'; ctx.stroke(); ctx.lineCap = 'butt'; }
+    }
     if (o.collar) line(ctx, L * 0.55, -W * 0.8, L * 0.55, W * 0.8, P.trim, 1.3);
     // head, ears, muzzle
     const hx = L + 2.2 + bite * 1.2;
@@ -7312,6 +7393,7 @@ drum() { /* the drum is part of the music now */ },
   }
   CUSTOM.knight = function (ctx, S) { mount(ctx, S, { hide: '#7a5a3c', mane: '#3a2a1c', capa: 1, chamfron: 1, rider: 'knightRider' }); };
   CUSTOM.mount = function (ctx, S) { mount(ctx, S, S.k.mount); };
+  CUSTOM.tiger = function (ctx, S) { quadruped(ctx, S, { len: 9.2, wid: 4.4, head: 1.08, paw: 1.1, tail: 1, round: 1, stripes: 1, eye: S.k.eye }); };
   CUSTOM.wolf = function (ctx, S) { const k = S.k, b = k.big ? 1.25 : 1; quadruped(ctx, S, { len: 7.8 * b, wid: 3.7 * b, head: 0.9 * b, paw: 0.9 * b, tail: 1, eye: k.eye, flame: k.flame, bristle: k.big, rider: k.riderKit && SUB[k.riderKit] }); };
   CUSTOM.ox = function (ctx, S) { quadruped(ctx, S, { len: 9.4, wid: 5.4, head: 1.1, paw: 1.1, round: 1, tail: 1, horns: 1, collar: 1 }); };
   CUSTOM.mammoth = function (ctx, S) { const k = S.k; quadruped(ctx, S, { len: 9.6, wid: 6.2, head: 1.2, paw: 1.35, round: 1, tusks: 1, trunk: 1, flap: 1, bristle: 1, rider: k.riderKit && SUB[k.riderKit], rs: 0.56 }); };
@@ -7490,6 +7572,7 @@ drum() { /* the drum is part of the music now */ },
   // ---------------- the later recruits ----------------
   Object.assign(SUB, {
     outriderRider: { cloth: '#8a6a3a', trim: '#e0d0a0', armor: 'leather', head: 'cap', weapon: 'spear', mounted: 1 },
+    paleRider: { cloth: '#e8e8dc', trim: '#5a5a66', armor: 'plate', head: 'skull', weapon: 'lance', back: 'cloak', eyes: '#b0ffe0', skin: '#e4e4d0', mounted: 1 },
     cataphractRider: { cloth: '#b8a050', trim: '#f4e8b0', armor: 'plate', head: 'great', weapon: 'lance', off: 'round', mounted: 1 },
     mahoutRider: { cloth: '#a84a2a', trim: '#f0d890', armor: 'fur', head: 'wild', weapon: 'spear', mounted: 1 },
   });
@@ -7527,16 +7610,17 @@ drum() { /* the drum is part of the music now */ },
     deadeye: { cloth: '#2a5a4a', trim: '#c8b070', armor: 'leather', head: 'hood', weapon: 'bow', back: 'cloakquiver', long: 1 },
     juggernaut: { cloth: '#5a5e6a', trim: '#f0a040', armor: 'plate', head: 'dwarf', weapon: 'hammer', off: 'tower', build: 1.16, spikes: '#3a3e4a' },
     voidmagus: { cloth: '#3a1a6a', trim: '#c080ff', armor: 'robe', head: 'hood', weapon: 'staff', top: 'star', glow: '#b060ff', eyes: '#d0a0ff', back: 'cloak', dark: 1 },
-    elderdragon: { custom: 'dragon', fit: 0.62, cloth: '#3a2a4a', trim: '#f04a6a' },
-    mountainking: { cloth: '#7a7a88', trim: '#f0c040', armor: 'plate', head: 'horned', weapon: 'axe2', skin: '#b8b0a8', hair: '#f0f0f0', beard: 1, crown: 1, back: 'cloak', build: 1.14 },
-    worldtree: { custom: 'treant', cloth: '#3a7a4a', trim: '#fff0a0', bark: '#5a4a34' },
-    ironsentinel: { custom: 'golem', fit: 0.8, cloth: '#4a5a6a', trim: '#7ad0ff', rune: '#7ad0ff', cracks: '#7ad0ff' },
-    archangel: { custom: 'seraph', fit: 0.85, cloth: '#fff0c0', trim: '#f0b030', armor: 'plate', head: 'circlet', weapon: 'great', glow: '#fff6c0', halo: 1 },
-    firstblade: { cloth: '#f4f0e0', trim: '#2a2a3a', armor: 'sash', head: 'topknot', weapon: 'katana', back: 'cloak' },
-    deathlessking: { cloth: '#3a2a5a', trim: '#f0c040', armor: 'plate', head: 'skull', weapon: 'staff', top: 'skull', glow: '#b080ff', skin: '#e4e4d0', crown: 1, eyes: '#b080ff', back: 'cloak' },
-    chronarch: { cloth: '#1a7a70', trim: '#fff0a0', armor: 'robe', head: 'circlet', weapon: 'staff', top: 'hourglass', glow: '#40f0d8', back: 'cloak', halo: 1 },
-    sunbird: { custom: 'phoenix', fit: 0.9, cloth: '#ffd84a', trim: '#ffffff' },
-    wardeneternal: { cloth: '#d8d8e8', trim: '#f0c040', armor: 'plate', head: 'great', weapon: 'mace', off: 'tower', back: 'cloak', spikes: '#a8a8c0', halo: 1 },
+    spiderqueen: { custom: 'spider', fit: 0.8, cloth: '#3a2a3a', trim: '#e03a8a', sp: { abd: 1.3, mark: 'stripe', fang: 1.5 } },
+    broodling: { custom: 'spider', fit: 0.8, cloth: '#3a2a3a', trim: '#e03a8a', sp: { abd: 0.8 } },
+    watcher: { custom: 'eye', fit: 0.8, cloth: '#2a4a7a', trim: '#ffe05a', tent: 9 },
+    primordial: { custom: 'elemental', fit: 0.85, cloth: '#ff7a2a', trim: '#fff0a0' },
+    gulper: { custom: 'toad', fit: 0.82, cloth: '#3a7a5a', trim: '#e8e070' },
+    unseen: { cloth: '#1e1c2a', trim: '#c8c8e8', armor: 'leather', head: 'hood', weapon: 'daggers', back: 'cloak', dark: 1, eyes: '#ffffff' },
+    winterqueen: { custom: 'ghost', cloth: '#a8d8f0', trim: '#ffffff', armor: 'robe', head: 'circlet', weapon: 'claw', skin: '#e8f4ff', hair: '#ffffff', eyes: '#5ad0ff', clawCol: '#d8f4ff', crown: 1 },
+    siren: { cloth: '#1a8a80', trim: '#ffd0e8', armor: 'robe', head: 'circlet', weapon: 'staff', top: 'star', glow: '#7af0e0', skin: '#c8f0e4', hair: '#2a6a8a' },
+    palerider: { custom: 'mount', fit: 0.84, cloth: '#e8e8dc', trim: '#5a5a66', mount: { hide: '#e8e8dc', mane: '#8a8a80', bone: 1, eye: '#b0ffe0', rider: 'paleRider' } },
+    lastguard: { cloth: '#6a6a78', trim: '#b8a060', armor: 'plate', head: 'great', weapon: 'sword', off: 'tower', back: 'cloak', hair: '#f0f0f0' },
+    goldking: { cloth: '#d8a020', trim: '#fff0a0', armor: 'robe', head: 'circlet', weapon: 'staff', top: 'star', glow: '#ffe07a', crown: 1, back: 'cloak', beard: 1, hair: '#f0f0f0' },
   });
 
   // ---------------- the other seven lands ----------------
@@ -7730,7 +7814,15 @@ drum() { /* the drum is part of the music now */ },
 
   // ---- the pictures
   const ART = {
-    draught: function () {
+    draught: function () {                            // a healing scroll: parchment on two rods, a red heart written on it
+      glow(32, 33, 26, 'rgba(120,240,140,0.35)');
+      paper([15, 14, 49, 14, 49, 50, 15, 50]);
+      rr(11, 9, 42, 7, 3.5, '#c9ad74', INK, 2); rr(11, 48, 42, 7, 3.5, '#c9ad74', INK, 2);
+      circ(11.5, 12.5, 2.6, '#8a5a2a', INK, 1.4); circ(52.5, 12.5, 2.6, '#8a5a2a', INK, 1.4); circ(11.5, 51.5, 2.6, '#8a5a2a', INK, 1.4); circ(52.5, 51.5, 2.6, '#8a5a2a', INK, 1.4);
+      path(function () { c.moveTo(32, 43); c.bezierCurveTo(16, 32, 21, 19, 32, 27); c.bezierCurveTo(43, 19, 48, 32, 32, 43); }, grad(20, 20, 44, 44, '#ff7a7a', '#b3202e'), '#7a1420', 1.6);
+      line([32, 29.5, 32, 37.5], '#ffe9e9', 1.8); line([28, 33.5, 36, 33.5], '#ffe9e9', 1.8);
+    },
+    sip: function () {
       bottle(32, 12, 38, 16, 5, grad(0, 26, 0, 54, '#ff6a6a', '#b3202e'), 0.66);
       cork(32, 6, 9, 7);
       path(function () { c.moveTo(32, 46); c.bezierCurveTo(22, 39, 25, 32, 32, 37); c.bezierCurveTo(39, 32, 42, 39, 32, 46); }, '#ffd9d9', '#7a1420', 1.4);
@@ -8461,7 +8553,7 @@ drum() { /* the drum is part of the music now */ },
       path(function () { c.moveTo(18, 24); c.quadraticCurveTo(32, 8, 46, 24); c.quadraticCurveTo(32, 31, 18, 24); }, '#8a5226', INK, 2); line([19, 26, 45, 26], '#e8d8a0', 2);
       coin(32, 42, 8.5); coin(15, 54, 5); coin(51, 55, 4.4);
     },
-    apothecary: function () { ART.draught(); },
+    apothecary: function () { ART.sip(); },
     healer: function () {
       poly([32, 8, 58, 54, 6, 54], grad(6, 8, 58, 54, '#8cc4f4', '#2f6aa8'), INK, 2.4); poly([32, 8, 40, 54, 24, 54], '#16263c', INK, 1.6);
       rr(28, 22, 8, 22, 1.5, '#ffffff', '#1c3a5e', 1.2); rr(21, 29, 22, 8, 1.5, '#ffffff', '#1c3a5e', 1.2); rr(28.6, 29.6, 6.8, 6.8, 0, '#ffffff', null);
@@ -8889,6 +8981,12 @@ drum() { /* the drum is part of the music now */ },
       path(function () { c.moveTo(27.5, 44.5); c.quadraticCurveTo(32, 47.5, 36.5, 44.5); }, null, INK, 1.2);
       both(function () { poly([29.2, 45.4, 29.8, 48.4, 31, 45.9], '#ffffff', INK, 0.8); });
     },
+    tiger: function (k, P) {                          // the bear's broad face in a striped coat
+      BEAST.bear(k, P);
+      const st = P.trim || '#1c1410';
+      line([32, 15, 32, 22], st, 2); line([27, 16.5, 28.5, 22], st, 1.8); line([37, 16.5, 35.5, 22], st, 1.8);
+      both(function () { line([14, 30, 20, 31.5], st, 1.8); line([14.5, 36, 20, 36], st, 1.8); line([17, 42, 21.5, 40.5], st, 1.6); });
+    },
     spider: function (k, P) {
       const col = P.cloth, sp = k.sp || {}, ab = sp.abd || 1;
       both(function () { for (let i = 0; i < 4; i++) { const y = 26 + i * 6; line([24, y + 4, 12 - i, y - 10 + i * 3, 2.5 + i, y + 6 + i * 4], INK, 3.4); line([24, y + 4, 12 - i, y - 10 + i * 3, 2.5 + i, y + 6 + i * 4], dk(col, 0.15), 1.7); } });
@@ -9028,7 +9126,7 @@ drum() { /* the drum is part of the music now */ },
     if (!cu) return human(k, P);
     switch (cu) {
       case 'hound': case 'wolf': return BEAST.canine(k, P);
-      case 'ox': case 'mammoth': case 'boar': case 'bear': case 'toad': case 'wisp': case 'elemental': case 'golem': case 'treant': case 'eye': case 'dragon': case 'phoenix': case 'griffin': case 'ballista': case 'bombard': case 'spider': return BEAST[cu](k, P);
+      case 'ox': case 'mammoth': case 'boar': case 'bear': case 'tiger': case 'toad': case 'wisp': case 'elemental': case 'golem': case 'treant': case 'eye': case 'dragon': case 'phoenix': case 'griffin': case 'ballista': case 'bombard': case 'spider': return BEAST[cu](k, P);
       case 'knight': return human(SUB.knightRider, P);
       case 'mount': { const rk = SUB[k.mount.rider] || k; P.cloth = rk.cloth; P.trim = rk.trim; return human(rk, P); }
       case 'winged': wings(k, P); return human(k, P, { noGlow: true });
@@ -10201,6 +10299,9 @@ drum() { /* the drum is part of the music now */ },
     const wave = function (c, r) { add({ k: 'shock', x, y, r0: 16, r1: r || 230, life: 0.7, c, w: 4, fill: 0.06 }); };
     const dl = function (u) { return Math.min(0.5, Math.hypot(u.x - x, u.y - y) / 700); };
     switch (k) {
+      case 'sip':
+        for (const u of S) { if (e.one && u.id !== e.one) continue; add({ k: 'pillar', x: u.x, y: u.y, w: u.r * 1.8, h: 70, life: 0.6, c: '125,250,138' }); sparkles(u, 5, '#9dfaa8', 1); }
+        break;
       case 'draught':
         wave('#7dfa8a'); add({ k: 'flash', x, y, r: 60, life: 0.4, c: '#7dfa8a', grow: 1.2 });
         for (const u of S) { add({ k: 'pillar', x: u.x, y: u.y, w: u.r * 1.8, h: 70, life: 0.6, delay: dl(u), c: '125,250,138' }); sparkles(u, 4, '#9dfaa8', 1); }
@@ -10909,7 +11010,7 @@ drum() { /* the drum is part of the music now */ },
   const BOOM_COL = { fire: '#ff8a30', blast: '#ffd080', slam: '#d8c8a0', frost: '#a8e4ff', roots: '#7fbf50', holy: '#fff0a0', grave: '#9a9ab0', meteor: '#ff6a20', blizzard: '#c8ecff', vortex: '#a060e0', acid: '#b8e040',
     web: '#e8e8f0', gas: '#a8c850', vent: '#ff7a20', rift: '#a060e0', time: '#7fe6dc' };
   // battle items and camp supplies: the colour of the signal that goes up when one is used
-  const ITEM_COL = { draught: '#7dfa8a', warhorn: '#ffb040', ironbark: '#8ce696', quickoil: '#fff08c', aegis: '#bfe4ff', bloodwine: '#ff6a7a', berserk: '#ff5030', smoke: '#c8c8c8',
+  const ITEM_COL = { draught: '#7dfa8a', sip: '#7dfa8a', warhorn: '#ffb040', ironbark: '#8ce696', quickoil: '#fff08c', aegis: '#bfe4ff', bloodwine: '#ff6a7a', berserk: '#ff5030', smoke: '#c8c8c8',
     banner: '#a8f0a0', salts: '#fff6c0', hounds: '#cfa070', fireflask: '#ff8a30', frostbomb: '#a8e4ff', thunder: '#fff0a0', holywater: '#fff6c0' };
   const ITEM_FLASH = { thunder: [255, 244, 170], holywater: [255, 246, 192] };
 
@@ -11535,7 +11636,7 @@ drum() { /* the drum is part of the music now */ },
           let ly = y + h + 2;
           if (u.abT && u.abT.length) {                    // ability cooldown: fills as it recharges, bright when ready
             const ab = d.abils[0], full = ab.cd * (u.acd || 1);
-            const f2 = 1 - Math.max(0, Math.min(1, u.abT[0] / full));
+            const f2 = u.abW ? 1 : 1 - Math.max(0, Math.min(1, u.abT[0] / full));
             ctx.fillStyle = 'rgba(10,10,12,0.75)'; ctx.fillRect(x - 1, y + h + 1, w + 2, 3);
             ctx.fillStyle = f2 >= 1 ? '#8fe6ff' : '#3f8fd0'; ctx.fillRect(x, y + h + 1, w * f2, 2);
             ly = y + h + 5;
@@ -11589,7 +11690,7 @@ drum() { /* the drum is part of the music now */ },
     // ------------------------------------------------------------------ formation editor overlay
     drawSlots(ctx, g) {
       const sim = g.sim, sp = CFG.SLOT * sim.spread, spx = CFG.SLOT_X * sim.spread, ui = this.ui;
-      const held = ui.sel, wide = !!held && held.def.wide, hc = ui.hover ? (wide ? Math.min(ui.hover.c, CFG.COLS - 2) : ui.hover.c) : -9;
+      const held = ui.sel, wide = ui.buyWide || (!!held && held.def.wide), hc = ui.hover ? (wide ? Math.min(ui.hover.c, CFG.COLS - 2) : ui.hover.c) : -9;
       for (let r = CFG.ROW_MIN; r <= CFG.ROW_MAX; r++) for (let c = 0; c < CFG.COLS; c++) {
         const x = sim.anchor.x + (c - (CFG.COLS - 1) / 2) * spx, y = sim.anchor.y + (r - CFG.ROW_MID) * sp;
         const hov = ui.hover && ui.hover.r === r && (c === hc || (wide && c === hc + 1));
@@ -11716,6 +11817,7 @@ drum() { /* the drum is part of the music now */ },
     field: 'No enemy has reached the field yet.',
     noneed: 'Nobody needs it right now.',
     noneed1: 'That soldier has no scars to mend.',
+    noneed2: 'That soldier is not hurt.',
     active: 'Already in effect.',
     march: 'Only on the open road, with most of the stage still ahead.',
     pact: 'Your pact forbids these items until it is fulfilled.',
@@ -12063,7 +12165,7 @@ drum() { /* the drum is part of the music now */ },
     renderEffects() {
       const g = this.g, sim = g.sim, run = g.run, rows = [];
       for (const id in sim.boons) rows.push(['boon:' + id, G.CONSUMABLES[id].name, Math.ceil(sim.boons[id]) + 's', '', Math.min(1, sim.boons[id] / G.CONSUMABLES[id].dur)]);
-      for (const id in run.stage) rows.push(['cons:' + id, G.CONSUMABLES[id].name, 'this stage', 'stage', 0]);
+      for (const id in run.stage) rows.push(['cons:' + id, G.CONSUMABLES[id].name, 'this road', 'stage', 0]);
       for (const u of run.roster) if (u.temp) rows.push(['unit:' + u.id, 'Sellsword ' + u.name, 'this stage', 'stage', 0]);
       const m = run.mods || {};
       if (m.ambush > 0) rows.push(['mod:ambush', 'Hunted', m.ambush + (m.ambush > 1 ? ' stages' : ' stage'), 'mod', 0]);
@@ -12121,7 +12223,7 @@ drum() { /* the drum is part of the music now */ },
       const form = !!u && !noPause && !this.auto && this.canForm() && (g.state === 'march' || this.movable(u));
       this.form = form; ui.form = form && this.movable(u);
       this.el.formhint.classList.toggle('hidden', !form);
-      if (form) this.el.formhint.innerHTML = '<span><b>Paused</b> &mdash; ' + (ui.form ? 'click or drag to a post, or to another soldier to trade places.' : 'this one cannot be moved.') + '</span><button class="btn small primary">Done</button>';
+      if (form) this.el.formhint.innerHTML = '<span>' + (ui.form ? 'Click or drag to a post, or to another soldier to trade places.' : 'This one cannot be moved.') + '</span><button class="btn small primary">Done</button>';
       if (g.state === 'poi') {
         if (form) this.el.overlay.classList.add('ghost');            // the stop stays in view, out of the way, while the ranks are set
         else if (was) { g.save(); this.el.overlay.classList.remove('ghost'); this.refreshOverlay(); }
@@ -12129,6 +12231,8 @@ drum() { /* the drum is part of the music now */ },
       this.renderSel();
     }
     exitForm() { if (this.sel) this.select(null); }
+    // the march only holds still while a soldier is actually being dragged to a new post, not while one is merely selected
+    get halt() { return this.form && !!this.R.ui.drag; }
     // a click on a unit of the field (or of the squad list), or on a post of the grid
     clickField(u, slot) {
       const g = this.g, s = this.sel;
@@ -12232,7 +12336,7 @@ drum() { /* the drum is part of the music now */ },
         let h = '<h4>' + c.name + '</h4><div class="tsub" style="color:' + G.CONS_CATS[c.cat].col + '">' + G.CONS_CATS[c.cat].name + ' &middot; ' + c.tag + '</div><div>' + c.desc + '</div>';
         if (kind === 'boon') return h + '<div class="ok">In effect for ' + Math.ceil(g.sim.boons[id] || 0) + 's more.</div>';
         if (g.run.stage[id]) h += '<div class="ok">In effect until the next stop.</div>';
-        if (n > 0) { const why = g.itemBlock(id); h += why ? '<div class="why">' + WHY[why] + '</div>' : '<div class="ok">' + (c.target ? 'Click to use on your most scarred soldier, or drag it onto a soldier to use it on that one.' : 'Click to use, or drag it onto the field.') + '</div>'; }
+        if (n > 0) { const why = g.itemBlock(id); h += why ? '<div class="why">' + WHY[why] + '</div>' : '<div class="ok">' + (c.target ? 'Click to use on your most ' + (id === 'sip' ? 'wounded' : 'scarred') + ' soldier, or drag it onto a soldier to use it on that one.' : 'Click to use, or drag it onto the field.') + '</div>'; }
         return h;
       }
       if (kind === 'mod') {
@@ -12536,13 +12640,20 @@ drum() { /* the drum is part of the music now */ },
     ['items.html', 'Item and relic pictures', 'The picture of every item and relic, large and at the sizes the game uses.'],
     ['effects.html', 'Effects', 'Combat effects and what each item looks like.'],
     ['sites.html', 'Sites', 'The places where stages end.']];
+  // which lands the next march crosses: the usual random mix, only the first seven, or only the seven newer ones
+  const LANDS_KEY = 'noroadback_devlands', LANDS_OPTS = [['', 'Default', 'random mix'], ['old', 'Original', 'first seven lands'], ['new', 'New', 'seven newer lands']];
+  G.devLands = function () { if (!DEV) return null; try { const v = localStorage.getItem(LANDS_KEY); return v === 'old' || v === 'new' ? v : null; } catch (e) { return null; } };
   P.openDev = function () {
     const self = this, g = this.g, inRun = !!g.run && g.state !== 'menu' && g.state !== 'over';
     this.openModal();
     this.el.modal.innerHTML = '<div class="panel narrow" style="width:460px"><div class="phead"><h2>Dev menu</h2><div class="sub">Each page opens in a new tab.</div></div><div class="pbody" style="display:flex;flex-direction:column;gap:9px">' +
       DEV_PAGES.map(function (p, i) { return '<button class="btn' + (i ? '' : ' primary') + '" data-a="page" data-i="' + i + '">' + p[1] + '<br><small style="font-weight:500;opacity:.8">' + p[2] + '</small></button>'; }).join('') +
+      '<div style="border-top:1px solid var(--line);padding-top:9px"><div style="font-weight:700;margin-bottom:6px">Lands for the next march</div><div style="display:flex;gap:7px">' +
+      LANDS_OPTS.map(function (o, i) { return '<button class="btn' + ((G.devLands() || '') === o[0] ? ' primary' : '') + '" style="flex:1" data-a="lands" data-i="' + i + '">' + o[1] + '<br><small style="font-weight:500;opacity:.8">' + o[2] + '</small></button>'; }).join('') +
+      '</div><div class="sub" style="margin-top:6px">Applies when a new march is started, and lasts for all of it. A march already under way keeps its lands.</div></div>' +
       '</div><div class="pfoot"><span class="sp"></span><button class="btn" data-a="close">Back</button></div></div>';
     this.mhandlers = {
+      lands: function (i) { const o = LANDS_OPTS[i]; try { if (o && o[0]) localStorage.setItem(LANDS_KEY, o[0]); else localStorage.removeItem(LANDS_KEY); } catch (e) { /* no storage: stays on default */ } self.openDev(); },
       page: function (i) { const p = DEV_PAGES[i]; if (p) window.open(p[0], '_blank'); },
       close: function () { if (inRun) self.openPause(); else self.closeModal(); },
     };
@@ -12557,7 +12668,7 @@ drum() { /* the drum is part of the music now */ },
       '<h3>Wounds</h3><p>Health returns between battles, but every wound leaves a scar: part of the damage is lost from maximum health until mended. A soldier struck down gets back up after the battle - badly scarred and injured. A soldier struck down while gravely scarred (40% or more, red mark) dies for good.</p>' +
       '<h3>Mending</h3><p>Scars and afflictions are mended at Healers (for gold), Campsites (rest), the Sanctuary after each lord, or with Bandages, a Surgeon\'s Kit and Elixirs from your backpack.</p>' +
       '<h3>Stops</h3><p>Nothing at a stop opens a screen. Whoever can be hired stands on the road ahead of the column; what is for sale floats above it with its price; the roads onward are the signposts at the top. Click any of them once to see what it is, and again to buy, hire or set off.</p><h3>Roads</h3><p>Every signpost shows where the road leads and how dangerous it is: one dot for a quiet road, two for the king\'s road, three for a perilous one. Perilous roads bring more enemies and a champion, but pay more gold. Quiet roads are safer and poorer. What you risk early is what carries you far: the enemy grows stronger with every stage, whether you do or not.</p>' +
-      '<h3>Growing</h3><p>Soldiers do not level up: the company grows by who you hire, what the Forge tempers, the relics you carry and the blessings you earn. Your banner holds only so many: <b>renown</b> - earned by slaying champions (1), stage guardians (2) and lords (4) - raises squad capacity, slowly and only up to 15; each new place costs more than the last. Beyond that only rare relics, pacts and chance meetings add to it (30 at the very most). Hire from the Recruits waiting at every stop, temper arms at the Forge, collect relics. Cursed relics, pacts and investments hurt now and pay later.</p>' +
+      '<h3>Growing</h3><p>Soldiers do not level up: the company grows by who you hire, the relics you carry and the blessings you earn. Your banner holds only so many: <b>renown</b> - earned by slaying champions (1), stage guardians (2) and lords (4) - raises squad capacity, slowly and only up to 15; each new place costs more than the last. Beyond that only rare relics, pacts and chance meetings add to it (30 at the very most). Hire from the Recruits waiting at every stop, temper arms at the Forge, collect relics. Cursed relics, pacts and investments hurt now and pay later.</p>' +
       '<h3>Know your enemy</h3><p>Click any soldier or enemy on the field (or tap it) and the left sidebar shows everything about it: health, damage, abilities, traits and what ails it.</p>' +
       '<h3>The sidebars</h3><p>Left: your purse and relic count (click it for your relics, pacts and everything in effect), the squad - one cell per soldier, greyed cells are capacity you have not earned yet - and whoever is selected. Right: speed and pause, the menu, the backpack, then Dispatches (what has happened) and the damage meters, which rank your soldiers by damage dealt in this battle and over the whole march, split into attacks, abilities, burn and poison, summons and other, with healing done and damage taken beneath. The arrows beside the song title play the next or the last song of this land.</p>' +
       '<h3>Controls</h3><p>Space: pause &middot; F: speed &middot; Tab: warband &middot; D: damage meters &middot; M: mute &middot; Esc: menu. Everything can also be clicked or tapped.</p>' +
@@ -12598,7 +12709,7 @@ drum() { /* the drum is part of the music now */ },
     list.forEach(function (w, i) {
       let us = '';
       for (const id of w.units) { const d = G.UNITS[id]; us += '<div class="wbu"><img alt="" src="' + pic(id) + '"><div><b>' + d.name + '</b><span>' + d.desc + '</span></div></div>'; }
-      h += '<div class="card click wb" data-a="wb" data-i="' + i + '">' + us + '<div class="grow"></div><div class="wbg">' + coin(w.gold) + '</div></div>';
+      h += '<div class="card click wb" data-a="wb" data-i="' + i + '">' + us + '<div class="grow"></div><div class="wbg">' + coin(w.gold) + '<span class="wbk">' + Object.keys(w.kit || {}).map(function (id) { const c = G.CONSUMABLES[id]; return '<span title="' + c.name + '">' + (G.ItemArt ? G.ItemArt.img(id, 30) : c.name) + '<i>x' + w.kit[id] + '</i></span>'; }).join('') + '</span></div><div class="wbn">Starts with ' + Object.keys(w.kit || {}).map(function (id) { return (w.kit[id] > 1 ? w.kit[id] + ' ' : '') + G.CONSUMABLES[id].name; }).join(' and ') + '</div></div>';
     });
     h += '</div></div><div class="pfoot"><button class="btn" data-a="back">Back</button><span class="sp"></span></div></div>';
     this.el.menu.innerHTML = h;
@@ -12735,6 +12846,12 @@ drum() { /* the drum is part of the music now */ },
     bag.addEventListener('pointercancel', drop);
   };
   // something bought flies from where it was to where it now lives
+  P.flyHire = function (from, src) {
+    const ro = this.g.run.roster, u = ro[ro.length - 1];
+    if (!u) return;
+    this.renderRoster();
+    this.fly(from, this.el.roster.querySelector('.sc[data-u="' + u.id + '"]') || this.el.roster, src);
+  };
   P.fly = function (from, to, src) {
     if (!from || !to || !src || !document.body.animate) return;
     const a = from, b = to.getBoundingClientRect();
@@ -12765,7 +12882,6 @@ drum() { /* the drum is part of the music now */ },
   const SWORDS = '<path d="M4 4l13 13M20 4L7 17M4.500 20l3.500-3.500M19.500 20L16 16.500" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/>';
   const DOES = {
     healer: { c: '#b8383a', t: '#ff9a94', s: 'Every scar is mended there.', p: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>' },
-    smith: { c: '#5f6b7a', t: '#c3ccd8', s: 'Soldiers can be tempered there.', p: '<path d="M3 4h12l4 4v3h-4V9H3zM7 9h3.400v12H7z"/>' },
     shrine: { c: '#2a8a84', t: '#7fe0d8', s: 'A blessing can be won there.', p: '<path d="M12 2l2.900 6.600 7.100.700-5.400 4.800 1.600 7L12 17.400l-6.200 3.700 1.600-7L2 9.300l7.100-.700z"/>' },
     camp: { c: '#cc561c', t: '#ffb07a', s: 'One rest there: eat, drill or forage.', p: '<path d="M12 2c1 4 6 6.500 6 12a6 6 0 0 1-12 0c0-2.500 1.200-4 2.500-5.500.300 2 1.200 3 2.200 3.300C10 8.500 10.500 5 12 2z"/>' },
     altar: { c: '#5a3a94', t: '#c0a0f4', s: 'A pact can be sworn there: suffer now, gain later.', p: '<path d="M12 2c4 6 7 9.300 7 13a7 7 0 0 1-14 0c0-3.700 3-7 7-13z"/>' },
@@ -12785,8 +12901,10 @@ drum() { /* the drum is part of the music now */ },
   P.stopView = function () {
     const g = this.g, run = g.run, self = this;
     if (g.state !== 'poi' || !run) return;
+    // everything an option does, on its button: what is gained, what it costs in blood, what it costs in gold
+    const fx = function (good, bad, cost) { return (good ? '<span class="pos">' + good + '</span>' : '') + (bad ? '<span class="neg">' + bad + '</span>' : '') + (cost ? '<span class="neg">' + price(cost, run.gold >= cost) + '</span>' : ''); };
     if (g.syncRoads()) g.save();
-    const p = g.panels[0] || null, roads = g.roads, m = g.fight ? null : g.muster;
+    const p = g.panels[0] || null, roads = g.fight ? null : g.roads, m = g.fight ? null : g.muster;      // no road out once a fight has been picked
     const items = this.stopItems = {};
     const ia = IA();
     // one floating button: a first click opens its card, a second does act()
@@ -12805,7 +12923,7 @@ drum() { /* the drum is part of the music now */ },
       if (self.did(g.buyRelic(p), 'relic')) self.fly(r, document.getElementById('chipRelics'), src);
     };
 
-    let title = '', sub = '', cap = '', wares = '', acts = '', pills = '', heads = '', shopRe = '', relicW = '';
+    let opts = '', title = '', sub = '', cap = '', wares = '', acts = '', pills = '', heads = '', shopRe = '', relicW = '';
     if (p) {
       const D = G.POI[p.type];
       title = D ? D.name : ''; sub = D ? D.desc : '';
@@ -12825,45 +12943,45 @@ drum() { /* the drum is part of the music now */ },
           go: 'buy', cost: p.relic.price, why: can ? '' : 'Not enough gold.', act: buyRelic, dim: !can,
         });
       }
-      if (p.cons && p.shop !== 'stage') {
+      if (p.cons) {
         const rc = g.shopRerollCost(p);
-        shopRe = '<button class="fb reroll shop' + (run.gold >= rc ? '' : ' dim') + '" data-a="rerollshop" title="Send the items away and see what else there is (the relic stays)"><em>&#8635;</em>' + price(rc, run.gold >= rc) + '</button>';
+        shopRe = '<button class="fb reroll shop' + (run.gold >= rc ? '' : ' dim') + '" data-a="rerollshop" title="' + (p.shop === 'stage' ? 'Have the smith lay out a fresh set of supplies (the relic stays)' : 'Send the items away and see what else there is (the relic stays)') + '"><em>&#8635;</em>' + price(rc, run.gold >= rc) + '</button>';
       }
       // ---- what each kind of stop does
-      if (p.type === 'smith') {
-        run.roster.forEach(function (u) {
-          if (u.temp || u.forge >= 3) return;
-          const c = g.forgeCost(u), can = run.gold >= c;
-          heads += fb('forge' + u.id, 'hb', '<em>&#9874;</em>' + price(c, can), {
-            u: u.id, pop: '<h4>Temper ' + u.name + '</h4><p>&#9876; +10% damage &middot; &#9829; +10% health &middot; &#9960; +6 armor</p><div class="s">Tempered ' + u.forge + ' of 3</div>',
-            go: 'temper', cost: c, why: can ? '' : 'Not enough gold.', dim: !can, act: function () { self.did(g.forgeUnit(u), 'ui_forge'); },
-          });
-        });
-      } else if (p.type === 'camp') {
+      if (p.type === 'camp') {
         if (!p.used) {
           const camp = function (k, pic, name, text, snd) {
-            acts += fb('camp' + k, 'act', act(pic, name, { eat: '+3% health', drill: '+3% damage', forage: 'Find gold' }[k]), { pop: '<h4>' + name + '</h4><p>' + text + '</p><div class="s">One of the three, once.</div>', go: name.toLowerCase(), act: function () { self.did(g.campAction(p, k), snd); } });
+            opts += fb('camp' + k, 'act', act(pic, name, fx({ eat: '+3% max health for every soldier, for the rest of the march', drill: '+3% damage for every soldier, for the rest of the march', forage: '+' + Math.round((45 + 9 * run.legsDone) * (1 + g.g('gold'))) + ' gold, right away' }[k])), { pop: '<h4>' + name + '</h4><p>' + text + '</p><div class="s">One of the three, once.</div>', go: name.toLowerCase(), act: function () { self.did(g.campAction(p, k), snd); } });
           };
-          camp('eat', '&#9829;', 'Eat', '&#9829; +3% maximum health for the rest of the march.', 'aheal');
-          camp('drill', '&#9876;', 'Drill', '&#9876; +3% damage for the rest of the march.', 'levelup');
-          camp('forage', '&#10047;', 'Forage', 'About ' + Math.round((45 + 9 * run.legsDone) * (1 + g.g('gold'))) + ' gold.', 'levelup');
+          camp('eat', '&#9829;', 'Eat', '&#9829; Every soldier gains +3% maximum health for the rest of the march.', 'aheal');
+          camp('drill', '&#9876;', 'Drill', '&#9876; Every soldier deals +3% damage for the rest of the march.', 'levelup');
+          camp('forage', '&#10047;', 'Forage', 'Gain ' + Math.round((45 + 9 * run.legsDone) * (1 + g.g('gold'))) + ' gold right away.', 'levelup');
         }
       } else if (p.type === 'event') {
-        const info = g.eventInfo(p);
+        const info = g.eventInfo(p), free = G.freeEvent(p.ev);
         title = info.title; sub = '';
-        cap = p.done ? '' : info.text;
-        if (!p.done) info.choices.forEach(function (c, i) {
+        cap = p.done || free ? '' : info.text;
+        // a shrine or the altar: three offers as pictures, and the card on each says what it does
+        if (!p.done && free) info.choices.forEach(function (c, i) {
+          const can = !c.dis, pic = c.relic && ia ? ia.relicImg(c.relic, 46) : '<em class="gl" style="color:' + (c.col || '#e9d5ff') + '">' + (c.pic || '&#9733;') + '</em>';
+          opts += fb('ev' + i, 'act', act(pic, esc(c.label), fx(c.sub, c.bad, c.cost)), {
+            pop: '<h4>' + esc(c.label) + '</h4><p>' + c.hint + '</p><div class="s">One of the three, once.</div>', go: 'choose', why: c.dis || '', dim: !can,
+            act: function () { if (g.eventChoose(p, i)) { A.play('ui_pick', 0); self.stopSel = null; } },
+          });
+        });
+        else if (!p.done) info.choices.forEach(function (c, i) {
           pills += fb('ev' + i, 'pill', esc(c.label), { pop: (c.hint ? '<p>' + c.hint + '</p>' : '<p>' + esc(c.label) + '</p>'), go: 'choose', why: c.dis || '', dim: !!c.dis, act: function () { if (g.eventChoose(p, i)) A.play('ui_pick', 0); } });
         });
         else if (g.fight) pills += '<button class="fb pill go" data-a="go">To arms!</button>';
       } else if (p.type === 'reward') {
-        title = p.title; sub = ''; cap = p.text;
+        title = p.title; sub = '';
         p.options.forEach(function (o, i) {
           const l = g.rewardLabel(o);
           const pic = !ia ? '' : o.kind === 'relic' ? ia.relicImg(o.id, 46) : o.kind === 'cons' ? ia.img(o.id, 46) : o.kind === 'unit' ? '<img class="iic" alt="" style="width:46px;height:46px" src="' + G.Fig.icon(o.id, 46) + '">' :
             (o.kind === 'gold' ? '<em class="gl gold">&#9679;</em>' : o.kind === 'renown' ? '<em class="gl">&#9733;</em>' : '<em class="gl">&#10010;</em>');
           const full = o.kind === 'unit' && g.headcount() >= g.cap;
-          acts += fb('rw' + i, 'act', act(pic || '<em class="gl">&#9733;</em>', l.title, o.kind === 'relic' ? 'Relic' : o.kind === 'unit' ? 'Joins you' : o.kind === 'cons' ? 'Item' : ''), {
+          const eff = o.kind === 'gold' ? '+' + Math.round(o.amt * (1 + g.g('gold'))) + ' gold, right away' : o.kind === 'renown' ? '+' + o.amt + ' renown, towards the next squad place' : o.kind === 'unit' ? 'Joins your squad. ' + l.desc : l.desc;
+          opts += fb('rw' + i, 'act', act(pic || '<em class="gl">&#9733;</em>', o.kind === 'gold' ? 'Gold' : o.kind === 'renown' ? 'Renown' : l.title, fx(eff, full ? 'Your squad is full' : '')), {
             pop: '<h4>' + l.title + '</h4><div class="k">' + (o.kind === 'relic' ? KIND[G.RELICS[o.id].kind] : l.sub) + '</div><p>' + l.desc + '</p>' + (o.kind === 'unit' ? '<div class="s">' + defStats(G.UNITS[o.id], o.level || 1) + '</div>' : ''),
             go: 'take', why: full ? 'Your squad is full.' : '', dim: full, act: function () { const r = g.takeReward(p, i); if (r === true) { A.play('loot', 0); self.leave(); } else self.did(r); },
           });
@@ -12871,15 +12989,15 @@ drum() { /* the drum is part of the music now */ },
         pills += '<button class="fb pill" data-a="go">Take nothing</button>';
       } else if (p.type === 'sanctuary') {
         if (!p.taken) {
-          cap = 'The lord of this land is dead. Scars are half mended. Claim one relic from the hoard.';
+
           p.relics.forEach(function (id, i) {
             const r = G.RELICS[id];
-            acts += fb('sx' + i, 'act', act(ia ? ia.relicImg(id, 46) : '&#9733;', r.name, KIND[r.kind]), {
+            opts += fb('sx' + i, 'act', act(ia ? ia.relicImg(id, 46) : '&#9733;', r.name, fx(r.desc)), {
               pop: '<h4>' + r.name + '</h4><div class="k" style="color:' + KCOL[r.kind] + '">' + KIND[r.kind] + '</div><p>' + r.desc + '</p>', go: 'take',
               act: function (el) { const rc = el ? el.getBoundingClientRect() : null, src = ia ? ia.relicIcon(id, 46) : ''; if (g.takeRelic(p, i)) { A.play('relic', 0); g.save(); self.fly(rc, document.getElementById('chipRelics'), src); } },
             });
           });
-        } else cap = 'For one night, nothing hunts you.';
+        }
       }
       if (g.panels.length > 1 && g.lingers(p)) pills += '<button class="fb pill go" data-a="go">Continue</button>';
     }
@@ -12895,7 +13013,7 @@ drum() { /* the drum is part of the music now */ },
         row += fb('u' + i, 'ware unit', tile('<img class="iic" alt="" style="width:46px;height:46px;--tc:' + tc + '" src="' + pf + '">', price(o.price, can)), {
           pop: '<h4>' + d.name + '</h4><div class="k" style="color:' + tc + '">' + G.TIERS[d.tier].name + ' &middot; ' + G.ROLE_NAMES[d.role] + '</div><div class="s">' + defStats(d, o.level) + '</div><p>' + (d.adesc || d.desc) + '</p>',
           go: 'hire', cost: o.price, why: full ? 'Your squad is full (' + g.cap + ').' : run.gold < o.price ? 'Not enough gold.' : '', dim: !can,
-          act: function () { self.did(g.buyUnit(m, i), 'ui_recruit'); },
+          act: function (el) { const r = el ? el.getBoundingClientRect() : null; if (self.did(g.buyUnit(m, i), 'ui_recruit')) self.flyHire(r, pf); },
         });
       });
       const rc = g.rerollCost(m);
@@ -12936,7 +13054,7 @@ drum() { /* the drum is part of the music now */ },
     if (wares || acts || relicW) h += '<div class="scol right">' + (wares ? '<div class="swares">' + wares + '</div>' + shopRe : '') + (relicW ? '<div class="swares relic">' + relicW + '</div>' : '') + (acts ? '<div class="sacts">' + acts + '</div>' : '') + '</div>';
     if (this.stopAnnounce && title) { this.stopAnnounce = false; const lb = document.getElementById('stoplabel'); lb.textContent = title.replace(/&amp;/g, '&').replace(/&#39;/g, "'"); lb.classList.remove('show'); void lb.offsetWidth; lb.classList.add('show'); }
     if (signs) h += '<div class="sroads">' + signs + '</div>';
-    h += '<div class="smid">' + (cap ? '<div class="scap">' + cap + '</div>' : '') + (pills ? '<div class="spills">' + pills + '</div>' : '') + '</div>' + heads;
+    h += '<div class="smid' + (signs || opts ? ' low' : '') + '">' + (cap ? '<div class="scap">' + cap + '</div>' : '') + (opts ? '<div class="sopts">' + opts + '</div>' : '') + (pills ? '<div class="spills">' + pills + '</div>' : '') + '</div>' + heads;
     const sel = this.stopSel && items[this.stopSel];
     if (!sel) this.stopSel = null;
     else h += '<div class="pop">' + sel.pop + (sel.why ? '<div class="why">' + sel.why + '</div>' : '<div class="go">Click again to ' + sel.go + (sel.cost != null ? ' &middot; ' + coin(sel.cost) : '') + '</div>') + '</div>';
@@ -12962,11 +13080,87 @@ drum() { /* the drum is part of the music now */ },
     this.placeStop();
     if (!this.stopBound) {
       this.stopBound = true;
+      this.bindShopDrag();
       document.addEventListener('pointerdown', function (e) {
         if (!self.stopSel || (e.target.closest && e.target.closest('#overlay .fb, #overlay .pop'))) return;
         self.stopSel = null; if (self.g.state === 'poi' && !self.form) self.stopView();
       });
     }
+  };
+  // Buying by hand: an item dragged from the rug to the backpack is bought (and put in the cell it is dropped on, if that
+  // one is free for it); a soldier dragged from the hiring line onto the field is hired and stands at the post they are
+  // dropped on. A plain click still works as before.
+  P.bindShopDrag = function () {
+    const self = this, ov = this.el.overlay, R = this.R, bag = this.el.bag;
+    let d = null;
+    const clear = function () {
+      if (!d) return;
+      if (d.ghost) d.ghost.remove();
+      if (d.unit) { R.ui.form = !!self.form && self.movable(self.sel); R.ui.hover = null; R.ui.buyWide = false; }
+      const c = bag.querySelector('.cell.dropt'); if (c) c.classList.remove('dropt');
+      d = null;
+    };
+    const cellAt = function (e) { const t = document.elementFromPoint(e.clientX, e.clientY); return t && t.closest ? t.closest('#bag .cell[data-slot]') : null; };
+    const postAt = function (e) {
+      const rc = self.el.cv.getBoundingClientRect();
+      if (e.clientX < rc.left || e.clientX > rc.right || e.clientY < rc.top || e.clientY > rc.bottom) return null;
+      const t = document.elementFromPoint(e.clientX, e.clientY);
+      if (t && t.closest && t.closest('#overlay .fb, #overlay .pop')) return null;      // over the stop's own buttons: not a drop
+      const q = self.fieldXY(e); return R.slotAt(q.x, q.y);
+    };
+    ov.addEventListener('pointerdown', function (e) {
+      const b = e.target.closest ? e.target.closest('.fb.ware[data-k]') : null;
+      if (!b || e.button > 0 || self.g.state !== 'poi' || self.form) return;
+      const k = b.dataset.k, kind = k.charAt(0);
+      if ((kind !== 'c' && kind !== 'u') || isNaN(+k.slice(1))) return;
+      const im0 = b.querySelector('img');
+      d = { k: k, i: +k.slice(1), unit: kind === 'u', x: e.clientX, y: e.clientY, moved: false, ghost: null, el: b, rc: b.getBoundingClientRect(), src: im0 ? im0.src : '' };
+    });
+    document.addEventListener('pointermove', function (e) {
+      if (!d) return;
+      if (!d.moved) {
+        if (Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) <= 9) return;
+        d.moved = true; self.showTip(null);
+        const im = d.el.querySelector('img');
+        if (im) { d.ghost = im.cloneNode(); d.ghost.className = 'bagghost'; const r = im.getBoundingClientRect(); d.ghost.style.width = r.width + 'px'; d.ghost.style.height = r.height + 'px'; document.body.appendChild(d.ghost); }
+        if (d.unit) { const m = self.g.muster, o = m && m.offers[d.i]; R.ui.buyWide = !!(o && G.UNITS[o.unit].wide); R.ui.form = true; }
+      }
+      if (d.ghost) { d.ghost.style.left = e.clientX + 'px'; d.ghost.style.top = e.clientY + 'px'; }
+      if (d.unit) R.ui.hover = postAt(e);
+      else { const c = cellAt(e), was = bag.querySelector('.cell.dropt'); if (was && was !== c) was.classList.remove('dropt'); if (c) c.classList.add('dropt'); }
+    });
+    const up = function (e) {
+      if (!d) return;
+      const was = d, g = self.g, it = self.stopItems && self.stopItems[was.k];
+      const cell = !was.unit && was.moved ? cellAt(e) : null, post = was.unit && was.moved ? postAt(e) : null;
+      clear();
+      if (!was.moved) return;                                      // a click: the button's own handler has it
+      // the click that follows a drag let go over the same button must not also open its card
+      const eat = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
+      document.addEventListener('click', eat, true); setTimeout(function () { document.removeEventListener('click', eat, true); }, 0);
+      if (!it || g.state !== 'poi' || (!cell && !post)) return;    // let go anywhere else: nothing is bought
+      if (it.why) { self.toast(it.why, 'bad'); A.play('deny', 0); return; }
+      if (was.unit) {
+        const m = g.fight ? null : g.muster, n = g.run.roster.length;
+        if (!m || !self.did(g.buyUnit(m, was.i), 'ui_recruit')) return;
+        const u = g.run.roster[g.run.roster.length - 1];
+        if (u && g.run.roster.length > n) { g.setSlot(u, post.c, post.r); g.enterLeft(u); A.play('ui_drop', 0); g.save(); self.flyHire(was.rc, was.src); }
+      } else {
+        const p = g.panels[0], o = p && p.cons && p.cons[was.i];
+        if (!o) return;
+        const had = (g.run.cons[o.id] || 0) > 0;
+        if (!self.did(g.buyCons(p, was.i))) return;
+        if (!had) { const s = g.syncSlots(), from = s.indexOf(o.id), to = +cell.dataset.slot; if (from >= 0 && from !== to && g.moveSlot(from, to)) g.save(); }
+        self.bagSig = null; self.renderBag();
+        self.fly(was.rc, bag.querySelector('.cell[data-id="' + o.id + '"]'), was.src);
+      }
+      self.stopSel = null;
+      if (g.state === 'poi') self.stopView();
+    };
+    document.addEventListener('pointerup', up);
+    document.addEventListener('pointercancel', function () { clear(); });
+    // a picture must not start the browser's own image drag: that would cancel ours
+    ov.addEventListener('dragstart', function (e) { e.preventDefault(); });
   };
   // put the buttons that belong to a soldier over that soldier, and the open card beside its button
   P.placeStop = function () {
@@ -13037,7 +13231,7 @@ drum() { /* the drum is part of the music now */ },
   // 1x, 2x, 3x, then a halt; at a stop nothing moves, so there it only picks the speed
   P.cyclePace = function () { if (this.g.run && !this.modalOpen) this.speed = this.speed >= this.maxSpeed ? 1 : this.speed + 1; };
   P.paceIcon = function () {
-    const halt = (this.paused || this.form) && this.g.state === 'march', k = 'p' + Math.max(1, Math.min(3, this.speed)) + (halt ? 'h' : '');
+    const halt = (this.paused || this.halt) && this.g.state === 'march', k = 'p' + Math.max(1, Math.min(3, this.speed)) + (halt ? 'h' : '');
     if (k === this.paceKey) return;
     this.paceKey = k;
     $('bpace').innerHTML = ICON['p' + Math.max(1, Math.min(3, this.speed))];
@@ -13261,8 +13455,8 @@ drum() { /* the drum is part of the music now */ },
 
   // advance the world by dt real seconds
   function advance(dt) {
-    if (game.state === 'march' && !ui.paused && !ui.form && R.hold) acc = 0;      // the lord's entrance: the fight holds its breath
-    else if (game.state === 'march' && !ui.paused && !ui.form) {
+    if (game.state === 'march' && !ui.paused && !ui.halt && R.hold) acc = 0;      // the lord's entrance: the fight holds its breath
+    else if (game.state === 'march' && !ui.paused && !ui.halt) {
       acc += dt * ui.speed;
       let n = 0;
       const maxN = Math.max(4, Math.ceil(ui.speed * 6) + 1);      // enough steps to keep full pace down to 10 frames a second
@@ -13271,7 +13465,7 @@ drum() { /* the drum is part of the music now */ },
         if (game.state !== 'march') { acc = 0; break; }
       }
       if (acc > STEP * 3) acc = 0;                 // the machine cannot keep up: drop time rather than spiral
-    } else if (game.sim && (game.state === 'poi' || (game.state === 'march' && ui.form && !game.sim.combat))) game.settle(dt);   // halted or paused in a lull: the ranks still re-form as posts are edited
+    } else if (game.sim && (game.state === 'poi' || (game.state === 'march' && ui.halt && !game.sim.combat))) game.settle(dt);   // halted or paused in a lull: the ranks still re-form as posts are edited
     if (ui.auto && game.run) {
       if (!bot || botRun !== game.run) { bot = new G.Bot(game, { skill: qs.get('skill') === null ? 1 : +qs.get('skill') }); botRun = game.run; }
       if (game.state === 'march') { botT += dt; if (botT > 0.25) { botT = 0; bot.tick(); } }
@@ -13288,8 +13482,8 @@ drum() { /* the drum is part of the music now */ },
     advance(dt);
     const t1 = performance.now();
     R.consumeFx();
-    R.acc = game.state === 'march' && !ui.paused && !ui.form ? Math.min(acc, STEP) : 0;   // time the world still owes the screen: the ground glides on by that much
-    R.draw((ui.paused || ui.form) && game.state === 'march' ? 0 : dt);
+    R.acc = game.state === 'march' && !ui.paused && !ui.halt ? Math.min(acc, STEP) : 0;   // time the world still owes the screen: the ground glides on by that much
+    R.draw((ui.paused || ui.halt) && game.state === 'march' ? 0 : dt);
     ui.update(dt);
     const t2 = performance.now();
     perf.sim += t1 - t0; perf.draw += t2 - t1; perf.n++;

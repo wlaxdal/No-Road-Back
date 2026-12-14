@@ -28,6 +28,7 @@
     field: 'No enemy has reached the field yet.',
     noneed: 'Nobody needs it right now.',
     noneed1: 'That soldier has no scars to mend.',
+    noneed2: 'That soldier is not hurt.',
     active: 'Already in effect.',
     march: 'Only on the open road, with most of the stage still ahead.',
     pact: 'Your pact forbids these items until it is fulfilled.',
@@ -375,7 +376,7 @@
     renderEffects() {
       const g = this.g, sim = g.sim, run = g.run, rows = [];
       for (const id in sim.boons) rows.push(['boon:' + id, G.CONSUMABLES[id].name, Math.ceil(sim.boons[id]) + 's', '', Math.min(1, sim.boons[id] / G.CONSUMABLES[id].dur)]);
-      for (const id in run.stage) rows.push(['cons:' + id, G.CONSUMABLES[id].name, 'this stage', 'stage', 0]);
+      for (const id in run.stage) rows.push(['cons:' + id, G.CONSUMABLES[id].name, 'this road', 'stage', 0]);
       for (const u of run.roster) if (u.temp) rows.push(['unit:' + u.id, 'Sellsword ' + u.name, 'this stage', 'stage', 0]);
       const m = run.mods || {};
       if (m.ambush > 0) rows.push(['mod:ambush', 'Hunted', m.ambush + (m.ambush > 1 ? ' stages' : ' stage'), 'mod', 0]);
@@ -433,7 +434,7 @@
       const form = !!u && !noPause && !this.auto && this.canForm() && (g.state === 'march' || this.movable(u));
       this.form = form; ui.form = form && this.movable(u);
       this.el.formhint.classList.toggle('hidden', !form);
-      if (form) this.el.formhint.innerHTML = '<span><b>Paused</b> &mdash; ' + (ui.form ? 'click or drag to a post, or to another soldier to trade places.' : 'this one cannot be moved.') + '</span><button class="btn small primary">Done</button>';
+      if (form) this.el.formhint.innerHTML = '<span>' + (ui.form ? 'Click or drag to a post, or to another soldier to trade places.' : 'This one cannot be moved.') + '</span><button class="btn small primary">Done</button>';
       if (g.state === 'poi') {
         if (form) this.el.overlay.classList.add('ghost');            // the stop stays in view, out of the way, while the ranks are set
         else if (was) { g.save(); this.el.overlay.classList.remove('ghost'); this.refreshOverlay(); }
@@ -441,6 +442,8 @@
       this.renderSel();
     }
     exitForm() { if (this.sel) this.select(null); }
+    // the march only holds still while a soldier is actually being dragged to a new post, not while one is merely selected
+    get halt() { return this.form && !!this.R.ui.drag; }
     // a click on a unit of the field (or of the squad list), or on a post of the grid
     clickField(u, slot) {
       const g = this.g, s = this.sel;
@@ -544,7 +547,7 @@
         let h = '<h4>' + c.name + '</h4><div class="tsub" style="color:' + G.CONS_CATS[c.cat].col + '">' + G.CONS_CATS[c.cat].name + ' &middot; ' + c.tag + '</div><div>' + c.desc + '</div>';
         if (kind === 'boon') return h + '<div class="ok">In effect for ' + Math.ceil(g.sim.boons[id] || 0) + 's more.</div>';
         if (g.run.stage[id]) h += '<div class="ok">In effect until the next stop.</div>';
-        if (n > 0) { const why = g.itemBlock(id); h += why ? '<div class="why">' + WHY[why] + '</div>' : '<div class="ok">' + (c.target ? 'Click to use on your most scarred soldier, or drag it onto a soldier to use it on that one.' : 'Click to use, or drag it onto the field.') + '</div>'; }
+        if (n > 0) { const why = g.itemBlock(id); h += why ? '<div class="why">' + WHY[why] + '</div>' : '<div class="ok">' + (c.target ? 'Click to use on your most ' + (id === 'sip' ? 'wounded' : 'scarred') + ' soldier, or drag it onto a soldier to use it on that one.' : 'Click to use, or drag it onto the field.') + '</div>'; }
         return h;
       }
       if (kind === 'mod') {

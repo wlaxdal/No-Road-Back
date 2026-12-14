@@ -11,7 +11,7 @@
     GUARD_SHARE: 0.24,      // share of a stage's threat that waits at its end, led by a champion
     MIN_CALM: 5,          // after the field is cleared, nothing new is sprung for at least this long
     SATCHEL: 12,            // cells in the backpack: each holds one kind of item
-    STACK: 5,               // how many of one item fit in a cell
+    STACK: Infinity,        // how many of one item fit in a cell: no limit, only the cells are counted
     START_CAP: 8, MAX_CAP: 24, ITEM_COST: 0.07,
     B0: 22, B1: 0.9, B2: 0.07, BG: 1.045, HPG: 1.02, DMGG: 1.012, G0: 60, G1: 11,
     budget: function (n) { return (BAL.B0 + BAL.B1 * n + BAL.B2 * n * n) * Math.pow(BAL.BG, n); },   // enemy threat budget of stage n (more bodies)
@@ -20,7 +20,7 @@
     itemCost: function (n) { const late = 1 + BAL.ITEM_COST * n; return n >= 8 ? late : 0.6 + (1 + BAL.ITEM_COST * 8 - 0.6) * n / 8; },             // shop prices of items rise with every stage
     gold: function (n) { return BAL.G0 + BAL.G1 * n; },                   // expected gold dropped over stage n
     maxUnits: function (n) { return Math.min(130, 36 + n * 3); },         // body-count cap per leg (excess budget makes each enemy tougher)
-    MUSTER: 4, MUSTER_COST: 1.3,              // soldiers offered for hire at every stop
+    QUICK_MARCH: 2.6, MUSTER: 4, MUSTER_COST: 1.3,              // soldiers offered for hire at every stop
     DANGER: [0.8, 1.0, 1.3], DANGER_GOLD: [0.85, 1.0, 1.25],
     BOSS_SHARE: 0.42,       // a boss is worth this share of its leg's whole threat budget...
     BOSS_HP: 2.1,          // ...skewed towards toughness, so the fight lasts
@@ -55,7 +55,7 @@
     toast(text, kind) { this.fire('toast', text, kind || ''); }
     g(k) { return this.gsum[k] || 0; }
     get cap() { return Math.min(BAL.MAX_CAP, this.run.cap + this.g('cap') + (this.run.capExtra || 0)); }
-    get biome() { return G.landAt(this.run.biome, this.run.lands); }
+    get biome() { return G.landAt(this.run.biome, this.run.lands, this.run.landLock); }
     get leagues() { return this.run.dist / CFG.LEAGUE; }
 
     refreshRelics() {
@@ -164,7 +164,7 @@
           }
         } while ((units.length < 3 || out.some(o => o.units.slice().sort().join() === units.slice().sort().join())) && guard++ < 60);
         units.sort((a, b) => G.UNITS[b].cost - G.UNITS[a].cost);
-        out.push({ id: 'c' + k, name: 'Company ' + (k + 1), units, gold: BAL.START_VALUE - spent, value: BAL.START_VALUE, relic: null, kit: null });
+        out.push({ id: 'c' + k, name: 'Company ' + (k + 1), units, gold: BAL.START_VALUE - spent, value: BAL.START_VALUE, relic: null, kit: { sip: 1, bandage: 1 } });      // every company sets out with one draught and one roll of bandages
       }
       return out;
     }
@@ -172,7 +172,7 @@
       seed = (seed || (Date.now() & 0x7fffffff)) >>> 0;
       G.rng = new U.RNG(seed ^ 0x9e3779b9);
       this.run = {
-        seed, rng: new U.RNG(seed), lands: (function () { const r = new U.RNG(seed ^ 0x51ed27); return G.BIOMES.map(function () { return r.next() < 0.5 ? 1 : 0; }); })(), gold: wb.gold, cap: BAL.START_CAP, relics: [], cons: Object.assign({}, wb.kit || {}), stage: {}, renown: 0,
+        seed, rng: new U.RNG(seed), lands: (function () { const r = new U.RNG(seed ^ 0x51ed27); return G.BIOMES.map(function () { return r.next() < 0.5 ? 1 : 0; }); })(), landLock: G.devLands ? G.devLands() : null, gold: wb.gold, cap: BAL.START_CAP, relics: [], cons: Object.assign({}, wb.kit || {}), stage: {}, renown: 0,
         roster: [], fallen: [], legsDone: 0, biome: 0, cycle: 0, dist: 0, time: 0, kills: 0, goldEarned: 0, lost: 0, bosses: 0, recruited: 0, capBought: 0,
         debt: null, invest: null, mods: {}, bless: { dmg: 0, hp: 0, as: 0 }, warband: wb.id, lastPoi: [], usedEvents: [], phoenixUsed: false, champs: 0,
       };
@@ -203,7 +203,13 @@
       u.hp = u.maxHp;
       this.updateFrontRow();
       if (!quiet) this.toast(name + ' the ' + u.def.name + ' joins the march', 'good');
+      if (this.state === 'poi') this.enterLeft(u);
       return u;
+    }
+    // a soldier who joins at a stop walks in from the left edge of the field to their post
+    enterLeft(u) {
+      const p = {}; this.sim.slotPos(u, p);
+      u.x = this.sim.anchor.x - 470 - (u.r || 12); u.y = p.y; u.face = 0;
     }
     pickName() {
       const used = this.run.roster.map(u => u.name);
@@ -320,12 +326,12 @@
         const shares = [];
         let tot = 0;
         for (let i = 0; i < count; i++) { const sh = 0.75 + rng.next() * 0.5; shares.push(sh); tot += sh; }
-        // where along the stage each warband waits is rolled afresh for every stage of every march: they may come
-        // early or late, far apart or hard on each other's heels (in the first stages they keep some distance)
-        const a0 = L * 0.05, a1 = Math.max(a0, endAt - 300);
-        const ats = [];
-        for (let i = 0; i < count; i++) ats.push(rng.range(a0, a1));
-        ats.sort((x, y) => x - y);
+        // where along the stage each warband waits is rolled afresh for every stage of every march, but they are
+        // spread along it: the road is cut into as many stretches as there are warbands and each waits somewhere in
+        // the first three quarters of its own, so the first comes early and the march is never long without a fight
+        const a0 = L * 0.04, a1 = Math.max(a0, endAt - 300);
+        const ats = [], seg = (a1 - a0) / count;
+        for (let i = 0; i < count; i++) ats.push(a0 + seg * (i + rng.range(0, 0.75)));
         const gap = L * (n < 3 ? 0.13 : n < 8 ? 0.07 : 0.03);
         for (let i = 1; i < count; i++) if (ats[i] - ats[i - 1] < gap) ats[i] = Math.min(a1, ats[i - 1] + gap);
         let gotWarband = false;
@@ -600,13 +606,18 @@
       // still as full as the opening pack made it), or at once when only a few foes are left.
       const atEnd = leg.dist >= leg.length;
       let busy = sim.enemyCount > 0, pending = false;
+      // with nobody hurt there is nothing to wait for, and the column steps out at a quick march; while anyone is still
+      // getting their health back (or lying where they fell) it keeps its usual pace
+      let hale = !busy && !sim.combat && !sim.downed.length;
+      if (hale) for (const u of sim.units) if (u.team === 0 && !u.dead && !u.summon && !u.noRegen && u.hp < u.maxHp * 0.995) { hale = false; break; }
+      sim.quick = hale ? BAL.QUICK_MARCH : 1;
       for (let i = 0; i < leg.waves.length; i++) { const w = leg.waves[i]; if (w.triggered && !w.spawned) { busy = true; break; } }
       const hold = busy || sim.calmT < (atEnd ? 1.5 : BAL.MIN_CALM);
       let allSpawned = true;
       for (let i = 0; i < leg.waves.length; i++) {
         const w = leg.waves[i];
         if (!w.triggered) {
-          if ((leg.dist >= w.at || atEnd) && !hold && !busy) { w.triggered = true; w.t = 0; w.next = 0; busy = true; } else { allSpawned = false; continue; }
+          if ((leg.dist >= w.at || atEnd) && !hold && !busy) { w.triggered = true; sim.quick = 1; w.t = 0; w.next = 0; busy = true; } else { allSpawned = false; continue; }
         }
         if (!w.spawned) {
           w.t += dt;

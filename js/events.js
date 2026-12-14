@@ -25,6 +25,8 @@
     return g.run.rng.pick(ids);
   }
   function best(g) { let b = g.run.roster[0]; for (const u of g.run.roster) if ((u.forge || 0) * 1000 + u.maxHp > (b.forge || 0) * 1000 + b.maxHp) b = u; return b; }
+  function dies(g) { const u = weakest(g); return u ? u.name + ' the ' + u.def.name + ' dies (your cheapest soldier)' : 'Your cheapest soldier dies'; }
+  function gain(g, amt) { return '+' + Math.round(amt * (1 + g.g('gold'))) + ' gold, right away'; }
   function weakest(g) { let b = g.run.roster[0]; for (const u of g.run.roster) if ((u.def.cost || 0) * (1 + (u.forge || 0) * 0.2) < (b.def.cost || 0) * (1 + (b.forge || 0) * 0.2)) b = u; return b; }
   function killUnit(g, u) {
     g.run.lost++;
@@ -280,7 +282,7 @@
     text: 'His eyebrows are gone and his hut is on fire, a little. He seems delighted to have visitors.',
     choices: function (g) {
       return [
-        { label: 'Buy a field kit', hint: '-45 gold. 2 Bandages, an Elixir of Purity and a Healing Draught.', dis: g.run.gold < 45 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 45; g.addCons('bandage', 2); g.addCons('elixir', 1); g.addCons('draught', 1); return 'He throws in a jar of something green "for luck". You bury it.'; } },
+        { label: 'Buy a field kit', hint: '-45 gold. 2 Bandages, an Elixir of Purity and a Healing Scroll.', dis: g.run.gold < 45 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 45; g.addCons('bandage', 2); g.addCons('elixir', 1); g.addCons('draught', 1); return 'He throws in a jar of something green "for luck". You bury it.'; } },
         { label: 'Volunteer a test subject', hint: '50%: tempered twice (+20% damage, +20% max health, +12 armor). 50%: hexed and maimed.', go: function (g) {
           const u = randUnits(g, 1)[0];
           if (g.run.rng.chance(0.5)) { g.temper(u, 2); return u.name + ' drinks the blue one. For a moment their eyes glow. Then they smile.'; }
@@ -343,10 +345,11 @@
     title: 'Shrine of the Red Mother', w: 0, icon: 'shrine',
     text: 'A basalt idol, its lap stained black. She gives strength to those who bleed for it.',
     choices: function (g) {
+      const price = 60 + 4 * N(g);
       return [
-        { label: 'Offer blood', hint: 'Every unit is scarred (10%). All units deal +8% damage forever.', go: function (g) { scarAll(g, 0.1); g.run.bless.dmg += 0.08; g.refreshRelics(); return 'One by one they open their palms over the bowl. The idol\'s eyes are wet.'; } },
-        { label: 'Offer a life', hint: 'Your weakest soldier dies. All units deal +10% damage forever.', dis: g.run.roster.length < 3 ? 'Too few to spare' : null, go: function (g) { const u = weakest(g); const nm = u.name + ' the ' + u.def.name; killUnit(g, u); bless(g, 'dmg', 0.1); return nm + ' walks to the altar without being asked. The rest of you will remember what you learned today.'; } },
-        leave(),
+        { label: 'Offer blood', pic: '&#9829;', col: '#ff8a80', sub: '+8% damage for every soldier, for the rest of the march', bad: 'Every soldier is scarred: -10% max health until mended', hint: 'Every unit is scarred (10%). All units deal +8% damage forever.', go: function (g) { scarAll(g, 0.1); g.run.bless.dmg += 0.08; g.refreshRelics(); return 'One by one they open their palms over the bowl. The idol\'s eyes are wet.'; } },
+        { label: 'Offer a life', pic: '&#9760;', col: '#e8e0d0', sub: '+10% damage for every soldier, for the rest of the march', bad: dies(g), hint: 'Your weakest soldier dies. All units deal +10% damage forever.', dis: g.run.roster.length < 3 ? 'Too few to spare' : null, go: function (g) { const u = weakest(g); const nm = u.name + ' the ' + u.def.name; killUnit(g, u); bless(g, 'dmg', 0.1); return nm + ' walks to the altar without being asked. The rest of you will remember what you learned today.'; } },
+        { label: 'Offer gold', pic: '&#9679;', col: '#f0c860', sub: '+6% damage for every soldier, for the rest of the march', cost: price, hint: '-' + price + ' gold. All units deal +6% damage forever.', dis: g.run.gold < price ? 'Not enough gold' : null, go: function (g) { g.run.gold -= price; bless(g, 'dmg', 0.06); return 'The coins sink into the bowl as if it were deeper than it looks.'; } },
       ];
     },
   };
@@ -366,10 +369,9 @@
     text: 'A grinning brass face with a slot for a mouth. It gives fair weight for whatever it is fed, and it never cheats.',
     choices: function (g) {
       return [
-        { label: 'Feed it 60 gold', hint: '-60 gold. +1 renown.', dis: g.run.gold < 60 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 60; g.addRenown(1); return 'It laughs until the hills ring, and by morning the story is ahead of you on the road: +1 renown.'; } },
-        { label: 'Buy its blessing', hint: '-50 gold. All units gain +4% max health forever.', dis: g.run.gold < 50 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 50; g.run.bless.hp += 0.04; g.refreshRelics(); return 'It swallows, and warmth settles into your bones and stays.'; } },
-        { label: 'Hold out your hand', hint: 'About ' + (30 + 3 * N(g)) + ' gold.', go: function (g) { return 'It spits a neat stack of coin into your palm: ' + purse(g, 30 + 3 * N(g)) + '.'; } },
-        leave(),
+        { label: 'Feed it', pic: '&#9733;', col: '#f0c860', sub: '+1 renown, towards the next squad place', cost: 60, hint: '-60 gold. +1 renown.', dis: g.run.gold < 60 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 60; g.addRenown(1); return 'It laughs until the hills ring, and by morning the story is ahead of you on the road: +1 renown.'; } },
+        { label: 'Buy its blessing', pic: '&#9829;', col: '#a9e0b2', sub: '+4% max health for every soldier, for the rest of the march', cost: 50, hint: '-50 gold. All units gain +4% max health forever.', dis: g.run.gold < 50 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 50; g.run.bless.hp += 0.04; g.refreshRelics(); return 'It swallows, and warmth settles into your bones and stays.'; } },
+        { label: 'Hold out your hand', pic: '&#9679;', col: '#f0c860', sub: gain(g, 30 + 3 * N(g)), hint: 'About ' + (30 + 3 * N(g)) + ' gold.', go: function (g) { return 'It spits a neat stack of coin into your palm: ' + purse(g, 30 + 3 * N(g)) + '.'; } },
       ];
     },
   };
@@ -379,9 +381,9 @@
     choices: function (g) {
       const price = 50 + 3 * N(g);
       return [
-        { label: 'Keep the night vigil', hint: 'Every unit is scarred (6%). All units attack 4% faster forever.', go: function (g) { scarAll(g, 0.06); bless(g, 'as', 0.04); return 'No sleep. No fire. At dawn they are harder, and more tired.'; } },
-        { label: 'Swear the Vanguard\'s Oath', hint: '-' + price + ' gold. All units attack 6% faster forever.', dis: g.run.gold < price ? 'Not enough gold' : null, go: function (g) { g.run.gold -= price; g.run.bless.as += 0.06; g.refreshRelics(); return 'You leave your gold among the swords. Your soldiers\' hands feel lighter.'; } },
-        leave(),
+        { label: 'Keep the vigil', pic: '&#9790;', col: '#b8c8f0', sub: '+4% attack speed for every soldier, for the rest of the march', bad: 'Every soldier is scarred: -6% max health until mended', hint: 'Every unit is scarred (6%). All units attack 4% faster forever.', go: function (g) { scarAll(g, 0.06); bless(g, 'as', 0.04); return 'No sleep. No fire. At dawn they are harder, and more tired.'; } },
+        { label: 'Swear the oath', pic: '&#9889;', col: '#f0c860', sub: '+6% attack speed for every soldier, for the rest of the march', cost: price, hint: '-' + price + ' gold. All units attack 6% faster forever.', dis: g.run.gold < price ? 'Not enough gold' : null, go: function (g) { g.run.gold -= price; g.run.bless.as += 0.06; g.refreshRelics(); return 'You leave your gold among the swords. Your soldiers\' hands feel lighter.'; } },
+        { label: 'Blood the swords', pic: '&#9760;', col: '#e8e0d0', sub: '+8% attack speed for every soldier, for the rest of the march', bad: dies(g), hint: 'Your weakest soldier dies. All units attack 8% faster forever.', dis: g.run.roster.length < 3 ? 'Too few to spare' : null, go: function (g) { const u = weakest(g); const nm = u.name + ' the ' + u.def.name; killUnit(g, u); bless(g, 'as', 0.08); return nm + ' kneels among the swords. They are not rusted any more.'; } },
       ];
     },
   };
@@ -394,24 +396,31 @@
     choices: function (g, poi) {
       const out = poi.d.pacts.map(function (id) {
         const d = G.RELICS[id];
-        return { label: 'Swear the ' + d.name, hint: d.desc, go: function (g) { g.addRelic(id, true); return 'The stone drinks your oath. ' + d.desc; } };
+        const m = /^Burden \((\d+) stages\): (.*?)\. Then: (.*?)\.?$/.exec(d.desc);
+        return { label: d.name, relic: id, sub: m ? m[3].charAt(0).toUpperCase() + m[3].slice(1) : 'Pact', bad: m ? m[2] + ' for ' + m[1] + ' stages' : '', hint: d.desc, go: function (g) { g.addRelic(id, true); return 'The stone drinks your oath. ' + d.desc; } };
       });
-      out.push(leave('Swear nothing'));
       return out;
     },
   };
   EV.lair = {
     title: 'The Monster\'s Lair', w: 0, icon: 'skull',
     text: 'Gnawed bones, a reek of old blood, and - deeper in - the unmistakable gleam of a hoard. Whatever lives here is home.',
-    choices: function () {
+    choices: function (g) {
+      const loot = 50 + 6 * N(g);
       return [
-        { label: 'Attack the lair', hint: 'Fight a champion and its pack now. Reward: choose a relic.', go: function (g) {
+        { label: 'Attack the lair', pic: '&#9876;', col: '#ffb0a0', sub: 'Choose a relic or gold', bad: 'Fight a champion', hint: 'Fight a champion and its pack now. Reward: choose a relic.', go: function (g) {
           g.fight = { type: 'elite', mul: 0.6, gold: 0.4 };
           const rel = g.randomRelic(null, 2);
           g.panels.splice(1, 0, g.makeReward('The Hoard', 'The beast is dead. Its hoard is yours - what you can carry of it.', [{ kind: 'relic', id: rel[0] }, { kind: 'relic', id: rel[1] }, { kind: 'gold', amt: 80 + 10 * N(g) }]));
           return 'You form up and advance into the dark.';
         } },
-        leave('Leave it sleeping'),
+        { label: 'Wake the whole den', pic: '&#9760;', col: '#e8e0d0', sub: 'Choose 1 of 3 relics', bad: 'A far larger fight', hint: 'Fight a champion and a far larger pack now. Reward: choose one of three relics.', go: function (g) {
+          g.fight = { type: 'elite', mul: 1, gold: 0.6 };
+          const rel = g.randomRelic(null, 3);
+          g.panels.splice(1, 0, g.makeReward('The Hoard', 'The den is silent. All of its hoard is yours - what you can carry of it.', rel.map(function (id) { return { kind: 'relic', id: id }; })));
+          return 'You beat your shields until the whole hill answers.';
+        } },
+        { label: 'Rob it quietly', pic: '&#9679;', col: '#f0c860', sub: gain(g, loot), bad: '2 random soldiers are scarred: -15% max health until mended', hint: 'About ' + loot + ' gold. Two soldiers are scarred (15%).', go: function (g) { for (const u of randUnits(g, 2)) scarUnit(g, u, 0.15); return 'In and out with ' + purse(g, loot) + ', and something\'s claws across two backs.'; } },
       ];
     },
   };
@@ -420,10 +429,9 @@
     text: 'A fat man under a parasol, flanked by four guards and a clerk. "Gold grows, commander, if you are patient. Or it can arrive early, if you are not."',
     choices: function (g) {
       return [
-        { label: 'Invest 50 gold', hint: 'Receive 100 gold in 4 stages.', dis: g.run.invest ? 'You already hold an investment' : g.run.gold < 50 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 50; g.run.invest = { amt: 100, due: N(g) + 4 }; return 'The clerk writes. "A pleasure."'; } },
-        { label: 'Invest 120 gold', hint: 'Receive 270 gold in 5 stages.', dis: g.run.invest ? 'You already hold an investment' : g.run.gold < 120 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 120; g.run.invest = { amt: 270, due: N(g) + 5 }; return 'The clerk writes. "A great pleasure."'; } },
-        { label: 'Borrow 100 gold', hint: 'Owe 150 gold in 4 stages - or the collectors come.', dis: g.run.debt ? 'You already owe a debt' : null, go: function (g) { g.run.gold += 100; g.run.debt = { amt: 150, due: N(g) + 4 }; return 'The gold is warm from his hand. His smile is not.'; } },
-        leave('Decline'),
+        { label: 'Invest 50', pic: '&#9679;', col: '#9ce0a4', sub: '100 gold in 4 stages', cost: 50, hint: 'Receive 100 gold in 4 stages.', dis: g.run.invest ? 'You already hold an investment' : g.run.gold < 50 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 50; g.run.invest = { amt: 100, due: N(g) + 4 }; return 'The clerk writes. "A pleasure."'; } },
+        { label: 'Invest 120', pic: '&#9679;', col: '#9ce0a4', sub: '270 gold in 5 stages', cost: 120, hint: 'Receive 270 gold in 5 stages.', dis: g.run.invest ? 'You already hold an investment' : g.run.gold < 120 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 120; g.run.invest = { amt: 270, due: N(g) + 5 }; return 'The clerk writes. "A great pleasure."'; } },
+        { label: 'Borrow 100', pic: '&#9679;', col: '#ff9a94', sub: '+100 gold now', bad: 'Owe 150 in 4 stages', hint: 'Owe 150 gold in 4 stages - or the collectors come.', dis: g.run.debt ? 'You already owe a debt' : null, go: function (g) { g.run.gold += 100; g.run.debt = { amt: 150, due: N(g) + 4 }; return 'The gold is warm from his hand. His smile is not.'; } },
       ];
     },
   };
@@ -447,6 +455,8 @@
     const e = EV[poi.ev];
     return { title: e.title, icon: e.icon || 'question', text: typeof e.text === 'function' ? e.text(this, poi) : e.text, choices: e.choices(this, poi) };
   };
+  // shrines, the altar, the lair and the moneylender are an offer, not a halt: the roads onward stand open beside their three choices
+  G.freeEvent = function (ev) { return ev === 'altar' || ev === 'lair' || ev === 'moneylender' || (ev || '').indexOf('shrine_') === 0; };
   P.eventChoose = function (poi, i) {
     if (poi.done) return false;
     const c = EV[poi.ev].choices(this, poi)[i];

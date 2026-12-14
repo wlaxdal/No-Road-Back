@@ -361,6 +361,12 @@
       path(function () { c.moveTo(27.5, 44.5); c.quadraticCurveTo(32, 47.5, 36.5, 44.5); }, null, INK, 1.2);
       both(function () { poly([29.2, 45.4, 29.8, 48.4, 31, 45.9], '#ffffff', INK, 0.8); });
     },
+    tiger: function (k, P) {                          // the bear's broad face in a striped coat
+      BEAST.bear(k, P);
+      const st = P.trim || '#1c1410';
+      line([32, 15, 32, 22], st, 2); line([27, 16.5, 28.5, 22], st, 1.8); line([37, 16.5, 35.5, 22], st, 1.8);
+      both(function () { line([14, 30, 20, 31.5], st, 1.8); line([14.5, 36, 20, 36], st, 1.8); line([17, 42, 21.5, 40.5], st, 1.6); });
+    },
     spider: function (k, P) {
       const col = P.cloth, sp = k.sp || {}, ab = sp.abd || 1;
       both(function () { for (let i = 0; i < 4; i++) { const y = 26 + i * 6; line([24, y + 4, 12 - i, y - 10 + i * 3, 2.5 + i, y + 6 + i * 4], INK, 3.4); line([24, y + 4, 12 - i, y - 10 + i * 3, 2.5 + i, y + 6 + i * 4], dk(col, 0.15), 1.7); } });
@@ -500,7 +506,7 @@
     if (!cu) return human(k, P);
     switch (cu) {
       case 'hound': case 'wolf': return BEAST.canine(k, P);
-      case 'ox': case 'mammoth': case 'boar': case 'bear': case 'toad': case 'wisp': case 'elemental': case 'golem': case 'treant': case 'eye': case 'dragon': case 'phoenix': case 'griffin': case 'ballista': case 'bombard': case 'spider': return BEAST[cu](k, P);
+      case 'ox': case 'mammoth': case 'boar': case 'bear': case 'tiger': case 'toad': case 'wisp': case 'elemental': case 'golem': case 'treant': case 'eye': case 'dragon': case 'phoenix': case 'griffin': case 'ballista': case 'bombard': case 'spider': return BEAST[cu](k, P);
       case 'knight': return human(SUB.knightRider, P);
       case 'mount': { const rk = SUB[k.mount.rider] || k; P.cloth = rk.cloth; P.trim = rk.trim; return human(rk, P); }
       case 'winged': wings(k, P); return human(k, P, { noGlow: true });

@@ -29,7 +29,7 @@ then visit http://localhost:5173.
 - Wounds leave **scars** (lost maximum health) and **afflictions**. A soldier struck down gets back up after the battle, scarred and injured; struck down while gravely scarred, they die for good.
 - Mending is scarce: Healers (gold), Campsites (rest), the Sanctuary after each lord, and bandages, kits and elixirs from the backpack.
 - **Renown** raises squad capacity, slowly: champions give 1, stage guardians 2, lords 4, and each new place costs more than the last (10, 14, 18 ...). Renown stops at 15 soldiers. Beyond that only rare relics, pacts and one rare event add capacity, up to 30 at the very most.
-- Soldiers do **not** gain experience or levels. The company grows by who you hire, what the Forge tempers (up to three times per soldier), relics, and permanent blessings from events and camp drill.
+- Soldiers do **not** gain experience or levels. The company grows by who you hire, relics, and permanent blessings from events and camp drill.
 - The enemy grows every stage; the march always ends eventually. The goal is distance.
 - Risk pays: perilous roads, cursed relics, pacts, investments, lairs and the moneylender all hurt now and pay later.
 

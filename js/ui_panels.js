@@ -182,13 +182,20 @@
     ['items.html', 'Item and relic pictures', 'The picture of every item and relic, large and at the sizes the game uses.'],
     ['effects.html', 'Effects', 'Combat effects and what each item looks like.'],
     ['sites.html', 'Sites', 'The places where stages end.']];
+  // which lands the next march crosses: the usual random mix, only the first seven, or only the seven newer ones
+  const LANDS_KEY = 'noroadback_devlands', LANDS_OPTS = [['', 'Default', 'random mix'], ['old', 'Original', 'first seven lands'], ['new', 'New', 'seven newer lands']];
+  G.devLands = function () { if (!DEV) return null; try { const v = localStorage.getItem(LANDS_KEY); return v === 'old' || v === 'new' ? v : null; } catch (e) { return null; } };
   P.openDev = function () {
     const self = this, g = this.g, inRun = !!g.run && g.state !== 'menu' && g.state !== 'over';
     this.openModal();
     this.el.modal.innerHTML = '<div class="panel narrow" style="width:460px"><div class="phead"><h2>Dev menu</h2><div class="sub">Each page opens in a new tab.</div></div><div class="pbody" style="display:flex;flex-direction:column;gap:9px">' +
       DEV_PAGES.map(function (p, i) { return '<button class="btn' + (i ? '' : ' primary') + '" data-a="page" data-i="' + i + '">' + p[1] + '<br><small style="font-weight:500;opacity:.8">' + p[2] + '</small></button>'; }).join('') +
+      '<div style="border-top:1px solid var(--line);padding-top:9px"><div style="font-weight:700;margin-bottom:6px">Lands for the next march</div><div style="display:flex;gap:7px">' +
+      LANDS_OPTS.map(function (o, i) { return '<button class="btn' + ((G.devLands() || '') === o[0] ? ' primary' : '') + '" style="flex:1" data-a="lands" data-i="' + i + '">' + o[1] + '<br><small style="font-weight:500;opacity:.8">' + o[2] + '</small></button>'; }).join('') +
+      '</div><div class="sub" style="margin-top:6px">Applies when a new march is started, and lasts for all of it. A march already under way keeps its lands.</div></div>' +
       '</div><div class="pfoot"><span class="sp"></span><button class="btn" data-a="close">Back</button></div></div>';
     this.mhandlers = {
+      lands: function (i) { const o = LANDS_OPTS[i]; try { if (o && o[0]) localStorage.setItem(LANDS_KEY, o[0]); else localStorage.removeItem(LANDS_KEY); } catch (e) { /* no storage: stays on default */ } self.openDev(); },
       page: function (i) { const p = DEV_PAGES[i]; if (p) window.open(p[0], '_blank'); },
       close: function () { if (inRun) self.openPause(); else self.closeModal(); },
     };
@@ -203,7 +210,7 @@
       '<h3>Wounds</h3><p>Health returns between battles, but every wound leaves a scar: part of the damage is lost from maximum health until mended. A soldier struck down gets back up after the battle - badly scarred and injured. A soldier struck down while gravely scarred (40% or more, red mark) dies for good.</p>' +
       '<h3>Mending</h3><p>Scars and afflictions are mended at Healers (for gold), Campsites (rest), the Sanctuary after each lord, or with Bandages, a Surgeon\'s Kit and Elixirs from your backpack.</p>' +
       '<h3>Stops</h3><p>Nothing at a stop opens a screen. Whoever can be hired stands on the road ahead of the column; what is for sale floats above it with its price; the roads onward are the signposts at the top. Click any of them once to see what it is, and again to buy, hire or set off.</p><h3>Roads</h3><p>Every signpost shows where the road leads and how dangerous it is: one dot for a quiet road, two for the king\'s road, three for a perilous one. Perilous roads bring more enemies and a champion, but pay more gold. Quiet roads are safer and poorer. What you risk early is what carries you far: the enemy grows stronger with every stage, whether you do or not.</p>' +
-      '<h3>Growing</h3><p>Soldiers do not level up: the company grows by who you hire, what the Forge tempers, the relics you carry and the blessings you earn. Your banner holds only so many: <b>renown</b> - earned by slaying champions (1), stage guardians (2) and lords (4) - raises squad capacity, slowly and only up to 15; each new place costs more than the last. Beyond that only rare relics, pacts and chance meetings add to it (30 at the very most). Hire from the Recruits waiting at every stop, temper arms at the Forge, collect relics. Cursed relics, pacts and investments hurt now and pay later.</p>' +
+      '<h3>Growing</h3><p>Soldiers do not level up: the company grows by who you hire, the relics you carry and the blessings you earn. Your banner holds only so many: <b>renown</b> - earned by slaying champions (1), stage guardians (2) and lords (4) - raises squad capacity, slowly and only up to 15; each new place costs more than the last. Beyond that only rare relics, pacts and chance meetings add to it (30 at the very most). Hire from the Recruits waiting at every stop, temper arms at the Forge, collect relics. Cursed relics, pacts and investments hurt now and pay later.</p>' +
       '<h3>Know your enemy</h3><p>Click any soldier or enemy on the field (or tap it) and the left sidebar shows everything about it: health, damage, abilities, traits and what ails it.</p>' +
       '<h3>The sidebars</h3><p>Left: your purse and relic count (click it for your relics, pacts and everything in effect), the squad - one cell per soldier, greyed cells are capacity you have not earned yet - and whoever is selected. Right: speed and pause, the menu, the backpack, then Dispatches (what has happened) and the damage meters, which rank your soldiers by damage dealt in this battle and over the whole march, split into attacks, abilities, burn and poison, summons and other, with healing done and damage taken beneath. The arrows beside the song title play the next or the last song of this land.</p>' +
       '<h3>Controls</h3><p>Space: pause &middot; F: speed &middot; Tab: warband &middot; D: damage meters &middot; M: mute &middot; Esc: menu. Everything can also be clicked or tapped.</p>' +
@@ -244,7 +251,7 @@
     list.forEach(function (w, i) {
       let us = '';
       for (const id of w.units) { const d = G.UNITS[id]; us += '<div class="wbu"><img alt="" src="' + pic(id) + '"><div><b>' + d.name + '</b><span>' + d.desc + '</span></div></div>'; }
-      h += '<div class="card click wb" data-a="wb" data-i="' + i + '">' + us + '<div class="grow"></div><div class="wbg">' + coin(w.gold) + '</div></div>';
+      h += '<div class="card click wb" data-a="wb" data-i="' + i + '">' + us + '<div class="grow"></div><div class="wbg">' + coin(w.gold) + '<span class="wbk">' + Object.keys(w.kit || {}).map(function (id) { const c = G.CONSUMABLES[id]; return '<span title="' + c.name + '">' + (G.ItemArt ? G.ItemArt.img(id, 30) : c.name) + '<i>x' + w.kit[id] + '</i></span>'; }).join('') + '</span></div><div class="wbn">Starts with ' + Object.keys(w.kit || {}).map(function (id) { return (w.kit[id] > 1 ? w.kit[id] + ' ' : '') + G.CONSUMABLES[id].name; }).join(' and ') + '</div></div>';
     });
     h += '</div></div><div class="pfoot"><button class="btn" data-a="back">Back</button><span class="sp"></span></div></div>';
     this.el.menu.innerHTML = h;

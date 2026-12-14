@@ -94,6 +94,12 @@
     bag.addEventListener('pointercancel', drop);
   };
   // something bought flies from where it was to where it now lives
+  P.flyHire = function (from, src) {
+    const ro = this.g.run.roster, u = ro[ro.length - 1];
+    if (!u) return;
+    this.renderRoster();
+    this.fly(from, this.el.roster.querySelector('.sc[data-u="' + u.id + '"]') || this.el.roster, src);
+  };
   P.fly = function (from, to, src) {
     if (!from || !to || !src || !document.body.animate) return;
     const a = from, b = to.getBoundingClientRect();
@@ -124,7 +130,6 @@
   const SWORDS = '<path d="M4 4l13 13M20 4L7 17M4.500 20l3.500-3.500M19.500 20L16 16.500" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/>';
   const DOES = {
     healer: { c: '#b8383a', t: '#ff9a94', s: 'Every scar is mended there.', p: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>' },
-    smith: { c: '#5f6b7a', t: '#c3ccd8', s: 'Soldiers can be tempered there.', p: '<path d="M3 4h12l4 4v3h-4V9H3zM7 9h3.400v12H7z"/>' },
     shrine: { c: '#2a8a84', t: '#7fe0d8', s: 'A blessing can be won there.', p: '<path d="M12 2l2.900 6.600 7.100.700-5.400 4.800 1.600 7L12 17.400l-6.200 3.700 1.600-7L2 9.300l7.100-.700z"/>' },
     camp: { c: '#cc561c', t: '#ffb07a', s: 'One rest there: eat, drill or forage.', p: '<path d="M12 2c1 4 6 6.500 6 12a6 6 0 0 1-12 0c0-2.500 1.200-4 2.500-5.500.300 2 1.200 3 2.200 3.300C10 8.500 10.500 5 12 2z"/>' },
     altar: { c: '#5a3a94', t: '#c0a0f4', s: 'A pact can be sworn there: suffer now, gain later.', p: '<path d="M12 2c4 6 7 9.300 7 13a7 7 0 0 1-14 0c0-3.700 3-7 7-13z"/>' },
@@ -144,8 +149,10 @@
   P.stopView = function () {
     const g = this.g, run = g.run, self = this;
     if (g.state !== 'poi' || !run) return;
+    // everything an option does, on its button: what is gained, what it costs in blood, what it costs in gold
+    const fx = function (good, bad, cost) { return (good ? '<span class="pos">' + good + '</span>' : '') + (bad ? '<span class="neg">' + bad + '</span>' : '') + (cost ? '<span class="neg">' + price(cost, run.gold >= cost) + '</span>' : ''); };
     if (g.syncRoads()) g.save();
-    const p = g.panels[0] || null, roads = g.roads, m = g.fight ? null : g.muster;
+    const p = g.panels[0] || null, roads = g.fight ? null : g.roads, m = g.fight ? null : g.muster;      // no road out once a fight has been picked
     const items = this.stopItems = {};
     const ia = IA();
     // one floating button: a first click opens its card, a second does act()
@@ -164,7 +171,7 @@
       if (self.did(g.buyRelic(p), 'relic')) self.fly(r, document.getElementById('chipRelics'), src);
     };
 
-    let title = '', sub = '', cap = '', wares = '', acts = '', pills = '', heads = '', shopRe = '', relicW = '';
+    let opts = '', title = '', sub = '', cap = '', wares = '', acts = '', pills = '', heads = '', shopRe = '', relicW = '';
     if (p) {
       const D = G.POI[p.type];
       title = D ? D.name : ''; sub = D ? D.desc : '';
@@ -184,45 +191,45 @@
           go: 'buy', cost: p.relic.price, why: can ? '' : 'Not enough gold.', act: buyRelic, dim: !can,
         });
       }
-      if (p.cons && p.shop !== 'stage') {
+      if (p.cons) {
         const rc = g.shopRerollCost(p);
-        shopRe = '<button class="fb reroll shop' + (run.gold >= rc ? '' : ' dim') + '" data-a="rerollshop" title="Send the items away and see what else there is (the relic stays)"><em>&#8635;</em>' + price(rc, run.gold >= rc) + '</button>';
+        shopRe = '<button class="fb reroll shop' + (run.gold >= rc ? '' : ' dim') + '" data-a="rerollshop" title="' + (p.shop === 'stage' ? 'Have the smith lay out a fresh set of supplies (the relic stays)' : 'Send the items away and see what else there is (the relic stays)') + '"><em>&#8635;</em>' + price(rc, run.gold >= rc) + '</button>';
       }
       // ---- what each kind of stop does
-      if (p.type === 'smith') {
-        run.roster.forEach(function (u) {
-          if (u.temp || u.forge >= 3) return;
-          const c = g.forgeCost(u), can = run.gold >= c;
-          heads += fb('forge' + u.id, 'hb', '<em>&#9874;</em>' + price(c, can), {
-            u: u.id, pop: '<h4>Temper ' + u.name + '</h4><p>&#9876; +10% damage &middot; &#9829; +10% health &middot; &#9960; +6 armor</p><div class="s">Tempered ' + u.forge + ' of 3</div>',
-            go: 'temper', cost: c, why: can ? '' : 'Not enough gold.', dim: !can, act: function () { self.did(g.forgeUnit(u), 'ui_forge'); },
-          });
-        });
-      } else if (p.type === 'camp') {
+      if (p.type === 'camp') {
         if (!p.used) {
           const camp = function (k, pic, name, text, snd) {
-            acts += fb('camp' + k, 'act', act(pic, name, { eat: '+3% health', drill: '+3% damage', forage: 'Find gold' }[k]), { pop: '<h4>' + name + '</h4><p>' + text + '</p><div class="s">One of the three, once.</div>', go: name.toLowerCase(), act: function () { self.did(g.campAction(p, k), snd); } });
+            opts += fb('camp' + k, 'act', act(pic, name, fx({ eat: '+3% max health for every soldier, for the rest of the march', drill: '+3% damage for every soldier, for the rest of the march', forage: '+' + Math.round((45 + 9 * run.legsDone) * (1 + g.g('gold'))) + ' gold, right away' }[k])), { pop: '<h4>' + name + '</h4><p>' + text + '</p><div class="s">One of the three, once.</div>', go: name.toLowerCase(), act: function () { self.did(g.campAction(p, k), snd); } });
           };
-          camp('eat', '&#9829;', 'Eat', '&#9829; +3% maximum health for the rest of the march.', 'aheal');
-          camp('drill', '&#9876;', 'Drill', '&#9876; +3% damage for the rest of the march.', 'levelup');
-          camp('forage', '&#10047;', 'Forage', 'About ' + Math.round((45 + 9 * run.legsDone) * (1 + g.g('gold'))) + ' gold.', 'levelup');
+          camp('eat', '&#9829;', 'Eat', '&#9829; Every soldier gains +3% maximum health for the rest of the march.', 'aheal');
+          camp('drill', '&#9876;', 'Drill', '&#9876; Every soldier deals +3% damage for the rest of the march.', 'levelup');
+          camp('forage', '&#10047;', 'Forage', 'Gain ' + Math.round((45 + 9 * run.legsDone) * (1 + g.g('gold'))) + ' gold right away.', 'levelup');
         }
       } else if (p.type === 'event') {
-        const info = g.eventInfo(p);
+        const info = g.eventInfo(p), free = G.freeEvent(p.ev);
         title = info.title; sub = '';
-        cap = p.done ? '' : info.text;
-        if (!p.done) info.choices.forEach(function (c, i) {
+        cap = p.done || free ? '' : info.text;
+        // a shrine or the altar: three offers as pictures, and the card on each says what it does
+        if (!p.done && free) info.choices.forEach(function (c, i) {
+          const can = !c.dis, pic = c.relic && ia ? ia.relicImg(c.relic, 46) : '<em class="gl" style="color:' + (c.col || '#e9d5ff') + '">' + (c.pic || '&#9733;') + '</em>';
+          opts += fb('ev' + i, 'act', act(pic, esc(c.label), fx(c.sub, c.bad, c.cost)), {
+            pop: '<h4>' + esc(c.label) + '</h4><p>' + c.hint + '</p><div class="s">One of the three, once.</div>', go: 'choose', why: c.dis || '', dim: !can,
+            act: function () { if (g.eventChoose(p, i)) { A.play('ui_pick', 0); self.stopSel = null; } },
+          });
+        });
+        else if (!p.done) info.choices.forEach(function (c, i) {
           pills += fb('ev' + i, 'pill', esc(c.label), { pop: (c.hint ? '<p>' + c.hint + '</p>' : '<p>' + esc(c.label) + '</p>'), go: 'choose', why: c.dis || '', dim: !!c.dis, act: function () { if (g.eventChoose(p, i)) A.play('ui_pick', 0); } });
         });
         else if (g.fight) pills += '<button class="fb pill go" data-a="go">To arms!</button>';
       } else if (p.type === 'reward') {
-        title = p.title; sub = ''; cap = p.text;
+        title = p.title; sub = '';
         p.options.forEach(function (o, i) {
           const l = g.rewardLabel(o);
           const pic = !ia ? '' : o.kind === 'relic' ? ia.relicImg(o.id, 46) : o.kind === 'cons' ? ia.img(o.id, 46) : o.kind === 'unit' ? '<img class="iic" alt="" style="width:46px;height:46px" src="' + G.Fig.icon(o.id, 46) + '">' :
             (o.kind === 'gold' ? '<em class="gl gold">&#9679;</em>' : o.kind === 'renown' ? '<em class="gl">&#9733;</em>' : '<em class="gl">&#10010;</em>');
           const full = o.kind === 'unit' && g.headcount() >= g.cap;
-          acts += fb('rw' + i, 'act', act(pic || '<em class="gl">&#9733;</em>', l.title, o.kind === 'relic' ? 'Relic' : o.kind === 'unit' ? 'Joins you' : o.kind === 'cons' ? 'Item' : ''), {
+          const eff = o.kind === 'gold' ? '+' + Math.round(o.amt * (1 + g.g('gold'))) + ' gold, right away' : o.kind === 'renown' ? '+' + o.amt + ' renown, towards the next squad place' : o.kind === 'unit' ? 'Joins your squad. ' + l.desc : l.desc;
+          opts += fb('rw' + i, 'act', act(pic || '<em class="gl">&#9733;</em>', o.kind === 'gold' ? 'Gold' : o.kind === 'renown' ? 'Renown' : l.title, fx(eff, full ? 'Your squad is full' : '')), {
             pop: '<h4>' + l.title + '</h4><div class="k">' + (o.kind === 'relic' ? KIND[G.RELICS[o.id].kind] : l.sub) + '</div><p>' + l.desc + '</p>' + (o.kind === 'unit' ? '<div class="s">' + defStats(G.UNITS[o.id], o.level || 1) + '</div>' : ''),
             go: 'take', why: full ? 'Your squad is full.' : '', dim: full, act: function () { const r = g.takeReward(p, i); if (r === true) { A.play('loot', 0); self.leave(); } else self.did(r); },
           });
@@ -230,15 +237,15 @@
         pills += '<button class="fb pill" data-a="go">Take nothing</button>';
       } else if (p.type === 'sanctuary') {
         if (!p.taken) {
-          cap = 'The lord of this land is dead. Scars are half mended. Claim one relic from the hoard.';
+
           p.relics.forEach(function (id, i) {
             const r = G.RELICS[id];
-            acts += fb('sx' + i, 'act', act(ia ? ia.relicImg(id, 46) : '&#9733;', r.name, KIND[r.kind]), {
+            opts += fb('sx' + i, 'act', act(ia ? ia.relicImg(id, 46) : '&#9733;', r.name, fx(r.desc)), {
               pop: '<h4>' + r.name + '</h4><div class="k" style="color:' + KCOL[r.kind] + '">' + KIND[r.kind] + '</div><p>' + r.desc + '</p>', go: 'take',
               act: function (el) { const rc = el ? el.getBoundingClientRect() : null, src = ia ? ia.relicIcon(id, 46) : ''; if (g.takeRelic(p, i)) { A.play('relic', 0); g.save(); self.fly(rc, document.getElementById('chipRelics'), src); } },
             });
           });
-        } else cap = 'For one night, nothing hunts you.';
+        }
       }
       if (g.panels.length > 1 && g.lingers(p)) pills += '<button class="fb pill go" data-a="go">Continue</button>';
     }
@@ -254,7 +261,7 @@
         row += fb('u' + i, 'ware unit', tile('<img class="iic" alt="" style="width:46px;height:46px;--tc:' + tc + '" src="' + pf + '">', price(o.price, can)), {
           pop: '<h4>' + d.name + '</h4><div class="k" style="color:' + tc + '">' + G.TIERS[d.tier].name + ' &middot; ' + G.ROLE_NAMES[d.role] + '</div><div class="s">' + defStats(d, o.level) + '</div><p>' + (d.adesc || d.desc) + '</p>',
           go: 'hire', cost: o.price, why: full ? 'Your squad is full (' + g.cap + ').' : run.gold < o.price ? 'Not enough gold.' : '', dim: !can,
-          act: function () { self.did(g.buyUnit(m, i), 'ui_recruit'); },
+          act: function (el) { const r = el ? el.getBoundingClientRect() : null; if (self.did(g.buyUnit(m, i), 'ui_recruit')) self.flyHire(r, pf); },
         });
       });
       const rc = g.rerollCost(m);
@@ -295,7 +302,7 @@
     if (wares || acts || relicW) h += '<div class="scol right">' + (wares ? '<div class="swares">' + wares + '</div>' + shopRe : '') + (relicW ? '<div class="swares relic">' + relicW + '</div>' : '') + (acts ? '<div class="sacts">' + acts + '</div>' : '') + '</div>';
     if (this.stopAnnounce && title) { this.stopAnnounce = false; const lb = document.getElementById('stoplabel'); lb.textContent = title.replace(/&amp;/g, '&').replace(/&#39;/g, "'"); lb.classList.remove('show'); void lb.offsetWidth; lb.classList.add('show'); }
     if (signs) h += '<div class="sroads">' + signs + '</div>';
-    h += '<div class="smid">' + (cap ? '<div class="scap">' + cap + '</div>' : '') + (pills ? '<div class="spills">' + pills + '</div>' : '') + '</div>' + heads;
+    h += '<div class="smid' + (signs || opts ? ' low' : '') + '">' + (cap ? '<div class="scap">' + cap + '</div>' : '') + (opts ? '<div class="sopts">' + opts + '</div>' : '') + (pills ? '<div class="spills">' + pills + '</div>' : '') + '</div>' + heads;
     const sel = this.stopSel && items[this.stopSel];
     if (!sel) this.stopSel = null;
     else h += '<div class="pop">' + sel.pop + (sel.why ? '<div class="why">' + sel.why + '</div>' : '<div class="go">Click again to ' + sel.go + (sel.cost != null ? ' &middot; ' + coin(sel.cost) : '') + '</div>') + '</div>';
@@ -321,11 +328,87 @@
     this.placeStop();
     if (!this.stopBound) {
       this.stopBound = true;
+      this.bindShopDrag();
       document.addEventListener('pointerdown', function (e) {
         if (!self.stopSel || (e.target.closest && e.target.closest('#overlay .fb, #overlay .pop'))) return;
         self.stopSel = null; if (self.g.state === 'poi' && !self.form) self.stopView();
       });
     }
+  };
+  // Buying by hand: an item dragged from the rug to the backpack is bought (and put in the cell it is dropped on, if that
+  // one is free for it); a soldier dragged from the hiring line onto the field is hired and stands at the post they are
+  // dropped on. A plain click still works as before.
+  P.bindShopDrag = function () {
+    const self = this, ov = this.el.overlay, R = this.R, bag = this.el.bag;
+    let d = null;
+    const clear = function () {
+      if (!d) return;
+      if (d.ghost) d.ghost.remove();
+      if (d.unit) { R.ui.form = !!self.form && self.movable(self.sel); R.ui.hover = null; R.ui.buyWide = false; }
+      const c = bag.querySelector('.cell.dropt'); if (c) c.classList.remove('dropt');
+      d = null;
+    };
+    const cellAt = function (e) { const t = document.elementFromPoint(e.clientX, e.clientY); return t && t.closest ? t.closest('#bag .cell[data-slot]') : null; };
+    const postAt = function (e) {
+      const rc = self.el.cv.getBoundingClientRect();
+      if (e.clientX < rc.left || e.clientX > rc.right || e.clientY < rc.top || e.clientY > rc.bottom) return null;
+      const t = document.elementFromPoint(e.clientX, e.clientY);
+      if (t && t.closest && t.closest('#overlay .fb, #overlay .pop')) return null;      // over the stop's own buttons: not a drop
+      const q = self.fieldXY(e); return R.slotAt(q.x, q.y);
+    };
+    ov.addEventListener('pointerdown', function (e) {
+      const b = e.target.closest ? e.target.closest('.fb.ware[data-k]') : null;
+      if (!b || e.button > 0 || self.g.state !== 'poi' || self.form) return;
+      const k = b.dataset.k, kind = k.charAt(0);
+      if ((kind !== 'c' && kind !== 'u') || isNaN(+k.slice(1))) return;
+      const im0 = b.querySelector('img');
+      d = { k: k, i: +k.slice(1), unit: kind === 'u', x: e.clientX, y: e.clientY, moved: false, ghost: null, el: b, rc: b.getBoundingClientRect(), src: im0 ? im0.src : '' };
+    });
+    document.addEventListener('pointermove', function (e) {
+      if (!d) return;
+      if (!d.moved) {
+        if (Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) <= 9) return;
+        d.moved = true; self.showTip(null);
+        const im = d.el.querySelector('img');
+        if (im) { d.ghost = im.cloneNode(); d.ghost.className = 'bagghost'; const r = im.getBoundingClientRect(); d.ghost.style.width = r.width + 'px'; d.ghost.style.height = r.height + 'px'; document.body.appendChild(d.ghost); }
+        if (d.unit) { const m = self.g.muster, o = m && m.offers[d.i]; R.ui.buyWide = !!(o && G.UNITS[o.unit].wide); R.ui.form = true; }
+      }
+      if (d.ghost) { d.ghost.style.left = e.clientX + 'px'; d.ghost.style.top = e.clientY + 'px'; }
+      if (d.unit) R.ui.hover = postAt(e);
+      else { const c = cellAt(e), was = bag.querySelector('.cell.dropt'); if (was && was !== c) was.classList.remove('dropt'); if (c) c.classList.add('dropt'); }
+    });
+    const up = function (e) {
+      if (!d) return;
+      const was = d, g = self.g, it = self.stopItems && self.stopItems[was.k];
+      const cell = !was.unit && was.moved ? cellAt(e) : null, post = was.unit && was.moved ? postAt(e) : null;
+      clear();
+      if (!was.moved) return;                                      // a click: the button's own handler has it
+      // the click that follows a drag let go over the same button must not also open its card
+      const eat = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
+      document.addEventListener('click', eat, true); setTimeout(function () { document.removeEventListener('click', eat, true); }, 0);
+      if (!it || g.state !== 'poi' || (!cell && !post)) return;    // let go anywhere else: nothing is bought
+      if (it.why) { self.toast(it.why, 'bad'); A.play('deny', 0); return; }
+      if (was.unit) {
+        const m = g.fight ? null : g.muster, n = g.run.roster.length;
+        if (!m || !self.did(g.buyUnit(m, was.i), 'ui_recruit')) return;
+        const u = g.run.roster[g.run.roster.length - 1];
+        if (u && g.run.roster.length > n) { g.setSlot(u, post.c, post.r); g.enterLeft(u); A.play('ui_drop', 0); g.save(); self.flyHire(was.rc, was.src); }
+      } else {
+        const p = g.panels[0], o = p && p.cons && p.cons[was.i];
+        if (!o) return;
+        const had = (g.run.cons[o.id] || 0) > 0;
+        if (!self.did(g.buyCons(p, was.i))) return;
+        if (!had) { const s = g.syncSlots(), from = s.indexOf(o.id), to = +cell.dataset.slot; if (from >= 0 && from !== to && g.moveSlot(from, to)) g.save(); }
+        self.bagSig = null; self.renderBag();
+        self.fly(was.rc, bag.querySelector('.cell[data-id="' + o.id + '"]'), was.src);
+      }
+      self.stopSel = null;
+      if (g.state === 'poi') self.stopView();
+    };
+    document.addEventListener('pointerup', up);
+    document.addEventListener('pointercancel', function () { clear(); });
+    // a picture must not start the browser's own image drag: that would cancel ours
+    ov.addEventListener('dragstart', function (e) { e.preventDefault(); });
   };
   // put the buttons that belong to a soldier over that soldier, and the open card beside its button
   P.placeStop = function () {

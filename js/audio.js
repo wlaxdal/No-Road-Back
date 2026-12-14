@@ -9,6 +9,8 @@
   //   max  - how many of this sound may be heard at once; more than that and the new one is dropped
   //   flat - not placed left or right in the field (interface sounds, fanfares)
   // To use a recorded file for a sound in place of its recipe: G.Audio.useFile('hit', 'audio/hit.ogg').
+  // how loud each bus is at a given slider setting: music and ambience sit well under the effects
+  const BASE = { music: 0.55, amb: 0.6 };
   const SOUNDS = {
 // ---- arriving at a place on the road: a few notes that say what kind of place it is
     s_recruit: { label: 'Arrive: muster post', grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { for (let i = 0; i < 4; i++) A.noise(0.03, 0.1, 2400, 'bandpass', i * 0.07, 1.5); A.tone(294, 0.22, 'sawtooth', 0.06, 296, 0.3); A.tone(392, 0.5, 'sawtooth', 0.06, 394, 0.5); A.tone(196, 0.6, 'triangle', 0.08, 0, 0.5); } },
@@ -112,7 +114,7 @@
     ashield: { label: 'Ability: shields up', grp: 'Abilities', pv: 0.05, max: 2, fn: function (A) { A.metal(600, 0.3, 0.08); A.tone(150, 0.12, 'sine', 0.2, 80); A.noise(0.05, 0.14, 1200, 'lowpass'); } },
     apoof: { label: 'Vanishing or appearing', grp: 'Abilities', pv: 0.12, max: 2, fn: function (A) { A.sweep(0.16, 0.1, 2500, 500, 'bandpass', 0, 1); A.tone(600, 0.1, 'sine', 0.04, 200); } },
     // ---- the satchel: each item sounds like what it does
-    i_draught: { label: 'Healing Draught', grp: 'Items: in battle', pv: 0.02, max: 2, flat: 1, fn: function (A) { A.tone(240, 0.06, 'sine', 0.12, 420); A.tone(260, 0.06, 'sine', 0.12, 460, 0.09); [523, 659, 784, 1047].forEach(function (f, i) { A.tone(f, 0.2, 'sine', 0.08, 0, 0.18 + i * 0.07); }); } },
+    i_draught: { label: 'Healing Scroll', grp: 'Items: in battle', pv: 0.02, max: 2, flat: 1, fn: function (A) { A.tone(240, 0.06, 'sine', 0.12, 420); A.tone(260, 0.06, 'sine', 0.12, 460, 0.09); [523, 659, 784, 1047].forEach(function (f, i) { A.tone(f, 0.2, 'sine', 0.08, 0, 0.18 + i * 0.07); }); } },
     i_warhorn: { label: 'War Horn', grp: 'Items: in battle', pv: 0.02, max: 2, flat: 1, fn: function (A) { A.tone(147, 0.8, 'sawtooth', 0.14, 155); A.tone(220, 0.8, 'sawtooth', 0.09, 233, 0.04); A.tone(294, 0.6, 'triangle', 0.06, 0, 0.18); A.noise(0.6, 0.06, 900, 'bandpass', 0, 0.7); } },
     i_ironbark: { label: 'Mending Tonic', grp: 'Items: in battle', pv: 0.03, max: 2, flat: 1, fn: function (A) { A.tone(120, 0.22, 'sawtooth', 0.08, 85); A.sweep(0.22, 0.1, 400, 900, 'bandpass', 0, 4); A.metal(500, 0.3, 0.08, 0.2); A.noise(0.08, 0.18, 700, 'lowpass', 0.2); } },
     i_quickoil: { label: 'Quickening Oil', grp: 'Items: in battle', pv: 0.03, max: 2, flat: 1, fn: function (A) { for (let i = 0; i < 4; i++) A.tone(500 + i * 120, 0.09, 'triangle', 0.08, 1500 + i * 300, i * 0.06); A.sweep(0.3, 0.07, 1500, 8000, 'bandpass', 0, 2); } },
@@ -193,6 +195,7 @@
     beam: { label: 'Beam fires', grp: 'Explosions', pv: 0.06, max: 2, fn: function (A) { A.tone(900, 0.4, 'sawtooth', 0.1, 120); A.tone(450, 0.4, 'square', 0.05, 60); A.noise(0.35, 0.22, 1500, 'bandpass'); A.tone(70, 0.3, 'sine', 0.3, 35); } },
     biome: { label: 'A new land', grp: 'Tunes', bus: 'music', pv: 0, max: 1, flat: 1, fn: function (A) { [[293.66, 0, 0.22], [329.63, 0.24, 0.22], [349.23, 0.48, 0.22], [440, 0.72, 1.3]].forEach(function (n) { A.note('flute', n[0], n[1], n[2], 0.1); A.note('bell', n[0] * 2, n[1], n[2], 0.04); }); for (const f of [146.83, 174.61, 220]) A.note('pad', f, 0.5, 1.6, 0.05); A.hit('kick', 0.72, 0.22); } },
   };
+  SOUNDS.i_sip = Object.assign({}, SOUNDS.i_draught, { label: 'Healing Draught' });      // one soldier's draught sounds like the scroll's
   // which melee sound a weapon makes, and which sound a missile makes as it is loosed
   const WEAPON = { sword: 'slash', dagger: 'slash', lance: 'stab', spear: 'stab', halberd: 'chop', axe: 'chop', hammer: 'thud', staff: 'thud', fist: 'thud', shield: 'thud', banner: 'thud', holy: 'thud', lute: 'thud', coin: 'thud', orb: 'thud', rune: 'thud',
     giant: 'smash', golem: 'smash', tree: 'smash', cannon: 'smash', ballista: 'smash', beast: 'claw', claw: 'claw', spider: 'claw', wing: 'claw', dragon: 'claw', ghost: 'claw', bow: 'thud', xbow: 'thud', sling: 'thud', gun: 'thud', bomb: 'thud' };
@@ -442,7 +445,7 @@
         this.master.connect(trim); trim.connect(lim); lim.connect(c.destination);
         if (c.createAnalyser) { this.meter = c.createAnalyser(); this.meter.fftSize = 1024; lim.connect(this.meter); }
         this.bus = {};
-        for (const b of BUSES) { const g = this.bus[b] = c.createGain(); g.gain.value = this.vols[b]; g.connect(this.master); }
+        for (const b of BUSES) { const g = this.bus[b] = c.createGain(); g.gain.value = this.vols[b] * (BASE[b] || 1); g.connect(this.master); }
         const len = c.sampleRate * 1.0, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
         for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
         this.noiseBuf = buf;
@@ -459,7 +462,7 @@
     setVol(which, v) {
       v = Math.max(0, Math.min(1, +v || 0)); this.vols[which] = v; if (which === 'master') this.vol = v;
       const node = which === 'master' ? this.master : this.bus && this.bus[which];
-      if (node && this.ctx) { const g = which === 'master' && !this.on ? 0 : v; if (node.gain.setTargetAtTime) node.gain.setTargetAtTime(g, this.ctx.currentTime, 0.02); else node.gain.value = g; }
+      if (node && this.ctx) { const g = which === 'master' && !this.on ? 0 : v * (BASE[which] || 1); if (node.gain.setTargetAtTime) node.gain.setTargetAtTime(g, this.ctx.currentTime, 0.02); else node.gain.value = g; }
       try { localStorage.setItem('noroadback_audio', JSON.stringify(this.vols)); } catch (e) { /* ignore */ }
     },
     loadPref() {

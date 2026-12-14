@@ -417,8 +417,11 @@
   G.BIOMES.forEach((b, i) => { b.slot = i; });
   G.LANDS = G.BIOMES.concat(G.BIOMES_ALT);
   // which land a march is in: step is run.biome (it counts lords slain), lands the run's own choice of each pair
-  G.landAt = function (step, lands) {
+  // lock (a testing aid, set from the dev menu): 'old' or 'new' keeps a whole march, every cycle of it, to one set of lands
+  G.landAt = function (step, lands, lock) {
     const n = G.BIOMES.length, s = ((step % n) + n) % n, cyc = Math.floor(step / n);
+    if (lock === 'old') return G.BIOMES[s];
+    if (lock === 'new') return G.BIOMES_ALT[s];
     return ((((lands && lands[s]) || 0) + cyc) % 2) ? G.BIOMES_ALT[s] : G.BIOMES[s];
   };
 

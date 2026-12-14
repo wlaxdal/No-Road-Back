@@ -18,7 +18,7 @@
   const BOOM_COL = { fire: '#ff8a30', blast: '#ffd080', slam: '#d8c8a0', frost: '#a8e4ff', roots: '#7fbf50', holy: '#fff0a0', grave: '#9a9ab0', meteor: '#ff6a20', blizzard: '#c8ecff', vortex: '#a060e0', acid: '#b8e040',
     web: '#e8e8f0', gas: '#a8c850', vent: '#ff7a20', rift: '#a060e0', time: '#7fe6dc' };
   // battle items and camp supplies: the colour of the signal that goes up when one is used
-  const ITEM_COL = { draught: '#7dfa8a', warhorn: '#ffb040', ironbark: '#8ce696', quickoil: '#fff08c', aegis: '#bfe4ff', bloodwine: '#ff6a7a', berserk: '#ff5030', smoke: '#c8c8c8',
+  const ITEM_COL = { draught: '#7dfa8a', sip: '#7dfa8a', warhorn: '#ffb040', ironbark: '#8ce696', quickoil: '#fff08c', aegis: '#bfe4ff', bloodwine: '#ff6a7a', berserk: '#ff5030', smoke: '#c8c8c8',
     banner: '#a8f0a0', salts: '#fff6c0', hounds: '#cfa070', fireflask: '#ff8a30', frostbomb: '#a8e4ff', thunder: '#fff0a0', holywater: '#fff6c0' };
   const ITEM_FLASH = { thunder: [255, 244, 170], holywater: [255, 246, 192] };
 
@@ -644,7 +644,7 @@
           let ly = y + h + 2;
           if (u.abT && u.abT.length) {                    // ability cooldown: fills as it recharges, bright when ready
             const ab = d.abils[0], full = ab.cd * (u.acd || 1);
-            const f2 = 1 - Math.max(0, Math.min(1, u.abT[0] / full));
+            const f2 = u.abW ? 1 : 1 - Math.max(0, Math.min(1, u.abT[0] / full));
             ctx.fillStyle = 'rgba(10,10,12,0.75)'; ctx.fillRect(x - 1, y + h + 1, w + 2, 3);
             ctx.fillStyle = f2 >= 1 ? '#8fe6ff' : '#3f8fd0'; ctx.fillRect(x, y + h + 1, w * f2, 2);
             ly = y + h + 5;
@@ -698,7 +698,7 @@
     // ------------------------------------------------------------------ formation editor overlay
     drawSlots(ctx, g) {
       const sim = g.sim, sp = CFG.SLOT * sim.spread, spx = CFG.SLOT_X * sim.spread, ui = this.ui;
-      const held = ui.sel, wide = !!held && held.def.wide, hc = ui.hover ? (wide ? Math.min(ui.hover.c, CFG.COLS - 2) : ui.hover.c) : -9;
+      const held = ui.sel, wide = ui.buyWide || (!!held && held.def.wide), hc = ui.hover ? (wide ? Math.min(ui.hover.c, CFG.COLS - 2) : ui.hover.c) : -9;
       for (let r = CFG.ROW_MIN; r <= CFG.ROW_MAX; r++) for (let c = 0; c < CFG.COLS; c++) {
         const x = sim.anchor.x + (c - (CFG.COLS - 1) / 2) * spx, y = sim.anchor.y + (r - CFG.ROW_MID) * sp;
         const hov = ui.hover && ui.hover.r === r && (c === hc || (wide && c === hc + 1));

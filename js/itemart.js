@@ -64,7 +64,15 @@
 
   // ---- the pictures
   const ART = {
-    draught: function () {
+    draught: function () {                            // a healing scroll: parchment on two rods, a red heart written on it
+      glow(32, 33, 26, 'rgba(120,240,140,0.35)');
+      paper([15, 14, 49, 14, 49, 50, 15, 50]);
+      rr(11, 9, 42, 7, 3.5, '#c9ad74', INK, 2); rr(11, 48, 42, 7, 3.5, '#c9ad74', INK, 2);
+      circ(11.5, 12.5, 2.6, '#8a5a2a', INK, 1.4); circ(52.5, 12.5, 2.6, '#8a5a2a', INK, 1.4); circ(11.5, 51.5, 2.6, '#8a5a2a', INK, 1.4); circ(52.5, 51.5, 2.6, '#8a5a2a', INK, 1.4);
+      path(function () { c.moveTo(32, 43); c.bezierCurveTo(16, 32, 21, 19, 32, 27); c.bezierCurveTo(43, 19, 48, 32, 32, 43); }, grad(20, 20, 44, 44, '#ff7a7a', '#b3202e'), '#7a1420', 1.6);
+      line([32, 29.5, 32, 37.5], '#ffe9e9', 1.8); line([28, 33.5, 36, 33.5], '#ffe9e9', 1.8);
+    },
+    sip: function () {
       bottle(32, 12, 38, 16, 5, grad(0, 26, 0, 54, '#ff6a6a', '#b3202e'), 0.66);
       cork(32, 6, 9, 7);
       path(function () { c.moveTo(32, 46); c.bezierCurveTo(22, 39, 25, 32, 32, 37); c.bezierCurveTo(39, 32, 42, 39, 32, 46); }, '#ffd9d9', '#7a1420', 1.4);
@@ -795,7 +803,7 @@
       path(function () { c.moveTo(18, 24); c.quadraticCurveTo(32, 8, 46, 24); c.quadraticCurveTo(32, 31, 18, 24); }, '#8a5226', INK, 2); line([19, 26, 45, 26], '#e8d8a0', 2);
       coin(32, 42, 8.5); coin(15, 54, 5); coin(51, 55, 4.4);
     },
-    apothecary: function () { ART.draught(); },
+    apothecary: function () { ART.sip(); },
     healer: function () {
       poly([32, 8, 58, 54, 6, 54], grad(6, 8, 58, 54, '#8cc4f4', '#2f6aa8'), INK, 2.4); poly([32, 8, 40, 54, 24, 54], '#16263c', INK, 1.6);
       rr(28, 22, 8, 22, 1.5, '#ffffff', '#1c3a5e', 1.2); rr(21, 29, 22, 8, 1.5, '#ffffff', '#1c3a5e', 1.2); rr(28.6, 29.6, 6.8, 6.8, 0, '#ffffff', null);

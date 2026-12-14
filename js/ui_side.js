@@ -35,7 +35,7 @@
   // 1x, 2x, 3x, then a halt; at a stop nothing moves, so there it only picks the speed
   P.cyclePace = function () { if (this.g.run && !this.modalOpen) this.speed = this.speed >= this.maxSpeed ? 1 : this.speed + 1; };
   P.paceIcon = function () {
-    const halt = (this.paused || this.form) && this.g.state === 'march', k = 'p' + Math.max(1, Math.min(3, this.speed)) + (halt ? 'h' : '');
+    const halt = (this.paused || this.halt) && this.g.state === 'march', k = 'p' + Math.max(1, Math.min(3, this.speed)) + (halt ? 'h' : '');
     if (k === this.paceKey) return;
     this.paceKey = k;
     $('bpace').innerHTML = ICON['p' + Math.max(1, Math.min(3, this.speed))];

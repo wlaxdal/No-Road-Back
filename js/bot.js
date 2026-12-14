@@ -52,6 +52,7 @@
       // emergencies
       if (downed >= (sk >= 2 ? 1 : 2) && this.use('salts')) return;
       if (f < 0.45 && this.use('draught')) return;
+      if (f < 0.6 && this.use('sip')) return;
       if (f < 0.5 && hard && this.any(['aegis', 'ironbark', 'smoke'])) return;
       if (!hard || !s.joined || s.combatT < 1.5) return;
       // a hard fight: break their charge, then pour it on
@@ -123,6 +124,7 @@
         if (id === 'bandage') return (sc > 0.08 ? 3 : 1) - have;
         if (id === 'kit') return sc > 0.12 ? 1 - have : 0;
         if (id === 'draught') return 2 - have;
+        if (id === 'sip') return 2 - have;
         if (id === 'holywater') return run.gold > 160 ? 1 - have : 0;
         return (c.use === 'battle' && run.gold > 320 && sk >= 1 ? 2 : 1) - have;
       };
@@ -155,8 +157,6 @@
         case 'recruit': this.recruit(p); break;
         case 'merchant': this.merchant(p); break;
         case 'smith': {
-          const c = run.roster.filter(u => u.forge < 3 && !u.temp).sort((a, b) => this.value(b) - this.value(a));
-          for (const u of c) { if (run.gold - g.forgeCost(u) < 60) break; g.forgeUnit(u); }
           this.shop(p);
           break;
         }
@@ -224,23 +224,24 @@
       const info = g.eventInfo(p);
       const ch = info.choices;
       const healthy = this.avgScar() < 0.2 && g.headcount() >= Math.min(g.cap, 6);
-      let pick = ch.length - 1, bs = -1;
+      const free = G.freeEvent(p.ev);                                  // nothing to click to walk away: taking a road is leaving
+      let pick = free ? -1 : ch.length - 1, bs = free ? rng.next() : -1;
       ch.forEach((c, i) => {
         if (c.dis) return;
         let s = rng.next();
         const h = (c.hint || '') + ' ' + c.label;
-        if (i < ch.length - 1) s += 0.5;                               // doing something beats walking away
+        if (free || i < ch.length - 1) s += 0.5;                       // doing something beats walking away
         if (/Fight|Attack/.test(h)) s += healthy ? 0.5 : -2;
         if (/dies|soul|life/i.test(h)) s -= this.skill >= 1 ? 1.2 : 0.3;
         if (/joins/.test(h)) s += 0.5;
         if (/relic/i.test(h) && !/cursed/i.test(h)) s += 0.3;
         if (/collectors/.test(h)) s -= 0.6;
         if (/scarred|hurt|maimed|hexed|fall ill/.test(h) && !healthy) s -= 0.8;
-        if (p.ev === 'altar' && i < ch.length - 1) s += healthy && run.legsDone < 22 ? 0.3 : -1;
+        if (p.ev === 'altar') s += healthy && run.legsDone < 22 ? 0.3 : -1;
         if (p.ev === 'shrine_mercy') s += i === 0 ? 0.6 : (this.avgScar() > 0.25 ? 1 : -0.5);
         if (s > bs) { bs = s; pick = i; }
       });
-      g.eventChoose(p, pick);
+      if (pick >= 0) g.eventChoose(p, pick);
     }
     pickRoad(roads) {
       const g = this.g, run = g.run;

@@ -84,6 +84,10 @@
     // summoned
     skeleton_ally: { cloth: '#d8d8c4', trim: '#8a8a78', armor: 'bone', head: 'skull', weapon: 'sword', skin: '#e4e4d0' },
     bear_ally: { custom: 'bear', cloth: '#6a4a32', trim: '#3a2a1c' },
+    tiger_ally: { custom: 'tiger', cloth: '#e08a2a', trim: '#1c1410', eye: '#f0e060' },
+    boar_ally: { custom: 'boar', cloth: '#5a4030', trim: '#e8d8b0' },
+    bound_elemental: { custom: 'elemental', cloth: '#5ac8d8', trim: '#e8ffff' },
+    conjurer: { cloth: '#1f6a7a', trim: '#e8ffff', armor: 'robe', head: 'hood', weapon: 'staff', top: 'star', glow: '#7ae8f0', back: 'cloak' },
   };
   // riders and crews borrow the soldier drawing
   const SUB = {
@@ -646,6 +650,10 @@
     if (o.tail) { ctx.beginPath(); ctx.moveTo(-L + 1, 0); ctx.quadraticCurveTo(-L - 3, Math.sin(t * 8 + id) * 2, -L - 5.5, Math.sin(t * 8 + id + 1) * 3.2); ctx.strokeStyle = OUT; ctx.lineWidth = 2.6; ctx.stroke(); ctx.strokeStyle = fur; ctx.lineWidth = 1.5; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; }
     ell(ctx, 0, walk * 0.4, L, W, fur);
     ell(ctx, -L * 0.25, walk * 0.4, L * 0.5, W * 0.62, P.clothL);
+    if (o.stripes) for (const fx of [-0.66, -0.4, -0.14, 0.12, 0.38]) {       // a tiger's coat: dark bars in from either flank
+      const sx = fx * L, hh = W * Math.sqrt(1 - fx * fx) * 0.92, y0 = walk * 0.4;
+      for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sx, y0 + s * hh); ctx.lineTo(sx - 0.7, y0 + s * hh * 0.3); ctx.strokeStyle = P.trim; ctx.lineWidth = 1.25; ctx.lineCap = 'round'; ctx.stroke(); ctx.lineCap = 'butt'; }
+    }
     if (o.collar) line(ctx, L * 0.55, -W * 0.8, L * 0.55, W * 0.8, P.trim, 1.3);
     // head, ears, muzzle
     const hx = L + 2.2 + bite * 1.2;
@@ -937,6 +945,7 @@
   }
   CUSTOM.knight = function (ctx, S) { mount(ctx, S, { hide: '#7a5a3c', mane: '#3a2a1c', capa: 1, chamfron: 1, rider: 'knightRider' }); };
   CUSTOM.mount = function (ctx, S) { mount(ctx, S, S.k.mount); };
+  CUSTOM.tiger = function (ctx, S) { quadruped(ctx, S, { len: 9.2, wid: 4.4, head: 1.08, paw: 1.1, tail: 1, round: 1, stripes: 1, eye: S.k.eye }); };
   CUSTOM.wolf = function (ctx, S) { const k = S.k, b = k.big ? 1.25 : 1; quadruped(ctx, S, { len: 7.8 * b, wid: 3.7 * b, head: 0.9 * b, paw: 0.9 * b, tail: 1, eye: k.eye, flame: k.flame, bristle: k.big, rider: k.riderKit && SUB[k.riderKit] }); };
   CUSTOM.ox = function (ctx, S) { quadruped(ctx, S, { len: 9.4, wid: 5.4, head: 1.1, paw: 1.1, round: 1, tail: 1, horns: 1, collar: 1 }); };
   CUSTOM.mammoth = function (ctx, S) { const k = S.k; quadruped(ctx, S, { len: 9.6, wid: 6.2, head: 1.2, paw: 1.35, round: 1, tusks: 1, trunk: 1, flap: 1, bristle: 1, rider: k.riderKit && SUB[k.riderKit], rs: 0.56 }); };
@@ -1115,6 +1124,7 @@
   // ---------------- the later recruits ----------------
   Object.assign(SUB, {
     outriderRider: { cloth: '#8a6a3a', trim: '#e0d0a0', armor: 'leather', head: 'cap', weapon: 'spear', mounted: 1 },
+    paleRider: { cloth: '#e8e8dc', trim: '#5a5a66', armor: 'plate', head: 'skull', weapon: 'lance', back: 'cloak', eyes: '#b0ffe0', skin: '#e4e4d0', mounted: 1 },
     cataphractRider: { cloth: '#b8a050', trim: '#f4e8b0', armor: 'plate', head: 'great', weapon: 'lance', off: 'round', mounted: 1 },
     mahoutRider: { cloth: '#a84a2a', trim: '#f0d890', armor: 'fur', head: 'wild', weapon: 'spear', mounted: 1 },
   });
@@ -1152,16 +1162,17 @@
     deadeye: { cloth: '#2a5a4a', trim: '#c8b070', armor: 'leather', head: 'hood', weapon: 'bow', back: 'cloakquiver', long: 1 },
     juggernaut: { cloth: '#5a5e6a', trim: '#f0a040', armor: 'plate', head: 'dwarf', weapon: 'hammer', off: 'tower', build: 1.16, spikes: '#3a3e4a' },
     voidmagus: { cloth: '#3a1a6a', trim: '#c080ff', armor: 'robe', head: 'hood', weapon: 'staff', top: 'star', glow: '#b060ff', eyes: '#d0a0ff', back: 'cloak', dark: 1 },
-    elderdragon: { custom: 'dragon', fit: 0.62, cloth: '#3a2a4a', trim: '#f04a6a' },
-    mountainking: { cloth: '#7a7a88', trim: '#f0c040', armor: 'plate', head: 'horned', weapon: 'axe2', skin: '#b8b0a8', hair: '#f0f0f0', beard: 1, crown: 1, back: 'cloak', build: 1.14 },
-    worldtree: { custom: 'treant', cloth: '#3a7a4a', trim: '#fff0a0', bark: '#5a4a34' },
-    ironsentinel: { custom: 'golem', fit: 0.8, cloth: '#4a5a6a', trim: '#7ad0ff', rune: '#7ad0ff', cracks: '#7ad0ff' },
-    archangel: { custom: 'seraph', fit: 0.85, cloth: '#fff0c0', trim: '#f0b030', armor: 'plate', head: 'circlet', weapon: 'great', glow: '#fff6c0', halo: 1 },
-    firstblade: { cloth: '#f4f0e0', trim: '#2a2a3a', armor: 'sash', head: 'topknot', weapon: 'katana', back: 'cloak' },
-    deathlessking: { cloth: '#3a2a5a', trim: '#f0c040', armor: 'plate', head: 'skull', weapon: 'staff', top: 'skull', glow: '#b080ff', skin: '#e4e4d0', crown: 1, eyes: '#b080ff', back: 'cloak' },
-    chronarch: { cloth: '#1a7a70', trim: '#fff0a0', armor: 'robe', head: 'circlet', weapon: 'staff', top: 'hourglass', glow: '#40f0d8', back: 'cloak', halo: 1 },
-    sunbird: { custom: 'phoenix', fit: 0.9, cloth: '#ffd84a', trim: '#ffffff' },
-    wardeneternal: { cloth: '#d8d8e8', trim: '#f0c040', armor: 'plate', head: 'great', weapon: 'mace', off: 'tower', back: 'cloak', spikes: '#a8a8c0', halo: 1 },
+    spiderqueen: { custom: 'spider', fit: 0.8, cloth: '#3a2a3a', trim: '#e03a8a', sp: { abd: 1.3, mark: 'stripe', fang: 1.5 } },
+    broodling: { custom: 'spider', fit: 0.8, cloth: '#3a2a3a', trim: '#e03a8a', sp: { abd: 0.8 } },
+    watcher: { custom: 'eye', fit: 0.8, cloth: '#2a4a7a', trim: '#ffe05a', tent: 9 },
+    primordial: { custom: 'elemental', fit: 0.85, cloth: '#ff7a2a', trim: '#fff0a0' },
+    gulper: { custom: 'toad', fit: 0.82, cloth: '#3a7a5a', trim: '#e8e070' },
+    unseen: { cloth: '#1e1c2a', trim: '#c8c8e8', armor: 'leather', head: 'hood', weapon: 'daggers', back: 'cloak', dark: 1, eyes: '#ffffff' },
+    winterqueen: { custom: 'ghost', cloth: '#a8d8f0', trim: '#ffffff', armor: 'robe', head: 'circlet', weapon: 'claw', skin: '#e8f4ff', hair: '#ffffff', eyes: '#5ad0ff', clawCol: '#d8f4ff', crown: 1 },
+    siren: { cloth: '#1a8a80', trim: '#ffd0e8', armor: 'robe', head: 'circlet', weapon: 'staff', top: 'star', glow: '#7af0e0', skin: '#c8f0e4', hair: '#2a6a8a' },
+    palerider: { custom: 'mount', fit: 0.84, cloth: '#e8e8dc', trim: '#5a5a66', mount: { hide: '#e8e8dc', mane: '#8a8a80', bone: 1, eye: '#b0ffe0', rider: 'paleRider' } },
+    lastguard: { cloth: '#6a6a78', trim: '#b8a060', armor: 'plate', head: 'great', weapon: 'sword', off: 'tower', back: 'cloak', hair: '#f0f0f0' },
+    goldking: { cloth: '#d8a020', trim: '#fff0a0', armor: 'robe', head: 'circlet', weapon: 'staff', top: 'star', glow: '#ffe07a', crown: 1, back: 'cloak', beard: 1, hair: '#f0f0f0' },
   });
 
   // ---------------- the other seven lands ----------------

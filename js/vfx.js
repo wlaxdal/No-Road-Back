@@ -87,6 +87,9 @@
     const wave = function (c, r) { add({ k: 'shock', x, y, r0: 16, r1: r || 230, life: 0.7, c, w: 4, fill: 0.06 }); };
     const dl = function (u) { return Math.min(0.5, Math.hypot(u.x - x, u.y - y) / 700); };
     switch (k) {
+      case 'sip':
+        for (const u of S) { if (e.one && u.id !== e.one) continue; add({ k: 'pillar', x: u.x, y: u.y, w: u.r * 1.8, h: 70, life: 0.6, c: '125,250,138' }); sparkles(u, 5, '#9dfaa8', 1); }
+        break;
       case 'draught':
         wave('#7dfa8a'); add({ k: 'flash', x, y, r: 60, life: 0.4, c: '#7dfa8a', grow: 1.2 });
         for (const u of S) { add({ k: 'pillar', x: u.x, y: u.y, w: u.r * 1.8, h: 70, life: 0.6, delay: dl(u), c: '125,250,138' }); sparkles(u, 4, '#9dfaa8', 1); }

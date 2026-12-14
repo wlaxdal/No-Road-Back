@@ -18,7 +18,7 @@
     MARCH: 45,             // march speed px/s
     SCAR_RATE: 0.08,       // fraction of damage taken that becomes a permanent scar
     SCAR_CAP: 0.6,
-    DOWN_SCAR: 0.4,        // a unit struck down with less scarring than this is only knocked out of the battle...
+    DOWN_SCAR: 0.6,        // a unit struck down with less scarring than this is only knocked out of the battle...
     DOWN_ADD: 0.2,         // ...and gets back up afterwards with this much extra scarring and an injury
     DOWN_HP: 0.3,
     REGEN_OOC: 0.07,       // out-of-combat recovery per second (fraction of max hp)
@@ -1143,11 +1143,11 @@
           const res = G.ABIL[a.id](this, u, a);
           this.kind = 'atk';
           if (res) {
-            u.abT[i] = res === 'reset' ? 0.7 : a.cd * u.acd * (0.9 + 0.2 * rand());
+            u.abT[i] = res === 'reset' ? 0.7 : a.cd * u.acd * (0.9 + 0.2 * rand()); if (i === 0) u.abW = false;
             u.castA = 0.45;
             if (this.fxOn && !a.quiet) this.emit({ t: 'cast', x: u.x, y: u.y, r: u.r, k: a.id, team: u.team });
             if (u.dead || u.charge || u.leap || u.chanT > 0) return;
-          } else u.abT[i] = 0.3 + rand() * 0.25;
+          } else { u.abT[i] = 0.3 + rand() * 0.25; if (i === 0) u.abW = true; }      // ready, with nothing to use it on yet: looks again shortly (abW keeps its bar full meanwhile)
         }
       }
       this.act(u, dt);
@@ -1244,7 +1244,7 @@
       }
 
       // the march: the column halts to fight, and moves on when the field is clear; it stops at the end of the stage
-      const want = !this.marchOn || this.combat ? 0 : this.marchSpeed;
+      const want = !this.marchOn || this.combat ? 0 : this.marchSpeed * (this.quick || 1);
       this.vel += (want - this.vel) * Math.min(1, dt * (want ? 2.4 : 5));
       if (want === 0 && this.vel < 0.4) this.vel = 0;
       this.moved = this.vel * dt;

@@ -24,7 +24,8 @@
   // w: how often it turns up as loot / in shops.   Everything else an item does is in Game.useItem (poi.js).
   const C = G.CONSUMABLES = {};
   function cons(id, o) { o.id = id; C[id] = o; }
-  cons('draught', { name: 'Healing Draught', use: 'battle', price: 30, w: 10, tag: 'Heal', desc: 'Every soldier recovers 30% of their health at once.' });
+  cons('draught', { name: 'Healing Scroll', use: 'battle', price: 30, w: 10, tag: 'Heal', desc: 'Every soldier recovers 30% of their health at once.' });
+  cons('sip', { name: 'Healing Draught', use: 'battle', price: 14, w: 10, tag: 'Heal', target: true, desc: 'One soldier recovers 30% of their health at once: the one you drop it on, or else your most wounded.' });
   cons('warhorn', { name: 'War Horn', use: 'battle', price: 40, w: 8, tag: 'Damage', dur: 12, boon: { dmg: 0.35 }, desc: '+35% damage for 12s.' });
   cons('ironbark', { name: 'Mending Tonic', use: 'battle', price: 40, w: 8, tag: 'Regen', dur: 10, boon: { regen: 0.04 }, desc: 'Every soldier regenerates 4% of their health per second for 10s.' });
   cons('quickoil', { name: 'Quickening Oil', use: 'battle', price: 40, w: 7, tag: 'Speed', dur: 10, boon: { as: 0.4, speed: 0.25 }, desc: '+40% attack speed and +25% movement for 10s.' });
@@ -45,12 +46,12 @@
   cons('rations', { name: 'Hearty Rations', use: 'camp', price: 35, w: 6, tag: 'Stage', stage: { regen: 0.012 }, desc: 'Soldiers regenerate 1.2% health per second in battle until the next stop.' });
   cons('swiftroot', { name: 'Swiftroot', use: 'camp', price: 40, w: 6, tag: 'Stage', stage: { as: 0.15 }, desc: '+15% attack speed until the next stop.' });
   // the same, said as briefly as it can be (for the little cards at a stop)
-  const FX = { draught: '♥ +30% health, at once', warhorn: '⚔ +35% damage · 12s', ironbark: '♥ +4% health a second · 10s', quickoil: '⚡ +40% attack speed, +25% pace · 10s',
+  const FX = { draught: '♥ +30% health, at once', sip: '♥ +30% health, one soldier', warhorn: '⚔ +35% damage · 12s', ironbark: '♥ +4% health a second · 10s', quickoil: '⚡ +40% attack speed, +25% pace · 10s',
     aegis: '⛨ -50% damage taken · 6s', bloodwine: '♥ hits heal 25% · 12s', berserk: '⚔ +60% damage, +25% taken · 10s', smoke: '⛨ dodge 45% · 8s',
     salts: 'The fallen rise at 40% ♥', fireflask: '⚔ hits burn 25% a second · 12s',
     frostbomb: '❄ hits slow 40% · 12s', thunder: '⚡ stuns every enemy 3s', holywater: 'Undead and demons -28% ♥, stunned 2s', bandage: '✚ mends one soldier\'s scars',
-    kit: '✚ mends 40% of all scars', elixir: '✚ lifts 1 affliction each', whetstone: '⚔ +15% damage · this stage', rivets: '⛨ +15 armor · this stage',
-    rations: '♥ +1.2% a second in battle · this stage', swiftroot: '⚡ +15% attack speed · this stage' };
+    kit: '✚ mends 40% of all scars', elixir: '✚ lifts 1 affliction each', whetstone: '⚔ +15% damage · this road', rivets: '⛨ +15 armor · this road',
+    rations: '♥ +1.2% a second in battle · this road', swiftroot: '⚡ +15% attack speed · this road' };
   for (const id in C) C[id].fx = FX[id] || C[id].desc;
   // what an item is for - this is what its colour in the backpack and in shops says
   G.CONS_CATS = {
@@ -60,7 +61,7 @@
   G.CAT_ORDER = ['off', 'def', 'sum', 'other'];
   const CAT = {
     off: ['warhorn', 'quickoil', 'berserk', 'fireflask', 'frostbomb', 'thunder', 'holywater', 'whetstone', 'swiftroot'],
-    def: ['draught', 'ironbark', 'aegis', 'bloodwine', 'smoke', 'salts', 'bandage', 'kit', 'elixir', 'rivets', 'rations'],
+    def: ['draught', 'sip', 'ironbark', 'aegis', 'bloodwine', 'smoke', 'salts', 'bandage', 'kit', 'elixir', 'rivets', 'rations'],
     sum: [], other: [],
   };
   for (const k in CAT) for (const id of CAT[k]) C[id].cat = k;
