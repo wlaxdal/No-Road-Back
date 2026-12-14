@@ -196,17 +196,6 @@
       ];
     },
   };
-  EV.dragon_nest = {
-    title: 'The Scorched Hollow', w: 5, min: 6, icon: 'fire', cond: function (g) { return !g.hasRelic('dragon_egg'); },
-    text: 'A crater of fused glass. At its centre, in a nest of charred ribs, sits a single egg the size of a barrel. It is warm. The mother is not here. Yet.',
-    choices: function () {
-      return [
-        { label: 'Take the egg', hint: 'Dragon Egg: hatches into a Dragon after 8 stages. Hunters track you for 3 stages.', go: function (g) { g.addRelic('dragon_egg', true); g.run.mods.ambush = 3; return 'It takes four soldiers to lift. Somewhere above the clouds, something screams.'; } },
-        { label: 'Sell the location to a collector', hint: '+gold.', go: function (g) { return 'A discreet man pays ' + g.addGold(85 + 5 * N(g)) + ' gold for a map and asks no questions.'; } },
-        leave(),
-      ];
-    },
-  };
   EV.mercenary = {
     title: 'The Sellsword Captain', w: 7, min: 3, icon: 'tent',
     init: function (g, poi) { const n = N(g); poi.d.unit = unitOfTier(g, n >= 12 && g.run.rng.chance(0.5) ? 4 : 3); },
@@ -307,7 +296,7 @@
         { label: 'Buy the mystery relic', hint: '-' + price + ' gold. Could be anything - blessed or slow to ripen.', dis: g.run.gold < price ? 'Not enough gold' : null, go: function (g) {
           g.run.gold -= price;
           const pool = g.run.rng.chance(0.55) ? G.RELIC_POOL : G.INVEST_POOL;
-          const id = g.randomRelic(pool, 1)[0]; g.addRelic(id, true);
+          const id = g.randomRelic(pool, 1)[0]; g.addRelic(id, true).paid = price;
           return 'Under the cloth: ' + G.RELICS[id].name + '. ' + G.RELICS[id].desc;
         } },
         leave(),

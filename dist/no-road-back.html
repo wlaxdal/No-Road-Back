@@ -285,6 +285,7 @@ b { font-weight: 700; }
 .swares::before { content: ''; position: absolute; left: -7px; right: -7px; top: -5px; height: 7px; border-radius: 4px; background: var(--brassg); box-shadow: 0 0 0 1px #2a1806, 0 2px 3px rgba(0, 0, 0, .5); }
 .swares::after { content: ''; position: absolute; left: 3px; right: 3px; bottom: -6px; height: 6px; background: repeating-linear-gradient(90deg, var(--c2) 0 2px, transparent 2px 4px); opacity: .9; }
 .swares.hire { --c1: #2e4466; --c2: #22324e; --c3: #162036; }
+.swares.relic.inv { --c1: #2c5a40; --c2: #1f4430; --c3: #132c1f; }      /* the moneylender's counting cloth */
 .swares.relic { --c1: #4e3470; --c2: #3a2656; --c3: #261838; margin-top: 8px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35), 0 0 16px rgba(236, 200, 120, .3), 0 8px 16px rgba(0, 0, 0, .45); }
 
 /* ---- a ware: a tile on the cloth with its price; recruits are tiles too */
@@ -293,6 +294,7 @@ b { font-weight: 700; }
   box-shadow: inset 0 1px 0 rgba(255, 230, 186, .14), inset 0 -3px 0 var(--k, transparent), 0 4px 8px rgba(0, 0, 0, .5); transition: transform .1s, box-shadow .1s, filter .1s; }
 .fb.ware.k-road { --k: var(--road); } .fb.ware.k-now { --k: var(--now); }
 .fb.ware.rel { box-shadow: inset 0 1px 0 rgba(255, 230, 186, .14), 0 0 0 1px rgba(236, 200, 120, .6), 0 0 12px rgba(236, 200, 120, .45), 0 4px 8px rgba(0, 0, 0, .5); }
+.fb.ware.rel.shut { opacity: .5; box-shadow: inset 0 1px 0 rgba(255, 230, 186, .1), 0 4px 8px rgba(0, 0, 0, .5); }      /* the relics left once this visit's one is bought */
 .fb.ware:hover, .fb.ware.on { transform: translateX(3px); filter: brightness(1.15); box-shadow: inset 0 1px 0 rgba(255, 230, 186, .2), inset 0 -3px 0 var(--k, transparent), 0 0 0 1px var(--brass2), 0 6px 12px rgba(0, 0, 0, .55); }
 .scol.right .fb.ware:hover, .scol.right .fb.ware.on { transform: translateX(-3px); }
 .fb.ware.unit img { border-radius: 6px; box-shadow: 0 0 0 1.5px var(--tc), 0 2px 4px rgba(0, 0, 0, .5); background: #1a1410; }
@@ -329,16 +331,17 @@ b { font-weight: 700; }
 .sign .dg { display: flex; gap: 4px; height: 10px; }
 .sign .dg i { width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 10%, var(--dc) 45%); box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .7), 0 0 6px var(--dc); }
 /* badges in the corners of a sign: what the place sells, who it hires, what it does, what the road holds */
-.sign .sell, .sign .hire, .sign .does, .sign .relic { position: absolute; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #1c1208; display: flex; align-items: center; justify-content: center; color: #fff;
+.sign .sell, .sign .hire, .sign .does, .sign .relic, .sign .invest { position: absolute; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #1c1208; display: flex; align-items: center; justify-content: center; color: #fff;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 2px 3px rgba(0, 0, 0, .55); }
 .sign .sell { right: -9px; top: -9px; background: radial-gradient(circle at 40% 30%, #e8b060, #9a6624); }
 .sign .sell.def { background: radial-gradient(circle at 40% 30%, #a6d8fa, #3a82c4); }      /* defensive items for sale: the healer's */
 .sign .sell.off { background: radial-gradient(circle at 40% 30%, #ffa898, #c4473a); }      /* offensive items for sale: a shrine */
 .sign .sell.road { background: radial-gradient(circle at 40% 30%, #b2eca6, #3e9638); }      /* supplies that last the road: the field forge */
 .sign .hire { left: -9px; top: -9px; background: radial-gradient(circle at 40% 30%, #6c94d0, #2f5288); }
-.sign .relic { right: -9px; top: -9px; background: radial-gradient(circle at 40% 30%, #6a4c2c, #241608); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 0 0 1px rgba(240, 200, 96, .7), 0 0 8px rgba(240, 200, 96, .55), 0 2px 3px rgba(0, 0, 0, .55); }
+.sign .relic { right: -9px; top: -9px; background: radial-gradient(circle at 40% 30%, #cfa8fa, #7444c0); }      /* relics for sale: the altar's */
+.sign .invest { right: -9px; top: -9px; background: radial-gradient(circle at 40% 30%, #9ef0c8, #1f8a5e); }      /* investments for sale: the moneylender's */
 .sign .does.tr { right: -9px; top: -9px; } .sign .does.tl { left: -9px; top: -9px; } .sign .does.br { right: -9px; bottom: -9px; }
-.sign .sell .ico, .sign .hire .ico, .sign .does .ico, .sign .relic .ico { width: 13px; height: 13px; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .45)); }
+.sign .sell .ico, .sign .hire .ico, .sign .does .ico, .sign .relic .ico, .sign .invest .ico { width: 13px; height: 13px; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .45)); }
 
 /* ---- the middle of a stop: its choices */
 .smid { position: absolute; left: 50%; top: 128px; transform: translateX(-50%); width: 600px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
@@ -1811,12 +1814,32 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   relic('highway_map', { name: 'Highwayman\'s Map', desc: '+40% gold on Perilous Roads.', g: { perilGold: 0.4 }, coin: 1 });
   relic('miser_chest', { name: 'Miser\'s Strongbox', desc: '+1% damage per 25 gold carried (to +20%).', g: { miser: 0.01 }, coin: 1, grows: 1 });
   relic('fence_token', { name: 'Fence\'s Token', desc: 'Relics for sale cost 25% less.', g: { relicCost: -0.25 }, coin: 1 });
-  // investments: weak now, strong later
-  relic('dragon_egg', { name: 'Dragon Egg', kind: 'invest', desc: 'Warm, heavy, useless. Hatches into a Dragon after 8 stages.', timer: 8 });
-  relic('world_seed', { name: 'Seed of the World Tree', kind: 'invest', desc: '-10% max health now. Grows +2.5% max health every stage (to +50%).', timer: 0 });
-  relic('dwarven_vault', { name: 'Dwarven Vault', kind: 'invest', desc: 'At every stop, earn 10% interest on your gold (max 40).', g: { interest: 0.1 }, coin: 1 });
+  // investments: weak now, strong later. Only the moneylender sells them. All but the vault grow with every stage
+  // carried, as INVEST_GROW (below) says.
+  relic('world_seed', { name: 'Seed of the World Tree', kind: 'invest', desc: '-10% max health now. Grows +2.5% max health every stage (to +50%).', grows: 1 });
+  relic('dwarven_vault', { name: 'Dwarven Vault', kind: 'invest', desc: 'Sealed for 6 stages. Then it opens: 2.5 times its price in gold.', timer: 6, coin: 1 });
   relic('usurer_abacus', { name: 'Usurer\'s Abacus', kind: 'invest', desc: 'Nothing now. +2% gold per stage carried (to +40%).', grows: 1, coin: 1 });
-  relic('grimoire', { name: 'Grimoire of Slow Mastery', kind: 'invest', desc: '-15% ability power now. Grows +3% every stage (to +60%).', timer: 0 });
+  relic('grimoire', { name: 'Grimoire of Slow Mastery', kind: 'invest', desc: '-15% ability power now. Grows +3% every stage (to +60%).', grows: 1 });
+  relic('whetstone_ages', { name: 'Whetstone of Ages', kind: 'invest', desc: '-10% damage now. +3% every stage (to +50%).', grows: 1 });
+  relic('drill_metronome', { name: 'Drillmaster\'s Metronome', kind: 'invest', desc: '-10% attack speed now. +2.5% every stage (to +40%).', grows: 1 });
+  relic('loaded_dice', { name: 'Loaded Dice', kind: 'invest', desc: 'Nothing now. +1% critical chance every stage (to +20%).', grows: 1 });
+  relic('cutthroat_razor', { name: 'Cutthroat\'s Razor', kind: 'invest', desc: 'Nothing now. +5% critical damage every stage (to +100%: triple damage).', grows: 1 });
+  relic('sapper_auger', { name: 'Sapper\'s Auger', kind: 'invest', desc: 'Nothing now. Attacks ignore 2% more armor every stage (to 40%).', grows: 1 });
+  relic('leech_jar', { name: 'Leech Jar', kind: 'invest', desc: 'Nothing now. +0.5% life steal every stage (to 12%).', grows: 1 });
+  relic('crownbreaker', { name: 'Crownbreaker\'s Maul', kind: 'invest', desc: 'Nothing now. +2% damage to champions and lords every stage (to +40%).', grows: 1 });
+  relic('giant_harpoon', { name: 'Giant-Tamer\'s Harpoon', kind: 'invest', desc: 'Nothing now. +2% damage to large enemies every stage (to +40%).', grows: 1 });
+  relic('reaper_glass', { name: 'Reaper\'s Hourglass', kind: 'invest', desc: 'Nothing now. +2% damage to enemies below 35% health every stage (to +40%).', grows: 1 });
+  relic('trapper_jaws', { name: 'Trapper\'s Jaws', kind: 'invest', desc: 'Nothing now. +1.5% damage to stunned, rooted, slowed or terrified enemies every stage (to +35%).', grows: 1 });
+  relic('fletcher_quiver', { name: 'Fletcher\'s Quiver', kind: 'invest', desc: 'Marksmen: -10% damage now. +3% every stage (to +50%).', grows: 1 });
+  relic('duelist_gauntlet', { name: 'Duelist\'s Gauntlet', kind: 'invest', desc: 'Melee soldiers: -10% attack speed now. +2.5% every stage (to +40%).', grows: 1 });
+  relic('summoner_censer', { name: 'Summoner\'s Censer', kind: 'invest', desc: 'Summoned creatures: -10% health and damage now. +3% every stage (to +60%).', grows: 1 });
+  relic('herbal_mortar', { name: 'Herbalist\'s Mortar', kind: 'invest', desc: '-10% healing now. +2.5% every stage (to +45%).', grows: 1 });
+  relic('clockwork_heart', { name: 'Clockwork Heart', kind: 'invest', desc: 'Abilities recharge 10% slower now. 2% faster every stage (to 30% faster).', grows: 1 });
+  relic('plague_brazier', { name: 'Plague Brazier', kind: 'invest', desc: 'Nothing now. Burn and poison 3% stronger every stage (to +60%).', grows: 1 });
+  relic('quartermaster_keys', { name: 'Quartermaster\'s Keys', kind: 'invest', desc: 'Nothing now. Items and supplies cost 1.5% less every stage (to 30% less).', grows: 1, coin: 1 });
+  relic('recruiter_tankard', { name: 'Recruiter\'s Tankard', kind: 'invest', desc: 'Nothing now. Recruits cost 1.5% less every stage (to 30% less).', grows: 1, coin: 1 });
+  relic('chronicler_quill', { name: 'Chronicler\'s Quill', kind: 'invest', desc: 'Nothing now. The renown bar needs 2% less every stage (to 40% less).', grows: 1 });
+  relic('long_road_banner', { name: 'Banner of the Long Road', kind: 'invest', desc: 'Nothing now. +1 squad capacity every 6 stages (to +3).', grows: 1 });
   // pacts (from the Altar of Pacts): a burden for some legs, then a permanent boon
   relic('pact_iron', { name: 'Pact of Iron', kind: 'pact', desc: 'Burden (4 stages): -20% damage. Then: +18% damage, permanent.', timer: 4 });
   relic('pact_flesh', { name: 'Pact of Flesh', kind: 'pact', desc: 'Burden (4 stages): -20% max health. Then: +22% max health, permanent.', timer: 4 });
@@ -1828,20 +1851,56 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   G.RELIC_POOL = Object.keys(R).filter(id => R[id].kind === 'boon');
   G.INVEST_POOL = Object.keys(R).filter(id => R[id].kind === 'invest');
   G.PACT_POOL = Object.keys(R).filter(id => R[id].kind === 'pact');
-  G.SALE_POOL = G.RELIC_POOL.concat(G.INVEST_POOL);                   // what the relic shops sell: every relic but the pacts, gold ones too
+  G.RELIC_SHOPS = { altar: G.RELIC_POOL, moneylender: G.INVEST_POOL };       // the two stops that sell them: relics at the altar, investments at the moneylender's
+
+  // Investments whose bonus grows with every stage carried, all read the same way:
+  //   [mod: each soldier's or g: the company's, stat ('a+b': both), value now, gain per stage, up to, whom (cond),
+  //    what it reads as, 1 if the stat runs the other way (a discount, a faster recharge)]
+  // A label with '#' takes the number in its place ('recruits 12% cheaper'); any other follows it ('+12% damage').
+  const GROW = G.INVEST_GROW = {
+    world_seed: ['mod', 'hp', -0.10, 0.025, 0.50, null, '% max health'],
+    grimoire: ['mod', 'ap', -0.15, 0.03, 0.60, null, '% ability power'],
+    usurer_abacus: ['g', 'gold', 0, 0.02, 0.40, null, '% gold'],
+    whetstone_ages: ['mod', 'dmg', -0.10, 0.03, 0.50, null, '% damage'],
+    drill_metronome: ['mod', 'as', -0.10, 0.025, 0.40, null, '% attack speed'],
+    loaded_dice: ['mod', 'crit', 0, 0.01, 0.20, null, '% critical chance'],
+    cutthroat_razor: ['g', 'critDmg', 0, 0.05, 1.00, null, '% critical damage'],
+    sapper_auger: ['g', 'pierce', 0, 0.02, 0.40, null, '# of armor ignored'],
+    leech_jar: ['mod', 'ls', 0, 0.005, 0.12, null, '% life steal'],
+    crownbreaker: ['g', 'lordDmg', 0, 0.02, 0.40, null, '% damage to champions and lords'],
+    giant_harpoon: ['mod', 'vsLarge', 0, 0.02, 0.40, null, '% damage to large enemies'],
+    reaper_glass: ['mod', 'exec', 0, 0.02, 0.40, null, '% damage to the badly wounded'],
+    trapper_jaws: ['g', 'preyDmg', 0, 0.015, 0.35, null, '% damage to disabled enemies'],
+    fletcher_quiver: ['mod', 'dmg', -0.10, 0.03, 0.50, 'ranged', '% marksman damage'],
+    duelist_gauntlet: ['mod', 'as', -0.10, 0.025, 0.40, 'melee', '% melee attack speed'],
+    summoner_censer: ['mod', 'hp+dmg', -0.10, 0.03, 0.60, 'summon', '% summon health and damage'],
+    herbal_mortar: ['mod', 'heal', -0.10, 0.025, 0.45, null, '% healing'],
+    clockwork_heart: ['mod', 'acd', -0.10, 0.02, 0.30, null, '% ability recharge speed', 1],
+    plague_brazier: ['g', 'dotAmp', 0, 0.03, 0.60, null, '% burn and poison'],
+    quartermaster_keys: ['g', 'consCost', 0, 0.015, 0.30, null, 'items and supplies # cheaper', 1],
+    recruiter_tankard: ['g', 'recruitCost', 0, 0.015, 0.30, null, 'recruits # cheaper', 1],
+    chronicler_quill: ['g', 'renownLess', 0, 0.02, 0.40, null, 'renown bar # shorter'],
+  };
+  const growLive = function (gr, c, sg) {
+    const v = Math.min(gr[4], gr[2] + gr[3] * c), st = {};
+    for (const k of gr[1].split('+')) st[k] = gr[7] ? -v : v;
+    const o = { now: gr[6].indexOf('#') >= 0 ? gr[6].replace('#', Math.round(v * 1000) / 10 + '%') : sg(v) + gr[6] };
+    o[gr[0]] = st; if (gr[5]) o.cond = gr[5];
+    return o;
+  };
 
   // live modifiers of timed relics (pacts / growing investments). inst = {id, c: stages held, k: lords slain while held}
   G.relicLive = function (inst, run) {
     const d = R[inst.id], c = inst.c || 0;
     const sg = function (v) { return (v >= 0 ? '+' : '') + Math.round(v * 1000) / 10; };     // -0.075 -> "-7.5"
+    const gr = GROW[inst.id];
+    if (gr) return growLive(gr, c, sg);
     switch (inst.id) {
+      case 'long_road_banner': { const n = Math.min(3, Math.floor(c / 6)); return { g: { cap: n }, now: '+' + n + ' squad capacity' }; }
       case 'iron_rations': return { mod: { dmg: Math.min(0.3, 0.02 * c) }, now: '+' + Math.round(Math.min(0.3, 0.02 * c) * 100) + '% damage' };
       case 'mercy_bell': return { mod: { as: Math.min(0.27, 0.015 * c) }, now: '+' + (Math.min(0.27, 0.015 * c) * 100).toFixed(1).replace('.0', '') + '% attack speed' };
       case 'conq_levy': { const n = Math.min(3, inst.k || 0); return { g: { cap: n }, now: '+' + n + ' squad capacity' }; }
       case 'miser_chest': return { g: d.g, now: '+' + Math.min(20, Math.floor(((run && run.gold) || 0) / 25)) + '% damage' };
-      case 'usurer_abacus': { const v = Math.min(0.4, 0.02 * c); return { g: { gold: v }, now: '+' + Math.round(v * 100) + '% gold' }; }
-      case 'world_seed': { const v = Math.min(0.5, -0.1 + 0.025 * c); return { mod: { hp: v }, now: sg(v) + '% max health' }; }
-      case 'grimoire': { const v = Math.min(0.6, -0.15 + 0.03 * c); return { mod: { ap: v }, now: sg(v) + '% ability power' }; }
       case 'pact_iron': return { mod: { dmg: c >= d.timer ? 0.18 : -0.2 } };
       case 'pact_flesh': return { mod: { hp: c >= d.timer ? 0.22 : -0.2 } };
       case 'pact_meek': return c >= d.timer ? { g: { cap: 3 } } : { mod: { hp: -0.1, dmg: -0.1 } };
@@ -3835,11 +3894,12 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     }
     hasRelic(id) { return this.run.relics.some(r => r.id === id); }
     addRelic(id, quiet) {
-      const d = G.RELICS[id];
-      this.run.relics.push({ id, c: 0 });
+      const d = G.RELICS[id], inst = { id, c: 0 };
+      this.run.relics.push(inst);
       this.refreshRelics();
-      if (!quiet) this.toast('Relic: ' + d.name, 'gold');
+      if (!quiet) this.toast((d.kind === 'invest' ? 'Investment: ' : 'Relic: ') + d.name, 'gold');
       this.fire('relic', id);
+      return inst;
     }
     randomRelic(pool, n) {
       const have = this.run.relics.map(r => r.id);
@@ -4660,14 +4720,14 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   // soldiers on the roll (a sellsword hired for one stage does not take up a place)
   P.headcount = function () { let c = 0; for (const u of this.run.roster) if (!u.temp) c++; return c; };
   P.makeReward = function (title, text, options) { return { type: 'reward', title, text, options, taken: false }; };
-  // Relics are sold at two stops only: the altar where pacts are sworn and the moneylender's. Each lays out four, drawn
-  // from every relic but the pacts (gold relics among them), never one the company already carries, and there is no
-  // second look. A relic's price rises along the road on the same curve as the items do (about 104 at the first stop,
-  // 270 at the eighth, 415 at the twentieth)
-  G.RELIC_SHOPS = { altar: 1, moneylender: 1 };
-  P.relicOffers = function (n) {
-    const run = this.run, c = G.SALE_POOL.filter(id => !this.hasRelic(id));
-    return run.rng.sample(c, Math.min(n, c.length)).map(id => ({ id: id, price: Math.round(173 * G.BAL.itemCost(run.legsDone) * run.rng.range(0.93, 1.07)), sold: false }));
+  // Two stops sell relics (G.RELIC_SHOPS): the altar where pacts are sworn lays out relics, the moneylender investments.
+  // Each lays out four, never one the company already carries, and there is no second look. One of the four may be
+  // bought; then the rest of the shelf is shut. A relic's price rises along the road on the same curve as the items do
+  // (about 104 at the first stop, 270 at the eighth, 415 at the twentieth)
+  P.relicBase = function (legs) { return 173 * G.BAL.itemCost(legs); };
+  P.relicOffers = function (n, pool) {
+    const run = this.run, c = pool.filter(id => !this.hasRelic(id));
+    return run.rng.sample(c, Math.min(n, c.length)).map(id => ({ id: id, price: Math.round(this.relicBase(run.legsDone) * run.rng.range(0.93, 1.07)), sold: false }));
   };
   // what a relic for sale costs now: a Fence's Token takes a quarter off
   P.relicPrice = function (o) { return Math.round(o.price * Math.max(0.5, 1 + this.g('relicCost'))); };
@@ -4678,7 +4738,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   };
   P.makePoi = function (type) {
     const p = this.makePoi0(type);
-    if (p && G.RELIC_SHOPS[type]) p.relicShelf = this.relicOffers(4);
+    if (p && G.RELIC_SHOPS[type]) p.relicShelf = this.relicOffers(4, G.RELIC_SHOPS[type]);
     return p;
   };
   P.makePoi0 = function (type) {
@@ -4724,7 +4784,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   };
   
 
-  // a shop's items sent away for others (the relic on show stays as it is)
+  // a shop's items sent away for others
   P.shopRerollCost = function (poi) { return 5 + 5 * (poi.rr || 0); };
   P.rerollShop = function (poi) {
     if (!poi || !poi.cons) return 'sold';
@@ -4742,12 +4802,14 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     this.run.gold -= o.price; o.left--; this.addCons(o.id, 1, true);
     return true;
   };
+  P.relicBought = function (poi) { return !!(poi && poi.relicShelf && poi.relicShelf.some(o => o.sold)); };      // this visit's one relic
   P.buyRelic = function (poi, i) {
     const o = poi.relicShelf && poi.relicShelf[i];
     if (!o || o.sold) return 'sold';
+    if (this.relicBought(poi)) return 'one';
     const pr = this.relicPrice(o);
     if (this.run.gold < pr) return 'gold';
-    this.run.gold -= pr; o.sold = true; this.addRelic(o.id);
+    this.run.gold -= pr; o.sold = true; this.addRelic(o.id).paid = pr;
     return true;
   };
 
@@ -4932,7 +4994,12 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   };
   P.relicMatured = function (r) {
     const d = G.RELICS[r.id];
-    if (r.id === 'dragon_egg') return;                    // handled each arrival (needs a free place)
+    if (r.id === 'dwarven_vault') {        // it opens: 2.5 times what was paid for it (or what it would have cost), and then it is empty
+      const run = this.run, amt = Math.round(2.5 * (r.paid || this.relicBase(Math.max(0, run.legsDone - d.timer))));
+      run.gold += amt; run.goldEarned += amt; r.spent = true;
+      this.toast('Dwarven Vault opens: +' + amt + ' gold', 'gold');
+      return;
+    }
     this.toast(d.name + ': fulfilled', 'gold');
     if (r.id === 'pact_hunted') this.panels.push(this.makeReward('The Chains Fall', 'You have carried the weight long enough. Claim your prize.', this.randomRelic(null, 3).map(id => ({ kind: 'relic', id }))));
   };
@@ -4961,12 +5028,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     sim.units = sim.units.filter(u => !u.dead);
     for (const u of run.roster) if (!u.temp) u.legs = (u.legs || 0) + 1;        // another stage marched under the banner
     for (const r of run.relics) { r.c = (r.c || 0) + 1; const d = G.RELICS[r.id]; if (d.timer && r.c === d.timer) this.relicMatured(r); }
-    const egg = run.relics.find(r => r.id === 'dragon_egg');
-    if (egg && egg.c >= G.RELICS.dragon_egg.timer && this.headcount() < this.cap) {
-      run.relics.splice(run.relics.indexOf(egg), 1);
-      this.addRecruit('dragon', 1, true);
-      this.toast('The Dragon Egg hatches!', 'gold');
-    }
+    if (run.relics.some(r => r.spent)) run.relics = run.relics.filter(r => !r.spent);       // an opened vault is gone
     for (const k in run.mods) if (run.mods[k] > 0) run.mods[k]--;
     if (run.mods.escortPay && !(run.mods.escort > 0)) { const got = this.addGold(run.mods.escortPay); this.toast('Escort paid: +' + got + ' gold', 'gold'); run.mods.escortPay = 0; }
     for (const u of run.roster.slice()) {
@@ -4976,8 +5038,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       }
     }
     this.refreshRelics();
-    const it = this.g('interest');
-    if (it) { const amt = Math.min(40, Math.floor(run.gold * it)); if (amt > 0) { run.gold += amt; run.goldEarned += amt; this.toast('Vault interest: +' + amt + ' gold', 'gold'); } }
     if (run.invest && run.legsDone >= run.invest.due) { run.gold += run.invest.amt; this.toast('Investment returns: +' + run.invest.amt + ' gold', 'gold'); run.invest = null; }
     if (run.debt && run.legsDone >= run.debt.due) {
       if (run.gold >= run.debt.amt) { run.gold -= run.debt.amt; this.toast('Debt repaid: -' + run.debt.amt + ' gold', ''); }
@@ -5063,6 +5123,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   P.restore = function (s) {
     const run = this.run = Object.assign({}, s.run);
     run.relics = (run.relics || []).filter(r => G.RELICS[r.id]);          // relics retired since the save was made...
+    for (const r of run.relics) if (r.id === 'dwarven_vault' && r.c >= G.RELICS[r.id].timer) r.c = G.RELICS[r.id].timer - 1;   // a vault from when it paid interest opens at the next stop
     run.rng = new U.RNG(1); run.rng.s = s.rs;
     G.rng = new U.RNG(1); G.rng.s = s.cs;
     run.roster = [];
@@ -5079,7 +5140,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     this.updateFrontRow(); this.sim.recalcTeam();
     for (const u of run.roster) u.hp = u.maxHp;
     this.snapToSlots();
-    this.panels = s.panels || []; this.roads = s.roads || null; this.muster = s.muster || null; this.fight = s.fight || null;
+    this.panels = (s.panels || []).filter(p => p.type !== 'event' || G.EVENTS[p.ev]);      // an event retired since the save was made is gone
+    this.roads = s.roads || null; this.muster = s.muster || null; this.fight = s.fight || null;
     for (const p of this.panels) {                                         // ...and any still on offer
       if (p.relic) { if (G.RELIC_SHOPS[p.ev] && !p.relicShelf && G.RELICS[p.relic.id]) p.relicShelf = [p.relic]; delete p.relic; }     // a save from when most stops sold a relic
       if (p.relicShelf) p.relicShelf = p.relicShelf.filter(o => G.RELICS[o.id]);
@@ -5315,17 +5377,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       ];
     },
   };
-  EV.dragon_nest = {
-    title: 'The Scorched Hollow', w: 5, min: 6, icon: 'fire', cond: function (g) { return !g.hasRelic('dragon_egg'); },
-    text: 'A crater of fused glass. At its centre, in a nest of charred ribs, sits a single egg the size of a barrel. It is warm. The mother is not here. Yet.',
-    choices: function () {
-      return [
-        { label: 'Take the egg', hint: 'Dragon Egg: hatches into a Dragon after 8 stages. Hunters track you for 3 stages.', go: function (g) { g.addRelic('dragon_egg', true); g.run.mods.ambush = 3; return 'It takes four soldiers to lift. Somewhere above the clouds, something screams.'; } },
-        { label: 'Sell the location to a collector', hint: '+gold.', go: function (g) { return 'A discreet man pays ' + g.addGold(85 + 5 * N(g)) + ' gold for a map and asks no questions.'; } },
-        leave(),
-      ];
-    },
-  };
   EV.mercenary = {
     title: 'The Sellsword Captain', w: 7, min: 3, icon: 'tent',
     init: function (g, poi) { const n = N(g); poi.d.unit = unitOfTier(g, n >= 12 && g.run.rng.chance(0.5) ? 4 : 3); },
@@ -5426,7 +5477,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         { label: 'Buy the mystery relic', hint: '-' + price + ' gold. Could be anything - blessed or slow to ripen.', dis: g.run.gold < price ? 'Not enough gold' : null, go: function (g) {
           g.run.gold -= price;
           const pool = g.run.rng.chance(0.55) ? G.RELIC_POOL : G.INVEST_POOL;
-          const id = g.randomRelic(pool, 1)[0]; g.addRelic(id, true);
+          const id = g.randomRelic(pool, 1)[0]; g.addRelic(id, true).paid = price;
           return 'Under the cloth: ' + G.RELICS[id].name + '. ' + G.RELICS[id].desc;
         } },
         leave(),
@@ -5677,7 +5728,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         if (g.panels.length) {
           this.pois++;
           this.panel(g.panels[0]);
-          { const sh = g.panels[0].relicShelf; if (sh) for (let i = 0; i < sh.length; i++) if (!sh[i].sold && g.run.gold > g.relicPrice(sh[i]) + 60) g.buyRelic(g.panels[0], i); }      // relics: at the altar and the moneylender's
+          { const sh = g.panels[0].relicShelf; if (sh && !g.relicBought(g.panels[0])) for (let i = 0; i < sh.length; i++) if (g.run.gold > g.relicPrice(sh[i]) + 60) { g.buyRelic(g.panels[0], i); break; } }      // a relic at the altar or the moneylender's: one per visit
           this.housekeeping();
           if (g.closePanel() === 'fight') return;
         } else if (g.roads) {
@@ -8599,15 +8650,6 @@ drum() { /* the drum is part of the music now */ },
       rr(13, 42, 14, 12, 2, '#8a5226', INK, 1.6); rr(37, 42, 14, 12, 2, '#8a5226', INK, 1.6); line([13, 46, 27, 46], '#3a2010', 1.2); line([37, 46, 51, 46], '#3a2010', 1.2);
       coin(42, 42, 3.6); coin(47, 41.5, 3.2);
     },
-    dragon_egg: function () {
-      glow(32, 30, 28, 'rgba(255,140,50,0.5)');
-      path(function () { c.moveTo(32, 5); c.bezierCurveTo(48, 12, 54, 52, 32, 54); c.bezierCurveTo(10, 52, 16, 12, 32, 5); }, grad(14, 5, 50, 54, '#e0463c', '#5a0f1a'), INK, 2.2);
-      for (let r = 0; r < 4; r++) for (let i = 0; i < 4; i++) { const x = 20 + i * 7 + (r % 2) * 3.5, y = 20 + r * 8; if (x < 46) path(function () { c.arc(x, y, 3.6, 0.1 * Math.PI, 0.9 * Math.PI); }, null, 'rgba(40,0,8,0.5)', 1.3); }
-      line([30, 12, 34, 20, 28, 26, 35, 33], '#ffe08a', 2.2); line([34, 20, 40, 22], '#ffe08a', 1.8);
-      path(function () { c.moveTo(21, 16); c.quadraticCurveTo(18, 26, 20, 36); }, null, 'rgba(255,255,255,0.45)', 2);
-      path(function () { c.moveTo(6, 50); c.quadraticCurveTo(32, 64, 58, 50); c.quadraticCurveTo(56, 62, 32, 62); c.quadraticCurveTo(8, 62, 6, 50); }, grad(6, 50, 58, 62, '#c8a86a', '#7a5a30'), INK, 2);
-      line([12, 54, 22, 58], '#5a4020', 1.2); line([28, 57, 40, 59], '#5a4020', 1.2); line([44, 58, 53, 54], '#5a4020', 1.2);
-    },
     world_seed: function () {
       glow(32, 40, 28, 'rgba(130,240,120,0.6)');
       path(function () { c.moveTo(32, 42); c.quadraticCurveTo(30, 26, 33, 14); }, null, INK, 4.4); path(function () { c.moveTo(32, 42); c.quadraticCurveTo(30, 26, 33, 14); }, null, '#4f9a3a', 2.2);
@@ -8630,6 +8672,329 @@ drum() { /* the drum is part of the music now */ },
       star(33, 32, 12, '#e8d0ff'); circ(33, 32, 5, grad(28, 27, 38, 37, '#ffffff', '#b080ff'), INK, 1.3); oval(33, 32, 1.2, 3.6, '#14121a', null);
       rr(48, 28, 8, 8, 1.5, '#d9b04a', INK, 1.5);
       star(8, 12, 2.6, '#e8d0ff'); star(57, 54, 2.2, '#e8d0ff');
+    },
+    // investments that grow with every stage carried
+    whetstone_ages: function () {
+      glow(20, 28, 24, 'rgba(255,160,70,0.45)');
+      path(function () { c.moveTo(4, 42); c.quadraticCurveTo(28, 50, 50, 42); c.lineTo(50, 54); c.quadraticCurveTo(50, 57, 47, 57); c.lineTo(7, 57); c.quadraticCurveTo(4, 57, 4, 54); c.closePath(); }, grad(0, 42, 0, 57, '#8e96a2', '#4a505a'), INK, 2.2);
+      poly([50, 42, 59, 34, 59, 46, 50, 55], grad(50, 34, 59, 55, '#6c7480', '#3a3f48'), INK, 2);
+      path(function () { c.moveTo(4, 42); c.quadraticCurveTo(28, 50, 50, 42); c.lineTo(59, 34); c.quadraticCurveTo(37, 42, 13, 34); c.closePath(); }, grad(13, 34, 50, 48, '#d2d8e0', '#8e96a2'), INK, 2.2);
+      path(function () { c.moveTo(16, 40); c.quadraticCurveTo(31, 46, 46, 40); }, null, 'rgba(255,255,255,0.6)', 1.4);
+      circ(12, 51, 1.1, '#3a3f48', null); circ(40, 52, 1.3, '#3a3f48', null); circ(30, 54, 0.9, '#3a3f48', null);
+      sword(16, 50, 52, 14, 2.9);
+      line([24, 37, 13, 28], '#ffb347', 1.6); line([27, 35, 24, 22], '#ffb347', 1.6); line([22, 40, 8, 39], '#ffb347', 1.4);
+      star(19, 31, 4.6, '#fff2a0'); star(11, 24, 2.6, '#ff9a3a'); star(26, 18, 2.4, '#ffb347'); star(6, 34, 2, '#ff9a3a');
+    },
+    drill_metronome: function () {
+      glow(32, 34, 28, 'rgba(255,200,100,0.35)');
+      rr(10, 52, 44, 8, 2, grad(10, 52, 54, 60, '#5a3420', '#2a160c'), INK, 2);
+      poly([15, 53, 26, 9, 38, 9, 49, 53], grad(15, 9, 49, 53, '#7a4628', '#341c0e'), INK, 2.2);
+      rr(24, 5, 16, 6, 2.5, grad(24, 5, 40, 11, '#8a5430', '#3e2210'), INK, 1.8);
+      poly([23, 49, 29.5, 15, 34.5, 15, 41, 49], grad(23, 15, 41, 49, '#ffe08a', '#b07a14'), INK, 1.6);
+      for (let i = 0; i < 5; i++) { const y = 20 + i * 5.6; line([30, y, 34, y], '#7a4a08', 1.2); }
+      line([32, 47, 50, 12], INK, 3.6); line([32, 47, 50, 12], '#e8edf3', 1.6);
+      c.save(); c.translate(44.6, 22.5); c.rotate(0.474); rr(-4.6, -3.4, 9.2, 6.8, 1.6, grad(-4, -3, 4, 3, '#ffe08a', '#a8700e'), INK, 1.6); c.restore();
+      circ(32, 47, 2.6, '#d9b04a', INK, 1.4);
+      path(function () { c.arc(32, 47, 38, -1.02, -0.78); }, null, '#fff0a0', 2);
+      path(function () { c.arc(32, 47, 31, -0.98, -0.74); }, null, '#fff0a0', 2);
+    },
+    loaded_dice: function () {
+      glow(32, 34, 28, 'rgba(230,90,200,0.4)');
+      const die = function (x, y, rot, s, pips) {
+        c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s);
+        poly([-10, -10, -3, -17, 17, -17, 10, -10], '#fffaf0', INK, 1.8 / s);
+        poly([10, -10, 17, -17, 17, 3, 10, 10], '#c9b88e', INK, 1.8 / s);
+        rr(-10, -10, 20, 20, 2.5, grad(-10, -10, 10, 10, '#fbf4e0', '#d8c79c'), INK, 2 / s);
+        pips(); c.restore();
+      };
+      die(40.5, 24.5, 0.35, 0.85, function () {
+        [[-5, -5], [5, -5], [0, 0], [-5, 5], [5, 5]].forEach(function (p) { circ(p[0], p[1], 2.4, '#d8202e', null); });
+        oval(1, -13.5, 2.4, 1.4, '#d8202e', null); oval(6, -13.5, 2.4, 1.4, '#d8202e', null);
+        oval(13.5, -3.5, 1.3, 2.3, '#d8202e', null);
+      });
+      die(24, 40, -0.18, 1.05, function () {
+        [[-5, -6], [5, -6], [-5, 0], [5, 0], [-5, 6], [5, 6]].forEach(function (p) { circ(p[0], p[1], 2.2, '#1c1a22', null); });
+        oval(3.5, -13.5, 3, 1.7, '#d8202e', null);
+        oval(12.2, 1, 1.2, 2.1, '#1c1a22', null); oval(14.8, -8, 1.2, 2.1, '#1c1a22', null);
+      });
+      star(52, 46, 3.6, '#fff6c0'); star(10, 14, 2.4, '#fff6c0');
+    },
+    cutthroat_razor: function () {
+      glow(38, 26, 24, 'rgba(230,50,60,0.4)');
+      c.save(); c.translate(20, 34); c.rotate(1.75);
+      rr(-4, -4.6, 29, 9.2, 4.6, grad(0, -4.6, 0, 4.6, '#fbf6e8', '#bfae86'), INK, 2);
+      line([3, 0, 22, 0], 'rgba(120,100,60,0.45)', 1.2); circ(22.5, 0, 1.6, '#d9b04a', INK, 1);
+      c.restore();
+      c.save(); c.translate(20, 34); c.rotate(-0.35);
+      path(function () { c.moveTo(-3, -3); c.lineTo(7, -4); c.quadraticCurveTo(20, -7.5, 32, -7); c.quadraticCurveTo(37, -6.8, 37, -1); c.quadraticCurveTo(37, 5.6, 32, 5.6); c.lineTo(9, 5.6); c.quadraticCurveTo(7, 3, 5, 2.6); c.lineTo(-3, 2.4); c.closePath(); }, grad(0, -8, 0, 6, '#ffffff', '#8d97a6'), INK, 2);
+      path(function () { c.moveTo(8, -2.6); c.quadraticCurveTo(20, -5.8, 33, -5.4); }, null, 'rgba(60,70,90,0.45)', 1.4);
+      line([9, 1.6, 34, 1.2], 'rgba(255,255,255,0.8)', 1.2);
+      line([9, 5.4, 33, 5.4], '#e0202e', 2.2);
+      c.restore();
+      circ(20, 34, 2.3, '#d9b04a', INK, 1.2);
+      path(function () { c.moveTo(46.2, 30.2); c.lineTo(48.4, 29.8); c.bezierCurveTo(48.6, 33, 50.6, 35, 50.6, 37); c.bezierCurveTo(50.6, 39, 49.2, 40.4, 47.4, 40.4); c.bezierCurveTo(45.6, 40.4, 44.2, 39, 44.2, 37); c.bezierCurveTo(44.2, 35, 46.2, 33, 46.2, 30.2); c.closePath(); }, grad(44, 30, 51, 40, '#ff5a5a', '#a0101c'), INK, 1.2);
+      star(26, 24, 3, '#ffffff');
+    },
+    sapper_auger: function () {
+      glow(32, 44, 24, 'rgba(255,220,150,0.35)');
+      poly([4, 50, 12, 43, 60, 43, 52, 50], grad(4, 43, 60, 50, '#c9d0da', '#7b8592'), INK, 2);
+      poly([52, 50, 60, 43, 60, 50, 52, 57], '#4e5662', INK, 1.8);
+      rr(4, 50, 48, 7, 1, grad(0, 50, 0, 57, '#8d97a6', '#4a505c'), INK, 2);
+      oval(32, 46.6, 10, 3.2, 'rgba(30,34,42,0.5)', null); oval(32, 46.6, 4.4, 1.7, '#14121a', null);
+      circ(10, 53.5, 1.3, '#2e333c', null); circ(46, 53.5, 1.3, '#2e333c', null);
+      poly([28, 19, 36, 19, 36, 39, 32, 47, 28, 39], grad(28, 0, 36, 0, '#e8edf3', '#6c7684'), INK, 1.8);
+      for (let i = 0; i < 5; i++) { const y = 20 + i * 4.2; line([28.6, y + 3, 35.4, y], '#3a404c', 1.6); }
+      rr(29.4, 13, 5.2, 7, 1, grad(29, 0, 35, 0, '#c9ced6', '#5a606c'), INK, 1.6);
+      rr(6, 6, 52, 9, 4.5, grad(0, 6, 0, 15, '#d49a5a', '#7a4a24'), INK, 2.2);
+      line([10, 8.6, 54, 8.6], 'rgba(255,235,200,0.5)', 1.2);
+      rr(26.5, 4, 11, 13, 2, grad(26, 4, 38, 17, '#c9ced6', '#5a606c'), INK, 1.8);
+      const curl = function (f) { path(f, null, INK, 3.4); path(f, null, '#eef2f7', 1.6); };
+      curl(function () { c.moveTo(37, 46.5); c.quadraticCurveTo(46, 47, 48, 41); c.quadraticCurveTo(49, 35, 44, 35.5); c.quadraticCurveTo(41, 37, 43.5, 39.5); });
+      curl(function () { c.moveTo(26, 47); c.quadraticCurveTo(20, 48, 19, 44.5); c.quadraticCurveTo(19, 42, 21.5, 42.5); });
+      curl(function () { c.moveTo(50, 46.5); c.quadraticCurveTo(54, 44, 56, 46); });
+    },
+    leech_jar: function () {
+      glow(32, 38, 28, 'rgba(220,40,50,0.5)');
+      const jar = function () { c.moveTo(15, 22); c.lineTo(49, 22); c.quadraticCurveTo(54, 24, 54, 32); c.lineTo(54, 50); c.quadraticCurveTo(54, 58, 46, 58); c.lineTo(18, 58); c.quadraticCurveTo(10, 58, 10, 50); c.lineTo(10, 32); c.quadraticCurveTo(10, 24, 15, 22); c.closePath(); };
+      path(jar, 'rgba(200,225,235,0.28)', null);
+      c.save(); c.beginPath(); jar(); c.clip();
+      c.fillStyle = grad(0, 30, 0, 58, '#b01822', '#3e060c'); c.fillRect(8, 31, 48, 30);
+      c.fillStyle = 'rgba(255,150,150,0.35)'; c.fillRect(8, 31, 48, 1.6);
+      const leech = function (x0, y0, cx, cy, x1, y1) {
+        const q = function () { c.moveTo(x0, y0); c.quadraticCurveTo(cx, cy, x1, y1); };
+        path(q, null, INK, 7.4); path(q, null, '#22301e', 5.2);
+        path(function () { c.moveTo(x0 + 0.4, y0 - 1.4); c.quadraticCurveTo(cx + 0.4, cy - 1.4, x1 + 0.4, y1 - 1.4); }, null, 'rgba(120,180,100,0.6)', 1.2);
+      };
+      leech(18, 46, 26, 54, 36, 48); leech(32, 38, 44, 34, 46, 46);
+      circ(40, 54, 1.2, 'rgba(255,190,190,0.5)', null); circ(22, 37, 1, 'rgba(255,190,190,0.5)', null);
+      c.restore();
+      path(jar, null, INK, 2.2);
+      line([14.5, 30, 14.5, 50], 'rgba(255,255,255,0.7)', 1.8);
+      path(function () { c.moveTo(12, 22); c.quadraticCurveTo(32, 6, 52, 22); c.lineTo(54, 27); c.quadraticCurveTo(50, 25, 47, 28); c.quadraticCurveTo(43, 25, 39, 28); c.quadraticCurveTo(35, 25, 31, 28); c.quadraticCurveTo(27, 25, 23, 28); c.quadraticCurveTo(19, 25, 15, 28); c.quadraticCurveTo(12, 25, 10, 27); c.closePath(); }, grad(0, 10, 0, 28, '#efe2c0', '#a8905e'), INK, 2);
+      line([11.5, 22.5, 52.5, 22.5], INK, 3.4); line([11.5, 22.5, 52.5, 22.5], '#a0522d', 1.8);
+      path(function () { c.moveTo(42, 22.5); c.quadraticCurveTo(37, 16, 35, 20.5); c.quadraticCurveTo(37, 24, 42, 22.5); c.quadraticCurveTo(47, 16, 49, 20.5); c.quadraticCurveTo(47, 24, 42, 22.5); }, null, '#a0522d', 1.6);
+    },
+    crownbreaker: function () {
+      glow(30, 44, 24, 'rgba(255,210,90,0.45)');
+      crown(30, 47, 1.35);
+      line([30, 36, 28, 41, 31.5, 45, 29, 50, 31, 57], INK, 1.8);
+      line([26, 21, 55.8, 6.9], INK, 6.4); line([26, 21, 55.8, 6.9], '#a8763c', 3.8);
+      line([48, 10.6, 55.8, 6.9], INK, 7); line([48, 10.6, 55.8, 6.9], '#5a2e14', 4.4);
+      c.save(); c.translate(26, 21); c.rotate(1.13);
+      rr(-13, -8, 26, 16, 2.5, grad(-13, -8, 13, 8, '#a8b0bc', '#3a404c'), INK, 2.2);
+      rr(-13.5, -8.8, 4, 17.6, 1, '#5a606c', INK, 1.4); rr(9.5, -8.8, 4, 17.6, 1, '#5a606c', INK, 1.4);
+      c.restore();
+      star(31, 36, 5.5, '#fff6c0');
+      line([20, 37, 14, 35], '#fff0a0', 2); line([41, 33, 47, 30], '#fff0a0', 2);
+      poly([42, 38, 46, 36, 45, 40], '#ffe680', INK, 1); poly([17, 40, 13, 39, 15, 43], '#ffe680', INK, 1);
+    },
+    giant_harpoon: function () {
+      glow(44, 20, 22, 'rgba(150,200,240,0.4)');
+      [[44, 53, 14, 5.4], [44, 49.5, 12.5, 4.8], [44, 46.5, 11, 4.2]].forEach(function (o) { oval(o[0], o[1], o[2], o[3], null, INK, 4.6); oval(o[0], o[1], o[2], o[3], null, '#d8b46a', 2.4); });
+      path(function () { c.moveTo(33, 46); c.quadraticCurveTo(25, 42, 28, 36); }, null, INK, 4.6); path(function () { c.moveTo(33, 46); c.quadraticCurveTo(25, 42, 28, 36); }, null, '#d8b46a', 2.4);
+      line([8, 56, 36, 28], INK, 6.6); line([8, 56, 36, 28], '#8a5a30', 4);
+      line([25.6, 35.6, 29.6, 39.6], INK, 2.4); line([27.6, 33.6, 31.6, 37.6], INK, 2.4);
+      c.save(); c.translate(36, 28); c.rotate(-0.785);
+      poly([30, 0, 15, -5.5, 3, -13, 8, -3.6, -8, -3.2, -8, 3.2, 8, 3.6, 3, 13, 15, 5.5], grad(0, -13, 0, 13, '#e8edf3', '#5a606c'), INK, 2);
+      line([4, 0, 26, 0], 'rgba(40,46,56,0.5)', 1.3);
+      rr(-8.5, -3.8, 5, 7.6, 1.2, '#4a505c', INK, 1.3);
+      c.restore();
+      star(50, 13, 3, '#ffffff');
+    },
+    reaper_glass: function () {
+      glow(32, 34, 28, 'rgba(210,40,60,0.45)');
+      line([11, 58, 53, 8], INK, 5); line([11, 58, 53, 8], '#4a3020', 2.8);
+      path(function () { c.moveTo(55, 6); c.quadraticCurveTo(30, -3, 6, 19); c.quadraticCurveTo(30, 5, 51, 13); c.closePath(); }, grad(6, 2, 55, 16, '#f4f7fa', '#6c7684'), INK, 2);
+      rr(17, 21, 4.4, 33, 1.5, grad(17, 0, 21.4, 0, '#6a4428', '#2e1a0e'), INK, 1.6); rr(42.6, 21, 4.4, 33, 1.5, grad(42.6, 0, 47, 0, '#6a4428', '#2e1a0e'), INK, 1.6);
+      const glass = function () { c.moveTo(22, 22); c.lineTo(42, 22); c.quadraticCurveTo(42, 33, 34, 38); c.quadraticCurveTo(42, 43, 42, 54); c.lineTo(22, 54); c.quadraticCurveTo(22, 43, 30, 38); c.quadraticCurveTo(22, 33, 22, 22); c.closePath(); };
+      path(glass, 'rgba(200,225,235,0.28)', null);
+      c.save(); c.beginPath(); glass(); c.clip();
+      c.fillStyle = '#e0463c'; c.fillRect(20, 33, 24, 6);
+      path(function () { c.moveTo(18, 55); c.lineTo(18, 50); c.quadraticCurveTo(24, 43, 32, 42); c.quadraticCurveTo(40, 43, 46, 50); c.lineTo(46, 55); c.closePath(); }, grad(0, 42, 0, 54, '#ff5a4a', '#9a1420'), null);
+      line([32, 37, 32, 46], '#ff6a5a', 1.4);
+      c.restore();
+      path(glass, null, INK, 2.2);
+      line([25, 25, 25, 31], 'rgba(255,255,255,0.7)', 1.6);
+      rr(13, 17, 38, 6, 2, grad(0, 17, 0, 23, '#6a4428', '#2e1a0e'), INK, 2); rr(13, 53, 38, 6, 2, grad(0, 53, 0, 59, '#6a4428', '#2e1a0e'), INK, 2);
+    },
+    trapper_jaws: function () {
+      glow(32, 30, 28, 'rgba(230,120,60,0.35)');
+      line([56, 33, 56, 53], INK, 2.4);
+      oval(56, 37.5, 2.4, 3.8, null, INK, 3.2); oval(56, 37.5, 2.4, 3.8, null, '#8a929e', 1.6);
+      rr(54.4, 41.4, 3.2, 6.4, 1.4, '#8a929e', INK, 1.4);
+      oval(56, 51, 2.4, 3.8, null, INK, 3.2); oval(56, 51, 2.4, 3.8, null, '#8a929e', 1.6);
+      circ(56, 57, 2.8, null, INK, 3); circ(56, 57, 2.8, null, '#8a929e', 1.4);
+      both2(function (s) { const f = function () { c.moveTo(32 - s * 18, 27.5); c.lineTo(32 - s * 24, 26); c.quadraticCurveTo(32 - s * 27.5, 30, 32 - s * 24, 34); c.lineTo(32 - s * 18, 32.5); }; path(f, null, INK, 5.4); path(f, null, '#7b8592', 3); });
+      rr(13, 27.5, 38, 5, 2, '#4a505c', INK, 1.6);
+      oval(32, 30, 19, 10, null, INK, 7.6); oval(32, 30, 19, 10, null, grad(13, 20, 51, 40, '#a8b0bc', '#5a606c'), 4.8);
+      oval(32, 30, 8, 4.2, grad(24, 26, 40, 34, '#ffe08a', '#a8700e'), INK, 1.6); circ(32, 30, 1.3, '#5a3a08', null);
+      const tooth = function (a) { const x = 32 + Math.cos(a) * 19, y = 30 + Math.sin(a) * 10; poly([x - 3, y + 0.6, x, y - 8, x + 3, y + 0.6], grad(x, y - 8, x, y, '#f4f7fa', '#9aa3ae'), INK, 1.3); };
+      [-2.6, -2.05, -1.57, -1.09, -0.54].forEach(tooth); [0.54, 1.09, 1.57, 2.05, 2.6].forEach(tooth);
+      rr(10, 26, 6, 8, 1.6, '#5a606c', INK, 1.4); rr(48, 26, 6, 8, 1.6, '#5a606c', INK, 1.4);
+      circ(22, 38, 1.2, '#b0582c', null); circ(44, 21.5, 1, '#b0582c', null); circ(40, 39, 0.9, '#b0582c', null);
+    },
+    fletcher_quiver: function () {
+      glow(42, 18, 22, 'rgba(110,230,120,0.45)');
+      c.save(); c.translate(14, 58); c.rotate(-0.98);
+      [[-6, -0.16], [-2, -0.05], [2, 0.06], [6, 0.17]].forEach(function (s, i) {
+        c.save(); c.translate(32, s[0]); c.rotate(s[1]);
+        line([0, 0, 23, 0], INK, 3.2); line([0, 0, 23, 0], '#d8b878', 1.6);
+        poly([11, 0, 14, -4.6, 22, -4.6, 20, 0], i % 2 ? '#ffffff' : '#5ae04a', INK, 1.2);
+        poly([11, 0, 14, 4.6, 22, 4.6, 20, 0], i % 2 ? '#5ae04a' : '#ffffff', INK, 1.2);
+        rr(22, -1.5, 2.6, 3, 0.8, '#3a2a1a', INK, 0.8);
+        c.restore();
+      });
+      rr(0, -8.5, 36, 17, 6, grad(0, -8.5, 0, 8.5, '#c07a44', '#5e3418'), INK, 2.2);
+      rr(31, -9.6, 5, 19.2, 2, grad(0, -9.6, 0, 9.6, '#8a5226', '#3e2210'), INK, 1.8);
+      rr(7, -9, 3.6, 18, 1, '#4a2810', INK, 1.2); rr(22, -9, 3.6, 18, 1, '#4a2810', INK, 1.2);
+      line([11, -4.5, 21, -4.5], 'rgba(255,220,170,0.45)', 1.4);
+      path(function () { c.moveTo(8.8, 8); c.quadraticCurveTo(16, 17, 23.8, 8); }, null, INK, 3.6); path(function () { c.moveTo(8.8, 8); c.quadraticCurveTo(16, 17, 23.8, 8); }, null, '#7a4420', 2);
+      c.restore();
+    },
+    duelist_gauntlet: function () {
+      glow(32, 30, 27, 'rgba(150,190,255,0.4)');
+      // the flared cuff with its gilt rim
+      path(function () { c.moveTo(21.5, 43.5); c.lineTo(42.5, 43.5); c.lineTo(47, 56.5); c.quadraticCurveTo(32, 59.5, 17, 56.5); c.closePath(); }, grad(17, 43, 47, 59, '#e8edf3', '#55606e'), INK, 2.2);
+      path(function () { c.moveTo(20.4, 47.5); c.quadraticCurveTo(32, 49.5, 43.6, 47.5); }, null, INK, 1.3);
+      path(function () { c.moveTo(17, 56.5); c.quadraticCurveTo(32, 59.5, 47, 56.5); }, null, INK, 4.4);
+      path(function () { c.moveTo(17, 56.5); c.quadraticCurveTo(32, 59.5, 47, 56.5); }, null, '#e8c060', 2.4);
+      // the thumb and four plated fingers, then the plate over the back of the hand with its knuckle caps
+      const finger = function (bx, by, tx, ty, w) {
+        line([bx, by, tx, ty], INK, w + 2.4); line([bx, by, tx, ty], grad(tx - w / 2, 0, tx + w / 2, 0, '#f6f8fb', '#7b8592'), w);
+        const L = Math.hypot(tx - bx, ty - by), px = -(ty - by) / L * (w / 2), py = (tx - bx) / L * (w / 2);
+        for (const t of [0.45, 0.74]) { const mx = bx + (tx - bx) * t, my = by + (ty - by) * t; line([mx - px, my - py, mx + px, my + py], 'rgba(20,18,26,0.75)', 1.1); }
+      };
+      finger(22.5, 40, 12.5, 30.5, 5.4);
+      finger(24, 31, 21.5, 14.5, 5.2); finger(30, 30, 29.5, 11, 5.4); finger(36, 30, 37.5, 13, 5.2); finger(41.5, 32, 45, 19, 4.8);
+      path(function () { c.moveTo(19.5, 31.5); c.quadraticCurveTo(32, 26, 45, 32); c.quadraticCurveTo(45.5, 39, 43, 44.5); c.lineTo(21, 44.5); c.quadraticCurveTo(18.5, 39, 19.5, 31.5); c.closePath(); }, grad(19, 27, 45, 45, '#eef2f7', '#646d7b'), INK, 2.2);
+      for (const k of [[24.2, 31.4], [30, 29.6], [36, 29.8], [41.4, 31.8]]) circ(k[0], k[1], 2.5, grad(k[0] - 2, k[1] - 2, k[0] + 2, k[1] + 2, '#ffffff', '#8d97a6'), INK, 1.2);
+      path(function () { c.moveTo(22.5, 35.5); c.quadraticCurveTo(24.5, 39, 23, 42.5); }, null, 'rgba(255,255,255,0.6)', 1.5);
+      line([32, 35, 32, 42.5], 'rgba(40,50,70,0.35)', 1);
+    },    summoner_censer: function () {
+      glow(44, 18, 22, 'rgba(190,120,255,0.6)');
+      const chain = function (x0, y0, x1, y1) { line([x0, y0, x1, y1], INK, 3.4); c.save(); c.setLineDash([2.4, 1.6]); line([x0, y0, x1, y1], '#e8c060', 1.8); c.restore(); };
+      chain(19, 39, 11, 8); chain(45, 39, 11, 8); chain(32, 23, 11, 8);
+      circ(11, 8, 3, null, INK, 3.2); circ(11, 8, 3, null, '#e8c060', 1.6);
+      path(function () { c.moveTo(28, 26); c.bezierCurveTo(26, 19, 34, 20, 35, 15); c.quadraticCurveTo(35, 10, 39, 8); c.lineTo(40, 3.5); c.lineTo(43, 7); c.lineTo(47, 7); c.lineTo(50, 3.5); c.lineTo(51, 9); c.quadraticCurveTo(55, 12, 54, 18); c.quadraticCurveTo(52, 24, 45, 24.5); c.bezierCurveTo(39, 25, 42, 29, 36, 28); c.quadraticCurveTo(32, 28, 28, 26); c.closePath(); }, grad(36, 4, 54, 29, 'rgba(225,190,255,0.92)', 'rgba(130,70,220,0.75)'), '#3a1a6a', 1.6);
+      oval(41.5, 14.5, 1.8, 1.1, '#ffffff', null); oval(48.5, 14.5, 1.8, 1.1, '#ffffff', null);
+      path(function () { c.moveTo(25, 24); c.quadraticCurveTo(19, 19, 23, 15); c.quadraticCurveTo(26, 12, 23.5, 9.5); }, null, 'rgba(210,170,255,0.85)', 2);
+      path(function () { c.moveTo(39, 25); c.quadraticCurveTo(46, 26, 47, 30); }, null, 'rgba(210,170,255,0.7)', 1.8);
+      path(function () { c.moveTo(16, 38); c.quadraticCurveTo(16, 56, 32, 56); c.quadraticCurveTo(48, 56, 48, 38); c.closePath(); }, grad(16, 38, 48, 56, '#ffe08a', '#a8700e'), INK, 2.2);
+      rr(26.5, 55, 11, 4, 1.5, '#a8700e', INK, 1.6);
+      path(function () { c.moveTo(19, 38.5); c.quadraticCurveTo(19, 24, 32, 24); c.quadraticCurveTo(45, 24, 45, 38.5); c.closePath(); }, grad(19, 24, 45, 38, '#fff0b0', '#c08a1c'), INK, 2);
+      circ(26, 33, 1.4, '#3a2208', null); circ(32, 30, 1.4, '#3a2208', null); circ(38, 33, 1.4, '#3a2208', null); circ(32, 35.6, 1.2, '#3a2208', null);
+      rr(15, 37, 34, 4.4, 2, grad(0, 37, 0, 41.4, '#e8b040', '#8a5a10'), INK, 1.8);
+      circ(32, 23, 2.6, '#ffe08a', INK, 1.4);
+    },
+    herbal_mortar: function () {
+      glow(32, 30, 28, 'rgba(130,230,110,0.4)');
+      path(function () { c.moveTo(11, 30); c.bezierCurveTo(11, 46, 19, 52, 24, 52); c.lineTo(22, 57); c.lineTo(42, 57); c.lineTo(40, 52); c.bezierCurveTo(45, 52, 53, 46, 53, 30); c.closePath(); }, grad(11, 30, 53, 57, '#c8c2b4', '#5e584e'), INK, 2.2);
+      oval(32, 30, 21, 6.5, grad(11, 24, 53, 36, '#dcd6c8', '#8e887a'), INK, 2);
+      oval(32, 30.6, 16.5, 4.4, '#3e3a32', null); oval(32, 31.6, 13, 2.8, '#4f9a3a', null);
+      line([37, 31, 55, 7], INK, 7.6); line([37, 31, 55, 7], '#e2c48a', 5);
+      line([45, 21, 53, 10], 'rgba(255,255,255,0.45)', 1.4);
+      path(function () { c.ellipse(32, 30, 21, 6.5, 0, 0, Math.PI); c.ellipse(32, 30.6, 16.5, 4.4, 0, Math.PI, 0, true); c.closePath(); }, grad(11, 30, 53, 37, '#dcd6c8', '#8e887a'), INK, 1.6);
+      line([24, 30, 15, 9], '#3f7a2e', 1.8);
+      [[21.5, 24, -0.6], [18, 21, 2.4], [19.5, 16, -0.5], [16, 13, 2.6], [16, 9, -1.2]].forEach(function (l) { oval(l[0], l[1], 3.6, 1.8, grad(l[0] - 3, l[1] - 2, l[0] + 3, l[1] + 2, '#a8f070', '#3f9a2e'), INK, 1.1, l[2]); });
+      path(function () { c.moveTo(16, 33); c.quadraticCurveTo(14, 42, 7, 45); c.quadraticCurveTo(9, 36, 16, 33); }, grad(7, 33, 16, 45, '#8ae05a', '#2f8a2a'), INK, 1.6);
+      path(function () { c.moveTo(44, 34); c.quadraticCurveTo(52, 36, 54, 44); c.quadraticCurveTo(46, 42, 44, 34); }, grad(44, 34, 54, 44, '#8ae05a', '#2f8a2a'), INK, 1.6);
+      oval(28, 30.5, 3, 1.4, '#8ae05a', INK, 1, 0.3); oval(36, 31, 2.6, 1.3, '#6fbf4a', INK, 1, -0.4);
+    },
+    clockwork_heart: function () {
+      glow(32, 36, 28, 'rgba(120,180,255,0.4)');
+      rr(30.5, 10, 3, 13, 1, '#9aa3ae', INK, 1.4);
+      oval(26.5, 8, 5, 3.6, grad(21, 4.5, 32, 11.5, '#eef2f7', '#6c7684'), INK, 1.6); oval(37.5, 8, 5, 3.6, grad(32, 4.5, 43, 11.5, '#eef2f7', '#6c7684'), INK, 1.6); circ(32, 8.5, 2.4, '#c9ced6', INK, 1.3);
+      const heart = function () { c.moveTo(32, 57); c.bezierCurveTo(4, 40, 6, 14, 20, 13); c.bezierCurveTo(27, 12.5, 31, 17, 32, 21); c.bezierCurveTo(33, 17, 37, 12.5, 44, 13); c.bezierCurveTo(58, 14, 60, 40, 32, 57); c.closePath(); };
+      path(heart, grad(10, 13, 54, 57, '#ffe08a', '#a8700e'), INK, 2.4);
+      const gear = function (x, y, r, n, ph, a, b) {
+        path(function () {
+          for (let i = 0; i < n; i++) {
+            const t = ph + i * TAU / n, s = TAU / n;
+            [[t - s * 0.3, r - 2.4], [t - s * 0.15, r], [t + s * 0.15, r], [t + s * 0.3, r - 2.4]].forEach(function (p, j) { const px = x + Math.cos(p[0]) * p[1], py = y + Math.sin(p[0]) * p[1]; if (i === 0 && j === 0) c.moveTo(px, py); else c.lineTo(px, py); });
+          }
+          c.closePath();
+        }, grad(x - r, y - r, x + r, y + r, a, b), INK, 1.4);
+        circ(x, y, r * 0.34, b, INK, 1.2);
+      };
+      gear(26, 33, 10, 10, 0, '#eef2f7', '#6c7684');
+      gear(39, 41.5, 7, 8, 0.2, '#f0a070', '#9a4a1c');
+      gear(39, 25.5, 5, 7, 0.1, '#eef2f7', '#6c7684');
+      path(function () { c.moveTo(13, 27); c.quadraticCurveTo(13, 18, 19, 16.5); }, null, 'rgba(255,255,255,0.6)', 1.8);
+      glow(52, 13, 10, 'rgba(140,200,255,0.8)'); star(52, 13, 5.5, '#eaf6ff'); star(52, 13, 2.4, '#ffffff');
+      star(10, 48, 2.6, '#cfe6ff');
+    },
+    plague_brazier: function () {
+      glow(24, 22, 22, 'rgba(120,240,90,0.55)'); glow(41, 20, 22, 'rgba(255,150,50,0.5)');
+      oval(32, 51, 16, 3.2, null, INK, 3.2); oval(32, 51, 16, 3.2, null, '#5a606c', 1.6);
+      line([19, 40, 9, 59], INK, 4.6); line([19, 40, 9, 59], '#5a606c', 2.4);
+      line([45, 40, 55, 59], INK, 4.6); line([45, 40, 55, 59], '#5a606c', 2.4);
+      line([32, 43, 32, 61], INK, 4.6); line([32, 43, 32, 61], '#6c7684', 2.4);
+      oval(32, 31, 23, 4.6, '#2a1410', INK, 2);
+      flame(14, 30, 0.7, '#ff7a2a', '#ffe08a'); flame(50, 29, 0.75, '#5ad03a', '#d8ff9a');
+      flame(41, 22, 1.45, '#ff7a2a', '#ffe08a'); flame(23, 24, 1.35, '#5ad03a', '#d8ff9a');
+      path(function () { c.moveTo(9, 31); c.bezierCurveTo(11, 46, 53, 46, 55, 31); c.ellipse(32, 31, 23, 4.6, 0, 0, Math.PI); c.closePath(); }, grad(0, 31, 0, 44, '#7b8592', '#2e333c'), INK, 2.2);
+      path(function () { c.ellipse(32, 31, 23, 4.6, 0, 0, Math.PI); }, null, '#9aa3ae', 1.4);
+      circ(18, 38, 1.3, '#2e333c', null); circ(32, 40.5, 1.3, '#2e333c', null); circ(46, 38, 1.3, '#2e333c', null);
+      circ(19, 9, 1.4, '#b8ff8a', null); circ(28, 4, 1, '#b8ff8a', null); star(48, 7, 2, '#ffd27a'); star(54, 14, 1.6, '#ffd27a');
+    },
+    quartermaster_keys: function () {
+      glow(32, 32, 28, 'rgba(255,210,100,0.35)');
+      const brass = function (y) { return grad(0, y - 3, 0, y + 3, '#ffe08a', '#a8700e'); }, iron = function (y) { return grad(0, y - 3, 0, y + 3, '#d8dee6', '#5a626e'); };
+      const key = function (x, y, a, fn) { c.save(); c.translate(x, y); c.rotate(a); fn(); c.restore(); };
+      key(39, 26, 0.75, function () { rr(3, -1.8, 21, 3.6, 1, iron(0), INK, 1.4); poly([17, 1.8, 17, 7.5, 20, 7.5, 20, 5, 23, 5, 23, 7.5, 24, 7.5, 24, 1.8], iron(4), INK, 1.3); rr(-4.5, -4.5, 9, 9, 2, iron(0), INK, 1.6); rr(-1.8, -1.8, 3.6, 3.6, 0.8, '#1a1213', null); });
+      key(34, 29, 1.25, function () { rr(3, -1.8, 18, 3.6, 1, brass(0), INK, 1.4); rr(14, 1.8, 6, 5.5, 1, brass(4), INK, 1.3); poly([-6, 0, 0, -5, 6, 0, 0, 5], brass(0), INK, 1.6); circ(0, 0, 1.8, '#1a1213', null); });
+      key(28, 30, 1.75, function () { rr(3, -1.8, 25, 3.6, 1, iron(0), INK, 1.4); poly([18, 1.8, 18, 8, 21, 8, 21, 5.5, 23, 5.5, 23, 8, 26, 8, 26, 1.8], iron(4), INK, 1.3); circ(-3, 0, 2.8, iron(0), INK, 1.4); circ(0, -3, 2.8, iron(0), INK, 1.4); circ(0, 3, 2.8, iron(0), INK, 1.4); circ(-0.6, 0, 1.4, '#1a1213', null); });
+      key(22, 27, 2.2, function () { rr(3, -1.9, 25, 3.8, 1, brass(0), INK, 1.4); poly([18, -1.9, 18, -8, 22, -8, 22, -5, 25, -5, 25, -1.9], brass(-4), INK, 1.3); circ(0, 0, 5.2, brass(0), INK, 1.8); circ(0, 0, 2.4, '#1a1213', INK, 1.2); });
+      circ(30, 17, 12, null, INK, 5.6); circ(30, 17, 12, null, '#9aa3ae', 3.2);
+      path(function () { c.arc(30, 17, 12, 3.6, 4.6); }, null, 'rgba(255,255,255,0.6)', 1.2);
+    },
+    recruiter_tankard: function () {
+      glow(28, 34, 27, 'rgba(255,200,90,0.35)');
+      // the handle, then the pewter body with two hoops and the king's coin on its face
+      path(function () { c.moveTo(41, 25); c.bezierCurveTo(56, 24, 57, 47, 41.5, 48); }, null, INK, 7.6);
+      path(function () { c.moveTo(41, 25); c.bezierCurveTo(56, 24, 57, 47, 41.5, 48); }, null, '#a9b1bd', 4.6);
+      path(function () { c.moveTo(13, 21); c.lineTo(11.5, 53); c.ellipse(28, 53, 16.5, 4.8, 0, Math.PI, 0, true); c.lineTo(43, 21); c.closePath(); }, grad(11, 0, 45, 0, '#eef1f5', '#5a6270'), INK, 2.2);
+      const hoop = function (y) { const rx = 15 + 1.5 * (y - 21) / 32; path(function () { c.ellipse(28, y, rx, 4.6, 0, 0, Math.PI); c.ellipse(28, y + 3, rx + 0.15, 4.6, 0, Math.PI, 0, true); c.closePath(); }, grad(12, 0, 45, 0, '#c4cad3', '#4a515d'), INK, 1.4); };
+      hoop(26.5); hoop(45);
+      circ(28, 37.5, 5.2, grad(23, 32, 33, 43, '#ffe680', '#a8760e'), INK, 1.4); circ(28, 37.5, 3.3, null, 'rgba(120,80,10,0.55)', 1);
+      star(35.5, 33, 2.6, '#fff6c8');
+      // the head of foam spilling over the rim
+      oval(28, 21, 15, 4.5, '#d89a32', INK, 2);
+      const foam = [[16.5, 19.5, 4.4], [22.5, 16.5, 5.2], [29.5, 15.5, 5.5], [36.5, 16.5, 5], [41.5, 19.8, 4], [14.5, 24.5, 2.4]];
+      for (const f of foam) circ(f[0], f[1], f[2] + 1.2, INK, null);
+      for (const f of foam) circ(f[0], f[1], f[2], '#fbf3dc', null);
+      circ(25, 15, 1.6, 'rgba(255,255,255,0.9)', null); circ(33, 17.5, 1.2, 'rgba(210,180,120,0.6)', null);
+    },    chronicler_quill: function () {
+      glow(32, 26, 26, 'rgba(255,220,120,0.4)');
+      const branch = function () {
+        path(function () { c.arc(30, 25, 16, 1.95, 4.35); }, null, '#a87a14', 1.6);
+        for (let i = 0; i < 6; i++) {
+          const a = 2.05 + i * 0.42, x = 30 + Math.cos(a) * 16, y = 25 + Math.sin(a) * 16;
+          oval(x + Math.cos(a) * 2.2, y + Math.sin(a) * 2.2, 3.4, 1.6, grad(x - 3, y - 3, x + 3, y + 3, '#ffe680', '#b07a14'), INK, 1.1, a + Math.PI / 2 - 0.5);
+          oval(x - Math.cos(a) * 2.2, y - Math.sin(a) * 2.2, 3.4, 1.6, grad(x - 3, y - 3, x + 3, y + 3, '#ffe680', '#b07a14'), INK, 1.1, a + Math.PI / 2 + 0.5);
+        }
+      };
+      branch(); c.save(); c.translate(60, 0); c.scale(-1, 1); branch(); c.restore();
+      path(function () { c.moveTo(14, 46); c.quadraticCurveTo(14, 58, 26, 58); c.lineTo(38, 58); c.quadraticCurveTo(50, 58, 50, 46); c.quadraticCurveTo(50, 40, 42, 39); c.lineTo(22, 39); c.quadraticCurveTo(14, 40, 14, 46); }, grad(14, 39, 50, 58, '#3e3e5a', '#101018'), INK, 2.2);
+      rr(23, 34, 18, 6, 2, grad(0, 34, 0, 40, '#4a4a66', '#1a1a26'), INK, 1.8);
+      oval(32, 34, 8, 2.2, '#05050a', INK, 1.4);
+      c.save(); c.translate(32, 34); c.rotate(-0.98);
+      path(function () { c.moveTo(8, 0); c.bezierCurveTo(13, -7.5, 26, -8.5, 35, -3); c.lineTo(35, 0); c.bezierCurveTo(26, 4.2, 16, 4.8, 10, 2); c.closePath(); }, grad(0, -8, 0, 5, '#ffffff', '#c8ccd8'), INK, 1.8);
+      path(function () { c.moveTo(-1, 0); c.quadraticCurveTo(18, 0.5, 36, -2); }, null, '#a89c88', 1.3);
+      line([17, -6.4, 20, -2], INK, 1.1); line([26, -6.2, 28, -2.2], INK, 1.1);
+      c.restore();
+      line([17, 44, 17, 52], 'rgba(255,255,255,0.35)', 1.6);
+    },
+    long_road_banner: function () {
+      glow(36, 20, 26, 'rgba(255,180,100,0.35)');
+      oval(28, 59.5, 22, 3.6, '#4a3a2a', null);
+      line([14, 8, 14, 60], INK, 5.4); line([14, 8, 14, 60], '#a87a48', 2.6);
+      poly([14, 2.5, 17, 8, 14, 10.5, 11, 8], '#ffe680', INK, 1.5);
+      path(function () { c.moveTo(15.5, 11); c.bezierCurveTo(30, 5, 40, 17, 60, 12); c.lineTo(48.5, 21.5); c.lineTo(58, 31); c.bezierCurveTo(40, 32, 30, 23, 15.5, 29); c.closePath(); }, grad(15, 8, 60, 32, '#f6b860', '#a04e16'), INK, 2.2);
+      path(function () { c.moveTo(15.5, 20); c.bezierCurveTo(30, 14, 38, 24, 48, 21.5); }, null, '#fff0c8', 2.4);
+      path(function () { c.moveTo(24, 60); c.lineTo(24, 46); c.quadraticCurveTo(24, 38, 33, 38); c.quadraticCurveTo(42, 38, 42, 46); c.lineTo(42, 60); c.closePath(); }, grad(24, 38, 42, 60, '#c8c4ba', '#6a665e'), INK, 2.2);
+      line([29, 45, 35, 49, 29, 53], '#4a4640', 2);
+      line([20, 60, 21, 55], '#5aa83a', 1.4); line([45, 60, 46, 55.5], '#5aa83a', 1.4); line([47, 60, 49, 56.5], '#5aa83a', 1.4);
     },
     heralds_tabard: function () {
       const sh = function () { c.moveTo(20, 9); c.lineTo(27, 9); c.quadraticCurveTo(32, 15, 37, 9); c.lineTo(44, 9); c.lineTo(51, 16); c.lineTo(47, 20); c.lineTo(47, 55); c.lineTo(17, 55); c.lineTo(17, 20); c.lineTo(13, 16); c.closePath(); };
@@ -12046,7 +12411,7 @@ drum() { /* the drum is part of the music now */ },
     // a rolled letter: the menu, and the dispatches behind it
     scroll: '<path fill-rule="evenodd" d="M6.2 5.8h11.6v12.4H6.2zM8.7 8.9h6.6v1.5H8.7zm0 2.8h6.6v1.5H8.7zm0 2.8h4.2v1.5H8.7z"/><rect x="3.4" y="2.8" width="17.2" height="4.4" rx="2.2"/><rect x="3.4" y="16.8" width="17.2" height="4.4" rx="2.2"/>',
     meter: '<rect x="3.4" y="11.5" width="4.6" height="9.5" rx="1.1"/><rect x="9.7" y="3.5" width="4.6" height="17.5" rx="1.1"/><rect x="16" y="7.5" width="4.6" height="13.5" rx="1.1"/>',
-    gem: '<path d="M7 3.5h10l4 5.2L12 21 3 8.7z"/>',
+    gem: '<path d="M7 3.5h10l4 5.2L12 21 3 8.7z"/><path d="M3 8.7h18M8 8.7L12 3.5l4 5.2M8 8.7L12 21l4-12.3" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="1.2" stroke-linejoin="round"/>',
     // the relic count: a cut gem, in its own colours
     relic: '<path d="M7 3.5h10l4 5.2L12 21 3 8.7z" fill="#e9c66c" stroke="#5c4014" stroke-width="1.1" stroke-linejoin="round"/><path d="M3 8.7h18M8 8.7L12 3.5l4 5.2M9.6 3.5L8 8.7 12 21l4-12.3-1.6-5.2" fill="none" stroke="#5c4014" stroke-width=".9" stroke-linejoin="round"/><path d="M8.4 4.6h2.2L9.3 7.7H6.4z" fill="#fff6d0" opacity=".7"/>',
     heart: '<path d="M12 20.6c-.3 0-.6-.1-.8-.3C8 17.8 3.2 14 3.2 9.3c0-2.7 2.1-4.8 4.7-4.8 1.7 0 3.2.9 4.1 2.3.9-1.4 2.4-2.3 4.1-2.3 2.6 0 4.7 2.1 4.7 4.8 0 4.7-4.8 8.5-8 11-.2.2-.5.3-.8.3z"/>',
@@ -12798,7 +13163,7 @@ drum() { /* the drum is part of the music now */ },
   P.did = function (res, snd) {
     if (res === true) { A.play(snd || 'ui_buy', 0); this.g.save(); return true; }
     const msg = { gold: 'Not enough gold.', full: 'Squad full.', sold: 'Already taken.', max: 'At the maximum.', none: 'Nothing to mend.',
-      used: 'Already rested.', bag: 'Backpack full.' }[res];
+      used: 'Already rested.', bag: 'Backpack full.', one: 'One per visit.' }[res];
     if (msg) this.toast(msg, 'bad');
     A.play('deny', 0);
     return false;
@@ -13259,18 +13624,19 @@ drum() { /* the drum is part of the music now */ },
           go: 'buy', cost: o.price, why: full || (run.gold < o.price ? 'Not enough gold.' : ''), act: buyCons(i), dim: !can,
         });
       });
-      // ---- relics, at the altar and the moneylender's
+      // ---- relics at the altar, investments at the moneylender's: one may be bought, and then the rest of the shelf is shut
+      const shut = !!p.relicShelf && g.relicBought(p), one = 'One ' + (p.ev === 'moneylender' ? 'investment' : 'relic') + ' per visit.';
       if (p.relicShelf) p.relicShelf.forEach(function (o, i) {
         if (o.sold) { relicW += '<div class="fb ware sold"></div>'; return; }      // bought: its place stays, empty
         const r = G.RELICS[o.id], rp = g.relicPrice(o), can = run.gold >= rp;
-        relicW += fb('r' + i, 'ware rel', tile(ia ? ia.relicImg(o.id, 46) : esc(r.name), price(rp, can)), {
-          pop: '<h4>' + r.name + '</h4><div class="k" style="color:' + KCOL[r.kind] + '">' + KIND[r.kind] + '</div><p>' + r.desc + '</p>',
-          go: 'buy', cost: rp, why: can ? '' : 'Not enough gold.', act: buyRelic(i), dim: !can,
+        relicW += fb('r' + i, 'ware rel' + (shut ? ' shut' : ''), tile(ia ? ia.relicImg(o.id, 46) : esc(r.name), price(rp, can)), {
+          pop: '<h4>' + r.name + '</h4><div class="k" style="color:' + KCOL[r.kind] + '">' + KIND[r.kind] + '</div><p>' + r.desc + '</p>' + (shut ? '' : '<div class="s">' + one + '</div>'),
+          go: 'buy', cost: rp, why: shut ? one : can ? '' : 'Not enough gold.', act: buyRelic(i), dim: shut || !can,
         });
       });
       if (p.cons) {
         const rc = g.shopRerollCost(p);
-        shopRe = '<button class="fb reroll shop' + (run.gold >= rc ? '' : ' dim') + '" data-a="rerollshop" title="New wares (the relic stays)"><em>' + G.icon('reroll') + '</em>' + price(rc, run.gold >= rc) + '</button>';
+        shopRe = '<button class="fb reroll shop' + (run.gold >= rc ? '' : ' dim') + '" data-a="rerollshop" title="New wares"><em>' + G.icon('reroll') + '</em>' + price(rc, run.gold >= rc) + '</button>';
       }
       // ---- what each kind of stop does
       if (p.type === 'camp') {
@@ -13361,16 +13727,16 @@ drum() { /* the drum is part of the music now */ },
       roads.forEach(function (r, i) {
         const D = G.POI[r.poi] || G.POI.event, dc = boss ? '#ff6a5a' : DCOL[r.danger];
         const hire = !boss && r.known && !!G.HIRES[r.poi], sells = !boss && r.known && !!G.SELLS[r.poi];
-        const rel = !boss && r.known && !!G.RELIC_SHOPS[r.poi] && G.SALE_POOL.some(id => !g.hasRelic(id));      // relics for sale
+        const shop = !boss && r.known ? G.RELIC_SHOPS[r.poi] : null, rel = !!shop && shop.some(id => !g.hasRelic(id)), inv = rel && r.poi === 'moneylender';      // relics (or investments) for sale
         // what the stop itself does, in whichever corner of the sign is still free
         const dz = DOES[boss ? 'boss' : r.known ? r.poi : 'unknown'];
         const does = dz ? '<i class="does ' + (!sells && !rel ? 'tr' : !hire ? 'tl' : 'br') + '" style="background:' + dz.c + '">' + G.icon(dz.p) + '</i>' : '';
         let pips = ''; for (let j = 0; j <= (boss ? 2 : r.danger); j++) pips += '<i></i>';
         const turn = roads.length === 3 ? (i - 1) * 50 : roads.length === 2 ? (i ? 45 : -45) : 0;
         const arrow = '<svg class="arw" viewBox="0 0 24 24" style="transform:rotate(' + turn + 'deg)"><path d="M12 2l8 9h-5v11H9V11H4z"/></svg>';
-        signs += fb('road' + i, 'sign', (ia ? ia.poiImg(boss ? 'boss' : r.known ? r.poi : 'unknown', 50) : '') + '<span class="dgr">' + arrow + '<span class="dg" style="--dc:' + dc + '">' + pips + '</span></span>' + (sells ? '<i class="sell' + (SELLK[r.poi] ? ' ' + SELLK[r.poi] : '') + '">' + G.icon('flask') + '</i>' : '') + (rel ? '<i class="relic">' + G.icon('relic') + '</i>' : '') + (hire ? '<i class="hire">' + G.icon('person') + '</i>' : '') + does, {
+        signs += fb('road' + i, 'sign', (ia ? ia.poiImg(boss ? 'boss' : r.known ? r.poi : 'unknown', 50) : '') + '<span class="dgr">' + arrow + '<span class="dg" style="--dc:' + dc + '">' + pips + '</span></span>' + (sells ? '<i class="sell' + (SELLK[r.poi] ? ' ' + SELLK[r.poi] : '') + '">' + G.icon('flask') + '</i>' : '') + (rel ? (inv ? '<i class="invest">' + G.icon('leaf') + '</i>' : '<i class="relic">' + G.icon('gem') + '</i>') : '') + (hire ? '<i class="hire">' + G.icon('person') + '</i>' : '') + does, {
           pop: boss ? '<h4>' + r.bossName + '</h4><div class="k" style="color:' + dc + '">Lord of this land</div><p>Two warbands, then the lord. No halt between.</p><div class="s">Beyond: a sanctuary and a new land.</div>' :
-            '<h4>' + G.DANGER_NAME[r.danger] + '</h4><div class="k" style="color:' + dc + '">' + FOES[r.danger] + '</div><p>To <b>' + (r.known ? D.name : 'the unknown') + '</b></p>' + (r.known && dz && dz.s ? '<div class="s doesl" style="color:' + dz.t + '">' + dz.s + '</div>' : '') + (rel ? '<div class="s doesl" style="color:#f0c860">Sells relics.</div>' : ''),
+            '<h4>' + G.DANGER_NAME[r.danger] + '</h4><div class="k" style="color:' + dc + '">' + FOES[r.danger] + '</div><p>To <b>' + (r.known ? D.name : 'the unknown') + '</b></p>' + (r.known && dz && dz.s ? '<div class="s doesl" style="color:' + dz.t + '">' + dz.s + '</div>' : '') + (rel ? (inv ? '<div class="s doesl" style="color:#9ef0c8">Sells investments.</div>' : '<div class="s doesl" style="color:#cfa8fa">Sells relics.</div>') : ''),
           go: boss ? 'face them' : 'march', act: function () { self.takeRoad(i); },
         });
       });
@@ -13381,7 +13747,7 @@ drum() { /* the drum is part of the music now */ },
 
     // who can be hired down the left side, what is for sale down the right, the roads and any choice at the top
     let h = muster ? '<div class="scol left">' + muster + '</div>' : '';
-    if (wares || acts || relicW) h += '<div class="scol right">' + (wares ? '<div class="swares">' + wares + '</div>' + shopRe : '') + (relicW ? '<div class="swares relic">' + relicW + '</div>' : '') + (acts ? '<div class="sacts">' + acts + '</div>' : '') + '</div>';
+    if (wares || acts || relicW) h += '<div class="scol right">' + (wares ? '<div class="swares">' + wares + '</div>' + shopRe : '') + (relicW ? '<div class="swares relic' + (p && p.ev === 'moneylender' ? ' inv' : '') + '">' + relicW + '</div>' : '') + (acts ? '<div class="sacts">' + acts + '</div>' : '') + '</div>';
     if (this.stopAnnounce && title) { this.stopAnnounce = false; const lb = document.getElementById('stoplabel'); lb.textContent = title.replace(/&amp;/g, '&').replace(/&#39;/g, "'"); lb.classList.remove('show'); void lb.offsetWidth; lb.classList.add('show'); }
     if (signs) h += '<div class="sroads">' + signs + '</div>';
     h += '<div class="smid' + (signs || opts ? ' low' : '') + '">' + (cap ? '<div class="scap">' + cap + '</div>' : '') + (opts ? '<div class="sopts o-' + okind + '" style="' + this.optsClock(p, opts) + '">' + opts + '</div>' : '') + (pills ? '<div class="spills">' + pills + '</div>' : '') + '</div>' + heads;

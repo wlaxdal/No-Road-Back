@@ -187,14 +187,14 @@
   // soldiers on the roll (a sellsword hired for one stage does not take up a place)
   P.headcount = function () { let c = 0; for (const u of this.run.roster) if (!u.temp) c++; return c; };
   P.makeReward = function (title, text, options) { return { type: 'reward', title, text, options, taken: false }; };
-  // Relics are sold at two stops only: the altar where pacts are sworn and the moneylender's. Each lays out four, drawn
-  // from every relic but the pacts (gold relics among them), never one the company already carries, and there is no
-  // second look. A relic's price rises along the road on the same curve as the items do (about 104 at the first stop,
-  // 270 at the eighth, 415 at the twentieth)
-  G.RELIC_SHOPS = { altar: 1, moneylender: 1 };
-  P.relicOffers = function (n) {
-    const run = this.run, c = G.SALE_POOL.filter(id => !this.hasRelic(id));
-    return run.rng.sample(c, Math.min(n, c.length)).map(id => ({ id: id, price: Math.round(173 * G.BAL.itemCost(run.legsDone) * run.rng.range(0.93, 1.07)), sold: false }));
+  // Two stops sell relics (G.RELIC_SHOPS): the altar where pacts are sworn lays out relics, the moneylender investments.
+  // Each lays out four, never one the company already carries, and there is no second look. One of the four may be
+  // bought; then the rest of the shelf is shut. A relic's price rises along the road on the same curve as the items do
+  // (about 104 at the first stop, 270 at the eighth, 415 at the twentieth)
+  P.relicBase = function (legs) { return 173 * G.BAL.itemCost(legs); };
+  P.relicOffers = function (n, pool) {
+    const run = this.run, c = pool.filter(id => !this.hasRelic(id));
+    return run.rng.sample(c, Math.min(n, c.length)).map(id => ({ id: id, price: Math.round(this.relicBase(run.legsDone) * run.rng.range(0.93, 1.07)), sold: false }));
   };
   // what a relic for sale costs now: a Fence's Token takes a quarter off
   P.relicPrice = function (o) { return Math.round(o.price * Math.max(0.5, 1 + this.g('relicCost'))); };
@@ -205,7 +205,7 @@
   };
   P.makePoi = function (type) {
     const p = this.makePoi0(type);
-    if (p && G.RELIC_SHOPS[type]) p.relicShelf = this.relicOffers(4);
+    if (p && G.RELIC_SHOPS[type]) p.relicShelf = this.relicOffers(4, G.RELIC_SHOPS[type]);
     return p;
   };
   P.makePoi0 = function (type) {
@@ -251,7 +251,7 @@
   };
   
 
-  // a shop's items sent away for others (the relic on show stays as it is)
+  // a shop's items sent away for others
   P.shopRerollCost = function (poi) { return 5 + 5 * (poi.rr || 0); };
   P.rerollShop = function (poi) {
     if (!poi || !poi.cons) return 'sold';
@@ -269,12 +269,14 @@
     this.run.gold -= o.price; o.left--; this.addCons(o.id, 1, true);
     return true;
   };
+  P.relicBought = function (poi) { return !!(poi && poi.relicShelf && poi.relicShelf.some(o => o.sold)); };      // this visit's one relic
   P.buyRelic = function (poi, i) {
     const o = poi.relicShelf && poi.relicShelf[i];
     if (!o || o.sold) return 'sold';
+    if (this.relicBought(poi)) return 'one';
     const pr = this.relicPrice(o);
     if (this.run.gold < pr) return 'gold';
-    this.run.gold -= pr; o.sold = true; this.addRelic(o.id);
+    this.run.gold -= pr; o.sold = true; this.addRelic(o.id).paid = pr;
     return true;
   };
 
@@ -459,7 +461,12 @@
   };
   P.relicMatured = function (r) {
     const d = G.RELICS[r.id];
-    if (r.id === 'dragon_egg') return;                    // handled each arrival (needs a free place)
+    if (r.id === 'dwarven_vault') {        // it opens: 2.5 times what was paid for it (or what it would have cost), and then it is empty
+      const run = this.run, amt = Math.round(2.5 * (r.paid || this.relicBase(Math.max(0, run.legsDone - d.timer))));
+      run.gold += amt; run.goldEarned += amt; r.spent = true;
+      this.toast('Dwarven Vault opens: +' + amt + ' gold', 'gold');
+      return;
+    }
     this.toast(d.name + ': fulfilled', 'gold');
     if (r.id === 'pact_hunted') this.panels.push(this.makeReward('The Chains Fall', 'You have carried the weight long enough. Claim your prize.', this.randomRelic(null, 3).map(id => ({ kind: 'relic', id }))));
   };
@@ -488,12 +495,7 @@
     sim.units = sim.units.filter(u => !u.dead);
     for (const u of run.roster) if (!u.temp) u.legs = (u.legs || 0) + 1;        // another stage marched under the banner
     for (const r of run.relics) { r.c = (r.c || 0) + 1; const d = G.RELICS[r.id]; if (d.timer && r.c === d.timer) this.relicMatured(r); }
-    const egg = run.relics.find(r => r.id === 'dragon_egg');
-    if (egg && egg.c >= G.RELICS.dragon_egg.timer && this.headcount() < this.cap) {
-      run.relics.splice(run.relics.indexOf(egg), 1);
-      this.addRecruit('dragon', 1, true);
-      this.toast('The Dragon Egg hatches!', 'gold');
-    }
+    if (run.relics.some(r => r.spent)) run.relics = run.relics.filter(r => !r.spent);       // an opened vault is gone
     for (const k in run.mods) if (run.mods[k] > 0) run.mods[k]--;
     if (run.mods.escortPay && !(run.mods.escort > 0)) { const got = this.addGold(run.mods.escortPay); this.toast('Escort paid: +' + got + ' gold', 'gold'); run.mods.escortPay = 0; }
     for (const u of run.roster.slice()) {
@@ -503,8 +505,6 @@
       }
     }
     this.refreshRelics();
-    const it = this.g('interest');
-    if (it) { const amt = Math.min(40, Math.floor(run.gold * it)); if (amt > 0) { run.gold += amt; run.goldEarned += amt; this.toast('Vault interest: +' + amt + ' gold', 'gold'); } }
     if (run.invest && run.legsDone >= run.invest.due) { run.gold += run.invest.amt; this.toast('Investment returns: +' + run.invest.amt + ' gold', 'gold'); run.invest = null; }
     if (run.debt && run.legsDone >= run.debt.due) {
       if (run.gold >= run.debt.amt) { run.gold -= run.debt.amt; this.toast('Debt repaid: -' + run.debt.amt + ' gold', ''); }
@@ -590,6 +590,7 @@
   P.restore = function (s) {
     const run = this.run = Object.assign({}, s.run);
     run.relics = (run.relics || []).filter(r => G.RELICS[r.id]);          // relics retired since the save was made...
+    for (const r of run.relics) if (r.id === 'dwarven_vault' && r.c >= G.RELICS[r.id].timer) r.c = G.RELICS[r.id].timer - 1;   // a vault from when it paid interest opens at the next stop
     run.rng = new U.RNG(1); run.rng.s = s.rs;
     G.rng = new U.RNG(1); G.rng.s = s.cs;
     run.roster = [];
@@ -606,7 +607,8 @@
     this.updateFrontRow(); this.sim.recalcTeam();
     for (const u of run.roster) u.hp = u.maxHp;
     this.snapToSlots();
-    this.panels = s.panels || []; this.roads = s.roads || null; this.muster = s.muster || null; this.fight = s.fight || null;
+    this.panels = (s.panels || []).filter(p => p.type !== 'event' || G.EVENTS[p.ev]);      // an event retired since the save was made is gone
+    this.roads = s.roads || null; this.muster = s.muster || null; this.fight = s.fight || null;
     for (const p of this.panels) {                                         // ...and any still on offer
       if (p.relic) { if (G.RELIC_SHOPS[p.ev] && !p.relicShelf && G.RELICS[p.relic.id]) p.relicShelf = [p.relic]; delete p.relic; }     // a save from when most stops sold a relic
       if (p.relicShelf) p.relicShelf = p.relicShelf.filter(o => G.RELICS[o.id]);

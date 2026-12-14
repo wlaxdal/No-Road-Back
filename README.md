@@ -32,7 +32,7 @@ then visit http://localhost:5173.
 - Soldiers do **not** gain experience or levels. The company grows by who you hire, relics, and permanent blessings from events and camp drill.
 - The enemy grows every stage; the march always ends eventually. The goal is distance.
 - Risk pays: perilous roads, pacts, investments, lairs and the moneylender all hurt now and pay later.
-- Gold relics (more gold, lower prices, interest) are sold only by the moneylender; every other stop that sells a relic sells the rest.
+- Relics are sold at the Altar of Pacts and investments at the moneylender: each lays out four, and one may be bought per visit.
 
 Controls: `Space` pause, `F` speed, `Tab` warband, `D` damage meter, `M` mute, `Esc` menu. Everything can also be clicked or tapped.
 

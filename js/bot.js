@@ -93,7 +93,7 @@
         if (g.panels.length) {
           this.pois++;
           this.panel(g.panels[0]);
-          { const sh = g.panels[0].relicShelf; if (sh) for (let i = 0; i < sh.length; i++) if (!sh[i].sold && g.run.gold > g.relicPrice(sh[i]) + 60) g.buyRelic(g.panels[0], i); }      // relics: at the altar and the moneylender's
+          { const sh = g.panels[0].relicShelf; if (sh && !g.relicBought(g.panels[0])) for (let i = 0; i < sh.length; i++) if (g.run.gold > g.relicPrice(sh[i]) + 60) { g.buyRelic(g.panels[0], i); break; } }      // a relic at the altar or the moneylender's: one per visit
           this.housekeeping();
           if (g.closePanel() === 'fight') return;
         } else if (g.roads) {

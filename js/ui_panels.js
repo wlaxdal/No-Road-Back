@@ -27,7 +27,7 @@
   P.did = function (res, snd) {
     if (res === true) { A.play(snd || 'ui_buy', 0); this.g.save(); return true; }
     const msg = { gold: 'Not enough gold.', full: 'Squad full.', sold: 'Already taken.', max: 'At the maximum.', none: 'Nothing to mend.',
-      used: 'Already rested.', bag: 'Backpack full.' }[res];
+      used: 'Already rested.', bag: 'Backpack full.', one: 'One per visit.' }[res];
     if (msg) this.toast(msg, 'bad');
     A.play('deny', 0);
     return false;

@@ -195,18 +195,19 @@
           go: 'buy', cost: o.price, why: full || (run.gold < o.price ? 'Not enough gold.' : ''), act: buyCons(i), dim: !can,
         });
       });
-      // ---- relics, at the altar and the moneylender's
+      // ---- relics at the altar, investments at the moneylender's: one may be bought, and then the rest of the shelf is shut
+      const shut = !!p.relicShelf && g.relicBought(p), one = 'One ' + (p.ev === 'moneylender' ? 'investment' : 'relic') + ' per visit.';
       if (p.relicShelf) p.relicShelf.forEach(function (o, i) {
         if (o.sold) { relicW += '<div class="fb ware sold"></div>'; return; }      // bought: its place stays, empty
         const r = G.RELICS[o.id], rp = g.relicPrice(o), can = run.gold >= rp;
-        relicW += fb('r' + i, 'ware rel', tile(ia ? ia.relicImg(o.id, 46) : esc(r.name), price(rp, can)), {
-          pop: '<h4>' + r.name + '</h4><div class="k" style="color:' + KCOL[r.kind] + '">' + KIND[r.kind] + '</div><p>' + r.desc + '</p>',
-          go: 'buy', cost: rp, why: can ? '' : 'Not enough gold.', act: buyRelic(i), dim: !can,
+        relicW += fb('r' + i, 'ware rel' + (shut ? ' shut' : ''), tile(ia ? ia.relicImg(o.id, 46) : esc(r.name), price(rp, can)), {
+          pop: '<h4>' + r.name + '</h4><div class="k" style="color:' + KCOL[r.kind] + '">' + KIND[r.kind] + '</div><p>' + r.desc + '</p>' + (shut ? '' : '<div class="s">' + one + '</div>'),
+          go: 'buy', cost: rp, why: shut ? one : can ? '' : 'Not enough gold.', act: buyRelic(i), dim: shut || !can,
         });
       });
       if (p.cons) {
         const rc = g.shopRerollCost(p);
-        shopRe = '<button class="fb reroll shop' + (run.gold >= rc ? '' : ' dim') + '" data-a="rerollshop" title="New wares (the relic stays)"><em>' + G.icon('reroll') + '</em>' + price(rc, run.gold >= rc) + '</button>';
+        shopRe = '<button class="fb reroll shop' + (run.gold >= rc ? '' : ' dim') + '" data-a="rerollshop" title="New wares"><em>' + G.icon('reroll') + '</em>' + price(rc, run.gold >= rc) + '</button>';
       }
       // ---- what each kind of stop does
       if (p.type === 'camp') {
@@ -297,16 +298,16 @@
       roads.forEach(function (r, i) {
         const D = G.POI[r.poi] || G.POI.event, dc = boss ? '#ff6a5a' : DCOL[r.danger];
         const hire = !boss && r.known && !!G.HIRES[r.poi], sells = !boss && r.known && !!G.SELLS[r.poi];
-        const rel = !boss && r.known && !!G.RELIC_SHOPS[r.poi] && G.SALE_POOL.some(id => !g.hasRelic(id));      // relics for sale
+        const shop = !boss && r.known ? G.RELIC_SHOPS[r.poi] : null, rel = !!shop && shop.some(id => !g.hasRelic(id)), inv = rel && r.poi === 'moneylender';      // relics (or investments) for sale
         // what the stop itself does, in whichever corner of the sign is still free
         const dz = DOES[boss ? 'boss' : r.known ? r.poi : 'unknown'];
         const does = dz ? '<i class="does ' + (!sells && !rel ? 'tr' : !hire ? 'tl' : 'br') + '" style="background:' + dz.c + '">' + G.icon(dz.p) + '</i>' : '';
         let pips = ''; for (let j = 0; j <= (boss ? 2 : r.danger); j++) pips += '<i></i>';
         const turn = roads.length === 3 ? (i - 1) * 50 : roads.length === 2 ? (i ? 45 : -45) : 0;
         const arrow = '<svg class="arw" viewBox="0 0 24 24" style="transform:rotate(' + turn + 'deg)"><path d="M12 2l8 9h-5v11H9V11H4z"/></svg>';
-        signs += fb('road' + i, 'sign', (ia ? ia.poiImg(boss ? 'boss' : r.known ? r.poi : 'unknown', 50) : '') + '<span class="dgr">' + arrow + '<span class="dg" style="--dc:' + dc + '">' + pips + '</span></span>' + (sells ? '<i class="sell' + (SELLK[r.poi] ? ' ' + SELLK[r.poi] : '') + '">' + G.icon('flask') + '</i>' : '') + (rel ? '<i class="relic">' + G.icon('relic') + '</i>' : '') + (hire ? '<i class="hire">' + G.icon('person') + '</i>' : '') + does, {
+        signs += fb('road' + i, 'sign', (ia ? ia.poiImg(boss ? 'boss' : r.known ? r.poi : 'unknown', 50) : '') + '<span class="dgr">' + arrow + '<span class="dg" style="--dc:' + dc + '">' + pips + '</span></span>' + (sells ? '<i class="sell' + (SELLK[r.poi] ? ' ' + SELLK[r.poi] : '') + '">' + G.icon('flask') + '</i>' : '') + (rel ? (inv ? '<i class="invest">' + G.icon('leaf') + '</i>' : '<i class="relic">' + G.icon('gem') + '</i>') : '') + (hire ? '<i class="hire">' + G.icon('person') + '</i>' : '') + does, {
           pop: boss ? '<h4>' + r.bossName + '</h4><div class="k" style="color:' + dc + '">Lord of this land</div><p>Two warbands, then the lord. No halt between.</p><div class="s">Beyond: a sanctuary and a new land.</div>' :
-            '<h4>' + G.DANGER_NAME[r.danger] + '</h4><div class="k" style="color:' + dc + '">' + FOES[r.danger] + '</div><p>To <b>' + (r.known ? D.name : 'the unknown') + '</b></p>' + (r.known && dz && dz.s ? '<div class="s doesl" style="color:' + dz.t + '">' + dz.s + '</div>' : '') + (rel ? '<div class="s doesl" style="color:#f0c860">Sells relics.</div>' : ''),
+            '<h4>' + G.DANGER_NAME[r.danger] + '</h4><div class="k" style="color:' + dc + '">' + FOES[r.danger] + '</div><p>To <b>' + (r.known ? D.name : 'the unknown') + '</b></p>' + (r.known && dz && dz.s ? '<div class="s doesl" style="color:' + dz.t + '">' + dz.s + '</div>' : '') + (rel ? (inv ? '<div class="s doesl" style="color:#9ef0c8">Sells investments.</div>' : '<div class="s doesl" style="color:#cfa8fa">Sells relics.</div>') : ''),
           go: boss ? 'face them' : 'march', act: function () { self.takeRoad(i); },
         });
       });
@@ -317,7 +318,7 @@
 
     // who can be hired down the left side, what is for sale down the right, the roads and any choice at the top
     let h = muster ? '<div class="scol left">' + muster + '</div>' : '';
-    if (wares || acts || relicW) h += '<div class="scol right">' + (wares ? '<div class="swares">' + wares + '</div>' + shopRe : '') + (relicW ? '<div class="swares relic">' + relicW + '</div>' : '') + (acts ? '<div class="sacts">' + acts + '</div>' : '') + '</div>';
+    if (wares || acts || relicW) h += '<div class="scol right">' + (wares ? '<div class="swares">' + wares + '</div>' + shopRe : '') + (relicW ? '<div class="swares relic' + (p && p.ev === 'moneylender' ? ' inv' : '') + '">' + relicW + '</div>' : '') + (acts ? '<div class="sacts">' + acts + '</div>' : '') + '</div>';
     if (this.stopAnnounce && title) { this.stopAnnounce = false; const lb = document.getElementById('stoplabel'); lb.textContent = title.replace(/&amp;/g, '&').replace(/&#39;/g, "'"); lb.classList.remove('show'); void lb.offsetWidth; lb.classList.add('show'); }
     if (signs) h += '<div class="sroads">' + signs + '</div>';
     h += '<div class="smid' + (signs || opts ? ' low' : '') + '">' + (cap ? '<div class="scap">' + cap + '</div>' : '') + (opts ? '<div class="sopts o-' + okind + '" style="' + this.optsClock(p, opts) + '">' + opts + '</div>' : '') + (pills ? '<div class="spills">' + pills + '</div>' : '') + '</div>' + heads;

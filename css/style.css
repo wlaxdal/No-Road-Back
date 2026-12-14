@@ -272,6 +272,7 @@ b { font-weight: 700; }
 .swares::before { content: ''; position: absolute; left: -7px; right: -7px; top: -5px; height: 7px; border-radius: 4px; background: var(--brassg); box-shadow: 0 0 0 1px #2a1806, 0 2px 3px rgba(0, 0, 0, .5); }
 .swares::after { content: ''; position: absolute; left: 3px; right: 3px; bottom: -6px; height: 6px; background: repeating-linear-gradient(90deg, var(--c2) 0 2px, transparent 2px 4px); opacity: .9; }
 .swares.hire { --c1: #2e4466; --c2: #22324e; --c3: #162036; }
+.swares.relic.inv { --c1: #2c5a40; --c2: #1f4430; --c3: #132c1f; }      /* the moneylender's counting cloth */
 .swares.relic { --c1: #4e3470; --c2: #3a2656; --c3: #261838; margin-top: 8px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35), 0 0 16px rgba(236, 200, 120, .3), 0 8px 16px rgba(0, 0, 0, .45); }
 
 /* ---- a ware: a tile on the cloth with its price; recruits are tiles too */
@@ -280,6 +281,7 @@ b { font-weight: 700; }
   box-shadow: inset 0 1px 0 rgba(255, 230, 186, .14), inset 0 -3px 0 var(--k, transparent), 0 4px 8px rgba(0, 0, 0, .5); transition: transform .1s, box-shadow .1s, filter .1s; }
 .fb.ware.k-road { --k: var(--road); } .fb.ware.k-now { --k: var(--now); }
 .fb.ware.rel { box-shadow: inset 0 1px 0 rgba(255, 230, 186, .14), 0 0 0 1px rgba(236, 200, 120, .6), 0 0 12px rgba(236, 200, 120, .45), 0 4px 8px rgba(0, 0, 0, .5); }
+.fb.ware.rel.shut { opacity: .5; box-shadow: inset 0 1px 0 rgba(255, 230, 186, .1), 0 4px 8px rgba(0, 0, 0, .5); }      /* the relics left once this visit's one is bought */
 .fb.ware:hover, .fb.ware.on { transform: translateX(3px); filter: brightness(1.15); box-shadow: inset 0 1px 0 rgba(255, 230, 186, .2), inset 0 -3px 0 var(--k, transparent), 0 0 0 1px var(--brass2), 0 6px 12px rgba(0, 0, 0, .55); }
 .scol.right .fb.ware:hover, .scol.right .fb.ware.on { transform: translateX(-3px); }
 .fb.ware.unit img { border-radius: 6px; box-shadow: 0 0 0 1.5px var(--tc), 0 2px 4px rgba(0, 0, 0, .5); background: #1a1410; }
@@ -316,16 +318,17 @@ b { font-weight: 700; }
 .sign .dg { display: flex; gap: 4px; height: 10px; }
 .sign .dg i { width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 10%, var(--dc) 45%); box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .7), 0 0 6px var(--dc); }
 /* badges in the corners of a sign: what the place sells, who it hires, what it does, what the road holds */
-.sign .sell, .sign .hire, .sign .does, .sign .relic { position: absolute; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #1c1208; display: flex; align-items: center; justify-content: center; color: #fff;
+.sign .sell, .sign .hire, .sign .does, .sign .relic, .sign .invest { position: absolute; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #1c1208; display: flex; align-items: center; justify-content: center; color: #fff;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 2px 3px rgba(0, 0, 0, .55); }
 .sign .sell { right: -9px; top: -9px; background: radial-gradient(circle at 40% 30%, #e8b060, #9a6624); }
 .sign .sell.def { background: radial-gradient(circle at 40% 30%, #a6d8fa, #3a82c4); }      /* defensive items for sale: the healer's */
 .sign .sell.off { background: radial-gradient(circle at 40% 30%, #ffa898, #c4473a); }      /* offensive items for sale: a shrine */
 .sign .sell.road { background: radial-gradient(circle at 40% 30%, #b2eca6, #3e9638); }      /* supplies that last the road: the field forge */
 .sign .hire { left: -9px; top: -9px; background: radial-gradient(circle at 40% 30%, #6c94d0, #2f5288); }
-.sign .relic { right: -9px; top: -9px; background: radial-gradient(circle at 40% 30%, #6a4c2c, #241608); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 0 0 1px rgba(240, 200, 96, .7), 0 0 8px rgba(240, 200, 96, .55), 0 2px 3px rgba(0, 0, 0, .55); }
+.sign .relic { right: -9px; top: -9px; background: radial-gradient(circle at 40% 30%, #cfa8fa, #7444c0); }      /* relics for sale: the altar's */
+.sign .invest { right: -9px; top: -9px; background: radial-gradient(circle at 40% 30%, #9ef0c8, #1f8a5e); }      /* investments for sale: the moneylender's */
 .sign .does.tr { right: -9px; top: -9px; } .sign .does.tl { left: -9px; top: -9px; } .sign .does.br { right: -9px; bottom: -9px; }
-.sign .sell .ico, .sign .hire .ico, .sign .does .ico, .sign .relic .ico { width: 13px; height: 13px; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .45)); }
+.sign .sell .ico, .sign .hire .ico, .sign .does .ico, .sign .relic .ico, .sign .invest .ico { width: 13px; height: 13px; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .45)); }
 
 /* ---- the middle of a stop: its choices */
 .smid { position: absolute; left: 50%; top: 128px; transform: translateX(-50%); width: 600px; display: flex; flex-direction: column; align-items: center; gap: 10px; }

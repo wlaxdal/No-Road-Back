@@ -16,7 +16,7 @@
     // a rolled letter: the menu, and the dispatches behind it
     scroll: '<path fill-rule="evenodd" d="M6.2 5.8h11.6v12.4H6.2zM8.7 8.9h6.6v1.5H8.7zm0 2.8h6.6v1.5H8.7zm0 2.8h4.2v1.5H8.7z"/><rect x="3.4" y="2.8" width="17.2" height="4.4" rx="2.2"/><rect x="3.4" y="16.8" width="17.2" height="4.4" rx="2.2"/>',
     meter: '<rect x="3.4" y="11.5" width="4.6" height="9.5" rx="1.1"/><rect x="9.7" y="3.5" width="4.6" height="17.5" rx="1.1"/><rect x="16" y="7.5" width="4.6" height="13.5" rx="1.1"/>',
-    gem: '<path d="M7 3.5h10l4 5.2L12 21 3 8.7z"/>',
+    gem: '<path d="M7 3.5h10l4 5.2L12 21 3 8.7z"/><path d="M3 8.7h18M8 8.7L12 3.5l4 5.2M8 8.7L12 21l4-12.3" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="1.2" stroke-linejoin="round"/>',
     // the relic count: a cut gem, in its own colours
     relic: '<path d="M7 3.5h10l4 5.2L12 21 3 8.7z" fill="#e9c66c" stroke="#5c4014" stroke-width="1.1" stroke-linejoin="round"/><path d="M3 8.7h18M8 8.7L12 3.5l4 5.2M9.6 3.5L8 8.7 12 21l4-12.3-1.6-5.2" fill="none" stroke="#5c4014" stroke-width=".9" stroke-linejoin="round"/><path d="M8.4 4.6h2.2L9.3 7.7H6.4z" fill="#fff6d0" opacity=".7"/>',
     heart: '<path d="M12 20.6c-.3 0-.6-.1-.8-.3C8 17.8 3.2 14 3.2 9.3c0-2.7 2.1-4.8 4.7-4.8 1.7 0 3.2.9 4.1 2.3.9-1.4 2.4-2.3 4.1-2.3 2.6 0 4.7 2.1 4.7 4.8 0 4.7-4.8 8.5-8 11-.2.2-.5.3-.8.3z"/>',

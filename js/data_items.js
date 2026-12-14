@@ -131,12 +131,32 @@
   relic('highway_map', { name: 'Highwayman\'s Map', desc: '+40% gold on Perilous Roads.', g: { perilGold: 0.4 }, coin: 1 });
   relic('miser_chest', { name: 'Miser\'s Strongbox', desc: '+1% damage per 25 gold carried (to +20%).', g: { miser: 0.01 }, coin: 1, grows: 1 });
   relic('fence_token', { name: 'Fence\'s Token', desc: 'Relics for sale cost 25% less.', g: { relicCost: -0.25 }, coin: 1 });
-  // investments: weak now, strong later
-  relic('dragon_egg', { name: 'Dragon Egg', kind: 'invest', desc: 'Warm, heavy, useless. Hatches into a Dragon after 8 stages.', timer: 8 });
-  relic('world_seed', { name: 'Seed of the World Tree', kind: 'invest', desc: '-10% max health now. Grows +2.5% max health every stage (to +50%).', timer: 0 });
-  relic('dwarven_vault', { name: 'Dwarven Vault', kind: 'invest', desc: 'At every stop, earn 10% interest on your gold (max 40).', g: { interest: 0.1 }, coin: 1 });
+  // investments: weak now, strong later. Only the moneylender sells them. All but the vault grow with every stage
+  // carried, as INVEST_GROW (below) says.
+  relic('world_seed', { name: 'Seed of the World Tree', kind: 'invest', desc: '-10% max health now. Grows +2.5% max health every stage (to +50%).', grows: 1 });
+  relic('dwarven_vault', { name: 'Dwarven Vault', kind: 'invest', desc: 'Sealed for 6 stages. Then it opens: 2.5 times its price in gold.', timer: 6, coin: 1 });
   relic('usurer_abacus', { name: 'Usurer\'s Abacus', kind: 'invest', desc: 'Nothing now. +2% gold per stage carried (to +40%).', grows: 1, coin: 1 });
-  relic('grimoire', { name: 'Grimoire of Slow Mastery', kind: 'invest', desc: '-15% ability power now. Grows +3% every stage (to +60%).', timer: 0 });
+  relic('grimoire', { name: 'Grimoire of Slow Mastery', kind: 'invest', desc: '-15% ability power now. Grows +3% every stage (to +60%).', grows: 1 });
+  relic('whetstone_ages', { name: 'Whetstone of Ages', kind: 'invest', desc: '-10% damage now. +3% every stage (to +50%).', grows: 1 });
+  relic('drill_metronome', { name: 'Drillmaster\'s Metronome', kind: 'invest', desc: '-10% attack speed now. +2.5% every stage (to +40%).', grows: 1 });
+  relic('loaded_dice', { name: 'Loaded Dice', kind: 'invest', desc: 'Nothing now. +1% critical chance every stage (to +20%).', grows: 1 });
+  relic('cutthroat_razor', { name: 'Cutthroat\'s Razor', kind: 'invest', desc: 'Nothing now. +5% critical damage every stage (to +100%: triple damage).', grows: 1 });
+  relic('sapper_auger', { name: 'Sapper\'s Auger', kind: 'invest', desc: 'Nothing now. Attacks ignore 2% more armor every stage (to 40%).', grows: 1 });
+  relic('leech_jar', { name: 'Leech Jar', kind: 'invest', desc: 'Nothing now. +0.5% life steal every stage (to 12%).', grows: 1 });
+  relic('crownbreaker', { name: 'Crownbreaker\'s Maul', kind: 'invest', desc: 'Nothing now. +2% damage to champions and lords every stage (to +40%).', grows: 1 });
+  relic('giant_harpoon', { name: 'Giant-Tamer\'s Harpoon', kind: 'invest', desc: 'Nothing now. +2% damage to large enemies every stage (to +40%).', grows: 1 });
+  relic('reaper_glass', { name: 'Reaper\'s Hourglass', kind: 'invest', desc: 'Nothing now. +2% damage to enemies below 35% health every stage (to +40%).', grows: 1 });
+  relic('trapper_jaws', { name: 'Trapper\'s Jaws', kind: 'invest', desc: 'Nothing now. +1.5% damage to stunned, rooted, slowed or terrified enemies every stage (to +35%).', grows: 1 });
+  relic('fletcher_quiver', { name: 'Fletcher\'s Quiver', kind: 'invest', desc: 'Marksmen: -10% damage now. +3% every stage (to +50%).', grows: 1 });
+  relic('duelist_gauntlet', { name: 'Duelist\'s Gauntlet', kind: 'invest', desc: 'Melee soldiers: -10% attack speed now. +2.5% every stage (to +40%).', grows: 1 });
+  relic('summoner_censer', { name: 'Summoner\'s Censer', kind: 'invest', desc: 'Summoned creatures: -10% health and damage now. +3% every stage (to +60%).', grows: 1 });
+  relic('herbal_mortar', { name: 'Herbalist\'s Mortar', kind: 'invest', desc: '-10% healing now. +2.5% every stage (to +45%).', grows: 1 });
+  relic('clockwork_heart', { name: 'Clockwork Heart', kind: 'invest', desc: 'Abilities recharge 10% slower now. 2% faster every stage (to 30% faster).', grows: 1 });
+  relic('plague_brazier', { name: 'Plague Brazier', kind: 'invest', desc: 'Nothing now. Burn and poison 3% stronger every stage (to +60%).', grows: 1 });
+  relic('quartermaster_keys', { name: 'Quartermaster\'s Keys', kind: 'invest', desc: 'Nothing now. Items and supplies cost 1.5% less every stage (to 30% less).', grows: 1, coin: 1 });
+  relic('recruiter_tankard', { name: 'Recruiter\'s Tankard', kind: 'invest', desc: 'Nothing now. Recruits cost 1.5% less every stage (to 30% less).', grows: 1, coin: 1 });
+  relic('chronicler_quill', { name: 'Chronicler\'s Quill', kind: 'invest', desc: 'Nothing now. The renown bar needs 2% less every stage (to 40% less).', grows: 1 });
+  relic('long_road_banner', { name: 'Banner of the Long Road', kind: 'invest', desc: 'Nothing now. +1 squad capacity every 6 stages (to +3).', grows: 1 });
   // pacts (from the Altar of Pacts): a burden for some legs, then a permanent boon
   relic('pact_iron', { name: 'Pact of Iron', kind: 'pact', desc: 'Burden (4 stages): -20% damage. Then: +18% damage, permanent.', timer: 4 });
   relic('pact_flesh', { name: 'Pact of Flesh', kind: 'pact', desc: 'Burden (4 stages): -20% max health. Then: +22% max health, permanent.', timer: 4 });
@@ -148,20 +168,56 @@
   G.RELIC_POOL = Object.keys(R).filter(id => R[id].kind === 'boon');
   G.INVEST_POOL = Object.keys(R).filter(id => R[id].kind === 'invest');
   G.PACT_POOL = Object.keys(R).filter(id => R[id].kind === 'pact');
-  G.SALE_POOL = G.RELIC_POOL.concat(G.INVEST_POOL);                   // what the relic shops sell: every relic but the pacts, gold ones too
+  G.RELIC_SHOPS = { altar: G.RELIC_POOL, moneylender: G.INVEST_POOL };       // the two stops that sell them: relics at the altar, investments at the moneylender's
+
+  // Investments whose bonus grows with every stage carried, all read the same way:
+  //   [mod: each soldier's or g: the company's, stat ('a+b': both), value now, gain per stage, up to, whom (cond),
+  //    what it reads as, 1 if the stat runs the other way (a discount, a faster recharge)]
+  // A label with '#' takes the number in its place ('recruits 12% cheaper'); any other follows it ('+12% damage').
+  const GROW = G.INVEST_GROW = {
+    world_seed: ['mod', 'hp', -0.10, 0.025, 0.50, null, '% max health'],
+    grimoire: ['mod', 'ap', -0.15, 0.03, 0.60, null, '% ability power'],
+    usurer_abacus: ['g', 'gold', 0, 0.02, 0.40, null, '% gold'],
+    whetstone_ages: ['mod', 'dmg', -0.10, 0.03, 0.50, null, '% damage'],
+    drill_metronome: ['mod', 'as', -0.10, 0.025, 0.40, null, '% attack speed'],
+    loaded_dice: ['mod', 'crit', 0, 0.01, 0.20, null, '% critical chance'],
+    cutthroat_razor: ['g', 'critDmg', 0, 0.05, 1.00, null, '% critical damage'],
+    sapper_auger: ['g', 'pierce', 0, 0.02, 0.40, null, '# of armor ignored'],
+    leech_jar: ['mod', 'ls', 0, 0.005, 0.12, null, '% life steal'],
+    crownbreaker: ['g', 'lordDmg', 0, 0.02, 0.40, null, '% damage to champions and lords'],
+    giant_harpoon: ['mod', 'vsLarge', 0, 0.02, 0.40, null, '% damage to large enemies'],
+    reaper_glass: ['mod', 'exec', 0, 0.02, 0.40, null, '% damage to the badly wounded'],
+    trapper_jaws: ['g', 'preyDmg', 0, 0.015, 0.35, null, '% damage to disabled enemies'],
+    fletcher_quiver: ['mod', 'dmg', -0.10, 0.03, 0.50, 'ranged', '% marksman damage'],
+    duelist_gauntlet: ['mod', 'as', -0.10, 0.025, 0.40, 'melee', '% melee attack speed'],
+    summoner_censer: ['mod', 'hp+dmg', -0.10, 0.03, 0.60, 'summon', '% summon health and damage'],
+    herbal_mortar: ['mod', 'heal', -0.10, 0.025, 0.45, null, '% healing'],
+    clockwork_heart: ['mod', 'acd', -0.10, 0.02, 0.30, null, '% ability recharge speed', 1],
+    plague_brazier: ['g', 'dotAmp', 0, 0.03, 0.60, null, '% burn and poison'],
+    quartermaster_keys: ['g', 'consCost', 0, 0.015, 0.30, null, 'items and supplies # cheaper', 1],
+    recruiter_tankard: ['g', 'recruitCost', 0, 0.015, 0.30, null, 'recruits # cheaper', 1],
+    chronicler_quill: ['g', 'renownLess', 0, 0.02, 0.40, null, 'renown bar # shorter'],
+  };
+  const growLive = function (gr, c, sg) {
+    const v = Math.min(gr[4], gr[2] + gr[3] * c), st = {};
+    for (const k of gr[1].split('+')) st[k] = gr[7] ? -v : v;
+    const o = { now: gr[6].indexOf('#') >= 0 ? gr[6].replace('#', Math.round(v * 1000) / 10 + '%') : sg(v) + gr[6] };
+    o[gr[0]] = st; if (gr[5]) o.cond = gr[5];
+    return o;
+  };
 
   // live modifiers of timed relics (pacts / growing investments). inst = {id, c: stages held, k: lords slain while held}
   G.relicLive = function (inst, run) {
     const d = R[inst.id], c = inst.c || 0;
     const sg = function (v) { return (v >= 0 ? '+' : '') + Math.round(v * 1000) / 10; };     // -0.075 -> "-7.5"
+    const gr = GROW[inst.id];
+    if (gr) return growLive(gr, c, sg);
     switch (inst.id) {
+      case 'long_road_banner': { const n = Math.min(3, Math.floor(c / 6)); return { g: { cap: n }, now: '+' + n + ' squad capacity' }; }
       case 'iron_rations': return { mod: { dmg: Math.min(0.3, 0.02 * c) }, now: '+' + Math.round(Math.min(0.3, 0.02 * c) * 100) + '% damage' };
       case 'mercy_bell': return { mod: { as: Math.min(0.27, 0.015 * c) }, now: '+' + (Math.min(0.27, 0.015 * c) * 100).toFixed(1).replace('.0', '') + '% attack speed' };
       case 'conq_levy': { const n = Math.min(3, inst.k || 0); return { g: { cap: n }, now: '+' + n + ' squad capacity' }; }
       case 'miser_chest': return { g: d.g, now: '+' + Math.min(20, Math.floor(((run && run.gold) || 0) / 25)) + '% damage' };
-      case 'usurer_abacus': { const v = Math.min(0.4, 0.02 * c); return { g: { gold: v }, now: '+' + Math.round(v * 100) + '% gold' }; }
-      case 'world_seed': { const v = Math.min(0.5, -0.1 + 0.025 * c); return { mod: { hp: v }, now: sg(v) + '% max health' }; }
-      case 'grimoire': { const v = Math.min(0.6, -0.15 + 0.03 * c); return { mod: { ap: v }, now: sg(v) + '% ability power' }; }
       case 'pact_iron': return { mod: { dmg: c >= d.timer ? 0.18 : -0.2 } };
       case 'pact_flesh': return { mod: { hp: c >= d.timer ? 0.22 : -0.2 } };
       case 'pact_meek': return c >= d.timer ? { g: { cap: 3 } } : { mod: { hp: -0.1, dmg: -0.1 } };

@@ -68,11 +68,12 @@
     }
     hasRelic(id) { return this.run.relics.some(r => r.id === id); }
     addRelic(id, quiet) {
-      const d = G.RELICS[id];
-      this.run.relics.push({ id, c: 0 });
+      const d = G.RELICS[id], inst = { id, c: 0 };
+      this.run.relics.push(inst);
       this.refreshRelics();
-      if (!quiet) this.toast('Relic: ' + d.name, 'gold');
+      if (!quiet) this.toast((d.kind === 'invest' ? 'Investment: ' : 'Relic: ') + d.name, 'gold');
       this.fire('relic', id);
+      return inst;
     }
     randomRelic(pool, n) {
       const have = this.run.relics.map(r => r.id);
