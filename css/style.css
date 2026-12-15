@@ -129,6 +129,7 @@ b { font-weight: 700; }
 .sc.affl::after { content: ''; position: absolute; right: 3px; top: 3px; width: 6px; height: 6px; border-radius: 50%; background: #c26cff; box-shadow: 0 0 0 1px #000, 0 0 5px #c26cff; }
 .sc.temp { border-style: dashed; border-color: var(--brass3); }
 .sc.sel { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 0 10px rgba(244, 200, 83, .55), inset 0 1px 0 rgba(255, 230, 180, .2); filter: brightness(1.15); }
+.sc.drop { border-color: #7dfa8a; box-shadow: 0 0 0 1px #7dfa8a, 0 0 10px rgba(125, 250, 138, .55); filter: brightness(1.2); }     /* an item from the backpack is held over it */
 .sc.got, #chipRelics.got, .cell.got { animation: got .45s ease-out; }
 @keyframes got { 0% { transform: scale(1); } 40% { transform: scale(1.16); filter: brightness(1.7); } 100% { transform: scale(1); } }
 
@@ -745,6 +746,12 @@ h3.ih { display: flex; align-items: center; gap: 9px; }
 .tipc h4 .dim { font: italic 12.5px var(--serif); margin-left: 4px; }
 .tipc .tsub { margin: 2px 0 6px; font: 700 12.5px/1.2 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .07em; color: var(--dim); }
 .tipc .bar { margin: 4px 0 6px; }
+/* at a stop, a soldier's card carries a button that sells it, at the end of its health bar (a click asks, a second sells) */
+.tipc .trow { display: flex; align-items: center; gap: 8px; margin: 3px 0 5px; }
+.tipc .trow .bar { flex: 1; margin: 0; }
+.tipc .sellb { pointer-events: auto; flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 4px; font-size: 12px; }
+.tipc .sellb .g { display: inline-flex; align-items: center; color: var(--gold); }
+.tipc .sellb.danger .g { color: #ffe2d6; }
 .tipc .tg { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 14px; margin: 4px 0 2px; }
 .tipc .tg div { display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; }
 .tipc .tg span { color: var(--dim); }
@@ -771,7 +778,7 @@ h3.ih { display: flex; align-items: center; gap: 9px; }
 #rotate { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; background: var(--ink1); }
 #rotate b { display: block; font: 700 23px var(--serif); color: var(--brass2); margin-bottom: 8px; }
 #rotate span { color: var(--dim); font-size: 15px; }
-/* a small touch screen (body.big): what is read and tapped over the field is drawn larger (--zf; the parts of a stop by fitStop in ui_stop.js) */
+/* every screen (body.big): what is read and tapped over the field is drawn larger (--zf; the parts of a stop by fitStop in ui_stop.js), and the squad's numbers too */
 body.big #unitinfo { transform: scale(var(--zf)); transform-origin: 0 100%; max-height: calc(690px / var(--zf)); }
 body.big #stoplabel { top: 68%; transform: translate(-50%, -50%) scale(1.35); }      /* the signs and the choices have the upper field: the banner unfurls below them, at every stop */
 /* a row of choices beside a column of wares cannot grow as far as the rest, so its words are set larger to begin with */
@@ -780,17 +787,11 @@ body.big .fb.act img, body.big .fb.act .gl { width: 32px !important; height: 32p
 body.big .fb.act .at b { font-size: 16px; }
 body.big .fb.act .at i, body.big .fb.act .at .pos, body.big .fb.act .at .neg { font-size: 14px; line-height: 1.22; }
 body.big .scap { font-size: 15px; } body.big .fb.pill { font-size: 16px; padding: 9px 20px 10px; }
-/* the phone build's sidebars: the squad count and the renown bar, as easy to read as the purse */
-body.phone #squadhead { gap: 10px; padding: 1px 2px; }
-body.phone #capv { font-size: 19px; gap: 6px; } body.phone #capv b { font-size: 23px; } body.phone #capv .cico { width: 22px; height: 22px; }
-body.phone #renbox { height: 26px; border-radius: 13px; } body.phone #renfill { border-radius: 12px; }
-body.phone #renownv { font-size: 17px; gap: 5px; } body.phone #renownv .ico { width: 16px; height: 16px; }
-/* wide small screens (body.roomy): the sidebars get wider and everything in them a little taller to tap, so they are packed tighter */
-body.roomy .side { gap: 5px; padding: 6px; overflow-y: auto; touch-action: pan-y; }
-body.roomy .sbox { padding: 5px; }
-body.roomy #roster { gap: 3px; }
-body.roomy .cell b { font-size: 11px; }
-body.roomy .ibtn { height: 54px; } body.roomy .ibtn svg { width: 27px; height: 27px; } body.roomy .ibtn .spd { bottom: 5px; font-size: 11px; } body.roomy #bpace svg { margin-top: -9px; }
+/* the sidebars: the squad count and the renown bar, as easy to read as the purse */
+body.big #squadhead { gap: 10px; padding: 1px 2px; }
+body.big #capv { font-size: 19px; gap: 6px; } body.big #capv b { font-size: 23px; } body.big #capv .cico { width: 22px; height: 22px; }
+body.big #renbox { height: 26px; border-radius: 13px; } body.big #renfill { border-radius: 12px; }
+body.big #renownv { font-size: 17px; gap: 5px; } body.big #renownv .ico { width: 16px; height: 16px; }
 body.compact .title { top: 34px; }
 body.compact .title h1 { font-size: 84px; }
 body.compact .mbtns { zoom: var(--z); top: calc(236px / var(--z)); gap: 8px; width: 290px; }

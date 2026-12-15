@@ -52,18 +52,26 @@
     if (!this.bagBound) this.bindBag();
   };
   // a click uses the item; dragging it to another cell moves it there (the two trade places); dragging it out onto the
-  // field uses it, and one that works on a single soldier works on the soldier it is dropped on
+  // field, or onto the squad list, uses it: one that works on a single soldier works on the soldier it is dropped on
+  // (or that soldier's portrait), one that works on all of them anywhere on the list
   P.bindBag = function () {
     const self = this, bag = this.el.bag;
     this.bagBound = true;
     let d = null;
-    const drop = function () { if (d && d.ghost) d.ghost.remove(); const c = bag.querySelector('.cell.lift'); if (c) c.classList.remove('lift'); d = null; self.R.ui.dropU = null; };
+    const drop = function () { if (d && d.ghost) d.ghost.remove(); const c = bag.querySelector('.cell.lift'); if (c) c.classList.remove('lift'); d = null; self.R.ui.dropU = null; self.R.ui.dropAll = false; };
     // the soldier of yours under the pointer, if it is over the field at all
     const over = function (e) {
       const rc = self.el.cv.getBoundingClientRect();
       if (e.clientX < rc.left || e.clientX > rc.right || e.clientY < rc.top || e.clientY > rc.bottom) return null;
       const q = self.fieldXY(e);
       return { u: self.R.unitAt(q.x, q.y, 16, true) };
+    };
+    // the squad list under the pointer, and the soldier whose portrait it is (if any)
+    const port = function (e) {
+      const t = document.elementFromPoint(e.clientX, e.clientY), r = t && t.closest ? t.closest('#roster') : null;
+      if (!r) return null;
+      const c = t.closest('.sc[data-u]');
+      return { u: c ? self.findUnit(+c.dataset.u) : null };
     };
     bag.addEventListener('pointerdown', function (e) {
       const c = e.target.closest ? e.target.closest('.cell[data-id]') : null;
@@ -80,15 +88,21 @@
         if (im) { d.ghost = im.cloneNode(); d.ghost.className = 'bagghost'; const r = im.getBoundingClientRect(); d.ghost.style.width = r.width + 'px'; d.ghost.style.height = r.height + 'px'; document.body.appendChild(d.ghost); }
       }
       if (d.ghost) { d.ghost.style.left = e.clientX + 'px'; d.ghost.style.top = e.clientY + 'px'; }
-      if (d.moved) { const o = G.CONSUMABLES[d.id].target ? over(e) : null; self.R.ui.dropU = o ? o.u : null; }
+      if (d.moved) {
+        const one = G.CONSUMABLES[d.id].target, p = port(e), o = p || !one ? null : over(e);
+        self.R.ui.dropU = p ? (one ? p.u : null) : o ? o.u : null;
+        self.R.ui.dropAll = !!p && !one;
+      }
     });
     bag.addEventListener('pointerup', function (e) {
       if (!d) return;
       const was = d; drop();
       if (!was.moved) { self.use(was.id); return; }
       const t = document.elementFromPoint(e.clientX, e.clientY), c = t && t.closest ? t.closest('.cell[data-slot]') : null;
+      const one = G.CONSUMABLES[was.id].target, p = c ? null : port(e);
+      if (p) { if (p.u || !one) self.use(was.id, one ? p.u : null); return; }
       const f = c ? null : over(e);
-      if (f) { self.use(was.id, G.CONSUMABLES[was.id].target ? f.u : null); return; }
+      if (f) { self.use(was.id, one ? f.u : null); return; }
       if (c && self.g.moveSlot(was.slot, +c.dataset.slot)) { A.play('ui_pick', 0); self.bagSig = null; self.renderBag(); if (self.g.state === 'poi') self.g.save(); }
     });
     bag.addEventListener('pointercancel', drop);
@@ -130,7 +144,7 @@
   const DOES = {
     healer: { c: '#b8383a', t: '#ff9a94', s: 'Mends 40% of scars. Cures afflictions.', p: 'cross' },
     shrine: { c: '#2a8a84', t: '#7fe0d8', s: 'A blessing to win.', p: 'star' },
-    camp: { c: '#cc561c', t: '#ffb07a', s: 'One rest: eat, drill or forage.', p: 'flame' },
+    camp: { c: '#cc561c', t: '#ffb07a', s: 'One rest: eat, drill or meditate.', p: 'flame' },
     altar: { c: '#5a3a94', t: '#c0a0f4', s: 'Swear a pact: suffer now, gain later.', p: 'drop' },
     lair: { c: '#4a4038', t: '#e0d6c4', s: 'Fight a beast for its hoard.', p: 'swords' },
     moneylender: { c: '#3d8a48', t: '#9ce0a4', s: 'Invest or borrow gold.', p: 'coin' },
@@ -238,11 +252,11 @@
         if (!p.used) {
           okind = 'camp';
           const camp = function (k, pic, name, text, snd) {
-            opts += fb('camp' + k, 'act', act(pic, name, fx({ eat: '+3% max health, all soldiers, permanent', drill: '+3% damage, all soldiers, permanent', forage: '+' + Math.round((45 + 9 * run.legsDone) * (1 + g.g('gold'))) + ' gold' }[k])), { pop: '<h4>' + name + '</h4><p>' + text + '</p><div class="s">One rest per camp.</div>', go: name.toLowerCase(), act: function () { self.did(g.campAction(p, k), snd); } });
+            opts += fb('camp' + k, 'act', act(pic, name, fx({ eat: '+3% max health, all soldiers, permanent', drill: '+3% attack speed, all soldiers, permanent', meditate: 'Abilities recharge 3% faster, all soldiers, permanent' }[k])), { pop: '<h4>' + name + '</h4><p>' + text + '</p><div class="s">One rest per camp.</div>', go: name.toLowerCase(), act: function () { self.did(g.campAction(p, k), snd); } });
           };
           camp('eat', 'heart', 'Eat', 'A hot meal and a long sleep.', 'aheal');
-          camp('drill', 'swords', 'Drill', 'Drill until the arms ache.', 'levelup');
-          camp('forage', 'leaf', 'Forage', 'Strip the countryside.', 'levelup');
+          camp('drill', 'bolt', 'Drill', 'Drill until the arms ache.', 'levelup');
+          camp('meditate', 'hourglass', 'Meditate', 'Still the mind by the embers.', 'levelup');
         }
       } else if (p.type === 'event') {
         const info = g.eventInfo(p), free = G.freeEvent(p.ev);
@@ -317,7 +331,7 @@
       if (!p) {
         title = boss ? 'The Way is Barred' : 'A Fork in the Road';
         const k = BAL.LEGS_PER_BIOME - 1 - (run.legsDone % BAL.LEGS_PER_BIOME);
-        sub = boss ? 'Only one road leads on.' : (roads[0].fresh ? 'A new land lies ahead: ' + g.biome.name + '. ' : '') + (k === 1 ? 'The lord of this land waits beyond the next stop.' : 'The lord of this land is ' + k + ' stages away.');
+        sub = boss ? 'Only one road leads on.' : (roads[0].fresh ? 'A new land lies ahead: ' + g.biome.name + '. ' : '') + (k === 1 ? 'The lord of this land waits beyond the next stop.' : 'The lord of this land is ' + k + ' roads away.');
       }
       roads.forEach(function (r, i) {
         const D = G.POI[r.poi] || G.POI.event, dc = boss ? '#ff6a5a' : DCOL[r.danger];
@@ -337,8 +351,8 @@
       });
     }
     const notes = [];
-    if (run.debt) notes.push('<span class="bad">Debt: ' + run.debt.amt + ' gold due in ' + Math.max(0, run.debt.due - run.legsDone) + ' stages</span>');
-    if (run.invest) notes.push('<span class="good">Investment: ' + run.invest.amt + ' gold in ' + Math.max(0, run.invest.due - run.legsDone) + ' stages</span>');
+    if (run.debt) notes.push('<span class="bad">Debt: ' + run.debt.amt + ' gold due in ' + Math.max(0, run.debt.due - run.legsDone) + ' roads</span>');
+    if (run.invest) notes.push('<span class="good">Investment: ' + run.invest.amt + ' gold in ' + Math.max(0, run.invest.due - run.legsDone) + ' roads</span>');
 
     // who can be hired down the left side, what is for sale down the right, the roads and any choice at the top
     let h = muster ? '<div class="scol left">' + muster + '</div>' : '';

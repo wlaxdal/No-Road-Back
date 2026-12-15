@@ -105,7 +105,7 @@
     if (d.pack) t.push(['Shoulder to shoulder', '+' + pct(d.pack.per) + ' damage per other soldier (max +' + pct(d.pack.max) + ')']);
     if (d.avenge) t.push(['Take up the sword', '+' + pct(d.avenge.dmg) + ' damage, +' + pct(d.avenge.as) + ' attack speed per ally fallen this battle' + (u.avN ? ' (now ' + u.avN + '/' + d.avenge.max + ')' : ' (max ' + d.avenge.max + ')')]);
     if (d.income) t.push(['Requisition', '+' + d.income + ' gold after each battle']);
-    if (d.grow) t.push(['Promising', 'becomes a ' + G.UNITS[d.grow.into].name + ' after ' + d.grow.legs + ' stages' + (u.team === 0 && !u.summon ? ' (' + Math.max(0, d.grow.legs - u.grown) + ' left)' : '')]);
+    if (d.grow) t.push(['Promising', 'becomes a ' + G.UNITS[d.grow.into].name + ' after ' + d.grow.legs + ' roads' + (u.team === 0 && !u.summon ? ' (' + Math.max(0, d.grow.legs - u.grown) + ' left)' : '')]);
     if (d.resurrect) t.push(['Intercession', 'once a battle, saves a dying ally']);
     if (d.rebirth) t.push(['Rebirth', 'once a battle, rises again in flame']);
     if (d.noHeal) t.push(['Unliving', 'cannot be healed']);
@@ -183,7 +183,7 @@
     }
     return h;
   }
-  function unitTip(g, u) {
+  function unitTip(g, u, extra) {
     const d = u.def, foe = u.team === 1;
     let title, sub, col = '#9aa1b0';
     if (foe) {
@@ -199,7 +199,7 @@
       sub = G.TIERS[d.tier || 1].name + ' &middot; ' + G.ROLE_NAMES[d.role] + (u.temp ? ' &middot; Sellsword' : '');
       col = TC(d.tier);
     }
-    let h = '<h4>' + ic(d, 34) + title + '</h4><div class="tsub" style="color:' + col + '">' + sub + '</div>' + hpBar(u) + statGrid(g, u);
+    let h = '<h4>' + ic(d, 34) + title + '</h4><div class="tsub" style="color:' + col + '">' + sub + '</div>' + (extra ? '<div class="trow">' + hpBar(u) + extra + '</div>' : hpBar(u)) + statGrid(g, u);
     const cond = conditions(u);
     if (!foe && !u.summon) {
       if (u.scar > 0.005) cond.push('<span class="st bad">Scars -' + pct(u.scar) + ' max health' + (u.scar >= CFG.DOWN_SCAR ? ' &middot; dies if struck down' : '') + '</span>');
@@ -272,12 +272,14 @@
       this.logTab = 'log';
       this.el.bag.addEventListener('click', function (e) { const b = e.target.closest ? e.target.closest('[data-use]') : null; if (b) self.use(b.dataset.use); });
       this.el.formhint.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('button')) self.select(null); });
+      const sell = function (e) { const b = e.target.closest ? e.target.closest('[data-sell]') : null; if (b) { e.stopPropagation(); self.sellClick(+b.dataset.sell); } };
+      this.el.info.addEventListener('click', sell); this.el.tip.addEventListener('click', sell);
       this.el.roster.addEventListener('click', function (e) {
         const b = e.target.closest ? e.target.closest('[data-u]') : null;
         if (!b) return;
         const u = self.findUnit(+b.dataset.u);
         if (!u || self.modalOpen) return;
-        // a portrait only ever selects: soldiers trade places by a click on the field, never from here
+        // a portrait only ever selects: soldiers change posts only by being dragged on the field
         if (u === self.sel) self.select(null);
         else { A.play('ui_pick', 0); self.select(u, self.g.state !== 'poi'); }
       });
@@ -378,11 +380,11 @@
       const g = this.g, sim = g.sim, run = g.run, rows = [];
       for (const id in sim.boons) rows.push(['boon:' + id, G.CONSUMABLES[id].name, Math.ceil(sim.boons[id]) + 's', '', Math.min(1, sim.boons[id] / G.CONSUMABLES[id].dur)]);
       for (const id in run.stage) rows.push(['cons:' + id, G.CONSUMABLES[id].name, 'this road', 'stage', 0]);
-      for (const u of run.roster) if (u.temp) rows.push(['unit:' + u.id, 'Sellsword ' + u.name, 'this stage', 'stage', 0]);
+      for (const u of run.roster) if (u.temp) rows.push(['unit:' + u.id, 'Sellsword ' + u.name, 'this road', 'stage', 0]);
       const m = run.mods || {};
-      if (m.ambush > 0) rows.push(['mod:ambush', 'Hunted', m.ambush + (m.ambush > 1 ? ' stages' : ' stage'), 'mod', 0]);
-      if (m.comet > 0) rows.push(['mod:comet', 'The Comet', m.comet + (m.comet > 1 ? ' stages' : ' stage'), 'mod', 0]);
-      if (m.escort > 0) rows.push(['mod:escort', 'Caravan escort', 'this stage', 'mod', 0]);
+      if (m.ambush > 0) rows.push(['mod:ambush', 'Hunted', m.ambush + (m.ambush > 1 ? ' roads' : ' road'), 'mod', 0]);
+      if (m.comet > 0) rows.push(['mod:comet', 'The Comet', m.comet + (m.comet > 1 ? ' roads' : ' road'), 'mod', 0]);
+      if (m.escort > 0) rows.push(['mod:escort', 'Caravan escort', 'this road', 'mod', 0]);
       let sig = '';
       for (const r of rows) sig += r[0] + r[2] + '|';
       if (sig === this.fxSig) return;
@@ -431,11 +433,11 @@
     select(u, noPause) {
       const g = this.g, ui = this.R.ui, was = this.form;
       if (u && (!g.run || g.state === 'over' || g.state === 'menu')) u = null;
-      this.sel = u || null; ui.sel = this.sel; ui.hover = null; ui.drag = null; this.held = null; this.selH = null;
+      this.sel = u || null; ui.sel = this.sel; ui.hover = null; ui.drag = null; this.held = null; this.selH = null; this.sellAsk = null;
       const form = !!u && !noPause && !this.auto && this.canForm() && (g.state === 'march' || this.movable(u));
       this.form = form; ui.form = form && this.movable(u);
       this.el.formhint.classList.toggle('hidden', !form);
-      if (form) this.el.formhint.innerHTML = '<span>' + (ui.form ? 'Drag or click to a post. Drop on a soldier to swap.' : 'Cannot be moved.') + '</span><button class="btn small primary">Done</button>';
+      if (form) this.el.formhint.innerHTML = '<span>' + (ui.form ? 'Drag to a post. Drop on a soldier to swap.' : 'Cannot be moved.') + '</span><button class="btn small primary">Done</button>';
       if (g.state === 'poi') {
         if (form) this.el.overlay.classList.add('ghost');            // the stop stays in view, out of the way, while the ranks are set
         else if (was) { g.save(); this.el.overlay.classList.remove('ghost'); this.refreshOverlay(); }
@@ -445,15 +447,28 @@
     exitForm() { if (this.sel) this.select(null); }
     // the march only holds still while a soldier is actually being dragged to a new post, not while one is merely selected
     get halt() { return this.form && !!this.R.ui.drag; }
-    // a click on a unit of the field (or of the squad list), or on a post of the grid
-    clickField(u, slot) {
-      const g = this.g, s = this.sel;
-      if (this.form && this.movable(s) && this.canForm()) {
-        if (u === s) { this.select(null); return; }
-        const to = u ? null : slot;                 // onto empty ground only: two soldiers trade places by dragging one onto the other
-        if (to) { g.setSlot(s, to.c, to.r); A.play('ui_drop', 0); this.select(null); return; }
-      }
-      if (u && u !== s) { A.play('ui_pick', 0); this.select(u); } else this.select(null);
+    // a click on a unit of the field (or of the squad list), or on a post of the grid: it only ever selects. A soldier
+    // goes to another post, or trades places with another, only by being dragged there (see ptr)
+    clickField(u) {
+      if (u && u !== this.sel) { A.play('ui_pick', 0); this.select(u); } else this.select(null);
+    }
+    // At a stop one of your own soldiers can be sold from its card (the selected one's, or under a finger the pinned one):
+    // a click asks, a second click sells. Never the last soldier, nor a sellsword, who leaves at the next stop anyway.
+    sellHtml(u) {
+      const g = this.g;
+      if (!u || g.state !== 'poi' || this.auto || this.modalOpen || u.team !== 0 || u.summon || u.temp || g.run.roster.indexOf(u) < 0 || g.headcount() <= 1) return '';
+      const ask = this.sellAsk === u.id;
+      return '<button class="btn small sellb' + (ask ? ' danger' : '') + '" data-sell="' + u.id + '" title="' + (ask ? 'Click again to sell' : 'Sell this soldier') + '">' + (ask ? 'Sure?' : 'Sell') + coin(g.sellPrice(u)) + '</button>';
+    }
+    sellClick(id) {
+      const g = this.g, u = this.findUnit(id);
+      if (!u || !this.sellHtml(u)) return;
+      if (this.sellAsk !== id) { this.sellAsk = id; A.play('ui_pick', 0); this.renderSel(); if (this.pinKey) this.showTip(this.pinKey); return; }
+      this.sellAsk = null;
+      if (!g.dismiss(u)) return;
+      A.play('coin', 0);
+      this.select(null); this.showTip(null);
+      g.save(); this.refreshOverlay();
     }
     renderSel() {
       const g = this.g, ui = this.R.ui;
@@ -463,7 +478,7 @@
       // under a finger one of your own shows its card beside the squad list, where a tap on its portrait shows it; only a foe has the card at the foot of the field
       const pin = u && G.touch && u.team === 0 && !u.summon ? 'unit:' + u.id : null;
       if (pin !== this.pinKey) { const old = this.pinKey; this.pinKey = pin; if (pin || this.tipKey === old) this.showTip(null); }
-      const h = u && !pin ? unitTip(g, u) : '';
+      const h = u && !pin ? unitTip(g, u, this.sellHtml(u)) : '';
       if (h !== this.selH) { this.selH = h; this.el.info.innerHTML = h; this.el.info.classList.toggle('hidden', !h); }
     }
 
@@ -500,7 +515,7 @@
       }
       if (!g.run || !onCv || this.modalOpen || g.state === 'over' || g.state === 'menu') { ui.hover = null; return; }
       const p = this.fieldXY(e);
-      if (kind === 'move') { ui.hover = ui.form ? R.slotAt(p.x, p.y) : null; return; }
+      if (kind === 'move') { ui.hover = null; return; }         // a post lights up only under a soldier being dragged
       if (kind !== 'down') return;
       const u = R.unitAt(p.x, p.y, touch ? 14 : 6), was = this.sel;
       const mine = this.movable(u) && !this.auto && this.canForm();
@@ -513,7 +528,7 @@
         }
         return;
       }
-      this.clickField(u, R.slotAt(p.x, p.y));
+      this.clickField(u);
     }
     // what is under the pointer: something in a sidebar or panel that carries a tooltip, or a unit on the field
     hover(target) {
@@ -522,13 +537,13 @@
       if (el) key = el.dataset.tk;
       this.showTip(key);
     }
-    tipHtml(key) {
+    tipHtml(key, pinned) {
       const g = this.g, i = key.indexOf(':'), kind = key.slice(0, i), id = key.slice(i + 1);
       if (!g.run) return '';
       if (kind === 'unit') {
         const u = this.findUnit(+id);
         this.R.ui.hoverU = u;
-        return u ? unitTip(g, u) : '';
+        return u ? unitTip(g, u, pinned ? this.sellHtml(u) : '') : '';
       }
       if (kind === 'meter') {
         const f = id.charAt(0) === 'f' ? (g.run.fallen || [])[+id.slice(1)] : null;
@@ -545,7 +560,7 @@
             '<div class="mrow"><span><i style="background:#58d068"></i>Healing done</span><b>' + fmt(o.heal) + '</b><em></em></div>' +
             (u ? '<div class="mrow"><span><i style="background:#e85040"></i>Damage taken</span><b>' + fmt(o.taken) + '</b><em></em></div>' : '');
         };
-        return '<h4>' + (u ? u.name + ' <span class="dim">the ' + u.def.name + (f ? ' &middot; fell on stage ' + (f.leg + 1) : '') + '</span>' : 'Items and allies') + '</h4>' + part('This battle', m.b) + part('Whole march', m.r);
+        return '<h4>' + (u ? u.name + ' <span class="dim">the ' + u.def.name + (f ? ' &middot; fell on road ' + (f.leg + 1) : '') + '</span>' : 'Items and allies') + '</h4>' + part('This battle', m.b) + part('Whole march', m.r);
       }
       if (kind === 'cons' || kind === 'boon') {
         const c = G.CONSUMABLES[id];
@@ -557,19 +572,19 @@
       if (kind === 'mod') {
         return { ambush: '<h4>Hunted</h4><div>More warbands, led by champions, from the flanks.</div>',
           comet: '<h4>The Comet</h4><div>20% more enemies, 50% more gold.</div>',
-          escort: '<h4>Caravan escort</h4><div>+25% enemies this stage. Paid on arrival.</div>' }[id] || '';
+          escort: '<h4>Caravan escort</h4><div>+25% enemies this road. Paid on arrival.</div>' }[id] || '';
       }
       if (kind === 'relic') { const r = G.RELICS[id]; return r ? '<h4>' + r.name + '</h4><div>' + r.desc + '</div>' : ''; }
       if (kind === 'rail' || kind === 'stop' || kind === 'lord') return this.railTip(kind, id);
       if (kind === 'fx') return '<h4>In effect</h4><div>Click to see everything.</div>';
       if (kind === 'bless') {
         const b = g.run.bless || {}, p = [];
-        if (b.dmg) p.push('+' + pct(b.dmg) + ' damage'); if (b.hp) p.push('+' + pct(b.hp) + ' max health'); if (b.as) p.push('+' + pct(b.as) + ' attack speed');
+        if (b.dmg) p.push('+' + pct(b.dmg) + ' damage'); if (b.hp) p.push('+' + pct(b.hp) + ' max health'); if (b.as) p.push('+' + pct(b.as) + ' attack speed'); if (b.acd) p.push('abilities recharge ' + pct(-b.acd) + ' faster');
         return '<h4>Blessings</h4><div>All soldiers ' + p.join(', ') + '</div>';
       }
       if (kind === 'gold') {
         const o = g.run[id]; if (!o) return '';
-        const n = Math.max(0, o.due - g.run.legsDone), when = n + (n === 1 ? ' stage' : ' stages');
+        const n = Math.max(0, o.due - g.run.legsDone), when = n + (n === 1 ? ' road' : ' roads');
         return id === 'debt' ? '<h4>Debt</h4><div>' + o.amt + ' gold due in ' + when + '. Unpaid: all gold taken, and hunters.</div>' : '<h4>Investment</h4><div>Returns ' + o.amt + ' gold in ' + when + '.</div>';
       }
       return '';
@@ -580,7 +595,7 @@
       if (this.pinKey && (!key || key === this.pinKey)) { key = this.R.ui.drag ? null : this.pinKey; pinned = !!key; }      // the selected soldier's card stays up, but out of the way of a drag
       if (key !== this.tipKey) { this.tipKey = key; this.R.ui.hoverU = null; }
       if (!key) { if (!tip.classList.contains('hidden')) tip.classList.add('hidden'); return; }
-      const h = this.tipHtml(key);
+      const h = this.tipHtml(key, pinned);
       if (!h) { tip.classList.add('hidden'); return; }
       if (this.tipH !== h) { this.tipH = h; tip.innerHTML = h; }
       tip.classList.remove('hidden');

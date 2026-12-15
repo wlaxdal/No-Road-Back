@@ -88,13 +88,13 @@
   };
   P.railTip = function (kind, id) {
     const s = this.railState(), boss = G.ENEMIES[s.land.boss];
-    const away = s.lord === 'beaten' ? 'beaten' : s.lord === 'now' ? 'this stage' : s.left ? s.left + (s.left === 1 ? ' stop away' : ' stops away') : 'next stage';
+    const away = s.lord === 'beaten' ? 'beaten' : s.lord === 'now' ? 'this road' : s.left ? s.left + (s.left === 1 ? ' stop away' : ' stops away') : 'next road';
     if (kind === 'lord') return '<h4>' + (boss ? boss.name : 'The lord') + '</h4><div>' + away.charAt(0).toUpperCase() + away.slice(1) + '</div>';
     if (kind === 'stop') {
       const d = id.indexOf('.'), D = G.POI[id.slice(d + 1)];
       return '<h4>' + (D ? D.name : 'Unknown stop') + '</h4><div>' + ({ past: 'Passed', here: 'You are here', next: 'Next stop' }[id.slice(0, d)] || '') + '</div>';
     }
-    return '<h4>' + s.land.name + ' <span class="dim">stage ' + (s.n + 1) + '</span></h4><div>Lord: ' + away + '</div>';
+    return '<h4>' + s.land.name + ' <span class="dim">road ' + (s.n + 1) + '</span></h4><div>Lord: ' + away + '</div>';
   };
 
   // ================================================================ the squad: thirty cells, three wide
@@ -116,12 +116,14 @@
       this.rosterEls = Array.prototype.slice.call(this.el.roster.children);
       this.rosterState = [];
     }
+    const rui = this.R.ui;
     for (let i = 0; i < ro.length; i++) {
       const u = ro[i], el = this.rosterEls[i];
       if (!el) continue;
       const base = u.baseMaxHp || u.maxHp || 1;
       const hp = u.down ? 0 : Math.round(Math.max(0, Math.min(1, u.hp / base)) * 20), sc = Math.round(Math.min(1, u.scar) * 20);
-      const cls = 'sc' + (u.down ? ' down' : '') + (u.scar >= CFG.DOWN_SCAR ? ' grave' : '') + (u.affl.length ? ' affl' : '') + (u.temp ? ' temp' : '') + (u === this.sel ? ' sel' : '');
+      const cls = 'sc' + (u.down ? ' down' : '') + (u.scar >= CFG.DOWN_SCAR ? ' grave' : '') + (u.affl.length ? ' affl' : '') + (u.temp ? ' temp' : '') + (u === this.sel ? ' sel' : '') +
+        (rui.dropU === u || rui.dropAll ? ' drop' : '');      // an item from the backpack is held over this portrait (or over the list, for one that works on all)
       const st = hp + '|' + sc + '|' + cls;
       if (this.rosterState[i] === st) continue;
       this.rosterState[i] = st;
@@ -179,7 +181,7 @@
     // the dispatches beside it
     const L = this.log || [];
     let h = '<div class="sec">Dispatches</div><div class="loglist">', last = -1;
-    for (const e of L) { if (e.n !== last) { last = e.n; h += '<div class="lsep">Stage ' + e.n + '</div>'; } h += '<div class="toast ' + e.k + '">' + esc(e.t) + '</div>'; }
+    for (const e of L) { if (e.n !== last) { last = e.n; h += '<div class="lsep">Road ' + e.n + '</div>'; } h += '<div class="toast ' + e.k + '">' + esc(e.t) + '</div>'; }
     if (!L.length) h += '<p class="dim">Nothing yet.</p>';
     const col = document.createElement('div'); col.className = 'logcol'; col.innerHTML = h + '</div>';
     const wrap = document.createElement('div'); wrap.className = 'haltgrid';
@@ -217,7 +219,7 @@
     if (run.debt) it.push(['gold:debt', ic('coin'), Math.max(0, run.debt.due - run.legsDone), 'bad']);
     if (run.invest) it.push(['gold:invest', ic('coin'), Math.max(0, run.invest.due - run.legsDone), 'stage']);
     const b = run.bless || {};
-    if (b.dmg || b.hp || b.as) it.push(['bless:all', G.icon('star', '', G.ICON_TINT.star), '', '']);     // shrine blessings and camp drills, for good
+    if (b.dmg || b.hp || b.as || b.acd) it.push(['bless:all', G.icon('star', '', G.ICON_TINT.star), '', '']);     // shrine blessings and camp drills, for good
     for (const r of run.relics) { const d = G.RELICS[r.id], left = d.timer > 0 && r.c < d.timer ? d.timer - r.c : 0; it.push(['relic:' + r.id, ia.relicIcon(r.id, 44), left || '', left ? 'bad' : '']); }
     let sig = '';
     for (const e of it) sig += e[0] + e[2] + e[3] + '|';
@@ -231,14 +233,14 @@
   // ================================================================ everything in effect, in one panel: a click on that box opens it
   // Grouped by how long it lasts (seconds, to the next stop, a few stages, for good), then wounds. The edge of each card says
   // whom it serves: green for you, red against you, amber both ways.
-  const stg = function (n) { return n + (n === 1 ? ' stage' : ' stages'); };
+  const stg = function (n) { return n + (n === 1 ? ' road' : ' roads'); };
   const bare = function (s) { return String(s).replace(/ (for [\d.]+s|until next stop)$/, ''); };     // an item's line, less how long: the badge says that
   const glyph = function (k, col) { return G.icon(k, '', col || G.ICON_TINT[k]); };
   const efCard = function (k, cls, pic, name, text, left, bar, note) {
     return '<div class="efc ' + cls + '" data-k="' + k + '"><div class="efp">' + pic + '</div><div class="eft"><h4>' + name + '</h4>' + (text ? '<p>' + text + '</p>' : '') + (note ? '<div class="efn">' + note + '</div>' : '') + '</div>' +
       (left ? '<b class="efd">' + left + '</b>' : '') + (bar != null ? '<i class="efb" style="width:' + (Math.max(0, Math.min(1, bar)) * 100).toFixed(0) + '%"></i>' : '') + '</div>';
   };
-  const EFSEC = { now: 'Right now', stop: 'Until the next stop', soon: 'Next few stages', bless: 'Blessings', relic: 'Relics', wound: 'Wounds' };
+  const EFSEC = { now: 'Right now', stop: 'Until the next stop', soon: 'Next few roads', bless: 'Blessings', relic: 'Relics', wound: 'Wounds' };
   P.openEffects = function (focus) {
     const g = this.g, self = this;
     if (!g.run || g.state === 'menu' || g.state === 'over') return;
@@ -261,6 +263,7 @@
     if (run.invest) add('soon', 'gold:invest', 'good', glyph('coin'), 'Investment', 'Returns ' + run.invest.amt + ' gold', stg(Math.max(0, run.invest.due - run.legsDone)));
     // for good: blessings, then every relic (a pact under its burden counts against you until it pays)
     for (const x of [['dmg', 'swords', 'damage'], ['hp', 'heart', 'max health'], ['as', 'bolt', 'attack speed']]) if (b[x[0]]) add('bless', 'bless:all', 'good', glyph(x[1]), '+' + pct(b[x[0]]) + ' ' + x[2], 'All soldiers');
+    if (b.acd) add('bless', 'bless:all', 'good', glyph('hourglass'), 'Abilities ' + pct(-b.acd) + ' faster', 'All soldiers');
     for (const r of run.relics) {
       const d = G.RELICS[r.id]; if (!d) continue;
       const live = G.relicLive(r, run) || {}, c = r.c || 0, wait = d.timer > 0 && c < d.timer;
@@ -301,11 +304,11 @@
     for (const id in run.stage) rows.push([G.CONSUMABLES[id].name, 'to the next stop', 'good']);
     for (const u of run.roster) if (u.temp) rows.push(['Sellsword ' + u.name, 'to the next stop', 'good']);
     const m = run.mods || {};
-    if (m.ambush > 0) rows.push(['Hunted', m.ambush + (m.ambush > 1 ? ' stages' : ' stage'), 'bad']);
-    if (m.comet > 0) rows.push(['The Comet', m.comet + (m.comet > 1 ? ' stages' : ' stage'), 'bad']);
-    if (m.escort > 0) rows.push(['Caravan escort', 'this stage', '']);
-    if (run.debt) rows.push(['Debt', run.debt.amt + ' gold in ' + Math.max(0, run.debt.due - run.legsDone) + ' stages', 'bad']);
-    if (run.invest) rows.push(['Investment', run.invest.amt + ' gold in ' + Math.max(0, run.invest.due - run.legsDone) + ' stages', 'good']);
+    if (m.ambush > 0) rows.push(['Hunted', m.ambush + (m.ambush > 1 ? ' roads' : ' road'), 'bad']);
+    if (m.comet > 0) rows.push(['The Comet', m.comet + (m.comet > 1 ? ' roads' : ' road'), 'bad']);
+    if (m.escort > 0) rows.push(['Caravan escort', 'this road', '']);
+    if (run.debt) rows.push(['Debt', run.debt.amt + ' gold in ' + Math.max(0, run.debt.due - run.legsDone) + ' roads', 'bad']);
+    if (run.invest) rows.push(['Investment', run.invest.amt + ' gold in ' + Math.max(0, run.invest.due - run.legsDone) + ' roads', 'good']);
     let h = '<div class="sec">In effect</div>';
     if (!rows.length) return h + '<p class="dim">Nothing.</p>';
     h += '<div class="fxlist">';

@@ -87,14 +87,14 @@
     if (!pills.length) pills.push('<span class="pill good">Hale</span>');
     h += pills.join('');
     h += '<p class="dim" style="font-size:12.5px;margin-top:6px">' + (u.kills || 0) + ' kills</p>';
-    if (atStop && g.headcount() > 1 && !u.temp) h += '<div class="sec">Discharge</div><button class="btn small danger" data-a="dismiss">' + (sq.confirm === u ? 'Confirm: dismiss ' + u.name : 'Dismiss (+' + Math.round((d.cost || 20) * 0.25) + ' gold)') + '</button>';
+    if (atStop && g.headcount() > 1 && !u.temp) h += '<div class="sec">Sell</div><button class="btn small danger" data-a="dismiss">' + (sq.confirm === u ? 'Sure? Sell ' + u.name : 'Sell (+' + g.sellPrice(u) + ' gold)') + '</button>';
     return h;
   };
   P.renderSquad = function () {
     const g = this.g, run = g.run, sq = this.sq, self = this, atStop = g.state === 'poi';
     if (!sq.sel || run.roster.indexOf(sq.sel) < 0) sq.sel = run.roster[0] || null;
     const tabs = [['units', 'Soldiers<b>' + g.headcount() + '/' + g.cap + '</b>'], ['relics', 'Relics<b>' + run.relics.length + '</b>'], ['fallen', 'Fallen<b>' + run.fallen.length + '</b>']];
-    let h = '<div class="panel wide"><div class="phead"><h2>Warband</h2><div class="sub">' + (atStop ? 'Halted: soldiers can be dismissed.' : 'Paused.') + '</div><div class="purse">' + coin(run.gold) + '</div></div><div class="pbody"><div class="tabs" style="margin-bottom:12px">';
+    let h = '<div class="panel wide"><div class="phead"><h2>Warband</h2><div class="sub">' + (atStop ? 'Halted: soldiers can be sold.' : 'Paused.') + '</div><div class="purse">' + coin(run.gold) + '</div></div><div class="pbody"><div class="tabs" style="margin-bottom:12px">';
     for (const t of tabs) h += '<button class="tab' + (sq.tab === t[0] ? ' on' : '') + '" data-a="tab" data-k="' + t[0] + '">' + t[1] + '</button>';
     h += '</div>';
     if (sq.tab === 'units') {
@@ -120,12 +120,12 @@
       }
       h += '</div>';
       const b = run.bless;
-      if (b && (b.dmg || b.hp || b.as)) h += '<div class="sec">Blessings</div><p>' + (b.dmg ? '+' + pct(b.dmg) + ' damage &nbsp; ' : '') + (b.hp ? '+' + pct(b.hp) + ' health &nbsp; ' : '') + (b.as ? '+' + pct(b.as) + ' attack speed' : '') + '</p>';
+      if (b && (b.dmg || b.hp || b.as || b.acd)) h += '<div class="sec">Blessings</div><p>' + (b.dmg ? '+' + pct(b.dmg) + ' damage &nbsp; ' : '') + (b.hp ? '+' + pct(b.hp) + ' health &nbsp; ' : '') + (b.as ? '+' + pct(b.as) + ' attack speed &nbsp; ' : '') + (b.acd ? 'abilities ' + pct(-b.acd) + ' faster' : '') + '</p>';
       h += this.statusHTML();
     } else {
       if (!run.fallen.length) h += '<p class="dim">No one has fallen. Yet.</p>';
       h += '<div class="list">';
-      for (const f of run.fallen.slice().reverse()) { const d = G.UNITS[f.type]; h += '<div class="li"><span class="nm">' + ic(d) + f.name + ' <span class="dim">the ' + (d ? d.name : f.type) + '</span></span><span class="mid">Fell on stage ' + (f.leg + 1) + '</span></div>'; }
+      for (const f of run.fallen.slice().reverse()) { const d = G.UNITS[f.type]; h += '<div class="li"><span class="nm">' + ic(d) + f.name + ' <span class="dim">the ' + (d ? d.name : f.type) + '</span></span><span class="mid">Fell on road ' + (f.leg + 1) + '</span></div>'; }
       h += '</div>';
     }
     h += '</div><div class="pfoot">' + '<span class="dim">' + self.renownText() + '</span><span class="sp"></span><button class="btn primary" data-a="close">Close</button></div></div>';
@@ -182,7 +182,7 @@
     ['portraits.html', 'Portraits', 'Every soldier and enemy.'],
     ['items.html', 'Item and relic pictures', 'Every item and relic.'],
     ['effects.html', 'Effects', 'Combat and item effects.'],
-    ['sites.html', 'Sites', 'Where stages end.']];
+    ['sites.html', 'Sites', 'Where roads end.']];
   // which lands the next march crosses: the usual random mix, only the first seven, or only the seven newer ones
   const LANDS_KEY = 'noroadback_devlands', LANDS_OPTS = [['', 'Default', 'random mix'], ['old', 'Original', 'first seven'], ['new', 'New', 'newer seven']];
   G.devLands = function () { if (!DEV) return null; try { const v = localStorage.getItem(LANDS_KEY); return v === 'old' || v === 'new' ? v : null; } catch (e) { return null; } };
@@ -206,11 +206,11 @@
     this.openModal();
     const sect = function (icon, title, lines) { return '<h3>' + I(icon) + title + '</h3><ul>' + lines.map(function (l) { return '<li>' + l + '</li>'; }).join('') + '</ul>'; };
     this.el.modal.innerHTML = '<div class="panel"><div class="phead"><h2>How to Play</h2></div><div class="pbody"><div class="help">' +
-      sect('arrow', 'The march', ['The column marches north on its own, and <b>halts to fight</b>.', 'Foes come from ahead and both flanks, unannounced.', 'Each stage ends at a guardian or a lord. Then a stop.', 'Foes grow stronger every stage, whether you do or not.']) +
-      sect('flask', 'Backpack', ['<b>Any item, any time</b>: click it, or drag it onto the field.', 'Drag a healing item onto a soldier to treat that one.', 'Edge: <span style="color:var(--road)">green</span> lasts to the next stop, <span style="color:var(--now)">blue</span> works at once.', 'Glowing: in effect. Dim: not now. Up to 5 per pocket.', 'Sold at stops only, never found.']) +
-      sect('person', 'Posts', ['Out of battle, click a soldier: the march pauses.', 'Click or drag to a post. Drop on a soldier to swap.', 'In battle the ranks are locked.']) +
+      sect('arrow', 'The march', ['The column marches north on its own, and <b>halts to fight</b>.', 'Foes come from ahead and both flanks, unannounced.', 'Each road ends at a guardian or a lord. Then a stop.', 'Foes grow stronger every road, whether you do or not.']) +
+      sect('flask', 'Backpack', ['<b>Any item, any time</b>: click it, or drag it onto the field or the squad.', 'Drag a healing item onto a soldier or its portrait to treat that one.', 'Edge: <span style="color:var(--road)">green</span> lasts to the next stop, <span style="color:var(--now)">blue</span> works at once.', 'Glowing: in effect. Dim: not now. Up to 5 per pocket.', 'Sold at stops only, never found.']) +
+      sect('person', 'Posts', ['Out of battle, drag a soldier to a post. Drop on a soldier to swap.', 'In battle the ranks are locked.']) +
       sect('heart', 'Wounds', ['Health returns after a battle. <b>Scars</b> cut max health until mended.', 'Struck down: rises after the battle, badly scarred.', 'Struck down at 60% scars (red edge): <b>dies</b>.', 'Mend at healers, camps and sanctuaries, or with items.']) +
-      sect('coin', 'Stops', ['Wares and recruits hang at the sides; roads are the signs.', 'Click once to look, again to buy, hire or go.', 'Dots on a sign: danger. More danger, more gold.']) +
+      sect('coin', 'Stops', ['Wares and recruits hang at the sides; roads are the signs.', 'Click once to look, again to buy, hire or go.', 'Dots on a sign: danger. More danger, more gold.', 'Sell a soldier from its card.']) +
       sect('star', 'Growing', ['No levels: hire, temper at forges, gather relics.', '<b>Renown</b> adds squad places, up to 15: champion 1, guardian 2, lord 4.', 'Rare relics and pacts go beyond, up to 24.', 'Pacts and investments: pay now, gain later.']) +
       sect('scroll', 'Controls', ['<kbd>Space</kbd> pause &middot; <kbd>F</kbd> speed &middot; <kbd>Tab</kbd> warband', '<kbd>D</kbd> damage &middot; <kbd>M</kbd> mute &middot; <kbd>Esc</kbd> menu', 'Click any unit to see all about it.']) +
       '</div></div><div class="pfoot"><span class="sp"></span><button class="btn primary" data-a="close">Onward</button></div></div>';
@@ -224,9 +224,9 @@
     this.el.left.classList.add('hidden'); this.el.right.classList.add('hidden');
     const save = G.loadSave(), best = G.loadBest();
     let h = '<div class="title"><h1>NO ROAD BACK</h1><div class="orn">' + I('swords') + '</div><p>March north. Never turn back.</p></div><div class="mbtns">';
-    if (save) h += '<button class="btn primary" data-a="cont">Continue<small>Stage ' + (save.run.legsDone + 1) + ' &middot; ' + (save.run.dist / CFG.LEAGUE).toFixed(1) + ' leagues &middot; ' + save.roster.length + ' soldiers</small></button>';
+    if (save) h += '<button class="btn primary" data-a="cont">Continue<small>Road ' + (save.run.legsDone + 1) + ' &middot; ' + (save.run.dist / CFG.LEAGUE).toFixed(1) + ' leagues &middot; ' + save.roster.length + ' soldiers</small></button>';
     h += '<button class="btn' + (save ? '' : ' primary') + '" data-a="new">New march</button><button class="btn" data-a="help">How to play</button><button class="btn" data-a="full">Fullscreen</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '</div>';
-    h += '<div class="best">' + (best ? 'Best: <b>' + best.leagues + ' leagues</b> &middot; ' + best.legs + ' stages &middot; ' + best.biome : 'No marches yet.') + '</div>';
+    h += '<div class="best">' + (best ? 'Best: <b>' + best.leagues + ' leagues</b> &middot; ' + best.legs + ' roads &middot; ' + best.biome : 'No marches yet.') + '</div>';
     this.el.menu.innerHTML = h;
     this.el.menu.classList.remove('hidden');
     this.handlers = {
@@ -277,7 +277,7 @@
       const ep = sum.legs < 5 ? 'The road took them early.' : sum.legs < 15 ? 'They marched farther than most.' : sum.legs < 25 ? 'Bards will sing of this warband.' : 'A legend to outlive kingdoms.';
       const st = function (v, l) { return '<div><b>' + v + '</b><span>' + l + '</span></div>'; };
       const h = '<div class="phead"><h2>The March Ends</h2><div class="sub">' + sum.biome + (sum.cycle ? ' &middot; cycle ' + (sum.cycle + 1) : '') + '</div></div><div class="pbody"><p class="story">' + ep + '</p><div class="stats">' +
-        st(sum.leagues, 'Leagues') + st(sum.legs, 'Stages') + st(sum.bosses, 'Lords slain') + st(mins + ' min', 'Time') +
+        st(sum.leagues, 'Leagues') + st(sum.legs, 'Roads') + st(sum.bosses, 'Lords slain') + st(mins + ' min', 'Time') +
         st(sum.kills, 'Kills') + st(sum.champs || 0, 'Champions') + st(sum.recruited, 'Enlisted') + st(sum.lost, 'Buried') + '</div>' +
         '<p class="overrec ' + (isBest ? 'g' : 'dim') + '">' + (isBest ? 'New record!' : prev ? 'Best: ' + prev.leagues + ' leagues' : '') + '</p></div>' +
         '<div class="pfoot"><span class="sp"></span><button class="btn" data-a="menu">Title</button><button class="btn primary" data-a="again">March again</button></div>';

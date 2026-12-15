@@ -13,9 +13,10 @@
 
   // fit the 1280x720 stage (sidebar | field | sidebar) into the window, letterboxed, and match the canvas resolution to it
   // On a wide screen (most phones held sideways) the stage grows sideways to fill it, and the room goes to the sidebars.
-  // On a small screen everything but the field is drawn larger (--z and friends), so it can be read and tapped - all but
-  // the sidebars in the phone build (dist/no-road-back-phone.html, or ?phone=1 here): those keep the big screen's layout,
-  // only smaller, with the whole squad and backpack in view at once.
+  // Every screen is laid out as a phone is: panels, menus, tooltips and what a stop lays over the field are drawn larger
+  // than the stage around them (--z and friends, at least BIG), and larger still on a small screen, so they can be read
+  // and tapped. The sidebars keep the big screen's layout, with the whole squad and backpack in view at once. The phone
+  // build (dist/no-road-back-phone.html, or ?phone=1 here) only adds the touch controls, whatever the pointer.
   const PHONE = !!window.NRB_PHONE || qs.get('phone') === '1';
   // The field is drawn at up to twice its size for sharp screens. A phone has the pixels but not always the strength:
   // there it starts lower, and comes down a step whenever frames are being missed (see frame()).
@@ -33,11 +34,11 @@
     // a phone is longer than any monitor, and a browser's bars make its window longer still: there the stage follows it all the way
     const W = Math.round(Math.max(CFG.STAGE_W, Math.min(TOUCH ? 2600 : CFG.STAGE_MAX, w / s)) / 2) * 2;
     const side = (W - CFG.W) / 2, sideMax = (CFG.STAGE_MAX - CFG.W) / 2;
-    const z = s < 0.8 ? Math.min(1.45, 0.8 / s) : 1;        // panels, menus, tooltips
-    // sidebars: no wider than the room beside the field. The phone build keeps the big screen's layout; past its full width it only grows.
-    const zs = PHONE ? Math.max(1, side / sideMax) : Math.min(z, side / CFG.SIDE);
+    const BIG = 1.4;
+    const z = Math.max(BIG, s < 0.8 ? Math.min(1.45, 0.8 / s) : 1);        // panels, menus, tooltips
+    const zs = Math.max(1, side / sideMax);                  // sidebars: the big screen's layout, which past its full width only grows
     const zo = Math.min(z, 1.3);                             // panels over the field only
-    const zf = TOUCH && s < 0.8 ? Math.min(1.55, 0.8 / s) : 1;      // what a stop lays over the field, and the card of a foe: sized for a finger
+    const zf = Math.max(BIG, TOUCH && s < 0.8 ? Math.min(1.55, 0.8 / s) : 1);      // what a stop lays over the field, and a soldier's card
     G.stageW = W; G.uiZoom = z; G.sideZoom = zs; G.fieldZoom = zf; G.touch = TOUCH;
     const st = stage.style;
     st.width = W + 'px';
@@ -46,7 +47,6 @@
     document.body.classList.toggle('touch', TOUCH); document.body.classList.toggle('phone', PHONE);
     document.body.classList.toggle('big', zf > 1.01);
     document.body.classList.toggle('compact', z > 1.01);
-    document.body.classList.toggle('roomy', !PHONE && zs > 1.15);     // sidebars wide enough to be laid out afresh
     if (rotate) rotate.classList.toggle('hidden', !(fitH > fitW * 1.15 && fitW < 700));
     const q = Math.max(1, Math.min(qCap, Math.round(s * (window.devicePixelRatio || 1) * 4) / 4));
     if (q !== R.q || !R.ready) { R.setQuality(q); R.ready = true; }

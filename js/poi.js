@@ -151,9 +151,15 @@
     let dangers = count === 3 ? [0, 1, 2] : rng.pick([[1, 2], [0, 1], [0, 2], [1, 2], [1, 1]]);
     if (n < 2) dangers = count === 3 ? [0, 1, 1] : [0, 1];
     dangers = rng.shuffle(dangers);
-    const mods = Object.keys(G.ROAD_MODS);
+    // One road in every land is marched at night, whichever of the three is taken. Which one is drawn when the land's
+    // first road is laid out: never the lord's road, and in the first land not before the third road, where the other
+    // conditions begin too. A night road has no other condition, and no other road is ever a night road.
+    const land = Math.floor(n / BAL.LEGS_PER_BIOME), last = BAL.LEGS_PER_BIOME - 2;
+    if (!run.night || run.night.land !== land) run.night = { land, li: rng.int(Math.min(last, Math.max(li, land === 0 ? 2 : 0)), last) };
+    const night = li === run.night.li;
+    const mods = Object.keys(G.ROAD_MODS).filter(k => k !== 'night');
     return types.map((t, i) => ({
-      danger: dangers[i], mod: n >= 2 && rng.chance(0.3) ? rng.pick(mods) : null, poi: t, known: !(n >= 2 && rng.chance(0.14)), fresh,
+      danger: dangers[i], mod: night ? 'night' : n >= 2 && rng.chance(0.3) ? rng.pick(mods) : null, poi: t, known: !(n >= 2 && rng.chance(0.14)), fresh,
     }));
   };
 
@@ -408,16 +414,16 @@
   };
   P.campAction = function (poi, a) {
     if (poi.used) return 'used';
-    const run = this.run, n = run.legsDone;
+    const run = this.run, b = run.bless;
     if (a === 'eat') {
-      run.bless.hp += 0.03; this.refreshRelics(); this.healUp();
+      b.hp = (b.hp || 0) + 0.03; this.refreshRelics(); this.healUp();
       this.sim.emit({ t: 'sitefx', c: '#ff8a70', s: '\u2665' });
-    } else if (a === 'drill') {
-      run.bless.dmg += 0.03; this.refreshRelics();
+    } else if (a === 'drill') {                       // attack speed, for good
+      b.as = (b.as || 0) + 0.03; this.refreshRelics();
       this.sim.emit({ t: 'sitefx', c: '#ffb040', s: '\u2694' });
-    } else if (a === 'forage') {
-      this.addGold(45 + 9 * n);
-      this.sim.emit({ t: 'sitefx', c: '#ffd75a', s: '\u25CF', one: 1 });
+    } else if (a === 'meditate') {                    // abilities recharge faster, for good (a negative acd is a shorter cooldown)
+      b.acd = (b.acd || 0) - 0.03; this.refreshRelics();
+      this.sim.emit({ t: 'sitefx', c: '#9ad0ff', s: '\u263E' });
     } else return false;
     poi.used = a;
     return true;

@@ -143,6 +143,7 @@ b { font-weight: 700; }
 .sc.affl::after { content: ''; position: absolute; right: 3px; top: 3px; width: 6px; height: 6px; border-radius: 50%; background: #c26cff; box-shadow: 0 0 0 1px #000, 0 0 5px #c26cff; }
 .sc.temp { border-style: dashed; border-color: var(--brass3); }
 .sc.sel { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 0 10px rgba(244, 200, 83, .55), inset 0 1px 0 rgba(255, 230, 180, .2); filter: brightness(1.15); }
+.sc.drop { border-color: #7dfa8a; box-shadow: 0 0 0 1px #7dfa8a, 0 0 10px rgba(125, 250, 138, .55); filter: brightness(1.2); }     /* an item from the backpack is held over it */
 .sc.got, #chipRelics.got, .cell.got { animation: got .45s ease-out; }
 @keyframes got { 0% { transform: scale(1); } 40% { transform: scale(1.16); filter: brightness(1.7); } 100% { transform: scale(1); } }
 
@@ -759,6 +760,12 @@ h3.ih { display: flex; align-items: center; gap: 9px; }
 .tipc h4 .dim { font: italic 12.5px var(--serif); margin-left: 4px; }
 .tipc .tsub { margin: 2px 0 6px; font: 700 12.5px/1.2 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .07em; color: var(--dim); }
 .tipc .bar { margin: 4px 0 6px; }
+/* at a stop, a soldier's card carries a button that sells it, at the end of its health bar (a click asks, a second sells) */
+.tipc .trow { display: flex; align-items: center; gap: 8px; margin: 3px 0 5px; }
+.tipc .trow .bar { flex: 1; margin: 0; }
+.tipc .sellb { pointer-events: auto; flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 4px; font-size: 12px; }
+.tipc .sellb .g { display: inline-flex; align-items: center; color: var(--gold); }
+.tipc .sellb.danger .g { color: #ffe2d6; }
 .tipc .tg { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 14px; margin: 4px 0 2px; }
 .tipc .tg div { display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; }
 .tipc .tg span { color: var(--dim); }
@@ -785,7 +792,7 @@ h3.ih { display: flex; align-items: center; gap: 9px; }
 #rotate { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; background: var(--ink1); }
 #rotate b { display: block; font: 700 23px var(--serif); color: var(--brass2); margin-bottom: 8px; }
 #rotate span { color: var(--dim); font-size: 15px; }
-/* a small touch screen (body.big): what is read and tapped over the field is drawn larger (--zf; the parts of a stop by fitStop in ui_stop.js) */
+/* every screen (body.big): what is read and tapped over the field is drawn larger (--zf; the parts of a stop by fitStop in ui_stop.js), and the squad's numbers too */
 body.big #unitinfo { transform: scale(var(--zf)); transform-origin: 0 100%; max-height: calc(690px / var(--zf)); }
 body.big #stoplabel { top: 68%; transform: translate(-50%, -50%) scale(1.35); }      /* the signs and the choices have the upper field: the banner unfurls below them, at every stop */
 /* a row of choices beside a column of wares cannot grow as far as the rest, so its words are set larger to begin with */
@@ -794,17 +801,11 @@ body.big .fb.act img, body.big .fb.act .gl { width: 32px !important; height: 32p
 body.big .fb.act .at b { font-size: 16px; }
 body.big .fb.act .at i, body.big .fb.act .at .pos, body.big .fb.act .at .neg { font-size: 14px; line-height: 1.22; }
 body.big .scap { font-size: 15px; } body.big .fb.pill { font-size: 16px; padding: 9px 20px 10px; }
-/* the phone build's sidebars: the squad count and the renown bar, as easy to read as the purse */
-body.phone #squadhead { gap: 10px; padding: 1px 2px; }
-body.phone #capv { font-size: 19px; gap: 6px; } body.phone #capv b { font-size: 23px; } body.phone #capv .cico { width: 22px; height: 22px; }
-body.phone #renbox { height: 26px; border-radius: 13px; } body.phone #renfill { border-radius: 12px; }
-body.phone #renownv { font-size: 17px; gap: 5px; } body.phone #renownv .ico { width: 16px; height: 16px; }
-/* wide small screens (body.roomy): the sidebars get wider and everything in them a little taller to tap, so they are packed tighter */
-body.roomy .side { gap: 5px; padding: 6px; overflow-y: auto; touch-action: pan-y; }
-body.roomy .sbox { padding: 5px; }
-body.roomy #roster { gap: 3px; }
-body.roomy .cell b { font-size: 11px; }
-body.roomy .ibtn { height: 54px; } body.roomy .ibtn svg { width: 27px; height: 27px; } body.roomy .ibtn .spd { bottom: 5px; font-size: 11px; } body.roomy #bpace svg { margin-top: -9px; }
+/* the sidebars: the squad count and the renown bar, as easy to read as the purse */
+body.big #squadhead { gap: 10px; padding: 1px 2px; }
+body.big #capv { font-size: 19px; gap: 6px; } body.big #capv b { font-size: 23px; } body.big #capv .cico { width: 22px; height: 22px; }
+body.big #renbox { height: 26px; border-radius: 13px; } body.big #renfill { border-radius: 12px; }
+body.big #renownv { font-size: 17px; gap: 5px; } body.big #renownv .ico { width: 16px; height: 16px; }
 body.compact .title { top: 34px; }
 body.compact .title h1 { font-size: 84px; }
 body.compact .mbtns { zoom: var(--z); top: calc(236px / var(--z)); gap: 8px; width: 290px; }
@@ -849,7 +850,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     <div class="sbox" id="bagbox">
       <div id="bag"></div>
     </div>
-    <div class="ctrl2 low"><button class="ibtn" id="blog" title="Menu (Esc)"></button><button class="ibtn" id="bmeter" title="Damage dealt (D)"></button></div>
+    <div class="ctrl2 low"><button class="ibtn" id="bmeter" title="Damage dealt (D)"></button><button class="ibtn" id="blog" title="Menu (Esc)"></button></div>
     <span id="npv" class="hidden"></span>
   </aside>
 
@@ -1750,10 +1751,10 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   cons('bandage', { name: 'Bandages', use: 'camp', price: 26, w: 10, tag: 'Mend', target: true, desc: 'Fully mends one soldier\'s scars: the one you drop it on, or your most scarred.' });
   cons('kit', { name: 'Surgeon\'s Kit', use: 'camp', price: 60, w: 5, tag: 'Mend', desc: 'Mends 40% of every soldier\'s scars.' });
   cons('elixir', { name: 'Elixir of Purity', use: 'camp', price: 38, w: 7, tag: 'Cure', desc: 'Lifts one affliction from every soldier.' });
-  cons('whetstone', { name: 'Whetstones', use: 'camp', price: 40, w: 6, tag: 'Stage', stage: { dmg: 0.15 }, desc: '+15% damage until the next stop.' });
-  cons('rivets', { name: 'Armor Rivets', use: 'camp', price: 40, w: 6, tag: 'Stage', stage: { armor: 15 }, desc: '+15 armor until the next stop.' });
-  cons('rations', { name: 'Hearty Rations', use: 'camp', price: 35, w: 6, tag: 'Stage', stage: { regen: 0.012 }, desc: 'Soldiers regenerate 1.2% health a second in battle, until the next stop.' });
-  cons('swiftroot', { name: 'Swiftroot', use: 'camp', price: 40, w: 6, tag: 'Stage', stage: { as: 0.15 }, desc: '+15% attack speed until the next stop.' });
+  cons('whetstone', { name: 'Whetstones', use: 'camp', price: 40, w: 6, tag: 'Road', stage: { dmg: 0.15 }, desc: '+15% damage until the next stop.' });
+  cons('rivets', { name: 'Armor Rivets', use: 'camp', price: 40, w: 6, tag: 'Road', stage: { armor: 15 }, desc: '+15 armor until the next stop.' });
+  cons('rations', { name: 'Hearty Rations', use: 'camp', price: 35, w: 6, tag: 'Road', stage: { regen: 0.012 }, desc: 'Soldiers regenerate 1.2% health a second in battle, until the next stop.' });
+  cons('swiftroot', { name: 'Swiftroot', use: 'camp', price: 40, w: 6, tag: 'Road', stage: { as: 0.15 }, desc: '+15% attack speed until the next stop.' });
   // the same, said as briefly as it can be: the picture beside its name, then who it works on, what it does and for how
   // long. An item's card (in a shop, in the backpack) says only this, and its price where it is for sale.
   const FX = {
@@ -1807,7 +1808,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   relic('stormglass', { name: 'Stormglass Rod', desc: '+20% ability power.', mod: { ap: 0.2 } });
   relic('lucky_clover', { name: 'Four-Leaf Clover', desc: '+8% critical chance.', mod: { crit: 0.08 } });
   relic('merc_contract', { name: 'Mercenary Contract', desc: 'Recruits cost 20% less.', g: { recruitCost: -0.2 }, coin: 1 });
-  relic('vanguard_boots', { name: 'Veterans\' Roll', desc: '+1.5% damage and max health per stage a soldier has marched with you (max +24%).', g: { veteran: 0.015 } });
+  relic('vanguard_boots', { name: 'Veterans\' Roll', desc: '+1.5% damage and max health per road a soldier has marched with you (max +24%).', g: { veteran: 0.015 } });
   relic('oil_flasks', { name: 'Pitch Arrows', desc: 'Marksmen set their targets ablaze.', onHit: { burn: [4, 3] }, cond: 'ranged' });
   relic('frost_rune', { name: 'Frost Rune', desc: 'Melee attacks slow enemies by 20%.', onHit: { slow: [0.2, 1.5] }, cond: 'melee' });
   relic('grave_bell', { name: 'Bodkin Points', desc: 'Your soldiers\' attacks ignore 30% of enemy armor.', g: { pierce: 0.3 } });
@@ -1818,14 +1819,14 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   relic('monocle', { name: 'Marking Dye', desc: 'Marksmen mark targets: +12% damage taken for 3s.', onHit: { vuln: [1.12, 3] }, cond: 'ranged' });
   relic('ironclad_wagon', { name: 'Last Stand Standard', desc: 'Once half your soldiers are down in a battle, the rest attack 25% faster and heal 15% of damage dealt.', g: { lastStand: 1 } });
   relic('trophy_rack', { name: 'Trophy Rack', desc: '+4% damage for every boss slain.', g: { trophy: 0.04 } });
-  relic('mercy_bell', { name: 'Chronicle of the March', desc: 'Nothing now. Soldiers attack 1.5% faster for every stage you carry it (to +27%).', grows: 1 });
+  relic('mercy_bell', { name: 'Chronicle of the March', desc: 'Nothing now. Soldiers attack 1.5% faster for every road you carry it (to +27%).', grows: 1 });
   relic('blackpowder', { name: 'Alchemist\'s Bellows', desc: 'Burn and poison dealt by your soldiers are 40% stronger.', g: { dotAmp: 0.4 } });
   relic('kings_coin', { name: 'Kingslayer\'s Brand', desc: 'Soldiers deal +20% damage to champions and lords.', g: { lordDmg: 0.2 } });
   relic('second_standard', { name: 'Second Standard', desc: '+1 squad capacity. All units gain +5% max health.', mod: { hp: 0.05 }, g: { cap: 1 } });
   relic('beast_totem', { name: 'Totem of the Pack', desc: 'Beasts in your squad have +25% health and damage.', mod: { hp: 0.25, dmg: 0.25 }, cond: 'beast' });
   relic('pilgrim_staff', { name: 'Pilgrim\'s Staff', desc: 'Units regenerate 0.6% health per second in battle.', mod: { regen: 0.006 } });
   relic('bounty_board', { name: 'Bounty Board', desc: 'Champions and lords drop double gold.', g: { bounty: 1 }, coin: 1 });
-  relic('iron_rations', { name: 'Whetted by War', desc: 'Nothing now. Soldiers gain +2% damage for every stage you carry it (to +30%).', grows: 1 });
+  relic('iron_rations', { name: 'Whetted by War', desc: 'Nothing now. Soldiers gain +2% damage for every road you carry it (to +30%).', grows: 1 });
   relic('steel_nerves', { name: 'Mixed Arms Manual', desc: '+2% damage per different kind of soldier in the squad (max +24%).', g: { mixed: 0.02 } });
   // relics of desperate hours, and of the satchel
   relic('horn_thunder', { name: 'Grudge-Keeper\'s Tally', desc: 'Scarred soldiers hit harder: +3% damage for every 4% of health lost to scars.', g: { grudge: 0.75 } });
@@ -1838,39 +1839,39 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   relic('highway_map', { name: 'Highwayman\'s Map', desc: '+40% gold on Perilous Roads.', g: { perilGold: 0.4 }, coin: 1 });
   relic('miser_chest', { name: 'Miser\'s Strongbox', desc: '+1% damage per 25 gold carried (to +20%).', g: { miser: 0.01 }, coin: 1, grows: 1 });
   relic('fence_token', { name: 'Fence\'s Token', desc: 'Relics for sale cost 25% less.', g: { relicCost: -0.25 }, coin: 1 });
-  // investments: weak now, strong later. Only the moneylender sells them. All but the vault grow with every stage
+  // investments: weak now, strong later. Only the moneylender sells them. All but the vault grow with every road
   // carried, as INVEST_GROW (below) says.
-  relic('world_seed', { name: 'Seed of the World Tree', kind: 'invest', desc: '-10% max health now. Grows +2.5% max health every stage (to +50%).', grows: 1 });
-  relic('dwarven_vault', { name: 'Dwarven Vault', kind: 'invest', desc: 'Sealed for 6 stages. Then it opens: 2.5 times its price in gold.', timer: 6, coin: 1 });
-  relic('usurer_abacus', { name: 'Usurer\'s Abacus', kind: 'invest', desc: 'Nothing now. +2% gold per stage carried (to +40%).', grows: 1, coin: 1 });
-  relic('grimoire', { name: 'Grimoire of Slow Mastery', kind: 'invest', desc: '-15% ability power now. Grows +3% every stage (to +60%).', grows: 1 });
-  relic('whetstone_ages', { name: 'Whetstone of Ages', kind: 'invest', desc: '-10% damage now. +3% every stage (to +50%).', grows: 1 });
-  relic('drill_metronome', { name: 'Drillmaster\'s Metronome', kind: 'invest', desc: '-10% attack speed now. +2.5% every stage (to +40%).', grows: 1 });
-  relic('loaded_dice', { name: 'Loaded Dice', kind: 'invest', desc: 'Nothing now. +1% critical chance every stage (to +20%).', grows: 1 });
-  relic('cutthroat_razor', { name: 'Cutthroat\'s Razor', kind: 'invest', desc: 'Nothing now. +5% critical damage every stage (to +100%: triple damage).', grows: 1 });
-  relic('sapper_auger', { name: 'Sapper\'s Auger', kind: 'invest', desc: 'Nothing now. Attacks ignore 2% more armor every stage (to 40%).', grows: 1 });
-  relic('leech_jar', { name: 'Leech Jar', kind: 'invest', desc: 'Nothing now. +0.5% life steal every stage (to 12%).', grows: 1 });
-  relic('crownbreaker', { name: 'Crownbreaker\'s Maul', kind: 'invest', desc: 'Nothing now. +2% damage to champions and lords every stage (to +40%).', grows: 1 });
-  relic('giant_harpoon', { name: 'Giant-Tamer\'s Harpoon', kind: 'invest', desc: 'Nothing now. +2% damage to large enemies every stage (to +40%).', grows: 1 });
-  relic('reaper_glass', { name: 'Reaper\'s Hourglass', kind: 'invest', desc: 'Nothing now. +2% damage to enemies below 35% health every stage (to +40%).', grows: 1 });
-  relic('trapper_jaws', { name: 'Trapper\'s Jaws', kind: 'invest', desc: 'Nothing now. +1.5% damage to stunned, rooted, slowed or terrified enemies every stage (to +35%).', grows: 1 });
-  relic('fletcher_quiver', { name: 'Fletcher\'s Quiver', kind: 'invest', desc: 'Marksmen: -10% damage now. +3% every stage (to +50%).', grows: 1 });
-  relic('duelist_gauntlet', { name: 'Duelist\'s Gauntlet', kind: 'invest', desc: 'Melee soldiers: -10% attack speed now. +2.5% every stage (to +40%).', grows: 1 });
-  relic('summoner_censer', { name: 'Phalanx Censer', kind: 'invest', desc: 'Spears, halberds and other long arms: -10% damage now. +3% every stage (to +50%).', grows: 1 });
-  relic('herbal_mortar', { name: 'Herbalist\'s Mortar', kind: 'invest', desc: '-10% healing now. +2.5% every stage (to +45%).', grows: 1 });
-  relic('clockwork_heart', { name: 'Clockwork Heart', kind: 'invest', desc: 'Abilities recharge 10% slower now. 2% faster every stage (to 30% faster).', grows: 1 });
-  relic('plague_brazier', { name: 'Plague Brazier', kind: 'invest', desc: 'Nothing now. Burn and poison 3% stronger every stage (to +60%).', grows: 1 });
-  relic('quartermaster_keys', { name: 'Quartermaster\'s Keys', kind: 'invest', desc: 'Nothing now. Items and supplies cost 1.5% less every stage (to 30% less).', grows: 1, coin: 1 });
-  relic('recruiter_tankard', { name: 'Recruiter\'s Tankard', kind: 'invest', desc: 'Nothing now. Recruits cost 1.5% less every stage (to 30% less).', grows: 1, coin: 1 });
-  relic('chronicler_quill', { name: 'Chronicler\'s Quill', kind: 'invest', desc: 'Nothing now. The renown bar needs 2% less every stage (to 40% less).', grows: 1 });
-  relic('long_road_banner', { name: 'Banner of the Long Road', kind: 'invest', desc: 'Nothing now. +1 squad capacity every 6 stages (to +3).', grows: 1 });
+  relic('world_seed', { name: 'Seed of the World Tree', kind: 'invest', desc: '-10% max health now. Grows +2.5% max health every road (to +50%).', grows: 1 });
+  relic('dwarven_vault', { name: 'Dwarven Vault', kind: 'invest', desc: 'Sealed for 6 roads. Then it opens: 2.5 times its price in gold.', timer: 6, coin: 1 });
+  relic('usurer_abacus', { name: 'Usurer\'s Abacus', kind: 'invest', desc: 'Nothing now. +2% gold per road carried (to +40%).', grows: 1, coin: 1 });
+  relic('grimoire', { name: 'Grimoire of Slow Mastery', kind: 'invest', desc: '-15% ability power now. Grows +3% every road (to +60%).', grows: 1 });
+  relic('whetstone_ages', { name: 'Whetstone of Ages', kind: 'invest', desc: '-10% damage now. +3% every road (to +50%).', grows: 1 });
+  relic('drill_metronome', { name: 'Drillmaster\'s Metronome', kind: 'invest', desc: '-10% attack speed now. +2.5% every road (to +40%).', grows: 1 });
+  relic('loaded_dice', { name: 'Loaded Dice', kind: 'invest', desc: 'Nothing now. +1% critical chance every road (to +20%).', grows: 1 });
+  relic('cutthroat_razor', { name: 'Cutthroat\'s Razor', kind: 'invest', desc: 'Nothing now. +5% critical damage every road (to +100%: triple damage).', grows: 1 });
+  relic('sapper_auger', { name: 'Sapper\'s Auger', kind: 'invest', desc: 'Nothing now. Attacks ignore 2% more armor every road (to 40%).', grows: 1 });
+  relic('leech_jar', { name: 'Leech Jar', kind: 'invest', desc: 'Nothing now. +0.5% life steal every road (to 12%).', grows: 1 });
+  relic('crownbreaker', { name: 'Crownbreaker\'s Maul', kind: 'invest', desc: 'Nothing now. +2% damage to champions and lords every road (to +40%).', grows: 1 });
+  relic('giant_harpoon', { name: 'Giant-Tamer\'s Harpoon', kind: 'invest', desc: 'Nothing now. +2% damage to large enemies every road (to +40%).', grows: 1 });
+  relic('reaper_glass', { name: 'Reaper\'s Hourglass', kind: 'invest', desc: 'Nothing now. +2% damage to enemies below 35% health every road (to +40%).', grows: 1 });
+  relic('trapper_jaws', { name: 'Trapper\'s Jaws', kind: 'invest', desc: 'Nothing now. +1.5% damage to stunned, rooted, slowed or terrified enemies every road (to +35%).', grows: 1 });
+  relic('fletcher_quiver', { name: 'Fletcher\'s Quiver', kind: 'invest', desc: 'Marksmen: -10% damage now. +3% every road (to +50%).', grows: 1 });
+  relic('duelist_gauntlet', { name: 'Duelist\'s Gauntlet', kind: 'invest', desc: 'Melee soldiers: -10% attack speed now. +2.5% every road (to +40%).', grows: 1 });
+  relic('summoner_censer', { name: 'Phalanx Censer', kind: 'invest', desc: 'Spears, halberds and other long arms: -10% damage now. +3% every road (to +50%).', grows: 1 });
+  relic('herbal_mortar', { name: 'Herbalist\'s Mortar', kind: 'invest', desc: '-10% healing now. +2.5% every road (to +45%).', grows: 1 });
+  relic('clockwork_heart', { name: 'Clockwork Heart', kind: 'invest', desc: 'Abilities recharge 10% slower now. 2% faster every road (to 30% faster).', grows: 1 });
+  relic('plague_brazier', { name: 'Plague Brazier', kind: 'invest', desc: 'Nothing now. Burn and poison 3% stronger every road (to +60%).', grows: 1 });
+  relic('quartermaster_keys', { name: 'Quartermaster\'s Keys', kind: 'invest', desc: 'Nothing now. Items and supplies cost 1.5% less every road (to 30% less).', grows: 1, coin: 1 });
+  relic('recruiter_tankard', { name: 'Recruiter\'s Tankard', kind: 'invest', desc: 'Nothing now. Recruits cost 1.5% less every road (to 30% less).', grows: 1, coin: 1 });
+  relic('chronicler_quill', { name: 'Chronicler\'s Quill', kind: 'invest', desc: 'Nothing now. The renown bar needs 2% less every road (to 40% less).', grows: 1 });
+  relic('long_road_banner', { name: 'Banner of the Long Road', kind: 'invest', desc: 'Nothing now. +1 squad capacity every 6 roads (to +3).', grows: 1 });
   // pacts (from the Altar of Pacts): a burden for some legs, then a permanent boon
-  relic('pact_iron', { name: 'Pact of Iron', kind: 'pact', desc: 'Burden (4 stages): -20% damage. Then: +18% damage, permanent.', timer: 4 });
-  relic('pact_flesh', { name: 'Pact of Flesh', kind: 'pact', desc: 'Burden (4 stages): -20% max health. Then: +22% max health, permanent.', timer: 4 });
-  relic('pact_meek', { name: 'Pact of the Meek', kind: 'pact', desc: 'Burden (3 stages): -10% max health and -10% damage. Then: +3 squad capacity, permanent.', timer: 3 });
-  relic('pact_hunted', { name: 'Pact of Chains', kind: 'pact', desc: 'Burden (4 stages): -20% attack speed. Then: choose a relic.', timer: 4 });
-  relic('pact_hunger', { name: 'Pact of Hunger', kind: 'pact', desc: 'Burden (4 stages): -50% gold from all sources. Then: +40% gold from all sources, permanent.', timer: 4 });
-  relic('pact_silence', { name: 'Pact of Rust', kind: 'pact', desc: 'Burden (4 stages): -20 armor. Then: shops charge 30% less for items and supplies.', timer: 4 });
+  relic('pact_iron', { name: 'Pact of Iron', kind: 'pact', desc: 'Burden (4 roads): -20% damage. Then: +18% damage, permanent.', timer: 4 });
+  relic('pact_flesh', { name: 'Pact of Flesh', kind: 'pact', desc: 'Burden (4 roads): -20% max health. Then: +22% max health, permanent.', timer: 4 });
+  relic('pact_meek', { name: 'Pact of the Meek', kind: 'pact', desc: 'Burden (3 roads): -10% max health and -10% damage. Then: +3 squad capacity, permanent.', timer: 3 });
+  relic('pact_hunted', { name: 'Pact of Chains', kind: 'pact', desc: 'Burden (4 roads): -20% attack speed. Then: choose a relic.', timer: 4 });
+  relic('pact_hunger', { name: 'Pact of Hunger', kind: 'pact', desc: 'Burden (4 roads): -50% gold from all sources. Then: +40% gold from all sources, permanent.', timer: 4 });
+  relic('pact_silence', { name: 'Pact of Rust', kind: 'pact', desc: 'Burden (4 roads): -20 armor. Then: shops charge 30% less for items and supplies.', timer: 4 });
 
   G.RELIC_POOL = Object.keys(R).filter(id => R[id].kind === 'boon');
   G.INVEST_POOL = Object.keys(R).filter(id => R[id].kind === 'invest');
@@ -4111,7 +4112,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       this.run = {
         seed, rng: new U.RNG(seed), lands: (function () { const r = new U.RNG(seed ^ 0x51ed27); return G.BIOMES.map(function () { return r.next() < 0.5 ? 1 : 0; }); })(), landLock: G.devLands ? G.devLands() : null, gold: wb.gold, cap: BAL.START_CAP, relics: [], cons: Object.assign({}, wb.kit || {}), stage: {}, renown: 0,
         roster: [], fallen: [], legsDone: 0, biome: 0, cycle: 0, dist: 0, time: 0, kills: 0, goldEarned: 0, lost: 0, bosses: 0, recruited: 0, capBought: 0,
-        debt: null, invest: null, mods: {}, bless: { dmg: 0, hp: 0, as: 0 }, warband: wb.id, lastPoi: [], trail: [], usedEvents: [], phoenixUsed: false, champs: 0,
+        debt: null, invest: null, mods: {}, bless: { dmg: 0, hp: 0, as: 0, acd: 0 }, warband: wb.id, lastPoi: [], trail: [], usedEvents: [], phoenixUsed: false, champs: 0,
       };
       this.sim = new G.Sim(this); this.leg = null; this.prevSite = null;
       this.panels = []; this.muster = null; this.roads = null; this.fight = null; this.waveId = 0; this.obsChunk = null;
@@ -4159,9 +4160,12 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       if (i >= 0) ro.splice(i, 1);
       this.updateFrontRow();
     }
+    // a soldier sold at a stop fetches a quarter of what it cost to hire (a sellsword, who leaves anyway, nothing)
+    sellPrice(u) { return u.temp ? 0 : Math.round((u.def.cost || 20) * 0.25); }
     dismiss(u) {
       if (this.run.roster.length <= 1) return false;
-      if (!u.temp) this.addGold(Math.round((u.def.cost || 20) * 0.25 / (1 + this.g('gold'))));
+      const p = this.sellPrice(u);
+      if (p > 0) { this.run.gold += p; this.run.goldEarned += p; }
       this.removeUnit(u);
       u.dead = true;
       const us = this.sim.units, i = us.indexOf(u);
@@ -4793,9 +4797,15 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     let dangers = count === 3 ? [0, 1, 2] : rng.pick([[1, 2], [0, 1], [0, 2], [1, 2], [1, 1]]);
     if (n < 2) dangers = count === 3 ? [0, 1, 1] : [0, 1];
     dangers = rng.shuffle(dangers);
-    const mods = Object.keys(G.ROAD_MODS);
+    // One road in every land is marched at night, whichever of the three is taken. Which one is drawn when the land's
+    // first road is laid out: never the lord's road, and in the first land not before the third road, where the other
+    // conditions begin too. A night road has no other condition, and no other road is ever a night road.
+    const land = Math.floor(n / BAL.LEGS_PER_BIOME), last = BAL.LEGS_PER_BIOME - 2;
+    if (!run.night || run.night.land !== land) run.night = { land, li: rng.int(Math.min(last, Math.max(li, land === 0 ? 2 : 0)), last) };
+    const night = li === run.night.li;
+    const mods = Object.keys(G.ROAD_MODS).filter(k => k !== 'night');
     return types.map((t, i) => ({
-      danger: dangers[i], mod: n >= 2 && rng.chance(0.3) ? rng.pick(mods) : null, poi: t, known: !(n >= 2 && rng.chance(0.14)), fresh,
+      danger: dangers[i], mod: night ? 'night' : n >= 2 && rng.chance(0.3) ? rng.pick(mods) : null, poi: t, known: !(n >= 2 && rng.chance(0.14)), fresh,
     }));
   };
 
@@ -5050,16 +5060,16 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   };
   P.campAction = function (poi, a) {
     if (poi.used) return 'used';
-    const run = this.run, n = run.legsDone;
+    const run = this.run, b = run.bless;
     if (a === 'eat') {
-      run.bless.hp += 0.03; this.refreshRelics(); this.healUp();
+      b.hp = (b.hp || 0) + 0.03; this.refreshRelics(); this.healUp();
       this.sim.emit({ t: 'sitefx', c: '#ff8a70', s: '\u2665' });
-    } else if (a === 'drill') {
-      run.bless.dmg += 0.03; this.refreshRelics();
+    } else if (a === 'drill') {                       // attack speed, for good
+      b.as = (b.as || 0) + 0.03; this.refreshRelics();
       this.sim.emit({ t: 'sitefx', c: '#ffb040', s: '\u2694' });
-    } else if (a === 'forage') {
-      this.addGold(45 + 9 * n);
-      this.sim.emit({ t: 'sitefx', c: '#ffd75a', s: '\u25CF', one: 1 });
+    } else if (a === 'meditate') {                    // abilities recharge faster, for good (a negative acd is a shorter cooldown)
+      b.acd = (b.acd || 0) - 0.03; this.refreshRelics();
+      this.sim.emit({ t: 'sitefx', c: '#9ad0ff', s: '\u263E' });
     } else return false;
     poi.used = a;
     return true;
@@ -5496,7 +5506,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       const d = G.UNITS[poi.d.unit], now = Math.round(d.cost * 0.8), later = Math.round(d.cost * 1.4);
       return [
         { label: 'Pay now', hint: '-' + now + ' gold (20% off). The ' + d.name + ' joins.', dis: g.run.gold < now ? 'Not enough gold' : space(g) < 1 ? 'No room in the squad' : null, go: function (g) { g.run.gold -= now; const u = g.addRecruit(d.id, 1, true); return u.name + ' the ' + d.name + ' signs on.'; } },
-        { label: 'Hire on credit', hint: 'Joins now. Owe ' + later + ' gold in 4 stages - or the collectors come.', dis: g.run.debt ? 'You already owe a debt' : space(g) < 1 ? 'No room in the squad' : null, go: function (g) { g.run.debt = { amt: later, due: N(g) + 4 }; const u = g.addRecruit(d.id, 1, true); return u.name + ' the ' + d.name + ' signs on. The captain\'s clerk writes your name in a ledger, slowly.'; } },
+        { label: 'Hire on credit', hint: 'Joins now. Owe ' + later + ' gold in 4 roads - or the collectors come.', dis: g.run.debt ? 'You already owe a debt' : space(g) < 1 ? 'No room in the squad' : null, go: function (g) { g.run.debt = { amt: later, due: N(g) + 4 }; const u = g.addRecruit(d.id, 1, true); return u.name + ' the ' + d.name + ' signs on. The captain\'s clerk writes your name in a ledger, slowly.'; } },
         leave('Decline'),
       ];
     },
@@ -5529,11 +5539,11 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   };
   EV.caravan = {
     title: 'The Frightened Caravan', w: 6, min: 2, icon: 'cart',
-    text: 'A spice caravan waits at the crossroads, afraid to go on alone. The master wrings his hands. "Escort us one stage. I pay on arrival. Well."',
+    text: 'A spice caravan waits at the crossroads, afraid to go on alone. The master wrings his hands. "Escort us one road. I pay on arrival. Well."',
     choices: function (g) {
       const pay = 90 + 9 * N(g);
       return [
-        { label: 'Take the contract', hint: 'Next stage: +25% enemies. On arrival: ' + pay + ' gold.', dis: g.run.mods.escort > 0 ? 'Already under contract' : null, go: function (g) { g.run.mods.escort = 1; g.run.mods.escortPay = pay; return 'The wagons fall in behind your rear rank. Everything with teeth for ten leagues can smell the spice.'; } },
+        { label: 'Take the contract', hint: 'Next road: +25% enemies. On arrival: ' + pay + ' gold.', dis: g.run.mods.escort > 0 ? 'Already under contract' : null, go: function (g) { g.run.mods.escort = 1; g.run.mods.escortPay = pay; return 'The wagons fall in behind your rear rank. Everything with teeth for ten leagues can smell the spice.'; } },
         leave('Decline'),
       ];
     },
@@ -5543,7 +5553,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     text: 'A bloody smear across the night sky. Wolves howl at it. So do worse things. Your soldiers watch it and feel their palms itch for a hilt.',
     choices: function () {
       return [
-        { label: 'March beneath it', hint: 'Next 3 stages: 20% more enemies, 50% more gold.', go: function (g) { g.run.mods.comet = 3; return 'The whole land seems to rise against you - and to carry its wealth in its teeth.'; } },
+        { label: 'March beneath it', hint: 'Next 3 roads: 20% more enemies, 50% more gold.', go: function (g) { g.run.mods.comet = 3; return 'The whole land seems to rise against you - and to carry its wealth in its teeth.'; } },
         leave('Wait for it to pass', 'You make camp until the sky is clean.'),
       ];
     },
@@ -5667,8 +5677,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     choices: function (g, poi) {
       const out = poi.d.pacts.map(function (id) {
         const d = G.RELICS[id];
-        const m = /^Burden \((\d+) stages\): (.*?)\. Then: (.*?)\.?$/.exec(d.desc);
-        return { label: d.name, relic: id, sub: m ? m[3].charAt(0).toUpperCase() + m[3].slice(1) : 'Pact', bad: m ? m[2] + ' for ' + m[1] + ' stages' : '', hint: d.desc, go: function (g) { g.addRelic(id, true); return 'The stone drinks your oath. ' + d.desc; } };
+        const m = /^Burden \((\d+) roads\): (.*?)\. Then: (.*?)\.?$/.exec(d.desc);
+        return { label: d.name, relic: id, sub: m ? m[3].charAt(0).toUpperCase() + m[3].slice(1) : 'Pact', bad: m ? m[2] + ' for ' + m[1] + ' roads' : '', hint: d.desc, go: function (g) { g.addRelic(id, true); return 'The stone drinks your oath. ' + d.desc; } };
       });
       return out;
     },
@@ -5703,9 +5713,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       const s = Math.max(1, G.BAL.gold(N(g)) / G.BAL.gold(2)), r = v => v < 100 ? Math.round(v / 5) * 5 : Math.round(v / 10) * 10;
       const a = r(50 * s), ra = r(a * 2), b = r(120 * s), rb = r(b * 2.25), c = r(100 * s), rc = r(c * 1.5);
       return [
-        { label: 'Invest ' + a, pic: 'coin', col: '#9ce0a4', sub: ra + ' gold in 4 stages', cost: a, hint: 'Receive ' + ra + ' gold in 4 stages.', dis: g.run.invest ? 'Already invested' : g.run.gold < a ? 'Not enough gold' : null, go: function (g) { g.run.gold -= a; g.run.invest = { amt: ra, due: N(g) + 4 }; return 'The clerk writes. "A pleasure."'; } },
-        { label: 'Invest ' + b, pic: 'coin', col: '#9ce0a4', sub: rb + ' gold in 5 stages', cost: b, hint: 'Receive ' + rb + ' gold in 5 stages.', dis: g.run.invest ? 'Already invested' : g.run.gold < b ? 'Not enough gold' : null, go: function (g) { g.run.gold -= b; g.run.invest = { amt: rb, due: N(g) + 5 }; return 'The clerk writes. "A great pleasure."'; } },
-        { label: 'Borrow ' + c, pic: 'coin', col: '#ff9a94', sub: '+' + c + ' gold now', bad: 'Owe ' + rc + ' in 4 stages', hint: 'Owe ' + rc + ' gold in 4 stages, or the collectors come.', dis: g.run.debt ? 'Already in debt' : null, go: function (g) { g.run.gold += c; g.run.debt = { amt: rc, due: N(g) + 4 }; return 'The gold is warm from his hand. His smile is not.'; } },
+        { label: 'Invest ' + a, pic: 'coin', col: '#9ce0a4', sub: ra + ' gold in 4 roads', cost: a, hint: 'Receive ' + ra + ' gold in 4 roads.', dis: g.run.invest ? 'Already invested' : g.run.gold < a ? 'Not enough gold' : null, go: function (g) { g.run.gold -= a; g.run.invest = { amt: ra, due: N(g) + 4 }; return 'The clerk writes. "A pleasure."'; } },
+        { label: 'Invest ' + b, pic: 'coin', col: '#9ce0a4', sub: rb + ' gold in 5 roads', cost: b, hint: 'Receive ' + rb + ' gold in 5 roads.', dis: g.run.invest ? 'Already invested' : g.run.gold < b ? 'Not enough gold' : null, go: function (g) { g.run.gold -= b; g.run.invest = { amt: rb, due: N(g) + 5 }; return 'The clerk writes. "A great pleasure."'; } },
+        { label: 'Borrow ' + c, pic: 'coin', col: '#ff9a94', sub: '+' + c + ' gold now', bad: 'Owe ' + rc + ' in 4 roads', hint: 'Owe ' + rc + ' gold in 4 roads, or the collectors come.', dis: g.run.debt ? 'Already in debt' : null, go: function (g) { g.run.gold += c; g.run.debt = { amt: rc, due: N(g) + 4 }; return 'The gold is warm from his hand. His smile is not.'; } },
       ];
     },
   };
@@ -5914,7 +5924,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         case 'camp': {
           const sc = this.avgScar();
           const grave = run.roster.some(u => u.scar >= 0.3);
-          g.campAction(p, run.gold < 40 && this.skill >= 1 ? 'forage' : sc > 0.12 || grave ? 'eat' : 'drill');
+          const bl = run.bless || {};
+          g.campAction(p, sc > 0.12 || grave ? 'eat' : (bl.as || 0) <= -(bl.acd || 0) ? 'drill' : 'meditate');
           break;
         }
         case 'event': this.event(p); this.shop(p); break;
@@ -11748,7 +11759,7 @@ drum() { /* the drum is part of the music now */ },
       this.fade = 0; this.fadeDir = 0; this.card = null;
       this.amb = [];
       this.list = [];
-      this.ui = { form: false, sel: null, hover: null, hoverU: null, drag: null, dx: 0, dy: 0 };
+      this.ui = { form: false, sel: null, hover: null, hoverU: null, drag: null, dx: 0, dy: 0, dropU: null, dropAll: false };
       this.onFx = null;               // audio hook
       this.camY = 0; this.zoom = 1; this.viewH = CFG.H; this.viewL = 0; this.scroll = 0; this.lastScroll = null; this.ds = 0;
       this.acc = 0;                   // simulated time still owed to the world (set by the frame loop): the ground glides on by that much
@@ -12148,7 +12159,7 @@ drum() { /* the drum is part of the music now */ },
     }
 
     drawUnit(ctx, u, sim) {
-      if (this.ui.dropU === u) { ctx.strokeStyle = '#7dfa8a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(u.x, u.y, u.r * 1.5, 0, TAU); ctx.stroke(); ctx.fillStyle = 'rgba(125,250,138,0.18)'; ctx.fill(); }      // an item is held over this soldier
+      if (this.ui.dropU === u || (this.ui.dropAll && u.team === 0 && !u.summon && !u.dead)) { ctx.strokeStyle = '#7dfa8a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(u.x, u.y, u.r * 1.5, 0, TAU); ctx.stroke(); ctx.fillStyle = 'rgba(125,250,138,0.18)'; ctx.fill(); }      // an item is held over this soldier
       const d = u.def, r = u.r, x = u.x, lift = u.flying ? 12 + Math.sin(this.time * 3 + u.id) * 2 : 0, y = u.y - (u.h || 0) - lift;
       const fig = G.Fig.has(u);
       // shadow
@@ -12675,7 +12686,7 @@ drum() { /* the drum is part of the music now */ },
     if (d.pack) t.push(['Shoulder to shoulder', '+' + pct(d.pack.per) + ' damage per other soldier (max +' + pct(d.pack.max) + ')']);
     if (d.avenge) t.push(['Take up the sword', '+' + pct(d.avenge.dmg) + ' damage, +' + pct(d.avenge.as) + ' attack speed per ally fallen this battle' + (u.avN ? ' (now ' + u.avN + '/' + d.avenge.max + ')' : ' (max ' + d.avenge.max + ')')]);
     if (d.income) t.push(['Requisition', '+' + d.income + ' gold after each battle']);
-    if (d.grow) t.push(['Promising', 'becomes a ' + G.UNITS[d.grow.into].name + ' after ' + d.grow.legs + ' stages' + (u.team === 0 && !u.summon ? ' (' + Math.max(0, d.grow.legs - u.grown) + ' left)' : '')]);
+    if (d.grow) t.push(['Promising', 'becomes a ' + G.UNITS[d.grow.into].name + ' after ' + d.grow.legs + ' roads' + (u.team === 0 && !u.summon ? ' (' + Math.max(0, d.grow.legs - u.grown) + ' left)' : '')]);
     if (d.resurrect) t.push(['Intercession', 'once a battle, saves a dying ally']);
     if (d.rebirth) t.push(['Rebirth', 'once a battle, rises again in flame']);
     if (d.noHeal) t.push(['Unliving', 'cannot be healed']);
@@ -12753,7 +12764,7 @@ drum() { /* the drum is part of the music now */ },
     }
     return h;
   }
-  function unitTip(g, u) {
+  function unitTip(g, u, extra) {
     const d = u.def, foe = u.team === 1;
     let title, sub, col = '#9aa1b0';
     if (foe) {
@@ -12769,7 +12780,7 @@ drum() { /* the drum is part of the music now */ },
       sub = G.TIERS[d.tier || 1].name + ' &middot; ' + G.ROLE_NAMES[d.role] + (u.temp ? ' &middot; Sellsword' : '');
       col = TC(d.tier);
     }
-    let h = '<h4>' + ic(d, 34) + title + '</h4><div class="tsub" style="color:' + col + '">' + sub + '</div>' + hpBar(u) + statGrid(g, u);
+    let h = '<h4>' + ic(d, 34) + title + '</h4><div class="tsub" style="color:' + col + '">' + sub + '</div>' + (extra ? '<div class="trow">' + hpBar(u) + extra + '</div>' : hpBar(u)) + statGrid(g, u);
     const cond = conditions(u);
     if (!foe && !u.summon) {
       if (u.scar > 0.005) cond.push('<span class="st bad">Scars -' + pct(u.scar) + ' max health' + (u.scar >= CFG.DOWN_SCAR ? ' &middot; dies if struck down' : '') + '</span>');
@@ -12842,12 +12853,14 @@ drum() { /* the drum is part of the music now */ },
       this.logTab = 'log';
       this.el.bag.addEventListener('click', function (e) { const b = e.target.closest ? e.target.closest('[data-use]') : null; if (b) self.use(b.dataset.use); });
       this.el.formhint.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('button')) self.select(null); });
+      const sell = function (e) { const b = e.target.closest ? e.target.closest('[data-sell]') : null; if (b) { e.stopPropagation(); self.sellClick(+b.dataset.sell); } };
+      this.el.info.addEventListener('click', sell); this.el.tip.addEventListener('click', sell);
       this.el.roster.addEventListener('click', function (e) {
         const b = e.target.closest ? e.target.closest('[data-u]') : null;
         if (!b) return;
         const u = self.findUnit(+b.dataset.u);
         if (!u || self.modalOpen) return;
-        // a portrait only ever selects: soldiers trade places by a click on the field, never from here
+        // a portrait only ever selects: soldiers change posts only by being dragged on the field
         if (u === self.sel) self.select(null);
         else { A.play('ui_pick', 0); self.select(u, self.g.state !== 'poi'); }
       });
@@ -12948,11 +12961,11 @@ drum() { /* the drum is part of the music now */ },
       const g = this.g, sim = g.sim, run = g.run, rows = [];
       for (const id in sim.boons) rows.push(['boon:' + id, G.CONSUMABLES[id].name, Math.ceil(sim.boons[id]) + 's', '', Math.min(1, sim.boons[id] / G.CONSUMABLES[id].dur)]);
       for (const id in run.stage) rows.push(['cons:' + id, G.CONSUMABLES[id].name, 'this road', 'stage', 0]);
-      for (const u of run.roster) if (u.temp) rows.push(['unit:' + u.id, 'Sellsword ' + u.name, 'this stage', 'stage', 0]);
+      for (const u of run.roster) if (u.temp) rows.push(['unit:' + u.id, 'Sellsword ' + u.name, 'this road', 'stage', 0]);
       const m = run.mods || {};
-      if (m.ambush > 0) rows.push(['mod:ambush', 'Hunted', m.ambush + (m.ambush > 1 ? ' stages' : ' stage'), 'mod', 0]);
-      if (m.comet > 0) rows.push(['mod:comet', 'The Comet', m.comet + (m.comet > 1 ? ' stages' : ' stage'), 'mod', 0]);
-      if (m.escort > 0) rows.push(['mod:escort', 'Caravan escort', 'this stage', 'mod', 0]);
+      if (m.ambush > 0) rows.push(['mod:ambush', 'Hunted', m.ambush + (m.ambush > 1 ? ' roads' : ' road'), 'mod', 0]);
+      if (m.comet > 0) rows.push(['mod:comet', 'The Comet', m.comet + (m.comet > 1 ? ' roads' : ' road'), 'mod', 0]);
+      if (m.escort > 0) rows.push(['mod:escort', 'Caravan escort', 'this road', 'mod', 0]);
       let sig = '';
       for (const r of rows) sig += r[0] + r[2] + '|';
       if (sig === this.fxSig) return;
@@ -13001,11 +13014,11 @@ drum() { /* the drum is part of the music now */ },
     select(u, noPause) {
       const g = this.g, ui = this.R.ui, was = this.form;
       if (u && (!g.run || g.state === 'over' || g.state === 'menu')) u = null;
-      this.sel = u || null; ui.sel = this.sel; ui.hover = null; ui.drag = null; this.held = null; this.selH = null;
+      this.sel = u || null; ui.sel = this.sel; ui.hover = null; ui.drag = null; this.held = null; this.selH = null; this.sellAsk = null;
       const form = !!u && !noPause && !this.auto && this.canForm() && (g.state === 'march' || this.movable(u));
       this.form = form; ui.form = form && this.movable(u);
       this.el.formhint.classList.toggle('hidden', !form);
-      if (form) this.el.formhint.innerHTML = '<span>' + (ui.form ? 'Drag or click to a post. Drop on a soldier to swap.' : 'Cannot be moved.') + '</span><button class="btn small primary">Done</button>';
+      if (form) this.el.formhint.innerHTML = '<span>' + (ui.form ? 'Drag to a post. Drop on a soldier to swap.' : 'Cannot be moved.') + '</span><button class="btn small primary">Done</button>';
       if (g.state === 'poi') {
         if (form) this.el.overlay.classList.add('ghost');            // the stop stays in view, out of the way, while the ranks are set
         else if (was) { g.save(); this.el.overlay.classList.remove('ghost'); this.refreshOverlay(); }
@@ -13015,15 +13028,28 @@ drum() { /* the drum is part of the music now */ },
     exitForm() { if (this.sel) this.select(null); }
     // the march only holds still while a soldier is actually being dragged to a new post, not while one is merely selected
     get halt() { return this.form && !!this.R.ui.drag; }
-    // a click on a unit of the field (or of the squad list), or on a post of the grid
-    clickField(u, slot) {
-      const g = this.g, s = this.sel;
-      if (this.form && this.movable(s) && this.canForm()) {
-        if (u === s) { this.select(null); return; }
-        const to = u ? null : slot;                 // onto empty ground only: two soldiers trade places by dragging one onto the other
-        if (to) { g.setSlot(s, to.c, to.r); A.play('ui_drop', 0); this.select(null); return; }
-      }
-      if (u && u !== s) { A.play('ui_pick', 0); this.select(u); } else this.select(null);
+    // a click on a unit of the field (or of the squad list), or on a post of the grid: it only ever selects. A soldier
+    // goes to another post, or trades places with another, only by being dragged there (see ptr)
+    clickField(u) {
+      if (u && u !== this.sel) { A.play('ui_pick', 0); this.select(u); } else this.select(null);
+    }
+    // At a stop one of your own soldiers can be sold from its card (the selected one's, or under a finger the pinned one):
+    // a click asks, a second click sells. Never the last soldier, nor a sellsword, who leaves at the next stop anyway.
+    sellHtml(u) {
+      const g = this.g;
+      if (!u || g.state !== 'poi' || this.auto || this.modalOpen || u.team !== 0 || u.summon || u.temp || g.run.roster.indexOf(u) < 0 || g.headcount() <= 1) return '';
+      const ask = this.sellAsk === u.id;
+      return '<button class="btn small sellb' + (ask ? ' danger' : '') + '" data-sell="' + u.id + '" title="' + (ask ? 'Click again to sell' : 'Sell this soldier') + '">' + (ask ? 'Sure?' : 'Sell') + coin(g.sellPrice(u)) + '</button>';
+    }
+    sellClick(id) {
+      const g = this.g, u = this.findUnit(id);
+      if (!u || !this.sellHtml(u)) return;
+      if (this.sellAsk !== id) { this.sellAsk = id; A.play('ui_pick', 0); this.renderSel(); if (this.pinKey) this.showTip(this.pinKey); return; }
+      this.sellAsk = null;
+      if (!g.dismiss(u)) return;
+      A.play('coin', 0);
+      this.select(null); this.showTip(null);
+      g.save(); this.refreshOverlay();
     }
     renderSel() {
       const g = this.g, ui = this.R.ui;
@@ -13033,7 +13059,7 @@ drum() { /* the drum is part of the music now */ },
       // under a finger one of your own shows its card beside the squad list, where a tap on its portrait shows it; only a foe has the card at the foot of the field
       const pin = u && G.touch && u.team === 0 && !u.summon ? 'unit:' + u.id : null;
       if (pin !== this.pinKey) { const old = this.pinKey; this.pinKey = pin; if (pin || this.tipKey === old) this.showTip(null); }
-      const h = u && !pin ? unitTip(g, u) : '';
+      const h = u && !pin ? unitTip(g, u, this.sellHtml(u)) : '';
       if (h !== this.selH) { this.selH = h; this.el.info.innerHTML = h; this.el.info.classList.toggle('hidden', !h); }
     }
 
@@ -13070,7 +13096,7 @@ drum() { /* the drum is part of the music now */ },
       }
       if (!g.run || !onCv || this.modalOpen || g.state === 'over' || g.state === 'menu') { ui.hover = null; return; }
       const p = this.fieldXY(e);
-      if (kind === 'move') { ui.hover = ui.form ? R.slotAt(p.x, p.y) : null; return; }
+      if (kind === 'move') { ui.hover = null; return; }         // a post lights up only under a soldier being dragged
       if (kind !== 'down') return;
       const u = R.unitAt(p.x, p.y, touch ? 14 : 6), was = this.sel;
       const mine = this.movable(u) && !this.auto && this.canForm();
@@ -13083,7 +13109,7 @@ drum() { /* the drum is part of the music now */ },
         }
         return;
       }
-      this.clickField(u, R.slotAt(p.x, p.y));
+      this.clickField(u);
     }
     // what is under the pointer: something in a sidebar or panel that carries a tooltip, or a unit on the field
     hover(target) {
@@ -13092,13 +13118,13 @@ drum() { /* the drum is part of the music now */ },
       if (el) key = el.dataset.tk;
       this.showTip(key);
     }
-    tipHtml(key) {
+    tipHtml(key, pinned) {
       const g = this.g, i = key.indexOf(':'), kind = key.slice(0, i), id = key.slice(i + 1);
       if (!g.run) return '';
       if (kind === 'unit') {
         const u = this.findUnit(+id);
         this.R.ui.hoverU = u;
-        return u ? unitTip(g, u) : '';
+        return u ? unitTip(g, u, pinned ? this.sellHtml(u) : '') : '';
       }
       if (kind === 'meter') {
         const f = id.charAt(0) === 'f' ? (g.run.fallen || [])[+id.slice(1)] : null;
@@ -13115,7 +13141,7 @@ drum() { /* the drum is part of the music now */ },
             '<div class="mrow"><span><i style="background:#58d068"></i>Healing done</span><b>' + fmt(o.heal) + '</b><em></em></div>' +
             (u ? '<div class="mrow"><span><i style="background:#e85040"></i>Damage taken</span><b>' + fmt(o.taken) + '</b><em></em></div>' : '');
         };
-        return '<h4>' + (u ? u.name + ' <span class="dim">the ' + u.def.name + (f ? ' &middot; fell on stage ' + (f.leg + 1) : '') + '</span>' : 'Items and allies') + '</h4>' + part('This battle', m.b) + part('Whole march', m.r);
+        return '<h4>' + (u ? u.name + ' <span class="dim">the ' + u.def.name + (f ? ' &middot; fell on road ' + (f.leg + 1) : '') + '</span>' : 'Items and allies') + '</h4>' + part('This battle', m.b) + part('Whole march', m.r);
       }
       if (kind === 'cons' || kind === 'boon') {
         const c = G.CONSUMABLES[id];
@@ -13127,19 +13153,19 @@ drum() { /* the drum is part of the music now */ },
       if (kind === 'mod') {
         return { ambush: '<h4>Hunted</h4><div>More warbands, led by champions, from the flanks.</div>',
           comet: '<h4>The Comet</h4><div>20% more enemies, 50% more gold.</div>',
-          escort: '<h4>Caravan escort</h4><div>+25% enemies this stage. Paid on arrival.</div>' }[id] || '';
+          escort: '<h4>Caravan escort</h4><div>+25% enemies this road. Paid on arrival.</div>' }[id] || '';
       }
       if (kind === 'relic') { const r = G.RELICS[id]; return r ? '<h4>' + r.name + '</h4><div>' + r.desc + '</div>' : ''; }
       if (kind === 'rail' || kind === 'stop' || kind === 'lord') return this.railTip(kind, id);
       if (kind === 'fx') return '<h4>In effect</h4><div>Click to see everything.</div>';
       if (kind === 'bless') {
         const b = g.run.bless || {}, p = [];
-        if (b.dmg) p.push('+' + pct(b.dmg) + ' damage'); if (b.hp) p.push('+' + pct(b.hp) + ' max health'); if (b.as) p.push('+' + pct(b.as) + ' attack speed');
+        if (b.dmg) p.push('+' + pct(b.dmg) + ' damage'); if (b.hp) p.push('+' + pct(b.hp) + ' max health'); if (b.as) p.push('+' + pct(b.as) + ' attack speed'); if (b.acd) p.push('abilities recharge ' + pct(-b.acd) + ' faster');
         return '<h4>Blessings</h4><div>All soldiers ' + p.join(', ') + '</div>';
       }
       if (kind === 'gold') {
         const o = g.run[id]; if (!o) return '';
-        const n = Math.max(0, o.due - g.run.legsDone), when = n + (n === 1 ? ' stage' : ' stages');
+        const n = Math.max(0, o.due - g.run.legsDone), when = n + (n === 1 ? ' road' : ' roads');
         return id === 'debt' ? '<h4>Debt</h4><div>' + o.amt + ' gold due in ' + when + '. Unpaid: all gold taken, and hunters.</div>' : '<h4>Investment</h4><div>Returns ' + o.amt + ' gold in ' + when + '.</div>';
       }
       return '';
@@ -13150,7 +13176,7 @@ drum() { /* the drum is part of the music now */ },
       if (this.pinKey && (!key || key === this.pinKey)) { key = this.R.ui.drag ? null : this.pinKey; pinned = !!key; }      // the selected soldier's card stays up, but out of the way of a drag
       if (key !== this.tipKey) { this.tipKey = key; this.R.ui.hoverU = null; }
       if (!key) { if (!tip.classList.contains('hidden')) tip.classList.add('hidden'); return; }
-      const h = this.tipHtml(key);
+      const h = this.tipHtml(key, pinned);
       if (!h) { tip.classList.add('hidden'); return; }
       if (this.tipH !== h) { this.tipH = h; tip.innerHTML = h; }
       tip.classList.remove('hidden');
@@ -13350,14 +13376,14 @@ drum() { /* the drum is part of the music now */ },
     if (!pills.length) pills.push('<span class="pill good">Hale</span>');
     h += pills.join('');
     h += '<p class="dim" style="font-size:12.5px;margin-top:6px">' + (u.kills || 0) + ' kills</p>';
-    if (atStop && g.headcount() > 1 && !u.temp) h += '<div class="sec">Discharge</div><button class="btn small danger" data-a="dismiss">' + (sq.confirm === u ? 'Confirm: dismiss ' + u.name : 'Dismiss (+' + Math.round((d.cost || 20) * 0.25) + ' gold)') + '</button>';
+    if (atStop && g.headcount() > 1 && !u.temp) h += '<div class="sec">Sell</div><button class="btn small danger" data-a="dismiss">' + (sq.confirm === u ? 'Sure? Sell ' + u.name : 'Sell (+' + g.sellPrice(u) + ' gold)') + '</button>';
     return h;
   };
   P.renderSquad = function () {
     const g = this.g, run = g.run, sq = this.sq, self = this, atStop = g.state === 'poi';
     if (!sq.sel || run.roster.indexOf(sq.sel) < 0) sq.sel = run.roster[0] || null;
     const tabs = [['units', 'Soldiers<b>' + g.headcount() + '/' + g.cap + '</b>'], ['relics', 'Relics<b>' + run.relics.length + '</b>'], ['fallen', 'Fallen<b>' + run.fallen.length + '</b>']];
-    let h = '<div class="panel wide"><div class="phead"><h2>Warband</h2><div class="sub">' + (atStop ? 'Halted: soldiers can be dismissed.' : 'Paused.') + '</div><div class="purse">' + coin(run.gold) + '</div></div><div class="pbody"><div class="tabs" style="margin-bottom:12px">';
+    let h = '<div class="panel wide"><div class="phead"><h2>Warband</h2><div class="sub">' + (atStop ? 'Halted: soldiers can be sold.' : 'Paused.') + '</div><div class="purse">' + coin(run.gold) + '</div></div><div class="pbody"><div class="tabs" style="margin-bottom:12px">';
     for (const t of tabs) h += '<button class="tab' + (sq.tab === t[0] ? ' on' : '') + '" data-a="tab" data-k="' + t[0] + '">' + t[1] + '</button>';
     h += '</div>';
     if (sq.tab === 'units') {
@@ -13383,12 +13409,12 @@ drum() { /* the drum is part of the music now */ },
       }
       h += '</div>';
       const b = run.bless;
-      if (b && (b.dmg || b.hp || b.as)) h += '<div class="sec">Blessings</div><p>' + (b.dmg ? '+' + pct(b.dmg) + ' damage &nbsp; ' : '') + (b.hp ? '+' + pct(b.hp) + ' health &nbsp; ' : '') + (b.as ? '+' + pct(b.as) + ' attack speed' : '') + '</p>';
+      if (b && (b.dmg || b.hp || b.as || b.acd)) h += '<div class="sec">Blessings</div><p>' + (b.dmg ? '+' + pct(b.dmg) + ' damage &nbsp; ' : '') + (b.hp ? '+' + pct(b.hp) + ' health &nbsp; ' : '') + (b.as ? '+' + pct(b.as) + ' attack speed &nbsp; ' : '') + (b.acd ? 'abilities ' + pct(-b.acd) + ' faster' : '') + '</p>';
       h += this.statusHTML();
     } else {
       if (!run.fallen.length) h += '<p class="dim">No one has fallen. Yet.</p>';
       h += '<div class="list">';
-      for (const f of run.fallen.slice().reverse()) { const d = G.UNITS[f.type]; h += '<div class="li"><span class="nm">' + ic(d) + f.name + ' <span class="dim">the ' + (d ? d.name : f.type) + '</span></span><span class="mid">Fell on stage ' + (f.leg + 1) + '</span></div>'; }
+      for (const f of run.fallen.slice().reverse()) { const d = G.UNITS[f.type]; h += '<div class="li"><span class="nm">' + ic(d) + f.name + ' <span class="dim">the ' + (d ? d.name : f.type) + '</span></span><span class="mid">Fell on road ' + (f.leg + 1) + '</span></div>'; }
       h += '</div>';
     }
     h += '</div><div class="pfoot">' + '<span class="dim">' + self.renownText() + '</span><span class="sp"></span><button class="btn primary" data-a="close">Close</button></div></div>';
@@ -13445,7 +13471,7 @@ drum() { /* the drum is part of the music now */ },
     ['portraits.html', 'Portraits', 'Every soldier and enemy.'],
     ['items.html', 'Item and relic pictures', 'Every item and relic.'],
     ['effects.html', 'Effects', 'Combat and item effects.'],
-    ['sites.html', 'Sites', 'Where stages end.']];
+    ['sites.html', 'Sites', 'Where roads end.']];
   // which lands the next march crosses: the usual random mix, only the first seven, or only the seven newer ones
   const LANDS_KEY = 'noroadback_devlands', LANDS_OPTS = [['', 'Default', 'random mix'], ['old', 'Original', 'first seven'], ['new', 'New', 'newer seven']];
   G.devLands = function () { if (!DEV) return null; try { const v = localStorage.getItem(LANDS_KEY); return v === 'old' || v === 'new' ? v : null; } catch (e) { return null; } };
@@ -13469,11 +13495,11 @@ drum() { /* the drum is part of the music now */ },
     this.openModal();
     const sect = function (icon, title, lines) { return '<h3>' + I(icon) + title + '</h3><ul>' + lines.map(function (l) { return '<li>' + l + '</li>'; }).join('') + '</ul>'; };
     this.el.modal.innerHTML = '<div class="panel"><div class="phead"><h2>How to Play</h2></div><div class="pbody"><div class="help">' +
-      sect('arrow', 'The march', ['The column marches north on its own, and <b>halts to fight</b>.', 'Foes come from ahead and both flanks, unannounced.', 'Each stage ends at a guardian or a lord. Then a stop.', 'Foes grow stronger every stage, whether you do or not.']) +
-      sect('flask', 'Backpack', ['<b>Any item, any time</b>: click it, or drag it onto the field.', 'Drag a healing item onto a soldier to treat that one.', 'Edge: <span style="color:var(--road)">green</span> lasts to the next stop, <span style="color:var(--now)">blue</span> works at once.', 'Glowing: in effect. Dim: not now. Up to 5 per pocket.', 'Sold at stops only, never found.']) +
-      sect('person', 'Posts', ['Out of battle, click a soldier: the march pauses.', 'Click or drag to a post. Drop on a soldier to swap.', 'In battle the ranks are locked.']) +
+      sect('arrow', 'The march', ['The column marches north on its own, and <b>halts to fight</b>.', 'Foes come from ahead and both flanks, unannounced.', 'Each road ends at a guardian or a lord. Then a stop.', 'Foes grow stronger every road, whether you do or not.']) +
+      sect('flask', 'Backpack', ['<b>Any item, any time</b>: click it, or drag it onto the field or the squad.', 'Drag a healing item onto a soldier or its portrait to treat that one.', 'Edge: <span style="color:var(--road)">green</span> lasts to the next stop, <span style="color:var(--now)">blue</span> works at once.', 'Glowing: in effect. Dim: not now. Up to 5 per pocket.', 'Sold at stops only, never found.']) +
+      sect('person', 'Posts', ['Out of battle, drag a soldier to a post. Drop on a soldier to swap.', 'In battle the ranks are locked.']) +
       sect('heart', 'Wounds', ['Health returns after a battle. <b>Scars</b> cut max health until mended.', 'Struck down: rises after the battle, badly scarred.', 'Struck down at 60% scars (red edge): <b>dies</b>.', 'Mend at healers, camps and sanctuaries, or with items.']) +
-      sect('coin', 'Stops', ['Wares and recruits hang at the sides; roads are the signs.', 'Click once to look, again to buy, hire or go.', 'Dots on a sign: danger. More danger, more gold.']) +
+      sect('coin', 'Stops', ['Wares and recruits hang at the sides; roads are the signs.', 'Click once to look, again to buy, hire or go.', 'Dots on a sign: danger. More danger, more gold.', 'Sell a soldier from its card.']) +
       sect('star', 'Growing', ['No levels: hire, temper at forges, gather relics.', '<b>Renown</b> adds squad places, up to 15: champion 1, guardian 2, lord 4.', 'Rare relics and pacts go beyond, up to 24.', 'Pacts and investments: pay now, gain later.']) +
       sect('scroll', 'Controls', ['<kbd>Space</kbd> pause &middot; <kbd>F</kbd> speed &middot; <kbd>Tab</kbd> warband', '<kbd>D</kbd> damage &middot; <kbd>M</kbd> mute &middot; <kbd>Esc</kbd> menu', 'Click any unit to see all about it.']) +
       '</div></div><div class="pfoot"><span class="sp"></span><button class="btn primary" data-a="close">Onward</button></div></div>';
@@ -13487,9 +13513,9 @@ drum() { /* the drum is part of the music now */ },
     this.el.left.classList.add('hidden'); this.el.right.classList.add('hidden');
     const save = G.loadSave(), best = G.loadBest();
     let h = '<div class="title"><h1>NO ROAD BACK</h1><div class="orn">' + I('swords') + '</div><p>March north. Never turn back.</p></div><div class="mbtns">';
-    if (save) h += '<button class="btn primary" data-a="cont">Continue<small>Stage ' + (save.run.legsDone + 1) + ' &middot; ' + (save.run.dist / CFG.LEAGUE).toFixed(1) + ' leagues &middot; ' + save.roster.length + ' soldiers</small></button>';
+    if (save) h += '<button class="btn primary" data-a="cont">Continue<small>Road ' + (save.run.legsDone + 1) + ' &middot; ' + (save.run.dist / CFG.LEAGUE).toFixed(1) + ' leagues &middot; ' + save.roster.length + ' soldiers</small></button>';
     h += '<button class="btn' + (save ? '' : ' primary') + '" data-a="new">New march</button><button class="btn" data-a="help">How to play</button><button class="btn" data-a="full">Fullscreen</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '</div>';
-    h += '<div class="best">' + (best ? 'Best: <b>' + best.leagues + ' leagues</b> &middot; ' + best.legs + ' stages &middot; ' + best.biome : 'No marches yet.') + '</div>';
+    h += '<div class="best">' + (best ? 'Best: <b>' + best.leagues + ' leagues</b> &middot; ' + best.legs + ' roads &middot; ' + best.biome : 'No marches yet.') + '</div>';
     this.el.menu.innerHTML = h;
     this.el.menu.classList.remove('hidden');
     this.handlers = {
@@ -13540,7 +13566,7 @@ drum() { /* the drum is part of the music now */ },
       const ep = sum.legs < 5 ? 'The road took them early.' : sum.legs < 15 ? 'They marched farther than most.' : sum.legs < 25 ? 'Bards will sing of this warband.' : 'A legend to outlive kingdoms.';
       const st = function (v, l) { return '<div><b>' + v + '</b><span>' + l + '</span></div>'; };
       const h = '<div class="phead"><h2>The March Ends</h2><div class="sub">' + sum.biome + (sum.cycle ? ' &middot; cycle ' + (sum.cycle + 1) : '') + '</div></div><div class="pbody"><p class="story">' + ep + '</p><div class="stats">' +
-        st(sum.leagues, 'Leagues') + st(sum.legs, 'Stages') + st(sum.bosses, 'Lords slain') + st(mins + ' min', 'Time') +
+        st(sum.leagues, 'Leagues') + st(sum.legs, 'Roads') + st(sum.bosses, 'Lords slain') + st(mins + ' min', 'Time') +
         st(sum.kills, 'Kills') + st(sum.champs || 0, 'Champions') + st(sum.recruited, 'Enlisted') + st(sum.lost, 'Buried') + '</div>' +
         '<p class="overrec ' + (isBest ? 'g' : 'dim') + '">' + (isBest ? 'New record!' : prev ? 'Best: ' + prev.leagues + ' leagues' : '') + '</p></div>' +
         '<div class="pfoot"><span class="sp"></span><button class="btn" data-a="menu">Title</button><button class="btn primary" data-a="again">March again</button></div>';
@@ -13608,18 +13634,26 @@ drum() { /* the drum is part of the music now */ },
     if (!this.bagBound) this.bindBag();
   };
   // a click uses the item; dragging it to another cell moves it there (the two trade places); dragging it out onto the
-  // field uses it, and one that works on a single soldier works on the soldier it is dropped on
+  // field, or onto the squad list, uses it: one that works on a single soldier works on the soldier it is dropped on
+  // (or that soldier's portrait), one that works on all of them anywhere on the list
   P.bindBag = function () {
     const self = this, bag = this.el.bag;
     this.bagBound = true;
     let d = null;
-    const drop = function () { if (d && d.ghost) d.ghost.remove(); const c = bag.querySelector('.cell.lift'); if (c) c.classList.remove('lift'); d = null; self.R.ui.dropU = null; };
+    const drop = function () { if (d && d.ghost) d.ghost.remove(); const c = bag.querySelector('.cell.lift'); if (c) c.classList.remove('lift'); d = null; self.R.ui.dropU = null; self.R.ui.dropAll = false; };
     // the soldier of yours under the pointer, if it is over the field at all
     const over = function (e) {
       const rc = self.el.cv.getBoundingClientRect();
       if (e.clientX < rc.left || e.clientX > rc.right || e.clientY < rc.top || e.clientY > rc.bottom) return null;
       const q = self.fieldXY(e);
       return { u: self.R.unitAt(q.x, q.y, 16, true) };
+    };
+    // the squad list under the pointer, and the soldier whose portrait it is (if any)
+    const port = function (e) {
+      const t = document.elementFromPoint(e.clientX, e.clientY), r = t && t.closest ? t.closest('#roster') : null;
+      if (!r) return null;
+      const c = t.closest('.sc[data-u]');
+      return { u: c ? self.findUnit(+c.dataset.u) : null };
     };
     bag.addEventListener('pointerdown', function (e) {
       const c = e.target.closest ? e.target.closest('.cell[data-id]') : null;
@@ -13636,15 +13670,21 @@ drum() { /* the drum is part of the music now */ },
         if (im) { d.ghost = im.cloneNode(); d.ghost.className = 'bagghost'; const r = im.getBoundingClientRect(); d.ghost.style.width = r.width + 'px'; d.ghost.style.height = r.height + 'px'; document.body.appendChild(d.ghost); }
       }
       if (d.ghost) { d.ghost.style.left = e.clientX + 'px'; d.ghost.style.top = e.clientY + 'px'; }
-      if (d.moved) { const o = G.CONSUMABLES[d.id].target ? over(e) : null; self.R.ui.dropU = o ? o.u : null; }
+      if (d.moved) {
+        const one = G.CONSUMABLES[d.id].target, p = port(e), o = p || !one ? null : over(e);
+        self.R.ui.dropU = p ? (one ? p.u : null) : o ? o.u : null;
+        self.R.ui.dropAll = !!p && !one;
+      }
     });
     bag.addEventListener('pointerup', function (e) {
       if (!d) return;
       const was = d; drop();
       if (!was.moved) { self.use(was.id); return; }
       const t = document.elementFromPoint(e.clientX, e.clientY), c = t && t.closest ? t.closest('.cell[data-slot]') : null;
+      const one = G.CONSUMABLES[was.id].target, p = c ? null : port(e);
+      if (p) { if (p.u || !one) self.use(was.id, one ? p.u : null); return; }
       const f = c ? null : over(e);
-      if (f) { self.use(was.id, G.CONSUMABLES[was.id].target ? f.u : null); return; }
+      if (f) { self.use(was.id, one ? f.u : null); return; }
       if (c && self.g.moveSlot(was.slot, +c.dataset.slot)) { A.play('ui_pick', 0); self.bagSig = null; self.renderBag(); if (self.g.state === 'poi') self.g.save(); }
     });
     bag.addEventListener('pointercancel', drop);
@@ -13686,7 +13726,7 @@ drum() { /* the drum is part of the music now */ },
   const DOES = {
     healer: { c: '#b8383a', t: '#ff9a94', s: 'Mends 40% of scars. Cures afflictions.', p: 'cross' },
     shrine: { c: '#2a8a84', t: '#7fe0d8', s: 'A blessing to win.', p: 'star' },
-    camp: { c: '#cc561c', t: '#ffb07a', s: 'One rest: eat, drill or forage.', p: 'flame' },
+    camp: { c: '#cc561c', t: '#ffb07a', s: 'One rest: eat, drill or meditate.', p: 'flame' },
     altar: { c: '#5a3a94', t: '#c0a0f4', s: 'Swear a pact: suffer now, gain later.', p: 'drop' },
     lair: { c: '#4a4038', t: '#e0d6c4', s: 'Fight a beast for its hoard.', p: 'swords' },
     moneylender: { c: '#3d8a48', t: '#9ce0a4', s: 'Invest or borrow gold.', p: 'coin' },
@@ -13794,11 +13834,11 @@ drum() { /* the drum is part of the music now */ },
         if (!p.used) {
           okind = 'camp';
           const camp = function (k, pic, name, text, snd) {
-            opts += fb('camp' + k, 'act', act(pic, name, fx({ eat: '+3% max health, all soldiers, permanent', drill: '+3% damage, all soldiers, permanent', forage: '+' + Math.round((45 + 9 * run.legsDone) * (1 + g.g('gold'))) + ' gold' }[k])), { pop: '<h4>' + name + '</h4><p>' + text + '</p><div class="s">One rest per camp.</div>', go: name.toLowerCase(), act: function () { self.did(g.campAction(p, k), snd); } });
+            opts += fb('camp' + k, 'act', act(pic, name, fx({ eat: '+3% max health, all soldiers, permanent', drill: '+3% attack speed, all soldiers, permanent', meditate: 'Abilities recharge 3% faster, all soldiers, permanent' }[k])), { pop: '<h4>' + name + '</h4><p>' + text + '</p><div class="s">One rest per camp.</div>', go: name.toLowerCase(), act: function () { self.did(g.campAction(p, k), snd); } });
           };
           camp('eat', 'heart', 'Eat', 'A hot meal and a long sleep.', 'aheal');
-          camp('drill', 'swords', 'Drill', 'Drill until the arms ache.', 'levelup');
-          camp('forage', 'leaf', 'Forage', 'Strip the countryside.', 'levelup');
+          camp('drill', 'bolt', 'Drill', 'Drill until the arms ache.', 'levelup');
+          camp('meditate', 'hourglass', 'Meditate', 'Still the mind by the embers.', 'levelup');
         }
       } else if (p.type === 'event') {
         const info = g.eventInfo(p), free = G.freeEvent(p.ev);
@@ -13873,7 +13913,7 @@ drum() { /* the drum is part of the music now */ },
       if (!p) {
         title = boss ? 'The Way is Barred' : 'A Fork in the Road';
         const k = BAL.LEGS_PER_BIOME - 1 - (run.legsDone % BAL.LEGS_PER_BIOME);
-        sub = boss ? 'Only one road leads on.' : (roads[0].fresh ? 'A new land lies ahead: ' + g.biome.name + '. ' : '') + (k === 1 ? 'The lord of this land waits beyond the next stop.' : 'The lord of this land is ' + k + ' stages away.');
+        sub = boss ? 'Only one road leads on.' : (roads[0].fresh ? 'A new land lies ahead: ' + g.biome.name + '. ' : '') + (k === 1 ? 'The lord of this land waits beyond the next stop.' : 'The lord of this land is ' + k + ' roads away.');
       }
       roads.forEach(function (r, i) {
         const D = G.POI[r.poi] || G.POI.event, dc = boss ? '#ff6a5a' : DCOL[r.danger];
@@ -13893,8 +13933,8 @@ drum() { /* the drum is part of the music now */ },
       });
     }
     const notes = [];
-    if (run.debt) notes.push('<span class="bad">Debt: ' + run.debt.amt + ' gold due in ' + Math.max(0, run.debt.due - run.legsDone) + ' stages</span>');
-    if (run.invest) notes.push('<span class="good">Investment: ' + run.invest.amt + ' gold in ' + Math.max(0, run.invest.due - run.legsDone) + ' stages</span>');
+    if (run.debt) notes.push('<span class="bad">Debt: ' + run.debt.amt + ' gold due in ' + Math.max(0, run.debt.due - run.legsDone) + ' roads</span>');
+    if (run.invest) notes.push('<span class="good">Investment: ' + run.invest.amt + ' gold in ' + Math.max(0, run.invest.due - run.legsDone) + ' roads</span>');
 
     // who can be hired down the left side, what is for sale down the right, the roads and any choice at the top
     let h = muster ? '<div class="scol left">' + muster + '</div>' : '';
@@ -14166,13 +14206,13 @@ drum() { /* the drum is part of the music now */ },
   };
   P.railTip = function (kind, id) {
     const s = this.railState(), boss = G.ENEMIES[s.land.boss];
-    const away = s.lord === 'beaten' ? 'beaten' : s.lord === 'now' ? 'this stage' : s.left ? s.left + (s.left === 1 ? ' stop away' : ' stops away') : 'next stage';
+    const away = s.lord === 'beaten' ? 'beaten' : s.lord === 'now' ? 'this road' : s.left ? s.left + (s.left === 1 ? ' stop away' : ' stops away') : 'next road';
     if (kind === 'lord') return '<h4>' + (boss ? boss.name : 'The lord') + '</h4><div>' + away.charAt(0).toUpperCase() + away.slice(1) + '</div>';
     if (kind === 'stop') {
       const d = id.indexOf('.'), D = G.POI[id.slice(d + 1)];
       return '<h4>' + (D ? D.name : 'Unknown stop') + '</h4><div>' + ({ past: 'Passed', here: 'You are here', next: 'Next stop' }[id.slice(0, d)] || '') + '</div>';
     }
-    return '<h4>' + s.land.name + ' <span class="dim">stage ' + (s.n + 1) + '</span></h4><div>Lord: ' + away + '</div>';
+    return '<h4>' + s.land.name + ' <span class="dim">road ' + (s.n + 1) + '</span></h4><div>Lord: ' + away + '</div>';
   };
 
   // ================================================================ the squad: thirty cells, three wide
@@ -14194,12 +14234,14 @@ drum() { /* the drum is part of the music now */ },
       this.rosterEls = Array.prototype.slice.call(this.el.roster.children);
       this.rosterState = [];
     }
+    const rui = this.R.ui;
     for (let i = 0; i < ro.length; i++) {
       const u = ro[i], el = this.rosterEls[i];
       if (!el) continue;
       const base = u.baseMaxHp || u.maxHp || 1;
       const hp = u.down ? 0 : Math.round(Math.max(0, Math.min(1, u.hp / base)) * 20), sc = Math.round(Math.min(1, u.scar) * 20);
-      const cls = 'sc' + (u.down ? ' down' : '') + (u.scar >= CFG.DOWN_SCAR ? ' grave' : '') + (u.affl.length ? ' affl' : '') + (u.temp ? ' temp' : '') + (u === this.sel ? ' sel' : '');
+      const cls = 'sc' + (u.down ? ' down' : '') + (u.scar >= CFG.DOWN_SCAR ? ' grave' : '') + (u.affl.length ? ' affl' : '') + (u.temp ? ' temp' : '') + (u === this.sel ? ' sel' : '') +
+        (rui.dropU === u || rui.dropAll ? ' drop' : '');      // an item from the backpack is held over this portrait (or over the list, for one that works on all)
       const st = hp + '|' + sc + '|' + cls;
       if (this.rosterState[i] === st) continue;
       this.rosterState[i] = st;
@@ -14257,7 +14299,7 @@ drum() { /* the drum is part of the music now */ },
     // the dispatches beside it
     const L = this.log || [];
     let h = '<div class="sec">Dispatches</div><div class="loglist">', last = -1;
-    for (const e of L) { if (e.n !== last) { last = e.n; h += '<div class="lsep">Stage ' + e.n + '</div>'; } h += '<div class="toast ' + e.k + '">' + esc(e.t) + '</div>'; }
+    for (const e of L) { if (e.n !== last) { last = e.n; h += '<div class="lsep">Road ' + e.n + '</div>'; } h += '<div class="toast ' + e.k + '">' + esc(e.t) + '</div>'; }
     if (!L.length) h += '<p class="dim">Nothing yet.</p>';
     const col = document.createElement('div'); col.className = 'logcol'; col.innerHTML = h + '</div>';
     const wrap = document.createElement('div'); wrap.className = 'haltgrid';
@@ -14295,7 +14337,7 @@ drum() { /* the drum is part of the music now */ },
     if (run.debt) it.push(['gold:debt', ic('coin'), Math.max(0, run.debt.due - run.legsDone), 'bad']);
     if (run.invest) it.push(['gold:invest', ic('coin'), Math.max(0, run.invest.due - run.legsDone), 'stage']);
     const b = run.bless || {};
-    if (b.dmg || b.hp || b.as) it.push(['bless:all', G.icon('star', '', G.ICON_TINT.star), '', '']);     // shrine blessings and camp drills, for good
+    if (b.dmg || b.hp || b.as || b.acd) it.push(['bless:all', G.icon('star', '', G.ICON_TINT.star), '', '']);     // shrine blessings and camp drills, for good
     for (const r of run.relics) { const d = G.RELICS[r.id], left = d.timer > 0 && r.c < d.timer ? d.timer - r.c : 0; it.push(['relic:' + r.id, ia.relicIcon(r.id, 44), left || '', left ? 'bad' : '']); }
     let sig = '';
     for (const e of it) sig += e[0] + e[2] + e[3] + '|';
@@ -14309,14 +14351,14 @@ drum() { /* the drum is part of the music now */ },
   // ================================================================ everything in effect, in one panel: a click on that box opens it
   // Grouped by how long it lasts (seconds, to the next stop, a few stages, for good), then wounds. The edge of each card says
   // whom it serves: green for you, red against you, amber both ways.
-  const stg = function (n) { return n + (n === 1 ? ' stage' : ' stages'); };
+  const stg = function (n) { return n + (n === 1 ? ' road' : ' roads'); };
   const bare = function (s) { return String(s).replace(/ (for [\d.]+s|until next stop)$/, ''); };     // an item's line, less how long: the badge says that
   const glyph = function (k, col) { return G.icon(k, '', col || G.ICON_TINT[k]); };
   const efCard = function (k, cls, pic, name, text, left, bar, note) {
     return '<div class="efc ' + cls + '" data-k="' + k + '"><div class="efp">' + pic + '</div><div class="eft"><h4>' + name + '</h4>' + (text ? '<p>' + text + '</p>' : '') + (note ? '<div class="efn">' + note + '</div>' : '') + '</div>' +
       (left ? '<b class="efd">' + left + '</b>' : '') + (bar != null ? '<i class="efb" style="width:' + (Math.max(0, Math.min(1, bar)) * 100).toFixed(0) + '%"></i>' : '') + '</div>';
   };
-  const EFSEC = { now: 'Right now', stop: 'Until the next stop', soon: 'Next few stages', bless: 'Blessings', relic: 'Relics', wound: 'Wounds' };
+  const EFSEC = { now: 'Right now', stop: 'Until the next stop', soon: 'Next few roads', bless: 'Blessings', relic: 'Relics', wound: 'Wounds' };
   P.openEffects = function (focus) {
     const g = this.g, self = this;
     if (!g.run || g.state === 'menu' || g.state === 'over') return;
@@ -14339,6 +14381,7 @@ drum() { /* the drum is part of the music now */ },
     if (run.invest) add('soon', 'gold:invest', 'good', glyph('coin'), 'Investment', 'Returns ' + run.invest.amt + ' gold', stg(Math.max(0, run.invest.due - run.legsDone)));
     // for good: blessings, then every relic (a pact under its burden counts against you until it pays)
     for (const x of [['dmg', 'swords', 'damage'], ['hp', 'heart', 'max health'], ['as', 'bolt', 'attack speed']]) if (b[x[0]]) add('bless', 'bless:all', 'good', glyph(x[1]), '+' + pct(b[x[0]]) + ' ' + x[2], 'All soldiers');
+    if (b.acd) add('bless', 'bless:all', 'good', glyph('hourglass'), 'Abilities ' + pct(-b.acd) + ' faster', 'All soldiers');
     for (const r of run.relics) {
       const d = G.RELICS[r.id]; if (!d) continue;
       const live = G.relicLive(r, run) || {}, c = r.c || 0, wait = d.timer > 0 && c < d.timer;
@@ -14379,11 +14422,11 @@ drum() { /* the drum is part of the music now */ },
     for (const id in run.stage) rows.push([G.CONSUMABLES[id].name, 'to the next stop', 'good']);
     for (const u of run.roster) if (u.temp) rows.push(['Sellsword ' + u.name, 'to the next stop', 'good']);
     const m = run.mods || {};
-    if (m.ambush > 0) rows.push(['Hunted', m.ambush + (m.ambush > 1 ? ' stages' : ' stage'), 'bad']);
-    if (m.comet > 0) rows.push(['The Comet', m.comet + (m.comet > 1 ? ' stages' : ' stage'), 'bad']);
-    if (m.escort > 0) rows.push(['Caravan escort', 'this stage', '']);
-    if (run.debt) rows.push(['Debt', run.debt.amt + ' gold in ' + Math.max(0, run.debt.due - run.legsDone) + ' stages', 'bad']);
-    if (run.invest) rows.push(['Investment', run.invest.amt + ' gold in ' + Math.max(0, run.invest.due - run.legsDone) + ' stages', 'good']);
+    if (m.ambush > 0) rows.push(['Hunted', m.ambush + (m.ambush > 1 ? ' roads' : ' road'), 'bad']);
+    if (m.comet > 0) rows.push(['The Comet', m.comet + (m.comet > 1 ? ' roads' : ' road'), 'bad']);
+    if (m.escort > 0) rows.push(['Caravan escort', 'this road', '']);
+    if (run.debt) rows.push(['Debt', run.debt.amt + ' gold in ' + Math.max(0, run.debt.due - run.legsDone) + ' roads', 'bad']);
+    if (run.invest) rows.push(['Investment', run.invest.amt + ' gold in ' + Math.max(0, run.invest.due - run.legsDone) + ' roads', 'good']);
     let h = '<div class="sec">In effect</div>';
     if (!rows.length) return h + '<p class="dim">Nothing.</p>';
     h += '<div class="fxlist">';
@@ -14409,9 +14452,10 @@ drum() { /* the drum is part of the music now */ },
 
   // fit the 1280x720 stage (sidebar | field | sidebar) into the window, letterboxed, and match the canvas resolution to it
   // On a wide screen (most phones held sideways) the stage grows sideways to fill it, and the room goes to the sidebars.
-  // On a small screen everything but the field is drawn larger (--z and friends), so it can be read and tapped - all but
-  // the sidebars in the phone build (dist/no-road-back-phone.html, or ?phone=1 here): those keep the big screen's layout,
-  // only smaller, with the whole squad and backpack in view at once.
+  // Every screen is laid out as a phone is: panels, menus, tooltips and what a stop lays over the field are drawn larger
+  // than the stage around them (--z and friends, at least BIG), and larger still on a small screen, so they can be read
+  // and tapped. The sidebars keep the big screen's layout, with the whole squad and backpack in view at once. The phone
+  // build (dist/no-road-back-phone.html, or ?phone=1 here) only adds the touch controls, whatever the pointer.
   const PHONE = !!window.NRB_PHONE || qs.get('phone') === '1';
   // The field is drawn at up to twice its size for sharp screens. A phone has the pixels but not always the strength:
   // there it starts lower, and comes down a step whenever frames are being missed (see frame()).
@@ -14429,11 +14473,11 @@ drum() { /* the drum is part of the music now */ },
     // a phone is longer than any monitor, and a browser's bars make its window longer still: there the stage follows it all the way
     const W = Math.round(Math.max(CFG.STAGE_W, Math.min(TOUCH ? 2600 : CFG.STAGE_MAX, w / s)) / 2) * 2;
     const side = (W - CFG.W) / 2, sideMax = (CFG.STAGE_MAX - CFG.W) / 2;
-    const z = s < 0.8 ? Math.min(1.45, 0.8 / s) : 1;        // panels, menus, tooltips
-    // sidebars: no wider than the room beside the field. The phone build keeps the big screen's layout; past its full width it only grows.
-    const zs = PHONE ? Math.max(1, side / sideMax) : Math.min(z, side / CFG.SIDE);
+    const BIG = 1.4;
+    const z = Math.max(BIG, s < 0.8 ? Math.min(1.45, 0.8 / s) : 1);        // panels, menus, tooltips
+    const zs = Math.max(1, side / sideMax);                  // sidebars: the big screen's layout, which past its full width only grows
     const zo = Math.min(z, 1.3);                             // panels over the field only
-    const zf = TOUCH && s < 0.8 ? Math.min(1.55, 0.8 / s) : 1;      // what a stop lays over the field, and the card of a foe: sized for a finger
+    const zf = Math.max(BIG, TOUCH && s < 0.8 ? Math.min(1.55, 0.8 / s) : 1);      // what a stop lays over the field, and a soldier's card
     G.stageW = W; G.uiZoom = z; G.sideZoom = zs; G.fieldZoom = zf; G.touch = TOUCH;
     const st = stage.style;
     st.width = W + 'px';
@@ -14442,7 +14486,6 @@ drum() { /* the drum is part of the music now */ },
     document.body.classList.toggle('touch', TOUCH); document.body.classList.toggle('phone', PHONE);
     document.body.classList.toggle('big', zf > 1.01);
     document.body.classList.toggle('compact', z > 1.01);
-    document.body.classList.toggle('roomy', !PHONE && zs > 1.15);     // sidebars wide enough to be laid out afresh
     if (rotate) rotate.classList.toggle('hidden', !(fitH > fitW * 1.15 && fitW < 700));
     const q = Math.max(1, Math.min(qCap, Math.round(s * (window.devicePixelRatio || 1) * 4) / 4));
     if (q !== R.q || !R.ready) { R.setQuality(q); R.ready = true; }

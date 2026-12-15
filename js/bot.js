@@ -168,7 +168,8 @@
         case 'camp': {
           const sc = this.avgScar();
           const grave = run.roster.some(u => u.scar >= 0.3);
-          g.campAction(p, run.gold < 40 && this.skill >= 1 ? 'forage' : sc > 0.12 || grave ? 'eat' : 'drill');
+          const bl = run.bless || {};
+          g.campAction(p, sc > 0.12 || grave ? 'eat' : (bl.as || 0) <= -(bl.acd || 0) ? 'drill' : 'meditate');
           break;
         }
         case 'event': this.event(p); this.shop(p); break;

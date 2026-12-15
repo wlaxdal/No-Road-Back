@@ -204,7 +204,7 @@
       const d = G.UNITS[poi.d.unit], now = Math.round(d.cost * 0.8), later = Math.round(d.cost * 1.4);
       return [
         { label: 'Pay now', hint: '-' + now + ' gold (20% off). The ' + d.name + ' joins.', dis: g.run.gold < now ? 'Not enough gold' : space(g) < 1 ? 'No room in the squad' : null, go: function (g) { g.run.gold -= now; const u = g.addRecruit(d.id, 1, true); return u.name + ' the ' + d.name + ' signs on.'; } },
-        { label: 'Hire on credit', hint: 'Joins now. Owe ' + later + ' gold in 4 stages - or the collectors come.', dis: g.run.debt ? 'You already owe a debt' : space(g) < 1 ? 'No room in the squad' : null, go: function (g) { g.run.debt = { amt: later, due: N(g) + 4 }; const u = g.addRecruit(d.id, 1, true); return u.name + ' the ' + d.name + ' signs on. The captain\'s clerk writes your name in a ledger, slowly.'; } },
+        { label: 'Hire on credit', hint: 'Joins now. Owe ' + later + ' gold in 4 roads - or the collectors come.', dis: g.run.debt ? 'You already owe a debt' : space(g) < 1 ? 'No room in the squad' : null, go: function (g) { g.run.debt = { amt: later, due: N(g) + 4 }; const u = g.addRecruit(d.id, 1, true); return u.name + ' the ' + d.name + ' signs on. The captain\'s clerk writes your name in a ledger, slowly.'; } },
         leave('Decline'),
       ];
     },
@@ -237,11 +237,11 @@
   };
   EV.caravan = {
     title: 'The Frightened Caravan', w: 6, min: 2, icon: 'cart',
-    text: 'A spice caravan waits at the crossroads, afraid to go on alone. The master wrings his hands. "Escort us one stage. I pay on arrival. Well."',
+    text: 'A spice caravan waits at the crossroads, afraid to go on alone. The master wrings his hands. "Escort us one road. I pay on arrival. Well."',
     choices: function (g) {
       const pay = 90 + 9 * N(g);
       return [
-        { label: 'Take the contract', hint: 'Next stage: +25% enemies. On arrival: ' + pay + ' gold.', dis: g.run.mods.escort > 0 ? 'Already under contract' : null, go: function (g) { g.run.mods.escort = 1; g.run.mods.escortPay = pay; return 'The wagons fall in behind your rear rank. Everything with teeth for ten leagues can smell the spice.'; } },
+        { label: 'Take the contract', hint: 'Next road: +25% enemies. On arrival: ' + pay + ' gold.', dis: g.run.mods.escort > 0 ? 'Already under contract' : null, go: function (g) { g.run.mods.escort = 1; g.run.mods.escortPay = pay; return 'The wagons fall in behind your rear rank. Everything with teeth for ten leagues can smell the spice.'; } },
         leave('Decline'),
       ];
     },
@@ -251,7 +251,7 @@
     text: 'A bloody smear across the night sky. Wolves howl at it. So do worse things. Your soldiers watch it and feel their palms itch for a hilt.',
     choices: function () {
       return [
-        { label: 'March beneath it', hint: 'Next 3 stages: 20% more enemies, 50% more gold.', go: function (g) { g.run.mods.comet = 3; return 'The whole land seems to rise against you - and to carry its wealth in its teeth.'; } },
+        { label: 'March beneath it', hint: 'Next 3 roads: 20% more enemies, 50% more gold.', go: function (g) { g.run.mods.comet = 3; return 'The whole land seems to rise against you - and to carry its wealth in its teeth.'; } },
         leave('Wait for it to pass', 'You make camp until the sky is clean.'),
       ];
     },
@@ -375,8 +375,8 @@
     choices: function (g, poi) {
       const out = poi.d.pacts.map(function (id) {
         const d = G.RELICS[id];
-        const m = /^Burden \((\d+) stages\): (.*?)\. Then: (.*?)\.?$/.exec(d.desc);
-        return { label: d.name, relic: id, sub: m ? m[3].charAt(0).toUpperCase() + m[3].slice(1) : 'Pact', bad: m ? m[2] + ' for ' + m[1] + ' stages' : '', hint: d.desc, go: function (g) { g.addRelic(id, true); return 'The stone drinks your oath. ' + d.desc; } };
+        const m = /^Burden \((\d+) roads\): (.*?)\. Then: (.*?)\.?$/.exec(d.desc);
+        return { label: d.name, relic: id, sub: m ? m[3].charAt(0).toUpperCase() + m[3].slice(1) : 'Pact', bad: m ? m[2] + ' for ' + m[1] + ' roads' : '', hint: d.desc, go: function (g) { g.addRelic(id, true); return 'The stone drinks your oath. ' + d.desc; } };
       });
       return out;
     },
@@ -411,9 +411,9 @@
       const s = Math.max(1, G.BAL.gold(N(g)) / G.BAL.gold(2)), r = v => v < 100 ? Math.round(v / 5) * 5 : Math.round(v / 10) * 10;
       const a = r(50 * s), ra = r(a * 2), b = r(120 * s), rb = r(b * 2.25), c = r(100 * s), rc = r(c * 1.5);
       return [
-        { label: 'Invest ' + a, pic: 'coin', col: '#9ce0a4', sub: ra + ' gold in 4 stages', cost: a, hint: 'Receive ' + ra + ' gold in 4 stages.', dis: g.run.invest ? 'Already invested' : g.run.gold < a ? 'Not enough gold' : null, go: function (g) { g.run.gold -= a; g.run.invest = { amt: ra, due: N(g) + 4 }; return 'The clerk writes. "A pleasure."'; } },
-        { label: 'Invest ' + b, pic: 'coin', col: '#9ce0a4', sub: rb + ' gold in 5 stages', cost: b, hint: 'Receive ' + rb + ' gold in 5 stages.', dis: g.run.invest ? 'Already invested' : g.run.gold < b ? 'Not enough gold' : null, go: function (g) { g.run.gold -= b; g.run.invest = { amt: rb, due: N(g) + 5 }; return 'The clerk writes. "A great pleasure."'; } },
-        { label: 'Borrow ' + c, pic: 'coin', col: '#ff9a94', sub: '+' + c + ' gold now', bad: 'Owe ' + rc + ' in 4 stages', hint: 'Owe ' + rc + ' gold in 4 stages, or the collectors come.', dis: g.run.debt ? 'Already in debt' : null, go: function (g) { g.run.gold += c; g.run.debt = { amt: rc, due: N(g) + 4 }; return 'The gold is warm from his hand. His smile is not.'; } },
+        { label: 'Invest ' + a, pic: 'coin', col: '#9ce0a4', sub: ra + ' gold in 4 roads', cost: a, hint: 'Receive ' + ra + ' gold in 4 roads.', dis: g.run.invest ? 'Already invested' : g.run.gold < a ? 'Not enough gold' : null, go: function (g) { g.run.gold -= a; g.run.invest = { amt: ra, due: N(g) + 4 }; return 'The clerk writes. "A pleasure."'; } },
+        { label: 'Invest ' + b, pic: 'coin', col: '#9ce0a4', sub: rb + ' gold in 5 roads', cost: b, hint: 'Receive ' + rb + ' gold in 5 roads.', dis: g.run.invest ? 'Already invested' : g.run.gold < b ? 'Not enough gold' : null, go: function (g) { g.run.gold -= b; g.run.invest = { amt: rb, due: N(g) + 5 }; return 'The clerk writes. "A great pleasure."'; } },
+        { label: 'Borrow ' + c, pic: 'coin', col: '#ff9a94', sub: '+' + c + ' gold now', bad: 'Owe ' + rc + ' in 4 roads', hint: 'Owe ' + rc + ' gold in 4 roads, or the collectors come.', dis: g.run.debt ? 'Already in debt' : null, go: function (g) { g.run.gold += c; g.run.debt = { amt: rc, due: N(g) + 4 }; return 'The gold is warm from his hand. His smile is not.'; } },
       ];
     },
   };

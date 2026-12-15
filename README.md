@@ -15,22 +15,22 @@ then visit http://localhost:5173.
 
 ## How it plays
 
-- Your warband marches up the road by itself and **halts only to fight**: when enemies reach the field the column stops, the view holds still (it slides up-field only if soldiers would leave the screen), and the march resumes once the field is clear. Enemies arrive unannounced from ahead and from both flanks - there are no arrival markers - and where each warband waits is rolled afresh for every stage of every run. Reinforcements can still turn up in the middle of a battle. Each stage ends where its guardian - or, every fifth stage, the lord of the land - makes a stand. Beyond it is a stop.
+- Your warband marches up the road by itself and **halts only to fight**: when enemies reach the field the column stops, the view holds still (it slides up-field only if soldiers would leave the screen), and the march resumes once the field is clear. Enemies arrive unannounced from ahead and from both flanks - there are no arrival markers - and where each warband waits is rolled afresh for every road of every run. Reinforcements can still turn up in the middle of a battle. Each road ends where its guardian - or, every fifth road, the lord of the land - makes a stand. Beyond it is a stop. One road in every land is marched at night (faster foes, more gold), whichever road is taken.
 - You start by choosing one of **three random companies** of equal worth (soldiers plus whatever gold was not spent on them).
 - Your soldiers fight on their own, and stay in the fight until the last enemy on the field is down. Only then do they fall back in. The column marches low on the screen; when the fight spills past the edge of the view, the view draws back to take it in.
 - Each soldier wears a health bar and, beneath it, a blue bar for their ability's cooldown (bright when ready).
 - You decide **who marches** (48 unit types in 5 tiers), **where they stand**, **which road to take**, and **when to open the backpack**.
-- **Left sidebar**: the stage, your gold, the squad at a glance, and the selected unit. Click any soldier or enemy to see everything about it there. Out of battle the march pauses while a unit is selected and the grid of posts appears: click a post or another soldier, or drag, to move your soldier there (the two trade places). The ranks are locked while enemies are on the field. The land itself (webs, gas, blizzards...) strikes only during battles. Fallen soldiers stay on the damage meter, marked with a dagger. Item prices in shops rise by 7% of the base price per stage.
+- **Left sidebar**: the road meter, your gold, the squad at a glance, and the selected unit. Click any soldier or enemy to see everything about it there; a click only ever selects. Out of battle, drag one of your soldiers to another post to move it there, or onto another soldier to make the two trade places. The ranks are locked while enemies are on the field. At a stop a soldier can be sold from its card, for a quarter of its hire price (two clicks). The land itself (webs, gas, blizzards...) strikes only during battles. Fallen soldiers stay on the damage meter, marked with a dagger. Item prices in shops rise by 7% of the base price per road.
 - **Right sidebar**: the backpack, what is in effect, and dispatches.
-  - 22 items, usable **at any time on the march**, in a fight or out of one. Colour says what an item is for: *offensive* (red: damage, haste, stuns, fire) or *defensive* (blue: heals, shields, mending, cures). Most work on the whole squad; a few (Healing Draught, Mending Tonic, Bandages) on one soldier: the one you drop them on, or whoever needs them most.
+  - 22 items, usable **at any time on the march**, in a fight or out of one. Colour says what an item is for: *offensive* (red: damage, haste, stuns, fire) or *defensive* (blue: heals, shields, mending, cures). Most work on the whole squad; a few (Healing Draught, Mending Tonic, Bandages) on one soldier: the one you drop them on (on the field, or its portrait in the squad list), or whoever needs them most. Any item can also be dragged onto the squad list.
   - The **damage meter** shares the dispatch box: `Battle` shows the current (or last) fight, `March` the whole run. One row per soldier: total damage split into attacks, abilities, burn/poison and other, plus healing done and damage taken. Hover a row for the full breakdown. `D` cycles the tabs.
   - Click an item or press its number (`1`-`9`, `0`). Items are never found on the road: apothecaries, merchants and smiths sell them.
 - Point at any soldier or enemy (or tap it) to see everything about it: health, damage, armor, abilities and their cooldowns, traits, and what currently ails it.
 - Wounds leave **scars** (lost maximum health) and **afflictions**. A soldier struck down gets back up after the battle, scarred and injured; struck down while gravely scarred, they die for good.
 - Mending is scarce: Healers (gold), Campsites (rest), the Sanctuary after each lord, and bandages, kits and elixirs from the backpack.
-- **Renown** raises squad capacity, slowly: champions give 1, stage guardians 2, lords 4, and each new place costs more than the last (10, 14, 18 ...). Renown stops at 15 soldiers. Beyond that only rare relics and pacts add capacity, up to 24 at the very most.
-- Soldiers do **not** gain experience or levels. The company grows by who you hire, relics, and permanent blessings from events and camp drill.
-- The enemy grows every stage; the march always ends eventually. The goal is distance.
+- **Renown** raises squad capacity, slowly: champions give 1, road guardians 2, lords 4, and each new place costs more than the last (10, 14, 18 ...). Renown stops at 15 soldiers. Beyond that only rare relics and pacts add capacity, up to 24 at the very most.
+- Soldiers do **not** gain experience or levels. The company grows by who you hire, relics, and permanent blessings from events and campfires (one rest each: eat for max health, drill for attack speed, meditate for faster ability recharge, 3% apiece).
+- The enemy grows every road; the march always ends eventually. The goal is distance.
 - Risk pays: perilous roads, pacts, investments, lairs and the moneylender all hurt now and pay later.
 - Relics are sold at the Altar of Pacts and investments at the moneylender: each lays out four, and one may be bought per visit.
 
@@ -44,7 +44,7 @@ Progress is saved at every stop (browser local storage).
 | --- | --- |
 | `js/data_units.js`, `js/data_enemies.js`, `js/data_items.js` | All content: units, enemies, bosses, biomes, items, relics, afflictions |
 | `js/sim.js`, `js/abilities.js` | Battle simulation: movement, collision, knockback, projectiles, telegraphed area hits, statuses, abilities |
-| `js/world.js` | Run director: stages, waves, scaling, loot, experience. `G.BAL` holds the balance knobs |
+| `js/world.js` | Run director: roads, waves, scaling, loot, experience. `G.BAL` holds the balance knobs |
 | `js/poi.js`, `js/events.js` | Posts, the backpack, recruits at every stop, stops (merchant, apothecary, healer, camp, forge...), road events, save/load |
 | `js/figures.js` | Top-down vector figures for every player unit, enemy and lord (kits of armour, head, weapon; separate drawers for beasts, mounts, fliers and machines), posed from the simulation state; also renders the sidebar portraits and the rings that tell the sides apart (pale: yours, red: foes, spiked gold: champions, spiked red: lords) |
 | `js/scenery.js` | Ground, road, decorations, trees and rocks, and the weather of each land (painted per 400px chunk and cached; glowing and bubbling things animated on top). Add `?biome=0..6` to the URL to start a run in a given land |
@@ -64,19 +64,19 @@ The simulation is independent of rendering, so it also runs in Node. The squad i
 node test/sim.js --runs 48 --par 8 --skill 1 --legs --quiet
 ```
 
-`--skill 0|1|2` picks a careless / average / careful autoplayer, `--legs` prints per-stage averages (length, share of time spent fighting, lulls, squad strength), `--par N` uses N processes, `--seed S` fixes the seeds, `--wb 0|1|2` fixes which of the three starting companies is taken, and `--set KEY=VAL,KEY=VAL` overrides numbers in `G.BAL` for one batch (for example `--set B1=6,MIN_CALM=5`).
+`--skill 0|1|2` picks a careless / average / careful autoplayer, `--legs` prints per-road averages (length, share of time spent fighting, lulls, squad strength), `--par N` uses N processes, `--seed S` fixes the seeds, `--wb 0|1|2` fixes which of the three starting companies is taken, and `--set KEY=VAL,KEY=VAL` overrides numbers in `G.BAL` for one batch (for example `--set B1=6,MIN_CALM=5`).
 
 In the browser, `?auto=1` lets the autoplayer drive (add `&speed=6`, `&skill=2`, `&seed=123`, `&wb=1`).
 
 Current tuning (estimated real time = simulated march time + 32 s per stop screen + 10 s per road choice):
 
-| Autoplayer | Runs | Stages (mean / median / range) | Real time (mean / median / range) |
+| Autoplayer | Runs | Roads (mean / median / range) | Real time (mean / median / range) |
 | --- | --- | --- | --- |
 | careless (`--skill 0`) | 32 | 6 / 4 / 2-14 | 16 / 12 / 5-38 min |
-| average (`--skill 1`) | 48 | 14 / 14 / 4-27 | 38 / 35 / 11-73 min |
+| average (`--skill 1`) | 96 | 11.6 / 9 / 2-34 | 27 / 20 / 5-78 min |
 | careful (`--skill 2`) | 32 | 14 / 14 / 2-29 | 39 / 37 / 6-84 min |
 
-A regular stage lasts about 95 s of march, a little under half of it in combat, with five or six quiet spells of four seconds or more in which soldiers can be moved.
+A regular road lasts about 95 s of march, a little under half of it in combat, with five or six quiet spells of four seconds or more in which soldiers can be moved.
 
 
 ## Audio
@@ -89,6 +89,6 @@ Music (`G.Audio.music`) is a small sequencer: each land's tune is written out in
 
 ## Playing on a phone
 
-Run `node server.js 8080 --lan` and open the address it prints on a phone on the same Wi-Fi (Windows may ask to let Node through the firewall: allow it on private networks). Hold the phone sideways. On a wide phone screen the stage widens to fill it and the sidebars, panels and buttons are drawn larger. "Fullscreen" on the title screen hides the browser bars on Android; on an iPhone use Share > Add to Home Screen and start it from there.
+Run `node server.js 8080 --lan` and open the address it prints on a phone on the same Wi-Fi (Windows may ask to let Node through the firewall: allow it on private networks). Hold the phone sideways. On a wide phone screen the view widens to fill it. "Fullscreen" on the title screen hides the browser bars on Android; on an iPhone use Share > Add to Home Screen and start it from there.
 
-Or skip the server: `node tools/bundle.js` writes the whole game into one file, `dist/no-road-back.html`, plus `dist/no-road-back-phone.html`. Copy either to a phone and open it in its browser. The phone file keeps the sidebars as they are on a big screen, only smaller, so the whole squad and backpack stay in view, in fullscreen too; panels, menus and tooltips are still drawn larger. `?phone=1` gives the same layout on the server.
+Or skip the server: `node tools/bundle.js` writes the whole game into one file, `dist/no-road-back.html`, plus `dist/no-road-back-phone.html`. Copy either to a phone and open it in its browser. Every screen gets the same layout: the sidebars as on a big screen, so the whole squad and backpack stay in view (in fullscreen too), and panels, menus, tooltips and what a stop lays over the field drawn larger. The phone file only adds the touch controls (a soldier's card pinned beside the squad list, larger tap targets) whatever the browser reports; `?phone=1` does the same on the server.

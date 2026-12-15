@@ -46,7 +46,7 @@
       this.fade = 0; this.fadeDir = 0; this.card = null;
       this.amb = [];
       this.list = [];
-      this.ui = { form: false, sel: null, hover: null, hoverU: null, drag: null, dx: 0, dy: 0 };
+      this.ui = { form: false, sel: null, hover: null, hoverU: null, drag: null, dx: 0, dy: 0, dropU: null, dropAll: false };
       this.onFx = null;               // audio hook
       this.camY = 0; this.zoom = 1; this.viewH = CFG.H; this.viewL = 0; this.scroll = 0; this.lastScroll = null; this.ds = 0;
       this.acc = 0;                   // simulated time still owed to the world (set by the frame loop): the ground glides on by that much
@@ -446,7 +446,7 @@
     }
 
     drawUnit(ctx, u, sim) {
-      if (this.ui.dropU === u) { ctx.strokeStyle = '#7dfa8a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(u.x, u.y, u.r * 1.5, 0, TAU); ctx.stroke(); ctx.fillStyle = 'rgba(125,250,138,0.18)'; ctx.fill(); }      // an item is held over this soldier
+      if (this.ui.dropU === u || (this.ui.dropAll && u.team === 0 && !u.summon && !u.dead)) { ctx.strokeStyle = '#7dfa8a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(u.x, u.y, u.r * 1.5, 0, TAU); ctx.stroke(); ctx.fillStyle = 'rgba(125,250,138,0.18)'; ctx.fill(); }      // an item is held over this soldier
       const d = u.def, r = u.r, x = u.x, lift = u.flying ? 12 + Math.sin(this.time * 3 + u.id) * 2 : 0, y = u.y - (u.h || 0) - lift;
       const fig = G.Fig.has(u);
       // shadow

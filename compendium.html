@@ -92,7 +92,7 @@
     }
     const rest = Object.keys(G.ENEMIES).map(function (k) { return G.ENEMIES[k]; }).filter(function (d) { return !(d.biome >= 0); });
     groups.push(['Other', rest.map(function (d) { return card('#ff9a8a', icon(d) + esc(d.name), d.id, 'Enemy', unitBody(d)); })]);
-    section('enemies', 'Enemies', 'By the land they belong to, weakest first, the lord last. Numbers are base values: the game scales health and damage up with every stage (and by x' + G.FOE.hp + ' health, x' + G.FOE.dmg + ' damage overall).', groups);
+    section('enemies', 'Enemies', 'By the land they belong to, weakest first, the lord last. Numbers are base values: the game scales health and damage up with every road (and by x' + G.FOE.hp + ' health, x' + G.FOE.dmg + ' damage overall).', groups);
   })();
 
   // ---------------- champions
@@ -140,7 +140,7 @@
       const list = G.CONS_IDS.map(function (id) { return G.CONSUMABLES[id]; }).filter(function (c) { return c.cat === cat; });
       return [C.name, list.map(function (c) { return card(C.col, (G.ItemArt ? G.ItemArt.img(c.id, 34) + ' ' : '') + esc(c.name), c.id, c.tag + ' &middot; ' + c.price + ' gold', '<div class="tx">' + esc(c.desc) + '</div>'); })];
     });
-    section('items', 'Items', 'Sold at trading posts, forges (supplies that last a stage), healer tents (what protects) and war shrines (what kills); carried in the backpack and usable at any time on the march. Prices are base prices (40% cheaper at the start, rising to 7% dearer a stage from stage 8 on).', groups);
+    section('items', 'Items', 'Sold at trading posts, forges (supplies that last a road), healer tents (what protects) and war shrines (what kills); carried in the backpack and usable at any time on the march. Prices are base prices (40% cheaper at the start, rising to 7% dearer a road from road 8 on).', groups);
   })();
 
   // ---------------- relics
@@ -148,7 +148,7 @@
     const KIND = { boon: ['Relics', '#e3a94a'], cursed: ['Cursed relics', '#c05a5a'], pact: ['Pacts', '#b672ea'], invest: ['Investments', '#62c46e'] };
     const groups = Object.keys(KIND).map(function (k) {
       const list = Object.keys(G.RELICS).map(function (id) { return G.RELICS[id]; }).filter(function (r) { return (r.kind || 'boon') === k; });
-      return [KIND[k][0], list.map(function (r) { return card(KIND[k][1], (G.ItemArt ? G.ItemArt.relicImg(r.id, 34) + ' ' : '') + esc(r.name), r.id, r.timer ? r.timer + ' stages' : '', '<div class="tx">' + esc(r.desc) + '</div>'); })];
+      return [KIND[k][0], list.map(function (r) { return card(KIND[k][1], (G.ItemArt ? G.ItemArt.relicImg(r.id, 34) + ' ' : '') + esc(r.name), r.id, r.timer ? r.timer + ' roads' : '', '<div class="tx">' + esc(r.desc) + '</div>'); })];
     });
     section('relics', 'Relics', '', groups);
   })();
@@ -162,7 +162,7 @@
   // ---------------- stops, roads, events
   (function () {
     const stops = Object.keys(G.POI).filter(function (id) { return !G.POI[id].retired; }).map(function (id) { const p = G.POI[id]; return card('#5aa8e8', esc(p.name), id, 'Stop', '<div class="tx">' + esc(p.desc || '') + '</div>'); });
-    section('stops', 'Stops', 'Where a stage ends.', [['', stops]]);
+    section('stops', 'Stops', 'Where a road ends.', [['', stops]]);
     const danger = G.DANGER_NAME.map(function (n, i) { return card(['#62c46e', '#e3a94a', '#ff6a5a'][i] || '#888', esc(n), 'danger ' + i, 'Road', '<div class="tx">' + ['Fewer enemies, less gold.', 'The ordinary road.', 'More enemies and a champion; more gold.'][i] + '</div>'); });
     const mods = Object.keys(G.ROAD_MODS).map(function (id) { const m = G.ROAD_MODS[id]; return card('#b98cf0', esc(m.name), id, 'Road condition', '<div class="tx">' + esc(m.desc) + '</div>'); });
     section('roads', 'Roads', '', [['Danger', danger], ['Conditions', mods]]);
