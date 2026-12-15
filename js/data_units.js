@@ -1,4 +1,4 @@
-// NO ROAD BACK - player unit roster (48 recruitable units + summons)
+// NO ROAD BACK - player unit roster. Nobody on your side summons anything: every body in the column is a soldier you hired.
 (function (root) {
   'use strict';
   const G = root.G || (root.G = {});
@@ -103,9 +103,9 @@
   def('stormcaller', { name: 'Stormcaller', tier: 3, cost: 150, role: 'caster', hp: 66, dmg: 14, cd: 1.5, range: 240, speed: 54, armor: 0, r: 9.5, mass: 0.9, dtype: 'magic',
     shape: 'staff', color: '#74a8ff', proj: { kind: 'spark', speed: 600 }, abil: { id: 'chain', cd: 5.5, dmg: 26, n: 5, jump: 130, fall: 0.85, range: 270 },
     desc: 'Lightning leaps from foe to foe.', adesc: 'Chain Lightning: strikes a target and arcs to 4 more enemies nearby.' });
-  def('necromancer', { name: 'Gravecaller', tier: 3, cost: 150, role: 'caster', hp: 66, dmg: 11, cd: 1.5, range: 220, speed: 52, armor: 0, r: 9.5, mass: 0.9, dtype: 'magic',
-    shape: 'staff', color: '#8a7ab0', proj: { kind: 'shadow', speed: 420 }, abil: { id: 'summon', cd: 5.5, type: 'skeleton_ally', n: 1, max: 4, life: 26 },
-    desc: 'A hedge necromancer on your payroll. Don\'t ask.', adesc: 'Raise Dead: calls up skeleton thralls (up to 4) that fight until the battle ends.' });
+  def('necromancer', { name: 'Gravecaller', tier: 3, cost: 150, role: 'caster', hp: 70, dmg: 13, cd: 1.5, range: 220, speed: 52, armor: 0, r: 9.5, mass: 0.9, dtype: 'magic',
+    shape: 'staff', color: '#8a7ab0', proj: { kind: 'shadow', speed: 420 }, onHit: { vuln: [1.1, 3] }, abil: { id: 'drain', cd: 5, dmg: 34, heal: 0.7, range: 250 },
+    desc: 'A hedge necromancer on your payroll. Don\'t ask.', adesc: 'Wither: whatever her bolts hit takes 10% more damage for 3s. Soul Drain: wounds an enemy and gives 70% of the life to a hurt ally.' });
   def('druid', { name: 'Druid', tier: 3, cost: 145, role: 'support', hp: 88, dmg: 10, cd: 1.4, range: 200, speed: 56, armor: 5, r: 10, mass: 1, dtype: 'magic',
     shape: 'staff', color: '#6fbf62', proj: { kind: 'thorn', speed: 440 }, aura: { r: 150, regen: 0.012 }, abil: { id: 'roots', cd: 10, dmg: 12, aoe: 85, dur: 2.5, range: 240 },
     desc: 'Nature\'s warden. Roots foes in place and keeps allies alive.', adesc: 'Entangle: roots enemies in an area. Regrowth: nearby allies slowly regenerate in battle.' });
@@ -121,9 +121,10 @@
   def('ironbreaker', { name: 'Ironbreaker', tier: 3, cost: 155, role: 'tank', hp: 235, dmg: 14, cd: 1.3, speed: 46, armor: 55, r: 11, mass: 3.4,
     shape: 'hammer', color: '#8d8f98', immune: ['knock'], abil: { id: 'slam', cd: 9, r: 85, mul: 1.2, stun: 1.2, knock: 60 },
     desc: 'Dwarf in a walking fortress of plate. Cannot be shoved.', adesc: 'Ground Slam: stuns every enemy around him. Immune to knockback.' });
-  def('beastmaster', { name: 'Beastmaster', tier: 3, cost: 145, role: 'ranged', hp: 92, dmg: 13, cd: 1.4, range: 195, speed: 60, armor: 5, r: 10, mass: 1,
-    shape: 'spear', color: '#b0763a', proj: { kind: 'javelin', speed: 500 }, companion: 'boar_ally',
-    desc: 'Fights alongside a great boar that returns for every battle.', adesc: 'Companion: a war boar joins each battle.' });
+  // (the id is the old Beastmaster's: his boar is gone, the boar spear stayed)
+  def('beastmaster', { name: 'Huntsman', tier: 3, cost: 145, role: 'melee', hp: 165, dmg: 25, cd: 1.3, reach: 34, speed: 60, armor: 14, r: 10.5, mass: 1.3,
+    shape: 'spear', color: '#b0763a', antiLarge: 1.6, brace: true, vsTag: { beast: 1.4 }, onHit: { slow: [0.3, 1.5] },
+    desc: 'Hunts boar for a living. A man in armour is only a slower boar.', adesc: 'Boar Spear: very long reach from the second rank; hits slow by 30%. Brace: breaks charges. +60% damage to large foes and riders, +40% to beasts.' });
   def('witchhunter', { name: 'Witch Hunter', tier: 3, cost: 135, role: 'ranged', hp: 80, dmg: 18, cd: 1.6, range: 265, speed: 60, armor: 5, r: 9.5, mass: 1,
     shape: 'gun', color: '#5a5f6e', proj: { kind: 'shot', speed: 900 }, vsTag: { caster: 1.6, summon: 1.6, undead: 1.25, demon: 1.25 }, abil: { id: 'silence', cd: 7, mul: 2.5, dur: 5, range: 340 },
     desc: 'Hunts spellcasters and their creatures.', adesc: 'Silver Shot: a heavy shot that silences an enemy caster for 5s. +60% damage to casters and summons.' });
@@ -158,9 +159,10 @@
   def('griffin', { name: 'Griffin Rider', tier: 4, cost: 280, role: 'cav', hp: 265, dmg: 30, cd: 1.2, speed: 122, armor: 20, r: 16, mass: 3, flying: true,
     shape: 'wing', color: '#d9c07a', tags: ['cav', 'large'], prefer: 'back', abil: { id: 'dive', cd: 8, mul: 1.8, aoe: 70, stun: 0.8, range: 420, knock: 180 },
     desc: 'Flies over the battle line to strike wherever you need.', adesc: 'Flying. Dive: crashes into the enemy backline, stunning everything it lands on.' });
-  def('conjurer', { name: 'Conjurer', tier: 4, cost: 300, role: 'caster', hp: 100, dmg: 16, cd: 1.4, range: 250, speed: 54, armor: 0, r: 10, mass: 0.9, dtype: 'magic',
-    shape: 'staff', color: '#5ac8d8', proj: { kind: 'arcane', speed: 500 }, abil: { id: 'summon', cd: 8, type: 'bound_elemental', n: 1, max: 2, life: 45, name: 'Bind Elemental', text: 'Binds a hulking elemental to fight in the front line (up to 2 at once).' },
-    desc: 'Why hire a shield wall when you can summon one?', adesc: 'Bind Elemental: conjures a hulking elemental to hold the line (up to 2 at once).' });
+  // (the id is the old Conjurer's)
+  def('conjurer', { name: 'Binder', tier: 4, cost: 300, role: 'caster', hp: 104, dmg: 22, cd: 1.4, range: 250, speed: 54, armor: 0, r: 10, mass: 0.9, dtype: 'magic',
+    shape: 'staff', color: '#5ac8d8', proj: { kind: 'arcane', speed: 500 }, onHit: { slow: [0.25, 1.5] }, abil: { id: 'prison', cd: 8, n: 3, dur: 3, name: 'Arcane Bonds', text: 'Binds 3 enemies where they stand: held fast for 3s, and silenced.' },
+    desc: 'Why fight a champion when you can simply stop him?', adesc: 'Her bolts slow by 25%. Arcane Bonds: 3 enemies are held fast for 3s and silenced.' });
   def('archmage', { name: 'Archmage', tier: 4, cost: 300, role: 'caster', hp: 92, dmg: 20, cd: 1.3, range: 285, speed: 54, armor: 0, r: 10, mass: 0.9, dtype: 'magic',
     shape: 'staff', color: '#a06cf0', proj: { kind: 'arcane', speed: 540 }, abil: { id: 'meteor', cd: 10, dmg: 90, aoe: 110, delay: 1.2, range: 340, burn: [6, 3] },
     desc: 'Calls down the sky itself.', adesc: 'Meteor: after a short delay, obliterates a wide area.' });
@@ -214,8 +216,8 @@
     desc: 'Cast in one pour for a king nobody remembers.', adesc: 'Allies nearby gain +12 armor. Returns 25% of melee damage. Taunts nearby enemies.' });
   def('roc', { tier: 5, name: 'Roc', cost: 570, role: 'cav', hp: 760, dmg: 44, cd: 1.3, speed: 124, armor: 15, r: 26, mass: 8, wide: true, flying: true, shape: 'wing', color: '#a87a4a', prefer: 'back', tags: ['beast', 'large'], abil: { id: 'dive', cd: 7, mul: 2.2, aoe: 100, stun: 1.0, range: 460, knock: 280 },
     desc: 'Carries off oxen. Carries off the men who own them.', adesc: 'Flying. Stoop: falls on the enemy rear, stunning and scattering a wide area.' });
-  def('lich', { tier: 5, name: 'Lich', cost: 560, role: 'caster', hp: 300, dmg: 24, cd: 1.4, range: 260, speed: 52, armor: 5, r: 10, mass: 1, dtype: 'magic', shape: 'staff', color: '#7ad0c0', proj: { kind: 'shadow', speed: 460 }, abils: [{ id: 'summon', cd: 5, type: 'skeleton_ally', n: 2, max: 7, life: 30 }, { id: 'drain', cd: 6, dmg: 60, heal: 0.6, range: 280 }],
-    desc: 'Dead for longer than the kingdom has stood, and still under contract.', adesc: 'Raise Dead: keeps up to 7 thralls in the fight. Soul Drain: wounds an enemy and gives the life to a hurt ally.' });
+  def('lich', { tier: 5, name: 'Lich', cost: 560, role: 'caster', hp: 300, dmg: 24, cd: 1.4, range: 260, speed: 52, armor: 5, r: 10, mass: 1, dtype: 'magic', shape: 'staff', color: '#7ad0c0', proj: { kind: 'shadow', speed: 460 }, abils: [{ id: 'frost', cd: 6, dmg: 70, aoe: 115, slow: [0.5, 3.5], range: 290, name: 'Grave Chill', text: 'The cold of the tomb on a wide area: heavy damage, and everything in it is slowed 50% for 3.5s.' }, { id: 'drain', cd: 5, dmg: 70, heal: 0.6, range: 280 }],
+    desc: 'Dead for longer than the kingdom has stood, and still under contract.', adesc: 'Grave Chill: a wide burst of cold that slows by 50%. Soul Drain: wounds an enemy and gives the life to a hurt ally.' });
   def('archon', { tier: 5, name: 'Archon', cost: 570, role: 'support', hp: 420, dmg: 16, cd: 1.3, range: 230, speed: 80, armor: 25, r: 13, mass: 2, flying: true, dtype: 'magic', shape: 'wing', color: '#a8d0ff', proj: { kind: 'holy', speed: 600 }, aura: { r: 160, armor: 12 }, abil: { id: 'bulwark', cd: 10, r: 190, cut: 0.4, dur: 4.5 },
     desc: 'A shield-bearer of the upper air.', adesc: 'Flying. Allies nearby gain +12 armor. Aegis: every ally in a wide circle takes 40% less damage for 4.5s.' });
   def('marshal', { tier: 5, name: 'Grand Marshal', cost: 540, role: 'support', hp: 430, dmg: 26, cd: 1.2, speed: 60, armor: 35, r: 11.5, mass: 2, shape: 'banner', color: '#c8a040', aura: { r: 170, dmg: 0.15, as: 0.1 }, abil: { id: 'warsong', cd: 12, r: 200, haste: 1.3, might: 1.25, dur: 5 },
@@ -226,8 +228,10 @@
     desc: 'The weather follows him about like a dog.', adesc: 'Tempest: lightning that leaps between up to 9 enemies. His bolts sometimes stun.' });
   def('dragoncannon', { tier: 5, name: 'Dragon Cannon', cost: 540, role: 'siege', hp: 300, dmg: 150, cd: 5.0, range: 520, minRange: 120, speed: 28, armor: 20, r: 16, mass: 5, shape: 'cannon', color: '#8a3a2a', proj: { kind: 'shell', speed: 340, lob: true, aoe: 110, knock: 260, burn: [10, 4] },
     desc: 'Cast in the shape of a dragon, by someone who had met one.', adesc: 'Each shell bursts across a wide area and sets it burning. Cannot fire at enemies close by.' });
-  def('beastking', { tier: 5, name: 'Beast King', cost: 540, role: 'ranged', hp: 420, dmg: 30, cd: 1.2, range: 210, speed: 62, armor: 12, r: 11, mass: 1.4, shape: 'spear', color: '#a86a2a', proj: { kind: 'javelin', speed: 540 }, companion: 'tiger_ally', abil: { id: 'summon', cd: 6, type: 'hound', n: 2, max: 6, life: 30 },
-    desc: 'Never learned to speak. Never needed to.', adesc: 'Fights beside a war tiger. Call of the Pack: keeps up to 6 war hounds in the fight.' });
+  // (the id is the old Beast King's)
+  def('beastking', { tier: 5, name: 'Horned Hunter', cost: 540, role: 'melee', hp: 560, dmg: 50, cd: 1.0, reach: 40, speed: 78, armor: 24, r: 11, mass: 1.6, shape: 'spear', color: '#a86a2a', cleave: 26, antiLarge: 1.6, brace: true, vsTag: { beast: 1.4 }, crit: 0.15,
+    abil: { id: 'bladedance', cd: 7, hits: 5, mul: 1.6, range: 150, name: 'Whirling Spear', text: 'Five thrusts shared among the enemies around him.' },
+    desc: 'Never learned to speak. Never needed to.', adesc: 'A great spear with the longest reach in the column; every thrust sweeps. Brace: breaks charges. +60% damage to large foes and riders, +40% to beasts. Whirling Spear: five thrusts among the enemies around him.' });
   def('oracle', { tier: 5, name: 'Oracle', cost: 560, role: 'support', hp: 280, dmg: 14, cd: 1.4, range: 240, speed: 56, armor: 5, r: 10, mass: 0.9, dtype: 'magic', shape: 'holy', color: '#e0c8ff', proj: { kind: 'holy', speed: 520 }, abils: [{ id: 'chainheal', cd: 3.5, amt: 46, n: 4, range: 260 }, { id: 'timewarp', cd: 14, r: 150, dur: 5, slow: 0.5, haste: 1.35, range: 300 }],
     desc: 'Saw this battle years ago. Says it goes well, mostly.', adesc: 'Chain Heal: leaps between 4 hurt allies. Foresight: slows enemies and hastens allies in an area.' });
   def('deadeye', { tier: 5, name: 'Deadeye', cost: 540, role: 'ranged', hp: 240, dmg: 48, cd: 1.5, range: 400, speed: 62, armor: 5, r: 10, mass: 0.9, crit: 0.3, shape: 'bow', color: '#3a6a5a', proj: { kind: 'arrow', speed: 800, pierce: 2, apierce: 0.5 }, abil: { id: 'aimed', cd: 4, mul: 4.5, range: 520 },
@@ -239,8 +243,8 @@
 
   // ---------------- Tier 6: Ancient (second cycle and later) ----------------
   def('spiderqueen', { tier: 6, name: 'Spider Queen', cost: 1200, role: 'tank', hp: 2600, dmg: 70, cd: 1.4, speed: 62, armor: 45, r: 30, mass: 14, wide: true, shape: 'beast', color: '#3a2a3a', cleave: 50, onHit: { poison: [16, 5] }, immune: ['poison', 'knock', 'root'], tags: ['large', 'beast'],
-    abils: [{ id: 'webshot', cd: 7, aoe: 90, slow: [0.55, 4.5], root: 2, range: 420, n: 3, text: 'Spits 3 webs: enemies caught are held fast for 2s and slowed 55% for 4.5s.' }, { id: 'summon', cd: 6, type: 'broodling', n: 2, max: 6, life: 30, name: 'Brood', text: 'Hatches venomous broodlings, up to 6 at once.' }],
-    desc: 'Older than the roads. Every spider in every cellar is a rumour of her.', adesc: 'Her bite poisons. Web Shot: three webs that hold enemies fast. Brood: keeps up to 6 venomous broodlings in the fight.' });
+    abils: [{ id: 'webshot', cd: 7, aoe: 90, slow: [0.55, 4.5], root: 2, range: 420, n: 3, text: 'Spits 3 webs: enemies caught are held fast for 2s and slowed 55% for 4.5s.' }, { id: 'nova', cd: 6, r: 140, dmg: 120, dtype: 'phys', poison: [18, 5], name: 'Venom Burst', text: 'Sprays venom on every enemy around her: heavy damage and a strong poison.' }],
+    desc: 'Older than the roads. Every spider in every cellar is a rumour of her.', adesc: 'Her bite poisons. Web Shot: three webs that hold enemies fast. Venom Burst: sprays every enemy around her with poison.' });
   def('watcher', { tier: 6, name: 'The Unblinking', cost: 1300, role: 'caster', hp: 1500, dmg: 60, cd: 1.2, range: 300, speed: 60, armor: 30, r: 30, mass: 12, wide: true, flying: true, dtype: 'magic', shape: 'staff', color: '#3a5a8a', proj: { kind: 'arcane', speed: 600 }, immune: ['fear', 'charm', 'knock'], tags: ['large'],
     abils: [{ id: 'beam', cd: 7, dmg: 260, len: 560, width: 56, delay: 1.0, name: 'Annihilating Gaze' }, { id: 'scream', cd: 10, r: 170, fear: 2.5, silence: 4, name: 'Dread Stare', text: 'Terrifies the enemies around it for 2.5s and silences them for 4s.' }],
     desc: 'It was looking at you before you were born.', adesc: 'Flying. Annihilating Gaze: after a moment, burns everything along a line. Dread Stare: terrifies and silences the enemies around it.' });
@@ -268,14 +272,6 @@
   def('goldking', { tier: 6, name: 'The Gilded King', cost: 1300, role: 'ranged', hp: 900, dmg: 44, cd: 1.0, range: 250, speed: 56, armor: 30, r: 11, mass: 1.6, shape: 'holy', color: '#f0c040', proj: { kind: 'shot', speed: 760 }, income: 20, pierce: 1,
     abil: { id: 'mark', cd: 7, range: 360, vuln: 1.5, dur: 7, name: 'Bounty', text: 'Puts a price on the strongest enemy in reach: it takes 50% more damage from every source for 7s.' },
     desc: 'He does not fight wars. He buys them, and keeps the change.', adesc: 'Earns 20 gold after every battle. Bounty: the strongest enemy in reach takes 50% more damage for 7s.' });
-
-  // ---------------- Summons (not recruitable) ----------------
-  def('skeleton_ally', { name: 'Thrall', tier: 0, role: 'melee', hp: 55, dmg: 9, cd: 1.0, speed: 68, armor: 0, r: 9, mass: 0.9, shape: 'sword', color: '#d8d8c4', tags: ['undead', 'summon'] });
-  def('boar_ally', { name: 'War Boar', tier: 0, role: 'melee', hp: 240, dmg: 20, cd: 1.2, speed: 84, armor: 10, r: 13, mass: 3, shape: 'beast', color: '#5a4030', cleave: 20, tags: ['beast', 'summon'] });
-  def('bound_elemental', { name: 'Bound Elemental', tier: 0, role: 'melee', hp: 300, dmg: 24, cd: 1.3, speed: 66, armor: 18, r: 14, mass: 3.5, dtype: 'magic', shape: 'beast', color: '#5ac8d8', cleave: 24, tags: ['elemental', 'summon'] });
-  def('tiger_ally', { name: 'War Tiger', tier: 0, role: 'melee', hp: 240, dmg: 20, cd: 1.2, speed: 88, armor: 10, r: 14, mass: 3, shape: 'beast', color: '#e08a2a', cleave: 20, tags: ['beast', 'summon'] });
-  def('broodling', { name: 'Broodling', tier: 0, role: 'skirm', hp: 90, dmg: 14, cd: 0.7, speed: 110, armor: 0, r: 8, mass: 0.7, shape: 'beast', color: '#3a2a3a', onHit: { poison: [5, 3] }, tags: ['beast', 'summon'] });
-  def('bear_ally', { name: 'War Bear', tier: 0, role: 'melee', hp: 240, dmg: 20, cd: 1.2, speed: 80, armor: 10, r: 14, mass: 3, shape: 'beast', color: '#6a4a32', cleave: 20, tags: ['beast', 'summon'] });
 
   for (const id in T) {
     const d = T[id];

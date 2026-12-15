@@ -784,6 +784,20 @@ h3.ih { display: flex; align-items: center; gap: 9px; }
 #rotate { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; background: var(--ink1); }
 #rotate b { display: block; font: 700 23px var(--serif); color: var(--brass2); margin-bottom: 8px; }
 #rotate span { color: var(--dim); font-size: 15px; }
+/* a small touch screen (body.big): what is read and tapped over the field is drawn larger (--zf; the parts of a stop by fitStop in ui_stop.js) */
+body.big #unitinfo { transform: scale(var(--zf)); transform-origin: 0 100%; max-height: calc(690px / var(--zf)); }
+body.big #stoplabel { top: 68%; transform: translate(-50%, -50%) scale(1.35); }      /* the signs and the choices have the upper field: the banner unfurls below them, at every stop */
+/* a row of choices beside a column of wares cannot grow as far as the rest, so its words are set larger to begin with */
+body.big .fb.act { padding: 8px 9px 9px 8px; gap: 7px; }
+body.big .fb.act img, body.big .fb.act .gl { width: 32px !important; height: 32px !important; }
+body.big .fb.act .at b { font-size: 16px; }
+body.big .fb.act .at i, body.big .fb.act .at .pos, body.big .fb.act .at .neg { font-size: 14px; line-height: 1.22; }
+body.big .scap { font-size: 15px; } body.big .fb.pill { font-size: 16px; padding: 9px 20px 10px; }
+/* the phone build's sidebars: the squad count and the renown bar, as easy to read as the purse */
+body.phone #squadhead { gap: 10px; padding: 1px 2px; }
+body.phone #capv { font-size: 19px; gap: 6px; } body.phone #capv b { font-size: 23px; } body.phone #capv .cico { width: 22px; height: 22px; }
+body.phone #renbox { height: 26px; border-radius: 13px; } body.phone #renfill { border-radius: 12px; }
+body.phone #renownv { font-size: 17px; gap: 5px; } body.phone #renownv .ico { width: 16px; height: 16px; }
 /* wide small screens (body.roomy): the sidebars get wider and everything in them a little taller to tap, so they are packed tighter */
 body.roomy .side { gap: 5px; padding: 6px; overflow-y: auto; touch-action: pan-y; }
 body.roomy .sbox { padding: 5px; }
@@ -959,7 +973,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
 
 </script>
 <script>
-// NO ROAD BACK - player unit roster (48 recruitable units + summons)
+// NO ROAD BACK - player unit roster. Nobody on your side summons anything: every body in the column is a soldier you hired.
 (function (root) {
   'use strict';
   const G = root.G || (root.G = {});
@@ -1064,9 +1078,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   def('stormcaller', { name: 'Stormcaller', tier: 3, cost: 150, role: 'caster', hp: 66, dmg: 14, cd: 1.5, range: 240, speed: 54, armor: 0, r: 9.5, mass: 0.9, dtype: 'magic',
     shape: 'staff', color: '#74a8ff', proj: { kind: 'spark', speed: 600 }, abil: { id: 'chain', cd: 5.5, dmg: 26, n: 5, jump: 130, fall: 0.85, range: 270 },
     desc: 'Lightning leaps from foe to foe.', adesc: 'Chain Lightning: strikes a target and arcs to 4 more enemies nearby.' });
-  def('necromancer', { name: 'Gravecaller', tier: 3, cost: 150, role: 'caster', hp: 66, dmg: 11, cd: 1.5, range: 220, speed: 52, armor: 0, r: 9.5, mass: 0.9, dtype: 'magic',
-    shape: 'staff', color: '#8a7ab0', proj: { kind: 'shadow', speed: 420 }, abil: { id: 'summon', cd: 5.5, type: 'skeleton_ally', n: 1, max: 4, life: 26 },
-    desc: 'A hedge necromancer on your payroll. Don\'t ask.', adesc: 'Raise Dead: calls up skeleton thralls (up to 4) that fight until the battle ends.' });
+  def('necromancer', { name: 'Gravecaller', tier: 3, cost: 150, role: 'caster', hp: 70, dmg: 13, cd: 1.5, range: 220, speed: 52, armor: 0, r: 9.5, mass: 0.9, dtype: 'magic',
+    shape: 'staff', color: '#8a7ab0', proj: { kind: 'shadow', speed: 420 }, onHit: { vuln: [1.1, 3] }, abil: { id: 'drain', cd: 5, dmg: 34, heal: 0.7, range: 250 },
+    desc: 'A hedge necromancer on your payroll. Don\'t ask.', adesc: 'Wither: whatever her bolts hit takes 10% more damage for 3s. Soul Drain: wounds an enemy and gives 70% of the life to a hurt ally.' });
   def('druid', { name: 'Druid', tier: 3, cost: 145, role: 'support', hp: 88, dmg: 10, cd: 1.4, range: 200, speed: 56, armor: 5, r: 10, mass: 1, dtype: 'magic',
     shape: 'staff', color: '#6fbf62', proj: { kind: 'thorn', speed: 440 }, aura: { r: 150, regen: 0.012 }, abil: { id: 'roots', cd: 10, dmg: 12, aoe: 85, dur: 2.5, range: 240 },
     desc: 'Nature\'s warden. Roots foes in place and keeps allies alive.', adesc: 'Entangle: roots enemies in an area. Regrowth: nearby allies slowly regenerate in battle.' });
@@ -1082,9 +1096,10 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   def('ironbreaker', { name: 'Ironbreaker', tier: 3, cost: 155, role: 'tank', hp: 235, dmg: 14, cd: 1.3, speed: 46, armor: 55, r: 11, mass: 3.4,
     shape: 'hammer', color: '#8d8f98', immune: ['knock'], abil: { id: 'slam', cd: 9, r: 85, mul: 1.2, stun: 1.2, knock: 60 },
     desc: 'Dwarf in a walking fortress of plate. Cannot be shoved.', adesc: 'Ground Slam: stuns every enemy around him. Immune to knockback.' });
-  def('beastmaster', { name: 'Beastmaster', tier: 3, cost: 145, role: 'ranged', hp: 92, dmg: 13, cd: 1.4, range: 195, speed: 60, armor: 5, r: 10, mass: 1,
-    shape: 'spear', color: '#b0763a', proj: { kind: 'javelin', speed: 500 }, companion: 'boar_ally',
-    desc: 'Fights alongside a great boar that returns for every battle.', adesc: 'Companion: a war boar joins each battle.' });
+  // (the id is the old Beastmaster's: his boar is gone, the boar spear stayed)
+  def('beastmaster', { name: 'Huntsman', tier: 3, cost: 145, role: 'melee', hp: 165, dmg: 25, cd: 1.3, reach: 34, speed: 60, armor: 14, r: 10.5, mass: 1.3,
+    shape: 'spear', color: '#b0763a', antiLarge: 1.6, brace: true, vsTag: { beast: 1.4 }, onHit: { slow: [0.3, 1.5] },
+    desc: 'Hunts boar for a living. A man in armour is only a slower boar.', adesc: 'Boar Spear: very long reach from the second rank; hits slow by 30%. Brace: breaks charges. +60% damage to large foes and riders, +40% to beasts.' });
   def('witchhunter', { name: 'Witch Hunter', tier: 3, cost: 135, role: 'ranged', hp: 80, dmg: 18, cd: 1.6, range: 265, speed: 60, armor: 5, r: 9.5, mass: 1,
     shape: 'gun', color: '#5a5f6e', proj: { kind: 'shot', speed: 900 }, vsTag: { caster: 1.6, summon: 1.6, undead: 1.25, demon: 1.25 }, abil: { id: 'silence', cd: 7, mul: 2.5, dur: 5, range: 340 },
     desc: 'Hunts spellcasters and their creatures.', adesc: 'Silver Shot: a heavy shot that silences an enemy caster for 5s. +60% damage to casters and summons.' });
@@ -1119,9 +1134,10 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   def('griffin', { name: 'Griffin Rider', tier: 4, cost: 280, role: 'cav', hp: 265, dmg: 30, cd: 1.2, speed: 122, armor: 20, r: 16, mass: 3, flying: true,
     shape: 'wing', color: '#d9c07a', tags: ['cav', 'large'], prefer: 'back', abil: { id: 'dive', cd: 8, mul: 1.8, aoe: 70, stun: 0.8, range: 420, knock: 180 },
     desc: 'Flies over the battle line to strike wherever you need.', adesc: 'Flying. Dive: crashes into the enemy backline, stunning everything it lands on.' });
-  def('conjurer', { name: 'Conjurer', tier: 4, cost: 300, role: 'caster', hp: 100, dmg: 16, cd: 1.4, range: 250, speed: 54, armor: 0, r: 10, mass: 0.9, dtype: 'magic',
-    shape: 'staff', color: '#5ac8d8', proj: { kind: 'arcane', speed: 500 }, abil: { id: 'summon', cd: 8, type: 'bound_elemental', n: 1, max: 2, life: 45, name: 'Bind Elemental', text: 'Binds a hulking elemental to fight in the front line (up to 2 at once).' },
-    desc: 'Why hire a shield wall when you can summon one?', adesc: 'Bind Elemental: conjures a hulking elemental to hold the line (up to 2 at once).' });
+  // (the id is the old Conjurer's)
+  def('conjurer', { name: 'Binder', tier: 4, cost: 300, role: 'caster', hp: 104, dmg: 22, cd: 1.4, range: 250, speed: 54, armor: 0, r: 10, mass: 0.9, dtype: 'magic',
+    shape: 'staff', color: '#5ac8d8', proj: { kind: 'arcane', speed: 500 }, onHit: { slow: [0.25, 1.5] }, abil: { id: 'prison', cd: 8, n: 3, dur: 3, name: 'Arcane Bonds', text: 'Binds 3 enemies where they stand: held fast for 3s, and silenced.' },
+    desc: 'Why fight a champion when you can simply stop him?', adesc: 'Her bolts slow by 25%. Arcane Bonds: 3 enemies are held fast for 3s and silenced.' });
   def('archmage', { name: 'Archmage', tier: 4, cost: 300, role: 'caster', hp: 92, dmg: 20, cd: 1.3, range: 285, speed: 54, armor: 0, r: 10, mass: 0.9, dtype: 'magic',
     shape: 'staff', color: '#a06cf0', proj: { kind: 'arcane', speed: 540 }, abil: { id: 'meteor', cd: 10, dmg: 90, aoe: 110, delay: 1.2, range: 340, burn: [6, 3] },
     desc: 'Calls down the sky itself.', adesc: 'Meteor: after a short delay, obliterates a wide area.' });
@@ -1175,8 +1191,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     desc: 'Cast in one pour for a king nobody remembers.', adesc: 'Allies nearby gain +12 armor. Returns 25% of melee damage. Taunts nearby enemies.' });
   def('roc', { tier: 5, name: 'Roc', cost: 570, role: 'cav', hp: 760, dmg: 44, cd: 1.3, speed: 124, armor: 15, r: 26, mass: 8, wide: true, flying: true, shape: 'wing', color: '#a87a4a', prefer: 'back', tags: ['beast', 'large'], abil: { id: 'dive', cd: 7, mul: 2.2, aoe: 100, stun: 1.0, range: 460, knock: 280 },
     desc: 'Carries off oxen. Carries off the men who own them.', adesc: 'Flying. Stoop: falls on the enemy rear, stunning and scattering a wide area.' });
-  def('lich', { tier: 5, name: 'Lich', cost: 560, role: 'caster', hp: 300, dmg: 24, cd: 1.4, range: 260, speed: 52, armor: 5, r: 10, mass: 1, dtype: 'magic', shape: 'staff', color: '#7ad0c0', proj: { kind: 'shadow', speed: 460 }, abils: [{ id: 'summon', cd: 5, type: 'skeleton_ally', n: 2, max: 7, life: 30 }, { id: 'drain', cd: 6, dmg: 60, heal: 0.6, range: 280 }],
-    desc: 'Dead for longer than the kingdom has stood, and still under contract.', adesc: 'Raise Dead: keeps up to 7 thralls in the fight. Soul Drain: wounds an enemy and gives the life to a hurt ally.' });
+  def('lich', { tier: 5, name: 'Lich', cost: 560, role: 'caster', hp: 300, dmg: 24, cd: 1.4, range: 260, speed: 52, armor: 5, r: 10, mass: 1, dtype: 'magic', shape: 'staff', color: '#7ad0c0', proj: { kind: 'shadow', speed: 460 }, abils: [{ id: 'frost', cd: 6, dmg: 70, aoe: 115, slow: [0.5, 3.5], range: 290, name: 'Grave Chill', text: 'The cold of the tomb on a wide area: heavy damage, and everything in it is slowed 50% for 3.5s.' }, { id: 'drain', cd: 5, dmg: 70, heal: 0.6, range: 280 }],
+    desc: 'Dead for longer than the kingdom has stood, and still under contract.', adesc: 'Grave Chill: a wide burst of cold that slows by 50%. Soul Drain: wounds an enemy and gives the life to a hurt ally.' });
   def('archon', { tier: 5, name: 'Archon', cost: 570, role: 'support', hp: 420, dmg: 16, cd: 1.3, range: 230, speed: 80, armor: 25, r: 13, mass: 2, flying: true, dtype: 'magic', shape: 'wing', color: '#a8d0ff', proj: { kind: 'holy', speed: 600 }, aura: { r: 160, armor: 12 }, abil: { id: 'bulwark', cd: 10, r: 190, cut: 0.4, dur: 4.5 },
     desc: 'A shield-bearer of the upper air.', adesc: 'Flying. Allies nearby gain +12 armor. Aegis: every ally in a wide circle takes 40% less damage for 4.5s.' });
   def('marshal', { tier: 5, name: 'Grand Marshal', cost: 540, role: 'support', hp: 430, dmg: 26, cd: 1.2, speed: 60, armor: 35, r: 11.5, mass: 2, shape: 'banner', color: '#c8a040', aura: { r: 170, dmg: 0.15, as: 0.1 }, abil: { id: 'warsong', cd: 12, r: 200, haste: 1.3, might: 1.25, dur: 5 },
@@ -1187,8 +1203,10 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     desc: 'The weather follows him about like a dog.', adesc: 'Tempest: lightning that leaps between up to 9 enemies. His bolts sometimes stun.' });
   def('dragoncannon', { tier: 5, name: 'Dragon Cannon', cost: 540, role: 'siege', hp: 300, dmg: 150, cd: 5.0, range: 520, minRange: 120, speed: 28, armor: 20, r: 16, mass: 5, shape: 'cannon', color: '#8a3a2a', proj: { kind: 'shell', speed: 340, lob: true, aoe: 110, knock: 260, burn: [10, 4] },
     desc: 'Cast in the shape of a dragon, by someone who had met one.', adesc: 'Each shell bursts across a wide area and sets it burning. Cannot fire at enemies close by.' });
-  def('beastking', { tier: 5, name: 'Beast King', cost: 540, role: 'ranged', hp: 420, dmg: 30, cd: 1.2, range: 210, speed: 62, armor: 12, r: 11, mass: 1.4, shape: 'spear', color: '#a86a2a', proj: { kind: 'javelin', speed: 540 }, companion: 'tiger_ally', abil: { id: 'summon', cd: 6, type: 'hound', n: 2, max: 6, life: 30 },
-    desc: 'Never learned to speak. Never needed to.', adesc: 'Fights beside a war tiger. Call of the Pack: keeps up to 6 war hounds in the fight.' });
+  // (the id is the old Beast King's)
+  def('beastking', { tier: 5, name: 'Horned Hunter', cost: 540, role: 'melee', hp: 560, dmg: 50, cd: 1.0, reach: 40, speed: 78, armor: 24, r: 11, mass: 1.6, shape: 'spear', color: '#a86a2a', cleave: 26, antiLarge: 1.6, brace: true, vsTag: { beast: 1.4 }, crit: 0.15,
+    abil: { id: 'bladedance', cd: 7, hits: 5, mul: 1.6, range: 150, name: 'Whirling Spear', text: 'Five thrusts shared among the enemies around him.' },
+    desc: 'Never learned to speak. Never needed to.', adesc: 'A great spear with the longest reach in the column; every thrust sweeps. Brace: breaks charges. +60% damage to large foes and riders, +40% to beasts. Whirling Spear: five thrusts among the enemies around him.' });
   def('oracle', { tier: 5, name: 'Oracle', cost: 560, role: 'support', hp: 280, dmg: 14, cd: 1.4, range: 240, speed: 56, armor: 5, r: 10, mass: 0.9, dtype: 'magic', shape: 'holy', color: '#e0c8ff', proj: { kind: 'holy', speed: 520 }, abils: [{ id: 'chainheal', cd: 3.5, amt: 46, n: 4, range: 260 }, { id: 'timewarp', cd: 14, r: 150, dur: 5, slow: 0.5, haste: 1.35, range: 300 }],
     desc: 'Saw this battle years ago. Says it goes well, mostly.', adesc: 'Chain Heal: leaps between 4 hurt allies. Foresight: slows enemies and hastens allies in an area.' });
   def('deadeye', { tier: 5, name: 'Deadeye', cost: 540, role: 'ranged', hp: 240, dmg: 48, cd: 1.5, range: 400, speed: 62, armor: 5, r: 10, mass: 0.9, crit: 0.3, shape: 'bow', color: '#3a6a5a', proj: { kind: 'arrow', speed: 800, pierce: 2, apierce: 0.5 }, abil: { id: 'aimed', cd: 4, mul: 4.5, range: 520 },
@@ -1200,8 +1218,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
 
   // ---------------- Tier 6: Ancient (second cycle and later) ----------------
   def('spiderqueen', { tier: 6, name: 'Spider Queen', cost: 1200, role: 'tank', hp: 2600, dmg: 70, cd: 1.4, speed: 62, armor: 45, r: 30, mass: 14, wide: true, shape: 'beast', color: '#3a2a3a', cleave: 50, onHit: { poison: [16, 5] }, immune: ['poison', 'knock', 'root'], tags: ['large', 'beast'],
-    abils: [{ id: 'webshot', cd: 7, aoe: 90, slow: [0.55, 4.5], root: 2, range: 420, n: 3, text: 'Spits 3 webs: enemies caught are held fast for 2s and slowed 55% for 4.5s.' }, { id: 'summon', cd: 6, type: 'broodling', n: 2, max: 6, life: 30, name: 'Brood', text: 'Hatches venomous broodlings, up to 6 at once.' }],
-    desc: 'Older than the roads. Every spider in every cellar is a rumour of her.', adesc: 'Her bite poisons. Web Shot: three webs that hold enemies fast. Brood: keeps up to 6 venomous broodlings in the fight.' });
+    abils: [{ id: 'webshot', cd: 7, aoe: 90, slow: [0.55, 4.5], root: 2, range: 420, n: 3, text: 'Spits 3 webs: enemies caught are held fast for 2s and slowed 55% for 4.5s.' }, { id: 'nova', cd: 6, r: 140, dmg: 120, dtype: 'phys', poison: [18, 5], name: 'Venom Burst', text: 'Sprays venom on every enemy around her: heavy damage and a strong poison.' }],
+    desc: 'Older than the roads. Every spider in every cellar is a rumour of her.', adesc: 'Her bite poisons. Web Shot: three webs that hold enemies fast. Venom Burst: sprays every enemy around her with poison.' });
   def('watcher', { tier: 6, name: 'The Unblinking', cost: 1300, role: 'caster', hp: 1500, dmg: 60, cd: 1.2, range: 300, speed: 60, armor: 30, r: 30, mass: 12, wide: true, flying: true, dtype: 'magic', shape: 'staff', color: '#3a5a8a', proj: { kind: 'arcane', speed: 600 }, immune: ['fear', 'charm', 'knock'], tags: ['large'],
     abils: [{ id: 'beam', cd: 7, dmg: 260, len: 560, width: 56, delay: 1.0, name: 'Annihilating Gaze' }, { id: 'scream', cd: 10, r: 170, fear: 2.5, silence: 4, name: 'Dread Stare', text: 'Terrifies the enemies around it for 2.5s and silences them for 4s.' }],
     desc: 'It was looking at you before you were born.', adesc: 'Flying. Annihilating Gaze: after a moment, burns everything along a line. Dread Stare: terrifies and silences the enemies around it.' });
@@ -1229,14 +1247,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   def('goldking', { tier: 6, name: 'The Gilded King', cost: 1300, role: 'ranged', hp: 900, dmg: 44, cd: 1.0, range: 250, speed: 56, armor: 30, r: 11, mass: 1.6, shape: 'holy', color: '#f0c040', proj: { kind: 'shot', speed: 760 }, income: 20, pierce: 1,
     abil: { id: 'mark', cd: 7, range: 360, vuln: 1.5, dur: 7, name: 'Bounty', text: 'Puts a price on the strongest enemy in reach: it takes 50% more damage from every source for 7s.' },
     desc: 'He does not fight wars. He buys them, and keeps the change.', adesc: 'Earns 20 gold after every battle. Bounty: the strongest enemy in reach takes 50% more damage for 7s.' });
-
-  // ---------------- Summons (not recruitable) ----------------
-  def('skeleton_ally', { name: 'Thrall', tier: 0, role: 'melee', hp: 55, dmg: 9, cd: 1.0, speed: 68, armor: 0, r: 9, mass: 0.9, shape: 'sword', color: '#d8d8c4', tags: ['undead', 'summon'] });
-  def('boar_ally', { name: 'War Boar', tier: 0, role: 'melee', hp: 240, dmg: 20, cd: 1.2, speed: 84, armor: 10, r: 13, mass: 3, shape: 'beast', color: '#5a4030', cleave: 20, tags: ['beast', 'summon'] });
-  def('bound_elemental', { name: 'Bound Elemental', tier: 0, role: 'melee', hp: 300, dmg: 24, cd: 1.3, speed: 66, armor: 18, r: 14, mass: 3.5, dtype: 'magic', shape: 'beast', color: '#5ac8d8', cleave: 24, tags: ['elemental', 'summon'] });
-  def('tiger_ally', { name: 'War Tiger', tier: 0, role: 'melee', hp: 240, dmg: 20, cd: 1.2, speed: 88, armor: 10, r: 14, mass: 3, shape: 'beast', color: '#e08a2a', cleave: 20, tags: ['beast', 'summon'] });
-  def('broodling', { name: 'Broodling', tier: 0, role: 'skirm', hp: 90, dmg: 14, cd: 0.7, speed: 110, armor: 0, r: 8, mass: 0.7, shape: 'beast', color: '#3a2a3a', onHit: { poison: [5, 3] }, tags: ['beast', 'summon'] });
-  def('bear_ally', { name: 'War Bear', tier: 0, role: 'melee', hp: 240, dmg: 20, cd: 1.2, speed: 80, armor: 10, r: 14, mass: 3, shape: 'beast', color: '#6a4a32', cleave: 20, tags: ['beast', 'summon'] });
 
   for (const id in T) {
     const d = T[id];
@@ -1761,9 +1771,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   // what an item is for - this is what its colour in the backpack and in shops says
   G.CONS_CATS = {
     off: { name: 'Offensive', col: '#e8744a' }, def: { name: 'Defensive', col: '#5aa8e8' },
-    sum: { name: 'Summons', col: '#b98cf0' }, other: { name: 'Other', col: '#d8c070' },
+    other: { name: 'Other', col: '#d8c070' },
   };
-  G.CAT_ORDER = ['off', 'def', 'sum', 'other'];
+  G.CAT_ORDER = ['off', 'def', 'other'];
   const CAT = {
     off: ['warhorn', 'quickoil', 'berserk', 'fireflask', 'frostbomb', 'thunder', 'holywater', 'whetstone', 'swiftroot'],
     def: ['draught', 'sip', 'ironbark', 'tonic', 'aegis', 'bloodwine', 'smoke', 'salts', 'bandage', 'kit', 'elixir', 'rivets', 'rations'],
@@ -1811,7 +1821,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   relic('blackpowder', { name: 'Alchemist\'s Bellows', desc: 'Burn and poison dealt by your soldiers are 40% stronger.', g: { dotAmp: 0.4 } });
   relic('kings_coin', { name: 'Kingslayer\'s Brand', desc: 'Soldiers deal +20% damage to champions and lords.', g: { lordDmg: 0.2 } });
   relic('second_standard', { name: 'Second Standard', desc: '+1 squad capacity. All units gain +5% max health.', mod: { hp: 0.05 }, g: { cap: 1 } });
-  relic('beast_totem', { name: 'Totem of the Pack', desc: 'Summoned creatures have +40% health and damage.', mod: { hp: 0.4, dmg: 0.4 }, cond: 'summon' });
+  relic('beast_totem', { name: 'Totem of the Pack', desc: 'Beasts in your squad have +25% health and damage.', mod: { hp: 0.25, dmg: 0.25 }, cond: 'beast' });
   relic('pilgrim_staff', { name: 'Pilgrim\'s Staff', desc: 'Units regenerate 0.6% health per second in battle.', mod: { regen: 0.006 } });
   relic('bounty_board', { name: 'Bounty Board', desc: 'Champions and lords drop double gold.', g: { bounty: 1 }, coin: 1 });
   relic('iron_rations', { name: 'Whetted by War', desc: 'Nothing now. Soldiers gain +2% damage for every stage you carry it (to +30%).', grows: 1 });
@@ -1845,7 +1855,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   relic('trapper_jaws', { name: 'Trapper\'s Jaws', kind: 'invest', desc: 'Nothing now. +1.5% damage to stunned, rooted, slowed or terrified enemies every stage (to +35%).', grows: 1 });
   relic('fletcher_quiver', { name: 'Fletcher\'s Quiver', kind: 'invest', desc: 'Marksmen: -10% damage now. +3% every stage (to +50%).', grows: 1 });
   relic('duelist_gauntlet', { name: 'Duelist\'s Gauntlet', kind: 'invest', desc: 'Melee soldiers: -10% attack speed now. +2.5% every stage (to +40%).', grows: 1 });
-  relic('summoner_censer', { name: 'Summoner\'s Censer', kind: 'invest', desc: 'Summoned creatures: -10% health and damage now. +3% every stage (to +60%).', grows: 1 });
+  relic('summoner_censer', { name: 'Phalanx Censer', kind: 'invest', desc: 'Spears, halberds and other long arms: -10% damage now. +3% every stage (to +50%).', grows: 1 });
   relic('herbal_mortar', { name: 'Herbalist\'s Mortar', kind: 'invest', desc: '-10% healing now. +2.5% every stage (to +45%).', grows: 1 });
   relic('clockwork_heart', { name: 'Clockwork Heart', kind: 'invest', desc: 'Abilities recharge 10% slower now. 2% faster every stage (to 30% faster).', grows: 1 });
   relic('plague_brazier', { name: 'Plague Brazier', kind: 'invest', desc: 'Nothing now. Burn and poison 3% stronger every stage (to +60%).', grows: 1 });
@@ -1886,7 +1896,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     trapper_jaws: ['g', 'preyDmg', 0, 0.015, 0.35, null, '% damage to disabled enemies'],
     fletcher_quiver: ['mod', 'dmg', -0.10, 0.03, 0.50, 'ranged', '% marksman damage'],
     duelist_gauntlet: ['mod', 'as', -0.10, 0.025, 0.40, 'melee', '% melee attack speed'],
-    summoner_censer: ['mod', 'hp+dmg', -0.10, 0.03, 0.60, 'summon', '% summon health and damage'],
+    summoner_censer: ['mod', 'dmg', -0.10, 0.03, 0.50, 'reach', '% long-arm damage'],
     herbal_mortar: ['mod', 'heal', -0.10, 0.025, 0.45, null, '% healing'],
     clockwork_heart: ['mod', 'acd', -0.10, 0.02, 0.30, null, '% ability recharge speed', 1],
     plague_brazier: ['g', 'dotAmp', 0, 0.03, 0.60, null, '% burn and poison'],
@@ -2087,6 +2097,20 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     // Top edge of the field, in field coordinates. Soldiers stay inside the field, and a foe counts as on it once
     // inside. It sits where the march keeps it; the view may show more of the land around it (see updateCam).
     viewTop() { return this.anchor.y - CFG.ANCHOR_SY - this.cam; }
+    // Top edge of the fight. In a battle the view slides up the road after the squad, and whatever it shows is part of
+    // the fight: a foe the player can see can be seen by the soldiers too. It only grows while the battle lasts.
+    fightTop() {
+      const vt = this.viewTop();
+      if (!this.combat) {
+        // the fight is over: the edge comes back down only behind the soldiers walking home, never through them
+        if (this.fTop == null || this.fTop >= vt) return this.fTop = vt;
+        let top = vt;
+        for (let i = 0; i < this.units.length; i++) { const u = this.units[i]; if (!u.dead && u.y - 13 < top) top = u.y - 13; }
+        return this.fTop = Math.max(this.fTop, top);
+      }
+      const vis = this.anchor.y - CFG.ANCHOR_SY + CFG.H / 2 + this.pan - CFG.H / (2 * this.zoom);
+      return this.fTop = Math.min(vt, vis, this.fTop == null ? vt : this.fTop);
+    }
     // where foes come in unseen: above the field, and above as much of the road as the view shows (now, or once it settles)
     spawnTop() {
       const z = Math.min(this.zoom, this.zoomWant), c = Math.min(this.pan, this.panWant);
@@ -2128,11 +2152,25 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
           // the squad in the middle, but the view's lower edge no lower than the field's (or the lowest soldier's)
           const c = Math.min((top + bot) / 2, Math.max(bot0, bot + M) - CFG.H / (2 * z)) - mid;
           this.panHold = 0;
-          if (Math.abs(c - this.panWant) > 24) this.panWant = c;       // not after every step anyone takes
+          if (Math.abs(c - this.panWant) > 6) this.panWant = c;        // not after every shuffle of a foot
         } else if ((this.panHold += 0.2) >= 1.2) this.panWant = 0;      // the fight is over: back to the march view
       }
-      if (this.zoom !== this.zoomWant) { const d = this.zoomWant - this.zoom; this.zoom = Math.abs(d) < 0.002 ? this.zoomWant : this.zoom + d * Math.min(1, dt * (d < 0 ? 4.5 : 2)); }
-      if (this.pan !== this.panWant) { const d = this.panWant - this.pan; this.pan = Math.abs(d) < 0.5 ? this.panWant : this.pan + d * Math.min(1, dt * 2.2); }
+      // The view glides: it eases into a move and out of it again (a damped spring carrying its own speed), so a
+      // target that shifts in steps never shows as a jerk.
+      if (this.zoom !== this.zoomWant || this.zoomV) {
+        this.zoom = this.glide(this.zoom, this.zoomWant, this.zoomV || 0, this.zoomWant < this.zoom ? 0.45 : 0.9, dt); this.zoomV = GV;
+        if (Math.abs(this.zoomWant - this.zoom) < 0.0005 && Math.abs(GV) < 0.002) { this.zoom = this.zoomWant; this.zoomV = 0; }
+      }
+      if (this.pan !== this.panWant || this.panV) {
+        this.pan = this.glide(this.pan, this.panWant, this.panV || 0, 0.75, dt); this.panV = GV;
+        if (Math.abs(this.panWant - this.pan) < 0.05 && Math.abs(GV) < 0.5) { this.pan = this.panWant; this.panV = 0; }
+      }
+    }
+    glide(cur, to, vel, time, dt) {
+      const w = 2 / time, x = w * dt, e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+      const ch = cur - to, tmp = (vel + w * ch) * dt;
+      GV = (vel - w * tmp) * e;
+      return to + (ch + tmp) * e;
     }
     // recompute derived stats from def + level + item + relics + afflictions (+ enemy scaling)
     recalc(u) {
@@ -2164,7 +2202,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
           else if (c === 'melee') ok = d.range <= 60;
           else if (c === 'ranged') ok = d.range > 60;
           else if (c === 'front') ok = !!u.slot && u.slot.r <= this.frontRow;
-          else if (c === 'summon') ok = u.summon;
+          else if (c === 'beast') ok = !u.summon && d.tags.indexOf('beast') >= 0;
+          else if (c === 'reach') ok = !u.summon && d.range <= 60 && d.reach >= 20;
           else ok = false;
           if (!ok) continue;
           if (r.mod) add(r.mod);
@@ -2554,7 +2593,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       this.downed = [];
       for (const u of list) {
         if (!u.down) continue;
-        u.dead = false; u.down = false; u.stun = 0; u.target = null; u.idleT = 0;
+        u.dead = false; u.down = false; u.stun = 0; u.target = null; u.idleT = 0; u.riseT = 1.5;      // getting up: comrades standing on the spot are eased aside, not shoved
         this.recalc(u);
         u.hp = hpFrac ? Math.max(1, Math.min(u.maxHp, u.baseMaxHp * hpFrac)) : Math.max(1, u.maxHp * CFG.DOWN_HP);      // Smelling Salts count health before scars
         if (this.units.indexOf(u) < 0) this.units.push(u);
@@ -2838,11 +2877,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         if (u.team !== 0) continue;
         u.resUsed = false; u.rebirthUsed = false; u.nearDeath = false;
         if (u.avN) { u.avN = 0; this.recalc(u); }
-        if (u.def.companion && !u.summon) {
-          let has = false;
-          for (const v of this.units) if (v.owner === u && !v.dead) { has = true; break; }
-          if (!has) this.spawnSummon(u, u.def.companion, u.x + 24, u.y - 10, 0);
-        }
       }
     }
 
@@ -2879,7 +2913,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       const isP = u.team === 0 && u.charmT <= 0 && !u.summon;
       if (isP) {
         const sp = this.slotPos(u, TMP); u.sx = sp.x; u.sy = sp.y;
-        if (!this.combat) { u.target = null; u.idleT = 0; u.leashL = 1e9; return; }
+        if (!this.combat) { u.target = null; u.idleT = 0; u.leashL = 1e9; u.abGoal = null; return; }
       }
       const d = u.def, pref = d.prefer, foes = this.teams[1 - u.side];
       // While enemies are on the field nobody walks back to their post: every soldier presses toward the nearest
@@ -2914,8 +2948,52 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         if (s < bs) { bs = s; best = e; bestIn = inBase; }
       }
       u.target = best;
-      if (isP) { if (!best || bestIn) u.idleT = 0; else u.idleT += 0.3; }
+      if (isP) {
+        if (!best || bestIn) u.idleT = 0; else u.idleT += 0.3;
+        // a skill that is ready comes before another plain blow: whoever is out of its reach walks into it
+        const ab = d.abils;
+        u.abGoal = ab.length && u.abT[0] <= 0.4 && u.silT <= 0 ? this.abilGoal(u, ab[0]) : null;
+      }
       if (best && u.grp && !u.grp.rel && bs < 330) u.grp.rel = true;
+    }
+
+    // Where a soldier has to stand to use a skill that is ready: near the comrade who needs the healing, or within
+    // reach of the enemy. Null when it is in reach already (or the skill is one that needs no walking).
+    abilGoal(u, a) {
+      const id = a.id, hl = AB_HEAL[id];
+      let g = null, need = 0;
+      if (hl) {
+        let bs = 1e9;
+        const al = this.teams[u.side];
+        for (let i = 0; i < al.length; i++) {
+          const v = al[i];
+          if (v === u || v.dead || v.leap || v.summon || v.def.noHeal) continue;
+          const f = v.hp / v.maxHp;
+          if (f >= hl) continue;
+          const dx = v.x - u.x, dy = v.y - u.y, sc = f + Math.sqrt(dx * dx + dy * dy) * 0.0006;
+          if (sc < bs) { bs = sc; g = v; }
+        }
+        need = (a.range || a.r * (1 + (u.m.aoe || 0))) * 0.85;
+      } else if (u.range > 60 && AB_FOE[id]) {
+        g = u.target;
+        if (!g || g.dead || !g.inF || g.invisT > 0) g = this.nearestEnemy(u, 2000);
+        if (g) need = (a.range || u.range) + g.r - 12;
+      } else if (u.range > 60 && AB_RALLY[id]) {
+        let bd = 1e12;
+        const al = this.teams[u.side];
+        for (let i = 0; i < al.length; i++) {
+          const v = al[i];
+          if (v === u || v.dead || v.summon || !v.target || v.range > 60) continue;
+          const dx = v.x - u.x, dy = v.y - u.y, d2 = dx * dx + dy * dy;
+          if (d2 < bd) { bd = d2; g = v; }
+        }
+        need = a.r * 0.6;
+      }
+      if (!g) return null;
+      const dx = g.x - u.x, dy = g.y - u.y;
+      if (dx * dx + dy * dy <= need * need) return null;
+      u.abNeed = need;
+      return g;
     }
 
     act(u, dt) {
@@ -2944,7 +3022,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
             let gx = u.x + dx / d * want, gy = u.y + dy / d * want;
             const sdx = gx - u.sx, sdy = gy - u.sy, sd = Math.sqrt(sdx * sdx + sdy * sdy);
             if (sd > u.leashL) { gx = u.sx + sdx / sd * u.leashL; gy = u.sy + sdy / sd * u.leashL; }
-            const vt = this.viewTop() + 46; if (gy < vt) gy = vt;      // never out of the player's sight
+            const vt = (this.fTop == null ? this.viewTop() : this.fTop) + 46; if (gy < vt) gy = vt;      // never out of the player's sight
             dx = gx - u.x; dy = gy - u.y; d = Math.sqrt(dx * dx + dy * dy);
           }
           if (d > 3) {
@@ -2972,6 +3050,14 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       } else {
         const dx = an.x - u.x, dy = an.y - u.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
         if (d > 40) { mvx = dx / d * spd; mvy = dy / d * spd; }
+      }
+      const gl = u.abGoal;
+      if (gl) {
+        if (!this.combat || gl.dead || u.abT[0] > 0.4 || u.fearT > 0 || u.charmT > 0) u.abGoal = null;
+        else {
+          const dx = gl.x - u.x, dy = gl.y - u.y, d = Math.sqrt(dx * dx + dy * dy);
+          if (d > u.abNeed) { mvx = dx / d * spd; mvy = dy / d * spd; }
+        }
       }
       if (u.root > 0) { mvx = 0; mvy = 0; }
       u.moving = mvx !== 0 || mvy !== 0;
@@ -3024,6 +3110,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       if (u.charmT > 0) { u.charmT -= dt; if (u.charmT <= 0) u.target = null; }
       if (u.guardT > 0) u.guardT -= dt;
       if (u.ghostT > 0) u.ghostT -= dt;
+      if (u.riseT > 0) u.riseT -= dt;
       if (u.root > 0) u.root -= dt;
       if (u.summon) {
         // a summoned thing lasts as long as its time, its master and the battle do (hounds loosed on a quiet road wait for the next one)
@@ -3139,7 +3226,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
             if (u.dead || v.dead) continue;
           }
           let mu = u.mass * (u.charge ? 4 : u.moving ? 1 : 1.8), mv = v.mass * (v.charge ? 4 : v.moving ? 1 : 1.8);
-          const ov = (rr - d) * (hostile ? 0.85 : 0.5), tot = mu + mv;
+          let ov = (rr - d) * (hostile ? 0.85 : 0.5); const tot = mu + mv;
+          if (!hostile && ov > 0.9 && (u.riseT > 0 || v.riseT > 0)) ov = 0.9;
           const pu = ov * mv / tot, pv = ov * mu / tot;
           u.x -= nx * pu; u.y -= ny * pu; v.x += nx * pv; v.y += ny * pv;
         }
@@ -3152,7 +3240,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       const us = this.units, an = this.anchor;
       this.tickBoons(dt);
       this.updateCam(dt);
-      const top = this.viewTop(), bot = an.y - CFG.ANCHOR_SY + CFG.H;
+      const top = this.fightTop(), bot = an.y - CFG.ANCHOR_SY + CFG.H;
 
       // rebuild team lists + grid, see who is on the field
       const t0 = this.teams[0], t1 = this.teams[1];
@@ -3245,6 +3333,12 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   }
 
   const TMP = { x: 0, y: 0 };
+  // skills a soldier will walk into reach for: the healing ones (with how hurt a comrade must be), the ones aimed at
+  // an enemy, and the ones that lift the comrades around
+  const AB_HEAL = { heal: 0.88, healpulse: 0.8, chainheal: 0.9, purify: 0.8, divine: 0.75, runeshield: 0.97 };
+  const AB_FOE = { volley: 1, aimed: 1, silence: 1, fireball: 1, frost: 1, chain: 1, roots: 1, acid: 1, meteor: 1, timewarp: 1, firerain: 1, mark: 1, drain: 1, vortex: 1, charm: 1, hex: 1, prison: 1 };
+  const AB_RALLY = { warsong: 1, bulwark: 1 };
+  let GV = 0;      // the speed glide() leaves the view with
   function segDist(px, py, ax, ay, bx, by) {
     const vx = bx - ax, vy = by - ay, wx = px - ax, wy = py - ay;
     const c1 = vx * wx + vy * wy;
@@ -6759,7 +6853,7 @@ drum() { /* the drum is part of the music now */ },
     ballista: { custom: 'ballista', fit: 0.86, cloth: '#9a7b55', trim: '#d8c8a0' },
     monk: { cloth: '#d8902a', trim: '#7a3a1a', armor: 'sash', head: 'bald', weapon: 'fist' },
     ironbreaker: { cloth: '#6f7480', trim: '#d8a84a', armor: 'plate', head: 'dwarf', weapon: 'hammer', off: 'tower', build: 1.12 },
-    beastmaster: { cloth: '#9a6630', trim: '#e8d8b0', armor: 'fur', head: 'wild', weapon: 'javelin', back: 'quiver' },
+    beastmaster: { cloth: '#9a6630', trim: '#e8d8b0', armor: 'fur', head: 'wild', weapon: 'spear' },
     witchhunter: { cloth: '#3a3e4c', trim: '#c8b070', armor: 'leather', head: 'tricorn', weapon: 'gun', back: 'cloak' },
     runesmith: { cloth: '#3a9a94', trim: '#a8fff4', armor: 'mail', head: 'dwarf', weapon: 'staff', top: 'rune', glow: '#7ff0e4', build: 1.1 },
     // tier 4
@@ -7855,7 +7949,7 @@ drum() { /* the drum is part of the music now */ },
     vampire: { cloth: '#3a0e1e', trim: '#c82a4a', armor: 'leather', head: 'tricorn', weapon: 'sword', back: 'cloak', skin: '#e8e0e4', eyes: '#ff4a5a', dark: 1 },
     stormlord: { cloth: '#2a4ab8', trim: '#f0f6ff', armor: 'robe', head: 'circlet', weapon: 'staff', top: 'spark', glow: '#8ab8ff', back: 'cloak' },
     dragoncannon: { custom: 'bombard', fit: 0.86, cloth: '#8a3a2a', trim: '#f0c040' },
-    beastking: { cloth: '#8a5a24', trim: '#f0e0b0', armor: 'fur', head: 'antler', weapon: 'javelin', back: 'cloak', paint: '#c83a2a' },
+    beastking: { cloth: '#8a5a24', trim: '#f0e0b0', armor: 'fur', head: 'antler', weapon: 'spear', back: 'cloak', paint: '#c83a2a' },
     oracle: { cloth: '#c8b0f0', trim: '#fff6c0', armor: 'robe', head: 'circlet', weapon: 'staff', top: 'hourglass', glow: '#e0d0ff', halo: 1 },
     deadeye: { cloth: '#2a5a4a', trim: '#c8b070', armor: 'leather', head: 'hood', weapon: 'bow', back: 'cloakquiver', long: 1 },
     juggernaut: { cloth: '#5a5e6a', trim: '#f0a040', armor: 'plate', head: 'dwarf', weapon: 'hammer', off: 'tower', build: 1.16, spikes: '#3a3e4a' },
@@ -12494,7 +12588,7 @@ drum() { /* the drum is part of the music now */ },
   const cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
 
   // why an item cannot be used right now (see Game.itemBlock)
-  const MKEYS = ['atk', 'abil', 'dot', 'sum', 'oth'];
+  const MKEYS = ['atk', 'abil', 'dot', 'oth'];
   const MCOL = { atk: '#e8c15a', abil: '#5aa8e8', dot: '#e8744a', sum: '#b98cf0', oth: '#9aa0b0' };
   const MNAME = { atk: 'Attacks', abil: 'Abilities', dot: 'Burn and poison', sum: 'Summons', oth: 'Thorns and other' };
   const MSHORT = { atk: 'Attack', abil: 'Ability', dot: 'Burn/poison', sum: 'Summon', oth: 'Other' };
@@ -12581,7 +12675,6 @@ drum() { /* the drum is part of the music now */ },
     if (d.avenge) t.push(['Take up the sword', '+' + pct(d.avenge.dmg) + ' damage, +' + pct(d.avenge.as) + ' attack speed per ally fallen this battle' + (u.avN ? ' (now ' + u.avN + '/' + d.avenge.max + ')' : ' (max ' + d.avenge.max + ')')]);
     if (d.income) t.push(['Requisition', '+' + d.income + ' gold after each battle']);
     if (d.grow) t.push(['Promising', 'becomes a ' + G.UNITS[d.grow.into].name + ' after ' + d.grow.legs + ' stages' + (u.team === 0 && !u.summon ? ' (' + Math.max(0, d.grow.legs - u.grown) + ' left)' : '')]);
-    if (d.companion) t.push(['Companion', 'a ' + G.UNITS[d.companion].name + ' fights at its side']);
     if (d.resurrect) t.push(['Intercession', 'once a battle, saves a dying ally']);
     if (d.rebirth) t.push(['Rebirth', 'once a battle, rises again in flame']);
     if (d.noHeal) t.push(['Unliving', 'cannot be healed']);
@@ -12936,8 +13029,11 @@ drum() { /* the drum is part of the music now */ },
       let u = this.sel;
       if (u && ((u.dead && !u.down) || (u.team === 0 && !u.summon && g.run.roster.indexOf(u) < 0))) { this.select(null); return; }
       if (this.form && !this.canForm()) { this.form = false; ui.form = false; this.el.formhint.classList.add('hidden'); }
-      const h = u ? unitTip(g, u) : '';
-      if (h !== this.selH) { this.selH = h; this.el.info.innerHTML = h; this.el.info.classList.toggle('hidden', !u); }
+      // under a finger one of your own shows its card beside the squad list, where a tap on its portrait shows it; only a foe has the card at the foot of the field
+      const pin = u && G.touch && u.team === 0 && !u.summon ? 'unit:' + u.id : null;
+      if (pin !== this.pinKey) { const old = this.pinKey; this.pinKey = pin; if (pin || this.tipKey === old) this.showTip(null); }
+      const h = u && !pin ? unitTip(g, u) : '';
+      if (h !== this.selH) { this.selH = h; this.el.info.innerHTML = h; this.el.info.classList.toggle('hidden', !h); }
     }
 
     // ------------------------------------------------------------------ pointer: tooltips in the sidebars, clicks on the field
@@ -13014,7 +13110,7 @@ drum() { /* the drum is part of the music now */ },
           const tot = o.atk + o.abil + o.dot + o.sum + o.oth;
           const line = function (k) { const v = o[k]; return v > 0.5 ? '<div class="mrow"><span><i style="background:' + MCOL[k] + '"></i>' + MNAME[k] + '</span><b>' + fmt(v) + '</b><em>' + (tot ? Math.round(v / tot * 100) : 0) + '%</em></div>' : ''; };
           return '<div class="tsub">' + t + (u ? ' &middot; ' + Math.round(o.t) + 's fighting' : '') + '</div>' +
-            '<div class="mrow tot"><span>Damage dealt</span><b>' + fmt(tot) + '</b><em></em></div>' + line('atk') + line('abil') + line('dot') + line('sum') + line('oth') +
+            '<div class="mrow tot"><span>Damage dealt</span><b>' + fmt(tot) + '</b><em></em></div>' + line('atk') + line('abil') + line('dot') + line('oth') +
             '<div class="mrow"><span><i style="background:#58d068"></i>Healing done</span><b>' + fmt(o.heal) + '</b><em></em></div>' +
             (u ? '<div class="mrow"><span><i style="background:#e85040"></i>Damage taken</span><b>' + fmt(o.taken) + '</b><em></em></div>' : '');
         };
@@ -13049,6 +13145,8 @@ drum() { /* the drum is part of the music now */ },
     }
     showTip(key) {
       const tip = this.el.tip;
+      let pinned = false;
+      if (this.pinKey && (!key || key === this.pinKey)) { key = this.R.ui.drag ? null : this.pinKey; pinned = !!key; }      // the selected soldier's card stays up, but out of the way of a drag
       if (key !== this.tipKey) { this.tipKey = key; this.R.ui.hoverU = null; }
       if (!key) { if (!tip.classList.contains('hidden')) tip.classList.add('hidden'); return; }
       const h = this.tipHtml(key);
@@ -13061,6 +13159,10 @@ drum() { /* the drum is part of the music now */ },
       const mx = (this.px - rc.left) / s, my = (this.py - rc.top) / s;
       const tr = tip.getBoundingClientRect(), w = tr.width / s, hh = tr.height / s;
       let x = mx + 16, y = my + 14;
+      if (pinned) {                                 // beside the squad list, level with the soldier's portrait
+        const c = this.el.roster.querySelector('[data-u="' + key.slice(5) + '"]'), cr = c ? c.getBoundingClientRect() : null;
+        x = (SW - CFG.W) / 2 + 8; y = cr ? (cr.top - rc.top) / s : 80;
+      }
       if (x + w > SW - 6) x = mx - w - 14;
       if (x < 6) x = 6;
       if (y + hh > CFG.H - 6) y = Math.max(6, CFG.H - 6 - hh);
@@ -13604,6 +13706,30 @@ drum() { /* the drum is part of the music now */ },
 
   // a stop's offers arrive once, then float and glow on through every redraw a click makes: --el is how long they
   // have stood, --ph the clock their motions keep (so a redraw picks each one up where it was), --n how many there are
+  // make the live nodes under `a` match the freshly built ones under `b`, keeping every node that is already right
+  const mKey = function (e) { return e.tagName + '|' + (e.classList[0] || '') + '|' + (e.getAttribute('data-k') || ''); };
+  const mSync = function (a, b) {
+    const run = a.classList.contains('sopts') && a.className === b.className;      // a row of choices mid-animation: its clock is left running
+    const aa = a.attributes, ba = b.attributes;
+    for (let i = aa.length - 1; i >= 0; i--) { const n = aa[i].name; if (n !== 'style' && !b.hasAttribute(n)) a.removeAttribute(n); }      // a style the page put there itself (a place, a size) stays
+    for (let i = 0; i < ba.length; i++) { const n = ba[i].name, v = ba[i].value; if (run && n === 'style') continue; if (a.getAttribute(n) !== v) a.setAttribute(n, v); }
+    mKids(a, b);
+  };
+  const mKids = function (a, b) {
+    let x = a.firstChild, y = b.firstChild;
+    while (y) {
+      const yn = y.nextSibling;
+      if (!x) a.appendChild(y);
+      else {
+        const xn = x.nextSibling;
+        if (x.nodeType === 1 && y.nodeType === 1 && mKey(x) === mKey(y)) { if (!x.isEqualNode(y)) mSync(x, y); }
+        else if (!(x.nodeType === 3 && y.nodeType === 3 && x.nodeValue === y.nodeValue)) a.replaceChild(y, x);
+        x = xn;
+      }
+      y = yn;
+    }
+    while (x) { const xn = x.nextSibling; a.removeChild(x); x = xn; }
+  };
   P.optsClock = function (p, opts) {
     const now = performance.now();
     if (this.optsFor !== p) { this.optsFor = p; this.optsAt = now; }
@@ -13778,11 +13904,16 @@ drum() { /* the drum is part of the music now */ },
     const sel = this.stopSel && items[this.stopSel];
     if (!sel) this.stopSel = null;
     else h += '<div class="pop">' + sel.pop + (sel.bare ? (sel.full ? '<div class="why">' + sel.full + '</div>' : '<div class="ipr">' + price(sel.cost, !sel.why) + '</div>') :
-      sel.why ? '<div class="why">' + sel.why + '</div>' : '<div class="go">Click again to ' + sel.go + (sel.cost != null ? coin(sel.cost) : '') + '</div>') + '</div>';
+      sel.why ? '<div class="why">' + sel.why + '</div>' : '<div class="go">' + (G.touch ? 'Tap' : 'Click') + ' again to ' + sel.go + (sel.cost != null ? coin(sel.cost) : '') + '</div>') + '</div>';
 
     const ov = this.el.overlay;
-    ov.innerHTML = h;
+    // A stop is drawn again after every tap, purchase and change of post. Building it all afresh each time (every picture
+    // decoded again) is a missed frame or several on a phone, just as a soldier sets off: only what has changed is touched.
+    if (!ov.firstChild || !ov.classList.contains('stop')) ov.innerHTML = h;
+    else if (h !== this.stopH) { const t = document.createElement('template'); t.innerHTML = h; mKids(ov, t.content); const pp = ov.querySelector('.pop'); if (pp) pp._placed = null; }
+    this.stopH = h;
     ov.classList.add('stop'); ov.classList.remove('hidden');
+    this.fitStop();
     ov.classList.toggle('ghost', !!this.form);
     this.panelKey = 'stop';
     this.handlers = {
@@ -13883,6 +14014,31 @@ drum() { /* the drum is part of the music now */ },
     // a picture must not start the browser's own image drag: that would cancel ours
     ov.addEventListener('dragstart', function (e) { e.preventDefault(); });
   };
+  // A small touch screen: everything a stop lays over the field is drawn larger (G.fieldZoom), in the same places - the
+  // columns down the sides, the signs in a row at the top, the choices in a row below them. A row that would run into a
+  // column is drawn as large as the room beside it allows, and moved over.
+  P.fitStop = function () {
+    const ov = this.el.overlay, zf = G.fieldZoom || 1;
+    if (zf <= 1.01) return;
+    const W = CFG.W, H = CFG.H;
+    const col = function (el, org) {
+      if (!el) return 8;
+      const z = Math.min(zf, (H - 20) / (el.offsetHeight + 8));
+      el.style.transformOrigin = org; el.style.transform = 'scale(' + z.toFixed(3) + ')';
+      return 12 + el.offsetWidth * z + 12;
+    };
+    const L = col(ov.querySelector('.scol.left'), '0 0'), R = W - col(ov.querySelector('.scol.right'), '100% 0');
+    const row = function (el, w, top) {
+      const z = Math.min(zf, (R - L) / w), half = w * z / 2, cx = Math.max(L + half, Math.min(R - half, W / 2));
+      el.style.left = Math.round(cx) + 'px'; el.style.top = Math.round(top) + 'px';
+      el.style.transformOrigin = '50% 0'; el.style.transform = 'translateX(-50%) scale(' + z.toFixed(3) + ')';
+      return z;
+    };
+    const sr = ov.querySelector('.sroads'), sm = ov.querySelector('.smid');
+    let y = sm && sm.classList.contains('low') ? 150 : 128;
+    if (sr) y = 30 + (sr.offsetHeight + 14) * row(sr, sr.offsetWidth, 30) + 14;
+    if (sm) { let w = 1; for (let i = 0; i < sm.children.length; i++) w = Math.max(w, sm.children[i].offsetWidth); row(sm, w, y); }
+  };
   // put the buttons that belong to a soldier over that soldier, and the open card beside its button
   P.placeStop = function () {
     const ov = this.el.overlay, R = this.R, g = this.g;
@@ -13905,7 +14061,9 @@ drum() { /* the drum is part of the music now */ },
     if (pop._placed === on && pop._z === R.zoom) return;      // measured and placed once; measuring forces a layout
     pop._placed = on; pop._z = R.zoom;
     const o = ov.getBoundingClientRect(), b = on.getBoundingClientRect(), k = o.width / ov.offsetWidth || 1;
-    const bx = (b.left - o.left) / k, by = (b.top - o.top) / k, bw = b.width / k, bh = b.height / k, pw = pop.offsetWidth, ph = pop.offsetHeight;
+    const zp = Math.min(G.fieldZoom || 1, 1.4);
+    if (zp > 1.01) { pop.style.transformOrigin = '0 0'; pop.style.transform = 'scale(' + zp.toFixed(3) + ')'; }
+    const bx = (b.left - o.left) / k, by = (b.top - o.top) / k, bw = b.width / k, bh = b.height / k, pw = pop.offsetWidth * zp, ph = pop.offsetHeight * zp;
     let x = bx + bw / 2 - pw / 2, y = by + bh + 8;
     const side = on.closest('.scol.left') ? 1 : on.closest('.scol.right') ? -1 : 0;
     if (side) { x = side > 0 ? bx + bw + 10 : bx - pw - 10; y = Math.min(by, ov.offsetHeight - ph - 8); }      // beside a column, not over it
@@ -14263,22 +14421,27 @@ drum() { /* the drum is part of the music now */ },
   function fit() {
     fitW = window.innerWidth; fitH = window.innerHeight;
     ui.cvRect = null;                                        // the field has moved in the window: measure it afresh when next needed
-    let inset = 0;                                           // a notch or rounded corner: keep clear of it on both sides
-    if (safe) { const cs = getComputedStyle(safe); inset = Math.max(parseFloat(cs.paddingLeft) || 0, parseFloat(cs.paddingRight) || 0); }
-    const w = Math.max(200, fitW - inset * 2), h = fitH;
+    let il = 0, ir = 0;                                      // a notch or rounded corner: keep clear of it, and as far clear on the other side, so both edges are straight
+    if (safe) { const cs = getComputedStyle(safe); il = ir = Math.max(parseFloat(cs.paddingLeft) || 0, parseFloat(cs.paddingRight) || 0); }
+    const w = Math.max(200, fitW - il - ir), h = fitH;
     const s = Math.min(w / CFG.STAGE_W, h / CFG.H) || 1;
-    const W = Math.round(Math.max(CFG.STAGE_W, Math.min(CFG.STAGE_MAX, w / s)) / 2) * 2;
-    const side = (W - CFG.W) / 2;
+    // a phone is longer than any monitor, and a browser's bars make its window longer still: there the stage follows it all the way
+    const W = Math.round(Math.max(CFG.STAGE_W, Math.min(TOUCH ? 2600 : CFG.STAGE_MAX, w / s)) / 2) * 2;
+    const side = (W - CFG.W) / 2, sideMax = (CFG.STAGE_MAX - CFG.W) / 2;
     const z = s < 0.8 ? Math.min(1.45, 0.8 / s) : 1;        // panels, menus, tooltips
-    const zs = PHONE ? 1 : Math.min(z, side / CFG.SIDE);     // sidebars: no wider than the room beside the field
+    // sidebars: no wider than the room beside the field. The phone build keeps the big screen's layout; past its full width it only grows.
+    const zs = PHONE ? Math.max(1, side / sideMax) : Math.min(z, side / CFG.SIDE);
     const zo = Math.min(z, 1.3);                             // panels over the field only
-    G.stageW = W; G.uiZoom = z; G.sideZoom = zs;
+    const zf = TOUCH && s < 0.8 ? Math.min(1.55, 0.8 / s) : 1;      // what a stop lays over the field, and the card of a foe: sized for a finger
+    G.stageW = W; G.uiZoom = z; G.sideZoom = zs; G.fieldZoom = zf; G.touch = TOUCH;
     const st = stage.style;
     st.width = W + 'px';
-    st.setProperty('--sw', side + 'px'); st.setProperty('--z', z.toFixed(3)); st.setProperty('--zs', zs.toFixed(3)); st.setProperty('--zo', zo.toFixed(3));
-    st.transform = 'translate(-50%, -50%) scale(' + s + ')';
+    st.setProperty('--sw', side + 'px'); st.setProperty('--z', z.toFixed(3)); st.setProperty('--zs', zs.toFixed(3)); st.setProperty('--zo', zo.toFixed(3)); st.setProperty('--zf', zf.toFixed(3));
+    st.transform = 'translate(calc(-50% + ' + ((il - ir) / 2).toFixed(1) + 'px), -50%) scale(' + s + ')';
+    document.body.classList.toggle('touch', TOUCH); document.body.classList.toggle('phone', PHONE);
+    document.body.classList.toggle('big', zf > 1.01);
     document.body.classList.toggle('compact', z > 1.01);
-    document.body.classList.toggle('roomy', zs > 1.15);     // sidebars wide enough to be laid out afresh
+    document.body.classList.toggle('roomy', !PHONE && zs > 1.15);     // sidebars wide enough to be laid out afresh
     if (rotate) rotate.classList.toggle('hidden', !(fitH > fitW * 1.15 && fitW < 700));
     const q = Math.max(1, Math.min(qCap, Math.round(s * (window.devicePixelRatio || 1) * 4) / 4));
     if (q !== R.q || !R.ready) { R.setQuality(q); R.ready = true; }
@@ -14317,7 +14480,7 @@ drum() { /* the drum is part of the music now */ },
         if (game.state !== 'march') { acc = 0; break; }
       }
       if (acc > STEP * 3) acc = 0;                 // the machine cannot keep up: drop time rather than spiral
-    } else if (game.sim && game.state === 'poi') game.settle(dt);   // at a stop the ranks re-form as posts are edited; on the road nobody takes a step while the march is held or paused
+    } else if (game.sim && game.state === 'poi') game.settle(Math.min(dt, 0.034));   // (a late frame makes nobody leap) at a stop the ranks re-form as posts are edited; on the road nobody takes a step while the march is held or paused
     if (ui.auto && game.run) {
       if (!bot || botRun !== game.run) { bot = new G.Bot(game, { skill: qs.get('skill') === null ? 1 : +qs.get('skill') }); botRun = game.run; }
       if (game.state === 'march') { botT += dt; if (botT > 0.25) { botT = 0; bot.tick(); } }

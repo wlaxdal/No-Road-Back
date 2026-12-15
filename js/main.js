@@ -26,22 +26,27 @@
   function fit() {
     fitW = window.innerWidth; fitH = window.innerHeight;
     ui.cvRect = null;                                        // the field has moved in the window: measure it afresh when next needed
-    let inset = 0;                                           // a notch or rounded corner: keep clear of it on both sides
-    if (safe) { const cs = getComputedStyle(safe); inset = Math.max(parseFloat(cs.paddingLeft) || 0, parseFloat(cs.paddingRight) || 0); }
-    const w = Math.max(200, fitW - inset * 2), h = fitH;
+    let il = 0, ir = 0;                                      // a notch or rounded corner: keep clear of it, and as far clear on the other side, so both edges are straight
+    if (safe) { const cs = getComputedStyle(safe); il = ir = Math.max(parseFloat(cs.paddingLeft) || 0, parseFloat(cs.paddingRight) || 0); }
+    const w = Math.max(200, fitW - il - ir), h = fitH;
     const s = Math.min(w / CFG.STAGE_W, h / CFG.H) || 1;
-    const W = Math.round(Math.max(CFG.STAGE_W, Math.min(CFG.STAGE_MAX, w / s)) / 2) * 2;
-    const side = (W - CFG.W) / 2;
+    // a phone is longer than any monitor, and a browser's bars make its window longer still: there the stage follows it all the way
+    const W = Math.round(Math.max(CFG.STAGE_W, Math.min(TOUCH ? 2600 : CFG.STAGE_MAX, w / s)) / 2) * 2;
+    const side = (W - CFG.W) / 2, sideMax = (CFG.STAGE_MAX - CFG.W) / 2;
     const z = s < 0.8 ? Math.min(1.45, 0.8 / s) : 1;        // panels, menus, tooltips
-    const zs = PHONE ? 1 : Math.min(z, side / CFG.SIDE);     // sidebars: no wider than the room beside the field
+    // sidebars: no wider than the room beside the field. The phone build keeps the big screen's layout; past its full width it only grows.
+    const zs = PHONE ? Math.max(1, side / sideMax) : Math.min(z, side / CFG.SIDE);
     const zo = Math.min(z, 1.3);                             // panels over the field only
-    G.stageW = W; G.uiZoom = z; G.sideZoom = zs;
+    const zf = TOUCH && s < 0.8 ? Math.min(1.55, 0.8 / s) : 1;      // what a stop lays over the field, and the card of a foe: sized for a finger
+    G.stageW = W; G.uiZoom = z; G.sideZoom = zs; G.fieldZoom = zf; G.touch = TOUCH;
     const st = stage.style;
     st.width = W + 'px';
-    st.setProperty('--sw', side + 'px'); st.setProperty('--z', z.toFixed(3)); st.setProperty('--zs', zs.toFixed(3)); st.setProperty('--zo', zo.toFixed(3));
-    st.transform = 'translate(-50%, -50%) scale(' + s + ')';
+    st.setProperty('--sw', side + 'px'); st.setProperty('--z', z.toFixed(3)); st.setProperty('--zs', zs.toFixed(3)); st.setProperty('--zo', zo.toFixed(3)); st.setProperty('--zf', zf.toFixed(3));
+    st.transform = 'translate(calc(-50% + ' + ((il - ir) / 2).toFixed(1) + 'px), -50%) scale(' + s + ')';
+    document.body.classList.toggle('touch', TOUCH); document.body.classList.toggle('phone', PHONE);
+    document.body.classList.toggle('big', zf > 1.01);
     document.body.classList.toggle('compact', z > 1.01);
-    document.body.classList.toggle('roomy', zs > 1.15);     // sidebars wide enough to be laid out afresh
+    document.body.classList.toggle('roomy', !PHONE && zs > 1.15);     // sidebars wide enough to be laid out afresh
     if (rotate) rotate.classList.toggle('hidden', !(fitH > fitW * 1.15 && fitW < 700));
     const q = Math.max(1, Math.min(qCap, Math.round(s * (window.devicePixelRatio || 1) * 4) / 4));
     if (q !== R.q || !R.ready) { R.setQuality(q); R.ready = true; }
@@ -80,7 +85,7 @@
         if (game.state !== 'march') { acc = 0; break; }
       }
       if (acc > STEP * 3) acc = 0;                 // the machine cannot keep up: drop time rather than spiral
-    } else if (game.sim && game.state === 'poi') game.settle(dt);   // at a stop the ranks re-form as posts are edited; on the road nobody takes a step while the march is held or paused
+    } else if (game.sim && game.state === 'poi') game.settle(Math.min(dt, 0.034));   // (a late frame makes nobody leap) at a stop the ranks re-form as posts are edited; on the road nobody takes a step while the march is held or paused
     if (ui.auto && game.run) {
       if (!bot || botRun !== game.run) { bot = new G.Bot(game, { skill: qs.get('skill') === null ? 1 : +qs.get('skill') }); botRun = game.run; }
       if (game.state === 'march') { botT += dt; if (botT > 0.25) { botT = 0; bot.tick(); } }

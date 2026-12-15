@@ -61,7 +61,7 @@
     ballista: { custom: 'ballista', fit: 0.86, cloth: '#9a7b55', trim: '#d8c8a0' },
     monk: { cloth: '#d8902a', trim: '#7a3a1a', armor: 'sash', head: 'bald', weapon: 'fist' },
     ironbreaker: { cloth: '#6f7480', trim: '#d8a84a', armor: 'plate', head: 'dwarf', weapon: 'hammer', off: 'tower', build: 1.12 },
-    beastmaster: { cloth: '#9a6630', trim: '#e8d8b0', armor: 'fur', head: 'wild', weapon: 'javelin', back: 'quiver' },
+    beastmaster: { cloth: '#9a6630', trim: '#e8d8b0', armor: 'fur', head: 'wild', weapon: 'spear' },
     witchhunter: { cloth: '#3a3e4c', trim: '#c8b070', armor: 'leather', head: 'tricorn', weapon: 'gun', back: 'cloak' },
     runesmith: { cloth: '#3a9a94', trim: '#a8fff4', armor: 'mail', head: 'dwarf', weapon: 'staff', top: 'rune', glow: '#7ff0e4', build: 1.1 },
     // tier 4
@@ -1157,7 +1157,7 @@
     vampire: { cloth: '#3a0e1e', trim: '#c82a4a', armor: 'leather', head: 'tricorn', weapon: 'sword', back: 'cloak', skin: '#e8e0e4', eyes: '#ff4a5a', dark: 1 },
     stormlord: { cloth: '#2a4ab8', trim: '#f0f6ff', armor: 'robe', head: 'circlet', weapon: 'staff', top: 'spark', glow: '#8ab8ff', back: 'cloak' },
     dragoncannon: { custom: 'bombard', fit: 0.86, cloth: '#8a3a2a', trim: '#f0c040' },
-    beastking: { cloth: '#8a5a24', trim: '#f0e0b0', armor: 'fur', head: 'antler', weapon: 'javelin', back: 'cloak', paint: '#c83a2a' },
+    beastking: { cloth: '#8a5a24', trim: '#f0e0b0', armor: 'fur', head: 'antler', weapon: 'spear', back: 'cloak', paint: '#c83a2a' },
     oracle: { cloth: '#c8b0f0', trim: '#fff6c0', armor: 'robe', head: 'circlet', weapon: 'staff', top: 'hourglass', glow: '#e0d0ff', halo: 1 },
     deadeye: { cloth: '#2a5a4a', trim: '#c8b070', armor: 'leather', head: 'hood', weapon: 'bow', back: 'cloakquiver', long: 1 },
     juggernaut: { cloth: '#5a5e6a', trim: '#f0a040', armor: 'plate', head: 'dwarf', weapon: 'hammer', off: 'tower', build: 1.16, spikes: '#3a3e4a' },

@@ -157,6 +157,20 @@
     // Top edge of the field, in field coordinates. Soldiers stay inside the field, and a foe counts as on it once
     // inside. It sits where the march keeps it; the view may show more of the land around it (see updateCam).
     viewTop() { return this.anchor.y - CFG.ANCHOR_SY - this.cam; }
+    // Top edge of the fight. In a battle the view slides up the road after the squad, and whatever it shows is part of
+    // the fight: a foe the player can see can be seen by the soldiers too. It only grows while the battle lasts.
+    fightTop() {
+      const vt = this.viewTop();
+      if (!this.combat) {
+        // the fight is over: the edge comes back down only behind the soldiers walking home, never through them
+        if (this.fTop == null || this.fTop >= vt) return this.fTop = vt;
+        let top = vt;
+        for (let i = 0; i < this.units.length; i++) { const u = this.units[i]; if (!u.dead && u.y - 13 < top) top = u.y - 13; }
+        return this.fTop = Math.max(this.fTop, top);
+      }
+      const vis = this.anchor.y - CFG.ANCHOR_SY + CFG.H / 2 + this.pan - CFG.H / (2 * this.zoom);
+      return this.fTop = Math.min(vt, vis, this.fTop == null ? vt : this.fTop);
+    }
     // where foes come in unseen: above the field, and above as much of the road as the view shows (now, or once it settles)
     spawnTop() {
       const z = Math.min(this.zoom, this.zoomWant), c = Math.min(this.pan, this.panWant);
@@ -198,11 +212,25 @@
           // the squad in the middle, but the view's lower edge no lower than the field's (or the lowest soldier's)
           const c = Math.min((top + bot) / 2, Math.max(bot0, bot + M) - CFG.H / (2 * z)) - mid;
           this.panHold = 0;
-          if (Math.abs(c - this.panWant) > 24) this.panWant = c;       // not after every step anyone takes
+          if (Math.abs(c - this.panWant) > 6) this.panWant = c;        // not after every shuffle of a foot
         } else if ((this.panHold += 0.2) >= 1.2) this.panWant = 0;      // the fight is over: back to the march view
       }
-      if (this.zoom !== this.zoomWant) { const d = this.zoomWant - this.zoom; this.zoom = Math.abs(d) < 0.002 ? this.zoomWant : this.zoom + d * Math.min(1, dt * (d < 0 ? 4.5 : 2)); }
-      if (this.pan !== this.panWant) { const d = this.panWant - this.pan; this.pan = Math.abs(d) < 0.5 ? this.panWant : this.pan + d * Math.min(1, dt * 2.2); }
+      // The view glides: it eases into a move and out of it again (a damped spring carrying its own speed), so a
+      // target that shifts in steps never shows as a jerk.
+      if (this.zoom !== this.zoomWant || this.zoomV) {
+        this.zoom = this.glide(this.zoom, this.zoomWant, this.zoomV || 0, this.zoomWant < this.zoom ? 0.45 : 0.9, dt); this.zoomV = GV;
+        if (Math.abs(this.zoomWant - this.zoom) < 0.0005 && Math.abs(GV) < 0.002) { this.zoom = this.zoomWant; this.zoomV = 0; }
+      }
+      if (this.pan !== this.panWant || this.panV) {
+        this.pan = this.glide(this.pan, this.panWant, this.panV || 0, 0.75, dt); this.panV = GV;
+        if (Math.abs(this.panWant - this.pan) < 0.05 && Math.abs(GV) < 0.5) { this.pan = this.panWant; this.panV = 0; }
+      }
+    }
+    glide(cur, to, vel, time, dt) {
+      const w = 2 / time, x = w * dt, e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+      const ch = cur - to, tmp = (vel + w * ch) * dt;
+      GV = (vel - w * tmp) * e;
+      return to + (ch + tmp) * e;
     }
     // recompute derived stats from def + level + item + relics + afflictions (+ enemy scaling)
     recalc(u) {
@@ -234,7 +262,8 @@
           else if (c === 'melee') ok = d.range <= 60;
           else if (c === 'ranged') ok = d.range > 60;
           else if (c === 'front') ok = !!u.slot && u.slot.r <= this.frontRow;
-          else if (c === 'summon') ok = u.summon;
+          else if (c === 'beast') ok = !u.summon && d.tags.indexOf('beast') >= 0;
+          else if (c === 'reach') ok = !u.summon && d.range <= 60 && d.reach >= 20;
           else ok = false;
           if (!ok) continue;
           if (r.mod) add(r.mod);
@@ -624,7 +653,7 @@
       this.downed = [];
       for (const u of list) {
         if (!u.down) continue;
-        u.dead = false; u.down = false; u.stun = 0; u.target = null; u.idleT = 0;
+        u.dead = false; u.down = false; u.stun = 0; u.target = null; u.idleT = 0; u.riseT = 1.5;      // getting up: comrades standing on the spot are eased aside, not shoved
         this.recalc(u);
         u.hp = hpFrac ? Math.max(1, Math.min(u.maxHp, u.baseMaxHp * hpFrac)) : Math.max(1, u.maxHp * CFG.DOWN_HP);      // Smelling Salts count health before scars
         if (this.units.indexOf(u) < 0) this.units.push(u);
@@ -908,11 +937,6 @@
         if (u.team !== 0) continue;
         u.resUsed = false; u.rebirthUsed = false; u.nearDeath = false;
         if (u.avN) { u.avN = 0; this.recalc(u); }
-        if (u.def.companion && !u.summon) {
-          let has = false;
-          for (const v of this.units) if (v.owner === u && !v.dead) { has = true; break; }
-          if (!has) this.spawnSummon(u, u.def.companion, u.x + 24, u.y - 10, 0);
-        }
       }
     }
 
@@ -949,7 +973,7 @@
       const isP = u.team === 0 && u.charmT <= 0 && !u.summon;
       if (isP) {
         const sp = this.slotPos(u, TMP); u.sx = sp.x; u.sy = sp.y;
-        if (!this.combat) { u.target = null; u.idleT = 0; u.leashL = 1e9; return; }
+        if (!this.combat) { u.target = null; u.idleT = 0; u.leashL = 1e9; u.abGoal = null; return; }
       }
       const d = u.def, pref = d.prefer, foes = this.teams[1 - u.side];
       // While enemies are on the field nobody walks back to their post: every soldier presses toward the nearest
@@ -984,8 +1008,52 @@
         if (s < bs) { bs = s; best = e; bestIn = inBase; }
       }
       u.target = best;
-      if (isP) { if (!best || bestIn) u.idleT = 0; else u.idleT += 0.3; }
+      if (isP) {
+        if (!best || bestIn) u.idleT = 0; else u.idleT += 0.3;
+        // a skill that is ready comes before another plain blow: whoever is out of its reach walks into it
+        const ab = d.abils;
+        u.abGoal = ab.length && u.abT[0] <= 0.4 && u.silT <= 0 ? this.abilGoal(u, ab[0]) : null;
+      }
       if (best && u.grp && !u.grp.rel && bs < 330) u.grp.rel = true;
+    }
+
+    // Where a soldier has to stand to use a skill that is ready: near the comrade who needs the healing, or within
+    // reach of the enemy. Null when it is in reach already (or the skill is one that needs no walking).
+    abilGoal(u, a) {
+      const id = a.id, hl = AB_HEAL[id];
+      let g = null, need = 0;
+      if (hl) {
+        let bs = 1e9;
+        const al = this.teams[u.side];
+        for (let i = 0; i < al.length; i++) {
+          const v = al[i];
+          if (v === u || v.dead || v.leap || v.summon || v.def.noHeal) continue;
+          const f = v.hp / v.maxHp;
+          if (f >= hl) continue;
+          const dx = v.x - u.x, dy = v.y - u.y, sc = f + Math.sqrt(dx * dx + dy * dy) * 0.0006;
+          if (sc < bs) { bs = sc; g = v; }
+        }
+        need = (a.range || a.r * (1 + (u.m.aoe || 0))) * 0.85;
+      } else if (u.range > 60 && AB_FOE[id]) {
+        g = u.target;
+        if (!g || g.dead || !g.inF || g.invisT > 0) g = this.nearestEnemy(u, 2000);
+        if (g) need = (a.range || u.range) + g.r - 12;
+      } else if (u.range > 60 && AB_RALLY[id]) {
+        let bd = 1e12;
+        const al = this.teams[u.side];
+        for (let i = 0; i < al.length; i++) {
+          const v = al[i];
+          if (v === u || v.dead || v.summon || !v.target || v.range > 60) continue;
+          const dx = v.x - u.x, dy = v.y - u.y, d2 = dx * dx + dy * dy;
+          if (d2 < bd) { bd = d2; g = v; }
+        }
+        need = a.r * 0.6;
+      }
+      if (!g) return null;
+      const dx = g.x - u.x, dy = g.y - u.y;
+      if (dx * dx + dy * dy <= need * need) return null;
+      u.abNeed = need;
+      return g;
     }
 
     act(u, dt) {
@@ -1014,7 +1082,7 @@
             let gx = u.x + dx / d * want, gy = u.y + dy / d * want;
             const sdx = gx - u.sx, sdy = gy - u.sy, sd = Math.sqrt(sdx * sdx + sdy * sdy);
             if (sd > u.leashL) { gx = u.sx + sdx / sd * u.leashL; gy = u.sy + sdy / sd * u.leashL; }
-            const vt = this.viewTop() + 46; if (gy < vt) gy = vt;      // never out of the player's sight
+            const vt = (this.fTop == null ? this.viewTop() : this.fTop) + 46; if (gy < vt) gy = vt;      // never out of the player's sight
             dx = gx - u.x; dy = gy - u.y; d = Math.sqrt(dx * dx + dy * dy);
           }
           if (d > 3) {
@@ -1042,6 +1110,14 @@
       } else {
         const dx = an.x - u.x, dy = an.y - u.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
         if (d > 40) { mvx = dx / d * spd; mvy = dy / d * spd; }
+      }
+      const gl = u.abGoal;
+      if (gl) {
+        if (!this.combat || gl.dead || u.abT[0] > 0.4 || u.fearT > 0 || u.charmT > 0) u.abGoal = null;
+        else {
+          const dx = gl.x - u.x, dy = gl.y - u.y, d = Math.sqrt(dx * dx + dy * dy);
+          if (d > u.abNeed) { mvx = dx / d * spd; mvy = dy / d * spd; }
+        }
       }
       if (u.root > 0) { mvx = 0; mvy = 0; }
       u.moving = mvx !== 0 || mvy !== 0;
@@ -1094,6 +1170,7 @@
       if (u.charmT > 0) { u.charmT -= dt; if (u.charmT <= 0) u.target = null; }
       if (u.guardT > 0) u.guardT -= dt;
       if (u.ghostT > 0) u.ghostT -= dt;
+      if (u.riseT > 0) u.riseT -= dt;
       if (u.root > 0) u.root -= dt;
       if (u.summon) {
         // a summoned thing lasts as long as its time, its master and the battle do (hounds loosed on a quiet road wait for the next one)
@@ -1209,7 +1286,8 @@
             if (u.dead || v.dead) continue;
           }
           let mu = u.mass * (u.charge ? 4 : u.moving ? 1 : 1.8), mv = v.mass * (v.charge ? 4 : v.moving ? 1 : 1.8);
-          const ov = (rr - d) * (hostile ? 0.85 : 0.5), tot = mu + mv;
+          let ov = (rr - d) * (hostile ? 0.85 : 0.5); const tot = mu + mv;
+          if (!hostile && ov > 0.9 && (u.riseT > 0 || v.riseT > 0)) ov = 0.9;
           const pu = ov * mv / tot, pv = ov * mu / tot;
           u.x -= nx * pu; u.y -= ny * pu; v.x += nx * pv; v.y += ny * pv;
         }
@@ -1222,7 +1300,7 @@
       const us = this.units, an = this.anchor;
       this.tickBoons(dt);
       this.updateCam(dt);
-      const top = this.viewTop(), bot = an.y - CFG.ANCHOR_SY + CFG.H;
+      const top = this.fightTop(), bot = an.y - CFG.ANCHOR_SY + CFG.H;
 
       // rebuild team lists + grid, see who is on the field
       const t0 = this.teams[0], t1 = this.teams[1];
@@ -1315,6 +1393,12 @@
   }
 
   const TMP = { x: 0, y: 0 };
+  // skills a soldier will walk into reach for: the healing ones (with how hurt a comrade must be), the ones aimed at
+  // an enemy, and the ones that lift the comrades around
+  const AB_HEAL = { heal: 0.88, healpulse: 0.8, chainheal: 0.9, purify: 0.8, divine: 0.75, runeshield: 0.97 };
+  const AB_FOE = { volley: 1, aimed: 1, silence: 1, fireball: 1, frost: 1, chain: 1, roots: 1, acid: 1, meteor: 1, timewarp: 1, firerain: 1, mark: 1, drain: 1, vortex: 1, charm: 1, hex: 1, prison: 1 };
+  const AB_RALLY = { warsong: 1, bulwark: 1 };
+  let GV = 0;      // the speed glide() leaves the view with
   function segDist(px, py, ax, ay, bx, by) {
     const vx = bx - ax, vy = by - ay, wx = px - ax, wy = py - ay;
     const c1 = vx * wx + vy * wy;

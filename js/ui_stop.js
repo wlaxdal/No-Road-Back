@@ -151,6 +151,30 @@
 
   // a stop's offers arrive once, then float and glow on through every redraw a click makes: --el is how long they
   // have stood, --ph the clock their motions keep (so a redraw picks each one up where it was), --n how many there are
+  // make the live nodes under `a` match the freshly built ones under `b`, keeping every node that is already right
+  const mKey = function (e) { return e.tagName + '|' + (e.classList[0] || '') + '|' + (e.getAttribute('data-k') || ''); };
+  const mSync = function (a, b) {
+    const run = a.classList.contains('sopts') && a.className === b.className;      // a row of choices mid-animation: its clock is left running
+    const aa = a.attributes, ba = b.attributes;
+    for (let i = aa.length - 1; i >= 0; i--) { const n = aa[i].name; if (n !== 'style' && !b.hasAttribute(n)) a.removeAttribute(n); }      // a style the page put there itself (a place, a size) stays
+    for (let i = 0; i < ba.length; i++) { const n = ba[i].name, v = ba[i].value; if (run && n === 'style') continue; if (a.getAttribute(n) !== v) a.setAttribute(n, v); }
+    mKids(a, b);
+  };
+  const mKids = function (a, b) {
+    let x = a.firstChild, y = b.firstChild;
+    while (y) {
+      const yn = y.nextSibling;
+      if (!x) a.appendChild(y);
+      else {
+        const xn = x.nextSibling;
+        if (x.nodeType === 1 && y.nodeType === 1 && mKey(x) === mKey(y)) { if (!x.isEqualNode(y)) mSync(x, y); }
+        else if (!(x.nodeType === 3 && y.nodeType === 3 && x.nodeValue === y.nodeValue)) a.replaceChild(y, x);
+        x = xn;
+      }
+      y = yn;
+    }
+    while (x) { const xn = x.nextSibling; a.removeChild(x); x = xn; }
+  };
   P.optsClock = function (p, opts) {
     const now = performance.now();
     if (this.optsFor !== p) { this.optsFor = p; this.optsAt = now; }
@@ -325,11 +349,16 @@
     const sel = this.stopSel && items[this.stopSel];
     if (!sel) this.stopSel = null;
     else h += '<div class="pop">' + sel.pop + (sel.bare ? (sel.full ? '<div class="why">' + sel.full + '</div>' : '<div class="ipr">' + price(sel.cost, !sel.why) + '</div>') :
-      sel.why ? '<div class="why">' + sel.why + '</div>' : '<div class="go">Click again to ' + sel.go + (sel.cost != null ? coin(sel.cost) : '') + '</div>') + '</div>';
+      sel.why ? '<div class="why">' + sel.why + '</div>' : '<div class="go">' + (G.touch ? 'Tap' : 'Click') + ' again to ' + sel.go + (sel.cost != null ? coin(sel.cost) : '') + '</div>') + '</div>';
 
     const ov = this.el.overlay;
-    ov.innerHTML = h;
+    // A stop is drawn again after every tap, purchase and change of post. Building it all afresh each time (every picture
+    // decoded again) is a missed frame or several on a phone, just as a soldier sets off: only what has changed is touched.
+    if (!ov.firstChild || !ov.classList.contains('stop')) ov.innerHTML = h;
+    else if (h !== this.stopH) { const t = document.createElement('template'); t.innerHTML = h; mKids(ov, t.content); const pp = ov.querySelector('.pop'); if (pp) pp._placed = null; }
+    this.stopH = h;
     ov.classList.add('stop'); ov.classList.remove('hidden');
+    this.fitStop();
     ov.classList.toggle('ghost', !!this.form);
     this.panelKey = 'stop';
     this.handlers = {
@@ -430,6 +459,31 @@
     // a picture must not start the browser's own image drag: that would cancel ours
     ov.addEventListener('dragstart', function (e) { e.preventDefault(); });
   };
+  // A small touch screen: everything a stop lays over the field is drawn larger (G.fieldZoom), in the same places - the
+  // columns down the sides, the signs in a row at the top, the choices in a row below them. A row that would run into a
+  // column is drawn as large as the room beside it allows, and moved over.
+  P.fitStop = function () {
+    const ov = this.el.overlay, zf = G.fieldZoom || 1;
+    if (zf <= 1.01) return;
+    const W = CFG.W, H = CFG.H;
+    const col = function (el, org) {
+      if (!el) return 8;
+      const z = Math.min(zf, (H - 20) / (el.offsetHeight + 8));
+      el.style.transformOrigin = org; el.style.transform = 'scale(' + z.toFixed(3) + ')';
+      return 12 + el.offsetWidth * z + 12;
+    };
+    const L = col(ov.querySelector('.scol.left'), '0 0'), R = W - col(ov.querySelector('.scol.right'), '100% 0');
+    const row = function (el, w, top) {
+      const z = Math.min(zf, (R - L) / w), half = w * z / 2, cx = Math.max(L + half, Math.min(R - half, W / 2));
+      el.style.left = Math.round(cx) + 'px'; el.style.top = Math.round(top) + 'px';
+      el.style.transformOrigin = '50% 0'; el.style.transform = 'translateX(-50%) scale(' + z.toFixed(3) + ')';
+      return z;
+    };
+    const sr = ov.querySelector('.sroads'), sm = ov.querySelector('.smid');
+    let y = sm && sm.classList.contains('low') ? 150 : 128;
+    if (sr) y = 30 + (sr.offsetHeight + 14) * row(sr, sr.offsetWidth, 30) + 14;
+    if (sm) { let w = 1; for (let i = 0; i < sm.children.length; i++) w = Math.max(w, sm.children[i].offsetWidth); row(sm, w, y); }
+  };
   // put the buttons that belong to a soldier over that soldier, and the open card beside its button
   P.placeStop = function () {
     const ov = this.el.overlay, R = this.R, g = this.g;
@@ -452,7 +506,9 @@
     if (pop._placed === on && pop._z === R.zoom) return;      // measured and placed once; measuring forces a layout
     pop._placed = on; pop._z = R.zoom;
     const o = ov.getBoundingClientRect(), b = on.getBoundingClientRect(), k = o.width / ov.offsetWidth || 1;
-    const bx = (b.left - o.left) / k, by = (b.top - o.top) / k, bw = b.width / k, bh = b.height / k, pw = pop.offsetWidth, ph = pop.offsetHeight;
+    const zp = Math.min(G.fieldZoom || 1, 1.4);
+    if (zp > 1.01) { pop.style.transformOrigin = '0 0'; pop.style.transform = 'scale(' + zp.toFixed(3) + ')'; }
+    const bx = (b.left - o.left) / k, by = (b.top - o.top) / k, bw = b.width / k, bh = b.height / k, pw = pop.offsetWidth * zp, ph = pop.offsetHeight * zp;
     let x = bx + bw / 2 - pw / 2, y = by + bh + 8;
     const side = on.closest('.scol.left') ? 1 : on.closest('.scol.right') ? -1 : 0;
     if (side) { x = side > 0 ? bx + bw + 10 : bx - pw - 10; y = Math.min(by, ov.offsetHeight - ph - 8); }      // beside a column, not over it

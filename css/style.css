@@ -771,6 +771,20 @@ h3.ih { display: flex; align-items: center; gap: 9px; }
 #rotate { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; background: var(--ink1); }
 #rotate b { display: block; font: 700 23px var(--serif); color: var(--brass2); margin-bottom: 8px; }
 #rotate span { color: var(--dim); font-size: 15px; }
+/* a small touch screen (body.big): what is read and tapped over the field is drawn larger (--zf; the parts of a stop by fitStop in ui_stop.js) */
+body.big #unitinfo { transform: scale(var(--zf)); transform-origin: 0 100%; max-height: calc(690px / var(--zf)); }
+body.big #stoplabel { top: 68%; transform: translate(-50%, -50%) scale(1.35); }      /* the signs and the choices have the upper field: the banner unfurls below them, at every stop */
+/* a row of choices beside a column of wares cannot grow as far as the rest, so its words are set larger to begin with */
+body.big .fb.act { padding: 8px 9px 9px 8px; gap: 7px; }
+body.big .fb.act img, body.big .fb.act .gl { width: 32px !important; height: 32px !important; }
+body.big .fb.act .at b { font-size: 16px; }
+body.big .fb.act .at i, body.big .fb.act .at .pos, body.big .fb.act .at .neg { font-size: 14px; line-height: 1.22; }
+body.big .scap { font-size: 15px; } body.big .fb.pill { font-size: 16px; padding: 9px 20px 10px; }
+/* the phone build's sidebars: the squad count and the renown bar, as easy to read as the purse */
+body.phone #squadhead { gap: 10px; padding: 1px 2px; }
+body.phone #capv { font-size: 19px; gap: 6px; } body.phone #capv b { font-size: 23px; } body.phone #capv .cico { width: 22px; height: 22px; }
+body.phone #renbox { height: 26px; border-radius: 13px; } body.phone #renfill { border-radius: 12px; }
+body.phone #renownv { font-size: 17px; gap: 5px; } body.phone #renownv .ico { width: 16px; height: 16px; }
 /* wide small screens (body.roomy): the sidebars get wider and everything in them a little taller to tap, so they are packed tighter */
 body.roomy .side { gap: 5px; padding: 6px; overflow-y: auto; touch-action: pan-y; }
 body.roomy .sbox { padding: 5px; }

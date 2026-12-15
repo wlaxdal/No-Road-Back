@@ -19,7 +19,7 @@
   const cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
 
   // why an item cannot be used right now (see Game.itemBlock)
-  const MKEYS = ['atk', 'abil', 'dot', 'sum', 'oth'];
+  const MKEYS = ['atk', 'abil', 'dot', 'oth'];
   const MCOL = { atk: '#e8c15a', abil: '#5aa8e8', dot: '#e8744a', sum: '#b98cf0', oth: '#9aa0b0' };
   const MNAME = { atk: 'Attacks', abil: 'Abilities', dot: 'Burn and poison', sum: 'Summons', oth: 'Thorns and other' };
   const MSHORT = { atk: 'Attack', abil: 'Ability', dot: 'Burn/poison', sum: 'Summon', oth: 'Other' };
@@ -106,7 +106,6 @@
     if (d.avenge) t.push(['Take up the sword', '+' + pct(d.avenge.dmg) + ' damage, +' + pct(d.avenge.as) + ' attack speed per ally fallen this battle' + (u.avN ? ' (now ' + u.avN + '/' + d.avenge.max + ')' : ' (max ' + d.avenge.max + ')')]);
     if (d.income) t.push(['Requisition', '+' + d.income + ' gold after each battle']);
     if (d.grow) t.push(['Promising', 'becomes a ' + G.UNITS[d.grow.into].name + ' after ' + d.grow.legs + ' stages' + (u.team === 0 && !u.summon ? ' (' + Math.max(0, d.grow.legs - u.grown) + ' left)' : '')]);
-    if (d.companion) t.push(['Companion', 'a ' + G.UNITS[d.companion].name + ' fights at its side']);
     if (d.resurrect) t.push(['Intercession', 'once a battle, saves a dying ally']);
     if (d.rebirth) t.push(['Rebirth', 'once a battle, rises again in flame']);
     if (d.noHeal) t.push(['Unliving', 'cannot be healed']);
@@ -461,8 +460,11 @@
       let u = this.sel;
       if (u && ((u.dead && !u.down) || (u.team === 0 && !u.summon && g.run.roster.indexOf(u) < 0))) { this.select(null); return; }
       if (this.form && !this.canForm()) { this.form = false; ui.form = false; this.el.formhint.classList.add('hidden'); }
-      const h = u ? unitTip(g, u) : '';
-      if (h !== this.selH) { this.selH = h; this.el.info.innerHTML = h; this.el.info.classList.toggle('hidden', !u); }
+      // under a finger one of your own shows its card beside the squad list, where a tap on its portrait shows it; only a foe has the card at the foot of the field
+      const pin = u && G.touch && u.team === 0 && !u.summon ? 'unit:' + u.id : null;
+      if (pin !== this.pinKey) { const old = this.pinKey; this.pinKey = pin; if (pin || this.tipKey === old) this.showTip(null); }
+      const h = u && !pin ? unitTip(g, u) : '';
+      if (h !== this.selH) { this.selH = h; this.el.info.innerHTML = h; this.el.info.classList.toggle('hidden', !h); }
     }
 
     // ------------------------------------------------------------------ pointer: tooltips in the sidebars, clicks on the field
@@ -539,7 +541,7 @@
           const tot = o.atk + o.abil + o.dot + o.sum + o.oth;
           const line = function (k) { const v = o[k]; return v > 0.5 ? '<div class="mrow"><span><i style="background:' + MCOL[k] + '"></i>' + MNAME[k] + '</span><b>' + fmt(v) + '</b><em>' + (tot ? Math.round(v / tot * 100) : 0) + '%</em></div>' : ''; };
           return '<div class="tsub">' + t + (u ? ' &middot; ' + Math.round(o.t) + 's fighting' : '') + '</div>' +
-            '<div class="mrow tot"><span>Damage dealt</span><b>' + fmt(tot) + '</b><em></em></div>' + line('atk') + line('abil') + line('dot') + line('sum') + line('oth') +
+            '<div class="mrow tot"><span>Damage dealt</span><b>' + fmt(tot) + '</b><em></em></div>' + line('atk') + line('abil') + line('dot') + line('oth') +
             '<div class="mrow"><span><i style="background:#58d068"></i>Healing done</span><b>' + fmt(o.heal) + '</b><em></em></div>' +
             (u ? '<div class="mrow"><span><i style="background:#e85040"></i>Damage taken</span><b>' + fmt(o.taken) + '</b><em></em></div>' : '');
         };
@@ -574,6 +576,8 @@
     }
     showTip(key) {
       const tip = this.el.tip;
+      let pinned = false;
+      if (this.pinKey && (!key || key === this.pinKey)) { key = this.R.ui.drag ? null : this.pinKey; pinned = !!key; }      // the selected soldier's card stays up, but out of the way of a drag
       if (key !== this.tipKey) { this.tipKey = key; this.R.ui.hoverU = null; }
       if (!key) { if (!tip.classList.contains('hidden')) tip.classList.add('hidden'); return; }
       const h = this.tipHtml(key);
@@ -586,6 +590,10 @@
       const mx = (this.px - rc.left) / s, my = (this.py - rc.top) / s;
       const tr = tip.getBoundingClientRect(), w = tr.width / s, hh = tr.height / s;
       let x = mx + 16, y = my + 14;
+      if (pinned) {                                 // beside the squad list, level with the soldier's portrait
+        const c = this.el.roster.querySelector('[data-u="' + key.slice(5) + '"]'), cr = c ? c.getBoundingClientRect() : null;
+        x = (SW - CFG.W) / 2 + 8; y = cr ? (cr.top - rc.top) / s : 80;
+      }
       if (x + w > SW - 6) x = mx - w - 14;
       if (x < 6) x = 6;
       if (y + hh > CFG.H - 6) y = Math.max(6, CFG.H - 6 - hh);
