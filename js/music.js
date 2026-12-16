@@ -716,36 +716,64 @@
     });
     return t;
   }
-  // each new track's level, so that it sits with what its scenario played before (ear-weighted, measured with MusicCheck in
-  // music.html the second time round): lands with the first band's land tracks, title with its title tracks, fights with its
-  // fights, lords with To Arms and the lord's drums; stops 3 dB, defeat 4 dB, nights 1.5 dB and a lord's fall 1 dB under the lands
+  // Each track's level, the first band's too, so that every track of a scenario is as loud as the others. Measured with
+  // MusicCheck in music.html, each played once through: its loudness the mean of two weighings, as loudness meters weigh it
+  // and as ears do at a quiet volume (deep notes counting for much less), brought to what the first band played on average
+  // (the power mean): lands to its land tracks, the title screen to its title tracks, fights to its fights, lords to To Arms
+  // with the lord's drums; nights 1.5 dB, a lord's fall 1 dB, stops 3 dB and defeat 4 dB under the lands. The title tune,
+  // quietly (defeat_asnow: the chords of No Road Back, the title track kept, alone) as quiet as the first band's was after a
+  // defeat, some 10 dB under the other defeat tracks
   const TRIM = {
-    title_1001: 0.52, title_1002: 0.6, title_1003: 0.35, title_1004: 0.31, title_1005: 0.35,
-    greenwood_1011: 0.74, greenwood_1012: 0.62, greenwood_1013: 0.73, greenwood_1014: 0.39, greenwood_1015: 0.85,
-    gloomweald_1021: 1.62, gloomweald_1022: 0.5, gloomweald_1023: 0.42, gloomweald_1024: 0.5, gloomweald_1025: 0.48,
-    mire_1031: 0.43, mire_1032: 0.35, mire_1033: 0.51, mire_1034: 0.65, mire_1035: 0.54,
-    barrow_1041: 0.67, barrow_1042: 0.72, barrow_1043: 0.38, barrow_1044: 0.46, barrow_1045: 0.36,
-    frostpeak_1051: 1.4, frostpeak_1052: 0.66, frostpeak_1053: 0.56, frostpeak_1054: 0.74, frostpeak_1055: 0.42,
-    ashen_1061: 0.89, ashen_1062: 0.45, ashen_1064: 0.53, ashen_1065: 0.66,
-    blight_1071: 0.9, blight_1072: 0.39, blight_1073: 0.72, blight_1074: 0.36, blight_1075: 1.55,
-    coast_1082: 0.52, coast_1083: 0.84, coast_1085: 0.44,
-    sporewood_1091: 0.47, sporewood_1092: 1.48, sporewood_1093: 0.58, sporewood_1094: 0.37,
-    steppe_1102: 0.51, steppe_1103: 0.54, steppe_1104: 0.72, steppe_1105: 0.74,
-    ruins_1112: 0.35, ruins_1113: 0.5, ruins_1114: 0.71, ruins_1115: 0.9,
-    dunes_1121: 0.56, dunes_1122: 0.52, dunes_1123: 0.68, dunes_1124: 0.52, dunes_1125: 0.47,
-    peaks_1131: 0.64, peaks_1132: 0.74, peaks_1133: 0.44, peaks_1134: 0.74, peaks_1135: 0.39,
-    garden_1142: 0.6, garden_1143: 1.26, garden_1144: 0.44, garden_1145: 0.47,
-    night_1151: 0.39, night_1152: 0.3, night_1153: 0.39, night_1154: 0.38, night_1155: 0.31,
-    stop_1161: 0.25, stop_1162: 0.3, stop_1163: 0.86, stop_1165: 0.27,
-    battle_1172: 0.75, battle_1173: 1.33, battle_1174: 1.33,
-    lord_1181: 1.53, lord_1182: 1.19, lord_1183: 1.78, lord_1184: 1.27, lord_1185: 1.13,
-    victory_1191: 0.81, victory_1192: 0.68, victory_1193: 0.35, victory_1194: 0.6, victory_1195: 0.63,
-    defeat_1201: 0.49, defeat_1202: 0.25, defeat_1203: 0.28, defeat_1204: 0.25 };
+    title: 1.46, title_11: 0.887, title_12: 1.84, title_13: 1.39, title_14: 0.639, title_1001: 1, title_1002: 0.678, title_1003: 0.86, title_1004: 0.668, title_1005: 0.54,
+    greenwood: 0.695, greenwood_25: 1.41, greenwood_22: 1.76, greenwood_23: 0.949, greenwood_24: 0.645, greenwood_1011: 0.969, greenwood_1012: 0.672, greenwood_1013: 0.791, greenwood_1014: 0.52, greenwood_1015: 0.964,
+    gloomweald: 0.653, gloomweald_31: 2.08, gloomweald_32: 0.999, gloomweald_33: 0.623, gloomweald_34: 0.737, gloomweald_1021: 1.84, gloomweald_1022: 0.629, gloomweald_1023: 0.877, gloomweald_1024: 0.539, gloomweald_1025: 0.985,
+    mire: 0.836, mire_41: 0.933, mire_42: 1.52, mire_43: 0.724, mire_44: 1.57, mire_1031: 0.636, mire_1032: 0.577, mire_1033: 0.51, mire_1034: 0.856, mire_1035: 0.653,
+    barrow: 1.04, barrow_51: 1.33, barrow_52: 1.5, barrow_53: 1.01, barrow_54: 1.51, barrow_1041: 0.838, barrow_1042: 0.976, barrow_1043: 0.732, barrow_1044: 0.886, barrow_1045: 0.505,
+    frostpeak: 1.64, frostpeak_61: 0.62, frostpeak_62: 1.53, frostpeak_63: 1.51, frostpeak_64: 1.1, frostpeak_1051: 1.63, frostpeak_1052: 1.08, frostpeak_1053: 0.586, frostpeak_1054: 1.32, frostpeak_1055: 0.547,
+    ashen: 1.45, ashen_71: 1.47, ashen_72: 0.728, ashen_73: 1.1, ashen_74: 2.11, ashen_1061: 1.25, ashen_1062: 0.569, ashen_1063: 1.46, ashen_1064: 0.637, ashen_1065: 0.875,
+    blight: 1.57, blight_81: 1.58, blight_82: 0.982, blight_83: 0.623, blight_84: 1.65, blight_1071: 1.04, blight_1072: 0.814, blight_1073: 0.916, blight_1074: 0.587, blight_1075: 1.86,
+    coast: 0.616, coast_101: 0.695, coast_102: 1.71, coast_103: 1.15, coast_1081: 1.12, coast_1082: 0.547, coast_1083: 0.894, coast_1084: 1.03, coast_1085: 0.607,
+    sporewood: 1.71, sporewood_111: 0.922, sporewood_112: 1.49, sporewood_113: 0.642, sporewood_1091: 1.01, sporewood_1092: 1.58, sporewood_1093: 0.563, sporewood_1094: 0.913, sporewood_1095: 1.44,
+    steppe: 1.78, steppe_121: 1.43, steppe_122: 0.656, steppe_123: 1.73, steppe_1101: 1.19, steppe_1102: 0.531, steppe_1103: 0.938, steppe_1104: 0.821, steppe_1105: 0.998,
+    ruins: 1.84, ruins_131: 1.51, ruins_132: 1.98, ruins_133: 1.55, ruins_1111: 1.44, ruins_1112: 0.894, ruins_1113: 1.15, ruins_1114: 0.853, ruins_1115: 1.35,
+    dunes: 0.664, dunes_141: 0.999, dunes_142: 1.88, dunes_143: 1.49, dunes_1121: 0.705, dunes_1122: 0.597, dunes_1123: 1.01, dunes_1124: 0.628, dunes_1125: 1.03,
+    peaks: 1.32, peaks_151: 1.51, peaks_152: 0.683, peaks_153: 1.57, peaks_1131: 0.93, peaks_1132: 1.15, peaks_1133: 0.721, peaks_1134: 0.998, peaks_1135: 0.677,
+    garden: 1.48, garden_161: 1.49, garden_162: 0.749, garden_163: 0.891, garden_1141: 1.24, garden_1142: 0.673, garden_1143: 1.32, garden_1144: 0.607, garden_1145: 0.932,
+    night_1151: 0.547, night_1152: 0.5, night_1153: 0.924, night_1154: 1, night_1155: 0.435,
+    stop_1161: 0.343, stop_1162: 0.421, stop_1163: 0.895, stop_1164: 1.11, stop_1165: 0.5,
+    battle: 1.03, battle_91: 0.965, battle_92: 0.988, battle_93: 1.01, battle_94: 1.01, battle_1171: 0.971, battle_1172: 0.812, battle_1173: 1.1, battle_1174: 0.82, battle_1175: 0.86,
+    lord_asnow: 1, lord_1181: 1.42, lord_1182: 1.15, lord_1183: 1.84, lord_1184: 1.72, lord_1185: 1.35,
+    victory_1191: 0.979, victory_1192: 0.817, victory_1193: 0.571, victory_1194: 0.786, victory_1195: 0.652,
+    defeat_1201: 0.602, defeat_1202: 0.322, defeat_1203: 0.558, defeat_1204: 0.422, defeat_1205: 1.24, defeat_asnow: 2.28 };
+  // a quiet opening raised (dB: the introduction, then each time round; see lifted() below) to 5 dB under the rest of its
+  // track, by 9 dB at most, so that a track does not begin all but unheard under the game (measured as TRIM is)
+  const LIFT = {
+    title_1001: [9, 2], title_1002: [9], title_1003: [9], title_1004: [6.5], title_1005: [9, 9],
+    greenwood_1011: [4.5], greenwood_1012: [4], greenwood_1013: [9], greenwood_1014: [9],
+    gloomweald_1021: [3.5], gloomweald_1022: [8, 1.5], gloomweald_1023: [9], gloomweald_1024: [8.5], gloomweald_1025: [9, 1.5],
+    mire_1031: [9, 9], mire_1033: [8.5, 2], mire_1034: [2.5], mire_1035: [9, 1.5],
+    barrow_1041: [2.5], barrow_1042: [2, 0.5], barrow_1043: [6.5], barrow_1044: [9, 9], barrow_1045: [9],
+    frostpeak_1051: [1.5], frostpeak_1052: [7.5], frostpeak_1053: [6], frostpeak_1054: [4], frostpeak_1055: [9],
+    ashen_1061: [2.5], ashen_1062: [3], ashen_1064: [8.5, 1.5], ashen_1065: [2],
+    blight_1071: [4.5], blight_1072: [9], blight_1073: [3], blight_1075: [3],
+    coast_1081: [9], coast_1082: [9], coast_1084: [2], coast_1085: [9, 9],
+    sporewood_1091: [9, 9], sporewood_1092: [5.5], sporewood_1093: [8], sporewood_1095: [4.5],
+    steppe_1102: [9], steppe_1104: [5.5], steppe_1105: [9],
+    ruins_1111: [7.5], ruins_1112: [7.5], ruins_1113: [9, 9], ruins_1114: [9], ruins_1115: [2],
+    dunes_1121: [7.5], dunes_1122: [9], dunes_1123: [1, 1], dunes_1124: [5], dunes_1125: [9, 9],
+    peaks_1131: [9, 2], peaks_1133: [9, 9], peaks_1134: [3], peaks_1135: [9],
+    garden_1142: [9], garden_1143: [5.5], garden_1144: [9], garden_1145: [9, 9],
+    night_1151: [9], night_1153: [9, 8.5], night_1154: [9], night_1155: [9],
+    stop_1161: [9], stop_1162: [9], stop_1163: [2.5], stop_1164: [2.5], stop_1165: [9],
+    battle_1174: [8], battle_1175: [5],
+    lord_1181: [9], lord_1182: [1.5],
+    victory_1191: [3.5], victory_1192: [4.5], victory_1193: [7.5], victory_1194: [6.5], victory_1195: [9],
+    defeat_1201: [3, 0.5], defeat_1202: [9, 9], defeat_1203: [9, 1], defeat_1204: [9], defeat_1205: [4] };
   const LV_TITLE = { p: 0.8, b: 0.35, L: 0.8, C: 0.8, d: 0 }, LV_LAND = { p: 0.5, b: 0.6, L: 0.8, C: 0.8, d: 1 };   // how the first band mixed itself
   function oldTune(id, name, scn, src, A2, B2, seed) {
     const s = ST.band(src);
     return finish({ id: id, name: name, scn: scn, cur: 1, label: s.label, root: src.root, scale: src.scale, bpm: src.bpm, prog: src.prog, m: 8, gr: GR[8], intro: 0, im: '', pm: s.pm, parts: s.parts,
-      A: A2, B: B2, lv: scn === 'title' ? LV_TITLE : LV_LAND, seed: seed || 0, lead: src.lead });
+      A: A2, B: B2, lv: scn === 'title' ? LV_TITLE : LV_LAND, seed: seed || 0, lead: src.lead, g: TRIM[id] || 1 });
   }
   for (const k in TUNES) { const t = TUNES[k]; add(oldTune(k, NAMES[k], k, t, bars(t.a), bars(t.b))); }
   RECIPES.forEach(function (r) {
@@ -754,7 +782,7 @@
   });
   function oldFight(id, name, scn, f, A2, B2, lord) {
     const s = ST.fight({ kick: f.kick, ost: f.ost, lord: lord });
-    return finish({ id: id, name: name, scn: scn, cur: 1, label: s.label, key: 'land', bpm: lord ? 1.44 : 1.34, prog: f.prog, m: 8, gr: GR[8], intro: 0, im: '', pm: s.pm, parts: s.parts, A: A2, B: B2 });
+    return finish({ id: id, name: name, scn: scn, cur: 1, label: s.label, key: 'land', bpm: lord ? 1.44 : 1.34, prog: f.prog, m: 8, gr: GR[8], intro: 0, im: '', pm: s.pm, parts: s.parts, A: A2, B: B2, g: TRIM[id] || 1 });
   }
   add(oldFight('battle', 'To Arms', 'battle', FIGHT, bars(FIGHT.a), bars(FIGHT.b)));
   FIGHTS.forEach(function (r) { const m = composeOld(r[1], 'stab', r[4], 0, true); add(oldFight('battle_' + r[4], r[0], 'battle', { prog: r[1], ost: r[2], kick: r[3] }, bars(m[0]), bars(m[1]))); });
@@ -764,12 +792,14 @@
   add({ id: 'stop_asnow', name: 'The land\'s tune, softer', scn: 'stop', cur: 1, follow: 'land', mix: SOFT, tempo: 0.9, note: 'The land\'s own track, quieter and without drums, as at stops now' });
   add({ id: 'night_asnow', name: 'The land\'s tune', scn: 'night', cur: 1, follow: 'land', note: 'The land\'s own track, as on night roads now' });
   add({ id: 'victory_asnow', name: 'The land\'s tune, softer', scn: 'victory', cur: 1, follow: 'land', mix: SOFT, tempo: 0.9, note: 'The land\'s own track, softer, as at the sanctuary after a lord now' });
-  add({ id: 'defeat_asnow', name: 'The title tune, quietly', scn: 'defeat', cur: 1, follow: 'title', mix: { p: 0.45, b: 0, L: 0, C: 0, d: 0 }, tempo: 0.8, note: 'The chords of a first title track alone, slower, as after a defeat now' });
-  // and the new ones, each brought to its scenario's loudness (TRIM, below)
+  // (alone: only the parts in its mix play, from the first bar to the last)
+  add({ id: 'defeat_asnow', name: 'The title tune, quietly', scn: 'defeat', cur: 1, follow: 'title', mix: { p: 0.45 }, alone: 1, tempo: 0.8, g: TRIM.defeat_asnow, note: 'The title screen\'s track, its chords alone and slower, as after a defeat now' });
+  // and the new ones, each brought to its scenario's loudness (TRIM, above), a quiet opening raised (LIFT)
   NEW.forEach(function (r) {
     const o = r[8] || {}, s = ST[r[2]](o), root = typeof r[3] === 'number' ? r[3] : KEY[r[3]];
     const t = { id: r[0] + '_' + r[7], name: r[1], scn: r[0], label: s.label, root: root, scale: r[4], bpm: r[5], prog: r[6], seed: r[7],
-      m: s.m, gr: s.gr, sw: o.sw || 0, intro: o.intro !== undefined ? o.intro : (s.intro || 0), im: s.im || '', pm: s.pm, parts: s.parts, g: (o.g || 1) * (TRIM[r[0] + '_' + r[7]] || 1) };
+      m: s.m, gr: s.gr, sw: o.sw || 0, intro: o.intro !== undefined ? o.intro : (s.intro || 0), im: s.im || '', pm: s.pm, parts: s.parts, g: (o.g || 1) * (TRIM[r[0] + '_' + r[7]] || 1),
+      lift: LIFT[r[0] + '_' + r[7]] || null };
     const tu = writeTune({ prog: t.prog, m: t.m, gr: t.gr, seed: t.seed, dens: o.dens || s.dens || 'm', dens2: o.dens2 || s.dens2, lo: s.lo !== undefined ? s.lo : -3, hi: s.hi || 9, free: s.free || 0,
       pent: o.pent ? PENT(t.scale) : null, leap: o.leap !== undefined ? o.leap : LEAP[r[2]] || 0, shape: o.shape || SHAPE[r[2]] });
     t.A = tu[0]; t.B = tu[1];
@@ -836,13 +866,13 @@
   // a player: one track on one deck, and where it has got to
   function start(M, t, scn, deck, at, o, now) {
     let src = t, tr = t;
-    if (t.follow) {    // a choice that plays another track (as the first band did): the land's own, or a first title track
+    if (t.follow) {    // a choice that plays another track (as the first band did): the land's own, or the title screen's
       src = t;
       if (t.follow === 'land') { const sv = M.saved[M.biome]; tr = sv ? sv.tr : M.land && M.land.scn === M.biome ? M.land : pickTrack(ISLAND[M.biome] ? M.biome : 'greenwood'); if (!o.bar && sv) o.bar = sv.bar; }
-      else { const old = ALL.title.filter(function (x) { return x.cur; }); tr = old[Math.floor(Math.random() * old.length)]; }
+      else { const sv = M.saved.title; tr = sv ? sv.tr : pickTrack('title'); }
     }
     const key = tr.key === 'land' ? (M.land || BYID[M.biome] || BYID.greenwood) : tr;
-    const P = { src: src, tr: tr, scn: scn, deck: deck, t: at, bar: o.bar || 0, step: 0, held: !!o.held, fresh: true, dim: 1, mix: src.mix || null,
+    const P = { src: src, tr: tr, scn: scn, deck: deck, t: at, bar: o.bar || 0, step: 0, held: !!o.held, fresh: true, dim: 1, mix: src.mix || null, alone: src.alone ? Object.keys(src.mix).join('') : '',
       root: key.root, sc: SCALE[key.scale] || SCALE.aeol, vc: {}, vk: {}, gv: {}, o: {}, ko: {} };
     P.bpm = tr.key === 'land' ? clamp(key.bpm * tr.bpm, 96, 173) : tr.bpm * (src.tempo || 1);
     P.sd = 30 / P.bpm;
@@ -992,6 +1022,17 @@
     },
     acc: function (A, P, pt, x) { if (x.pass > 0 && x.pb === 0 && x.step === 0) A.hit(pt.kind, 0, pt.v * x.lv); }
   };
+  // A quiet opening, lifted: tr.lift is how many dB the introduction and the first times round are raised (every part
+  // playing in each), so a track does not begin all but unheard. A part carried on from the section before eases down to
+  // its new level over the first two bars, as the parts joining it come in.
+  function lifted(tr, pass, inBar, s8, k) {
+    const L = tr.lift, it = tr.intro ? 1 : 0, s = pass < 0 ? 0 : pass + it, now = L[s] || 0;
+    if (s > 0 && inBar < 2) {
+      const before = L[s - 1] || 0, p = s - 1 - it, mask = p < 0 ? tr.im : tr.pm[p < 4 ? p : 2 + (p % 2)];
+      if (before > now && mask.indexOf(k) >= 0) return Math.pow(10, (before + (now - before) * (inBar + s8 / tr.m) / 2) / 20);
+    }
+    return now ? Math.pow(10, now / 20) : 1;
+  }
   function step(A, M, P) {
     const tr = P.tr, m = tr.m, intro = tr.intro || 0;
     let pass = -1, pb;
@@ -1001,10 +1042,11 @@
     const x = X; x.pb = pb; x.pass = pass; x.pk = pass < 4 ? pass : 2 + (pass % 2); x.step = P.step; x.m = m; x.sd = P.sd; x.half = tr.half; x.first = P.fresh; x.strong = tr.sp.indexOf(P.step) >= 0;
     x.ch = chordAt(tr.prog, pb, P.step, m); x.nch = chordAt(tr.prog, (pb + 1) % 8, 0, m);
     A.t0 = P.t + (tr.sw && P.step % 2 ? tr.sw * P.sd : 0) - M.c.currentTime;
-    const mask = pass < 0 ? tr.im : tr.pm[x.pk], g = (tr.g || 1) * (P.src !== tr && P.src.g || 1);   // a track's own level, and that of the choice that plays it
+    const mask = P.alone || (pass < 0 ? tr.im : tr.pm[x.pk]), g = (tr.g || 1) * (P.src !== tr && P.src.g || 1);   // a track's own level, and that of the choice that plays it
     for (const pt of tr.parts) {
       if (mask.indexOf(pt.k) < 0) continue;
-      const lv = (tr.lv && tr.lv[pt.k] !== undefined ? tr.lv[pt.k] : 1) * (P.mix && P.mix[pt.k] !== undefined ? P.mix[pt.k] : 1) * g;
+      const lv = (tr.lv && tr.lv[pt.k] !== undefined ? tr.lv[pt.k] : 1) * (P.mix && P.mix[pt.k] !== undefined ? P.mix[pt.k] : 1) * g
+        * (tr.lift && !P.alone ? lifted(tr, pass, pass < 0 ? P.bar : pb, P.step, pt.k) : 1);
       if (!(lv > 0)) continue;
       A.out = P.deck.ch[pt.ch || TCH[pt.t]]; x.lv = lv;
       PL[pt.t](A, P, pt, x);

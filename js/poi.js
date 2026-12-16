@@ -202,8 +202,8 @@
     const run = this.run, c = pool.filter(id => !this.hasRelic(id));
     return run.rng.sample(c, Math.min(n, c.length)).map(id => ({ id: id, price: Math.round(this.relicBase(run.legsDone) * run.rng.range(0.93, 1.07)), sold: false }));
   };
-  // what a relic for sale costs now: a Fence's Token takes a quarter off
-  P.relicPrice = function (o) { return Math.round(o.price * Math.max(0.5, 1 + this.g('relicCost'))); };
+  // what a relic for sale costs
+  P.relicPrice = function (o) { return o.price; };
   // four things on the rug: anything at the trading post, what keeps soldiers alive at the healer's, what kills at a shrine
   P.shopCons = function (kind) {
     return this.rollCons([null, null, null, null], 0.85, 1, null, c => kind === 'mix' || c.cat === kind);

@@ -117,6 +117,7 @@
   // relics of desperate hours, and of the satchel
   relic('horn_thunder', { name: 'Grudge-Keeper\'s Tally', desc: 'Scarred soldiers hit harder: +3% damage for every 4% of health lost to scars.', g: { grudge: 0.75 } });
   relic('aegis_standard', { name: 'Cornered Wolf Pelt', desc: 'Soldiers below half health deal +20% damage.', g: { cornered: 0.2 } });
+  relic('fence_token', { name: 'Cairn of the Fallen', desc: '+2% attack damage for every soldier fallen this run (to +24%).', g: { fallen: 0.02 } });   // in the Fence's Token's place (and id)
   relic('drill_whistle', { name: 'Deep Pockets', desc: 'Shops charge 20% less for items and supplies.', g: { consCost: -0.2 }, coin: 1 });
   // more places in the column
   relic('heralds_tabard', { name: 'Herald\'s Tabard', desc: '+1 squad capacity. The renown bar needs 25% less to fill.', g: { cap: 1, renownLess: 0.25 } });
@@ -124,7 +125,6 @@
   // gold: the moneylender sells these, and no other stop does
   relic('highway_map', { name: 'Highwayman\'s Map', desc: '+40% gold on Perilous Roads.', g: { perilGold: 0.4 }, coin: 1 });
   relic('miser_chest', { name: 'Miser\'s Strongbox', desc: '+1% damage per 25 gold carried (to +20%).', g: { miser: 0.01 }, coin: 1, grows: 1 });
-  relic('fence_token', { name: 'Fence\'s Token', desc: 'Relics for sale cost 25% less.', g: { relicCost: -0.25 }, coin: 1 });
   // investments: weak now, strong later. Only the moneylender sells them. All but the vault grow with every road
   // carried, as INVEST_GROW (below) says.
   relic('world_seed', { name: 'Seed of the World Tree', kind: 'invest', desc: '-10% max health now. Grows +2.5% max health every road (to +50%).', grows: 1 });
@@ -213,6 +213,7 @@
       case 'mercy_bell': return { mod: { as: Math.min(0.27, 0.015 * c) }, now: '+' + (Math.min(0.27, 0.015 * c) * 100).toFixed(1).replace('.0', '') + '% attack speed' };
       case 'conq_levy': { const n = Math.min(3, inst.k || 0); return { g: { cap: n }, now: '+' + n + ' squad capacity' }; }
       case 'miser_chest': return { g: d.g, now: '+' + Math.min(20, Math.floor(((run && run.gold) || 0) / 25)) + '% damage' };
+      case 'fence_token': return { g: d.g, now: '+' + Math.round(Math.min(0.24, d.g.fallen * ((run && run.fallen) || []).length) * 100) + '% attack damage' };
       case 'pact_iron': return { mod: { dmg: c >= d.timer ? 0.14 : -0.15 } };
       case 'pact_flesh': return { mod: { hp: c >= d.timer ? 0.17 : -0.15 } };
       case 'pact_meek': return c >= d.timer ? { g: { cap: 2 } } : { mod: { hp: -0.08, dmg: -0.08 } };

@@ -59,7 +59,7 @@
     }
     reset() { this.lord = null; this.hold = false; this.lastScroll = null; this.flashT = 0; this.ui.hoverU = null; this.parts.length = 0; this.warns.length = 0; this.tiles = {}; this.tileOrder = []; this.amb.length = 0; this.shake = 0; }
     warn(side) { for (const w of this.warns) if (w.side === side) { w.t = 2.6; return; } this.warns.push({ side, t: 2.6 }); }
-    biomeCard(b) { this.card = { name: b.name, sub: b.sub, t: 0 }; this.tiles = {}; this.tileOrder = []; this.amb.length = 0; this.wx = null; this.siteCache = {}; this.siteOrder = []; }
+    biomeCard(b) { this.card = { name: b.name, t: 0 }; this.tiles = {}; this.tileOrder = []; this.amb.length = 0; this.wx = null; this.siteCache = {}; this.siteOrder = []; }
     titleCard(name, sub, low, delay) { this.card = { name, sub, t: -(delay || 0), low: !!low }; }      // delay: seconds before it shows
     // the lord of a land does not simply walk on: when it comes into sight the fight holds its breath for a moment
     lordEnter(u, sub, col, onRoar) { this.lord = { u, sub, col: col || '#ff7a50', onRoar, t: -1, wait: 0, roared: false }; }
@@ -760,7 +760,7 @@
       const T = 3.4;
       if (c.t >= T) { this.card = null; return; }
       const a = c.t < 0.5 ? c.t / 0.5 : c.t > T - 0.8 ? (T - c.t) / 0.8 : 1;
-      const W = CFG.W, low = !!c.low, top = low ? 562 : 248, h = low ? 80 : 154, mid = W / 2;
+      const W = CFG.W, low = !!c.low, sub = !!c.sub, h = low ? 80 : sub ? 154 : 112, top = low ? 562 : 325 - h / 2, mid = W / 2;   // a name alone: a narrower band round the same middle
       const gr = ctx.createLinearGradient(0, 0, W, 0), k = (low ? 0.74 : 0.68) * a;
       gr.addColorStop(0, 'rgba(12,8,6,0)'); gr.addColorStop(0.2, 'rgba(12,8,6,' + k.toFixed(3) + ')'); gr.addColorStop(0.8, 'rgba(12,8,6,' + k.toFixed(3) + ')'); gr.addColorStop(1, 'rgba(12,8,6,0)');
       ctx.fillStyle = gr; ctx.fillRect(0, top, W, h);
@@ -774,9 +774,9 @@
       ctx.textAlign = 'center';
       ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,0.55)';
       ctx.font = '700 ' + (low ? 30 : 44) + 'px ' + SERIF; ctx.fillStyle = low ? '#ffb4a0' : '#f6e8c6';
-      ctx.strokeText(c.name, mid, low ? 603 : 324); ctx.fillText(c.name, mid, low ? 603 : 324);
-      ctx.font = 'italic ' + (low ? 15 : 19) + 'px ' + SERIF; ctx.fillStyle = '#cdbf9c';
-      ctx.fillText(c.sub || '', mid, low ? 627 : 362);
+      const ny = low ? 603 : sub ? 324 : top + h / 2 + 15;
+      ctx.strokeText(c.name, mid, ny); ctx.fillText(c.name, mid, ny);
+      if (sub) { ctx.font = 'italic ' + (low ? 15 : 19) + 'px ' + SERIF; ctx.fillStyle = '#cdbf9c'; ctx.fillText(c.sub, mid, low ? 627 : 362); }
       ctx.globalAlpha = 1;
     }
 

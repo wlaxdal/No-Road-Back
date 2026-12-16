@@ -327,7 +327,7 @@
         R.reset(); self.sel = null; self.form = false; R.ui.sel = null; R.ui.form = false; self.selH = null; self.el.formhint.classList.add('hidden'); self.paused = false; self.cache = {}; self.meterH = null; self.el.toasts.innerHTML = '';
         self.bagSig = null; self.fxSig = null; self.rosterSig = null; self.formSig = ''; self.frozen = null; self.showTip(null);
         const it = g.sim && g.sim.intro;          // at the opening of a march the land's name shows as the view settles
-        R.titleCard(g.biome.name, g.biome.sub, false, it ? it.hold + it.dur - 0.8 : 0);
+        R.titleCard(g.biome.name, '', false, it ? it.hold + it.dur - 0.8 : 0);
         self.buildMarks(g.leg);
       });
       g.on('leg', function (leg) { self.hideOverlay(); self.buildMarks(leg); });

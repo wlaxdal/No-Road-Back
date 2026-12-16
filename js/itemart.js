@@ -1004,15 +1004,21 @@
       rr(26, 33.5, 12, 10, 2, grad(26, 33, 38, 44, '#ffe680', '#a8760e'), INK, 1.6); circ(32, 37.4, 1.5, INK, null); line([32, 37.4, 32, 41], INK, 1.4);
       coin(14, 56, 5); coin(22, 59, 4.2); coin(51, 57, 4.6);
     },
-    fence_token: function () {
-      path(function () { c.moveTo(32, 15); c.quadraticCurveTo(17, 2, 9, 14); }, null, INK, 3.2); path(function () { c.moveTo(32, 15); c.quadraticCurveTo(17, 2, 9, 14); }, null, '#a8763c', 1.6);
-      path(function () { c.moveTo(32, 15); c.quadraticCurveTo(47, 2, 55, 14); }, null, INK, 3.2); path(function () { c.moveTo(32, 15); c.quadraticCurveTo(47, 2, 55, 14); }, null, '#a8763c', 1.6);
-      circ(32, 16.5, 3.2, null, INK, 3); circ(32, 16.5, 3.2, null, '#c9ced6', 1.4);
-      circ(32, 38, 19.5, grad(13, 19, 51, 57, '#dfe3e9', '#5c6470'), INK, 2.2);
-      circ(32, 38, 15.4, null, 'rgba(40,40,50,0.5)', 1.3);
-      for (let i = 0; i < 16; i++) { const a = i * TAU / 16; circ(32 + Math.cos(a) * 17.6, 38 + Math.sin(a) * 17.6, 0.8, '#4a505c', null); }
-      circ(25, 38, 4.8, null, '#30343c', 2.8);
-      line([29.8, 38, 42, 38], '#30343c', 2.8); line([38.2, 38, 38.2, 42.6], '#30343c', 2.4); line([41.6, 38, 41.6, 41.6], '#30343c', 2.4);
+    fence_token: function () {      // the Cairn of the Fallen: stones piled over the dead, a sword driven in beside them, a red scarf on its hilt
+      oval(32, 57, 24, 4.2, 'rgba(0,0,0,0.3)', null);
+      line([44, 50, 44, 18], INK, 6.2); line([44, 50, 44, 18], '#c9ced6', 3.2); line([43.1, 47, 43.1, 19.5], '#eef1f5', 1);
+      line([37.5, 18, 50.5, 18], INK, 5.6); line([37.5, 18, 50.5, 18], '#d9b04a', 2.8);
+      line([44, 17, 44, 9.5], INK, 5); line([44, 17, 44, 9.5], '#7a4a28', 2.6);
+      circ(44, 7.8, 2.9, '#d9b04a', INK, 1.4);
+      poly([47.6, 19.6, 51.6, 19.8, 54.2, 32.5, 51.8, 29.6, 49.8, 33.4, 48.6, 26], '#c0392b', INK, 1.3);
+      const stone = function (x, y, rx, ry, rot) {
+        oval(x, y, rx, ry, grad(x - rx, y - ry, x + rx * 0.6, y + ry, '#bcc1c8', '#4b5059'), INK, 2.1, rot);
+        path(function () { c.ellipse(x - rx * 0.2, y - ry * 0.2, rx * 0.62, ry * 0.5, rot, Math.PI * 1.1, Math.PI * 1.7); }, null, 'rgba(255,255,255,0.4)', 1.2);
+      };
+      stone(20, 49.5, 12.5, 7.5, -0.08); stone(43, 50, 12, 7.2, 0.1);
+      stone(30.5, 40.5, 12, 7, 0.04);
+      stone(27, 31, 9, 6.2, -0.12);
+      stone(29.5, 22.5, 6.2, 4.6, 0.12);
     },
     usurer_abacus: function () {
       rr(7, 9, 50, 45, 3, grad(7, 9, 57, 54, '#a8763c', '#5a381c'), INK, 2.2);

@@ -281,6 +281,7 @@
         }
         if (host) {
           const tr = host.g('trophy'); if (tr) m.dmg += tr * host.run.bosses;
+          const fa = host.g('fallen'); if (fa) m.dmg += Math.min(0.24, fa * host.run.fallen.length);      // Cairn of the Fallen
           u.holy = host.g('holy');
           if (!u.summon) {
             const vt = host.g('veteran'); if (vt) { const v = Math.min(0.24, vt * (u.legs || 0)); m.dmg += v; m.hp += v; }

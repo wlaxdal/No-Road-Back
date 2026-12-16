@@ -106,40 +106,95 @@
   }
   (function loop(now) { tick(now); requestAnimationFrame(loop); })(0);
   setInterval(function () { if (document.hidden) tick(performance.now()); }, 400);
-  // Render tracks without playing them and measure them: how loud, whether they clip, whether they fall silent.
-  // MusicCheck(ids, secs, from): from - the bar to start at (default: the second time round). Reports peak, rms, loudness as ears
-  // weigh it (dB) and the longest silence
-  async function render(secs, fill) {
-    const keep = {}; for (const k of ['ctx', 'master', 'bus', 'limiter', 'meter', 'noiseBuf', 'revBuf', 'reverb', 'last', 'vq', 'recent', 'voices', 'dropped', 'amb', 'mus', 'now']) keep[k] = A[k];
-    const oc = new OfflineAudioContext(4, Math.ceil(44100 * secs), 44100);
-    A.ctx = null; A.init(oc);
-    // channels 3 and 4 hear it as ears weigh loudness (roughly the K-weighting of loudness meters): less deep bass, more presence
-    const mg = oc.createChannelMerger(4), sp = oc.createChannelSplitter(2), hp = oc.createBiquadFilter(), sh = oc.createBiquadFilter(), sw = oc.createChannelSplitter(2);
-    hp.type = 'highpass'; hp.frequency.value = 60; hp.Q.value = 0.5; sh.type = 'highshelf'; sh.frequency.value = 1680; sh.gain.value = 4;
-    oc.destination.channelInterpretation = 'discrete'; A.limiter.disconnect();
-    A.limiter.connect(sp); sp.connect(mg, 0, 0); sp.connect(mg, 1, 1); A.limiter.connect(hp); hp.connect(sh); sh.connect(sw); sw.connect(mg, 0, 2); sw.connect(mg, 1, 3); mg.connect(oc.destination);
-    fill(A);
-    const buf = await oc.startRendering();
-    for (const k in keep) A[k] = keep[k];
-    const L = buf.getChannelData(0), R = buf.getChannelData(1), KL = buf.getChannelData(2), KR = buf.getChannelData(3), win = 4410, skip = 44100 * 1.5; let pk = 0, ss = 0, ks = 0, gap = 0, run = 0, wsum = 0, wn = 0;
-    for (let i = 0; i < L.length; i++) {
-      const a = Math.abs(L[i]), b = Math.abs(R[i]); if (a > pk) pk = a; if (b > pk) pk = b; ss += a * a + b * b; wsum += a * a + b * b; wn++;
-      if (i >= skip) ks += KL[i] * KL[i] + KR[i] * KR[i];
-      if (wn === win) { if (i > skip && Math.sqrt(wsum / (2 * win)) < 0.0015) { run++; if (run > gap) gap = run; } else run = 0; wsum = 0; wn = 0; }
+  // Render tracks without playing them and measure them, each played once through from its start. MusicCheck(ids, n) reports
+  // its loudness as loudness meters gate it (quiet stretches left out), weighed two ways: K as broadcast meters weigh it, A as
+  // ears weigh quieter sound (deep notes count for much less), and M, their mean, by which the game sets each track's level
+  // (TRIM in music.js); the K loudness of the introduction and of each time round (where an opening is too quiet, LIFT in
+  // music.js raises it); the highest peak; and the longest silence. n: how many to render at once (4). A choice that plays
+  // another track (the land's own tune, softer...) is measured with each it would play: the title screen's kept tracks, or
+  // those of the land chosen above; or name one, as 'stop_asnow>coast_1085'.
+  const KEEP = ['ctx', 'master', 'bus', 'limiter', 'meter', 'noiseBuf', 'revBuf', 'reverb', 'last', 'vq', 'recent', 'voices', 'dropped', 'amb', 'mus', 'now', 't0', 'out'];
+  const qdB = function (q) { return 20 * Math.log10(q); };            // WebAudio's lowpass and highpass filters take their Q in dB
+  function weigh(c, src, kind) {
+    const f = [], bq = function (type, fq, q, gain) { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = fq; if (q !== undefined) b.Q.value = q; if (gain !== undefined) b.gain.value = gain; f.push(b); };
+    if (kind === 'K') { bq('highshelf', 1681.97, undefined, 4); bq('highpass', 38.13, qdB(0.5003)); }
+    else { const w = Math.sqrt(107.7 * 737.9); bq('highpass', 20.6, qdB(0.5)); bq('highpass', w, qdB(w / (107.7 + 737.9))); bq('lowpass', 12194, qdB(0.5)); }
+    let tail = src; for (const b of f) { tail.connect(b); tail = b; }
+    if (kind === 'A') {   // A-weighting is 0 dB at 1 kHz
+      const fq = new Float32Array([1000]), mg = new Float32Array(1), ph = new Float32Array(1); let k = 1;
+      for (const b of f) { b.getFrequencyResponse(fq, mg, ph); k *= mg[0]; }
+      const g = c.createGain(); g.gain.value = 1 / k; tail.connect(g); tail = g;
     }
-    // loud: the weighted level after the first second and a half, in dB below full scale
-    return { peak: pk, rms: Math.sqrt(ss / (2 * L.length)), loud: 10 * Math.log10(ks / (2 * Math.max(1, L.length - skip)) + 1e-12), gap: gap * win / 44100 };
+    return tail;
   }
-  window.MusicCheck = async function (ids, secs, from) {
-    ids = ids || A.TRACKS.map(function (t) { return t.id; }); secs = secs || 20;
-    const rows = [], out = {};
-    for (const id of ids) {
-      const t = A.BYID[id], f = from !== undefined ? from : (t.intro || 0) + 8;
-      const r = await render(secs + 1, function (A) { const s = { track: id, biome: 'greenwood', from: t.follow ? 8 : f }; for (let x = 0; x < secs; x += 0.05) { s.at = x; A.music(0.05, s); } });
-      out[id] = { peak: +r.peak.toFixed(3), rms: +r.rms.toFixed(4), loud: +r.loud.toFixed(1), gap: +r.gap.toFixed(1) };
-      rows.push(id.padEnd(16) + (t.name || '').slice(0, 28).padEnd(29) + ' peak ' + r.peak.toFixed(3) + '  rms ' + r.rms.toFixed(4) + '  loudness ' + r.loud.toFixed(1) + ' dB' + (r.gap > 2 ? '  silent for ' + r.gap.toFixed(1) + ' s' : ''));
+  const bpmOf = function (t) { return t.key === 'land' ? Math.min(173, Math.max(96, A.BYID.greenwood.bpm * t.bpm)) : t.bpm; };
+  const LU = function (z) { return -0.691 + 10 * Math.log10(z + 1e-20); };
+  function gated(z) {   // ITU-R BS.1770: blocks of 0.4 s every 0.1 s, those under -70 and then under the mean less 10 left out
+    const bl = [], mean = function (a) { let s = 0; for (const x of a) s += x; return a.length ? s / a.length : 0; };
+    for (let h = 0; h + 4 <= z.length; h++) bl.push((z[h] + z[h + 1] + z[h + 2] + z[h + 3]) / 4);
+    const loud = bl.filter(function (x) { return LU(x) > -70; }), rel = LU(mean(loud)) - 10;
+    return loud.length ? LU(mean(loud.filter(function (x) { return LU(x) > rel; }))) : -99;
+  }
+  // the tracks a choice that plays another would play: the title screen's, or the land's (the one chosen above); the kept ones
+  const followed = function (f) {
+    const all = A.ALL[f.follow === 'title' ? 'title' : st.biome] || [], kept = all.filter(function (x) { return A.picks.indexOf(x.id) >= 0; });
+    return (kept.length ? kept : all).map(function (x) { return x.id; });
+  };
+  async function measure(id, via) {   // via: the track that a choice that plays another plays
+    const f = A.BYID[id], t = via ? A.BYID[via] : f, SR = 44100, H = 4410, bar = t.m * 30 / (bpmOf(t) * (via && f.tempo || 1)), dur = t.len * bar;
+    const keep = {}, picks = A.picks;
+    for (const k of KEEP) keep[k] = A[k];
+    let pr;
+    try {   // the notes are all written before the rendering starts, so several renders can run while the page goes on
+      if (via) A.picks = [via];   // so that the choice plays that one
+      const oc = new OfflineAudioContext(6, Math.ceil(SR * (dur + 0.6)), SR);
+      A.ctx = null; A.init(oc); oc.destination.channelInterpretation = 'discrete';
+      const mg = oc.createChannelMerger(6), taps = [A.limiter, weigh(oc, A.bus.music, 'K'), weigh(oc, A.bus.music, 'A')];
+      A.limiter.disconnect();
+      taps.forEach(function (n, i) { const sp = oc.createChannelSplitter(2); n.connect(sp); sp.connect(mg, 0, 2 * i); sp.connect(mg, 1, 2 * i + 1); });
+      mg.connect(oc.destination);
+      const s = { track: id, biome: via && t.scn !== 'title' ? t.scn : 'greenwood', from: 0 };
+      for (let x = 0; x < dur; x += 0.05) { s.at = x; A.music(0.05, s); }
+      pr = oc.startRendering();
+    } finally { for (const k in keep) A[k] = keep[k]; A.picks = picks; }
+    const buf = await pr, ch = []; for (let i = 0; i < 6; i++) ch.push(buf.getChannelData(i));
+    const nh = Math.floor(ch[0].length / H), zk = new Float64Array(nh), za = new Float64Array(nh);
+    let pk = 0, gap = 0, run = 0;
+    for (let h = 0; h < nh; h++) {
+      let w = 0, a = 0, b = 0;
+      for (let i = h * H; i < (h + 1) * H; i++) {
+        const l = ch[0][i], r = ch[1][i]; w += l * l + r * r; if (Math.abs(l) > pk) pk = Math.abs(l); if (Math.abs(r) > pk) pk = Math.abs(r);
+        a += ch[2][i] * ch[2][i] + ch[3][i] * ch[3][i]; b += ch[4][i] * ch[4][i] + ch[5][i] * ch[5][i];
+      }
+      zk[h] = a / H; za[h] = b / H;
+      if (h >= 15 && Math.sqrt(w / (2 * H)) < 0.0015) { run++; if (run > gap) gap = run; } else run = 0;
     }
-    $('out').style.display = 'block'; $('out').textContent = rows.join('\n');
+    const sec = function (a, b) { const ha = Math.floor(a * 10), hb = Math.min(nh, Math.floor(b * 10)); let s = 0; for (let h = ha; h < hb; h++) s += zk[h]; return +LU(s / Math.max(1, hb - ha)).toFixed(1); };
+    const rounds = [], st = 0.08, intro = t.intro || 0;
+    if (intro) rounds.push(sec(st, st + intro * bar));
+    for (let p = 0; p < t.np; p++) rounds.push(sec(st + (intro + 8 * p) * bar, st + (intro + 8 * p + 8) * bar));
+    const K = gated(zk), Aw = gated(za);
+    return { M: +((K + Aw) / 2).toFixed(1), K: +K.toFixed(1), A: +Aw.toFixed(1), rounds: rounds, intro: intro, peak: +pk.toFixed(3), gap: +(gap / 10).toFixed(1) };
+  }
+  window.MusicCheck = async function (ids, n) {
+    const rows = [];   // [the track or choice, the track it plays]
+    (ids || A.TRACKS.map(function (t) { return t.id; })).forEach(function (id) {
+      const p = id.split('>'), t = A.BYID[p[0]];
+      if (!t) return;
+      if (!t.follow) rows.push([p[0]]);
+      else (p[1] ? [p[1]] : followed(t)).forEach(function (v) { if (A.BYID[v] && !A.BYID[v].follow) rows.push([p[0], v]); });
+    });
+    const key = function (r) { return r.join('>'); }, w = Math.max(16, ...rows.map(function (r) { return key(r).length + 1; }));
+    const out = {}; let i = 0;
+    const work = async function () { while (i < rows.length) { const r = rows[i++]; out[key(r)] = await measure(r[0], r[1]); } };
+    const ws = []; for (let k = 0; k < (n || 4); k++) ws.push(work());
+    await Promise.all(ws);
+    $('out').style.display = 'block';
+    $('out').textContent = rows.map(function (row) {
+      const id = key(row), r = out[id], nm = A.BYID[row[0]].name + (row[1] ? ': ' + A.BYID[row[1]].name : '');
+      return id.padEnd(w) + nm.slice(0, 28).padEnd(29) + ' M ' + r.M.toFixed(1) + '  K ' + r.K.toFixed(1) + '  A ' + r.A.toFixed(1) + '  peak ' + r.peak.toFixed(3)
+        + (r.gap > 2 ? '  silent for ' + r.gap.toFixed(1) + ' s' : '') + '  ' + (r.intro ? 'intro ' + r.rounds[0] + ', ' : '') + 'rounds ' + r.rounds.slice(r.intro ? 1 : 0).join(' ');
+    }).join('\n');
     return out;
   };
 })();

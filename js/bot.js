@@ -231,7 +231,7 @@
         if (/joins/.test(h)) s += 0.5;
         if (/relic/i.test(h) && !/cursed/i.test(h)) s += 0.3;
         if (/collectors/.test(h)) s -= 0.6;
-        if (/scarred|hurt|maimed|hexed|fall ill/.test(h) && !healthy) s -= 0.8;
+        if (/scarred|\+\d+% scars|hurt|maimed|hexed|fall ill/.test(h) && !healthy) s -= 0.8;
         if (p.ev === 'altar') s += healthy && run.legsDone < 22 ? 0.3 : -1;
         if (p.ev === 'shrine_mercy') s += i === 0 ? 0.6 : (this.avgScar() > 0.25 ? 1 : -0.5);
         if (s > bs) { bs = s; pick = i; }

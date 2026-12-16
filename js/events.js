@@ -327,7 +327,7 @@
     choices: function (g) {
       const price = 60 + 4 * N(g);
       return [
-        { label: 'Offer blood', pic: 'drop', col: '#ff8a80', fx: 'blood', sub: '+8% attack damage, all soldiers, permanent', bad: 'All scarred: -10% max health', hint: 'All scarred 10%. +8% attack damage, permanent.', go: function (g) { scarAll(g, 0.1); g.run.bless.dmg += 0.08; g.refreshRelics(); return 'One by one they open their palms over the bowl. The idol\'s eyes are wet.'; } },
+        { label: 'Offer blood', pic: 'drop', col: '#ff8a80', fx: 'blood', sub: '+8% attack damage, all soldiers, permanent', bad: 'All scarred: +10% scars', hint: 'All +10% scars. +8% attack damage, permanent.', go: function (g) { scarAll(g, 0.1); g.run.bless.dmg += 0.08; g.refreshRelics(); return 'One by one they open their palms over the bowl. The idol\'s eyes are wet.'; } },
         { label: 'Offer a life', pic: 'skull', col: '#e8e0d0', pick: 1, sub: '+10% attack damage, all soldiers, permanent', bad: dies(g), hint: 'Choose a soldier to die. +10% attack damage, permanent.', dis: g.headcount() < 3 ? 'Too few to spare' : null, go: function (g, poi, u) { if (!sacOk(g, u)) u = weakest(g); const nm = u.name + ' the ' + u.def.name; killUnit(g, u); bless(g, 'dmg', 0.1); return nm + ' walks to the altar. The rest of you will remember what you learned today.'; } },
         { label: 'Offer gold', pic: 'coin', col: '#f0c860', fx: 'bless', pay: 1, tint: 'amber', sub: '+6% attack damage, all soldiers, permanent', cost: price, hint: '-' + price + ' gold. +6% attack damage, permanent.', dis: g.run.gold < price ? 'Not enough gold' : null, go: function (g) { g.run.gold -= price; bless(g, 'dmg', 0.06); return 'The coins sink into the bowl as if it were deeper than it looks.'; } },
       ];
@@ -361,7 +361,7 @@
     choices: function (g) {
       const price = 50 + 3 * N(g);
       return [
-        { label: 'Keep the vigil', pic: 'moon', col: '#b8c8f0', fx: 'bless', tint: 'blue', sub: '+4% attack speed, all soldiers, permanent', bad: 'All scarred: -6% max health', hint: 'All scarred 6%. +4% attack speed, permanent.', go: function (g) { scarAll(g, 0.06); bless(g, 'as', 0.04); return 'No sleep. No fire. At dawn they are harder, and more tired.'; } },
+        { label: 'Keep the vigil', pic: 'moon', col: '#b8c8f0', fx: 'bless', tint: 'blue', sub: '+4% attack speed, all soldiers, permanent', bad: 'All scarred: +6% scars', hint: 'All +6% scars. +4% attack speed, permanent.', go: function (g) { scarAll(g, 0.06); bless(g, 'as', 0.04); return 'No sleep. No fire. At dawn they are harder, and more tired.'; } },
         { label: 'Swear the oath', pic: 'bolt', col: '#f3d35a', fx: 'bless', pay: 1, tint: 'gold', sub: '+6% attack speed, all soldiers, permanent', cost: price, hint: '-' + price + ' gold. +6% attack speed, permanent.', dis: g.run.gold < price ? 'Not enough gold' : null, go: function (g) { g.run.gold -= price; g.run.bless.as += 0.06; g.refreshRelics(); return 'You leave your gold among the swords. Your soldiers\' hands feel lighter.'; } },
         { label: 'Blood the swords', pic: 'skull', col: '#e8e0d0', pick: 1, sub: '+8% attack speed, all soldiers, permanent', bad: dies(g), hint: 'Choose a soldier to die. +8% attack speed, permanent.', dis: g.headcount() < 3 ? 'Too few to spare' : null, go: function (g, poi, u) { if (!sacOk(g, u)) u = weakest(g); const nm = u.name + ' the ' + u.def.name; killUnit(g, u); bless(g, 'as', 0.08); return nm + ' kneels among the swords. They are not rusted any more.'; } },
       ];
@@ -400,7 +400,7 @@
           g.panels.splice(1, 0, g.makeReward('The Hoard', 'The den is silent. All of its hoard is yours - what you can carry of it.', rel.map(function (id) { return { kind: 'relic', id: id }; })));
           return 'You beat your shields until the whole hill answers.';
         } },
-        { label: 'Rob it quietly', pic: 'coin', col: '#f0c860', fx: 'coins', sub: gain(g, loot), bad: '2 soldiers scarred: -15% max health', hint: 'About ' + loot + ' gold. 2 soldiers scarred 15%.', go: function (g) { for (const u of randUnits(g, 2)) scarUnit(g, u, 0.15); return 'In and out with ' + purse(g, loot) + ', and something\'s claws across two backs.'; } },
+        { label: 'Rob it quietly', pic: 'coin', col: '#f0c860', fx: 'coins', sub: gain(g, loot), bad: '2 soldiers scarred: +15% scars', hint: 'About ' + loot + ' gold. 2 soldiers +15% scars.', go: function (g) { for (const u of randUnits(g, 2)) scarUnit(g, u, 0.15); return 'In and out with ' + purse(g, loot) + ', and something\'s claws across two backs.'; } },
       ];
     },
   };
