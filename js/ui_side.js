@@ -132,14 +132,11 @@
     }
   };
 
-  // renown: a bar that fills towards the next place in the squad; beside it, how many march
-  P.renownBar = function () {
-    const g = this.g, max = g.renownMaxed(), have = g.run.renown || 0, need = g.renownNeed();
-    this.html('renownv', ic('star') + (max ? 'Max' : have + ' / ' + need));
-    const w = (max ? 100 : Math.max(0, Math.min(100, have / Math.max(1, need) * 100))).toFixed(0) + '%';
+  // how many march, of how many places (one more for every lord slain)
+  P.squadCount = function () {
+    const g = this.g;
     let hired = 0; for (const u of g.run.roster) if (u.temp) hired++;
     this.html('capv', G.icon('person', 'cico') + '<b>' + g.headcount() + '/' + g.cap + '</b>' + (hired ? ' <i>+' + hired + '</i>' : ''));
-    if (this.cache.renw !== w) { this.cache.renw = w; $('renfill').style.width = w; }
   };
 
   // ================================================================ dispatches: a line over the field as it happens, the whole roll behind a button
@@ -217,7 +214,7 @@
     if (run.debt) it.push(['gold:debt', ic('coin'), Math.max(0, run.debt.due - run.legsDone), 'bad']);
     if (run.invest) it.push(['gold:invest', ic('coin'), Math.max(0, run.invest.due - run.legsDone), 'stage']);
     const b = run.bless || {};
-    if (b.dmg || b.hp || b.as || b.acd) it.push(['bless:all', G.icon('star', '', G.ICON_TINT.star), '', '']);     // shrine blessings and camp drills, for good
+    if (b.dmg || b.hp || b.as || b.crit || b.acd) it.push(['bless:all', G.icon('star', '', G.ICON_TINT.star), '', '']);     // shrine blessings and camp drills, for good
     for (const r of run.relics) { const d = G.RELICS[r.id], left = d.timer > 0 && r.c < d.timer ? d.timer - r.c : 0; it.push(['relic:' + r.id, ia.relicIcon(r.id, 44), left || '', left ? 'bad' : '']); }
     let sig = '';
     for (const e of it) sig += e[0] + e[2] + e[3] + '|';
@@ -259,7 +256,7 @@
     if (run.debt) add('soon', 'gold:debt', 'bad', glyph('coin'), 'Debt', run.debt.amt + ' gold due. Unpaid: all gold taken, and hunters', stg(Math.max(0, run.debt.due - run.legsDone)));
     if (run.invest) add('soon', 'gold:invest', 'good', glyph('coin'), 'Investment', 'Returns ' + run.invest.amt + ' gold', stg(Math.max(0, run.invest.due - run.legsDone)));
     // for good: blessings, then every relic (a pact under its burden counts against you until it pays)
-    for (const x of [['dmg', 'swords', 'attack damage'], ['hp', 'heart', 'max health'], ['as', 'bolt', 'attack speed']]) if (b[x[0]]) add('bless', 'bless:all', 'good', glyph(x[1]), '+' + pct(b[x[0]]) + ' ' + x[2], 'All soldiers');
+    for (const x of [['dmg', 'swords', 'attack damage'], ['hp', 'heart', 'max health'], ['as', 'bolt', 'attack speed'], ['crit', 'dagger', 'critical chance']]) if (b[x[0]]) add('bless', 'bless:all', 'good', glyph(x[1]), '+' + pct(b[x[0]]) + ' ' + x[2], 'All soldiers');
     if (b.acd) add('bless', 'bless:all', 'good', glyph('hourglass'), '-' + pct(-b.acd) + ' ability cooldowns', 'All soldiers');
     for (const r of run.relics) {
       const d = G.RELICS[r.id]; if (!d) continue;
@@ -287,7 +284,7 @@
     const tl = function (cls, n, t) { return n ? '<span class="eftl ' + cls + '"><i></i><b>' + n + '</b>' + t + '</span>' : ''; };
     this.openModal();
     this.el.modal.innerHTML = '<div class="panel fxp"><div class="phead"><h2>In effect</h2><div class="sub">' + tl('good', tally.good, 'for you') + tl('bad', tally.bad, 'against you') + tl('ev', tally.ev, 'mixed') + '</div></div>' +
-      '<div class="pbody">' + h + '</div><div class="pfoot"><span class="dim">' + G.icon('person', 'ii') + g.headcount() + '/' + g.cap + ' &nbsp; ' + this.renownText() + '</span><span class="sp"></span><button class="btn primary" data-a="close">Close</button></div></div>';
+      '<div class="pbody">' + h + '</div><div class="pfoot"><span class="dim">' + G.icon('person', 'ii') + g.headcount() + '/' + g.cap + '</span><span class="sp"></span><button class="btn primary" data-a="close">Close</button></div></div>';
     this.mhandlers = { close: function () { self.closeModal(); } };
     if (focus) {
       const hit = this.el.modal.querySelectorAll(focus.charAt(0) === '#' ? '[data-s="' + focus.slice(1) + '"]' : '[data-k="' + focus + '"]');       // '#relic': open at that section

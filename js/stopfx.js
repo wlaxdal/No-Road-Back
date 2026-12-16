@@ -76,13 +76,6 @@
         for (let k = 0; k < 3; k++) plain({ k: 'sparkle', x: u.x + (rnd() - 0.5) * u.r * 1.6, y: u.y - rnd() * u.r * 1.4, vx: 0, vy: -22, s: 5, c: '#7dfa8a', plus: true, life: 0.8, delay: 0.3 + i * 0.07 + k * 0.15 });
       });
     },
-    // the den is woken, or the lair stormed: a war horn, and the light goes red
-    warhorn: function (R) {
-      const us = squad(R), c = centre(us, R);
-      add({ k: 'sf_veil', x: c.x, y: c.y, r: 760, c: '110,8,4', a: 0.45, life: 1.2 });
-      add({ k: 'sf_wave', g: 1, x: c.x, y: c.y, r0: 20, r1: 380, c: '#ff6040', w: 5, life: 0.95 });
-      us.forEach(function (u, i) { add({ k: 'sf_glow', x: u.x, y: u.y - 4, r: u.r * 2.2, c: '255,90,60', a: 0.5, life: 0.6, delay: 0.15 + i * 0.03 }); });
-    },
     // the campsite. Eat: the fire flares, embers rise, and hearts float up off full bellies
     eat: function (R) {
       const us = squad(R), c = centre(us, R);

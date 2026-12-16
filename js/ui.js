@@ -619,7 +619,7 @@
       if (kind === 'fx') return '<h4>In effect</h4><div>Click to see everything.</div>';
       if (kind === 'bless') {
         const b = g.run.bless || {}, p = [];
-        if (b.dmg) p.push('+' + pct(b.dmg) + ' attack damage'); if (b.hp) p.push('+' + pct(b.hp) + ' max health'); if (b.as) p.push('+' + pct(b.as) + ' attack speed'); if (b.acd) p.push('-' + pct(-b.acd) + ' ability cooldowns');
+        if (b.dmg) p.push('+' + pct(b.dmg) + ' attack damage'); if (b.hp) p.push('+' + pct(b.hp) + ' max health'); if (b.as) p.push('+' + pct(b.as) + ' attack speed'); if (b.crit) p.push('+' + pct(b.crit) + ' critical chance'); if (b.acd) p.push('-' + pct(-b.acd) + ' ability cooldowns');
         return '<h4>Blessings</h4><div>All ' + statIcons(p.join(' ')) + '</div>';
       }
       if (kind === 'gold') {
@@ -684,7 +684,7 @@
       let alive = 0, down = 0, hired = 0;
       for (const u of run.roster) { if (u.temp) hired++; else if (u.down) down++; else if (!u.dead) alive++; }
       this.set('goldv', run.gold);
-      this.renownBar();
+      this.squadCount();
       this.paceIcon();
       this.cls('pausev', 'hidden', !(this.paused && march && !this.modalOpen));
       if (leg) {

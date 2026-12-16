@@ -167,7 +167,7 @@
     const mods = Object.keys(G.ROAD_MODS).map(function (id) { const m = G.ROAD_MODS[id]; return card('#b98cf0', esc(m.name), id, 'Road condition', '<div class="tx">' + esc(m.desc) + '</div>'); });
     section('roads', 'Roads', '', [['Danger', danger], ['Conditions', mods]]);
     const ev = Object.keys(G.EVENTS).filter(function (id) { return !(G.EVENTS[id].w > 0); }).map(function (id) { const e = G.EVENTS[id]; return card('#d8c070', esc(e.title), id, 'At a stop', '<div class="tx">' + esc(e.text) + '</div>'); });
-    section('events', 'Shrines, altars, lairs and moneylenders', 'What is offered at the stops that ask something of you. The choices and their outcomes depend on the company, so only the story is shown.', [['', ev, true]]);
+    section('events', 'Shrines, altars and moneylenders', 'What is offered at the stops that ask something of you. The choices and their outcomes depend on the company, so only the story is shown.', [['', ev, true]]);
   })();
 
   let total = 0;

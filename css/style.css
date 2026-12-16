@@ -90,22 +90,12 @@ b { font-weight: 700; }
 .purse { display: flex; align-items: center; font: 700 21px/1 var(--serif); color: var(--gold); text-shadow: 0 1px 0 #000, 0 0 10px rgba(244, 200, 83, .25); font-variant-numeric: lining-nums tabular-nums; }
 .purse .coin { width: 16px; height: 16px; margin-right: 7px; }
 
-/* ---- the squad's head: how many march, and renown towards the next place */
+/* ---- the squad's head: how many march, of how many places */
 #squadhead { flex: none; display: flex; align-items: center; gap: 8px; padding: 0 2px; }
 #capv { flex: none; display: flex; align-items: center; gap: 4px; font: 700 13px/1 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .06em; color: var(--dim); white-space: nowrap; font-variant-numeric: lining-nums; }
 #capv b { color: var(--text); font-size: 15px; letter-spacing: .02em; }
 #capv .cico { width: 15px; height: 15px; color: #fff; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .8)); }     /* the squad: a soldier's head and shoulders */
 #capv i { font-style: normal; color: var(--good); }
-#renbox { position: relative; flex: 1; height: 18px; border-radius: 0; background: #0a0705; border: 1px solid var(--edge); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 226, 170, .08); overflow: hidden; }
-#renfill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 0; transition: width .5s cubic-bezier(.3, .8, .3, 1);
-  background: linear-gradient(180deg, #e8c372, #a87b2e 60%, #7d5a1e); overflow: hidden; }
-/* Whatever moves all the time moves by transform or opacity only: the browser can then slide a finished picture about
-   instead of painting the sidebars afresh on every frame, which a phone cannot keep up with. */
-#renfill::after { content: ''; position: absolute; left: -22px; right: 0; top: 0; bottom: 0; pointer-events: none; will-change: transform;
-  background: repeating-linear-gradient(115deg, rgba(255, 255, 255, .1) 0 5px, transparent 5px 10px); background-size: 22px 100%; animation: renshine 2.4s linear infinite; }
-@keyframes renshine { to { transform: translateX(22px); } }
-#renownv { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 3px; font: 700 11.5px/1 var(--serif); color: #fff3d6; text-shadow: 0 1px 1px #000, 0 0 3px #000; font-variant-numeric: lining-nums; letter-spacing: .02em; }
-#renownv .ico { width: 11px; height: 11px; color: var(--gold); }
 
 /* ---- the squad at a glance: a grid of sockets, one per place in the banner */
 #squadbox { flex: 0 1 calc(var(--srows, 10) * 61px + 14px); min-height: 0; padding: 6px; }
@@ -431,17 +421,6 @@ b { font-weight: 700; }
   55% { opacity: 1; filter: blur(1.5px) brightness(.7) saturate(.6); }
   100% { opacity: 1; transform: none; filter: none; } }
 @keyframes o-heart { 0%, 44%, 100% { opacity: .12; } 9% { opacity: .9; } 17% { opacity: .3; } 26% { opacity: .75; } }
-/* the lair: they slam down from above and shudder, with a slow red throb */
-.sopts.o-lair { --an: o-slam; --ad: .75s; --ae: linear; --a0: .3s; --as: .16s; --amp: 2px; --bt: 3.4s; --oc: rgba(226, 64, 40, .8); --gn: o-throb; --gt: 3.2s; }
-@keyframes o-slam {
-  0% { opacity: 0; transform: translateY(-64px) scale(1.08); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
-  42% { opacity: 1; transform: translateY(3px) scale(1); animation-timing-function: linear; }
-  52% { transform: translate(-4px, -1px) rotate(-.8deg); }
-  62% { transform: translate(3px, 0) rotate(.6deg); }
-  72% { transform: translate(-2px, 0); }
-  84% { transform: translate(1px, 0); }
-  100% { opacity: 1; transform: none; } }
-@keyframes o-throb { 0%, 100% { opacity: .12; } 50% { opacity: .65; } }
 /* the moneylender: dealt out from one stack like cards, a green sheen, and a glint crossing each coin */
 .sopts.o-lender { --an: o-deal; --ad: .8s; --ae: cubic-bezier(.2, .9, .3, 1); --a0: .25s; --as: .15s; --amp: 3px; --bt: 4s; --oc: rgba(132, 214, 140, .88); --gt: 3s; }
 @keyframes o-deal {
@@ -465,6 +444,15 @@ b { font-weight: 700; }
 @keyframes o-descend {
   0% { opacity: 0; transform: translateY(-76px) scale(.94); filter: brightness(2.6) saturate(0) blur(3px); }
   65% { opacity: 1; transform: translateY(3px); filter: brightness(1.3) saturate(.7) blur(0); }
+  100% { opacity: 1; transform: none; filter: none; } }
+/* after a lord's fall, soldiers sworn to your banner: they stride up out of the ground one by one, in a flare of gold */
+.sopts.o-sworn { --an: o-muster; --ad: 1.15s; --ae: cubic-bezier(.2, .8, .3, 1); --a0: .5s; --as: .2s; --amp: 5px; --bt: 4.2s; --oc: rgba(255, 196, 92, .9); --gt: 2.4s; }
+.sopts.o-sworn .fb.act .gl, .sopts.o-sworn .fb.act > .iic { filter: drop-shadow(0 0 6px rgba(255, 200, 100, .45)); }
+@keyframes o-muster {
+  0% { opacity: 0; transform: translateY(64px) scale(.86); filter: brightness(2.4) saturate(.3) blur(2px); }
+  34% { opacity: 1; transform: translateY(-10px) scale(1.04); filter: brightness(1.5) saturate(.8) blur(0); }
+  54% { transform: translateY(1px) scale(.99, 1.01); }
+  72% { transform: translateY(-4px); filter: brightness(1.12); }
   100% { opacity: 1; transform: none; filter: none; } }
 @media (prefers-reduced-motion: reduce) {
   .sopts .fb.act, .sopts .fb.act::before, .sopts .fb.act::after, .sopts .fb.act .gl::before, .sopts .fb.act .gl::after { animation: none !important; }
@@ -794,11 +782,9 @@ body.big .fb.act img, body.big .fb.act .gl { width: 32px !important; height: 32p
 body.big .fb.act .at b { font-size: 16px; }
 body.big .fb.act .at i, body.big .fb.act .at .pos, body.big .fb.act .at .neg { font-size: 14px; line-height: 1.22; }
 body.big .scap { font-size: 15px; } body.big .fb.pill { font-size: 16px; padding: 9px 20px 10px; }
-/* the sidebars: the squad count and the renown bar, as easy to read as the purse */
+/* the sidebars: the squad count, as easy to read as the purse */
 body.big #squadhead { gap: 10px; padding: 1px 2px; }
 body.big #capv { font-size: 19px; gap: 6px; } body.big #capv b { font-size: 23px; } body.big #capv .cico { width: 22px; height: 22px; }
-body.big #renbox { height: 26px; border-radius: 0; } body.big #renfill { border-radius: 0; }
-body.big #renownv { font-size: 17px; gap: 5px; } body.big #renownv .ico { width: 16px; height: 16px; }
 body.compact .title { top: 34px; }
 body.compact .title h1 { font-size: 84px; }
 body.compact .mbtns { zoom: var(--z); top: calc(236px / var(--z)); gap: 8px; width: 290px; }

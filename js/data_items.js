@@ -81,8 +81,8 @@
   relic('fletchers_kit', { name: 'Fletcher\'s Kit', desc: 'Ranged soldiers deal +15% attack damage.', mod: { dmg: 0.15 }, cond: 'ranged' });
   relic('tower_shields', { name: 'Headsman\'s Axe', desc: 'Soldiers deal +30% damage to enemies below 35% health.', mod: { exec: 0.3 } });
   relic('field_surgeon', { name: 'Ogre-Tooth Charm', desc: 'Soldiers deal +25% damage to large enemies.', mod: { vsLarge: 0.25 } });
-  relic('royal_charter', { name: 'Royal Charter', desc: '+2 squad capacity.', g: { cap: 2 } });
-  relic('muster_roll', { name: 'Old Muster Roll', desc: '+1 squad capacity. +5% gold from all sources.', g: { cap: 1, gold: 0.05 }, coin: 1 });
+  relic('royal_charter', { name: 'Royal Charter', desc: 'Lords offer 4 soldiers to choose from, out of the whole of their rarity.' });      // see lordOffers
+  relic('muster_roll', { name: 'Old Muster Roll', desc: '+3% attack damage for each other soldier of the same kind in the squad (max +15%).', g: { kin: 0.03 } });
   relic('tax_ledger', { name: 'Tax Ledger', desc: '+25% gold from all sources.', g: { gold: 0.25 }, coin: 1 });
   relic('banner_valor', { name: 'Sanguine Edge', desc: 'Melee attacks heal 8% of the damage dealt.', mod: { ls: 0.08 }, cond: 'melee' });
   relic('vampiric_chalice', { name: 'Bloodlust Charm', desc: 'A soldier who kills attacks 25% faster for 4s.', g: { killHaste: 0.25 } });
@@ -108,7 +108,7 @@
   relic('mercy_bell', { name: 'Chronicle of the March', desc: 'Nothing now. Soldiers attack 1.5% faster for every road you carry it (to +27%).', grows: 1 });
   relic('blackpowder', { name: 'Alchemist\'s Bellows', desc: 'Burn and poison dealt by your soldiers are 40% stronger.', g: { dotAmp: 0.4 } });
   relic('kings_coin', { name: 'Kingslayer\'s Brand', desc: 'Soldiers deal +20% damage to champions and lords.', g: { lordDmg: 0.2 } });
-  relic('second_standard', { name: 'Second Standard', desc: '+1 squad capacity. All units gain +5% max health.', mod: { hp: 0.05 }, g: { cap: 1 } });
+  relic('second_standard', { name: 'Second Standard', desc: 'All units gain +8% max health and +8% attack damage.', mod: { hp: 0.08, dmg: 0.08 } });
   relic('beast_totem', { name: 'Totem of the Pack', desc: 'Beasts in your squad have +25% health and attack damage.', mod: { hp: 0.25, dmg: 0.25 }, cond: 'beast' });
   relic('pilgrim_staff', { name: 'Pilgrim\'s Staff', desc: 'Units regenerate 0.6% health per second in battle.', mod: { regen: 0.006 } });
   relic('bounty_board', { name: 'Bounty Board', desc: 'Champions and lords drop double gold.', g: { bounty: 1 }, coin: 1 });
@@ -119,9 +119,9 @@
   relic('aegis_standard', { name: 'Cornered Wolf Pelt', desc: 'Soldiers below half health deal +20% damage.', g: { cornered: 0.2 } });
   relic('fence_token', { name: 'Cairn of the Fallen', desc: '+2% attack damage for every soldier fallen this run (to +24%).', g: { fallen: 0.02 } });   // in the Fence's Token's place (and id)
   relic('drill_whistle', { name: 'Deep Pockets', desc: 'Shops charge 20% less for items and supplies.', g: { consCost: -0.2 }, coin: 1 });
-  // more places in the column
-  relic('heralds_tabard', { name: 'Herald\'s Tabard', desc: '+1 squad capacity. The renown bar needs 25% less to fill.', g: { cap: 1, renownLess: 0.25 } });
-  relic('conq_levy', { name: 'Conqueror\'s Levy', desc: '+1 squad capacity per lord slain while carried (to +3).', grows: 1 });
+  // the first blow, and the lords' fall
+  relic('heralds_tabard', { name: 'Herald\'s Tabard', desc: 'Soldiers deal +20% damage to enemies at full health.', g: { freshDmg: 0.2 } });
+  relic('conq_levy', { name: 'Conqueror\'s Levy', desc: '+8% attack speed for every lord slain while carried (to +24%).', grows: 1 });
   // gold: the moneylender sells these, and no other stop does
   relic('highway_map', { name: 'Highwayman\'s Map', desc: '+40% gold on Perilous Roads.', g: { perilGold: 0.4 }, coin: 1 });
   relic('miser_chest', { name: 'Miser\'s Strongbox', desc: '+1% damage per 25 gold carried (to +20%).', g: { miser: 0.01 }, coin: 1, grows: 1 });
@@ -149,12 +149,12 @@
   relic('plague_brazier', { name: 'Plague Brazier', kind: 'invest', desc: 'Nothing now. Burn and poison 3% stronger every road (to +60%).', grows: 1 });
   relic('quartermaster_keys', { name: 'Quartermaster\'s Keys', kind: 'invest', desc: 'Nothing now. Items and supplies cost 1.5% less every road (to 30% less).', grows: 1, coin: 1 });
   relic('recruiter_tankard', { name: 'Recruiter\'s Tankard', kind: 'invest', desc: 'Nothing now. Recruits cost 1.5% less every road (to 30% less).', grows: 1, coin: 1 });
-  relic('chronicler_quill', { name: 'Chronicler\'s Quill', kind: 'invest', desc: 'Nothing now. The renown bar needs 2% less every road (to 40% less).', grows: 1 });
-  relic('long_road_banner', { name: 'Banner of the Long Road', kind: 'invest', desc: 'Nothing now. +1 squad capacity every 6 roads (to +3).', grows: 1 });
+  relic('chronicler_quill', { name: 'Chronicler\'s Quill', kind: 'invest', desc: 'Nothing now. +1% attack damage for every champion or lord slain while carried (to +25%).', grows: 1 });
+  relic('long_road_banner', { name: 'Banner of the Long Road', kind: 'invest', desc: 'Nothing now. +1% attack damage and max health every road (to +20%).', grows: 1 });
   // pacts (from the Altar of Pacts): a burden for some legs, then a permanent boon
   relic('pact_iron', { name: 'Pact of Iron', kind: 'pact', desc: 'Burden (4 roads): -15% attack damage. Then: +14% attack damage, permanent.', timer: 4 });
   relic('pact_flesh', { name: 'Pact of Flesh', kind: 'pact', desc: 'Burden (4 roads): -15% max health. Then: +17% max health, permanent.', timer: 4 });
-  relic('pact_meek', { name: 'Pact of the Meek', kind: 'pact', desc: 'Burden (3 roads): -8% max health and -8% attack damage. Then: +2 squad capacity, permanent.', timer: 3 });
+  relic('pact_meek', { name: 'Pact of the Meek', kind: 'pact', desc: 'Burden (3 roads): -8% max health and -8% attack damage. Then: recruits cost 25% less, permanent.', timer: 3 });
   relic('pact_hunted', { name: 'Pact of Chains', kind: 'pact', desc: 'Burden (4 roads): -15% attack speed. Then: choose a relic.', timer: 4 });
   relic('pact_hunger', { name: 'Pact of Hunger', kind: 'pact', desc: 'Burden (4 roads): -38% gold from all sources. Then: +30% gold from all sources, permanent.', timer: 4 });
   relic('pact_silence', { name: 'Pact of Rust', kind: 'pact', desc: 'Burden (4 roads): -15 armor. Then: shops charge 23% less for items and supplies.', timer: 4 });
@@ -191,7 +191,7 @@
     plague_brazier: ['g', 'dotAmp', 0, 0.03, 0.60, null, '% burn and poison'],
     quartermaster_keys: ['g', 'consCost', 0, 0.015, 0.30, null, 'items and supplies # cheaper', 1],
     recruiter_tankard: ['g', 'recruitCost', 0, 0.015, 0.30, null, 'recruits # cheaper', 1],
-    chronicler_quill: ['g', 'renownLess', 0, 0.02, 0.40, null, 'renown bar # shorter'],
+    long_road_banner: ['mod', 'dmg+hp', 0, 0.01, 0.20, null, '% attack damage and max health'],
   };
   const growLive = function (gr, c, sg) {
     const v = Math.min(gr[4], gr[2] + gr[3] * c), st = {};
@@ -208,15 +208,15 @@
     const gr = GROW[inst.id];
     if (gr) return growLive(gr, c, sg);
     switch (inst.id) {
-      case 'long_road_banner': { const n = Math.min(3, Math.floor(c / 6)); return { g: { cap: n }, now: '+' + n + ' squad capacity' }; }
+      case 'chronicler_quill': { const v = Math.min(0.25, 0.01 * (inst.k || 0)); return { mod: { dmg: v }, now: '+' + Math.round(v * 100) + '% attack damage' }; }      // k: champions and lords slain while carried
       case 'iron_rations': return { mod: { dmg: Math.min(0.3, 0.02 * c) }, now: '+' + Math.round(Math.min(0.3, 0.02 * c) * 100) + '% attack damage' };
       case 'mercy_bell': return { mod: { as: Math.min(0.27, 0.015 * c) }, now: '+' + (Math.min(0.27, 0.015 * c) * 100).toFixed(1).replace('.0', '') + '% attack speed' };
-      case 'conq_levy': { const n = Math.min(3, inst.k || 0); return { g: { cap: n }, now: '+' + n + ' squad capacity' }; }
+      case 'conq_levy': { const n = Math.min(3, inst.k || 0); return { mod: { as: 0.08 * n }, now: '+' + 8 * n + '% attack speed' }; }
       case 'miser_chest': return { g: d.g, now: '+' + Math.min(20, Math.floor(((run && run.gold) || 0) / 25)) + '% damage' };
       case 'fence_token': return { g: d.g, now: '+' + Math.round(Math.min(0.24, d.g.fallen * ((run && run.fallen) || []).length) * 100) + '% attack damage' };
       case 'pact_iron': return { mod: { dmg: c >= d.timer ? 0.14 : -0.15 } };
       case 'pact_flesh': return { mod: { hp: c >= d.timer ? 0.17 : -0.15 } };
-      case 'pact_meek': return c >= d.timer ? { g: { cap: 2 } } : { mod: { hp: -0.08, dmg: -0.08 } };
+      case 'pact_meek': return c >= d.timer ? { g: { recruitCost: -0.25 } } : { mod: { hp: -0.08, dmg: -0.08 } };
       case 'pact_hunted': return { mod: c >= d.timer ? {} : { as: -0.15 } };
       case 'pact_hunger': return { g: { gold: c >= d.timer ? 0.3 : -0.38 } };
       case 'pact_silence': return c >= d.timer ? { g: { consCost: -0.23 } } : { mod: { armor: -15 } };      // with Deep Pockets, prices meet their floor: half

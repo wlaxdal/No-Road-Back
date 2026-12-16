@@ -1129,12 +1129,6 @@
       oval(32, 14.5, 3.6, 3.6, '#f0c040', INK, 1.4);
     },
     altar: function () { pact(function () { star(32, 32, 9, '#f1e6ff'); }); },
-    lair: function () {
-      path(function () { c.moveTo(4, 58); c.quadraticCurveTo(4, 8, 32, 8); c.quadraticCurveTo(60, 8, 60, 58); c.closePath(); }, grad(4, 8, 60, 58, '#6c7684', '#2e333c'), INK, 2.4);
-      path(function () { c.moveTo(16, 58); c.quadraticCurveTo(16, 24, 32, 24); c.quadraticCurveTo(48, 24, 48, 58); c.closePath(); }, '#0c0a10', INK, 2);
-      both2(function (s) { glow(32 - s * 6, 42, 6, 'rgba(255,200,40,0.9)'); oval(32 - s * 6, 42, 3.4, 2.2, '#ffd030', null); oval(32 - s * 6, 42, 0.9, 2, '#1a0a04', null); });
-      poly([20, 24, 23, 32, 26, 25], '#8d97a6', INK, 1); poly([38, 25, 41, 32, 44, 24], '#8d97a6', INK, 1);
-    },
     moneylender: function () {
       line([32, 10, 32, 50], INK, 5); line([32, 10, 32, 50], '#d9b04a', 2.6); line([10, 18, 54, 18], INK, 5); line([10, 18, 54, 18], '#d9b04a', 2.6); circ(32, 10, 3.6, '#ffe680', INK, 1.6);
       both2(function (s) { const x = 32 - s * 22; line([x, 18, x - 8, 36], '#8a6410', 1.4); line([x, 18, x + 8, 36], '#8a6410', 1.4); path(function () { c.moveTo(x - 10, 36); c.quadraticCurveTo(x, 46, x + 10, 36); c.closePath(); }, grad(x - 10, 36, x + 10, 44, '#ffe680', '#b07a14'), INK, 1.8); });

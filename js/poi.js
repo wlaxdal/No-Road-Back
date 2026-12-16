@@ -113,7 +113,6 @@
     camp: { name: 'Campsite', icon: 'fire', desc: 'A sheltered hollow, and soldiers by the fire. Time for one thing.' },
     shrine: { name: 'War Shrine', icon: 'shrine', desc: 'The old gods of battle still listen here.' },
     altar: { name: 'Altar of Pacts', icon: 'altar', desc: 'Suffer now. Be rewarded later.' },
-    lair: { name: 'Monster Lair', icon: 'skull', desc: 'Something guards a hoard.' },
     moneylender: { name: 'Moneylender', icon: 'coin', desc: 'Gold now, or gold later.' },
     event: { retired: true, name: 'Something on the Road', icon: 'question', desc: 'Who can say?' },
     sanctuary: { name: 'Sanctuary', icon: 'star', desc: 'Peace, and the spoils of a fallen lord.' },
@@ -127,7 +126,7 @@
     const need = this.cap - run.roster.length;
     return {
       merchant: 24, healer: 12 + scar * 90, camp: 15,
-      shrine: 10, altar: n >= 3 ? 5 : 0, lair: n >= 3 ? 6 : 0, moneylender: n >= 2 ? 4 : 0,
+      shrine: 10, altar: n >= 3 ? 5 : 0, moneylender: n >= 2 ? 4 : 0,
     };
   };
   P.pickPoiTypes = function (k) {
@@ -222,11 +221,10 @@
       case 'camp': return { type, used: false };
       case 'shrine': { const s = this.makeEventPoi(rng.pick(['shrine_blood', 'shrine_fortune', 'shrine_war'])); s.shop = 'off'; s.cons = this.shopCons('off'); return s; }
       case 'altar': return this.makeEventPoi('altar');
-      case 'lair': return this.makeEventPoi('lair');
       case 'moneylender': return this.makeEventPoi('moneylender');
       case 'sanctuary': {
         for (const u of run.roster) { this.sim.mend(u, 0.5); if (u.affl.length) { u.affl.shift(); this.sim.recalc(u); } if (!u.noRegen) u.hp = u.maxHp; }
-        return { type, relics: this.randomRelic(null, 3), taken: false };
+        return { type, relics: this.randomRelic(null, 3), taken: false, sworn: this.lordOffers(), swornTaken: false };
       }
       default: return this.makeEventPoi(this.pickEvent());
     }
@@ -430,6 +428,30 @@
     poi.taken = true; this.addRelic(poi.relics[i]);
     return true;
   };
+  // A lord slain: one more place in the squad (see arrive) and, once its relic is chosen, a soldier to fill it: one of
+  // three of the lord's rarity. The first land's lord sends a Common, the next an Uncommon, then a Rare, an Epic, a
+  // Legendary (the fifth and sixth lands' lords alike) and from the seventh an Ancient. Until the eighth they come from
+  // the cheapest 40% of that rarity (any costing the same as the dearest of those come too); from the eighth any Ancient
+  // may answer. A Royal Charter: four to choose from, out of the whole of the rarity.
+  G.LORD_TIER = [1, 1, 2, 3, 4, 5, 5, 6];
+  P.lordPool = function (lords) {
+    const tier = G.LORD_TIER[Math.max(1, Math.min(lords, 7))];
+    const ids = G.RECRUITABLE.filter(id => G.UNITS[id].tier === tier).sort((a, b) => G.UNITS[a].cost - G.UNITS[b].cost);
+    if (lords >= 8 || this.hasRelic('royal_charter')) return ids;
+    const top = G.UNITS[ids[Math.min(ids.length, Math.max(BAL.LORD_PICK, Math.floor(ids.length * BAL.LORD_CHEAP))) - 1]].cost;
+    return ids.filter(id => G.UNITS[id].cost <= top);
+  };
+  P.lordOffers = function () {
+    const pool = this.lordPool(this.run.bosses), n = BAL.LORD_PICK + (this.hasRelic('royal_charter') ? 1 : 0);
+    return this.run.rng.sample(pool, Math.min(n, pool.length));
+  };
+  P.takeSworn = function (poi, i) {
+    if (!poi.taken || !poi.sworn || poi.swornTaken || !poi.sworn[i]) return false;
+    if (this.headcount() >= this.cap) return 'full';
+    poi.swornTaken = true;
+    this.addRecruit(poi.sworn[i], 1, false, null);
+    return true;
+  };
   P.takeReward = function (poi, i) {
     if (poi.taken) return false;
     const o = poi.options[i];
@@ -438,7 +460,6 @@
     poi.taken = true;
     if (o.kind === 'relic') this.addRelic(o.id);
     else if (o.kind === 'gold') this.addGold(o.amt);
-    else if (o.kind === 'renown') this.addRenown(o.amt);
     else if (o.kind === 'mend') { for (const u of this.run.roster) { this.sim.mend(u, o.amt); this.sim.recalc(u); u.hp = u.maxHp; } }
     else if (o.kind === 'unit') this.addRecruit(o.id, o.level || 1);
     return true;
@@ -446,7 +467,6 @@
   P.rewardLabel = function (o) {
     if (o.kind === 'relic') return { title: G.RELICS[o.id].name, sub: 'Relic', desc: G.RELICS[o.id].desc };
     if (o.kind === 'gold') return { title: o.amt + ' gold', sub: 'Coin', desc: 'Cold, reliable coin.' };
-    if (o.kind === 'renown') return { title: o.amt + ' renown', sub: 'Fame', desc: 'Word travels ahead. Renown adds squad places.' };
     if (o.kind === 'mend') return { title: 'Field surgeons', sub: 'Mending', desc: 'Mends ' + Math.round(o.amt * 100) + '% of every soldier\'s scars.' };
     return { title: G.UNITS[o.id].name, sub: 'Recruit', desc: G.UNITS[o.id].adesc || G.UNITS[o.id].desc };
   };
@@ -512,8 +532,10 @@
     this.healUp();
     if (leg.isBoss) {
       run.bosses++; run.biome++; run.cycle = Math.floor(run.biome / G.BIOMES.length);
+      run.cap = Math.min(BAL.MAX_CAP, run.cap + BAL.LORD_PLACE);      // every lord slain: one more place in the squad
+      this.toast('+' + BAL.LORD_PLACE + ' squad place', 'gold');
       const levy = run.relics.find(r => r.id === 'conq_levy');
-      if (levy && (levy.k || 0) < 3) { levy.k = (levy.k || 0) + 1; this.refreshRelics(); this.toast('Conqueror\'s Levy: +1 squad place', 'gold'); }
+      if (levy && (levy.k || 0) < 3) { levy.k = (levy.k || 0) + 1; this.refreshRelics(); this.toast('Conqueror\'s Levy: +8% attack speed', 'gold'); }
       this.panels.unshift(this.makePoi('sanctuary'));
       sim.recalcTeam();
     } else {
@@ -597,7 +619,8 @@
     if (!run.cons) run.cons = {};
     for (const id in run.cons) if (!G.CONSUMABLES[id]) delete run.cons[id];             // items retired since the save was made (the forge's supplies)
     delete run.stage;
-    const noForge = function (t) { return t === 'smith' ? 'merchant' : t; };
+    // stops retired since the save was made: the forge became the trading post, and a Monster Lair passed is something on the road
+    const noForge = function (t) { return t === 'smith' ? 'merchant' : t === 'lair' ? 'event' : t; };
     if (run.trail) run.trail = run.trail.map(noForge);
     if (run.lastPoi) run.lastPoi = run.lastPoi.map(noForge);
     if (!run.trail) { run.trail = []; if (run.legsDone && run.lastPoi && run.lastPoi[0]) run.trail[run.legsDone - 1] = run.lastPoi[0]; }     // a save from before the rail
@@ -611,7 +634,9 @@
     this.snapToSlots();
     this.panels = (s.panels || []).filter(p => p.type !== 'event' || G.EVENTS[p.ev]);      // an event retired since the save was made is gone
     this.roads = s.roads || null; this.muster = s.muster || null; this.fight = s.fight || null;
-    if (this.roads) for (const r of this.roads) r.poi = noForge(r.poi);
+    if ((s.panels || []).some(p => p.type === 'event' && p.ev === 'lair')) { this.panels = this.panels.filter(p => p.title !== 'The Hoard'); this.fight = null; }   // stood at a Monster Lair: its fight and its hoard go with it
+    const ahead = this.roads;
+    if (ahead) for (const r of ahead) { r.poi = noForge(r.poi); if (r.poi === 'event') r.poi = ['shrine', 'camp', 'merchant', 'healer'].find(t => !ahead.some(o => o.poi === t)); }     // a road to one leads to a stop that stands
     for (const p of this.panels) {                                         // ...and any still on offer
       if (p.type === 'smith') { p.type = 'merchant'; p.shop = 'mix'; }
       if (p.cons) p.cons = p.cons.filter(o => G.CONSUMABLES[o.id]);

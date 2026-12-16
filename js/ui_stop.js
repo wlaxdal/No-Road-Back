@@ -151,7 +151,7 @@
       an.onfinish = function () { c.remove(); if (--left === 0 && to.classList) { to.classList.add('got'); setTimeout(function () { to.classList.remove('got'); }, 420); } };
     }
   };
-  // a choice at a shrine, the altar, the lair or the moneylender, shown and heard: the field lights up (stopfx.js), and
+  // a choice at a shrine, the altar or the moneylender, shown and heard: the field lights up (stopfx.js), and
   // the pact's picture or the gold flies to where it now is
   P.choiceFx = function (c, rc) {
     const sim = this.g.sim, purse = this.purseEl();
@@ -162,7 +162,6 @@
       case 'bless': sim.emit({ t: 'stopfx', k: 'bless', tint: c.tint, delay: c.pay ? 0.45 : 0 }); A.play(c.pay ? 'st_tithe' : 'st_bless', 0); break;
       case 'mend': sim.emit({ t: 'stopfx', k: 'mend', delay: c.pay ? 0.45 : 0 }); A.play(c.pay ? 'st_tithe' : 'st_mend', 0); break;
       case 'coins': if (rc) this.coinFly(rc, purse, 9); A.play('st_coins', 0); break;
-      case 'warhorn': sim.emit({ t: 'stopfx', k: 'warhorn' }); A.play('st_warhorn', 0); break;
       case 'invest': this.coinFly(purse, this.fxEl('gold:invest'), 9); A.play('st_invest', 0); break;
       case 'borrow': if (rc) this.coinFly(rc, purse, 9, true); A.play('st_borrow', 0); break;
       default: A.play('ui_pick', 0);
@@ -233,7 +232,6 @@
     shrine: { c: '#2a8a84', t: '#7fe0d8', s: 'Blessing', p: 'star' },
     camp: { c: '#cc561c', t: '#ffb07a', s: 'Eat, drill or meditate', p: 'flame' },
     altar: { c: '#5a3a94', t: '#c0a0f4', s: 'Pacts', p: 'drop' },
-    lair: { c: '#4a4038', t: '#e0d6c4', s: 'A beast and its hoard', p: 'swords' },
     moneylender: { c: '#3d8a48', t: '#9ce0a4', s: 'Invest or borrow', p: 'coin' },
     boss: { c: '#a02a22', t: '#ff9a94', s: 'A battle to the death.', p: 'skull' },
     unknown: { c: '#6a6258', t: '#d8d0c0', s: '', p: 'question' },
@@ -251,7 +249,7 @@
   const act = function (pic, name, sub) { return (pic.charAt(0) === '<' ? pic : gl(pic)) + '<span class="at"><b>' + name + '</b>' + (sub ? '<i>' + sub + '</i>' : '') + '</span>'; };
   // one line of what a choice at a stop gives or costs, short, with a picture for the stat or the loss:
   // "+3% max health, all soldiers, permanent" -> [heart] All +3% max health; "A soldier of your choice dies" -> [skull] Pick one to die
-  const STAT = { 'attack damage': 'swords', 'attack speed': 'bolt', 'max health': 'heart', health: 'heart', 'ability cooldowns': 'hourglass', armor: 'shield', gold: 'coin', renown: 'star', 'squad capacity': 'person' };
+  const STAT = { 'attack damage': 'swords', 'attack speed': 'bolt', 'max health': 'heart', health: 'heart', 'ability cooldowns': 'hourglass', armor: 'shield', gold: 'coin', 'critical chance': 'dagger' };
   const line = function (t) {
     let s = String(t), all = '', m;
     if (s.indexOf('<') >= 0) return s;
@@ -260,7 +258,7 @@
     if ((m = /^All scarred: (.+)$/.exec(s))) return G.icon('drop', 'ii') + 'All ' + m[1];
     if ((m = /^(\d+) soldiers scarred: (.+)$/.exec(s))) return G.icon('drop', 'ii') + m[1] + ' soldiers ' + m[2];
     if (s === 'A soldier of your choice dies') return G.icon('skull', 'ii') + 'Pick one to die';
-    if ((m = /^[+-]\d+%? (attack damage|attack speed|max health|ability cooldowns|health|gold|renown|armor|squad capacity)\b/.exec(s))) return G.icon(STAT[m[1]], 'ii') + all + s;
+    if ((m = /^[+-]\d+%? (attack damage|attack speed|max health|ability cooldowns|health|gold|critical chance|armor)\b/.exec(s))) return G.icon(STAT[m[1]], 'ii') + all + s;
     return all + s;
   };
   const price = function (n, can) { return '<span class="g' + (can ? '' : ' no') + '"><i class="coin"></i>' + n + '</span>'; };
@@ -427,7 +425,7 @@
         cap = p.done || free ? '' : info.text;
         // a shrine or the altar: three offers as pictures, and the card on each says what it does
         if (!p.done && free) {
-          okind = p.ev === 'altar' ? 'pact' : p.ev === 'lair' ? 'lair' : p.ev === 'moneylender' ? 'lender' : 'shrine';
+          okind = p.ev === 'altar' ? 'pact' : p.ev === 'moneylender' ? 'lender' : 'shrine';
           info.choices.forEach(function (c, i) {
             const can = !c.dis, pic = c.relic && ia ? ia.relicImg(c.relic, 46) : gl(c.pic || 'star', c.col || '#e9d5ff');
             opts += fb('ev' + i, 'act', act(pic, esc(c.label), fx(c.sub, c.bad, c.cost)), {
@@ -449,10 +447,10 @@
         p.options.forEach(function (o, i) {
           const l = g.rewardLabel(o);
           const pic = !ia ? '' : o.kind === 'relic' ? ia.relicImg(o.id, 46) : o.kind === 'cons' ? ia.img(o.id, 46) : o.kind === 'unit' ? '<img class="iic" alt="" style="width:46px;height:46px" src="' + G.Fig.icon(o.id, 46) + '">' :
-            (o.kind === 'gold' ? gl('coin', '', 'gold') : o.kind === 'renown' ? gl('star', 'var(--gold)') : gl('cross', 'var(--good)'));
+            (o.kind === 'gold' ? gl('coin', '', 'gold') : gl('cross', 'var(--good)'));
           const full = o.kind === 'unit' && g.headcount() >= g.cap;
-          const eff = o.kind === 'gold' ? '+' + Math.round(o.amt * (1 + g.g('gold'))) + ' gold' : o.kind === 'renown' ? '+' + o.amt + ' renown' : o.kind === 'unit' ? 'Joins the squad' : l.desc;
-          opts += fb('rw' + i, 'act', act(pic || gl('star'), o.kind === 'gold' ? 'Gold' : o.kind === 'renown' ? 'Renown' : l.title, fx(eff, full ? 'Squad full' : '')), {
+          const eff = o.kind === 'gold' ? '+' + Math.round(o.amt * (1 + g.g('gold'))) + ' gold' : o.kind === 'unit' ? 'Joins the squad' : l.desc;
+          opts += fb('rw' + i, 'act', act(pic || gl('star'), o.kind === 'gold' ? 'Gold' : l.title, fx(eff, full ? 'Squad full' : '')), {
             pop: '<h4>' + l.title + '</h4><div class="k">' + (o.kind === 'relic' ? KIND[G.RELICS[o.id].kind] : l.sub) + '</div><p>' + l.desc + '</p>' + (o.kind === 'unit' ? '<div class="s">' + defStats(G.UNITS[o.id], o.level || 1) + '</div>' : ''),
             go: 'take', why: full ? 'Squad full.' : '', dim: full, act: function (el) {
               const rc = el ? el.getBoundingClientRect() : null, r = g.takeReward(p, i);
@@ -474,6 +472,19 @@
             opts += fb('sx' + i, 'act', act(ia ? ia.relicImg(id, 46) : 'star', r.name, fx(r.desc)), {
               pop: '<h4>' + r.name + '</h4><div class="k" style="color:' + KCOL[r.kind] + '">' + KIND[r.kind] + '</div><p>' + r.desc + '</p>', go: 'take',
               act: function (el) { const rc = el ? el.getBoundingClientRect() : null, src = ia ? ia.relicIcon(id, 46) : ''; if (g.takeRelic(p, i)) { A.play('relic', 0); g.save(); self.fly(rc, self.fxEl('relic:' + id), src); } },
+            });
+          });
+        } else if (p.sworn && !p.swornTaken) {
+          // then soldiers come to the banner of the company that slew the lord, and one may join, into the place it made
+          okind = 'sworn'; cap = 'Sworn to your banner: one joins, free.';
+          if (self.swornFor !== p) { self.swornFor = p; A.play('sworn', 0, { at: 0.45 }); }
+          const full = g.headcount() >= g.cap;
+          p.sworn.forEach(function (id, i) {
+            const d = G.UNITS[id], tc = TC(d.tier), pf = face(id, 92) || standing(id);
+            opts += fb('sw' + i, 'act', act('<img class="iic" alt="" style="width:46px;height:46px;--tc:' + tc + '" src="' + pf + '">', d.name, fx(G.TIERS[d.tier].name + ' ' + G.ROLE_NAMES[d.role].toLowerCase(), full ? 'Squad full' : '')), {
+              pop: '<h4>' + d.name + '</h4><div class="k" style="color:' + tc + '">' + G.TIERS[d.tier].name + ' &middot; ' + G.ROLE_NAMES[d.role] + '</div><div class="s">' + defStats(d, 1) + '</div>' + H.abilTags(d) + '<p>' + (d.adesc || d.desc) + '</p>',
+              go: 'take', why: full ? 'Squad full.' : '', dim: full,
+              act: function (el) { const r = el ? el.getBoundingClientRect() : null; if (self.did(g.takeSworn(p, i), 'ui_recruit')) self.flyHire(r, pf); },
             });
           });
         }
@@ -536,7 +547,7 @@
     if (wares || acts || relicW) h += '<div class="scol right">' + (wares ? '<div class="swares">' + wares + '</div>' + shopRe : '') + (relicW ? '<div class="swares relic' + (p && p.ev === 'moneylender' ? ' inv' : '') + '">' + relicW + '</div>' : '') + (acts ? '<div class="sacts">' + acts + '</div>' : '') + '</div>';
     if (this.stopAnnounce && title) { this.stopAnnounce = false; const lb = document.getElementById('stoplabel'); lb.textContent = title.replace(/&amp;/g, '&').replace(/&#39;/g, "'"); lb.classList.remove('show'); void lb.offsetWidth; lb.classList.add('show'); }
     if (signs) h += '<div class="sroads">' + signs + '</div>';
-    h += '<div class="smid' + (signs || opts ? ' low' : '') + '">' + (cap ? '<div class="scap">' + cap + '</div>' : '') + (opts ? '<div class="sopts o-' + okind + '" style="' + this.optsClock(p, opts) + '">' + opts + '</div>' : '') + (pills ? '<div class="spills">' + pills + '</div>' : '') + '</div>' + heads;
+    h += '<div class="smid' + (signs || opts ? ' low' : '') + '">' + (cap ? '<div class="scap">' + cap + '</div>' : '') + (opts ? '<div class="sopts o-' + okind + '" style="' + this.optsClock(okind === 'sworn' ? p.sworn : p, opts) + '">' + opts + '</div>' : '') + (pills ? '<div class="spills">' + pills + '</div>' : '') + '</div>' + heads;
     const sel = this.stopSel && items[this.stopSel];
     if (!sel) this.stopSel = null;
     else h += '<div class="pop">' + sel.pop + (sel.bare ? (sel.full ? '<div class="why">' + sel.full + '</div>' : '<div class="ipr">' + price(sel.cost, !sel.why) + '</div>') :

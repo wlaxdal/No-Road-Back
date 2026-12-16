@@ -145,13 +145,30 @@
         case 'reward': {
           let pick = 0;
           const room = g.bagCap - g.bagCount();
-          const pref = g.cap < G.BAL.MAX_CAP && this.skill >= 1 ? ['relic', 'renown', 'unit', this.avgScar() > 0.15 ? 'mend' : 'gold', 'gold', 'mend'] : ['relic', 'unit', 'gold', 'renown', 'mend'];
+          const pref = this.skill >= 1 ? ['relic', 'unit', this.avgScar() > 0.15 ? 'mend' : 'gold', 'gold', 'mend'] : ['relic', 'unit', 'gold', 'mend'];
           let bs = 99;
           p.options.forEach((o, i) => { let s = pref.indexOf(o.kind); if (o.kind === 'unit' && g.headcount() >= g.cap) s = 50; if (s < bs) { bs = s; pick = i; } });
           g.takeReward(p, pick);
           break;
         }
-        case 'sanctuary': g.takeRelic(p, Math.floor(run.rng.next() * p.relics.length)); break;
+        case 'sanctuary': {
+          g.takeRelic(p, Math.floor(run.rng.next() * p.relics.length));
+          // then the soldier the lord's fall sends: the dearest, unless the ranks want a front-liner or a healer
+          if (p.sworn && g.headcount() < g.cap) {
+            const ro = run.roster.filter(u => !u.temp);
+            let front = 0, heal = 0;
+            for (const u of ro) { if (u.def.role === 'tank' || u.def.role === 'melee') front++; if (u.def.role === 'support') heal++; }
+            let bi = 0, bs = -1;
+            p.sworn.forEach((id, i) => {
+              const d = G.UNITS[id], isFront = d.role === 'tank' || d.role === 'melee';
+              let s = d.cost;
+              if (this.skill >= 1) { if (front / Math.max(1, ro.length) < 0.4 && isFront) s *= 1.4; if (d.role === 'support' && heal < 1 + ro.length / 8) s *= 1.3; }
+              if (s > bs) { bs = s; bi = i; }
+            });
+            g.takeSworn(p, bi);
+          }
+          break;
+        }
         case 'recruit': this.recruit(p); break;
         case 'merchant': this.merchant(p); break;
         case 'healer': {
@@ -245,7 +262,7 @@
       const grave = run.roster.filter(u => u.scar >= 0.3).length;
       const shop = run.gold > 250 ? 1.2 : 0;        // gold to spare: the two stops that sell relics
       const want = { recruit: full < 0.9 ? 3 : (run.gold > 150 ? 2 : 0.6), merchant: full < 0.9 ? 3 : run.gold > 110 ? 2 : 0.6, healer: (sc > 0.2 ? 3.5 : sc > 0.1 ? 1.5 : 0.2) + grave * 0.8, camp: (sc > 0.15 ? 3 : 1.6) + grave * 0.5, 
-        shrine: 1.6, event: 1.4, altar: 1.2 + shop, lair: sc < 0.15 ? 1.8 : 0.3, moneylender: 1 + shop };
+        shrine: 1.6, event: 1.4, altar: 1.2 + shop, moneylender: 1 + shop };
       let bi = 0, bs = -1e9;
       roads.forEach((r, i) => {
         let s = (r.known ? (want[r.poi] || 1) : 1.3) + run.rng.next() * (this.skill >= 2 ? 0.3 : 1.2);

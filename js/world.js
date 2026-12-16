@@ -26,7 +26,8 @@
     BOSS_HP: 2.1,          // ...skewed towards toughness, so the fight lasts
     BOSS_ESCORT: 0.1, BOSS_LEAD: [0.14, 0.18],
     CHAMP_COST: 2.1,
-    RENOWN_NEED: 10, RENOWN_STEP: 4, RENOWN_CAP: 15, RENOWN_CHAMP: 1, RENOWN_GUARD: 2, RENOWN_BOSS: 4,    // renown for slaying champions, stage guardians and lords
+    LORD_PLACE: 1,          // squad places gained for every lord slain: the only way the squad grows (see arrive)
+    LORD_PICK: 3, LORD_CHEAP: 0.4,      // ...with a soldier to fill it, one of three from the cheapest 40% of the lord's rarity (see lordOffers)
     START_VALUE: 160,                                    // worth of every starting company (soldiers + gold)
   };
 
@@ -54,7 +55,7 @@
     fire(ev, a, b) { const h = this.handlers[ev]; if (h) for (let i = 0; i < h.length; i++) h[i](a, b); }
     toast(text, kind) { this.fire('toast', text, kind || ''); }
     g(k) { return this.gsum[k] || 0; }
-    get cap() { return Math.min(BAL.MAX_CAP, this.run.cap + this.g('cap') + (this.run.capExtra || 0)); }
+    get cap() { return Math.min(BAL.MAX_CAP, this.run.cap); }      // eight to start, and one more for every lord slain
     get biome() { return G.landAt(this.run.biome, this.run.lands, this.run.landLock); }
     get leagues() { return this.run.dist / CFG.LEAGUE; }
 
@@ -131,19 +132,6 @@
       }
       return take;
     }
-    // Renown is how the company grows: champions, guardians and lords slain add to it, and every time it fills
-    // another soldier may march under the banner.
-    renownNeed() { return Math.round((BAL.RENOWN_NEED + BAL.RENOWN_STEP * (this.run.cap - BAL.START_CAP)) * (1 - this.g('renownLess'))); }
-    renownMaxed() { return this.run.cap >= BAL.RENOWN_CAP; }
-    addRenown(n) {
-      const run = this.run;
-      if (run.cap >= BAL.RENOWN_CAP) return;
-      run.renown = (run.renown || 0) + n;
-      let up = 0;
-      while (run.cap < BAL.RENOWN_CAP && run.renown >= this.renownNeed()) { run.renown -= this.renownNeed(); run.cap++; up++; }
-      if (run.cap >= BAL.RENOWN_CAP) run.renown = 0;
-      if (up) { this.toast('Renown: +' + up + ' squad place' + (up > 1 ? 's' : ''), 'gold'); this.sim.recalcTeam(); }
-    }
 
     // ---------------------------------------------------------------- run setup
     // Three random starting companies of the same worth: three or four common soldiers, and whatever gold was not
@@ -175,9 +163,9 @@
       seed = (seed || (Date.now() & 0x7fffffff)) >>> 0;
       G.rng = new U.RNG(seed ^ 0x9e3779b9);
       this.run = {
-        seed, rng: new U.RNG(seed), lands: (function () { const r = new U.RNG(seed ^ 0x51ed27); return G.BIOMES.map(function () { return r.next() < 0.5 ? 1 : 0; }); })(), landLock: G.devLands ? G.devLands() : null, gold: wb.gold, cap: BAL.START_CAP, relics: [], cons: Object.assign({}, wb.kit || {}), stage: {}, renown: 0,
+        seed, rng: new U.RNG(seed), lands: (function () { const r = new U.RNG(seed ^ 0x51ed27); return G.BIOMES.map(function () { return r.next() < 0.5 ? 1 : 0; }); })(), landLock: G.devLands ? G.devLands() : null, gold: wb.gold, cap: BAL.START_CAP, relics: [], cons: Object.assign({}, wb.kit || {}), stage: {},
         roster: [], fallen: [], legsDone: 0, biome: 0, cycle: 0, dist: 0, time: 0, kills: 0, goldEarned: 0, lost: 0, bosses: 0, recruited: 0, capBought: 0,
-        debt: null, invest: null, mods: {}, bless: { dmg: 0, hp: 0, as: 0, acd: 0 }, warband: wb.id, lastPoi: [], trail: [], usedEvents: [], phoenixUsed: false, champs: 0,
+        debt: null, invest: null, mods: {}, bless: { dmg: 0, hp: 0, as: 0, acd: 0, crit: 0 }, warband: wb.id, lastPoi: [], trail: [], usedEvents: [], phoenixUsed: false, champs: 0,
       };
       this.sim = new G.Sim(this); this.leg = null; this.prevSite = null;
       this.panels = []; this.muster = null; this.roads = null; this.fight = null; this.waveId = 0; this.obsChunk = null;
@@ -556,15 +544,18 @@
       const run = this.run, rng = G.rng, d = e.def;
       run.kills++;
       const bounty = this.g('bounty') ? 2 : 1;
+      if (d.boss || e.champ) {
+        // a Chronicler's Quill writes down every champion and lord slain while it is carried
+        let quill = false;
+        for (const r of run.relics) if (r.id === 'chronicler_quill' && (r.k || 0) < 25) { r.k = (r.k || 0) + 1; quill = true; }
+        if (quill) this.refreshRelics();
+      }
       if (d.boss) {
         this.addGold((80 + 30 * run.biome) * bounty, e.x, e.y);
-        this.addRenown(BAL.RENOWN_BOSS);
       } else if (e.champ) {
         run.champs++;
         this.addGold(((e.goldVal || 0) + 14 + 2 * this.leg.n) * bounty, e.x, e.y);
-        let rn = this.leg.guardUnit === e ? BAL.RENOWN_GUARD : BAL.RENOWN_CHAMP;
-        if (e.wave && e.wave.bounty) { this.addGold(40 + 8 * this.leg.n, e.x, e.y); rn += 2; }
-        this.addRenown(rn);
+        if (e.wave && e.wave.bounty) this.addGold(40 + 8 * this.leg.n, e.x, e.y);
       } else {
         if (e.goldVal > 0 && rng.next() < 0.55) this.addGold(e.goldVal / 0.55, e.x, e.y);
       }

@@ -1,4 +1,4 @@
-// NO ROAD BACK - road events, shrines, pacts, lairs. Extends G.Game. Headless-safe.
+// NO ROAD BACK - road events, shrines, pacts, the moneylender. Extends G.Game. Headless-safe.
 (function (root) {
   'use strict';
   const G = root.G;
@@ -16,7 +16,7 @@
   function scarAll(g, f) { for (const u of g.run.roster) scarUnit(g, u, f); }
   function mendAll(g, f) { for (const u of g.run.roster) { g.sim.mend(u, f); if (!u.noRegen) u.hp = u.maxHp; } }
   function cureAll(g) { for (const u of g.run.roster) { u.affl.length = 0; g.sim.recalc(u); u.hp = u.maxHp; } }
-  function bless(g, k, amt) { g.run.bless[k] += amt; g.refreshRelics(); }
+  function bless(g, k, amt) { g.run.bless[k] = (g.run.bless[k] || 0) + amt; g.refreshRelics(); }
   function randUnits(g, n) { return g.run.rng.sample(g.run.roster, Math.min(n, g.run.roster.length)); }
   function afflictUnits(g, n, id) { const out = []; for (const u of randUnits(g, n)) if (g.sim.afflict(u, id)) out.push(u.name); return out; }
   function names(a) { return a.length ? a.join(', ') : 'No one'; }
@@ -110,7 +110,7 @@
         { label: 'Pay the toll', hint: '-' + toll + ' gold.', dis: g.run.gold < toll ? 'Not enough gold' : null, go: function (g) { g.run.gold -= toll; return 'They wave you through, counting your coin.'; } },
         { label: 'Cut your way across', hint: 'Fight now. Winner takes the toll-chest.', go: function (g) {
           g.fight = { type: 'warband', mul: 0.42, gold: 0.5 };
-          g.panels.splice(1, 0, g.makeReward('The Toll-Chest', 'The bridge is yours, and so is everything they took from better travellers.', [{ kind: 'gold', amt: 45 + 7 * N(g) }, { kind: 'mend', amt: 0.5 }, g.renownMaxed() ? { kind: 'gold', amt: 70 + 9 * N(g) } : { kind: 'renown', amt: 3 }]));
+          g.panels.splice(1, 0, g.makeReward('The Toll-Chest', 'The bridge is yours, and so is everything they took from better travellers.', [{ kind: 'gold', amt: 45 + 7 * N(g) }, { kind: 'mend', amt: 0.5 }]));
           return 'You draw steel. So do they.';
         } },
         { label: 'Stare them down', hint: 'Needs a squad of 10 or more.', dis: g.run.roster.length < 10 ? 'Your squad is too small to frighten them' : null, go: function () { return 'They look at the length of your column, and remember somewhere else to be.'; } },
@@ -136,9 +136,7 @@
     title: 'The Lost Company', w: 3, min: 6, icon: 'target',
     text: 'A dozen soldiers in the colours of a dead lord sit by the road with their banner furled. They are not for hire - but they would march under a name worth following.',
     choices: function (g) {
-      const price = 160 + 25 * N(g), full = g.cap >= G.BAL.MAX_CAP;
       return [
-        { label: 'Take their banner beside yours', hint: '-' + price + ' gold. +1 squad capacity, for good.', dis: full ? 'Your banner can hold no more' : g.run.gold < price ? 'Not enough gold' : null, go: function (g) { g.run.gold -= price; g.run.capExtra = (g.run.capExtra || 0) + 1; return 'Their sergeant ties the old colours under yours. There is room for one more in the column now.'; } },
         { label: 'Hear their story', hint: '+2% max health, permanent.', go: function (g) { bless(g, 'hp', 0.02); return 'It is a long story, and a bad one. Your soldiers march closer together afterwards.'; } },
         leave('March on'),
       ];
@@ -349,7 +347,7 @@
     text: 'A grinning brass face with a slot for a mouth. It gives fair weight for whatever it is fed, and it never cheats.',
     choices: function (g) {
       return [
-        { label: 'Feed it', pic: 'star', col: '#f0c860', fx: 'bless', pay: 1, tint: 'gold', sub: '+1 renown', cost: 60, hint: '-60 gold. +1 renown.', dis: g.run.gold < 60 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 60; g.addRenown(1); return 'It laughs until the hills ring, and by morning the story is ahead of you on the road: +1 renown.'; } },
+        { label: 'Feed it', pic: 'dagger', col: '#f0c860', fx: 'bless', pay: 1, tint: 'gold', sub: '+3% critical chance, all soldiers, permanent', cost: 60, hint: '-60 gold. +3% critical chance, permanent.', dis: g.run.gold < 60 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 60; bless(g, 'crit', 0.03); return 'It laughs until the hills ring, and your soldiers\' blows begin to find the gaps.'; } },
         { label: 'Buy its blessing', pic: 'heart', col: '#f08a7a', fx: 'bless', pay: 1, tint: 'rose', sub: '+4% max health, all soldiers, permanent', cost: 50, hint: '-50 gold. +4% max health, permanent.', dis: g.run.gold < 50 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 50; g.run.bless.hp += 0.04; g.refreshRelics(); return 'It swallows, and warmth settles into your bones and stays.'; } },
         { label: 'Hold out your hand', pic: 'coin', col: '#f0c860', fx: 'coins', sub: gain(g, 30 + 3 * N(g)), hint: 'About ' + (30 + 3 * N(g)) + ' gold.', go: function (g) { return 'It spits a neat stack of coin into your palm: ' + purse(g, 30 + 3 * N(g)) + '.'; } },
       ];
@@ -368,7 +366,7 @@
     },
   };
 
-  // ================================================================ altar of pacts / lair / moneylender
+  // ================================================================ altar of pacts / moneylender
   EV.altar = {
     title: 'Altar of Pacts', w: 0, icon: 'altar',
     init: function (g, poi) { const have = g.run.relics.map(r => r.id); poi.d.pacts = g.run.rng.sample(G.PACT_POOL.filter(id => have.indexOf(id) < 0), 3); },
@@ -380,28 +378,6 @@
         return { label: d.name, relic: id, fx: 'pact', sub: m ? m[3].charAt(0).toUpperCase() + m[3].slice(1) : 'Pact', bad: m ? m[2] + ' for ' + m[1] + ' roads' : '', hint: d.desc, go: function (g) { g.addRelic(id, true); return 'The stone drinks your oath. ' + d.desc; } };
       });
       return out;
-    },
-  };
-  EV.lair = {
-    title: 'The Monster\'s Lair', w: 0, icon: 'skull',
-    text: 'Gnawed bones, a reek of old blood, and - deeper in - the unmistakable gleam of a hoard. Whatever lives here is home.',
-    choices: function (g) {
-      const loot = 50 + 6 * N(g);
-      return [
-        { label: 'Attack the lair', pic: 'swords', col: '#ffb0a0', fx: 'warhorn', sub: 'Choose a relic or gold', bad: 'Fight a champion', hint: 'Fight a champion and its pack. Then choose a relic.', go: function (g) {
-          g.fight = { type: 'elite', mul: 0.6, gold: 0.4 };
-          const rel = g.randomRelic(null, 2);
-          g.panels.splice(1, 0, g.makeReward('The Hoard', 'The beast is dead. Its hoard is yours - what you can carry of it.', [{ kind: 'relic', id: rel[0] }, { kind: 'relic', id: rel[1] }, { kind: 'gold', amt: 80 + 10 * N(g) }]));
-          return 'You form up and advance into the dark.';
-        } },
-        { label: 'Wake the whole den', pic: 'skull', col: '#e8e0d0', fx: 'warhorn', sub: 'Choose 1 of 3 relics', bad: 'A far larger fight', hint: 'Fight a champion and a far larger pack. Then choose 1 of 3 relics.', go: function (g) {
-          g.fight = { type: 'elite', mul: 1, gold: 0.6 };
-          const rel = g.randomRelic(null, 3);
-          g.panels.splice(1, 0, g.makeReward('The Hoard', 'The den is silent. All of its hoard is yours - what you can carry of it.', rel.map(function (id) { return { kind: 'relic', id: id }; })));
-          return 'You beat your shields until the whole hill answers.';
-        } },
-        { label: 'Rob it quietly', pic: 'coin', col: '#f0c860', fx: 'coins', sub: gain(g, loot), bad: '2 soldiers scarred: +15% scars', hint: 'About ' + loot + ' gold. 2 soldiers +15% scars.', go: function (g) { for (const u of randUnits(g, 2)) scarUnit(g, u, 0.15); return 'In and out with ' + purse(g, loot) + ', and something\'s claws across two backs.'; } },
-      ];
     },
   };
   EV.moneylender = {
@@ -438,8 +414,8 @@
     const e = EV[poi.ev];
     return { title: e.title, icon: e.icon || 'question', text: typeof e.text === 'function' ? e.text(this, poi) : e.text, choices: e.choices(this, poi) };
   };
-  // shrines, the altar, the lair and the moneylender are an offer, not a halt: the roads onward stand open beside their three choices
-  G.freeEvent = function (ev) { return ev === 'altar' || ev === 'lair' || ev === 'moneylender' || (ev || '').indexOf('shrine_') === 0; };
+  // shrines, the altar and the moneylender are an offer, not a halt: the roads onward stand open beside their three choices
+  G.freeEvent = function (ev) { return ev === 'altar' || ev === 'moneylender' || (ev || '').indexOf('shrine_') === 0; };
   P.eventChoose = function (poi, i, u) {
     if (poi.done) return false;
     const c = EV[poi.ev].choices(this, poi)[i];

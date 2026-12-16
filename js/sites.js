@@ -363,37 +363,6 @@
       for (let i = 0; i < 14; i++) ell(-376 + rnd() * 50, 150 + rnd() * 34, 5, 3, '#d8d4c0', rnd() * 3); skull(-352, 160, 1.3); skull(-366, 172, 1.1); skull(-340, 176, 1);
       brazier(-290, -30, '#a050f0'); brazier(-290, 90, '#50e090'); brazier(290, -200, '#a050f0'); for (let i = 0; i < 6; i++) bone(-430 + rnd() * 130, -30 + rnd() * 40);
     },
-    // a monster's lair: a great rock mound with a black cave mouth, the bones of its meals, the glint of a hoard
-    lair: function (Y) {
-      court(sh(B.road, -0.22));
-      c.lineCap = 'round'; line([[-300, 130], [-180, 96], [-40, 40], [120, -30], [270, -66]], 'rgba(90,16,16,0.4)', 26); line([[-300, 130], [-180, 96], [-40, 40], [120, -30], [270, -66]], 'rgba(60,8,8,0.35)', 9); c.lineCap = 'butt';
-      for (const g of [[-120, -150, 0.5], [90, 140, -0.4], [-30, 190, 1.1], [170, -160, 2]]) at(g[0], g[1], g[2], function () { for (let i = -1; i <= 1; i++) { line([[-34, i * 11], [34, i * 11 + 5]], 'rgba(10,6,6,0.55)', 4.4); line([[-30, i * 11 - 1.4], [30, i * 11 + 3.6]], 'rgba(255,255,255,0.08)', 1.2); } });
-      for (let i = 0; i < 22; i++) bone((rnd() - 0.5) * 480, (rnd() - 0.5) * 430); for (let i = 0; i < 5; i++) skull((rnd() - 0.5) * 440, (rnd() - 0.5) * 400, 1.2 + rnd() * 0.5);
-      for (let i = 0; i < 8; i++) ell((rnd() - 0.5) * 460, (rnd() - 0.5) * 420, 12 + rnd() * 16, 7 + rnd() * 8, 'rgba(90,16,16,0.35)', rnd() * 3);
-      yards(sh(B.ground, -0.14));
-      for (let i = 0; i < 12; i++) { const a = i * TAU / 12; stone(378 + Math.cos(a) * 76, -70 + Math.sin(a) * 120, 34 + rnd() * 16, B.rock); }
-      for (let i = 0; i < 9; i++) { const a = i * TAU / 9 + 0.3; stone(384 + Math.cos(a) * 36, -70 + Math.sin(a) * 70, 40 + rnd() * 14, sh(B.rock, 0.06)); }
-      stone(392, -70, 56, sh(B.rock, 0.1));
-      poly([[272, -124], [330, -116], [352, -70], [330, -22], [272, -14]], '#0a080a', 0); ell(312, -70, 40, 50, '#0a080a'); ell(300, -70, 22, 34, '#000000');
-      for (let i = 0; i < 6; i++) poly([[284 + i * 9, -118 + Math.abs(i - 2.5) * 3], [288 + i * 9, -104], [292 + i * 9, -118 + Math.abs(i - 2.5) * 3]], '#d8d4c0', 'rgba(0,0,0,0.5)');
-      for (let i = 0; i < 6; i++) poly([[284 + i * 9, -22 - Math.abs(i - 2.5) * 3], [288 + i * 9, -36], [292 + i * 9, -22 - Math.abs(i - 2.5) * 3]], '#d8d4c0', 'rgba(0,0,0,0.5)');
-      A.push({ k: 'eyes', x: 318, y: -70 }); A.push({ k: 'glint', x: 300, y: -70, r: 22 }); A.push({ k: 'glow', x: 300, y: -70, r: 30, col: '#e8b838', a: 0.16, rate: 1.1 });
-      for (let i = 0; i < 9; i++) ell(276 + rnd() * 16, -92 + rnd() * 44, 2, 1.6, '#f0c840');
-      for (let i = 0; i < 3; i++) line([[278 + i * 8, 6], [298 + i * 8, 40]], 'rgba(20,10,10,0.6)', 2.4);
-      for (let i = 0; i < 16; i++) bone(280 + rnd() * 150, 70 + rnd() * 170); skull(300, 90, 1.5); skull(340, 130, 1.2); skull(410, 150, 1.4); skull(316, 216, 1.1); skull(372, 236, 1.3);
-      at(380, 190, 0.4, function () { line([[-34, 0], [34, 0]], '#d8d4c0', 3.4); for (let i = -3; i <= 3; i++) { c.strokeStyle = '#d8d4c0'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(i * 9, 0); c.quadraticCurveTo(i * 9 + 4, -16, i * 9 - 3, -22); c.moveTo(i * 9, 0); c.quadraticCurveTo(i * 9 + 4, 16, i * 9 - 3, 22); c.stroke(); } skull(44, 0, 2.2); });
-      for (let i = 0; i < 7; i++) ell(290 + rnd() * 120, 60 + rnd() * 170, 10 + rnd() * 12, 6 + rnd() * 6, 'rgba(90,16,16,0.4)', rnd() * 3);
-      // what it left of a caravan
-      at(-372, -150, 0.5, function () { wagon(0, 0, 0, '#5a4630', null, 1.3); });
-      at(-372, -150, 0, function () { line([[-30, -24], [26, 22]], '#3a2a1c', 3); for (let i = 0; i < 4; i++) crate(-50 + i * 30 + rnd() * 8, 40 + rnd() * 20, 11, rnd() * 3); disc(52, -34, 13, '#2e241c'); disc(52, -34, 9, '#6a5236'); disc(52, -34, 2.6, '#2e241c'); });
-      for (let i = 0; i < 5; i++) at(-420 + i * 28 + rnd() * 8, -40 + rnd() * 30, -1.57 + (rnd() - 0.5), function () { line([[-10, 0], [10, 0]], i % 2 ? '#c8ccd0' : '#5a4630', 2); if (i % 2) line([[-5, -3], [-5, 3]], '#8a6a42', 2); else poly([[10, -2.5], [16, 0], [10, 2.5]], '#c8ccd0', 0); });
-      for (let i = 0; i < 3; i++) at(-408 + i * 44, 20, rnd() * 3, function () { ell(2, 3, 9, 9, 'rgba(0,0,0,0.22)'); disc(0, 0, 9, ['#8a3a2e', '#3a5a8a', '#4a6a4a'][i]); line([[-6, -5], [5, 7]], 'rgba(0,0,0,0.5)', 1.6); disc(0, 0, 2.6, '#9aa0a8'); });
-      ell(-366, 130, 60, 50, sh(B.ground, -0.4)); ell(-366, 130, 44, 36, '#0a080a'); ell(-370, 126, 24, 18, '#000000'); A.push({ k: 'eyes', x: -366, y: 130, small: 1 });
-      for (let i = 0; i < 10; i++) { const a = i * TAU / 10; stone(-366 + Math.cos(a) * 58, 130 + Math.sin(a) * 48, 10 + rnd() * 6, B.rock); }
-      for (let i = 0; i < 12; i++) bone(-436 + rnd() * 150, 40 + rnd() * 210); skull(-300, 70, 1.3); skull(-426, 216, 1.2); skull(-296, 220, 1.4);
-      for (let i = 0; i < 5; i++) ell(-430 + rnd() * 130, -100 + rnd() * 300, 10 + rnd() * 12, 6 + rnd() * 6, 'rgba(90,16,16,0.4)', rnd() * 3);
-      for (const w of [[-300, -220, 26], [430, 230, 22], [-436, 250, 20]]) { c.strokeStyle = 'rgba(225,230,235,0.5)'; c.lineWidth = 0.8; c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * TAU / 8; c.moveTo(w[0], w[1]); c.lineTo(w[0] + Math.cos(a) * w[2], w[1] + Math.sin(a) * w[2]); for (const q of [0.4, 0.7, 1]) { c.moveTo(w[0] + Math.cos(a) * w[2] * q, w[1] + Math.sin(a) * w[2] * q); c.lineTo(w[0] + Math.cos(a + TAU / 8) * w[2] * q, w[1] + Math.sin(a + TAU / 8) * w[2] * q); } } c.stroke(); }
-    },
     // the moneylender: a stone counting house behind a wall, a strongbox wagon, guards, scales under an awning
     moneylender: function (Y) {
       court('#807a70', 'pave');

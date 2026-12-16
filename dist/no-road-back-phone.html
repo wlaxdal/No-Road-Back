@@ -104,22 +104,12 @@ b { font-weight: 700; }
 .purse { display: flex; align-items: center; font: 700 21px/1 var(--serif); color: var(--gold); text-shadow: 0 1px 0 #000, 0 0 10px rgba(244, 200, 83, .25); font-variant-numeric: lining-nums tabular-nums; }
 .purse .coin { width: 16px; height: 16px; margin-right: 7px; }
 
-/* ---- the squad's head: how many march, and renown towards the next place */
+/* ---- the squad's head: how many march, of how many places */
 #squadhead { flex: none; display: flex; align-items: center; gap: 8px; padding: 0 2px; }
 #capv { flex: none; display: flex; align-items: center; gap: 4px; font: 700 13px/1 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .06em; color: var(--dim); white-space: nowrap; font-variant-numeric: lining-nums; }
 #capv b { color: var(--text); font-size: 15px; letter-spacing: .02em; }
 #capv .cico { width: 15px; height: 15px; color: #fff; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .8)); }     /* the squad: a soldier's head and shoulders */
 #capv i { font-style: normal; color: var(--good); }
-#renbox { position: relative; flex: 1; height: 18px; border-radius: 0; background: #0a0705; border: 1px solid var(--edge); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 226, 170, .08); overflow: hidden; }
-#renfill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 0; transition: width .5s cubic-bezier(.3, .8, .3, 1);
-  background: linear-gradient(180deg, #e8c372, #a87b2e 60%, #7d5a1e); overflow: hidden; }
-/* Whatever moves all the time moves by transform or opacity only: the browser can then slide a finished picture about
-   instead of painting the sidebars afresh on every frame, which a phone cannot keep up with. */
-#renfill::after { content: ''; position: absolute; left: -22px; right: 0; top: 0; bottom: 0; pointer-events: none; will-change: transform;
-  background: repeating-linear-gradient(115deg, rgba(255, 255, 255, .1) 0 5px, transparent 5px 10px); background-size: 22px 100%; animation: renshine 2.4s linear infinite; }
-@keyframes renshine { to { transform: translateX(22px); } }
-#renownv { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 3px; font: 700 11.5px/1 var(--serif); color: #fff3d6; text-shadow: 0 1px 1px #000, 0 0 3px #000; font-variant-numeric: lining-nums; letter-spacing: .02em; }
-#renownv .ico { width: 11px; height: 11px; color: var(--gold); }
 
 /* ---- the squad at a glance: a grid of sockets, one per place in the banner */
 #squadbox { flex: 0 1 calc(var(--srows, 10) * 61px + 14px); min-height: 0; padding: 6px; }
@@ -445,17 +435,6 @@ b { font-weight: 700; }
   55% { opacity: 1; filter: blur(1.5px) brightness(.7) saturate(.6); }
   100% { opacity: 1; transform: none; filter: none; } }
 @keyframes o-heart { 0%, 44%, 100% { opacity: .12; } 9% { opacity: .9; } 17% { opacity: .3; } 26% { opacity: .75; } }
-/* the lair: they slam down from above and shudder, with a slow red throb */
-.sopts.o-lair { --an: o-slam; --ad: .75s; --ae: linear; --a0: .3s; --as: .16s; --amp: 2px; --bt: 3.4s; --oc: rgba(226, 64, 40, .8); --gn: o-throb; --gt: 3.2s; }
-@keyframes o-slam {
-  0% { opacity: 0; transform: translateY(-64px) scale(1.08); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
-  42% { opacity: 1; transform: translateY(3px) scale(1); animation-timing-function: linear; }
-  52% { transform: translate(-4px, -1px) rotate(-.8deg); }
-  62% { transform: translate(3px, 0) rotate(.6deg); }
-  72% { transform: translate(-2px, 0); }
-  84% { transform: translate(1px, 0); }
-  100% { opacity: 1; transform: none; } }
-@keyframes o-throb { 0%, 100% { opacity: .12; } 50% { opacity: .65; } }
 /* the moneylender: dealt out from one stack like cards, a green sheen, and a glint crossing each coin */
 .sopts.o-lender { --an: o-deal; --ad: .8s; --ae: cubic-bezier(.2, .9, .3, 1); --a0: .25s; --as: .15s; --amp: 3px; --bt: 4s; --oc: rgba(132, 214, 140, .88); --gt: 3s; }
 @keyframes o-deal {
@@ -479,6 +458,15 @@ b { font-weight: 700; }
 @keyframes o-descend {
   0% { opacity: 0; transform: translateY(-76px) scale(.94); filter: brightness(2.6) saturate(0) blur(3px); }
   65% { opacity: 1; transform: translateY(3px); filter: brightness(1.3) saturate(.7) blur(0); }
+  100% { opacity: 1; transform: none; filter: none; } }
+/* after a lord's fall, soldiers sworn to your banner: they stride up out of the ground one by one, in a flare of gold */
+.sopts.o-sworn { --an: o-muster; --ad: 1.15s; --ae: cubic-bezier(.2, .8, .3, 1); --a0: .5s; --as: .2s; --amp: 5px; --bt: 4.2s; --oc: rgba(255, 196, 92, .9); --gt: 2.4s; }
+.sopts.o-sworn .fb.act .gl, .sopts.o-sworn .fb.act > .iic { filter: drop-shadow(0 0 6px rgba(255, 200, 100, .45)); }
+@keyframes o-muster {
+  0% { opacity: 0; transform: translateY(64px) scale(.86); filter: brightness(2.4) saturate(.3) blur(2px); }
+  34% { opacity: 1; transform: translateY(-10px) scale(1.04); filter: brightness(1.5) saturate(.8) blur(0); }
+  54% { transform: translateY(1px) scale(.99, 1.01); }
+  72% { transform: translateY(-4px); filter: brightness(1.12); }
   100% { opacity: 1; transform: none; filter: none; } }
 @media (prefers-reduced-motion: reduce) {
   .sopts .fb.act, .sopts .fb.act::before, .sopts .fb.act::after, .sopts .fb.act .gl::before, .sopts .fb.act .gl::after { animation: none !important; }
@@ -808,11 +796,9 @@ body.big .fb.act img, body.big .fb.act .gl { width: 32px !important; height: 32p
 body.big .fb.act .at b { font-size: 16px; }
 body.big .fb.act .at i, body.big .fb.act .at .pos, body.big .fb.act .at .neg { font-size: 14px; line-height: 1.22; }
 body.big .scap { font-size: 15px; } body.big .fb.pill { font-size: 16px; padding: 9px 20px 10px; }
-/* the sidebars: the squad count and the renown bar, as easy to read as the purse */
+/* the sidebars: the squad count, as easy to read as the purse */
 body.big #squadhead { gap: 10px; padding: 1px 2px; }
 body.big #capv { font-size: 19px; gap: 6px; } body.big #capv b { font-size: 23px; } body.big #capv .cico { width: 22px; height: 22px; }
-body.big #renbox { height: 26px; border-radius: 0; } body.big #renfill { border-radius: 0; }
-body.big #renownv { font-size: 17px; gap: 5px; } body.big #renownv .ico { width: 16px; height: 16px; }
 body.compact .title { top: 34px; }
 body.compact .title h1 { font-size: 84px; }
 body.compact .mbtns { zoom: var(--z); top: calc(236px / var(--z)); gap: 8px; width: 290px; }
@@ -837,7 +823,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     <button id="chipRelics" title="Gold and relics (click for details)"><span class="purse"><i class="coin"></i><b id="goldv">0</b></span></button>
     <div id="squadhead">
       <span id="capv" title="Soldiers / squad places"></span>
-      <div id="renbox" title="Renown: champion 1, guardian 2, lord 4. Full bar: +1 squad place."><div id="renfill"></div><span id="renownv"></span></div>
     </div>
     <div class="sbox hidden" id="bossbox">
       <div id="bossname"></div>
@@ -1796,8 +1781,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   relic('fletchers_kit', { name: 'Fletcher\'s Kit', desc: 'Ranged soldiers deal +15% attack damage.', mod: { dmg: 0.15 }, cond: 'ranged' });
   relic('tower_shields', { name: 'Headsman\'s Axe', desc: 'Soldiers deal +30% damage to enemies below 35% health.', mod: { exec: 0.3 } });
   relic('field_surgeon', { name: 'Ogre-Tooth Charm', desc: 'Soldiers deal +25% damage to large enemies.', mod: { vsLarge: 0.25 } });
-  relic('royal_charter', { name: 'Royal Charter', desc: '+2 squad capacity.', g: { cap: 2 } });
-  relic('muster_roll', { name: 'Old Muster Roll', desc: '+1 squad capacity. +5% gold from all sources.', g: { cap: 1, gold: 0.05 }, coin: 1 });
+  relic('royal_charter', { name: 'Royal Charter', desc: 'Lords offer 4 soldiers to choose from, out of the whole of their rarity.' });      // see lordOffers
+  relic('muster_roll', { name: 'Old Muster Roll', desc: '+3% attack damage for each other soldier of the same kind in the squad (max +15%).', g: { kin: 0.03 } });
   relic('tax_ledger', { name: 'Tax Ledger', desc: '+25% gold from all sources.', g: { gold: 0.25 }, coin: 1 });
   relic('banner_valor', { name: 'Sanguine Edge', desc: 'Melee attacks heal 8% of the damage dealt.', mod: { ls: 0.08 }, cond: 'melee' });
   relic('vampiric_chalice', { name: 'Bloodlust Charm', desc: 'A soldier who kills attacks 25% faster for 4s.', g: { killHaste: 0.25 } });
@@ -1823,7 +1808,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   relic('mercy_bell', { name: 'Chronicle of the March', desc: 'Nothing now. Soldiers attack 1.5% faster for every road you carry it (to +27%).', grows: 1 });
   relic('blackpowder', { name: 'Alchemist\'s Bellows', desc: 'Burn and poison dealt by your soldiers are 40% stronger.', g: { dotAmp: 0.4 } });
   relic('kings_coin', { name: 'Kingslayer\'s Brand', desc: 'Soldiers deal +20% damage to champions and lords.', g: { lordDmg: 0.2 } });
-  relic('second_standard', { name: 'Second Standard', desc: '+1 squad capacity. All units gain +5% max health.', mod: { hp: 0.05 }, g: { cap: 1 } });
+  relic('second_standard', { name: 'Second Standard', desc: 'All units gain +8% max health and +8% attack damage.', mod: { hp: 0.08, dmg: 0.08 } });
   relic('beast_totem', { name: 'Totem of the Pack', desc: 'Beasts in your squad have +25% health and attack damage.', mod: { hp: 0.25, dmg: 0.25 }, cond: 'beast' });
   relic('pilgrim_staff', { name: 'Pilgrim\'s Staff', desc: 'Units regenerate 0.6% health per second in battle.', mod: { regen: 0.006 } });
   relic('bounty_board', { name: 'Bounty Board', desc: 'Champions and lords drop double gold.', g: { bounty: 1 }, coin: 1 });
@@ -1834,9 +1819,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   relic('aegis_standard', { name: 'Cornered Wolf Pelt', desc: 'Soldiers below half health deal +20% damage.', g: { cornered: 0.2 } });
   relic('fence_token', { name: 'Cairn of the Fallen', desc: '+2% attack damage for every soldier fallen this run (to +24%).', g: { fallen: 0.02 } });   // in the Fence's Token's place (and id)
   relic('drill_whistle', { name: 'Deep Pockets', desc: 'Shops charge 20% less for items and supplies.', g: { consCost: -0.2 }, coin: 1 });
-  // more places in the column
-  relic('heralds_tabard', { name: 'Herald\'s Tabard', desc: '+1 squad capacity. The renown bar needs 25% less to fill.', g: { cap: 1, renownLess: 0.25 } });
-  relic('conq_levy', { name: 'Conqueror\'s Levy', desc: '+1 squad capacity per lord slain while carried (to +3).', grows: 1 });
+  // the first blow, and the lords' fall
+  relic('heralds_tabard', { name: 'Herald\'s Tabard', desc: 'Soldiers deal +20% damage to enemies at full health.', g: { freshDmg: 0.2 } });
+  relic('conq_levy', { name: 'Conqueror\'s Levy', desc: '+8% attack speed for every lord slain while carried (to +24%).', grows: 1 });
   // gold: the moneylender sells these, and no other stop does
   relic('highway_map', { name: 'Highwayman\'s Map', desc: '+40% gold on Perilous Roads.', g: { perilGold: 0.4 }, coin: 1 });
   relic('miser_chest', { name: 'Miser\'s Strongbox', desc: '+1% damage per 25 gold carried (to +20%).', g: { miser: 0.01 }, coin: 1, grows: 1 });
@@ -1864,12 +1849,12 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   relic('plague_brazier', { name: 'Plague Brazier', kind: 'invest', desc: 'Nothing now. Burn and poison 3% stronger every road (to +60%).', grows: 1 });
   relic('quartermaster_keys', { name: 'Quartermaster\'s Keys', kind: 'invest', desc: 'Nothing now. Items and supplies cost 1.5% less every road (to 30% less).', grows: 1, coin: 1 });
   relic('recruiter_tankard', { name: 'Recruiter\'s Tankard', kind: 'invest', desc: 'Nothing now. Recruits cost 1.5% less every road (to 30% less).', grows: 1, coin: 1 });
-  relic('chronicler_quill', { name: 'Chronicler\'s Quill', kind: 'invest', desc: 'Nothing now. The renown bar needs 2% less every road (to 40% less).', grows: 1 });
-  relic('long_road_banner', { name: 'Banner of the Long Road', kind: 'invest', desc: 'Nothing now. +1 squad capacity every 6 roads (to +3).', grows: 1 });
+  relic('chronicler_quill', { name: 'Chronicler\'s Quill', kind: 'invest', desc: 'Nothing now. +1% attack damage for every champion or lord slain while carried (to +25%).', grows: 1 });
+  relic('long_road_banner', { name: 'Banner of the Long Road', kind: 'invest', desc: 'Nothing now. +1% attack damage and max health every road (to +20%).', grows: 1 });
   // pacts (from the Altar of Pacts): a burden for some legs, then a permanent boon
   relic('pact_iron', { name: 'Pact of Iron', kind: 'pact', desc: 'Burden (4 roads): -15% attack damage. Then: +14% attack damage, permanent.', timer: 4 });
   relic('pact_flesh', { name: 'Pact of Flesh', kind: 'pact', desc: 'Burden (4 roads): -15% max health. Then: +17% max health, permanent.', timer: 4 });
-  relic('pact_meek', { name: 'Pact of the Meek', kind: 'pact', desc: 'Burden (3 roads): -8% max health and -8% attack damage. Then: +2 squad capacity, permanent.', timer: 3 });
+  relic('pact_meek', { name: 'Pact of the Meek', kind: 'pact', desc: 'Burden (3 roads): -8% max health and -8% attack damage. Then: recruits cost 25% less, permanent.', timer: 3 });
   relic('pact_hunted', { name: 'Pact of Chains', kind: 'pact', desc: 'Burden (4 roads): -15% attack speed. Then: choose a relic.', timer: 4 });
   relic('pact_hunger', { name: 'Pact of Hunger', kind: 'pact', desc: 'Burden (4 roads): -38% gold from all sources. Then: +30% gold from all sources, permanent.', timer: 4 });
   relic('pact_silence', { name: 'Pact of Rust', kind: 'pact', desc: 'Burden (4 roads): -15 armor. Then: shops charge 23% less for items and supplies.', timer: 4 });
@@ -1906,7 +1891,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     plague_brazier: ['g', 'dotAmp', 0, 0.03, 0.60, null, '% burn and poison'],
     quartermaster_keys: ['g', 'consCost', 0, 0.015, 0.30, null, 'items and supplies # cheaper', 1],
     recruiter_tankard: ['g', 'recruitCost', 0, 0.015, 0.30, null, 'recruits # cheaper', 1],
-    chronicler_quill: ['g', 'renownLess', 0, 0.02, 0.40, null, 'renown bar # shorter'],
+    long_road_banner: ['mod', 'dmg+hp', 0, 0.01, 0.20, null, '% attack damage and max health'],
   };
   const growLive = function (gr, c, sg) {
     const v = Math.min(gr[4], gr[2] + gr[3] * c), st = {};
@@ -1923,15 +1908,15 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     const gr = GROW[inst.id];
     if (gr) return growLive(gr, c, sg);
     switch (inst.id) {
-      case 'long_road_banner': { const n = Math.min(3, Math.floor(c / 6)); return { g: { cap: n }, now: '+' + n + ' squad capacity' }; }
+      case 'chronicler_quill': { const v = Math.min(0.25, 0.01 * (inst.k || 0)); return { mod: { dmg: v }, now: '+' + Math.round(v * 100) + '% attack damage' }; }      // k: champions and lords slain while carried
       case 'iron_rations': return { mod: { dmg: Math.min(0.3, 0.02 * c) }, now: '+' + Math.round(Math.min(0.3, 0.02 * c) * 100) + '% attack damage' };
       case 'mercy_bell': return { mod: { as: Math.min(0.27, 0.015 * c) }, now: '+' + (Math.min(0.27, 0.015 * c) * 100).toFixed(1).replace('.0', '') + '% attack speed' };
-      case 'conq_levy': { const n = Math.min(3, inst.k || 0); return { g: { cap: n }, now: '+' + n + ' squad capacity' }; }
+      case 'conq_levy': { const n = Math.min(3, inst.k || 0); return { mod: { as: 0.08 * n }, now: '+' + 8 * n + '% attack speed' }; }
       case 'miser_chest': return { g: d.g, now: '+' + Math.min(20, Math.floor(((run && run.gold) || 0) / 25)) + '% damage' };
       case 'fence_token': return { g: d.g, now: '+' + Math.round(Math.min(0.24, d.g.fallen * ((run && run.fallen) || []).length) * 100) + '% attack damage' };
       case 'pact_iron': return { mod: { dmg: c >= d.timer ? 0.14 : -0.15 } };
       case 'pact_flesh': return { mod: { hp: c >= d.timer ? 0.17 : -0.15 } };
-      case 'pact_meek': return c >= d.timer ? { g: { cap: 2 } } : { mod: { hp: -0.08, dmg: -0.08 } };
+      case 'pact_meek': return c >= d.timer ? { g: { recruitCost: -0.25 } } : { mod: { hp: -0.08, dmg: -0.08 } };
       case 'pact_hunted': return { mod: c >= d.timer ? {} : { as: -0.15 } };
       case 'pact_hunger': return { g: { gold: c >= d.timer ? 0.3 : -0.38 } };
       case 'pact_silence': return c >= d.timer ? { g: { consCost: -0.23 } } : { mod: { armor: -15 } };      // with Deep Pockets, prices meet their floor: half
@@ -1973,6 +1958,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
 
   const BACK = { ranged: 1, caster: 1, support: 1, siege: 1 };
   const LINE = { tank: 1, melee: 1 };
+  const FIXED = { fixed: true };      // damage dealt as it is (see damage)
   G.isBackline = function (u) { return !!BACK[u.def.role]; };
 
   class Sim {
@@ -2020,7 +2006,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         aAs: 0, aDmg: 0, aArmor: 0, aRegen: 0, aAcd: 0, avN: 0,
         atkT: rand() * 0.6, abT: new Array(n), thinkT: rand() * 0.3, dotT: rand() * 0.5,
         target: null, idleT: 0,
-        stun: 0, root: 0, slowT: 0, slowF: 1, burnT: 0, burnD: 0, burnSrc: null, poisT: 0, poisD: 0, poisSrc: null, fearT: 0, silT: 0,
+        stun: 0, root: 0, slowT: 0, slowF: 1, burnT: 0, burnD: 0, burnSrc: null, burnFix: false, poisT: 0, poisD: 0, poisSrc: null, fearT: 0, silT: 0,
         hasteT: 0, hasteF: 1, mightT: 0, mightF: 1, vulnT: 0, vulnF: 1, tauntT: 0, tauntBy: null, charmT: 0,
         guardT: 0, guardF: 1, invisT: 0, chanT: 0,
         charge: null, leap: null,
@@ -2231,6 +2217,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
           if (!u.summon) {
             const vt = host.g('veteran'); if (vt) { const v = Math.min(0.24, vt * (u.legs || 0)); m.dmg += v; m.hp += v; }
             const mx = host.g('mixed'); if (mx) { const seen = {}, ro = host.run.roster; let c = 0; for (let i = 0; i < ro.length; i++) if (!seen[ro[i].def.id]) { seen[ro[i].def.id] = 1; c++; } m.dmg += Math.min(0.24, mx * c); }
+            const kn = host.g('kin'); if (kn) { const ro = host.run.roster; let c = 0; for (let i = 0; i < ro.length; i++) if (ro[i] !== u && !ro[i].temp && ro[i].def.id === d.id) c++; m.dmg += Math.min(0.15, kn * c); }      // an Old Muster Roll: more of the same kind
           }
           if (d.avenge && u.avN) { m.dmg += d.avenge.dmg * u.avN; m.as += d.avenge.as * u.avN; }
           if (d.pack) { let c = 0; const ro = host.run.roster; for (let i = 0; i < ro.length; i++) if (ro[i] !== u && !ro[i].dead && !ro[i].temp) c++; m.dmg += Math.min(d.pack.max, d.pack.per * c); }
@@ -2308,17 +2295,20 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       t.charge = null;
     }
     silence(t, dur) { if (t.dead || this.isImmune(t, 'silence')) return; dur *= t.team === 0 ? 1 : Math.max(0.5, t.ten); if (dur > t.silT) t.silT = dur; }
-    burn(t, dps, dur, src) {
+    // A unit burns with one fire and suffers one poison at a time. A new one takes over only if it has more damage left
+    // to deal than the one it would replace (a weak burn never stretches a strong one). fixed: a share of a hit already
+    // dealt (Fire Flasks), which ticks as it is, without the striker's boosts or the victim's weaknesses counted again.
+    burn(t, dps, dur, src, fixed) {
       if (t.dead || this.isImmune(t, 'burn')) return;
       if (src && src.team === 0) dps *= 1 + this.host.g('dotAmp');
-      if (t.burnT <= 0 || dps > t.burnD) { t.burnD = dps; t.burnSrc = src; }
-      if (dur > t.burnT) t.burnT = dur;
+      if (t.burnT > 0 && dps * dur <= t.burnD * t.burnT) return;
+      t.burnD = dps; t.burnT = dur; t.burnSrc = src; t.burnFix = !!fixed;
     }
     poison(t, dps, dur, src) {
       if (t.dead || this.isImmune(t, 'poison')) return;
       if (src && src.team === 0) dps *= 1 + this.host.g('dotAmp');
-      if (t.poisT <= 0 || dps > t.poisD) { t.poisD = dps; t.poisSrc = src; }
-      if (dur > t.poisT) t.poisT = dur;
+      if (t.poisT > 0 && dps * dur <= t.poisD * t.poisT) return;
+      t.poisD = dps; t.poisT = dur; t.poisSrc = src;
     }
     haste(t, f, dur) { if (t.dead) return; if (t.hasteT <= 0 || f > t.hasteF) t.hasteF = f; if (dur > t.hasteT) t.hasteT = dur; }
     might(t, f, dur) { if (t.dead) return; if (t.mightT <= 0 || f > t.mightF) t.mightF = f; if (dur > t.mightT) t.mightT = dur; }
@@ -2453,7 +2443,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       if (t.dead || amt <= 0 || t.leap) return 0;
       if (src && src.team === t.team && src !== t && src.charmT <= 0) return 0;   // never hurt your own (a charmed friend is spared too)
       let crit = false;
-      if (src) {
+      const fixed = !!(o && o.fixed);         // dealt as it is (a Fire Flasks burn: its hit had all of this already)
+      if (src && !fixed) {
         let mul = 1 + src.aDmg;
         if (src.mightT > 0) mul *= src.mightF;
         if (src.team === 0) mul *= 1 + this.bDmg;
@@ -2468,6 +2459,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
           const H = this.host; let k;
           if ((k = H.g('preyDmg')) && (t.stun > 0 || t.root > 0 || t.slowT > 0 || t.fearT > 0)) mul *= 1 + k;
           if ((k = H.g('lordDmg')) && (t.def.boss || t.champ)) mul *= 1 + k;
+          if ((k = H.g('freshDmg')) && t.hp >= t.maxHp) mul *= 1 + k;      // a Herald's Tabard: the first blow on a fresh enemy
           if ((k = H.g('grudge')) && src.scar > 0) mul *= 1 + k * src.scar;
           if ((k = H.g('cornered')) && src.hp < src.maxHp * 0.5) mul *= 1 + k;
           if ((k = H.g('miser'))) mul *= 1 + Math.min(0.2, k * Math.floor(H.run.gold / 25));       // a Miser's Strongbox: the fuller the purse, the harder they hit
@@ -2476,16 +2468,20 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         else if (src.crit > 0 && o && (o.melee || o.proj) && rand() < src.crit) { crit = true; mul *= 2 + (src.team === 0 ? this.host.g('critDmg') : 0); }
         amt *= mul;
       }
-      let taken = t.taken;
-      if (t.vulnT > 0) taken *= t.vulnF;
-      if (t.guardT > 0) taken *= t.guardF;
-      if (t.team === 0) { taken *= this.bTaken; if (src && src.team === 1 && !this.joined) this.joined = true; }
-      if (dtype === 'phys') {
-        let ar = t.armor + t.aArmor;
-        if (o && o.apierce) ar *= 1 - o.apierce;
-        if (src && src.team === 0) { const k = this.host.g('pierce'); if (k) ar *= 1 - k; }
-        if (ar > 0) taken *= 100 / (100 + ar); else if (ar < 0) taken *= 1 - ar / 100;
-      } else if (dtype !== 'pure' && t.ward > 0) taken *= 100 / (100 + t.ward);
+      let taken = 1;
+      if (!fixed) {
+        taken = t.taken;
+        if (t.vulnT > 0) taken *= t.vulnF;
+        if (t.guardT > 0) taken *= t.guardF;
+        if (t.team === 0) taken *= this.bTaken;
+        if (dtype === 'phys') {
+          let ar = t.armor + t.aArmor;
+          if (o && o.apierce) ar *= 1 - o.apierce;
+          if (src && src.team === 0) { const k = this.host.g('pierce'); if (k) ar *= 1 - k; }
+          if (ar > 0) taken *= 100 / (100 + ar); else if (ar < 0) taken *= 1 - ar / 100;
+        } else if (dtype !== 'pure' && t.ward > 0) taken *= 100 / (100 + t.ward);
+      }
+      if (t.team === 0 && src && src.team === 1 && !this.joined) this.joined = true;
       amt *= taken;
       if (amt < 0.5) amt = 0.5;
       const dealt = amt, room = t.hp;
@@ -2509,7 +2505,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
           const list = o.onHit || src.onHit;
           if (list && !t.dead) this.applyOnHit(src, t, list, o);
           if (src.team === 0 && t.team === 1 && !t.dead && amt > 0) {   // Fire Flasks and Frost Bomb: the squad's weapons burn and chill
-            if (this.bBurn) this.burn(t, amt * this.bBurn, 4, src);
+            if (this.bBurn) this.burn(t, amt * this.bBurn, 4, src, true);      // a share of the hit just dealt, which had every boost already
             if (this.bChill) this.slow(t, this.bChill, 2.5);
           }
         }
@@ -3135,7 +3131,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       u.dotT -= dt;
       if (u.dotT <= 0) {
         u.dotT += 0.5;
-        if (u.burnT > 0) { u.burnT -= 0.5; this.kind = 'dot'; this.damage(u.burnSrc && u.burnSrc.team !== u.team ? u.burnSrc : null, u, u.burnD * 0.5, 'magic', null); this.kind = 'atk'; if (u.dead) return; }
+        if (u.burnT > 0) { u.burnT -= 0.5; this.kind = 'dot'; this.damage(u.burnSrc && u.burnSrc.team !== u.team ? u.burnSrc : null, u, u.burnD * 0.5, 'magic', u.burnFix ? FIXED : null); this.kind = 'atk'; if (u.dead) return; }
         if (u.poisT > 0) { u.poisT -= 0.5; this.kind = 'dot'; this.damage(u.poisSrc && u.poisSrc.team !== u.team ? u.poisSrc : null, u, u.poisD * 0.5, 'magic', null); this.kind = 'atk'; if (u.dead) return; }
         if (u.team === 0 && this.bRegen > 0 && !u.def.noHeal && u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.baseMaxHp * this.bRegen * 0.5);   // Mending Scroll: in a fight or on the march
         if (u.tonicT > 0) { u.tonicT -= 0.5; if (!u.def.noHeal && u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.baseMaxHp * u.tonicR * 0.5); }    // Mending Tonic: the same, for one
@@ -3977,7 +3973,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     BOSS_HP: 2.1,          // ...skewed towards toughness, so the fight lasts
     BOSS_ESCORT: 0.1, BOSS_LEAD: [0.14, 0.18],
     CHAMP_COST: 2.1,
-    RENOWN_NEED: 10, RENOWN_STEP: 4, RENOWN_CAP: 15, RENOWN_CHAMP: 1, RENOWN_GUARD: 2, RENOWN_BOSS: 4,    // renown for slaying champions, stage guardians and lords
+    LORD_PLACE: 1,          // squad places gained for every lord slain: the only way the squad grows (see arrive)
+    LORD_PICK: 3, LORD_CHEAP: 0.4,      // ...with a soldier to fill it, one of three from the cheapest 40% of the lord's rarity (see lordOffers)
     START_VALUE: 160,                                    // worth of every starting company (soldiers + gold)
   };
 
@@ -4005,7 +4002,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     fire(ev, a, b) { const h = this.handlers[ev]; if (h) for (let i = 0; i < h.length; i++) h[i](a, b); }
     toast(text, kind) { this.fire('toast', text, kind || ''); }
     g(k) { return this.gsum[k] || 0; }
-    get cap() { return Math.min(BAL.MAX_CAP, this.run.cap + this.g('cap') + (this.run.capExtra || 0)); }
+    get cap() { return Math.min(BAL.MAX_CAP, this.run.cap); }      // eight to start, and one more for every lord slain
     get biome() { return G.landAt(this.run.biome, this.run.lands, this.run.landLock); }
     get leagues() { return this.run.dist / CFG.LEAGUE; }
 
@@ -4082,19 +4079,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       }
       return take;
     }
-    // Renown is how the company grows: champions, guardians and lords slain add to it, and every time it fills
-    // another soldier may march under the banner.
-    renownNeed() { return Math.round((BAL.RENOWN_NEED + BAL.RENOWN_STEP * (this.run.cap - BAL.START_CAP)) * (1 - this.g('renownLess'))); }
-    renownMaxed() { return this.run.cap >= BAL.RENOWN_CAP; }
-    addRenown(n) {
-      const run = this.run;
-      if (run.cap >= BAL.RENOWN_CAP) return;
-      run.renown = (run.renown || 0) + n;
-      let up = 0;
-      while (run.cap < BAL.RENOWN_CAP && run.renown >= this.renownNeed()) { run.renown -= this.renownNeed(); run.cap++; up++; }
-      if (run.cap >= BAL.RENOWN_CAP) run.renown = 0;
-      if (up) { this.toast('Renown: +' + up + ' squad place' + (up > 1 ? 's' : ''), 'gold'); this.sim.recalcTeam(); }
-    }
 
     // ---------------------------------------------------------------- run setup
     // Three random starting companies of the same worth: three or four common soldiers, and whatever gold was not
@@ -4126,9 +4110,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       seed = (seed || (Date.now() & 0x7fffffff)) >>> 0;
       G.rng = new U.RNG(seed ^ 0x9e3779b9);
       this.run = {
-        seed, rng: new U.RNG(seed), lands: (function () { const r = new U.RNG(seed ^ 0x51ed27); return G.BIOMES.map(function () { return r.next() < 0.5 ? 1 : 0; }); })(), landLock: G.devLands ? G.devLands() : null, gold: wb.gold, cap: BAL.START_CAP, relics: [], cons: Object.assign({}, wb.kit || {}), stage: {}, renown: 0,
+        seed, rng: new U.RNG(seed), lands: (function () { const r = new U.RNG(seed ^ 0x51ed27); return G.BIOMES.map(function () { return r.next() < 0.5 ? 1 : 0; }); })(), landLock: G.devLands ? G.devLands() : null, gold: wb.gold, cap: BAL.START_CAP, relics: [], cons: Object.assign({}, wb.kit || {}), stage: {},
         roster: [], fallen: [], legsDone: 0, biome: 0, cycle: 0, dist: 0, time: 0, kills: 0, goldEarned: 0, lost: 0, bosses: 0, recruited: 0, capBought: 0,
-        debt: null, invest: null, mods: {}, bless: { dmg: 0, hp: 0, as: 0, acd: 0 }, warband: wb.id, lastPoi: [], trail: [], usedEvents: [], phoenixUsed: false, champs: 0,
+        debt: null, invest: null, mods: {}, bless: { dmg: 0, hp: 0, as: 0, acd: 0, crit: 0 }, warband: wb.id, lastPoi: [], trail: [], usedEvents: [], phoenixUsed: false, champs: 0,
       };
       this.sim = new G.Sim(this); this.leg = null; this.prevSite = null;
       this.panels = []; this.muster = null; this.roads = null; this.fight = null; this.waveId = 0; this.obsChunk = null;
@@ -4507,15 +4491,18 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       const run = this.run, rng = G.rng, d = e.def;
       run.kills++;
       const bounty = this.g('bounty') ? 2 : 1;
+      if (d.boss || e.champ) {
+        // a Chronicler's Quill writes down every champion and lord slain while it is carried
+        let quill = false;
+        for (const r of run.relics) if (r.id === 'chronicler_quill' && (r.k || 0) < 25) { r.k = (r.k || 0) + 1; quill = true; }
+        if (quill) this.refreshRelics();
+      }
       if (d.boss) {
         this.addGold((80 + 30 * run.biome) * bounty, e.x, e.y);
-        this.addRenown(BAL.RENOWN_BOSS);
       } else if (e.champ) {
         run.champs++;
         this.addGold(((e.goldVal || 0) + 14 + 2 * this.leg.n) * bounty, e.x, e.y);
-        let rn = this.leg.guardUnit === e ? BAL.RENOWN_GUARD : BAL.RENOWN_CHAMP;
-        if (e.wave && e.wave.bounty) { this.addGold(40 + 8 * this.leg.n, e.x, e.y); rn += 2; }
-        this.addRenown(rn);
+        if (e.wave && e.wave.bounty) this.addGold(40 + 8 * this.leg.n, e.x, e.y);
       } else {
         if (e.goldVal > 0 && rng.next() < 0.55) this.addGold(e.goldVal / 0.55, e.x, e.y);
       }
@@ -4780,7 +4767,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     camp: { name: 'Campsite', icon: 'fire', desc: 'A sheltered hollow, and soldiers by the fire. Time for one thing.' },
     shrine: { name: 'War Shrine', icon: 'shrine', desc: 'The old gods of battle still listen here.' },
     altar: { name: 'Altar of Pacts', icon: 'altar', desc: 'Suffer now. Be rewarded later.' },
-    lair: { name: 'Monster Lair', icon: 'skull', desc: 'Something guards a hoard.' },
     moneylender: { name: 'Moneylender', icon: 'coin', desc: 'Gold now, or gold later.' },
     event: { retired: true, name: 'Something on the Road', icon: 'question', desc: 'Who can say?' },
     sanctuary: { name: 'Sanctuary', icon: 'star', desc: 'Peace, and the spoils of a fallen lord.' },
@@ -4794,7 +4780,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     const need = this.cap - run.roster.length;
     return {
       merchant: 24, healer: 12 + scar * 90, camp: 15,
-      shrine: 10, altar: n >= 3 ? 5 : 0, lair: n >= 3 ? 6 : 0, moneylender: n >= 2 ? 4 : 0,
+      shrine: 10, altar: n >= 3 ? 5 : 0, moneylender: n >= 2 ? 4 : 0,
     };
   };
   P.pickPoiTypes = function (k) {
@@ -4889,11 +4875,10 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       case 'camp': return { type, used: false };
       case 'shrine': { const s = this.makeEventPoi(rng.pick(['shrine_blood', 'shrine_fortune', 'shrine_war'])); s.shop = 'off'; s.cons = this.shopCons('off'); return s; }
       case 'altar': return this.makeEventPoi('altar');
-      case 'lair': return this.makeEventPoi('lair');
       case 'moneylender': return this.makeEventPoi('moneylender');
       case 'sanctuary': {
         for (const u of run.roster) { this.sim.mend(u, 0.5); if (u.affl.length) { u.affl.shift(); this.sim.recalc(u); } if (!u.noRegen) u.hp = u.maxHp; }
-        return { type, relics: this.randomRelic(null, 3), taken: false };
+        return { type, relics: this.randomRelic(null, 3), taken: false, sworn: this.lordOffers(), swornTaken: false };
       }
       default: return this.makeEventPoi(this.pickEvent());
     }
@@ -5097,6 +5082,30 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     poi.taken = true; this.addRelic(poi.relics[i]);
     return true;
   };
+  // A lord slain: one more place in the squad (see arrive) and, once its relic is chosen, a soldier to fill it: one of
+  // three of the lord's rarity. The first land's lord sends a Common, the next an Uncommon, then a Rare, an Epic, a
+  // Legendary (the fifth and sixth lands' lords alike) and from the seventh an Ancient. Until the eighth they come from
+  // the cheapest 40% of that rarity (any costing the same as the dearest of those come too); from the eighth any Ancient
+  // may answer. A Royal Charter: four to choose from, out of the whole of the rarity.
+  G.LORD_TIER = [1, 1, 2, 3, 4, 5, 5, 6];
+  P.lordPool = function (lords) {
+    const tier = G.LORD_TIER[Math.max(1, Math.min(lords, 7))];
+    const ids = G.RECRUITABLE.filter(id => G.UNITS[id].tier === tier).sort((a, b) => G.UNITS[a].cost - G.UNITS[b].cost);
+    if (lords >= 8 || this.hasRelic('royal_charter')) return ids;
+    const top = G.UNITS[ids[Math.min(ids.length, Math.max(BAL.LORD_PICK, Math.floor(ids.length * BAL.LORD_CHEAP))) - 1]].cost;
+    return ids.filter(id => G.UNITS[id].cost <= top);
+  };
+  P.lordOffers = function () {
+    const pool = this.lordPool(this.run.bosses), n = BAL.LORD_PICK + (this.hasRelic('royal_charter') ? 1 : 0);
+    return this.run.rng.sample(pool, Math.min(n, pool.length));
+  };
+  P.takeSworn = function (poi, i) {
+    if (!poi.taken || !poi.sworn || poi.swornTaken || !poi.sworn[i]) return false;
+    if (this.headcount() >= this.cap) return 'full';
+    poi.swornTaken = true;
+    this.addRecruit(poi.sworn[i], 1, false, null);
+    return true;
+  };
   P.takeReward = function (poi, i) {
     if (poi.taken) return false;
     const o = poi.options[i];
@@ -5105,7 +5114,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     poi.taken = true;
     if (o.kind === 'relic') this.addRelic(o.id);
     else if (o.kind === 'gold') this.addGold(o.amt);
-    else if (o.kind === 'renown') this.addRenown(o.amt);
     else if (o.kind === 'mend') { for (const u of this.run.roster) { this.sim.mend(u, o.amt); this.sim.recalc(u); u.hp = u.maxHp; } }
     else if (o.kind === 'unit') this.addRecruit(o.id, o.level || 1);
     return true;
@@ -5113,7 +5121,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   P.rewardLabel = function (o) {
     if (o.kind === 'relic') return { title: G.RELICS[o.id].name, sub: 'Relic', desc: G.RELICS[o.id].desc };
     if (o.kind === 'gold') return { title: o.amt + ' gold', sub: 'Coin', desc: 'Cold, reliable coin.' };
-    if (o.kind === 'renown') return { title: o.amt + ' renown', sub: 'Fame', desc: 'Word travels ahead. Renown adds squad places.' };
     if (o.kind === 'mend') return { title: 'Field surgeons', sub: 'Mending', desc: 'Mends ' + Math.round(o.amt * 100) + '% of every soldier\'s scars.' };
     return { title: G.UNITS[o.id].name, sub: 'Recruit', desc: G.UNITS[o.id].adesc || G.UNITS[o.id].desc };
   };
@@ -5179,8 +5186,10 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     this.healUp();
     if (leg.isBoss) {
       run.bosses++; run.biome++; run.cycle = Math.floor(run.biome / G.BIOMES.length);
+      run.cap = Math.min(BAL.MAX_CAP, run.cap + BAL.LORD_PLACE);      // every lord slain: one more place in the squad
+      this.toast('+' + BAL.LORD_PLACE + ' squad place', 'gold');
       const levy = run.relics.find(r => r.id === 'conq_levy');
-      if (levy && (levy.k || 0) < 3) { levy.k = (levy.k || 0) + 1; this.refreshRelics(); this.toast('Conqueror\'s Levy: +1 squad place', 'gold'); }
+      if (levy && (levy.k || 0) < 3) { levy.k = (levy.k || 0) + 1; this.refreshRelics(); this.toast('Conqueror\'s Levy: +8% attack speed', 'gold'); }
       this.panels.unshift(this.makePoi('sanctuary'));
       sim.recalcTeam();
     } else {
@@ -5264,7 +5273,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     if (!run.cons) run.cons = {};
     for (const id in run.cons) if (!G.CONSUMABLES[id]) delete run.cons[id];             // items retired since the save was made (the forge's supplies)
     delete run.stage;
-    const noForge = function (t) { return t === 'smith' ? 'merchant' : t; };
+    // stops retired since the save was made: the forge became the trading post, and a Monster Lair passed is something on the road
+    const noForge = function (t) { return t === 'smith' ? 'merchant' : t === 'lair' ? 'event' : t; };
     if (run.trail) run.trail = run.trail.map(noForge);
     if (run.lastPoi) run.lastPoi = run.lastPoi.map(noForge);
     if (!run.trail) { run.trail = []; if (run.legsDone && run.lastPoi && run.lastPoi[0]) run.trail[run.legsDone - 1] = run.lastPoi[0]; }     // a save from before the rail
@@ -5278,7 +5288,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     this.snapToSlots();
     this.panels = (s.panels || []).filter(p => p.type !== 'event' || G.EVENTS[p.ev]);      // an event retired since the save was made is gone
     this.roads = s.roads || null; this.muster = s.muster || null; this.fight = s.fight || null;
-    if (this.roads) for (const r of this.roads) r.poi = noForge(r.poi);
+    if ((s.panels || []).some(p => p.type === 'event' && p.ev === 'lair')) { this.panels = this.panels.filter(p => p.title !== 'The Hoard'); this.fight = null; }   // stood at a Monster Lair: its fight and its hoard go with it
+    const ahead = this.roads;
+    if (ahead) for (const r of ahead) { r.poi = noForge(r.poi); if (r.poi === 'event') r.poi = ['shrine', 'camp', 'merchant', 'healer'].find(t => !ahead.some(o => o.poi === t)); }     // a road to one leads to a stop that stands
     for (const p of this.panels) {                                         // ...and any still on offer
       if (p.type === 'smith') { p.type = 'merchant'; p.shop = 'mix'; }
       if (p.cons) p.cons = p.cons.filter(o => G.CONSUMABLES[o.id]);
@@ -5318,7 +5330,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
 
 </script>
 <script>
-// NO ROAD BACK - road events, shrines, pacts, lairs. Extends G.Game. Headless-safe.
+// NO ROAD BACK - road events, shrines, pacts, the moneylender. Extends G.Game. Headless-safe.
 (function (root) {
   'use strict';
   const G = root.G;
@@ -5336,7 +5348,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   function scarAll(g, f) { for (const u of g.run.roster) scarUnit(g, u, f); }
   function mendAll(g, f) { for (const u of g.run.roster) { g.sim.mend(u, f); if (!u.noRegen) u.hp = u.maxHp; } }
   function cureAll(g) { for (const u of g.run.roster) { u.affl.length = 0; g.sim.recalc(u); u.hp = u.maxHp; } }
-  function bless(g, k, amt) { g.run.bless[k] += amt; g.refreshRelics(); }
+  function bless(g, k, amt) { g.run.bless[k] = (g.run.bless[k] || 0) + amt; g.refreshRelics(); }
   function randUnits(g, n) { return g.run.rng.sample(g.run.roster, Math.min(n, g.run.roster.length)); }
   function afflictUnits(g, n, id) { const out = []; for (const u of randUnits(g, n)) if (g.sim.afflict(u, id)) out.push(u.name); return out; }
   function names(a) { return a.length ? a.join(', ') : 'No one'; }
@@ -5430,7 +5442,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         { label: 'Pay the toll', hint: '-' + toll + ' gold.', dis: g.run.gold < toll ? 'Not enough gold' : null, go: function (g) { g.run.gold -= toll; return 'They wave you through, counting your coin.'; } },
         { label: 'Cut your way across', hint: 'Fight now. Winner takes the toll-chest.', go: function (g) {
           g.fight = { type: 'warband', mul: 0.42, gold: 0.5 };
-          g.panels.splice(1, 0, g.makeReward('The Toll-Chest', 'The bridge is yours, and so is everything they took from better travellers.', [{ kind: 'gold', amt: 45 + 7 * N(g) }, { kind: 'mend', amt: 0.5 }, g.renownMaxed() ? { kind: 'gold', amt: 70 + 9 * N(g) } : { kind: 'renown', amt: 3 }]));
+          g.panels.splice(1, 0, g.makeReward('The Toll-Chest', 'The bridge is yours, and so is everything they took from better travellers.', [{ kind: 'gold', amt: 45 + 7 * N(g) }, { kind: 'mend', amt: 0.5 }]));
           return 'You draw steel. So do they.';
         } },
         { label: 'Stare them down', hint: 'Needs a squad of 10 or more.', dis: g.run.roster.length < 10 ? 'Your squad is too small to frighten them' : null, go: function () { return 'They look at the length of your column, and remember somewhere else to be.'; } },
@@ -5456,9 +5468,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     title: 'The Lost Company', w: 3, min: 6, icon: 'target',
     text: 'A dozen soldiers in the colours of a dead lord sit by the road with their banner furled. They are not for hire - but they would march under a name worth following.',
     choices: function (g) {
-      const price = 160 + 25 * N(g), full = g.cap >= G.BAL.MAX_CAP;
       return [
-        { label: 'Take their banner beside yours', hint: '-' + price + ' gold. +1 squad capacity, for good.', dis: full ? 'Your banner can hold no more' : g.run.gold < price ? 'Not enough gold' : null, go: function (g) { g.run.gold -= price; g.run.capExtra = (g.run.capExtra || 0) + 1; return 'Their sergeant ties the old colours under yours. There is room for one more in the column now.'; } },
         { label: 'Hear their story', hint: '+2% max health, permanent.', go: function (g) { bless(g, 'hp', 0.02); return 'It is a long story, and a bad one. Your soldiers march closer together afterwards.'; } },
         leave('March on'),
       ];
@@ -5669,7 +5679,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     text: 'A grinning brass face with a slot for a mouth. It gives fair weight for whatever it is fed, and it never cheats.',
     choices: function (g) {
       return [
-        { label: 'Feed it', pic: 'star', col: '#f0c860', fx: 'bless', pay: 1, tint: 'gold', sub: '+1 renown', cost: 60, hint: '-60 gold. +1 renown.', dis: g.run.gold < 60 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 60; g.addRenown(1); return 'It laughs until the hills ring, and by morning the story is ahead of you on the road: +1 renown.'; } },
+        { label: 'Feed it', pic: 'dagger', col: '#f0c860', fx: 'bless', pay: 1, tint: 'gold', sub: '+3% critical chance, all soldiers, permanent', cost: 60, hint: '-60 gold. +3% critical chance, permanent.', dis: g.run.gold < 60 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 60; bless(g, 'crit', 0.03); return 'It laughs until the hills ring, and your soldiers\' blows begin to find the gaps.'; } },
         { label: 'Buy its blessing', pic: 'heart', col: '#f08a7a', fx: 'bless', pay: 1, tint: 'rose', sub: '+4% max health, all soldiers, permanent', cost: 50, hint: '-50 gold. +4% max health, permanent.', dis: g.run.gold < 50 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 50; g.run.bless.hp += 0.04; g.refreshRelics(); return 'It swallows, and warmth settles into your bones and stays.'; } },
         { label: 'Hold out your hand', pic: 'coin', col: '#f0c860', fx: 'coins', sub: gain(g, 30 + 3 * N(g)), hint: 'About ' + (30 + 3 * N(g)) + ' gold.', go: function (g) { return 'It spits a neat stack of coin into your palm: ' + purse(g, 30 + 3 * N(g)) + '.'; } },
       ];
@@ -5688,7 +5698,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     },
   };
 
-  // ================================================================ altar of pacts / lair / moneylender
+  // ================================================================ altar of pacts / moneylender
   EV.altar = {
     title: 'Altar of Pacts', w: 0, icon: 'altar',
     init: function (g, poi) { const have = g.run.relics.map(r => r.id); poi.d.pacts = g.run.rng.sample(G.PACT_POOL.filter(id => have.indexOf(id) < 0), 3); },
@@ -5700,28 +5710,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         return { label: d.name, relic: id, fx: 'pact', sub: m ? m[3].charAt(0).toUpperCase() + m[3].slice(1) : 'Pact', bad: m ? m[2] + ' for ' + m[1] + ' roads' : '', hint: d.desc, go: function (g) { g.addRelic(id, true); return 'The stone drinks your oath. ' + d.desc; } };
       });
       return out;
-    },
-  };
-  EV.lair = {
-    title: 'The Monster\'s Lair', w: 0, icon: 'skull',
-    text: 'Gnawed bones, a reek of old blood, and - deeper in - the unmistakable gleam of a hoard. Whatever lives here is home.',
-    choices: function (g) {
-      const loot = 50 + 6 * N(g);
-      return [
-        { label: 'Attack the lair', pic: 'swords', col: '#ffb0a0', fx: 'warhorn', sub: 'Choose a relic or gold', bad: 'Fight a champion', hint: 'Fight a champion and its pack. Then choose a relic.', go: function (g) {
-          g.fight = { type: 'elite', mul: 0.6, gold: 0.4 };
-          const rel = g.randomRelic(null, 2);
-          g.panels.splice(1, 0, g.makeReward('The Hoard', 'The beast is dead. Its hoard is yours - what you can carry of it.', [{ kind: 'relic', id: rel[0] }, { kind: 'relic', id: rel[1] }, { kind: 'gold', amt: 80 + 10 * N(g) }]));
-          return 'You form up and advance into the dark.';
-        } },
-        { label: 'Wake the whole den', pic: 'skull', col: '#e8e0d0', fx: 'warhorn', sub: 'Choose 1 of 3 relics', bad: 'A far larger fight', hint: 'Fight a champion and a far larger pack. Then choose 1 of 3 relics.', go: function (g) {
-          g.fight = { type: 'elite', mul: 1, gold: 0.6 };
-          const rel = g.randomRelic(null, 3);
-          g.panels.splice(1, 0, g.makeReward('The Hoard', 'The den is silent. All of its hoard is yours - what you can carry of it.', rel.map(function (id) { return { kind: 'relic', id: id }; })));
-          return 'You beat your shields until the whole hill answers.';
-        } },
-        { label: 'Rob it quietly', pic: 'coin', col: '#f0c860', fx: 'coins', sub: gain(g, loot), bad: '2 soldiers scarred: +15% scars', hint: 'About ' + loot + ' gold. 2 soldiers +15% scars.', go: function (g) { for (const u of randUnits(g, 2)) scarUnit(g, u, 0.15); return 'In and out with ' + purse(g, loot) + ', and something\'s claws across two backs.'; } },
-      ];
     },
   };
   EV.moneylender = {
@@ -5758,8 +5746,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     const e = EV[poi.ev];
     return { title: e.title, icon: e.icon || 'question', text: typeof e.text === 'function' ? e.text(this, poi) : e.text, choices: e.choices(this, poi) };
   };
-  // shrines, the altar, the lair and the moneylender are an offer, not a halt: the roads onward stand open beside their three choices
-  G.freeEvent = function (ev) { return ev === 'altar' || ev === 'lair' || ev === 'moneylender' || (ev || '').indexOf('shrine_') === 0; };
+  // shrines, the altar and the moneylender are an offer, not a halt: the roads onward stand open beside their three choices
+  G.freeEvent = function (ev) { return ev === 'altar' || ev === 'moneylender' || (ev || '').indexOf('shrine_') === 0; };
   P.eventChoose = function (poi, i, u) {
     if (poi.done) return false;
     const c = EV[poi.ev].choices(this, poi)[i];
@@ -5920,13 +5908,30 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         case 'reward': {
           let pick = 0;
           const room = g.bagCap - g.bagCount();
-          const pref = g.cap < G.BAL.MAX_CAP && this.skill >= 1 ? ['relic', 'renown', 'unit', this.avgScar() > 0.15 ? 'mend' : 'gold', 'gold', 'mend'] : ['relic', 'unit', 'gold', 'renown', 'mend'];
+          const pref = this.skill >= 1 ? ['relic', 'unit', this.avgScar() > 0.15 ? 'mend' : 'gold', 'gold', 'mend'] : ['relic', 'unit', 'gold', 'mend'];
           let bs = 99;
           p.options.forEach((o, i) => { let s = pref.indexOf(o.kind); if (o.kind === 'unit' && g.headcount() >= g.cap) s = 50; if (s < bs) { bs = s; pick = i; } });
           g.takeReward(p, pick);
           break;
         }
-        case 'sanctuary': g.takeRelic(p, Math.floor(run.rng.next() * p.relics.length)); break;
+        case 'sanctuary': {
+          g.takeRelic(p, Math.floor(run.rng.next() * p.relics.length));
+          // then the soldier the lord's fall sends: the dearest, unless the ranks want a front-liner or a healer
+          if (p.sworn && g.headcount() < g.cap) {
+            const ro = run.roster.filter(u => !u.temp);
+            let front = 0, heal = 0;
+            for (const u of ro) { if (u.def.role === 'tank' || u.def.role === 'melee') front++; if (u.def.role === 'support') heal++; }
+            let bi = 0, bs = -1;
+            p.sworn.forEach((id, i) => {
+              const d = G.UNITS[id], isFront = d.role === 'tank' || d.role === 'melee';
+              let s = d.cost;
+              if (this.skill >= 1) { if (front / Math.max(1, ro.length) < 0.4 && isFront) s *= 1.4; if (d.role === 'support' && heal < 1 + ro.length / 8) s *= 1.3; }
+              if (s > bs) { bs = s; bi = i; }
+            });
+            g.takeSworn(p, bi);
+          }
+          break;
+        }
         case 'recruit': this.recruit(p); break;
         case 'merchant': this.merchant(p); break;
         case 'healer': {
@@ -6020,7 +6025,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       const grave = run.roster.filter(u => u.scar >= 0.3).length;
       const shop = run.gold > 250 ? 1.2 : 0;        // gold to spare: the two stops that sell relics
       const want = { recruit: full < 0.9 ? 3 : (run.gold > 150 ? 2 : 0.6), merchant: full < 0.9 ? 3 : run.gold > 110 ? 2 : 0.6, healer: (sc > 0.2 ? 3.5 : sc > 0.1 ? 1.5 : 0.2) + grave * 0.8, camp: (sc > 0.15 ? 3 : 1.6) + grave * 0.5, 
-        shrine: 1.6, event: 1.4, altar: 1.2 + shop, lair: sc < 0.15 ? 1.8 : 0.3, moneylender: 1 + shop };
+        shrine: 1.6, event: 1.4, altar: 1.2 + shop, moneylender: 1 + shop };
       let bi = 0, bs = -1e9;
       roads.forEach((r, i) => {
         let s = (r.known ? (want[r.poi] || 1) : 1.3) + run.rng.next() * (this.skill >= 2 ? 0.3 : 1.2);
@@ -6060,7 +6065,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     s_apothecary: { label: 'Arrive: apothecary', grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { for (let i = 0; i < 4; i++) { const f = 350 + Math.random() * 400; A.tone(f, 0.05, 'sine', 0.07, f * 1.8, i * 0.07); } [880, 1047, 1319].forEach(function (f, i) { A.tone(f, 0.3, 'sine', 0.06, 0, 0.3 + i * 0.1); }); } },
     s_shrine: { label: 'Arrive: shrine', grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { A.metal(440, 1.6, 0.08, 0, 1); A.metal(660, 1.4, 0.05, 0.3, 1); A.sweep(0.8, 0.04, 3000, 8000, 'highpass', 0.2); } },
     s_altar: { label: 'Arrive: dark altar', grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { A.tone(110, 1.1, 'sawtooth', 0.07, 104); A.tone(156, 1.1, 'sine', 0.07, 150, 0.1); A.sweep(0.9, 0.05, 2500, 900, 'bandpass', 0.1, 7); } },
-    s_lair: { label: 'Arrive: lair', grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { A.tone(70, 0.9, 'sawtooth', 0.08, 52); A.tone(74, 0.9, 'sawtooth', 0.06, 56); A.noise(0.8, 0.07, 300, 'lowpass'); A.tone(1400, 0.04, 'sine', 0.04, 2200, 0.7); } },
     s_moneylender: { label: 'Arrive: moneylender', grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { for (let i = 0; i < 4; i++) A.metal(2800 + (i % 2) * 600, 0.08, 0.03, i * 0.08); A.tone(330, 0.25, 'triangle', 0.08, 0, 0.36); A.tone(311, 0.5, 'triangle', 0.08, 0, 0.58); } },
     s_event: { label: 'Arrive: crossroads', grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { A.sweep(0.7, 0.06, 500, 1200, 'bandpass', 0, 2); A.tone(392, 0.3, 'triangle', 0.07, 0, 0.1); A.tone(523, 0.6, 'triangle', 0.07, 0, 0.32); } },
     s_sanctuary: { label: 'Arrive: sanctuary', grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { A.metal(220, 2.4, 0.1, 0, 1); A.metal(330, 2.0, 0.06, 0.4, 1); A.metal(440, 1.8, 0.05, 0.8, 1); A.sweep(1.4, 0.04, 3000, 9000, 'highpass', 0.3); } },
@@ -6079,7 +6083,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     p_glass: { label: 'Glass clinks', grp: 'Sites: ambience', bus: 'amb', pv: 0.15, max: 1, fn: function (A) { A.metal(2600, 0.2, 0.025); A.metal(3100, 0.2, 0.02, 0.12); } },
     p_hum: { label: 'A choir hums', grp: 'Sites: ambience', bus: 'amb', pv: 0.02, max: 1, fn: function (A) { A.rise = 1; A.tone(220, 1.2, 'sine', 0.03); A.tone(330, 1.2, 'sine', 0.02); A.tone(277, 1.2, 'sine', 0.015); A.rise = 0; A.tone(220, 1.4, 'sine', 0.03, 0, 1.15); A.tone(330, 1.4, 'sine', 0.02, 0, 1.15); } },
     p_darkhum: { label: 'A dark hum', grp: 'Sites: ambience', bus: 'amb', pv: 0.04, max: 1, fn: function (A) { A.tone(82, 2.2, 'sawtooth', 0.02, 78); A.tone(116, 2.2, 'sine', 0.035, 112); } },
-    p_growl: { label: 'Something breathes', grp: 'Sites: ambience', bus: 'amb', pv: 0.1, max: 1, fn: function (A) { A.tone(70, 0.9, 'sawtooth', 0.05, 55); A.tone(74, 0.9, 'sawtooth', 0.04, 58); A.noise(0.8, 0.04, 300, 'lowpass'); } },
     p_quill: { label: 'A quill scratches', grp: 'Sites: ambience', bus: 'amb', pv: 0.15, max: 1, fn: function (A) { for (let i = 0; i < 4; i++) A.sweep(0.07, 0.07, 3000 + Math.random() * 1000, 4500, 'bandpass', i * 0.11 + Math.random() * 0.03, 5); } },
     // ---- the interface
     ui_open: { label: 'A panel opens', grp: 'Interface', pv: 0.05, max: 1, flat: 1, fn: function (A) { A.sweep(0.14, 0.06, 1800, 3600, 'bandpass', 0, 2); } },
@@ -6091,6 +6094,14 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     ui_road: { label: 'A road taken', grp: 'Interface', pv: 0, max: 1, flat: 1, fn: function (A) { for (let i = 0; i < 3; i++) A.noise(0.05, 0.14, 500, 'lowpass', i * 0.14); A.tone(294, 0.2, 'triangle', 0.07, 0, 0.1); A.tone(440, 0.4, 'triangle', 0.07, 0, 0.3); } },
     ui_drop: { label: 'A soldier takes a post', grp: 'Interface', pv: 0.08, max: 2, flat: 1, fn: function (A) { A.tone(200, 0.05, 'sine', 0.14, 120); A.noise(0.02, 0.06, 1500, 'bandpass'); } },
     relic: { label: 'A relic claimed', grp: 'Interface', pv: 0, max: 1, flat: 1, fn: function (A) { [392, 494, 587, 784, 988].forEach(function (f, i) { A.tone(f, 0.4, 'triangle', 0.08, 0, i * 0.1); }); A.metal(784, 1.6, 0.06, 0.5, 1); A.sweep(1.0, 0.04, 3000, 9000, 'highpass', 0.3); } },
+    // after a lord's fall, soldiers come to the banner: a drum roll, a horn call rising to a held note, timpani and strings under it
+    sworn: { label: 'Soldiers sworn after a lord', grp: 'Interface', pv: 0, max: 1, flat: 1, fn: function (A) {
+      for (let i = 0; i < 6; i++) A.hit('snare', i * 0.075, 0.05 + i * 0.014);
+      [[220, 0.08, 0.17], [293.66, 0.26, 0.17], [369.99, 0.44, 0.19], [440, 0.64, 1.0]].forEach(function (n) { A.note('horn', n[0], n[1], n[2], 0.12); A.note('brass', n[0] / 2, n[1], n[2], 0.06); });
+      A.hit('timp', 0.08, 0.18); A.hit('timp', 0.64, 0.32); A.hit('snare', 0.64, 0.17);
+      for (const f of [146.83, 220, 293.66]) A.note('strings', f, 0.64, 1.2, 0.045);
+      A.note('bell', 880, 0.64, 1.3, 0.04); A.metal(1760, 1.0, 0.022, 0.72, 1);
+    } },
     // ---- a choice made at a stop, each with its own picture on the field (stopfx.js) or coins flying in the panels
     st_pact: { label: 'A pact is sworn', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, rev: 0.4, fn: function (A) {
       A.rise = 1; A.sweep(0.5, 0.08, 300, 1800, 'bandpass', 0, 2); A.rise = 0;                 // a breath drawn in
@@ -6138,9 +6149,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     st_debt: { label: 'A debt collected', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, fn: function (A) {
       for (let i = 0; i < 6; i++) A.metal(3000 - i * 260, 0.1, 0.028, i * 0.06);
       A.tone(220, 0.5, 'triangle', 0.05, 110, 0.35); A.noise(0.14, 0.06, 300, 'lowpass', 0.4); } },
-    st_warhorn: { label: 'A war horn', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, rev: 0.4, fn: function (A) {
-      A.note('brass', 110, 0, 0.9, 0.09); A.note('brass', 164.81, 0.05, 0.85, 0.05); A.note('brass', 146.83, 0.95, 0.6, 0.08);
-      A.hit('timp', 0, 0.3); A.hit('timp', 0.95, 0.3); A.hit('snare', 1.1, 0.15); A.hit('snare', 1.2, 0.15); } },
     st_eat: { label: 'A meal by the fire', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, fn: function (A) {
       for (let i = 0; i < 14; i++) A.noise(0.03, 0.03 + Math.random() * 0.03, 2500 + Math.random() * 3000, 'bandpass', Math.random() * 1.2, 4);   // the fire crackles
       A.noise(1.3, 0.03, 400, 'lowpass', 0);
@@ -6349,7 +6357,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   // what is heard at each kind of stop: name, seconds between
   const SITE = { recruit: ['p_murmur', 2.5, 'a_gear', 3, 'p_flag', 6], merchant: ['p_murmur', 2.2, 'p_coins', 4, 'p_cart', 11], healer: ['p_chime', 4, 'p_water', 2.5], camp: ['p_fire', 1.6, 'a_crackle', 2.4],
     apothecary: ['p_bubble', 1.8, 'p_glass', 5, 'p_fire', 6], shrine: ['p_fire', 2.2, 'a_crackle', 3, 'p_anvil', 9, 'p_hum', 8], altar: ['p_darkhum', 5, 'a_whisper', 4],
-    lair: ['p_growl', 7, 'a_drip', 2.5], moneylender: ['p_coins', 3, 'p_quill', 4], event: [], sanctuary: ['p_hum', 5, 'p_chime', 5, 'a_bell', 14] };
+    moneylender: ['p_coins', 3, 'p_quill', 4], event: [], sanctuary: ['p_hum', 5, 'p_chime', 5, 'a_bell', 14] };
   const STEP = { dirt: 'st_dirt', mud: 'st_mud', flag: 'st_stone', basalt: 'st_stone', snow: 'st_snow', warp: 'st_stone' };
   // ---------------- the band's instruments (what it plays, and when, is in music.js) ----------------
   // w - the waves that make the tone [shape, pitch ratio, level]; a/r - attack and release in seconds; lp - a low-pass filter
@@ -10394,12 +10402,6 @@ drum() { /* the drum is part of the music now */ },
       oval(32, 14.5, 3.6, 3.6, '#f0c040', INK, 1.4);
     },
     altar: function () { pact(function () { star(32, 32, 9, '#f1e6ff'); }); },
-    lair: function () {
-      path(function () { c.moveTo(4, 58); c.quadraticCurveTo(4, 8, 32, 8); c.quadraticCurveTo(60, 8, 60, 58); c.closePath(); }, grad(4, 8, 60, 58, '#6c7684', '#2e333c'), INK, 2.4);
-      path(function () { c.moveTo(16, 58); c.quadraticCurveTo(16, 24, 32, 24); c.quadraticCurveTo(48, 24, 48, 58); c.closePath(); }, '#0c0a10', INK, 2);
-      both2(function (s) { glow(32 - s * 6, 42, 6, 'rgba(255,200,40,0.9)'); oval(32 - s * 6, 42, 3.4, 2.2, '#ffd030', null); oval(32 - s * 6, 42, 0.9, 2, '#1a0a04', null); });
-      poly([20, 24, 23, 32, 26, 25], '#8d97a6', INK, 1); poly([38, 25, 41, 32, 44, 24], '#8d97a6', INK, 1);
-    },
     moneylender: function () {
       line([32, 10, 32, 50], INK, 5); line([32, 10, 32, 50], '#d9b04a', 2.6); line([10, 18, 54, 18], INK, 5); line([10, 18, 54, 18], '#d9b04a', 2.6); circ(32, 10, 3.6, '#ffe680', INK, 1.6);
       both2(function (s) { const x = 32 - s * 22; line([x, 18, x - 8, 36], '#8a6410', 1.4); line([x, 18, x + 8, 36], '#8a6410', 1.4); path(function () { c.moveTo(x - 10, 36); c.quadraticCurveTo(x, 46, x + 10, 36); c.closePath(); }, grad(x - 10, 36, x + 10, 44, '#ffe680', '#b07a14'), INK, 1.8); });
@@ -11799,37 +11801,6 @@ drum() { /* the drum is part of the music now */ },
       line([[-384, 100], [-330, 40]], '#4a4a52', 1.6); line([[-384, 100], [-420, 196]], '#4a4a52', 1.6); line([[-300, 150], [-340, 232]], '#4a4a52', 1.6);
       for (let i = 0; i < 14; i++) ell(-376 + rnd() * 50, 150 + rnd() * 34, 5, 3, '#d8d4c0', rnd() * 3); skull(-352, 160, 1.3); skull(-366, 172, 1.1); skull(-340, 176, 1);
       brazier(-290, -30, '#a050f0'); brazier(-290, 90, '#50e090'); brazier(290, -200, '#a050f0'); for (let i = 0; i < 6; i++) bone(-430 + rnd() * 130, -30 + rnd() * 40);
-    },
-    // a monster's lair: a great rock mound with a black cave mouth, the bones of its meals, the glint of a hoard
-    lair: function (Y) {
-      court(sh(B.road, -0.22));
-      c.lineCap = 'round'; line([[-300, 130], [-180, 96], [-40, 40], [120, -30], [270, -66]], 'rgba(90,16,16,0.4)', 26); line([[-300, 130], [-180, 96], [-40, 40], [120, -30], [270, -66]], 'rgba(60,8,8,0.35)', 9); c.lineCap = 'butt';
-      for (const g of [[-120, -150, 0.5], [90, 140, -0.4], [-30, 190, 1.1], [170, -160, 2]]) at(g[0], g[1], g[2], function () { for (let i = -1; i <= 1; i++) { line([[-34, i * 11], [34, i * 11 + 5]], 'rgba(10,6,6,0.55)', 4.4); line([[-30, i * 11 - 1.4], [30, i * 11 + 3.6]], 'rgba(255,255,255,0.08)', 1.2); } });
-      for (let i = 0; i < 22; i++) bone((rnd() - 0.5) * 480, (rnd() - 0.5) * 430); for (let i = 0; i < 5; i++) skull((rnd() - 0.5) * 440, (rnd() - 0.5) * 400, 1.2 + rnd() * 0.5);
-      for (let i = 0; i < 8; i++) ell((rnd() - 0.5) * 460, (rnd() - 0.5) * 420, 12 + rnd() * 16, 7 + rnd() * 8, 'rgba(90,16,16,0.35)', rnd() * 3);
-      yards(sh(B.ground, -0.14));
-      for (let i = 0; i < 12; i++) { const a = i * TAU / 12; stone(378 + Math.cos(a) * 76, -70 + Math.sin(a) * 120, 34 + rnd() * 16, B.rock); }
-      for (let i = 0; i < 9; i++) { const a = i * TAU / 9 + 0.3; stone(384 + Math.cos(a) * 36, -70 + Math.sin(a) * 70, 40 + rnd() * 14, sh(B.rock, 0.06)); }
-      stone(392, -70, 56, sh(B.rock, 0.1));
-      poly([[272, -124], [330, -116], [352, -70], [330, -22], [272, -14]], '#0a080a', 0); ell(312, -70, 40, 50, '#0a080a'); ell(300, -70, 22, 34, '#000000');
-      for (let i = 0; i < 6; i++) poly([[284 + i * 9, -118 + Math.abs(i - 2.5) * 3], [288 + i * 9, -104], [292 + i * 9, -118 + Math.abs(i - 2.5) * 3]], '#d8d4c0', 'rgba(0,0,0,0.5)');
-      for (let i = 0; i < 6; i++) poly([[284 + i * 9, -22 - Math.abs(i - 2.5) * 3], [288 + i * 9, -36], [292 + i * 9, -22 - Math.abs(i - 2.5) * 3]], '#d8d4c0', 'rgba(0,0,0,0.5)');
-      A.push({ k: 'eyes', x: 318, y: -70 }); A.push({ k: 'glint', x: 300, y: -70, r: 22 }); A.push({ k: 'glow', x: 300, y: -70, r: 30, col: '#e8b838', a: 0.16, rate: 1.1 });
-      for (let i = 0; i < 9; i++) ell(276 + rnd() * 16, -92 + rnd() * 44, 2, 1.6, '#f0c840');
-      for (let i = 0; i < 3; i++) line([[278 + i * 8, 6], [298 + i * 8, 40]], 'rgba(20,10,10,0.6)', 2.4);
-      for (let i = 0; i < 16; i++) bone(280 + rnd() * 150, 70 + rnd() * 170); skull(300, 90, 1.5); skull(340, 130, 1.2); skull(410, 150, 1.4); skull(316, 216, 1.1); skull(372, 236, 1.3);
-      at(380, 190, 0.4, function () { line([[-34, 0], [34, 0]], '#d8d4c0', 3.4); for (let i = -3; i <= 3; i++) { c.strokeStyle = '#d8d4c0'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(i * 9, 0); c.quadraticCurveTo(i * 9 + 4, -16, i * 9 - 3, -22); c.moveTo(i * 9, 0); c.quadraticCurveTo(i * 9 + 4, 16, i * 9 - 3, 22); c.stroke(); } skull(44, 0, 2.2); });
-      for (let i = 0; i < 7; i++) ell(290 + rnd() * 120, 60 + rnd() * 170, 10 + rnd() * 12, 6 + rnd() * 6, 'rgba(90,16,16,0.4)', rnd() * 3);
-      // what it left of a caravan
-      at(-372, -150, 0.5, function () { wagon(0, 0, 0, '#5a4630', null, 1.3); });
-      at(-372, -150, 0, function () { line([[-30, -24], [26, 22]], '#3a2a1c', 3); for (let i = 0; i < 4; i++) crate(-50 + i * 30 + rnd() * 8, 40 + rnd() * 20, 11, rnd() * 3); disc(52, -34, 13, '#2e241c'); disc(52, -34, 9, '#6a5236'); disc(52, -34, 2.6, '#2e241c'); });
-      for (let i = 0; i < 5; i++) at(-420 + i * 28 + rnd() * 8, -40 + rnd() * 30, -1.57 + (rnd() - 0.5), function () { line([[-10, 0], [10, 0]], i % 2 ? '#c8ccd0' : '#5a4630', 2); if (i % 2) line([[-5, -3], [-5, 3]], '#8a6a42', 2); else poly([[10, -2.5], [16, 0], [10, 2.5]], '#c8ccd0', 0); });
-      for (let i = 0; i < 3; i++) at(-408 + i * 44, 20, rnd() * 3, function () { ell(2, 3, 9, 9, 'rgba(0,0,0,0.22)'); disc(0, 0, 9, ['#8a3a2e', '#3a5a8a', '#4a6a4a'][i]); line([[-6, -5], [5, 7]], 'rgba(0,0,0,0.5)', 1.6); disc(0, 0, 2.6, '#9aa0a8'); });
-      ell(-366, 130, 60, 50, sh(B.ground, -0.4)); ell(-366, 130, 44, 36, '#0a080a'); ell(-370, 126, 24, 18, '#000000'); A.push({ k: 'eyes', x: -366, y: 130, small: 1 });
-      for (let i = 0; i < 10; i++) { const a = i * TAU / 10; stone(-366 + Math.cos(a) * 58, 130 + Math.sin(a) * 48, 10 + rnd() * 6, B.rock); }
-      for (let i = 0; i < 12; i++) bone(-436 + rnd() * 150, 40 + rnd() * 210); skull(-300, 70, 1.3); skull(-426, 216, 1.2); skull(-296, 220, 1.4);
-      for (let i = 0; i < 5; i++) ell(-430 + rnd() * 130, -100 + rnd() * 300, 10 + rnd() * 12, 6 + rnd() * 6, 'rgba(90,16,16,0.4)', rnd() * 3);
-      for (const w of [[-300, -220, 26], [430, 230, 22], [-436, 250, 20]]) { c.strokeStyle = 'rgba(225,230,235,0.5)'; c.lineWidth = 0.8; c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * TAU / 8; c.moveTo(w[0], w[1]); c.lineTo(w[0] + Math.cos(a) * w[2], w[1] + Math.sin(a) * w[2]); for (const q of [0.4, 0.7, 1]) { c.moveTo(w[0] + Math.cos(a) * w[2] * q, w[1] + Math.sin(a) * w[2] * q); c.lineTo(w[0] + Math.cos(a + TAU / 8) * w[2] * q, w[1] + Math.sin(a + TAU / 8) * w[2] * q); } } c.stroke(); }
     },
     // the moneylender: a stone counting house behind a wall, a strongbox wagon, guards, scales under an awning
     moneylender: function (Y) {
@@ -13867,13 +13838,6 @@ drum() { /* the drum is part of the music now */ },
         for (let k = 0; k < 3; k++) plain({ k: 'sparkle', x: u.x + (rnd() - 0.5) * u.r * 1.6, y: u.y - rnd() * u.r * 1.4, vx: 0, vy: -22, s: 5, c: '#7dfa8a', plus: true, life: 0.8, delay: 0.3 + i * 0.07 + k * 0.15 });
       });
     },
-    // the den is woken, or the lair stormed: a war horn, and the light goes red
-    warhorn: function (R) {
-      const us = squad(R), c = centre(us, R);
-      add({ k: 'sf_veil', x: c.x, y: c.y, r: 760, c: '110,8,4', a: 0.45, life: 1.2 });
-      add({ k: 'sf_wave', g: 1, x: c.x, y: c.y, r0: 20, r1: 380, c: '#ff6040', w: 5, life: 0.95 });
-      us.forEach(function (u, i) { add({ k: 'sf_glow', x: u.x, y: u.y - 4, r: u.r * 2.2, c: '255,90,60', a: 0.5, life: 0.6, delay: 0.15 + i * 0.03 }); });
-    },
     // the campsite. Eat: the fire flares, embers rise, and hearts float up off full bellies
     eat: function (R) {
       const us = squad(R), c = centre(us, R);
@@ -14728,7 +14692,7 @@ drum() { /* the drum is part of the music now */ },
       if (kind === 'fx') return '<h4>In effect</h4><div>Click to see everything.</div>';
       if (kind === 'bless') {
         const b = g.run.bless || {}, p = [];
-        if (b.dmg) p.push('+' + pct(b.dmg) + ' attack damage'); if (b.hp) p.push('+' + pct(b.hp) + ' max health'); if (b.as) p.push('+' + pct(b.as) + ' attack speed'); if (b.acd) p.push('-' + pct(-b.acd) + ' ability cooldowns');
+        if (b.dmg) p.push('+' + pct(b.dmg) + ' attack damage'); if (b.hp) p.push('+' + pct(b.hp) + ' max health'); if (b.as) p.push('+' + pct(b.as) + ' attack speed'); if (b.crit) p.push('+' + pct(b.crit) + ' critical chance'); if (b.acd) p.push('-' + pct(-b.acd) + ' ability cooldowns');
         return '<h4>Blessings</h4><div>All ' + statIcons(p.join(' ')) + '</div>';
       }
       if (kind === 'gold') {
@@ -14793,7 +14757,7 @@ drum() { /* the drum is part of the music now */ },
       let alive = 0, down = 0, hired = 0;
       for (const u of run.roster) { if (u.temp) hired++; else if (u.down) down++; else if (!u.dead) alive++; }
       this.set('goldv', run.gold);
-      this.renownBar();
+      this.squadCount();
       this.paceIcon();
       this.cls('pausev', 'hidden', !(this.paused && march && !this.modalOpen));
       if (leg) {
@@ -14978,7 +14942,7 @@ drum() { /* the drum is part of the music now */ },
       sect('person', 'Posts', ['Out of battle, drag a soldier to a post. Drop on a soldier to swap.', 'In battle the ranks are locked.']) +
       sect('heart', 'Wounds', ['Health returns after a battle. ' + ii('drop') + '<b>Scars</b> cut max health until mended.', 'Struck down: rises after the battle, badly scarred.', 'Struck down at 60% scars (red edge): <b>dies</b>.', 'Mend at healers, camps and sanctuaries, or with items.']) +
       sect('coin', 'Stops', ['Wares and recruits hang at the sides; roads are the signs.', 'Click once to look, again to buy, hire or go.', 'Dots on a sign: danger. More danger, more gold.', 'Sell a soldier from its card.']) +
-      sect('star', 'Growing', ['No levels: hire, and gather relics.', '<b>Renown</b> adds squad places, up to 15: champion 1, guardian 2, lord 4.', 'Rare relics and pacts go beyond, up to 24.', 'Pacts and investments: pay now, gain later.']) +
+      sect('star', 'Growing', ['No levels: hire, and gather relics.', 'Every <b>lord</b> slain: +1 squad place, and a soldier to fill it.', 'Each land\'s lord sends a rarer soldier.', 'Pacts and investments: pay now, gain later.']) +
       sect('swords', 'Boosts', [ii('swords') + '<b>Attack damage</b>: attacks and weapon abilities.', ii('spark') + '<b>Spell power</b>: spells and heals. Plain <b>damage</b>: everything.', ii('bolt') + '<b>Attack speed</b>: attacks only, not abilities.', 'Crits and life steal: never spells. Ranged hits steal half.', 'Cards tag each ability ' + ii('swords') + 'or ' + ii('spark') + 'by what it uses.']) +
       sect('scroll', 'Controls', ['<kbd>Space</kbd> pause &middot; <kbd>F</kbd> speed &middot; <kbd>Tab</kbd> in effect', '<kbd>D</kbd> damage &middot; <kbd>M</kbd> mute &middot; <kbd>Esc</kbd> menu', 'Click any unit to see all about it.', 'Its card: ' + key + '.']) +
       '</div></div><div class="pfoot"><span class="sp"></span><button class="btn primary" data-a="close">Onward</button></div></div>';
@@ -15006,10 +14970,6 @@ drum() { /* the drum is part of the music now */ },
       full: function () { self.fullscreen(); },
       dev: function () { self.openDev(); },
     };
-  };
-  P.renownText = function () {
-    const g = this.g;
-    return G.icon('star', 'ii') + (g.renownMaxed() ? 'Renown maxed' : (g.run.renown || 0) + '/' + g.renownNeed() + ' for +1 ' + G.icon('person', 'ii'));
   };
   P.showWarbands = function () {
     const self = this;
@@ -15224,7 +15184,7 @@ drum() { /* the drum is part of the music now */ },
       an.onfinish = function () { c.remove(); if (--left === 0 && to.classList) { to.classList.add('got'); setTimeout(function () { to.classList.remove('got'); }, 420); } };
     }
   };
-  // a choice at a shrine, the altar, the lair or the moneylender, shown and heard: the field lights up (stopfx.js), and
+  // a choice at a shrine, the altar or the moneylender, shown and heard: the field lights up (stopfx.js), and
   // the pact's picture or the gold flies to where it now is
   P.choiceFx = function (c, rc) {
     const sim = this.g.sim, purse = this.purseEl();
@@ -15235,7 +15195,6 @@ drum() { /* the drum is part of the music now */ },
       case 'bless': sim.emit({ t: 'stopfx', k: 'bless', tint: c.tint, delay: c.pay ? 0.45 : 0 }); A.play(c.pay ? 'st_tithe' : 'st_bless', 0); break;
       case 'mend': sim.emit({ t: 'stopfx', k: 'mend', delay: c.pay ? 0.45 : 0 }); A.play(c.pay ? 'st_tithe' : 'st_mend', 0); break;
       case 'coins': if (rc) this.coinFly(rc, purse, 9); A.play('st_coins', 0); break;
-      case 'warhorn': sim.emit({ t: 'stopfx', k: 'warhorn' }); A.play('st_warhorn', 0); break;
       case 'invest': this.coinFly(purse, this.fxEl('gold:invest'), 9); A.play('st_invest', 0); break;
       case 'borrow': if (rc) this.coinFly(rc, purse, 9, true); A.play('st_borrow', 0); break;
       default: A.play('ui_pick', 0);
@@ -15306,7 +15265,6 @@ drum() { /* the drum is part of the music now */ },
     shrine: { c: '#2a8a84', t: '#7fe0d8', s: 'Blessing', p: 'star' },
     camp: { c: '#cc561c', t: '#ffb07a', s: 'Eat, drill or meditate', p: 'flame' },
     altar: { c: '#5a3a94', t: '#c0a0f4', s: 'Pacts', p: 'drop' },
-    lair: { c: '#4a4038', t: '#e0d6c4', s: 'A beast and its hoard', p: 'swords' },
     moneylender: { c: '#3d8a48', t: '#9ce0a4', s: 'Invest or borrow', p: 'coin' },
     boss: { c: '#a02a22', t: '#ff9a94', s: 'A battle to the death.', p: 'skull' },
     unknown: { c: '#6a6258', t: '#d8d0c0', s: '', p: 'question' },
@@ -15324,7 +15282,7 @@ drum() { /* the drum is part of the music now */ },
   const act = function (pic, name, sub) { return (pic.charAt(0) === '<' ? pic : gl(pic)) + '<span class="at"><b>' + name + '</b>' + (sub ? '<i>' + sub + '</i>' : '') + '</span>'; };
   // one line of what a choice at a stop gives or costs, short, with a picture for the stat or the loss:
   // "+3% max health, all soldiers, permanent" -> [heart] All +3% max health; "A soldier of your choice dies" -> [skull] Pick one to die
-  const STAT = { 'attack damage': 'swords', 'attack speed': 'bolt', 'max health': 'heart', health: 'heart', 'ability cooldowns': 'hourglass', armor: 'shield', gold: 'coin', renown: 'star', 'squad capacity': 'person' };
+  const STAT = { 'attack damage': 'swords', 'attack speed': 'bolt', 'max health': 'heart', health: 'heart', 'ability cooldowns': 'hourglass', armor: 'shield', gold: 'coin', 'critical chance': 'dagger' };
   const line = function (t) {
     let s = String(t), all = '', m;
     if (s.indexOf('<') >= 0) return s;
@@ -15333,7 +15291,7 @@ drum() { /* the drum is part of the music now */ },
     if ((m = /^All scarred: (.+)$/.exec(s))) return G.icon('drop', 'ii') + 'All ' + m[1];
     if ((m = /^(\d+) soldiers scarred: (.+)$/.exec(s))) return G.icon('drop', 'ii') + m[1] + ' soldiers ' + m[2];
     if (s === 'A soldier of your choice dies') return G.icon('skull', 'ii') + 'Pick one to die';
-    if ((m = /^[+-]\d+%? (attack damage|attack speed|max health|ability cooldowns|health|gold|renown|armor|squad capacity)\b/.exec(s))) return G.icon(STAT[m[1]], 'ii') + all + s;
+    if ((m = /^[+-]\d+%? (attack damage|attack speed|max health|ability cooldowns|health|gold|critical chance|armor)\b/.exec(s))) return G.icon(STAT[m[1]], 'ii') + all + s;
     return all + s;
   };
   const price = function (n, can) { return '<span class="g' + (can ? '' : ' no') + '"><i class="coin"></i>' + n + '</span>'; };
@@ -15500,7 +15458,7 @@ drum() { /* the drum is part of the music now */ },
         cap = p.done || free ? '' : info.text;
         // a shrine or the altar: three offers as pictures, and the card on each says what it does
         if (!p.done && free) {
-          okind = p.ev === 'altar' ? 'pact' : p.ev === 'lair' ? 'lair' : p.ev === 'moneylender' ? 'lender' : 'shrine';
+          okind = p.ev === 'altar' ? 'pact' : p.ev === 'moneylender' ? 'lender' : 'shrine';
           info.choices.forEach(function (c, i) {
             const can = !c.dis, pic = c.relic && ia ? ia.relicImg(c.relic, 46) : gl(c.pic || 'star', c.col || '#e9d5ff');
             opts += fb('ev' + i, 'act', act(pic, esc(c.label), fx(c.sub, c.bad, c.cost)), {
@@ -15522,10 +15480,10 @@ drum() { /* the drum is part of the music now */ },
         p.options.forEach(function (o, i) {
           const l = g.rewardLabel(o);
           const pic = !ia ? '' : o.kind === 'relic' ? ia.relicImg(o.id, 46) : o.kind === 'cons' ? ia.img(o.id, 46) : o.kind === 'unit' ? '<img class="iic" alt="" style="width:46px;height:46px" src="' + G.Fig.icon(o.id, 46) + '">' :
-            (o.kind === 'gold' ? gl('coin', '', 'gold') : o.kind === 'renown' ? gl('star', 'var(--gold)') : gl('cross', 'var(--good)'));
+            (o.kind === 'gold' ? gl('coin', '', 'gold') : gl('cross', 'var(--good)'));
           const full = o.kind === 'unit' && g.headcount() >= g.cap;
-          const eff = o.kind === 'gold' ? '+' + Math.round(o.amt * (1 + g.g('gold'))) + ' gold' : o.kind === 'renown' ? '+' + o.amt + ' renown' : o.kind === 'unit' ? 'Joins the squad' : l.desc;
-          opts += fb('rw' + i, 'act', act(pic || gl('star'), o.kind === 'gold' ? 'Gold' : o.kind === 'renown' ? 'Renown' : l.title, fx(eff, full ? 'Squad full' : '')), {
+          const eff = o.kind === 'gold' ? '+' + Math.round(o.amt * (1 + g.g('gold'))) + ' gold' : o.kind === 'unit' ? 'Joins the squad' : l.desc;
+          opts += fb('rw' + i, 'act', act(pic || gl('star'), o.kind === 'gold' ? 'Gold' : l.title, fx(eff, full ? 'Squad full' : '')), {
             pop: '<h4>' + l.title + '</h4><div class="k">' + (o.kind === 'relic' ? KIND[G.RELICS[o.id].kind] : l.sub) + '</div><p>' + l.desc + '</p>' + (o.kind === 'unit' ? '<div class="s">' + defStats(G.UNITS[o.id], o.level || 1) + '</div>' : ''),
             go: 'take', why: full ? 'Squad full.' : '', dim: full, act: function (el) {
               const rc = el ? el.getBoundingClientRect() : null, r = g.takeReward(p, i);
@@ -15547,6 +15505,19 @@ drum() { /* the drum is part of the music now */ },
             opts += fb('sx' + i, 'act', act(ia ? ia.relicImg(id, 46) : 'star', r.name, fx(r.desc)), {
               pop: '<h4>' + r.name + '</h4><div class="k" style="color:' + KCOL[r.kind] + '">' + KIND[r.kind] + '</div><p>' + r.desc + '</p>', go: 'take',
               act: function (el) { const rc = el ? el.getBoundingClientRect() : null, src = ia ? ia.relicIcon(id, 46) : ''; if (g.takeRelic(p, i)) { A.play('relic', 0); g.save(); self.fly(rc, self.fxEl('relic:' + id), src); } },
+            });
+          });
+        } else if (p.sworn && !p.swornTaken) {
+          // then soldiers come to the banner of the company that slew the lord, and one may join, into the place it made
+          okind = 'sworn'; cap = 'Sworn to your banner: one joins, free.';
+          if (self.swornFor !== p) { self.swornFor = p; A.play('sworn', 0, { at: 0.45 }); }
+          const full = g.headcount() >= g.cap;
+          p.sworn.forEach(function (id, i) {
+            const d = G.UNITS[id], tc = TC(d.tier), pf = face(id, 92) || standing(id);
+            opts += fb('sw' + i, 'act', act('<img class="iic" alt="" style="width:46px;height:46px;--tc:' + tc + '" src="' + pf + '">', d.name, fx(G.TIERS[d.tier].name + ' ' + G.ROLE_NAMES[d.role].toLowerCase(), full ? 'Squad full' : '')), {
+              pop: '<h4>' + d.name + '</h4><div class="k" style="color:' + tc + '">' + G.TIERS[d.tier].name + ' &middot; ' + G.ROLE_NAMES[d.role] + '</div><div class="s">' + defStats(d, 1) + '</div>' + H.abilTags(d) + '<p>' + (d.adesc || d.desc) + '</p>',
+              go: 'take', why: full ? 'Squad full.' : '', dim: full,
+              act: function (el) { const r = el ? el.getBoundingClientRect() : null; if (self.did(g.takeSworn(p, i), 'ui_recruit')) self.flyHire(r, pf); },
             });
           });
         }
@@ -15609,7 +15580,7 @@ drum() { /* the drum is part of the music now */ },
     if (wares || acts || relicW) h += '<div class="scol right">' + (wares ? '<div class="swares">' + wares + '</div>' + shopRe : '') + (relicW ? '<div class="swares relic' + (p && p.ev === 'moneylender' ? ' inv' : '') + '">' + relicW + '</div>' : '') + (acts ? '<div class="sacts">' + acts + '</div>' : '') + '</div>';
     if (this.stopAnnounce && title) { this.stopAnnounce = false; const lb = document.getElementById('stoplabel'); lb.textContent = title.replace(/&amp;/g, '&').replace(/&#39;/g, "'"); lb.classList.remove('show'); void lb.offsetWidth; lb.classList.add('show'); }
     if (signs) h += '<div class="sroads">' + signs + '</div>';
-    h += '<div class="smid' + (signs || opts ? ' low' : '') + '">' + (cap ? '<div class="scap">' + cap + '</div>' : '') + (opts ? '<div class="sopts o-' + okind + '" style="' + this.optsClock(p, opts) + '">' + opts + '</div>' : '') + (pills ? '<div class="spills">' + pills + '</div>' : '') + '</div>' + heads;
+    h += '<div class="smid' + (signs || opts ? ' low' : '') + '">' + (cap ? '<div class="scap">' + cap + '</div>' : '') + (opts ? '<div class="sopts o-' + okind + '" style="' + this.optsClock(okind === 'sworn' ? p.sworn : p, opts) + '">' + opts + '</div>' : '') + (pills ? '<div class="spills">' + pills + '</div>' : '') + '</div>' + heads;
     const sel = this.stopSel && items[this.stopSel];
     if (!sel) this.stopSel = null;
     else h += '<div class="pop">' + sel.pop + (sel.bare ? (sel.full ? '<div class="why">' + sel.full + '</div>' : '<div class="ipr">' + price(sel.cost, !sel.why) + '</div>') :
@@ -15922,14 +15893,11 @@ drum() { /* the drum is part of the music now */ },
     }
   };
 
-  // renown: a bar that fills towards the next place in the squad; beside it, how many march
-  P.renownBar = function () {
-    const g = this.g, max = g.renownMaxed(), have = g.run.renown || 0, need = g.renownNeed();
-    this.html('renownv', ic('star') + (max ? 'Max' : have + ' / ' + need));
-    const w = (max ? 100 : Math.max(0, Math.min(100, have / Math.max(1, need) * 100))).toFixed(0) + '%';
+  // how many march, of how many places (one more for every lord slain)
+  P.squadCount = function () {
+    const g = this.g;
     let hired = 0; for (const u of g.run.roster) if (u.temp) hired++;
     this.html('capv', G.icon('person', 'cico') + '<b>' + g.headcount() + '/' + g.cap + '</b>' + (hired ? ' <i>+' + hired + '</i>' : ''));
-    if (this.cache.renw !== w) { this.cache.renw = w; $('renfill').style.width = w; }
   };
 
   // ================================================================ dispatches: a line over the field as it happens, the whole roll behind a button
@@ -16007,7 +15975,7 @@ drum() { /* the drum is part of the music now */ },
     if (run.debt) it.push(['gold:debt', ic('coin'), Math.max(0, run.debt.due - run.legsDone), 'bad']);
     if (run.invest) it.push(['gold:invest', ic('coin'), Math.max(0, run.invest.due - run.legsDone), 'stage']);
     const b = run.bless || {};
-    if (b.dmg || b.hp || b.as || b.acd) it.push(['bless:all', G.icon('star', '', G.ICON_TINT.star), '', '']);     // shrine blessings and camp drills, for good
+    if (b.dmg || b.hp || b.as || b.crit || b.acd) it.push(['bless:all', G.icon('star', '', G.ICON_TINT.star), '', '']);     // shrine blessings and camp drills, for good
     for (const r of run.relics) { const d = G.RELICS[r.id], left = d.timer > 0 && r.c < d.timer ? d.timer - r.c : 0; it.push(['relic:' + r.id, ia.relicIcon(r.id, 44), left || '', left ? 'bad' : '']); }
     let sig = '';
     for (const e of it) sig += e[0] + e[2] + e[3] + '|';
@@ -16049,7 +16017,7 @@ drum() { /* the drum is part of the music now */ },
     if (run.debt) add('soon', 'gold:debt', 'bad', glyph('coin'), 'Debt', run.debt.amt + ' gold due. Unpaid: all gold taken, and hunters', stg(Math.max(0, run.debt.due - run.legsDone)));
     if (run.invest) add('soon', 'gold:invest', 'good', glyph('coin'), 'Investment', 'Returns ' + run.invest.amt + ' gold', stg(Math.max(0, run.invest.due - run.legsDone)));
     // for good: blessings, then every relic (a pact under its burden counts against you until it pays)
-    for (const x of [['dmg', 'swords', 'attack damage'], ['hp', 'heart', 'max health'], ['as', 'bolt', 'attack speed']]) if (b[x[0]]) add('bless', 'bless:all', 'good', glyph(x[1]), '+' + pct(b[x[0]]) + ' ' + x[2], 'All soldiers');
+    for (const x of [['dmg', 'swords', 'attack damage'], ['hp', 'heart', 'max health'], ['as', 'bolt', 'attack speed'], ['crit', 'dagger', 'critical chance']]) if (b[x[0]]) add('bless', 'bless:all', 'good', glyph(x[1]), '+' + pct(b[x[0]]) + ' ' + x[2], 'All soldiers');
     if (b.acd) add('bless', 'bless:all', 'good', glyph('hourglass'), '-' + pct(-b.acd) + ' ability cooldowns', 'All soldiers');
     for (const r of run.relics) {
       const d = G.RELICS[r.id]; if (!d) continue;
@@ -16077,7 +16045,7 @@ drum() { /* the drum is part of the music now */ },
     const tl = function (cls, n, t) { return n ? '<span class="eftl ' + cls + '"><i></i><b>' + n + '</b>' + t + '</span>' : ''; };
     this.openModal();
     this.el.modal.innerHTML = '<div class="panel fxp"><div class="phead"><h2>In effect</h2><div class="sub">' + tl('good', tally.good, 'for you') + tl('bad', tally.bad, 'against you') + tl('ev', tally.ev, 'mixed') + '</div></div>' +
-      '<div class="pbody">' + h + '</div><div class="pfoot"><span class="dim">' + G.icon('person', 'ii') + g.headcount() + '/' + g.cap + ' &nbsp; ' + this.renownText() + '</span><span class="sp"></span><button class="btn primary" data-a="close">Close</button></div></div>';
+      '<div class="pbody">' + h + '</div><div class="pfoot"><span class="dim">' + G.icon('person', 'ii') + g.headcount() + '/' + g.cap + '</span><span class="sp"></span><button class="btn primary" data-a="close">Close</button></div></div>';
     this.mhandlers = { close: function () { self.closeModal(); } };
     if (focus) {
       const hit = this.el.modal.querySelectorAll(focus.charAt(0) === '#' ? '[data-s="' + focus.slice(1) + '"]' : '[data-k="' + focus + '"]');       // '#relic': open at that section

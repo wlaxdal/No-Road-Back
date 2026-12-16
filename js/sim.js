@@ -28,6 +28,7 @@
 
   const BACK = { ranged: 1, caster: 1, support: 1, siege: 1 };
   const LINE = { tank: 1, melee: 1 };
+  const FIXED = { fixed: true };      // damage dealt as it is (see damage)
   G.isBackline = function (u) { return !!BACK[u.def.role]; };
 
   class Sim {
@@ -75,7 +76,7 @@
         aAs: 0, aDmg: 0, aArmor: 0, aRegen: 0, aAcd: 0, avN: 0,
         atkT: rand() * 0.6, abT: new Array(n), thinkT: rand() * 0.3, dotT: rand() * 0.5,
         target: null, idleT: 0,
-        stun: 0, root: 0, slowT: 0, slowF: 1, burnT: 0, burnD: 0, burnSrc: null, poisT: 0, poisD: 0, poisSrc: null, fearT: 0, silT: 0,
+        stun: 0, root: 0, slowT: 0, slowF: 1, burnT: 0, burnD: 0, burnSrc: null, burnFix: false, poisT: 0, poisD: 0, poisSrc: null, fearT: 0, silT: 0,
         hasteT: 0, hasteF: 1, mightT: 0, mightF: 1, vulnT: 0, vulnF: 1, tauntT: 0, tauntBy: null, charmT: 0,
         guardT: 0, guardF: 1, invisT: 0, chanT: 0,
         charge: null, leap: null,
@@ -286,6 +287,7 @@
           if (!u.summon) {
             const vt = host.g('veteran'); if (vt) { const v = Math.min(0.24, vt * (u.legs || 0)); m.dmg += v; m.hp += v; }
             const mx = host.g('mixed'); if (mx) { const seen = {}, ro = host.run.roster; let c = 0; for (let i = 0; i < ro.length; i++) if (!seen[ro[i].def.id]) { seen[ro[i].def.id] = 1; c++; } m.dmg += Math.min(0.24, mx * c); }
+            const kn = host.g('kin'); if (kn) { const ro = host.run.roster; let c = 0; for (let i = 0; i < ro.length; i++) if (ro[i] !== u && !ro[i].temp && ro[i].def.id === d.id) c++; m.dmg += Math.min(0.15, kn * c); }      // an Old Muster Roll: more of the same kind
           }
           if (d.avenge && u.avN) { m.dmg += d.avenge.dmg * u.avN; m.as += d.avenge.as * u.avN; }
           if (d.pack) { let c = 0; const ro = host.run.roster; for (let i = 0; i < ro.length; i++) if (ro[i] !== u && !ro[i].dead && !ro[i].temp) c++; m.dmg += Math.min(d.pack.max, d.pack.per * c); }
@@ -363,17 +365,20 @@
       t.charge = null;
     }
     silence(t, dur) { if (t.dead || this.isImmune(t, 'silence')) return; dur *= t.team === 0 ? 1 : Math.max(0.5, t.ten); if (dur > t.silT) t.silT = dur; }
-    burn(t, dps, dur, src) {
+    // A unit burns with one fire and suffers one poison at a time. A new one takes over only if it has more damage left
+    // to deal than the one it would replace (a weak burn never stretches a strong one). fixed: a share of a hit already
+    // dealt (Fire Flasks), which ticks as it is, without the striker's boosts or the victim's weaknesses counted again.
+    burn(t, dps, dur, src, fixed) {
       if (t.dead || this.isImmune(t, 'burn')) return;
       if (src && src.team === 0) dps *= 1 + this.host.g('dotAmp');
-      if (t.burnT <= 0 || dps > t.burnD) { t.burnD = dps; t.burnSrc = src; }
-      if (dur > t.burnT) t.burnT = dur;
+      if (t.burnT > 0 && dps * dur <= t.burnD * t.burnT) return;
+      t.burnD = dps; t.burnT = dur; t.burnSrc = src; t.burnFix = !!fixed;
     }
     poison(t, dps, dur, src) {
       if (t.dead || this.isImmune(t, 'poison')) return;
       if (src && src.team === 0) dps *= 1 + this.host.g('dotAmp');
-      if (t.poisT <= 0 || dps > t.poisD) { t.poisD = dps; t.poisSrc = src; }
-      if (dur > t.poisT) t.poisT = dur;
+      if (t.poisT > 0 && dps * dur <= t.poisD * t.poisT) return;
+      t.poisD = dps; t.poisT = dur; t.poisSrc = src;
     }
     haste(t, f, dur) { if (t.dead) return; if (t.hasteT <= 0 || f > t.hasteF) t.hasteF = f; if (dur > t.hasteT) t.hasteT = dur; }
     might(t, f, dur) { if (t.dead) return; if (t.mightT <= 0 || f > t.mightF) t.mightF = f; if (dur > t.mightT) t.mightT = dur; }
@@ -508,7 +513,8 @@
       if (t.dead || amt <= 0 || t.leap) return 0;
       if (src && src.team === t.team && src !== t && src.charmT <= 0) return 0;   // never hurt your own (a charmed friend is spared too)
       let crit = false;
-      if (src) {
+      const fixed = !!(o && o.fixed);         // dealt as it is (a Fire Flasks burn: its hit had all of this already)
+      if (src && !fixed) {
         let mul = 1 + src.aDmg;
         if (src.mightT > 0) mul *= src.mightF;
         if (src.team === 0) mul *= 1 + this.bDmg;
@@ -523,6 +529,7 @@
           const H = this.host; let k;
           if ((k = H.g('preyDmg')) && (t.stun > 0 || t.root > 0 || t.slowT > 0 || t.fearT > 0)) mul *= 1 + k;
           if ((k = H.g('lordDmg')) && (t.def.boss || t.champ)) mul *= 1 + k;
+          if ((k = H.g('freshDmg')) && t.hp >= t.maxHp) mul *= 1 + k;      // a Herald's Tabard: the first blow on a fresh enemy
           if ((k = H.g('grudge')) && src.scar > 0) mul *= 1 + k * src.scar;
           if ((k = H.g('cornered')) && src.hp < src.maxHp * 0.5) mul *= 1 + k;
           if ((k = H.g('miser'))) mul *= 1 + Math.min(0.2, k * Math.floor(H.run.gold / 25));       // a Miser's Strongbox: the fuller the purse, the harder they hit
@@ -531,16 +538,20 @@
         else if (src.crit > 0 && o && (o.melee || o.proj) && rand() < src.crit) { crit = true; mul *= 2 + (src.team === 0 ? this.host.g('critDmg') : 0); }
         amt *= mul;
       }
-      let taken = t.taken;
-      if (t.vulnT > 0) taken *= t.vulnF;
-      if (t.guardT > 0) taken *= t.guardF;
-      if (t.team === 0) { taken *= this.bTaken; if (src && src.team === 1 && !this.joined) this.joined = true; }
-      if (dtype === 'phys') {
-        let ar = t.armor + t.aArmor;
-        if (o && o.apierce) ar *= 1 - o.apierce;
-        if (src && src.team === 0) { const k = this.host.g('pierce'); if (k) ar *= 1 - k; }
-        if (ar > 0) taken *= 100 / (100 + ar); else if (ar < 0) taken *= 1 - ar / 100;
-      } else if (dtype !== 'pure' && t.ward > 0) taken *= 100 / (100 + t.ward);
+      let taken = 1;
+      if (!fixed) {
+        taken = t.taken;
+        if (t.vulnT > 0) taken *= t.vulnF;
+        if (t.guardT > 0) taken *= t.guardF;
+        if (t.team === 0) taken *= this.bTaken;
+        if (dtype === 'phys') {
+          let ar = t.armor + t.aArmor;
+          if (o && o.apierce) ar *= 1 - o.apierce;
+          if (src && src.team === 0) { const k = this.host.g('pierce'); if (k) ar *= 1 - k; }
+          if (ar > 0) taken *= 100 / (100 + ar); else if (ar < 0) taken *= 1 - ar / 100;
+        } else if (dtype !== 'pure' && t.ward > 0) taken *= 100 / (100 + t.ward);
+      }
+      if (t.team === 0 && src && src.team === 1 && !this.joined) this.joined = true;
       amt *= taken;
       if (amt < 0.5) amt = 0.5;
       const dealt = amt, room = t.hp;
@@ -564,7 +575,7 @@
           const list = o.onHit || src.onHit;
           if (list && !t.dead) this.applyOnHit(src, t, list, o);
           if (src.team === 0 && t.team === 1 && !t.dead && amt > 0) {   // Fire Flasks and Frost Bomb: the squad's weapons burn and chill
-            if (this.bBurn) this.burn(t, amt * this.bBurn, 4, src);
+            if (this.bBurn) this.burn(t, amt * this.bBurn, 4, src, true);      // a share of the hit just dealt, which had every boost already
             if (this.bChill) this.slow(t, this.bChill, 2.5);
           }
         }
@@ -1190,7 +1201,7 @@
       u.dotT -= dt;
       if (u.dotT <= 0) {
         u.dotT += 0.5;
-        if (u.burnT > 0) { u.burnT -= 0.5; this.kind = 'dot'; this.damage(u.burnSrc && u.burnSrc.team !== u.team ? u.burnSrc : null, u, u.burnD * 0.5, 'magic', null); this.kind = 'atk'; if (u.dead) return; }
+        if (u.burnT > 0) { u.burnT -= 0.5; this.kind = 'dot'; this.damage(u.burnSrc && u.burnSrc.team !== u.team ? u.burnSrc : null, u, u.burnD * 0.5, 'magic', u.burnFix ? FIXED : null); this.kind = 'atk'; if (u.dead) return; }
         if (u.poisT > 0) { u.poisT -= 0.5; this.kind = 'dot'; this.damage(u.poisSrc && u.poisSrc.team !== u.team ? u.poisSrc : null, u, u.poisD * 0.5, 'magic', null); this.kind = 'atk'; if (u.dead) return; }
         if (u.team === 0 && this.bRegen > 0 && !u.def.noHeal && u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.baseMaxHp * this.bRegen * 0.5);   // Mending Scroll: in a fight or on the march
         if (u.tonicT > 0) { u.tonicT -= 0.5; if (!u.def.noHeal && u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.baseMaxHp * u.tonicR * 0.5); }    // Mending Tonic: the same, for one
