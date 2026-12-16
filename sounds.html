@@ -24,16 +24,13 @@
   <div><button id="battle">Play a busy fight (5 s)</button> <button id="check">Check every sound</button></div>
   <div id="out"></div>
   <h3>Music</h3>
-  <div class="s" style="flex-wrap:wrap;gap:14px"><label>Land <select id="m_land"></select></label><label>What is happening <select id="m_mood"><option value="march">marching</option><option value="stop">at a stop</option><option value="battle">a fight</option><option value="lord">fighting the lord</option><option value="title">title screen</option><option value="over">after a defeat</option></select></label><button id="m_go">Start music</button></div>
-  <div class="s" style="gap:14px"><b>Now playing:</b> <span id="m_now">nothing</span> <button id="m_rand">Play at random, as in the game</button></div>
-  <div id="playlist"></div>
-  <p>The playlist: every scenario (the title screen, each land, a fight) has five tracks. In the game the band picks one at random, plays it through (four times round, about a minute and a half) and moves to another from the same list; a new fight track is picked each battle. "Play" holds one track on repeat. A fight track is heard in the key of the land's track that is playing under it, so choose a land first. The first track of each list is hand-written; the others are composed from the recipe shown (key, scale, tempo, lead, style) - tell me which to keep, drop or change.</p>
+  <p>Every track the band can play, to hear and to pick from, is on <a href="music.html" style="color:#e3a94a">the music page</a>. "Check every sound" renders each of them for a while too.</p>
   <h3>Ambience</h3>
   <div class="s" style="flex-wrap:wrap;gap:14px"><label>Land <select id="a_land"></select></label><label>Weather <select id="a_wx"></select></label><label>Stopped at <select id="a_site"><option value="">(on the road)</option></select></label><label><input type="checkbox" id="a_night"> night</label><label><input type="checkbox" id="a_march" checked> marching</label><label><input type="checkbox" id="a_fight"> in a fight</label><label>Soldiers <input type="range" id="a_n" min="1" max="15" value="6"></label><button id="a_go">Start ambience</button></div>
   <p>The bed of each land with its weather. Small sounds come at random, so give it half a minute. In a fight the ambience drops back.</p>
   <div id="groups"></div>
 </main>
-<script>window.G = {};</script><script src="js/audio.js"></script>
+<script>window.G = {};</script><script src="js/audio.js"></script><script src="js/music.js"></script>
 <script>
 (function () {
   const A = G.Audio, $ = function (id) { return document.getElementById(id); };
@@ -60,42 +57,9 @@
   for (const b in A.AMB) $('a_land').add(new Option(b, b));
   for (const t in A.SITE) $('a_site').add(new Option(t, t));
   const fillWx = function () { $('a_wx').innerHTML = ''; for (const w of WXOF[$('a_land').value]) $('a_wx').add(new Option(w, w)); }; fillWx(); $('a_land').onchange = fillWx;
-  for (const b in A.TUNES) if (b !== 'title') $('m_land').add(new Option(b, b));
-  let musOn = false; const musSt = { mood: 'off' };
-  // the playlist, grouped by what each track is for
-  (function () {
-    const NOTE = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], SC = { mixo: 'mixolydian', aeol: 'minor', phry: 'phrygian', dor: 'dorian', harm: 'harmonic minor', locr: 'locrian' };
-    const key = function (f) { return NOTE[((Math.round(12 * Math.log2(f / 261.63)) % 12) + 12) % 12]; };
-    const FOR = { title: 'Title screen and after a defeat', battle: 'Fights (every land)' };
-    let h = '';
-    for (const scn in A.POOL) {
-      h += '<h4 style="margin:14px 0 4px">' + (FOR[scn] || 'Land: ' + scn + ' (march and stops)') + '</h4>';
-      for (const t of A.POOL[scn]) {
-        const info = t.kind === 'fight' ? 'war drums, bass and brass stabs' + (t.seed ? ' &middot; composed, seed ' + t.seed : ' &middot; hand-written') : key(t.root) + ' ' + SC[t.scale] + ' &middot; ' + t.bpm + ' bpm &middot; ' + t.lead + (t.seed ? ' &middot; ' + t.style + ' &middot; composed, seed ' + t.seed : ' &middot; hand-written');
-        h += '<div class="s" data-row="' + t.id + '" style="gap:12px;padding:2px 0"><button data-track="' + t.id + '">Play</button><b style="min-width:190px;display:inline-block">' + t.name + '</b><span style="opacity:.7">' + info + '</span></div>';
-      }
-    }
-    $('playlist').innerHTML = h;
-    $('playlist').onclick = function (e) {
-      const b = e.target.closest ? e.target.closest('[data-track]') : null; if (!b) return;
-      A.init(); const t = A.TRACKS.find(function (x) { return x.id === b.dataset.track; });
-      if (t.kind === 'fight') { musSt.fight = t.id; $('m_mood').value = 'battle'; }
-      else { musSt.track = t.id; musSt.fight = null; $('m_mood').value = t.scn === 'title' ? 'title' : 'march'; if (t.scn !== 'title') $('m_land').value = t.scn; }
-      musOn = true; $('m_go').textContent = 'Stop music';
-    };
-    $('m_rand').onclick = function () { A.init(); musSt.track = null; musSt.fight = null; musOn = true; $('m_go').textContent = 'Stop music'; };
-    let last = '';
-    setInterval(function () {
-      const n = musOn ? A.now : null, txt = n ? (n.fight ? n.fight + ' (fight) over ' + n.tune : n.tune) + (musSt.track || musSt.fight ? ' - held on repeat' : ' - at random') : 'nothing';
-      if (txt === last) return; last = txt; $('m_now').textContent = txt;
-      for (const r of document.querySelectorAll('#playlist [data-row]')) r.style.background = n && (r.dataset.row === n.id || r.dataset.row === n.fid) ? 'rgba(227,169,74,.18)' : '';
-    }, 200);
-  })();
-  $('m_land').onchange = function () { musSt.track = null; };
-  $('m_go').onclick = function () { A.init(); musOn = !musOn; this.textContent = musOn ? 'Stop music' : 'Start music'; };
   let ambOn = false, ambLast = 0, boltT = 6;
   const ambSt = { run: false };
-  (function ambTick(now) { const dt = Math.min(0.1, (now - ambLast) / 1000 || 0); ambLast = now; if (A.ctx) { const b = $('a_land').value; boltT -= dt; ambSt.run = ambOn; ambSt.biome = b; ambSt.wx = $('a_wx').value; ambSt.night = $('a_night').checked; ambSt.site = $('a_site').value || null; ambSt.march = $('a_march').checked && !$('a_fight').checked && !ambSt.site; ambSt.combat = $('a_fight').checked; ambSt.n = +$('a_n').value; ambSt.road = ROAD[b]; ambSt.gust = Math.max(0, Math.sin(now / 2600)); ambSt.bolt = boltT < 0 ? 0.5 : 0; if (boltT < -0.2) boltT = 7 + Math.random() * 10; A.ambience(dt, ambSt); musSt.mood = musOn ? $('m_mood').value : 'off'; musSt.biome = $('m_land').value; A.music(dt, musSt); } requestAnimationFrame(ambTick); })(0);
+  (function ambTick(now) { const dt = Math.min(0.1, (now - ambLast) / 1000 || 0); ambLast = now; if (A.ctx) { const b = $('a_land').value; boltT -= dt; ambSt.run = ambOn; ambSt.biome = b; ambSt.wx = $('a_wx').value; ambSt.night = $('a_night').checked; ambSt.site = $('a_site').value || null; ambSt.march = $('a_march').checked && !$('a_fight').checked && !ambSt.site; ambSt.combat = $('a_fight').checked; ambSt.n = +$('a_n').value; ambSt.road = ROAD[b]; ambSt.gust = Math.max(0, Math.sin(now / 2600)); ambSt.bolt = boltT < 0 ? 0.5 : 0; if (boltT < -0.2) boltT = 7 + Math.random() * 10; A.ambience(dt, ambSt); } requestAnimationFrame(ambTick); })(0);
   $('a_go').onclick = function () { A.init(); ambOn = !ambOn; this.textContent = ambOn ? 'Stop ambience' : 'Start ambience'; };
   $('battle').onclick = function () { A.init(); fight(A, 5, function (t, n, gap) { setTimeout(function () { A.play(n, gap, { x: Math.random() * 880 }); }, t * 1000); }); };
   // Render sounds without playing them and measure what comes out: is there a signal, how loud, does it clip.
@@ -132,9 +96,9 @@
     }
     out.music = {};
     const mus = async function (label, st, secs) { const a = await render(secs + 1, function (A) { for (let t = 0; t < secs; t += 0.05) { st.at = t; A.music(0.05, st); } }); out.music[label] = +a.peak.toFixed(3) + ' rms ' + ((a.left + a.right) / 2).toFixed(4); rows.push(('music ' + label).padEnd(34) + ' peak ' + a.peak.toFixed(3) + '   average ' + ((a.left + a.right) / 2).toFixed(4)); };
-    for (const t of A.TRACKS) { if (t.kind === 'tune') await mus(t.scn + ': ' + t.name, { mood: t.scn === 'title' ? 'title' : 'march', biome: t.scn, track: t.id }, 16); else await mus('fight: ' + t.name, { mood: 'battle', biome: 'greenwood', track: 'greenwood', fight: t.id }, 9); }
+    for (const t of A.TRACKS) await mus(t.scn + ': ' + t.name, { track: t.id, biome: 'greenwood', from: t.follow ? 0 : (t.intro || 0) + 8 }, 12);
 
-    await mus('greenwood stop', { mood: 'stop', biome: 'greenwood', track: 'greenwood' }, 12); await mus('ashen lord', { mood: 'lord', biome: 'ashen', track: 'ashen', fight: 'battle' }, 10);
+    await mus('a stop, as in the game', { mood: 'stop', biome: 'greenwood' }, 12); await mus('ashen lord, as in the game', { mood: 'lord', biome: 'ashen' }, 10);
     const mx = await render(11, function (A) { const st = { mood: 'lord', biome: 'ashen' }; for (let t = 0; t < 10; t += 0.05) { st.at = t; A.music(0.05, st); } fight(A, 5, function (t, n) { A.play(n, 0, { x: Math.random() * 880, at: t + 3 }); }); });
     out.everything = +mx.peak.toFixed(3); rows.push('lord music with a busy fight over it: peak ' + mx.peak.toFixed(3));
     A.setVol('sfx', 0.5); const h = await render(3, function (A) { A.play('boom', 0, { x: 440 }); }); A.setVol('sfx', 1); out.halfEffects = +h.peak.toFixed(3);

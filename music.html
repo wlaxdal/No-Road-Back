@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>No Road Back - music</title>
+<style>
+  body { margin: 0; background: #17191f; color: #e8e2d0; font: 14px system-ui, sans-serif; }
+  header { padding: 10px 18px; background: #101216; border-bottom: 1px solid #2c303a; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; position: sticky; top: 0; z-index: 2; }
+  header b { font-size: 16px; } a { color: #e3a94a; } label { display: inline-flex; gap: 8px; align-items: center; } input[type=range] { accent-color: #c9a45a; width: 110px; }
+  main { padding: 10px 18px 40px; max-width: 1180px; } p { opacity: .75; max-width: 860px; margin: 6px 0; }
+  h3 { margin: 22px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; display: flex; gap: 12px; align-items: baseline; }
+  h3 small { text-transform: none; letter-spacing: 0; font-weight: 400; opacity: .6; } h3 em { font-style: normal; font-weight: 600; text-transform: none; letter-spacing: 0; color: #e3a94a; }
+  .t { display: grid; grid-template-columns: 34px 250px 1fr 74px; gap: 10px; align-items: center; background: #20232b; border: 1px solid #2c303a; padding: 5px 8px; margin: 3px 0; }
+  .t.on { border-color: #c9a45a; background: #2a2a26; } .t.kept { box-shadow: inset 3px 0 0 #58d068; }
+  .t b { font-weight: 600; } .t .ds { opacity: .62; font-size: 12.5px; } .t i { font-style: normal; font-size: 11px; padding: 1px 5px; margin-left: 6px; border: 1px solid #454b5a; opacity: .75; }
+  .t i.now { border-color: #8a7a52; color: #e3c98a; }
+  button { font: inherit; font-weight: 600; color: #e8e2d0; background: #323744; border: 1px solid #454b5a; padding: 4px 10px; cursor: pointer; } button:hover { background: #3d4352; }
+  button.pl { width: 32px; padding: 4px 0; } button.act { background: #5a4b2a; border-color: #c9a45a; } button:disabled { opacity: .4; cursor: default; background: #323744; }
+  #whose { opacity: .65; }
+  #np { min-width: 360px; } #np span { opacity: .6; }
+  #meter { width: 140px; height: 10px; background: #0c0d10; border: 1px solid #2c303a; overflow: hidden; } #bar { height: 100%; width: 0; background: #58d068; }
+  #copied { white-space: pre-wrap; font: 12px ui-monospace, Consolas, monospace; background: #101216; border: 1px solid #2c303a; padding: 10px; margin-top: 10px; display: none; }
+  #out { white-space: pre; font: 12px ui-monospace, Consolas, monospace; background: #101216; border: 1px solid #2c303a; padding: 10px; margin-top: 10px; display: none; }
+</style></head><body>
+<header><b>No Road Back - music</b> <a href="sounds.html">Sounds</a>
+  <span id="np">Nothing playing</span>
+  <button id="stop">Stop</button> <button id="tour">Hear each for 30 s</button>
+  <label>Volume <input type="range" id="vol" min="0" max="100" value="60"></label>
+  <label>Level <div id="meter"><div id="bar"></div></div></label>
+  <label title="Fights marked 'in the land's key', and the choices that play the land's own tune, follow this land">Land <select id="land"></select></label>
+  <span id="whose"></span> <button id="copy">Copy picks</button> <button id="clear" title="Forget this browser's picks and play the game's own">Reset picks</button>
+</header>
+<main>
+  <p>Every track the band can play, by when it plays. The game plays the tracks with <b>Keep</b> ticked, or all of a list while none of it is. Ticks start as the game's own picks, marked <i style="font-style:normal;border:1px solid #8a7a52;padding:0 4px;color:#e3c98a">in game</i>; changing them changes what the game plays in this browser, at this same address. "Copy picks" puts them on the clipboard, to send and have built in; "Reset picks" goes back to the game's own.</p>
+  <p>Each track goes round four times or more (about a minute or two), changing what plays each time round; ▶ holds one on repeat.</p>
+  <div id="copied"></div>
+  <div id="list"></div>
+  <div id="out"></div>
+</main>
+<script>window.G = {};</script><script src="js/audio.js"></script><script src="js/music.js"></script>
+<script>
+(function () {
+  const A = G.Audio, root = window, $ = function (id) { return document.getElementById(id); };
+  A.loadPref(); A.on = true;
+  if (!(A.vols.music > 0)) A.vols.music = 0.45;
+  const esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  const st = { track: null, biome: 'greenwood', from: 0 };
+  let order = [], tour = false, tourT = 0;
+  for (const l of A.LANDS) $('land').add(new Option(A.SCENES.find(function (s) { return s.id === l; }).name, l));
+  // the list
+  function draw() {
+    let h = ''; order = [];
+    for (const sc of A.SCENES) {
+      const list = A.ALL[sc.id] || [], kept = list.filter(function (t) { return A.picks.indexOf(t.id) >= 0; }).length;
+      h += '<h3>' + esc(sc.name) + ' <small>' + esc(sc.note) + '</small> <em data-count="' + sc.id + '">' + (kept ? 'plays the ' + kept + ' kept' : 'plays all ' + list.length) + '</em></h3>';
+      for (const t of list) {
+        order.push(t.id);
+        h += '<div class="t' + (A.picks.indexOf(t.id) >= 0 ? ' kept' : '') + '" data-id="' + t.id + '"><button class="pl" title="Play on repeat">&#9654;</button>'
+          + '<span><b>' + esc(t.name) + '</b>' + (A.CHOSEN.indexOf(t.id) >= 0 ? '<i class="now">in game</i>' : '') + '</span><span class="ds">' + esc(A.describe(t)) + '</span>'
+          + '<label><input type="checkbox"' + (A.picks.indexOf(t.id) >= 0 ? ' checked' : '') + '> Keep</label></div>';
+      }
+    }
+    $('list').innerHTML = h; whose();
+  }
+  // whose picks this browser plays
+  function whose() { $('whose').textContent = A.ownPicks ? 'Playing this browser\'s picks' : 'Playing the game\'s picks'; $('clear').disabled = !A.ownPicks; }
+  draw();
+  const play = function (id) { A.init(); st.track = id; st.from = 0; tourT = 0; if (A.mus) A.mus.want = ''; };
+  const stop = function () { st.track = null; tour = false; $('tour').classList.remove('act'); };
+  $('list').addEventListener('click', function (e) {
+    const row = e.target.closest('.t'); if (!row) return;
+    if (e.target.closest('button.pl')) { if (st.track === row.dataset.id) stop(); else play(row.dataset.id); }
+  });
+  $('list').addEventListener('change', function (e) {
+    if (!e.target.matches('input[type=checkbox]')) return;
+    const ids = []; for (const c of document.querySelectorAll('#list .t')) { const k = c.querySelector('input').checked; c.classList.toggle('kept', k); if (k) ids.push(c.dataset.id); }
+    A.setPicks(ids); whose();
+    for (const sc of A.SCENES) { const list = A.ALL[sc.id] || [], kept = list.filter(function (t) { return ids.indexOf(t.id) >= 0; }).length; document.querySelector('[data-count="' + sc.id + '"]').textContent = kept ? 'plays the ' + kept + ' kept' : 'plays all ' + list.length; }
+  });
+  $('stop').onclick = stop;
+  $('tour').onclick = function () { if (tour) { tour = false; this.classList.remove('act'); return; } tour = true; this.classList.add('act'); if (!st.track) play(order[0]); tourT = 0; };
+  $('vol').oninput = function () { if (A.master) A.master.gain.setTargetAtTime(this.value / 100, A.ctx.currentTime, 0.03); };
+  $('land').onchange = function () { st.biome = this.value; if (A.mus) { A.mus.land = null; A.mus.want = ''; } };
+  // the picks, as text to paste back
+  $('copy').onclick = function () {
+    const lines = ['Music picks:'];
+    for (const sc of A.SCENES) { const k = (A.ALL[sc.id] || []).filter(function (t) { return A.picks.indexOf(t.id) >= 0; }); if (k.length) lines.push(sc.name + ': ' + k.map(function (t) { return t.name; }).join(', ')); }
+    lines.push('ids: ' + (A.picks.join(' ') || '(none)'));
+    const txt = lines.join('\n'), box = $('copied'); box.style.display = 'block'; box.textContent = txt;
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { box.textContent = 'Copied:\n' + txt; }, function () { /* the text is shown to copy by hand */ });
+  };
+  $('clear').onclick = function () { if (!A.ownPicks || !confirm('Forget this browser\'s picks and play the game\'s own?')) return; A.setPicks(A.CHOSEN.slice()); draw(); };
+  // the band, and what it is playing
+  let last = 0, shown = '';
+  function tick(now) {
+    const dt = Math.min(0.25, (now - last) / 1000 || 0); last = now;
+    if (A.ctx && !(root.OfflineAudioContext && A.ctx instanceof OfflineAudioContext)) {          // not while a track is being rendered to measure it
+      st.ahead = document.hidden ? 1.6 : 0.25;
+      A.music(dt, st.track ? st : { mood: 'off' });
+      if (tour && st.track) { tourT += dt; if (tourT >= 30) { const i = order.indexOf(st.track); if (i + 1 < order.length) play(order[i + 1]); else stop(); } }
+      const v = A.level(); $('bar').style.width = Math.min(100, v * 100) + '%'; $('bar').style.background = v >= 0.99 ? '#e85040' : v > 0.8 ? '#e8c040' : '#58d068';
+    }
+    const n = st.track && A.now, w = n && A.where(), t = n && A.BYID[n.id];
+    const txt = !t ? 'Nothing playing' : '&#9834; <b>' + esc(t.name) + '</b>' + (n.tune !== t.name ? ' (' + esc(n.tune) + ')' : '') + ' <span>' + (w ? w.intro ? 'starting' : 'round ' + w.round + ' of ' + w.of + ', bar ' + w.bar : '') + (tour ? ' &middot; next in ' + Math.max(0, Math.ceil(30 - tourT)) + ' s' : '') + '</span>';
+    if (txt !== shown) {
+      shown = txt; $('np').innerHTML = txt;
+      for (const r of document.querySelectorAll('#list .t')) { const on = r.dataset.id === st.track; if (r.classList.contains('on') !== on) { r.classList.toggle('on', on); r.querySelector('.pl').innerHTML = on ? '&#9632;' : '&#9654;'; if (on && tour) r.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
+    }
+  }
+  (function loop(now) { tick(now); requestAnimationFrame(loop); })(0);
+  setInterval(function () { if (document.hidden) tick(performance.now()); }, 400);
+  // Render tracks without playing them and measure them: how loud, whether they clip, whether they fall silent.
+  // MusicCheck(ids, secs, from): from - the bar to start at (default: the second time round). Reports peak, rms, loudness as ears
+  // weigh it (dB) and the longest silence
+  async function render(secs, fill) {
+    const keep = {}; for (const k of ['ctx', 'master', 'bus', 'limiter', 'meter', 'noiseBuf', 'revBuf', 'reverb', 'last', 'vq', 'recent', 'voices', 'dropped', 'amb', 'mus', 'now']) keep[k] = A[k];
+    const oc = new OfflineAudioContext(4, Math.ceil(44100 * secs), 44100);
+    A.ctx = null; A.init(oc);
+    // channels 3 and 4 hear it as ears weigh loudness (roughly the K-weighting of loudness meters): less deep bass, more presence
+    const mg = oc.createChannelMerger(4), sp = oc.createChannelSplitter(2), hp = oc.createBiquadFilter(), sh = oc.createBiquadFilter(), sw = oc.createChannelSplitter(2);
+    hp.type = 'highpass'; hp.frequency.value = 60; hp.Q.value = 0.5; sh.type = 'highshelf'; sh.frequency.value = 1680; sh.gain.value = 4;
+    oc.destination.channelInterpretation = 'discrete'; A.limiter.disconnect();
+    A.limiter.connect(sp); sp.connect(mg, 0, 0); sp.connect(mg, 1, 1); A.limiter.connect(hp); hp.connect(sh); sh.connect(sw); sw.connect(mg, 0, 2); sw.connect(mg, 1, 3); mg.connect(oc.destination);
+    fill(A);
+    const buf = await oc.startRendering();
+    for (const k in keep) A[k] = keep[k];
+    const L = buf.getChannelData(0), R = buf.getChannelData(1), KL = buf.getChannelData(2), KR = buf.getChannelData(3), win = 4410, skip = 44100 * 1.5; let pk = 0, ss = 0, ks = 0, gap = 0, run = 0, wsum = 0, wn = 0;
+    for (let i = 0; i < L.length; i++) {
+      const a = Math.abs(L[i]), b = Math.abs(R[i]); if (a > pk) pk = a; if (b > pk) pk = b; ss += a * a + b * b; wsum += a * a + b * b; wn++;
+      if (i >= skip) ks += KL[i] * KL[i] + KR[i] * KR[i];
+      if (wn === win) { if (i > skip && Math.sqrt(wsum / (2 * win)) < 0.0015) { run++; if (run > gap) gap = run; } else run = 0; wsum = 0; wn = 0; }
+    }
+    // loud: the weighted level after the first second and a half, in dB below full scale
+    return { peak: pk, rms: Math.sqrt(ss / (2 * L.length)), loud: 10 * Math.log10(ks / (2 * Math.max(1, L.length - skip)) + 1e-12), gap: gap * win / 44100 };
+  }
+  window.MusicCheck = async function (ids, secs, from) {
+    ids = ids || A.TRACKS.map(function (t) { return t.id; }); secs = secs || 20;
+    const rows = [], out = {};
+    for (const id of ids) {
+      const t = A.BYID[id], f = from !== undefined ? from : (t.intro || 0) + 8;
+      const r = await render(secs + 1, function (A) { const s = { track: id, biome: 'greenwood', from: t.follow ? 8 : f }; for (let x = 0; x < secs; x += 0.05) { s.at = x; A.music(0.05, s); } });
+      out[id] = { peak: +r.peak.toFixed(3), rms: +r.rms.toFixed(4), loud: +r.loud.toFixed(1), gap: +r.gap.toFixed(1) };
+      rows.push(id.padEnd(16) + (t.name || '').slice(0, 28).padEnd(29) + ' peak ' + r.peak.toFixed(3) + '  rms ' + r.rms.toFixed(4) + '  loudness ' + r.loud.toFixed(1) + ' dB' + (r.gap > 2 ? '  silent for ' + r.gap.toFixed(1) + ' s' : ''));
+    }
+    $('out').style.display = 'block'; $('out').textContent = rows.join('\n');
+    return out;
+  };
+})();
+</script></body></html>

@@ -283,7 +283,6 @@
     dive: 'adash', backstab: 'adash', bladedance: 'adash', palm: 'adash', aimed: 'adash', volley: 'adash', heal: 'aheal', healpulse: 'aheal', chainheal: 'aheal', divine: 'aheal', consecrate: 'aheal', frost: 'afrost', nova: 'afrost', chain: 'sspark',
     vortex: 'adark', timewarp: 'adark', hex: 'adark', silence: 'adark', charm: 'adark', scream: 'adark', shieldwall: 'ashield', runeshield: 'ashield', acid: 'sacid', slam: null };
   // each land's bed (wind level and pitch, low air, hiss, drone) and the small sounds heard there by day and by night: name, seconds between
-  const TUNE_OF = {};      // a land may borrow another's tunes (none does now)
   const AMB = {
     coast: { wind: 0.075, wf: 560, air: 0.05, day: ['a_bird2', 5, 'a_gust', 14, 'a_crow', 24], night: ['a_cricket', 3, 'a_gust', 12, 'a_owl', 18] },
     sporewood: { wind: 0.035, wf: 320, air: 0.11, day: ['a_drip', 3, 'a_ping', 9, 'a_creak', 10, 'a_plop', 7], night: ['a_drip', 3, 'a_ping', 7, 'a_bat', 6, 'a_creak', 9] },
@@ -312,9 +311,14 @@
     apothecary: ['p_bubble', 1.8, 'p_glass', 5, 'p_fire', 6], shrine: ['p_fire', 2.2, 'a_crackle', 3, 'p_anvil', 9, 'p_hum', 8], altar: ['p_darkhum', 5, 'a_whisper', 4],
     lair: ['p_growl', 7, 'a_drip', 2.5], moneylender: ['p_coins', 3, 'p_quill', 4], event: [], sanctuary: ['p_hum', 5, 'p_chime', 5, 'a_bell', 14] };
   const STEP = { dirt: 'st_dirt', mud: 'st_mud', flag: 'st_stone', basalt: 'st_stone', snow: 'st_snow', warp: 'st_stone' };
-  // ---------------- music ----------------
-  // Instruments: w - the waves that make the tone [shape, pitch ratio, level]; a/r - attack and release in seconds; lp - a
-  // low-pass filter [start, end]; vib - vibrato [rate, depth in cents]; dec - it dies away like a plucked string; bell - struck.
+  // ---------------- the band's instruments (what it plays, and when, is in music.js) ----------------
+  // w - the waves that make the tone [shape, pitch ratio, level]; a/r - attack and release in seconds; lp - a low-pass filter
+  // [start, end] in Hz, or lpk - the same as multiples of the note's pitch; it moves over lpt seconds (else over the first
+  // quarter second); q - how sharply the filter rings; vib - vibrato [rate, depth in cents], coming in over vd seconds;
+  // glide - the note starts this many cents off and slides onto its pitch over gt seconds; nz - breath in the tone at its
+  // start (nzs: how much of it stays, nzf: where it sits, a multiple of the pitch); dec - it dies away like a plucked string;
+  // bell - struck: each wave dies on its own over bd seconds (else a little longer than the note), the higher ones sooner
+  // by bk; gn - louder or quieter, so that one level sounds as loud on any instrument.
   const INST = {
     flute: { w: [['sine', 1, 1], ['triangle', 2, 0.12]], a: 0.05, r: 0.14, vib: [5, 8] },
     reed: { w: [['square', 1, 0.45], ['sine', 1, 0.55]], a: 0.04, r: 0.12, lp: [1500, 1100] },
@@ -325,181 +329,37 @@
     pad: { w: [['sawtooth', 1, 0.5], ['sawtooth', 1.006, 0.5]], a: 0.5, r: 0.8, lp: [700, 700] },
     choir: { w: [['sine', 1, 0.6], ['sine', 1.004, 0.4], ['sine', 2, 0.12]], a: 0.5, r: 0.9, vib: [4, 6] },
     bell: { w: [['sine', 1, 1], ['sine', 2, 0.5], ['sine', 3.01, 0.3], ['sine', 4.2, 0.18]], a: 0.004, r: 0.2, bell: 1 },
-    glass: { w: [['sine', 1, 1], ['sine', 1.012, 0.6], ['sine', 2.76, 0.3]], a: 0.01, r: 0.3, bell: 1 }
+    glass: { w: [['sine', 1, 1], ['sine', 1.012, 0.6], ['sine', 2.76, 0.3]], a: 0.01, r: 0.3, bell: 1 },
+    // strings: bowed, trembling, plucked
+    fiddle: { w: [['sawtooth', 1, 0.55], ['sawtooth', 1.004, 0.4]], a: 0.035, r: 0.12, lpk: [5, 7], lpt: 0.12, q: 1.1, vib: [5.6, 13], vd: 0.16, glide: -22, gt: 0.05 },
+    cello: { w: [['sawtooth', 1, 0.6], ['sawtooth', 0.997, 0.4]], a: 0.08, r: 0.22, lpk: [5, 8], lpt: 0.2, q: 0.9, vib: [5, 11], vd: 0.25, glide: -15, gt: 0.07 },
+    strings: { w: [['sawtooth', 1, 0.42], ['sawtooth', 1.006, 0.36], ['sawtooth', 0.995, 0.36]], a: 0.32, r: 0.6, lpk: [3.5, 5], lpt: 0.4, vib: [4.8, 7], vd: 0.3 },
+    tremstr: { w: [['sawtooth', 1, 0.42], ['sawtooth', 1.007, 0.36], ['sawtooth', 0.994, 0.36]], a: 0.025, r: 0.08, lpk: [4.5, 4.5] },
+    pizz: { w: [['triangle', 1, 1], ['sawtooth', 1, 0.25]], a: 0.003, r: 0.12, dec: 1, lpk: [9, 2], lpt: 0.12 },
+    harp: { w: [['triangle', 1, 1], ['sine', 2, 0.22], ['sine', 3, 0.06]], a: 0.003, r: 0.7, dec: 1, lpk: [10, 3], lpt: 0.35 },
+    lute: { w: [['sawtooth', 1, 0.45], ['triangle', 1.003, 0.55]], a: 0.004, r: 0.3, dec: 1, lpk: [10, 2.5], lpt: 0.22, q: 1.4 },
+    dulcimer: { w: [['triangle', 1, 1], ['triangle', 1.004, 0.8], ['sine', 2, 0.3]], a: 0.003, bell: 1, bd: 1.5, bk: 0.3 },
+    // winds
+    horn: { w: [['sawtooth', 1, 0.5], ['triangle', 1, 0.6]], a: 0.07, r: 0.25, lpk: [1.4, 3.6], lpt: 0.16, vib: [4.6, 6], vd: 0.4, glide: -18, gt: 0.06 },
+    whistle: { w: [['sine', 1, 1], ['sine', 2, 0.07], ['sine', 3, 0.03]], a: 0.015, r: 0.07, vib: [5.5, 12], vd: 0.18, nz: 1.6, nzs: 0.15, nzf: 1.5 },
+    ocarina: { w: [['sine', 1, 1], ['sine', 2, 0.05]], a: 0.04, r: 0.1, vib: [5, 7], vd: 0.25, nz: 0.9, nzs: 0.15, nzf: 1 },
+    ney: { w: [['sine', 1, 0.9], ['triangle', 1, 0.25], ['sine', 2, 0.08]], a: 0.1, r: 0.22, vib: [5, 11], vd: 0.3, glide: -40, gt: 0.12, nz: 2.2, nzs: 0.45, nzf: 1.2 },
+    gurdy: { w: [['sawtooth', 1, 0.5], ['square', 1.002, 0.3]], a: 0.04, r: 0.1, lpk: [5, 5], q: 2, vib: [6, 8], vd: 0.1 },
+    // keys and voices
+    organ: { w: [['sine', 0.5, 0.3], ['triangle', 1, 0.9], ['sine', 2, 0.45], ['sine', 4, 0.16]], a: 0.05, r: 0.16, vib: [5.8, 3] },
+    aah: { w: [['sawtooth', 1, 0.42], ['sawtooth', 1.005, 0.36], ['sawtooth', 0.996, 0.36]], a: 0.45, r: 0.8, lp: [1100, 1100], q: 1.6, vib: [4.6, 9], vd: 0.25 },
+    crew: { w: [['sawtooth', 1, 0.45], ['sawtooth', 1.007, 0.4], ['sine', 1, 0.4]], a: 0.07, r: 0.22, lp: [700, 1300], q: 1.4, vib: [5, 10], vd: 0.15, glide: -30, gt: 0.08 },
+    lowchoir: { w: [['sine', 1, 0.7], ['sine', 1.004, 0.5], ['sine', 2, 0.2], ['triangle', 0.998, 0.25]], a: 0.6, r: 1, vib: [4, 5] },
+    // struck: bells, bars and tongues
+    celesta: { w: [['sine', 1, 1], ['sine', 2, 0.35], ['sine', 4, 0.1]], a: 0.003, r: 0.3, bell: 1, bd: 1.6, bk: 0.8 },
+    mbox: { w: [['sine', 1, 1], ['sine', 3, 0.16], ['sine', 5.4, 0.07]], a: 0.002, bell: 1, bd: 1.2, bk: 1.6 },
+    marimba: { w: [['sine', 1, 1], ['sine', 4, 0.22], ['sine', 9.9, 0.05]], a: 0.003, bell: 1, bd: 0.6, bk: 2.2 },
+    kalimba: { w: [['sine', 1, 1], ['sine', 5.4, 0.12], ['sine', 2, 0.08]], a: 0.002, bell: 1, bd: 1, bk: 1.6 },
+    // the low end
+    drone: { w: [['sawtooth', 1, 0.4], ['sawtooth', 1.003, 0.35], ['sine', 0.5, 0.35]], a: 1.2, r: 1.5, lpk: [4, 4] },
+    sub: { w: [['sine', 1, 1], ['triangle', 2, 0.12]], a: 0.03, r: 0.3 },
+    upright: { w: [['triangle', 1, 1], ['sine', 1, 0.6], ['sine', 2, 0.15]], a: 0.006, r: 0.18, dec: 1, lpk: [6, 2], lpt: 0.3 }
   };
-  const SCALE = { mixo: [0, 2, 4, 5, 7, 9, 10], aeol: [0, 2, 3, 5, 7, 8, 10], phry: [0, 1, 3, 5, 7, 8, 10], dor: [0, 2, 3, 5, 7, 9, 10], harm: [0, 2, 3, 5, 7, 8, 11], locr: [0, 1, 3, 5, 6, 8, 10],
-    lyd: [0, 2, 4, 6, 7, 9, 11], pdom: [0, 1, 4, 5, 7, 8, 10] };
-  // A tune is written in eighth notes, a bar between each pair of bars: a number is a step of the scale (7 is the octave),
-  // "-" holds the note before, "." is a rest. a and b are its two four-bar halves; prog is the chord under each of the eight bars.
-  const TUNES = {
-    title: { root: 146.83, scale: 'aeol', bpm: 72, lead: 'bell', oct: 2, pad: 'pad', prog: [0, 5, 2, 6, 0, 5, 3, 4],
-      a: '0 - 2 3 4 - - 2 | 5 - 4 - 2 - - - | 4 - 5 7 6 - 4 - | 4 - - - - - . .', b: '7 - - 6 4 - 5 - | 4 - 2 - 0 - - - | 3 - 4 5 4 - 2 - | 0 - - - - - . .' },
-    greenwood: { root: 146.83, scale: 'mixo', bpm: 100, lead: 'flute', oct: 2, pad: 'pad', prog: [0, 6, 3, 0, 0, 6, 3, 0],
-      a: '4 - 4 5 7 - 5 4 | 2 - 4 - 0 - - . | 4 - 4 5 7 - 9 7 | 8 - 7 - 7 - - .', b: '7 - 9 7 5 - 4 - | 5 - 4 2 0 - 2 - | 4 - 5 4 2 - 0 2 | 0 - - - . . . .' },
-    gloomweald: { root: 110, scale: 'aeol', bpm: 88, lead: 'reed', oct: 2, pad: 'pad', prog: [0, 0, 5, 6, 0, 0, 3, 4],
-      a: '0 - 2 - 4 - - 2 | 0 - - - . . 4 5 | 7 - 5 - 4 - 2 - | 4 - - - - - . .', b: '7 - - 5 4 - 2 - | 4 - - 2 0 - - . | 5 - 4 - 2 - 0 - | 0 - - - . . . .' },
-    mire: { root: 82.41, scale: 'phry', bpm: 80, lead: 'reed', oct: 2, pad: 'pad', prog: [0, 0, 1, 0, 0, 0, 6, 0],
-      a: '0 - - - 1 - 0 - | . . . . 4 - 3 - | 1 - - - 0 - - - | . . . . . . . .', b: '4 - - 5 4 - 3 - | 1 - - - . . . . | 3 - 1 - 0 - - - | . . . . . . . .' },
-    barrow: { root: 146.83, scale: 'dor', bpm: 76, lead: 'voice', oct: 1, pad: 'choir', prog: [0, 0, 6, 6, 3, 3, 0, 0],
-      a: '4 - - - 7 - - - | 6 - - - 4 - - - | 5 - - 4 2 - - - | 4 - - - - - . .', b: '7 - - - 8 - 7 - | 6 - - - 4 - - - | 3 - - 2 0 - - - | 0 - - - - - . .' },
-    frostpeak: { root: 92.5, scale: 'aeol', bpm: 92, lead: 'bell', oct: 3, pad: 'pad', prog: [0, 5, 2, 6, 0, 5, 3, 4],
-      a: '0 . 4 . 7 . 4 . | 5 . 7 . 9 . 7 . | 4 . 7 . 9 . 7 . | 8 - 7 - 4 - - .', b: '7 . 9 . 11 . 9 . | 7 . 5 . 4 . 2 . | 4 . 5 . 7 . 4 . | 0 - - - . . . .' },
-    ashen: { root: 130.81, scale: 'harm', bpm: 104, lead: 'brass', oct: 1, pad: 'pad', prog: [0, 0, 3, 4, 0, 5, 4, 0],
-      a: '0 - - 2 3 - 2 0 | 4 - - - 3 - 2 - | 3 - - 4 5 - 4 3 | 4 - - - 6 - 4 .', b: '7 - - 6 5 - 4 - | 5 - 4 3 2 - 0 - | 4 - 3 - 2 - 6 - | 7 - - - . . . .' },
-    blight: { root: 123.47, scale: 'locr', bpm: 84, lead: 'glass', oct: 2, pad: 'choir', prog: [0, 0, 4, 0, 0, 1, 4, 0],
-      a: '0 - - - 4 - - 3 | 1 - - - . . . . | 0 - 3 - 4 - 6 - | 5 - - - - - . .', b: '7 - - 6 4 - - - | 3 - 1 - 0 - - - | . . 4 - 3 - 1 - | 0 - - - . . . .' },
-    // the other seven lands
-    coast: { root: 130.81, scale: 'dor', bpm: 108, lead: 'reed', oct: 2, pad: 'pad', prog: [0, 6, 0, 3, 0, 6, 3, 0],
-      a: '0 - 2 4 4 - 2 0 | 6 - 4 - 2 - - . | 0 - 2 4 4 - 5 7 | 7 - 5 - 4 - - .', b: '7 - 7 5 4 - 2 - | 3 - 2 0 2 - - . | 4 - 5 4 2 - 0 2 | 0 - - - . . . .' },
-    sporewood: { root: 103.83, scale: 'phry', bpm: 82, lead: 'glass', oct: 2, pad: 'choir', prog: [0, 1, 0, 5, 0, 1, 3, 0],
-      a: '0 . . 3 1 - - . | 4 - 3 - 1 - 0 - | . . 5 - 4 - 3 - | 1 - - - - - . .', b: '7 - 5 - 4 - - 3 | 1 - - - 3 - - . | 4 . 3 . 1 . 0 . | 0 - - - . . . .' },
-    steppe: { root: 146.83, scale: 'dor', bpm: 112, lead: 'pluck', oct: 2, pad: 'pad', prog: [0, 0, 6, 0, 3, 3, 6, 0],
-      a: '0 0 4 - 0 0 4 - | 6 - 4 2 0 - - . | 0 0 4 - 4 4 7 - | 6 - 7 - 4 - - .', b: '7 7 9 - 7 - 6 4 | 3 - 4 6 4 - - . | 6 6 4 - 2 2 0 - | 0 - - - . . . .' },
-    ruins: { root: 98, scale: 'aeol', bpm: 78, lead: 'bell', oct: 2, pad: 'pad', prog: [0, 5, 3, 4, 0, 5, 6, 0],
-      a: '0 . 0 4 . 0 . 2 | 5 . 5 7 . 5 . 4 | 3 . 3 5 . 3 . 2 | 4 - - - 6 - - .', b: '7 . 7 4 . 7 . 5 | 5 . 4 2 . 0 . 2 | 6 . 6 4 . 2 . 1 | 0 - - - . . . .' },
-    dunes: { root: 110, scale: 'pdom', bpm: 90, lead: 'reed', oct: 2, pad: 'pad', prog: [0, 0, 1, 0, 0, 3, 1, 0],
-      a: '0 - 1 2 1 - 0 - | 4 - - 3 2 - 1 - | 0 - 1 2 4 - 5 4 | 4 - - - - - . .', b: '7 - 8 7 5 - 4 - | 5 4 2 1 2 - - . | 4 - 2 1 0 - 1 - | 0 - - - . . . .' },
-    peaks: { root: 87.31, scale: 'dor', bpm: 96, lead: 'brass', oct: 2, pad: 'choir', prog: [0, 3, 6, 0, 5, 3, 4, 0],
-      a: '0 - - - 4 - - - | 7 - - 6 4 - - . | 6 - - 4 6 - 7 - | 9 - - - 7 - - .', b: '11 - - 9 7 - - - | 6 - 7 - 4 - - . | 3 - 4 - 2 - 0 - | 0 - - - - - . .' },
-    garden: { root: 123.47, scale: 'lyd', bpm: 86, lead: 'glass', oct: 3, pad: 'choir', prog: [0, 1, 0, 4, 0, 1, 5, 0],
-      a: '4 . 7 . 3 . 7 . | 2 - - 3 4 - - . | 4 . 7 . 9 . 7 . | 8 - - - - - . .', b: '7 . 4 . 3 . 2 . | 1 - 2 - 4 - - . | 5 . 4 . 3 . 1 . | 0 - - - . . . .' }
-  };
-  // in a fight every land shares one shape: a driving bass under short stabs, in that land's own key
-  const FIGHT = { prog: [0, 0, 0, 0, 5, 5, 4, 4], ost: [0, 0, 7, 0, 0, 0, 7, 0], a: '0 . 0 . 3 . 2 . | 0 . 0 . 4 - 3 . | 0 . 0 . 3 . 2 . | 4 - 3 - 2 - 0 .', b: '5 . 5 . 7 - 5 . | 5 . 5 . 4 - 2 . | 4 . 4 . 6 - 4 . | 4 - 3 - 2 - 0 -' };
-  function bars(str) { return str.split('|').map(function (b) { return b.trim().split(/\s+/); }); }
-  for (const k in TUNES) { TUNES[k].A = bars(TUNES[k].a); TUNES[k].B = bars(TUNES[k].b); } FIGHT.A = bars(FIGHT.a); FIGHT.B = bars(FIGHT.b);
-  // how loud each part is in each mood: pad, bass, tune, marching drums, war drums + driving bass, the lord's part; and how fast
-  const MOOD = { title: [0.8, 0.35, 0.8, 0, 0, 0, 1], march: [0.5, 0.6, 0.8, 1, 0, 0, 1], stop: [0.5, 0.3, 0.4, 0, 0, 0, 0.9], battle: [0.3, 0, 0, 0, 1, 0, 1.34], lord: [0.35, 0, 0, 0, 1, 1, 1.44], over: [0.35, 0, 0, 0, 0, 0, 0.8], off: [0, 0, 0, 0, 0, 0, 1] };
-  const PARTS = ['pad', 'bass', 'mel', 'percM', 'war', 'lord'];
-  // ---------------- the playlist ----------------
-  // Every scenario (the title screen, each land, a fight) has several tracks and the band moves between them at random.
-  // The first of each is written out by hand above; the rest are composed when the game loads from a short recipe:
-  // key (root), scale, tempo, lead instrument, the chord under each bar, a style of rhythm, and a seed for the melody.
-  // To drop a track, delete its line; to change one, change its recipe (a new seed gives a new melody in the same manner).
-  const NAMES = { title: 'The Long Road', greenwood: 'The Greenwood Road', gloomweald: 'Gloomweald', mire: 'The Sunken Mire', barrow: 'The Barrowlands', frostpeak: 'Frostpeak', ashen: 'The Ashen Waste', blight: 'The Blight',
-    coast: 'The Amber Coast', sporewood: 'The Sporewood', steppe: 'The Red Steppe', ruins: 'The Iron Ruins', dunes: 'The Scorched Dunes', peaks: 'The Shattered Peaks', garden: 'The Glass Garden' };
-  const RECIPES = [
-    // scenario, name, root, scale, bpm, lead, octave, pad, chords, style, seed, (highest note)
-    ['title', 'Ashes of Home', 110, 'aeol', 66, 'voice', 2, 'choir', [0, 3, 6, 4, 0, 3, 5, 0], 'slow', 11],
-    ['title', 'Roll of the Fallen', 146.83, 'dor', 70, 'pluck', 2, 'pad', [0, 6, 5, 6, 0, 2, 6, 0], 'call', 12],
-    ['title', 'Lantern at the Gate', 130.81, 'aeol', 76, 'glass', 2, 'choir', [0, 5, 3, 4, 0, 5, 6, 0], 'arp', 13],
-    ['title', 'Before the March', 98, 'dor', 80, 'flute', 3, 'pad', [0, 3, 0, 6, 0, 3, 4, 0], 'flow', 14],
-    ['greenwood', 'King\'s Highway', 130.81, 'mixo', 100, 'brass', 1, 'pad', [0, 4, 3, 0, 5, 3, 4, 0], 'call', 25],
-    ['greenwood', 'Poacher\'s Jig', 98, 'mixo', 116, 'pluck', 3, 'pad', [0, 6, 0, 3, 0, 6, 3, 0], 'dance', 22],
-    ['greenwood', 'Under the Oaks', 130.81, 'mixo', 92, 'flute', 1, 'pad', [0, 3, 0, 4, 5, 3, 6, 0], 'flow', 23],
-    ['greenwood', 'Morning Muster', 110, 'dor', 100, 'reed', 2, 'pad', [0, 6, 3, 0, 0, 6, 2, 0], 'call', 24],
-    ['gloomweald', 'Webs in the Canopy', 110, 'phry', 84, 'pluck', 2, 'pad', [0, 1, 0, 6, 0, 1, 6, 0], 'arp', 31],
-    ['gloomweald', 'No Sun Here', 98, 'aeol', 80, 'voice', 2, 'choir', [0, 5, 0, 3, 0, 5, 4, 0], 'slow', 32],
-    ['gloomweald', 'The Old Trees Watch', 123.47, 'aeol', 90, 'reed', 2, 'pad', [0, 6, 5, 4, 0, 6, 3, 0], 'flow', 33],
-    ['gloomweald', 'Lost Path', 110, 'dor', 86, 'flute', 2, 'pad', [0, 0, 3, 6, 0, 0, 2, 0], 'sparse', 34],
-    ['mire', 'Slow Water', 82.41, 'phry', 72, 'voice', 2, 'choir', [0, 0, 1, 0, 0, 6, 1, 0], 'slow', 41],
-    ['mire', 'Lights in the Fog', 87.31, 'aeol', 78, 'glass', 3, 'pad', [0, 5, 0, 6, 0, 5, 3, 0], 'sparse', 42],
-    ['mire', 'Rot and Reed', 82.41, 'phry', 84, 'reed', 2, 'pad', [0, 1, 6, 0, 0, 1, 3, 0], 'call', 43],
-    ['mire', 'The Drowned Bell', 73.42, 'phry', 76, 'bell', 3, 'choir', [0, 0, 6, 0, 0, 1, 6, 0], 'arp', 44],
-    ['barrow', 'Kings Under Stone', 146.83, 'aeol', 70, 'brass', 1, 'choir', [0, 5, 6, 0, 3, 5, 4, 0], 'slow', 51],
-    ['barrow', 'Cold Vigil', 130.81, 'dor', 74, 'glass', 2, 'choir', [0, 0, 3, 3, 6, 6, 0, 0], 'sparse', 52],
-    ['barrow', 'Procession', 110, 'aeol', 80, 'voice', 2, 'choir', [0, 6, 0, 6, 5, 5, 4, 0], 'call', 53],
-    ['barrow', 'Names Worn Away', 123.47, 'dor', 68, 'bell', 2, 'pad', [0, 3, 0, 6, 0, 3, 2, 0], 'slow', 54],
-    ['frostpeak', 'The High Pass', 92.5, 'aeol', 96, 'flute', 3, 'pad', [0, 5, 6, 0, 0, 5, 4, 0], 'flow', 61],
-    ['frostpeak', 'Snowblind', 98, 'dor', 88, 'glass', 3, 'choir', [0, 3, 6, 5, 0, 3, 4, 0], 'arp', 62, 11],
-    ['frostpeak', 'Ice Chimes', 110, 'aeol', 100, 'bell', 3, 'pad', [0, 6, 5, 6, 0, 2, 6, 0], 'arp', 63, 11],
-    ['frostpeak', 'Thin Air', 82.41, 'aeol', 84, 'voice', 2, 'choir', [0, 5, 0, 2, 0, 5, 6, 0], 'sparse', 64],
-    ['ashen', 'Cinder March', 130.81, 'harm', 108, 'brass', 1, 'pad', [0, 0, 5, 4, 0, 3, 4, 0], 'call', 71],
-    ['ashen', 'Forge of the Mountain', 110, 'phry', 100, 'reed', 2, 'pad', [0, 1, 0, 6, 0, 1, 3, 0], 'dance', 72],
-    ['ashen', 'Red Sky', 146.83, 'harm', 96, 'voice', 1, 'choir', [0, 5, 3, 4, 0, 5, 4, 0], 'slow', 73],
-    ['ashen', 'Brimstone', 98, 'harm', 112, 'pluck', 2, 'pad', [0, 3, 4, 0, 5, 3, 4, 0], 'arp', 74],
-    ['blight', 'Wrong Stars', 123.47, 'locr', 80, 'glass', 2, 'choir', [0, 4, 0, 1, 0, 4, 1, 0], 'sparse', 81],
-    ['blight', 'The Rift Hums', 110, 'locr', 76, 'voice', 2, 'choir', [0, 0, 1, 0, 0, 2, 1, 0], 'slow', 82],
-    ['blight', 'Unmaking', 130.81, 'phry', 88, 'reed', 2, 'pad', [0, 1, 6, 1, 0, 1, 4, 0], 'call', 83],
-    ['blight', 'What Walks Behind', 92.5, 'locr', 84, 'bell', 3, 'choir', [0, 2, 4, 0, 0, 2, 1, 0], 'arp', 84],
-    ['coast', 'False Beacons', 110, 'dor', 96, 'flute', 2, 'pad', [0, 3, 6, 0, 0, 3, 4, 0], 'flow', 101],
-    ['coast', 'Wreckers\' Reel', 146.83, 'mixo', 120, 'pluck', 2, 'pad', [0, 6, 0, 4, 0, 6, 3, 0], 'dance', 102],
-    ['coast', 'Salt on the Wind', 130.81, 'dor', 88, 'voice', 1, 'choir', [0, 0, 3, 6, 0, 5, 6, 0], 'slow', 103],
-    ['sporewood', 'Soft Ground', 98, 'phry', 76, 'voice', 2, 'choir', [0, 1, 0, 3, 0, 1, 6, 0], 'slow', 111],
-    ['sporewood', 'Glowcaps', 116.54, 'aeol', 90, 'bell', 3, 'pad', [0, 5, 3, 0, 0, 5, 1, 0], 'arp', 112, 11],
-    ['sporewood', 'It Breathes', 103.83, 'locr', 80, 'reed', 2, 'choir', [0, 0, 1, 4, 0, 0, 1, 0], 'sparse', 113],
-    ['steppe', 'Riders on the Ridge', 130.81, 'dor', 118, 'brass', 1, 'pad', [0, 6, 0, 3, 0, 6, 4, 0], 'call', 121],
-    ['steppe', 'Grass to the Sky', 146.83, 'mixo', 100, 'flute', 2, 'pad', [0, 0, 6, 3, 0, 4, 6, 0], 'flow', 122],
-    ['steppe', 'The Khan\'s Fires', 110, 'aeol', 108, 'pluck', 3, 'pad', [0, 5, 0, 6, 0, 5, 4, 0], 'dance', 123],
-    ['ruins', 'The Broken Legion', 110, 'aeol', 84, 'brass', 1, 'pad', [0, 0, 5, 3, 0, 6, 4, 0], 'call', 131],
-    ['ruins', 'Still Turning', 98, 'dor', 92, 'pluck', 3, 'pad', [0, 3, 0, 5, 0, 3, 6, 0], 'arp', 132],
-    ['ruins', 'Dust of Empire', 123.47, 'aeol', 70, 'glass', 2, 'choir', [0, 5, 0, 3, 6, 5, 4, 0], 'sparse', 133],
-    ['dunes', 'No Shade', 98, 'pdom', 80, 'voice', 2, 'choir', [0, 0, 1, 0, 3, 1, 0, 0], 'slow', 141],
-    ['dunes', 'Caravan', 123.47, 'pdom', 104, 'pluck', 2, 'pad', [0, 1, 0, 3, 0, 1, 6, 0], 'dance', 142],
-    ['dunes', 'The Buried King', 110, 'harm', 86, 'brass', 1, 'choir', [0, 3, 4, 0, 5, 3, 4, 0], 'call', 143],
-    ['peaks', 'Thunderhead', 98, 'aeol', 104, 'brass', 1, 'pad', [0, 5, 6, 0, 3, 5, 4, 0], 'call', 151],
-    ['peaks', 'Above the Cloud Line', 87.31, 'dor', 84, 'flute', 3, 'choir', [0, 3, 0, 6, 0, 3, 4, 0], 'flow', 152],
-    ['peaks', 'Stormglass', 92.5, 'dor', 100, 'bell', 3, 'pad', [0, 6, 3, 5, 0, 6, 4, 0], 'arp', 153, 11],
-    ['garden', 'Petals of Glass', 130.81, 'lyd', 92, 'bell', 3, 'pad', [0, 1, 4, 0, 0, 1, 5, 0], 'arp', 161, 11],
-    ['garden', 'The Court Dances', 110, 'lyd', 104, 'flute', 2, 'pad', [0, 4, 1, 0, 5, 4, 1, 0], 'dance', 162],
-    ['garden', 'Stay a While', 123.47, 'lyd', 74, 'voice', 2, 'choir', [0, 0, 1, 5, 0, 4, 1, 0], 'slow', 163]
-  ];
-  // fights: name, chords, the bass figure under each bar, where the kick drum falls, seed for the stabs
-  const FIGHTS = [
-    ['Shield to Shield', [0, 0, 5, 5, 3, 3, 4, 4], [0, 7, 0, 7, 0, 7, 0, 7], [0, 4, 6], 91],
-    ['Blood and Iron', [0, 6, 0, 6, 5, 5, 4, 4], [0, 0, 0, 7, 0, 0, 4, 7], [0, 3, 6], 92],
-    ['No Quarter', [0, 0, 3, 3, 0, 0, 4, 4], [0, 4, 7, 4, 0, 4, 7, 4], [0, 2, 4, 6], 93],
-    ['The Charge', [0, 5, 0, 5, 3, 4, 0, 0], [0, 0, 7, 7, 0, 0, 4, 4], [0, 3, 4, 7], 94]
-  ];
-  // rhythms a bar may take, by style: x - a note begins, "-" it holds, "." silence
-  const RHY = {
-    flow: ['x - x x x - x -', 'x x x - x - - -', 'x - - x x - x x', 'x - x - x x x -'],
-    slow: ['x - - - x - - -', 'x - - - - - x -', 'x - - x - - - -', 'x - x - - - - -'],
-    sparse: ['x - - - . . x -', '. . x - x - - -', 'x - - - - - . .', '. . . . x - x -'],
-    arp: ['x . x . x . x .', 'x . x . x - x .', 'x x x . x . x .'],
-    dance: ['x - x x x - x x', 'x x x x x - x -', 'x - x x x x x -'],
-    call: ['x - - x x - - -', 'x x x - - - . .', 'x - x - x - - -'],
-    stab: ['x . x . x . x .', 'x . x . x - x .', 'x . . x . . x .', 'x x . x x . x .', 'x - x . x - x .']
-  };
-  const END_A = ['x - x - x - - .', 'x - - - - - . .', 'x - - x x - - .'], END_B = ['x - - - . . . .', 'x - x - x - - -', 'x x x - x - - .'];
-  function rngOf(seed) { let a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-  // Writes a melody in the notation above: the strong beats land on notes of the bar's chord, the rest move by step
-  // (rising through the first half, falling through the second), the first bar's rhythm comes back in the third, and
-  // the tune comes home to the key note at the end.
-  function compose(prog, style, seed, hi, stab) {
-    const R = rngOf(seed * 7919 + 13), pick = function (a) { return a[Math.floor(R() * a.length)]; }, T = RHY[style] || RHY.flow, top = hi || (stab ? 7 : 9);
-    const near = function (tones, to) { tones.sort(function (x, y) { return Math.abs(x - to) - Math.abs(y - to); }); return tones[R() < 0.3 && tones.length > 1 ? 1 : 0]; };
-    const halves = [];
-    let prev = pick([0, 2, 4]);
-    for (let h = 0; h < 2; h++) {
-      if (h && !stab) prev = pick([4, 7, 7]);
-      const r0 = pick(T), r1 = pick(T), out = [];
-      for (let b = 0; b < 4; b++) {
-        const ch = prog[h * 4 + b], last = b === 3;
-        const rh = (last ? (stab ? 'x - x - x - x .' : pick(h ? END_B : END_A)) : b === 0 ? r0 : b === 1 ? r1 : R() < 0.7 ? r0 : pick(T)).split(' ');
-        const tones = [];
-        for (let k = 0; k <= top; k++) { const m = (((k - ch) % 7) + 7) % 7; if (m === 0 || m === 2 || m === 4) tones.push(k); }
-        let n = 0, ons = 0; for (const x of rh) if (x === 'x') ons++;
-        const row = [];
-        for (let p = 0; p < 8; p++) {
-          if (rh[p] !== 'x') { row.push(rh[p]); continue; }
-          n++;
-          let d;
-          if (last && n === ons && h && !stab) d = prev > 5 && top >= 7 ? 7 : 0;
-          else if (style === 'arp') d = near(tones.filter(function (x) { return x !== prev; }), prev + pick([-2, 2, 2, 3, -3]));
-          else if (last && n === ons) d = near(tones.slice(), prev);
-          else if (p === 0 || p === 4) d = near(R() < 0.75 ? tones.filter(function (x) { return x !== prev; }) : tones.slice(), prev);
-          else { d = prev + pick(h ? [-1, -1, -2, 1, 1] : [1, 1, 2, -1, -1]); if (d < 0) d = prev + 1; else if (d > top) d = prev - 1; }
-          d = Math.max(0, Math.min(top, d)); row.push(String(d)); prev = d;
-        }
-        out.push(row.join(' '));
-      }
-      halves.push(out.join(' | '));
-    }
-    return halves;
-  }
-  const TRACKS = [], POOL = {}, BYID = {};
-  function addTrack(t) { TRACKS.push(t); BYID[t.id] = t; (POOL[t.scn] || (POOL[t.scn] = [])).push(t); }
-  for (const k in TUNES) { const t = TUNES[k]; t.id = k; t.name = NAMES[k]; t.scn = k; t.kind = 'tune'; addTrack(t); }
-  RECIPES.forEach(function (r) {
-    const m = compose(r[8], r[9], r[10], r[11]);
-    addTrack({ id: r[0] + '_' + r[10], name: r[1], scn: r[0], kind: 'tune', root: r[2], scale: r[3], bpm: r[4], lead: r[5], oct: r[6], pad: r[7], prog: r[8], style: r[9], seed: r[10], a: m[0], b: m[1], A: bars(m[0]), B: bars(m[1]) });
-  });
-  FIGHT.id = 'battle'; FIGHT.name = 'To Arms'; FIGHT.scn = 'battle'; FIGHT.kind = 'fight'; FIGHT.kick = [0, 3, 4]; addTrack(FIGHT);
-  FIGHTS.forEach(function (r) {
-    const m = compose(r[1], 'stab', r[4], 0, true);
-    addTrack({ id: 'battle_' + r[4], name: r[0], scn: 'battle', kind: 'fight', prog: r[1], ost: r[2], kick: r[3], seed: r[4], a: m[0], b: m[1], A: bars(m[0]), B: bars(m[1]) });
-  });
   const BUSES = ['sfx', 'amb', 'music'], VOICES = 48;     // VOICES: the most single tones and noises that may sound at once, over everything
 
   const A = G.Audio = {
@@ -731,119 +591,80 @@
     },
     // a sparse marching drum while the column is on the move
 drum() { /* the drum is part of the music now */ },
-    // one note on an instrument. Inside a recipe "at" counts from when the sound is played; the sequencer sets the clock itself.
+    // one note on an instrument. Inside a recipe "at" counts from when the sound is played; the band sets the clock itself.
     note(inst, freq, at, dur, vol) {
       const c = this.ctx; if (!c || !this.on) return;
-      const I = INST[inst] || INST.flute, t = this.t0 + c.currentTime + (at || 0), out = this.out || this.bus.music, v = vol || 0.1, end = t + dur;
+      const I = INST[inst] || INST.flute, t = this.t0 + c.currentTime + (at || 0), out = this.out || this.bus.music, v = (vol || 0.1) * (I.gn || 1), end = t + dur, R = I.r || 0.1;
       const g = c.createGain(); let tail = g;
-      if (I.lp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 0.7; f.frequency.setValueAtTime(I.lp[0], t); f.frequency.linearRampToValueAtTime(I.lp[1], t + Math.min(dur, 0.25)); g.connect(f); tail = f; }
+      if (I.lp || I.lpk) {
+        const f = c.createBiquadFilter(), L = I.lpk ? [Math.min(16000, freq * I.lpk[0]), Math.min(16000, freq * I.lpk[1])] : I.lp;
+        f.type = 'lowpass'; f.Q.value = I.q || 0.7; f.frequency.setValueAtTime(L[0], t);
+        if (I.lpt) f.frequency.exponentialRampToValueAtTime(L[1], t + I.lpt); else f.frequency.linearRampToValueAtTime(L[1], t + Math.min(dur, 0.25));
+        g.connect(f); tail = f;
+      }
       tail.connect(out);
       if (!I.bell) {
         g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + I.a);
-        if (I.dec) g.gain.exponentialRampToValueAtTime(0.0001, end + I.r); else { g.gain.setValueAtTime(v, Math.max(t + I.a, end)); g.gain.exponentialRampToValueAtTime(0.0001, end + I.r); }
+        if (I.dec) g.gain.exponentialRampToValueAtTime(0.0001, end + R); else { g.gain.setValueAtTime(v, Math.max(t + I.a, end)); g.gain.exponentialRampToValueAtTime(0.0001, end + R); }
       } else g.gain.value = 1;
       let lfo = null;
-      if (I.vib) { lfo = c.createOscillator(); lfo.frequency.value = I.vib[0]; const lg = c.createGain(); lg.gain.value = I.vib[1]; lfo.connect(lg); lfo.start(t); lfo.stop(end + I.r + 0.05); lfo = lg; }
+      if (I.vib) {
+        lfo = c.createOscillator(); lfo.frequency.value = I.vib[0]; const lg = c.createGain();
+        if (I.vd) { lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(I.vib[1], t + I.vd); } else lg.gain.value = I.vib[1];
+        lfo.connect(lg); lfo.start(t); lfo.stop(end + R + 0.05); lfo = lg;
+      }
       for (let i = 0; i < I.w.length; i++) {
-        const w = I.w[i], o = c.createOscillator(); o.type = w[0]; o.frequency.setValueAtTime(freq * w[1], t); if (lfo) lfo.connect(o.detune);
-        let dst = g, stop = end + I.r + 0.05;
-        if (I.bell) { const pg = c.createGain(), d = Math.max(0.25, dur * 1.6) / (1 + i * 0.5); pg.gain.setValueAtTime(0.0001, t); pg.gain.exponentialRampToValueAtTime(v * w[2], t + I.a); pg.gain.exponentialRampToValueAtTime(0.0001, t + d); pg.connect(g); dst = pg; stop = t + d + 0.05; }
+        const w = I.w[i], fq = freq * w[1]; if (fq > 16000) continue;                // above what can be heard (or played)
+        const o = c.createOscillator(); o.type = w[0];
+        if (I.glide) { o.frequency.setValueAtTime(fq * Math.pow(2, I.glide / 1200), t); o.frequency.exponentialRampToValueAtTime(fq, t + (I.gt || 0.06)); } else o.frequency.setValueAtTime(fq, t);
+        if (lfo) lfo.connect(o.detune);
+        let dst = g, stop = end + R + 0.05;
+        if (I.bell) { const pg = c.createGain(), d = (I.bd || Math.max(0.25, dur * 1.6)) / (1 + i * (I.bk !== undefined ? I.bk : 0.5)); pg.gain.setValueAtTime(0.0001, t); pg.gain.exponentialRampToValueAtTime(v * w[2], t + I.a); pg.gain.exponentialRampToValueAtTime(0.0001, t + d); pg.connect(g); dst = pg; stop = t + d + 0.05; }
         else if (w[2] !== 1) { const pg = c.createGain(); pg.gain.value = w[2]; pg.connect(g); dst = pg; }
         o.connect(dst); o.start(t); o.stop(stop);
         if (this.cur) this.hold(o, this.cur, t, stop - t);
       }
+      // breath: a puff of noise as the note speaks, and a little of it under the note
+      if (I.nz && this.noiseBuf) {
+        const n = c.createBufferSource(), bp = c.createBiquadFilter(), ng = c.createGain(), k = v * I.nz, s = k * (I.nzs || 0.2);
+        n.buffer = this.noiseBuf; n.loop = true; bp.type = 'bandpass'; bp.frequency.value = Math.min(12000, freq * (I.nzf || 2)); bp.Q.value = 1.4;
+        ng.gain.setValueAtTime(0.0001, t); ng.gain.exponentialRampToValueAtTime(k, t + 0.015); ng.gain.exponentialRampToValueAtTime(s, t + 0.12);
+        ng.gain.setValueAtTime(s, Math.max(t + 0.12, end)); ng.gain.exponentialRampToValueAtTime(0.0001, end + R);
+        n.connect(bp); bp.connect(ng); ng.connect(out); n.start(t, Math.random() * 0.5); n.stop(end + R + 0.05);
+      }
     },
-    // one stroke on a drum: kick, tom, timp, snare, hat, shaker
+    // one stroke on a drum: kick, tom, timp, snare, hat, shaker; and for the band frame and edge (a frame drum's skin and
+    // rim), taiko, rim, tamb, dum and tek (a goblet drum's low and high), clap, block, stomp, heart, anvil, gong and cym
     hit(kind, at, vol) {
       const c = this.ctx; if (!c || !this.on) return;
       const t = this.t0 + c.currentTime + (at || 0), out = this.out || this.bus.music, v = vol || 0.2, self = this;
-      const drop = function (f0, f1, d, lv) { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(lv, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(out); o.start(t); o.stop(t + d + 0.03); if (self.cur) self.hold(o, self.cur, t, d); };
-      const hiss = function (type, fq, q, d, lv) { const n = c.createBufferSource(); n.buffer = self.noiseBuf; n.loop = true; const f = c.createBiquadFilter(); f.type = type; f.frequency.value = fq; f.Q.value = q; const g = c.createGain(); g.gain.setValueAtTime(lv * 1.6, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); n.connect(f); f.connect(g); g.connect(out); n.start(t, Math.random() * 0.5); n.stop(t + d + 0.03); if (self.cur) self.hold(n, self.cur, t, d); };
-      if (kind === 'kick') drop(120, 42, 0.2, v); else if (kind === 'tom') drop(170, 85, 0.17, v * 0.8);
-      else if (kind === 'timp') { drop(98, 72, 0.55, v); hiss('lowpass', 300, 0.7, 0.2, v * 0.3); }
-      else if (kind === 'snare') { hiss('bandpass', 1900, 1, 0.1, v * 0.7); drop(200, 150, 0.07, v * 0.4); }
-      else if (kind === 'hat') hiss('highpass', 6500, 0.7, 0.03, v * 0.35); else hiss('bandpass', 4200, 1.5, 0.05, v * 0.4);
-    },
-    // ---------------- the music itself: a small band that plays the land's tune, and changes with what is happening ----------------
-    // st: { mood: 'title' | 'march' | 'stop' | 'battle' | 'lord' | 'over' | 'off', biome, paused, at }
-    music(dt, st) {
-      const c = this.ctx; if (!c || !this.bus) return;
-      let M = this.mus;
-      if (!M) { M = this.mus = { G: {}, t: 0, step: 0, bpm: 90, mood: '', tune: '', lastHit: -9 }; for (const p of PARTS) { const g = c.createGain(); g.gain.value = 0; g.connect(this.bus.music); M.G[p] = g; } }
-      const now = c.currentTime + (st.at || 0), mood = this.on && MOOD[st.mood] ? st.mood : 'off', L = MOOD[mood], dim = st.paused ? 0.45 : 1;
-      for (let i = 0; i < PARTS.length; i++) M.G[PARTS[i]].gain.setTargetAtTime(L[i] * dim, now, mood === 'battle' || mood === 'lord' ? 0.12 : 0.5);
-      // which track: the scenario's pool, one at random (or the one the sound page asks for)
-      const tb = TUNE_OF[st.biome] || st.biome, scn = mood === 'title' || mood === 'over' || mood === 'off' ? 'title' : TUNES[tb] ? tb : 'greenwood';
-      const asked = st.track && BYID[st.track] && BYID[st.track].kind === 'tune' ? BYID[st.track] : null;
-      if (asked) { if (M.tr !== asked) { M.tr = asked; M.step = 0; M.t = now + 0.08; } M.scn = asked.scn; }
-      else if (M.scn !== scn || !M.tr || M.asked) { M.scn = scn; M.tr = this.pickTrack(scn, M.tr); M.step = 0; M.t = now + 0.08; }
-      M.asked = !!asked;
-      let tune = M.tr;
-      // a fight breaks out, or the lord arrives: say so at once, do not wait for the bar
-      const war = mood === 'battle' || mood === 'lord';
-      const askedF = st.fight && BYID[st.fight] && BYID[st.fight].kind === 'fight' ? BYID[st.fight] : null;
-      if (askedF) M.ft = askedF; else if (!M.ft || (war && !M.war) || M.askedF) { M.ft = this.pickTrack('battle', M.ft); M.fstep = 0; }
-      M.askedF = !!askedF;
-      this.now = mood === 'off' ? null : { tune: tune.name, id: tune.id, fight: war ? M.ft.name : null, fid: war ? M.ft.id : null };
-      if (war && !M.war && now - M.lastHit > 2) { M.lastHit = now; this.t0 = now - c.currentTime; this.out = this.bus.music; this.hit('timp', 0, 0.3); this.hit('snare', 0, 0.22); const r = tune.root; this.note('brass', r * 2, 0, 0.35, 0.09); this.note('brass', r * 3, 0, 0.35, 0.06); this.t0 = 0; this.out = null; M.step = Math.ceil(M.step / 8) * 8; M.t = Math.min(M.t, now + 0.3); }
-      M.war = war; M.mood = mood;
-      if (mood === 'off' || st.paused) { if (M.t < now) M.t = now + 0.05; return; }
-      if (M.t < now - 0.3) M.t = now + 0.05;                       // the page was asleep: do not play the backlog
-      let sc = SCALE[tune.scale]; const deg = function (d, oct) { const n = sc.length, o = Math.floor(d / n); return tune.root * Math.pow(2, (sc[((d % n) + n) % n] + 12 * (o + (oct || 0))) / 12); };
-      while (M.t < now + 0.22) {
-        M.bpm += (tune.bpm * L[6] - M.bpm) * 0.3;
-        // the tune has been played through (four times round, about a minute and a half): another from the same pool
-        if (!war && !asked && M.step > 0 && M.step % 256 === 0) { tune = M.tr = this.pickTrack(M.scn, M.tr); sc = SCALE[tune.scale]; M.step = 0; this.now = { tune: tune.name, id: tune.id, fight: null, fid: null }; }
-        if (war && !askedF && M.fstep > 0 && M.fstep % 256 === 0 && M.step % 64 === 0) { M.ft = this.pickTrack('battle', M.ft); M.fstep = 0; this.now = { tune: tune.name, id: tune.id, fight: M.ft.name, fid: M.ft.id }; }
-        if (war) M.fstep++;
-        const sd = 30 / M.bpm, T = M.t, step = M.step, pos = step % 8, bar = (step >> 3) % 8, phrase = (step >> 6) % 4, F = war ? M.ft : tune, ch = F.prog[bar];
-        this.t0 = T - c.currentTime;
-        // pad: the chord of the bar, held
-        if (pos === 0) { this.out = M.G.pad; for (const k of [0, 2, 4]) this.note(tune.pad, deg(ch + k, 1), 0, sd * 8, 0.035); }
-        // bass
-        if (!war && (pos === 0 || pos === 4)) { this.out = M.G.bass; this.note('bass', deg(ch + (pos ? 4 : 0), 0), 0, sd * 3.5, 0.2); }
-        // the tune: both halves, then once more with a second voice, then a rest for the ear
-        if (!war && phrase !== 2) {
-          const tok = (bar < 4 ? tune.A : tune.B)[bar % 4][pos];
-          if (tok !== '.' && tok !== '-') {
-            const row = (bar < 4 ? tune.A : tune.B)[bar % 4]; let len = 1; while (pos + len < 8 && row[pos + len] === '-') len++;
-            this.out = M.G.mel; this.note(tune.lead, deg(+tok, tune.oct), 0, sd * len * 0.92, 0.1);
-            if (phrase === 3 && (pos === 0 || pos === 4)) this.note('pluck', deg(+tok + 2, tune.oct), 0, sd * 2, 0.045);
-          }
-        }
-        // marching drums: a slow tramp
-        this.out = M.G.percM;
-        if (pos === 0) this.hit('kick', 0, 0.26); else if (pos === 4) this.hit('tom', 0, 0.14); else if (pos === 2 || pos === 6) this.hit('shaker', 0, 0.08);
-        if (bar === 7 && pos >= 6) this.hit('tom', 0, 0.1);
-        // war: drums, a driving bass, and stabs
-        if (war) {
-          this.out = M.G.war;
-          if (F.kick.indexOf(pos) >= 0) this.hit('kick', 0, 0.3); if (pos === 2 || pos === 6) this.hit('snare', 0, 0.2); this.hit('hat', 0, pos % 2 ? 0.07 : 0.12);
-          if (bar % 4 === 3 && pos >= 4) this.hit('tom', 0, 0.16 + (pos - 4) * 0.03);
-          this.note('bass', deg(ch + F.ost[pos], 0), 0, sd * 0.9, 0.2);
-          const row = (bar < 4 ? F.A : F.B)[bar % 4], tok = row[pos];
-          if (tok !== '.' && tok !== '-') { let len = 1; while (pos + len < 8 && row[pos + len] === '-') len++; this.note('brass', deg(+tok, 1), 0, sd * len * 0.85, 0.075); }
-          // the lord: kettle drums, a choir under everything, and a heavy chord at the head of every other bar
-          this.out = M.G.lord;
-          if (pos === 0 || pos === 6 || pos === 7) this.hit('timp', 0, pos ? 0.2 : 0.32);
-          if (pos === 0) { this.note('choir', deg(ch, 1), 0, sd * 8, 0.06); this.note('choir', deg(ch + 4, 1), 0, sd * 8, 0.045); if (bar % 2 === 0) { this.note('brass', deg(ch, 0), 0, sd * 3, 0.1); this.note('brass', deg(ch + 4, 0), 0, sd * 3, 0.07); this.note('brass', deg(ch + 2, 1), 0, sd * 3, 0.06); } }
-        }
-        this.t0 = 0; this.out = null;
-        M.t += sd; M.step++;
+      const drop = function (f0, f1, d, lv, dl, type) { const s = t + (dl || 0), o = c.createOscillator(), g = c.createGain(); if (type) o.type = type; o.frequency.setValueAtTime(f0, s); o.frequency.exponentialRampToValueAtTime(f1, s + d); g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(lv, s + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, s + d); o.connect(g); g.connect(out); o.start(s); o.stop(s + d + 0.03); if (self.cur) self.hold(o, self.cur, s, d); };
+      const hiss = function (type, fq, q, d, lv, dl, rise) { const s = t + (dl || 0), n = c.createBufferSource(); n.buffer = self.noiseBuf; n.loop = true; const f = c.createBiquadFilter(); f.type = type; f.frequency.value = fq; f.Q.value = q; const g = c.createGain(); if (rise) { g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(lv * 1.6, s + rise); } else g.gain.setValueAtTime(lv * 1.6, s); g.gain.exponentialRampToValueAtTime(0.0001, s + d); n.connect(f); f.connect(g); g.connect(out); n.start(s, Math.random() * 0.5); n.stop(s + d + 0.03); if (self.cur) self.hold(n, self.cur, s, d); };
+      // struck metal: partials out of tune with each other, the high ones dying first
+      const ring = function (f0, P, d, lv, a) { for (let i = 0; i < P.length; i++) { const o = c.createOscillator(), g = c.createGain(), di = d / (1 + i * 0.7); o.frequency.value = f0 * P[i]; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(lv / (1 + i * 0.5), t + (a || 0.003)); g.gain.exponentialRampToValueAtTime(0.0001, t + di); o.connect(g); g.connect(out); o.start(t); o.stop(t + di + 0.03); if (self.cur) self.hold(o, self.cur, t, di); } };
+      switch (kind) {
+        case 'kick': drop(120, 42, 0.2, v); break;
+        case 'tom': drop(170, 85, 0.17, v * 0.8); break;
+        case 'timp': drop(98, 72, 0.55, v); hiss('lowpass', 300, 0.7, 0.2, v * 0.3); break;
+        case 'snare': hiss('bandpass', 1900, 1, 0.1, v * 0.7); drop(200, 150, 0.07, v * 0.4); break;
+        case 'hat': hiss('highpass', 6500, 0.7, 0.03, v * 0.35); break;
+        case 'frame': drop(105, 68, 0.24, v); hiss('lowpass', 600, 0.8, 0.05, v * 0.25); break;
+        case 'edge': hiss('bandpass', 2600, 2, 0.035, v * 0.7); drop(340, 290, 0.035, v * 0.3); break;
+        case 'taiko': drop(82, 44, 0.65, v); drop(165, 70, 0.1, v * 0.4); hiss('lowpass', 260, 0.7, 0.35, v * 0.45); break;
+        case 'rim': hiss('bandpass', 3400, 5, 0.025, v * 0.9); drop(1250, 950, 0.02, v * 0.35, 0, 'triangle'); break;
+        case 'tamb': hiss('highpass', 7500, 0.8, 0.14, v * 0.5); hiss('bandpass', 10500, 4, 0.18, v * 0.5, 0.008); break;
+        case 'dum': drop(128, 82, 0.3, v); hiss('lowpass', 420, 1, 0.05, v * 0.2); break;
+        case 'tek': hiss('bandpass', 4200, 3, 0.03, v * 0.8); drop(640, 470, 0.03, v * 0.3); break;
+        case 'clap': for (let k = 0; k < 3; k++) hiss('bandpass', 1300, 1.6, 0.02, v * 0.7, k * 0.011); hiss('bandpass', 1200, 1.2, 0.13, v * 0.45, 0.033); break;
+        case 'block': drop(980, 940, 0.06, v * 0.7, 0, 'triangle'); hiss('bandpass', 2500, 6, 0.015, v * 0.3); break;
+        case 'stomp': drop(95, 50, 0.16, v); hiss('lowpass', 900, 0.7, 0.07, v * 0.45); break;
+        case 'heart': drop(72, 40, 0.2, v); drop(66, 38, 0.17, v * 0.7, 0.17); break;
+        case 'anvil': ring(1320, [1, 2.76, 5.4, 8.93], 0.9, v); hiss('highpass', 4000, 0.8, 0.02, v * 0.6); break;
+        case 'gong': ring(98, [1, 1.52, 2.03, 2.71, 3.4, 4.1], 5, v, 0.04); hiss('lowpass', 700, 0.6, 1.5, v * 0.25, 0, 0.3); break;
+        case 'cym': hiss('highpass', 4800, 0.6, 1.9, v * 0.45); hiss('bandpass', 8500, 1, 1.2, v * 0.3); break;
+        default: hiss('bandpass', 4200, 1.5, 0.05, v * 0.4);                         // a shaker
       }
     },
-    // one of a scenario's tracks at random, but not the one that has just been played
-    pickTrack(scn, not) { const p = POOL[scn] || POOL.title; if (p.length < 2) return p[0]; let t; do { t = p[Math.floor(Math.random() * p.length)]; } while (t === not); return t; },
-    // the next (or the last) track of whatever is being played: the land's tunes on the march, the battle tunes in a fight
-    skip(dir) {
-      const M = this.mus; if (!M || !M.tr) return false;
-      const pool = POOL[M.war ? 'battle' : M.scn] || [], cur = M.war ? M.ft : M.tr;
-      if (pool.length < 2) return false;
-      const t = pool[(pool.indexOf(cur) + (dir < 0 ? -1 : 1) + pool.length) % pool.length];
-      if (M.war) { M.ft = t; M.fstep = 0; } else { M.tr = t; M.step = 0; }
-      return true;
-    },
-    now: null, TRACKS: TRACKS, POOL: POOL,
-    pos: { x: 440, vol: 1, d: 0 }, WEAPON: WEAPON, MISSILE: MISSILE, BLAST: BLAST, ABIL: ABIL, AMB: AMB, WXS: WXS, SITE: SITE, amb: null, mus: null, TUNES: TUNES, MOOD: MOOD, INST: INST,
+    pos: { x: 440, vol: 1, d: 0 }, WEAPON: WEAPON, MISSILE: MISSILE, BLAST: BLAST, ABIL: ABIL, AMB: AMB, WXS: WXS, SITE: SITE, amb: null, mus: null, INST: INST,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

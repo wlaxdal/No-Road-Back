@@ -175,7 +175,7 @@
     const song = document.createElement('div'); song.className = 'songrow';
     const name = function () { const n = A.now; return !A.ctx ? 'Music starts on your first click' : !A.on ? 'Music off' : !n ? '' : n.fight ? n.fight + ' (battle)' : n.tune; };
     song.innerHTML = '<button class="npb back" title="Previous song">' + ic('play') + '</button><span>&#9834; ' + esc(name()) + '</span><button class="npb" title="Next song">' + ic('play') + '</button>';
-    const bs = song.querySelectorAll('button'), turn = function (d) { return function () { A.init(); if (A.skip(d)) { const M = A.mus, t = M.war ? M.ft : M.tr; song.querySelector('span').textContent = '♪ ' + t.name + (M.war ? ' (battle)' : ''); } }; };
+    const bs = song.querySelectorAll('button'), turn = function (d) { return function () { A.init(); if (A.skip(d)) song.querySelector('span').textContent = '♪ ' + name(); }; };
     bs[0].onclick = turn(-1); bs[1].onclick = turn(1);
     const vols = body.querySelector('.vols'); vols.parentNode.insertBefore(song, vols.nextSibling);
     // the dispatches beside it

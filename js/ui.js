@@ -729,9 +729,10 @@
       const site = g.state === 'poi' && g.siteOf ? g.siteOf(leg) : null; S.site = site ? site.type : null;
     }
     A.ambience(dt, S);
-    // and the band: what mood the music should be in
-    const boss = run && leg.isBoss && leg.bossUnit && !leg.bossUnit.dead && sim.units.indexOf(leg.bossUnit) >= 0;
-    S.mood = g.state === 'over' ? 'over' : !run ? 'title' : g.state === 'poi' ? 'stop' : boss && sim.combat ? 'lord' : sim.combat ? 'battle' : 'march';
+    // and the band: what mood the music should be in. The lord's music plays out the fight it began; its fall is heard until
+    // the next road, at the sanctuary too
+    const boss = run && leg.isBoss && leg.bossUnit && !leg.bossUnit.dead && sim.units.indexOf(leg.bossUnit) >= 0, fell = run && leg.isBoss && leg.bossUnit && leg.bossUnit.dead;
+    S.mood = g.state === 'over' ? 'over' : !run ? 'title' : g.state === 'poi' ? (leg.isBoss ? 'victory' : 'stop') : (boss || fell) && sim.combat ? 'lord' : sim.combat ? 'battle' : fell ? 'victory' : S.night ? 'night' : 'march';
     A.music(dt, S);
     // what the band is playing, always in sight: in the right sidebar on the march, in the corner of the title screen
     const np = A.now, txt = !A.ctx ? 'Music starts with your first click' : !A.on || !(A.vols.music > 0) || !(A.vols.master > 0) ? 'Music off' : !np ? '' : np.fight ? np.fight + '  (battle)' : np.tune;
