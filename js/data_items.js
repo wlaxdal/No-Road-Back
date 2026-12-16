@@ -80,7 +80,7 @@
   relic('whetstone_rack', { name: 'Whetstone Rack', desc: 'Melee units deal +12% attack damage.', mod: { dmg: 0.12 }, cond: 'melee' });
   relic('fletchers_kit', { name: 'Fletcher\'s Kit', desc: 'Ranged soldiers deal +15% attack damage.', mod: { dmg: 0.15 }, cond: 'ranged' });
   relic('tower_shields', { name: 'Headsman\'s Axe', desc: 'Soldiers deal +30% damage to enemies below 35% health.', mod: { exec: 0.3 } });
-  relic('field_surgeon', { name: 'Ogre-Tooth Charm', desc: 'Soldiers deal +25% damage to large enemies.', mod: { vsLarge: 0.25 } });
+  relic('field_surgeon', { name: 'Charm of the Few', desc: 'Soldiers deal +15% damage while enemies on the field outnumber them.', g: { few: 0.15 } });
   relic('royal_charter', { name: 'Royal Charter', desc: 'Lords offer 4 soldiers to choose from, out of the whole of their rarity.' });      // see lordOffers
   relic('muster_roll', { name: 'Old Muster Roll', desc: '+3% attack damage for each other soldier of the same kind in the squad (max +15%).', g: { kin: 0.03 } });
   relic('tax_ledger', { name: 'Tax Ledger', desc: '+25% gold from all sources.', g: { gold: 0.25 }, coin: 1 });
@@ -99,7 +99,7 @@
   relic('frost_rune', { name: 'Frost Rune', desc: 'Melee attacks slow enemies by 20%.', onHit: { slow: [0.2, 1.5] }, cond: 'melee' });
   relic('grave_bell', { name: 'Bodkin Points', desc: 'Your soldiers\' attacks ignore 30% of enemy armor.', g: { pierce: 0.3 } });
   relic('brazen_horn', { name: 'Brazen Bull', desc: 'Your knockbacks are 50% stronger; your units are shoved 30% less.', mod: { knock: 0.5 }, g: { knockRes: 0.3 } });
-  relic('caltrops', { name: 'Kingsblood Chalice', desc: 'Attacks on champions and lords heal 15% of the damage dealt.', g: { lordLs: 0.15 } });
+  relic('caltrops', { name: 'Bloodletter\'s Chalice', desc: 'Critical hits heal 25% of the damage dealt.', g: { critLs: 0.25 } });
   relic('martyr', { name: 'Martyr\'s Reliquary', desc: 'When a unit falls, the rest heal 15% and deal +20% damage for 6s.', g: { martyr: 1 } });
   relic('satchel', { name: 'Jackal\'s Grin', desc: '+20% damage to stunned, rooted, slowed or terrified enemies.', g: { preyDmg: 0.2 } });
   relic('monocle', { name: 'Marking Dye', desc: 'Ranged attacks mark targets: +12% damage taken for 3s.', onHit: { vuln: [1.12, 3] }, cond: 'ranged' });
@@ -107,7 +107,7 @@
   relic('trophy_rack', { name: 'Trophy Rack', desc: '+4% attack damage for every boss slain.', g: { trophy: 0.04 } });
   relic('mercy_bell', { name: 'Chronicle of the March', desc: 'Nothing now. Soldiers attack 1.5% faster for every road you carry it (to +27%).', grows: 1 });
   relic('blackpowder', { name: 'Alchemist\'s Bellows', desc: 'Burn and poison dealt by your soldiers are 40% stronger.', g: { dotAmp: 0.4 } });
-  relic('kings_coin', { name: 'Kingslayer\'s Brand', desc: 'Soldiers deal +20% damage to champions and lords.', g: { lordDmg: 0.2 } });
+  relic('kings_coin', { name: 'Witchfire Brand', desc: 'Soldiers deal +20% damage to burning or poisoned enemies.', g: { dotDmg: 0.2 } });
   relic('second_standard', { name: 'Second Standard', desc: 'All units gain +8% max health and +8% attack damage.', mod: { hp: 0.08, dmg: 0.08 } });
   relic('beast_totem', { name: 'Totem of the Pack', desc: 'Beasts in your squad have +25% health and attack damage.', mod: { hp: 0.25, dmg: 0.25 }, cond: 'beast' });
   relic('pilgrim_staff', { name: 'Pilgrim\'s Staff', desc: 'Units regenerate 0.6% health per second in battle.', mod: { regen: 0.006 } });
@@ -137,8 +137,8 @@
   relic('cutthroat_razor', { name: 'Cutthroat\'s Razor', kind: 'invest', desc: 'Nothing now. +5% critical damage every road (to +100%: triple damage).', grows: 1 });
   relic('sapper_auger', { name: 'Sapper\'s Auger', kind: 'invest', desc: 'Nothing now. Attacks ignore 2% more armor every road (to 40%).', grows: 1 });
   relic('leech_jar', { name: 'Leech Jar', kind: 'invest', desc: 'Nothing now. +0.5% life steal on attacks every road (to 12%).', grows: 1 });
-  relic('crownbreaker', { name: 'Crownbreaker\'s Maul', kind: 'invest', desc: 'Nothing now. +2% damage to champions and lords every road (to +40%).', grows: 1 });
-  relic('giant_harpoon', { name: 'Giant-Tamer\'s Harpoon', kind: 'invest', desc: 'Nothing now. +2% damage to large enemies every road (to +40%).', grows: 1 });
+  relic('crownbreaker', { name: 'Ember Maul', kind: 'invest', desc: 'Nothing now. +2% damage to burning or poisoned enemies every road (to +40%).', grows: 1 });
+  relic('giant_harpoon', { name: 'Ambusher\'s Harpoon', kind: 'invest', desc: 'Nothing now. +2% damage to enemies at full health every road (to +40%).', grows: 1 });
   relic('reaper_glass', { name: 'Reaper\'s Hourglass', kind: 'invest', desc: 'Nothing now. +2% damage to enemies below 35% health every road (to +40%).', grows: 1 });
   relic('trapper_jaws', { name: 'Trapper\'s Jaws', kind: 'invest', desc: 'Nothing now. +1.5% damage to stunned, rooted, slowed or terrified enemies every road (to +35%).', grows: 1 });
   relic('fletcher_quiver', { name: 'Fletcher\'s Quiver', kind: 'invest', desc: 'Ranged soldiers: -10% attack damage now. +3% every road (to +50%).', grows: 1 });
@@ -179,8 +179,8 @@
     cutthroat_razor: ['g', 'critDmg', 0, 0.05, 1.00, null, '% critical damage'],
     sapper_auger: ['g', 'pierce', 0, 0.02, 0.40, null, '# of armor ignored'],
     leech_jar: ['mod', 'ls', 0, 0.005, 0.12, null, '% life steal'],
-    crownbreaker: ['g', 'lordDmg', 0, 0.02, 0.40, null, '% damage to champions and lords'],
-    giant_harpoon: ['mod', 'vsLarge', 0, 0.02, 0.40, null, '% damage to large enemies'],
+    crownbreaker: ['g', 'dotDmg', 0, 0.02, 0.40, null, '% damage to burning or poisoned enemies'],
+    giant_harpoon: ['g', 'freshDmg', 0, 0.02, 0.40, null, '% damage to enemies at full health'],
     reaper_glass: ['mod', 'exec', 0, 0.02, 0.40, null, '% damage to the badly wounded'],
     trapper_jaws: ['g', 'preyDmg', 0, 0.015, 0.35, null, '% damage to disabled enemies'],
     fletcher_quiver: ['mod', 'dmg', -0.10, 0.03, 0.50, 'ranged', '% ranged attack damage'],

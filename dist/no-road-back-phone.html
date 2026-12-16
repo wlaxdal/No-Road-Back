@@ -1780,7 +1780,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   relic('whetstone_rack', { name: 'Whetstone Rack', desc: 'Melee units deal +12% attack damage.', mod: { dmg: 0.12 }, cond: 'melee' });
   relic('fletchers_kit', { name: 'Fletcher\'s Kit', desc: 'Ranged soldiers deal +15% attack damage.', mod: { dmg: 0.15 }, cond: 'ranged' });
   relic('tower_shields', { name: 'Headsman\'s Axe', desc: 'Soldiers deal +30% damage to enemies below 35% health.', mod: { exec: 0.3 } });
-  relic('field_surgeon', { name: 'Ogre-Tooth Charm', desc: 'Soldiers deal +25% damage to large enemies.', mod: { vsLarge: 0.25 } });
+  relic('field_surgeon', { name: 'Charm of the Few', desc: 'Soldiers deal +15% damage while enemies on the field outnumber them.', g: { few: 0.15 } });
   relic('royal_charter', { name: 'Royal Charter', desc: 'Lords offer 4 soldiers to choose from, out of the whole of their rarity.' });      // see lordOffers
   relic('muster_roll', { name: 'Old Muster Roll', desc: '+3% attack damage for each other soldier of the same kind in the squad (max +15%).', g: { kin: 0.03 } });
   relic('tax_ledger', { name: 'Tax Ledger', desc: '+25% gold from all sources.', g: { gold: 0.25 }, coin: 1 });
@@ -1799,7 +1799,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   relic('frost_rune', { name: 'Frost Rune', desc: 'Melee attacks slow enemies by 20%.', onHit: { slow: [0.2, 1.5] }, cond: 'melee' });
   relic('grave_bell', { name: 'Bodkin Points', desc: 'Your soldiers\' attacks ignore 30% of enemy armor.', g: { pierce: 0.3 } });
   relic('brazen_horn', { name: 'Brazen Bull', desc: 'Your knockbacks are 50% stronger; your units are shoved 30% less.', mod: { knock: 0.5 }, g: { knockRes: 0.3 } });
-  relic('caltrops', { name: 'Kingsblood Chalice', desc: 'Attacks on champions and lords heal 15% of the damage dealt.', g: { lordLs: 0.15 } });
+  relic('caltrops', { name: 'Bloodletter\'s Chalice', desc: 'Critical hits heal 25% of the damage dealt.', g: { critLs: 0.25 } });
   relic('martyr', { name: 'Martyr\'s Reliquary', desc: 'When a unit falls, the rest heal 15% and deal +20% damage for 6s.', g: { martyr: 1 } });
   relic('satchel', { name: 'Jackal\'s Grin', desc: '+20% damage to stunned, rooted, slowed or terrified enemies.', g: { preyDmg: 0.2 } });
   relic('monocle', { name: 'Marking Dye', desc: 'Ranged attacks mark targets: +12% damage taken for 3s.', onHit: { vuln: [1.12, 3] }, cond: 'ranged' });
@@ -1807,7 +1807,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   relic('trophy_rack', { name: 'Trophy Rack', desc: '+4% attack damage for every boss slain.', g: { trophy: 0.04 } });
   relic('mercy_bell', { name: 'Chronicle of the March', desc: 'Nothing now. Soldiers attack 1.5% faster for every road you carry it (to +27%).', grows: 1 });
   relic('blackpowder', { name: 'Alchemist\'s Bellows', desc: 'Burn and poison dealt by your soldiers are 40% stronger.', g: { dotAmp: 0.4 } });
-  relic('kings_coin', { name: 'Kingslayer\'s Brand', desc: 'Soldiers deal +20% damage to champions and lords.', g: { lordDmg: 0.2 } });
+  relic('kings_coin', { name: 'Witchfire Brand', desc: 'Soldiers deal +20% damage to burning or poisoned enemies.', g: { dotDmg: 0.2 } });
   relic('second_standard', { name: 'Second Standard', desc: 'All units gain +8% max health and +8% attack damage.', mod: { hp: 0.08, dmg: 0.08 } });
   relic('beast_totem', { name: 'Totem of the Pack', desc: 'Beasts in your squad have +25% health and attack damage.', mod: { hp: 0.25, dmg: 0.25 }, cond: 'beast' });
   relic('pilgrim_staff', { name: 'Pilgrim\'s Staff', desc: 'Units regenerate 0.6% health per second in battle.', mod: { regen: 0.006 } });
@@ -1837,8 +1837,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   relic('cutthroat_razor', { name: 'Cutthroat\'s Razor', kind: 'invest', desc: 'Nothing now. +5% critical damage every road (to +100%: triple damage).', grows: 1 });
   relic('sapper_auger', { name: 'Sapper\'s Auger', kind: 'invest', desc: 'Nothing now. Attacks ignore 2% more armor every road (to 40%).', grows: 1 });
   relic('leech_jar', { name: 'Leech Jar', kind: 'invest', desc: 'Nothing now. +0.5% life steal on attacks every road (to 12%).', grows: 1 });
-  relic('crownbreaker', { name: 'Crownbreaker\'s Maul', kind: 'invest', desc: 'Nothing now. +2% damage to champions and lords every road (to +40%).', grows: 1 });
-  relic('giant_harpoon', { name: 'Giant-Tamer\'s Harpoon', kind: 'invest', desc: 'Nothing now. +2% damage to large enemies every road (to +40%).', grows: 1 });
+  relic('crownbreaker', { name: 'Ember Maul', kind: 'invest', desc: 'Nothing now. +2% damage to burning or poisoned enemies every road (to +40%).', grows: 1 });
+  relic('giant_harpoon', { name: 'Ambusher\'s Harpoon', kind: 'invest', desc: 'Nothing now. +2% damage to enemies at full health every road (to +40%).', grows: 1 });
   relic('reaper_glass', { name: 'Reaper\'s Hourglass', kind: 'invest', desc: 'Nothing now. +2% damage to enemies below 35% health every road (to +40%).', grows: 1 });
   relic('trapper_jaws', { name: 'Trapper\'s Jaws', kind: 'invest', desc: 'Nothing now. +1.5% damage to stunned, rooted, slowed or terrified enemies every road (to +35%).', grows: 1 });
   relic('fletcher_quiver', { name: 'Fletcher\'s Quiver', kind: 'invest', desc: 'Ranged soldiers: -10% attack damage now. +3% every road (to +50%).', grows: 1 });
@@ -1879,8 +1879,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     cutthroat_razor: ['g', 'critDmg', 0, 0.05, 1.00, null, '% critical damage'],
     sapper_auger: ['g', 'pierce', 0, 0.02, 0.40, null, '# of armor ignored'],
     leech_jar: ['mod', 'ls', 0, 0.005, 0.12, null, '% life steal'],
-    crownbreaker: ['g', 'lordDmg', 0, 0.02, 0.40, null, '% damage to champions and lords'],
-    giant_harpoon: ['mod', 'vsLarge', 0, 0.02, 0.40, null, '% damage to large enemies'],
+    crownbreaker: ['g', 'dotDmg', 0, 0.02, 0.40, null, '% damage to burning or poisoned enemies'],
+    giant_harpoon: ['g', 'freshDmg', 0, 0.02, 0.40, null, '% damage to enemies at full health'],
     reaper_glass: ['mod', 'exec', 0, 0.02, 0.40, null, '% damage to the badly wounded'],
     trapper_jaws: ['g', 'preyDmg', 0, 0.015, 0.35, null, '% damage to disabled enemies'],
     fletcher_quiver: ['mod', 'dmg', -0.10, 0.03, 0.50, 'ranged', '% ranged attack damage'],
@@ -1982,7 +1982,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       this.boons = {};                 // squad-wide effects of battle items: id -> seconds left
       this.bDmg = 0; this.bTaken = 1; this.bAs = 0; this.bSpd = 0; this.bLs = 0; this.bDodge = 0; this.bRegen = 0; this.bBurn = 0; this.bChill = 0;
       this.obstacles = [];
-      this.fieldCount = 0;
+      this.fieldCount = 0; this.ownCount = 0;
       this.nextId = 1;
       this.auraT = 0;
       this.q = [];
@@ -2177,7 +2177,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     recalc(u) {
       const d = u.def, m = u.m;
       m.hp = 0; m.dmg = 0; m.as = 0; m.armor = 0; m.speed = 0; m.range = 0; m.ap = 0; m.acd = 0; m.crit = 0; m.ls = 0; m.thorns = 0; m.regen = 0;
-      m.scar = 0; m.dodge = 0; m.ward = 0; m.vsLarge = 0; m.exec = 0; m.xp = 0; m.heal = 0; m.aoe = 0; m.knock = 0; m.legMend = 0;
+      m.scar = 0; m.dodge = 0; m.ward = 0; m.exec = 0; m.xp = 0; m.heal = 0; m.aoe = 0; m.knock = 0; m.legMend = 0;
       let onHit = d.onHit ? [d.onHit] : null;
       let immune = d.immune ? d.immune.slice() : null;
       let auras = d.aura ? [d.aura] : null;
@@ -2415,7 +2415,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
           const f = foes[j];
           if (f.dead) continue;
           const ex = f.x - e.x, ey = f.y - e.y;
-          if (ex * ex + ey * ey < a2) n += f.def.boss ? 3 : f.r > 16 ? 2 : 1;
+          if (ex * ex + ey * ey < a2) n += u.side === 0 ? 1 : f.r > 16 ? 2 : 1;      // the squad aims where most foes stand, big or small (the enemy still favours your giants)
         }
         const s = n + rand() * 0.5;
         if (s > bs) { bs = s; best = e; }
@@ -2452,13 +2452,13 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         const large = tt.indexOf('large') >= 0;
         if (sd.antiLarge && (large || tt.indexOf('cav') >= 0)) mul *= sd.antiLarge;
         if (sd.vsTag) { for (const k in sd.vsTag) { if (tt.indexOf(k) >= 0 || (k === 'summon' && t.summon)) { mul *= sd.vsTag[k]; break; } } }
-        if (large && src.m.vsLarge) mul *= 1 + src.m.vsLarge;
         if (src.m.exec && t.hp < t.maxHp * 0.35) mul *= 1 + src.m.exec;
         if (src.holy && (tt.indexOf('undead') >= 0 || tt.indexOf('demon') >= 0)) mul *= 1 + src.holy;
         if (src.team === 0) {                    // relics that reward how, when and whom the company strikes
           const H = this.host; let k;
           if ((k = H.g('preyDmg')) && (t.stun > 0 || t.root > 0 || t.slowT > 0 || t.fearT > 0)) mul *= 1 + k;
-          if ((k = H.g('lordDmg')) && (t.def.boss || t.champ)) mul *= 1 + k;
+          if ((k = H.g('dotDmg')) && (t.burnT > 0 || t.poisT > 0)) mul *= 1 + k;      // a Witchfire Brand, an Ember Maul: on what already burns or festers
+          if ((k = H.g('few')) && this.fieldCount > this.ownCount) mul *= 1 + k;          // a Charm of the Few: outnumbered on the field
           if ((k = H.g('freshDmg')) && t.hp >= t.maxHp) mul *= 1 + k;      // a Herald's Tabard: the first blow on a fresh enemy
           if ((k = H.g('grudge')) && src.scar > 0) mul *= 1 + k * src.scar;
           if ((k = H.g('cornered')) && src.hp < src.maxHp * 0.5) mul *= 1 + k;
@@ -2499,8 +2499,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       if (src && !src.dead && o && !o.thorn) {
         if (o.melee || o.proj) {
           let ls = src.ls + (src.team === 0 ? this.bLs : 0);
-          if (src.team === 0) { if (this.lastStand) ls += 0.15; if (t.champ || t.def.boss) ls += this.host.g('lordLs'); }
-          if (ls > 0 && amt > 0 && !src.def.noHeal) { const h0 = src.hp; src.hp = Math.min(src.maxHp, src.hp + amt * ls * (o.melee ? 1 : 0.5)); if (src.team === 0 && src.hp > h0) this.mHeal(src, src.hp - h0); }
+          if (src.team === 0 && this.lastStand) ls += 0.15;
+          const cls = crit && src.team === 0 ? this.host.g('critLs') : 0;        // a Bloodletter's Chalice: a critical hit heals a share of itself, ranged or not
+          if ((ls > 0 || cls > 0) && amt > 0 && !src.def.noHeal) { const h0 = src.hp; src.hp = Math.min(src.maxHp, src.hp + amt * (ls * (o.melee ? 1 : 0.5) + cls)); if (src.team === 0 && src.hp > h0) this.mHeal(src, src.hp - h0); }
           if (o.melee && t.thorns > 0) this.damage(t, src, dealt * t.thorns, 'phys', { thorn: true });
           const list = o.onHit || src.onHit;
           if (list && !t.dead) this.applyOnHit(src, t, list, o);
@@ -3254,16 +3255,16 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       const t0 = this.teams[0], t1 = this.teams[1];
       t0.length = 0; t1.length = 0;
       this.grid.reset(CFG.W / 2 - 1120, an.y - 1700);
-      let ec = 0, fc = 0;
+      let ec = 0, fc = 0, oc = 0;
       for (let i = 0; i < us.length; i++) {
         const u = us[i];
         if (u.dead) continue;
         u.side = u.charmT > 0 ? 1 - u.team : u.team;
         (u.side === 0 ? t0 : t1).push(u);
         if (!u.leap) this.grid.insert(u);
-        if (u.team === 1) { ec++; if (u.inF) fc++; }
+        if (u.team === 1) { ec++; if (u.inF) fc++; } else if (!u.summon) oc++;
       }
-      this.enemyCount = ec; this.fieldCount = fc;
+      this.enemyCount = ec; this.fieldCount = fc; this.ownCount = oc;
       // A battle begins when the first enemy steps onto the field, and lasts until the last of them is down -
       // including those still walking in and the reserve yet to come - so the squad holds its ground through a lull
       // instead of falling back to its posts. (If nobody shows for a long while, the column gives up waiting.)
@@ -3392,7 +3393,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       if (!valid(u, e)) continue;
       const d = dist(u, e);
       if (d > a.range + e.r) continue;
-      const s = Math.min(60, e.maxHp * 0.03) + (isBack(e) ? 45 : 0) + (e.def.boss ? 40 : 0) + (e.champ ? 30 : 0) - d * 0.02 + rand() * 8;
+      const s = Math.min(60, e.maxHp * 0.03) + (isBack(e) ? 45 : 0) - d * 0.02 + rand() * 8;
       if (s > bs) { bs = s; best = e; }
     }
     if (!best) return false;
@@ -3403,7 +3404,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     let best = null, bd = 1e9;
     for (const e of foesOf(S, u)) {
       if (!valid(u, e) || e.silT > 0) continue;
-      if (e.def.tags.indexOf('caster') < 0 && !e.def.boss) continue;
+      if (e.def.tags.indexOf('caster') < 0) continue;
       const d = dist(u, e);
       if (d > a.range + e.r) continue;
       if (d < bd) { bd = d; best = e; }
@@ -3636,7 +3637,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       if (!valid(u, e) || e.vulnT > 1) continue;
       const d = dist(u, e);
       if (d > a.range + e.r) continue;
-      const s = Math.min(80, e.hp * 0.04) + (e.def.boss ? 60 : 0) + (e.champ ? 40 : 0) - d * 0.02 + rand() * 6;
+      const s = Math.min(80, e.hp * 0.04) - d * 0.02 + rand() * 6;
       if (s > bs) { bs = s; best = e; }
     }
     if (!best) return false;
@@ -9769,7 +9770,6 @@ drum() { /* the drum is part of the music now */ },
     caltrops: function () {
       glow(32, 30, 28, 'rgba(230,50,60,0.4)');
       cup('#b3202e', '#ffe680', '#b07a14');
-      crown(32, 8.5, 0.5);
       circ(32, 28, 3, '#e0463c', INK, 1.2); circ(23.5, 26, 1.8, '#5aa8e8', INK, 0.9); circ(40.5, 26, 1.8, '#5aa8e8', INK, 0.9);
       path(function () { c.moveTo(44, 19); c.quadraticCurveTo(48, 28, 45.5, 33); }, null, '#b3202e', 2.4);
     },
@@ -9826,11 +9826,17 @@ drum() { /* the drum is part of the music now */ },
       line([8, 50, 3, 60], INK, 4.4); line([8, 50, 3, 60], '#7a4a28', 2.2); line([14, 56, 22, 62], INK, 4.4); line([14, 56, 22, 62], '#7a4a28', 2.2);
       circ(26, 24, 1.5, '#d9b04a', INK, 0.8); circ(36, 27, 1.5, '#d9b04a', INK, 0.8);
     },
-    kings_coin: function () {
-      glow(32, 30, 26, 'rgba(255,150,60,0.45)');
-      crown(32, 36, 1.25, '#ffd24a', '#b06a10');
-      sword(52, 6, 20, 56, 3, '#eef2f7', '#7b8592', '#8a1a26');
-      path(function () { c.moveTo(22, 57); c.quadraticCurveTo(25, 62, 22, 64); c.quadraticCurveTo(19, 62, 22, 57); }, '#d8202e', INK, 1);
+    kings_coin: function () {      // the Witchfire Brand: a branding iron, its rune white-hot and wreathed in green fire
+      glow(21, 22, 27, 'rgba(120,230,90,0.55)');
+      line([56, 60, 30, 34], INK, 7); line([56, 60, 30, 34], '#7a5230', 4.4);
+      line([49, 53, 53.5, 57.5], '#4a2e18', 4.4);
+      line([30, 34, 25, 29], INK, 4.4); line([30, 34, 25, 29], '#8a929e', 2.2);
+      flame(20, 18, 1.1, '#4cc032', '#dcffa0');
+      c.save(); c.translate(21, 25); c.rotate(-0.785);
+      rr(-7, -7, 14, 14, 2.5, grad(-7, -7, 7, 7, '#fff4b0', '#e2702a'), INK, 2.2);
+      line([-4, -4, 4, 4], '#6a1e0e', 2.2); line([-4, 4, 4, -4], '#6a1e0e', 2.2); circ(0, 0, 1.8, '#6a1e0e', null);
+      c.restore();
+      circ(37, 12, 1.6, '#c8ff90', null); circ(8, 35, 1.3, '#c8ff90', null); circ(33, 5, 1.1, '#e8ffb8', null);
     },
     second_standard: function () {
       c.save(); c.translate(32, 34); c.rotate(-0.32); c.translate(-36, -34); flag('#3f6fd0', '#1c3a8a'); c.restore();
@@ -10022,19 +10028,18 @@ drum() { /* the drum is part of the music now */ },
       line([11.5, 22.5, 52.5, 22.5], INK, 3.4); line([11.5, 22.5, 52.5, 22.5], '#a0522d', 1.8);
       path(function () { c.moveTo(42, 22.5); c.quadraticCurveTo(37, 16, 35, 20.5); c.quadraticCurveTo(37, 24, 42, 22.5); c.quadraticCurveTo(47, 16, 49, 20.5); c.quadraticCurveTo(47, 24, 42, 22.5); }, null, '#a0522d', 1.6);
     },
-    crownbreaker: function () {
-      glow(30, 44, 24, 'rgba(255,210,90,0.45)');
-      crown(30, 47, 1.35);
-      line([30, 36, 28, 41, 31.5, 45, 29, 50, 31, 57], INK, 1.8);
+    crownbreaker: function () {     // the Ember Maul: a war hammer that strikes so hard the ground smoulders
+      glow(30, 44, 24, 'rgba(255,120,40,0.5)');
+      flame(30, 50, 0.7, '#ff6a2a', '#ffe08a');
       line([26, 21, 55.8, 6.9], INK, 6.4); line([26, 21, 55.8, 6.9], '#a8763c', 3.8);
       line([48, 10.6, 55.8, 6.9], INK, 7); line([48, 10.6, 55.8, 6.9], '#5a2e14', 4.4);
       c.save(); c.translate(26, 21); c.rotate(1.13);
-      rr(-13, -8, 26, 16, 2.5, grad(-13, -8, 13, 8, '#a8b0bc', '#3a404c'), INK, 2.2);
-      rr(-13.5, -8.8, 4, 17.6, 1, '#5a606c', INK, 1.4); rr(9.5, -8.8, 4, 17.6, 1, '#5a606c', INK, 1.4);
+      rr(-13, -8, 26, 16, 2.5, grad(-13, -8, 13, 8, '#ffd890', '#b8401a'), INK, 2.2);
+      rr(-13.5, -8.8, 4, 17.6, 1, '#5a2414', INK, 1.4); rr(9.5, -8.8, 4, 17.6, 1, '#5a2414', INK, 1.4);
       c.restore();
       star(31, 36, 5.5, '#fff6c0');
-      line([20, 37, 14, 35], '#fff0a0', 2); line([41, 33, 47, 30], '#fff0a0', 2);
-      poly([42, 38, 46, 36, 45, 40], '#ffe680', INK, 1); poly([17, 40, 13, 39, 15, 43], '#ffe680', INK, 1);
+      line([20, 37, 14, 35], '#ffd080', 2); line([41, 33, 47, 30], '#ffd080', 2);
+      circ(18, 46, 1.8, '#ff8a3a', INK, 0.8); circ(44, 44, 1.6, '#ffb050', INK, 0.8); circ(22, 56, 1.3, '#ff6a2a', null); circ(40, 55, 1.2, '#ffd070', null);
     },
     giant_harpoon: function () {
       glow(44, 20, 22, 'rgba(150,200,240,0.4)');

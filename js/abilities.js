@@ -28,7 +28,7 @@
       if (!valid(u, e)) continue;
       const d = dist(u, e);
       if (d > a.range + e.r) continue;
-      const s = Math.min(60, e.maxHp * 0.03) + (isBack(e) ? 45 : 0) + (e.def.boss ? 40 : 0) + (e.champ ? 30 : 0) - d * 0.02 + rand() * 8;
+      const s = Math.min(60, e.maxHp * 0.03) + (isBack(e) ? 45 : 0) - d * 0.02 + rand() * 8;
       if (s > bs) { bs = s; best = e; }
     }
     if (!best) return false;
@@ -39,7 +39,7 @@
     let best = null, bd = 1e9;
     for (const e of foesOf(S, u)) {
       if (!valid(u, e) || e.silT > 0) continue;
-      if (e.def.tags.indexOf('caster') < 0 && !e.def.boss) continue;
+      if (e.def.tags.indexOf('caster') < 0) continue;
       const d = dist(u, e);
       if (d > a.range + e.r) continue;
       if (d < bd) { bd = d; best = e; }
@@ -272,7 +272,7 @@
       if (!valid(u, e) || e.vulnT > 1) continue;
       const d = dist(u, e);
       if (d > a.range + e.r) continue;
-      const s = Math.min(80, e.hp * 0.04) + (e.def.boss ? 60 : 0) + (e.champ ? 40 : 0) - d * 0.02 + rand() * 6;
+      const s = Math.min(80, e.hp * 0.04) - d * 0.02 + rand() * 6;
       if (s > bs) { bs = s; best = e; }
     }
     if (!best) return false;

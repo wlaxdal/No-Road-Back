@@ -496,7 +496,6 @@
     caltrops: function () {
       glow(32, 30, 28, 'rgba(230,50,60,0.4)');
       cup('#b3202e', '#ffe680', '#b07a14');
-      crown(32, 8.5, 0.5);
       circ(32, 28, 3, '#e0463c', INK, 1.2); circ(23.5, 26, 1.8, '#5aa8e8', INK, 0.9); circ(40.5, 26, 1.8, '#5aa8e8', INK, 0.9);
       path(function () { c.moveTo(44, 19); c.quadraticCurveTo(48, 28, 45.5, 33); }, null, '#b3202e', 2.4);
     },
@@ -553,11 +552,17 @@
       line([8, 50, 3, 60], INK, 4.4); line([8, 50, 3, 60], '#7a4a28', 2.2); line([14, 56, 22, 62], INK, 4.4); line([14, 56, 22, 62], '#7a4a28', 2.2);
       circ(26, 24, 1.5, '#d9b04a', INK, 0.8); circ(36, 27, 1.5, '#d9b04a', INK, 0.8);
     },
-    kings_coin: function () {
-      glow(32, 30, 26, 'rgba(255,150,60,0.45)');
-      crown(32, 36, 1.25, '#ffd24a', '#b06a10');
-      sword(52, 6, 20, 56, 3, '#eef2f7', '#7b8592', '#8a1a26');
-      path(function () { c.moveTo(22, 57); c.quadraticCurveTo(25, 62, 22, 64); c.quadraticCurveTo(19, 62, 22, 57); }, '#d8202e', INK, 1);
+    kings_coin: function () {      // the Witchfire Brand: a branding iron, its rune white-hot and wreathed in green fire
+      glow(21, 22, 27, 'rgba(120,230,90,0.55)');
+      line([56, 60, 30, 34], INK, 7); line([56, 60, 30, 34], '#7a5230', 4.4);
+      line([49, 53, 53.5, 57.5], '#4a2e18', 4.4);
+      line([30, 34, 25, 29], INK, 4.4); line([30, 34, 25, 29], '#8a929e', 2.2);
+      flame(20, 18, 1.1, '#4cc032', '#dcffa0');
+      c.save(); c.translate(21, 25); c.rotate(-0.785);
+      rr(-7, -7, 14, 14, 2.5, grad(-7, -7, 7, 7, '#fff4b0', '#e2702a'), INK, 2.2);
+      line([-4, -4, 4, 4], '#6a1e0e', 2.2); line([-4, 4, 4, -4], '#6a1e0e', 2.2); circ(0, 0, 1.8, '#6a1e0e', null);
+      c.restore();
+      circ(37, 12, 1.6, '#c8ff90', null); circ(8, 35, 1.3, '#c8ff90', null); circ(33, 5, 1.1, '#e8ffb8', null);
     },
     second_standard: function () {
       c.save(); c.translate(32, 34); c.rotate(-0.32); c.translate(-36, -34); flag('#3f6fd0', '#1c3a8a'); c.restore();
@@ -749,19 +754,18 @@
       line([11.5, 22.5, 52.5, 22.5], INK, 3.4); line([11.5, 22.5, 52.5, 22.5], '#a0522d', 1.8);
       path(function () { c.moveTo(42, 22.5); c.quadraticCurveTo(37, 16, 35, 20.5); c.quadraticCurveTo(37, 24, 42, 22.5); c.quadraticCurveTo(47, 16, 49, 20.5); c.quadraticCurveTo(47, 24, 42, 22.5); }, null, '#a0522d', 1.6);
     },
-    crownbreaker: function () {
-      glow(30, 44, 24, 'rgba(255,210,90,0.45)');
-      crown(30, 47, 1.35);
-      line([30, 36, 28, 41, 31.5, 45, 29, 50, 31, 57], INK, 1.8);
+    crownbreaker: function () {     // the Ember Maul: a war hammer that strikes so hard the ground smoulders
+      glow(30, 44, 24, 'rgba(255,120,40,0.5)');
+      flame(30, 50, 0.7, '#ff6a2a', '#ffe08a');
       line([26, 21, 55.8, 6.9], INK, 6.4); line([26, 21, 55.8, 6.9], '#a8763c', 3.8);
       line([48, 10.6, 55.8, 6.9], INK, 7); line([48, 10.6, 55.8, 6.9], '#5a2e14', 4.4);
       c.save(); c.translate(26, 21); c.rotate(1.13);
-      rr(-13, -8, 26, 16, 2.5, grad(-13, -8, 13, 8, '#a8b0bc', '#3a404c'), INK, 2.2);
-      rr(-13.5, -8.8, 4, 17.6, 1, '#5a606c', INK, 1.4); rr(9.5, -8.8, 4, 17.6, 1, '#5a606c', INK, 1.4);
+      rr(-13, -8, 26, 16, 2.5, grad(-13, -8, 13, 8, '#ffd890', '#b8401a'), INK, 2.2);
+      rr(-13.5, -8.8, 4, 17.6, 1, '#5a2414', INK, 1.4); rr(9.5, -8.8, 4, 17.6, 1, '#5a2414', INK, 1.4);
       c.restore();
       star(31, 36, 5.5, '#fff6c0');
-      line([20, 37, 14, 35], '#fff0a0', 2); line([41, 33, 47, 30], '#fff0a0', 2);
-      poly([42, 38, 46, 36, 45, 40], '#ffe680', INK, 1); poly([17, 40, 13, 39, 15, 43], '#ffe680', INK, 1);
+      line([20, 37, 14, 35], '#ffd080', 2); line([41, 33, 47, 30], '#ffd080', 2);
+      circ(18, 46, 1.8, '#ff8a3a', INK, 0.8); circ(44, 44, 1.6, '#ffb050', INK, 0.8); circ(22, 56, 1.3, '#ff6a2a', null); circ(40, 55, 1.2, '#ffd070', null);
     },
     giant_harpoon: function () {
       glow(44, 20, 22, 'rgba(150,200,240,0.4)');

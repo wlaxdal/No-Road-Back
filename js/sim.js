@@ -52,7 +52,7 @@
       this.boons = {};                 // squad-wide effects of battle items: id -> seconds left
       this.bDmg = 0; this.bTaken = 1; this.bAs = 0; this.bSpd = 0; this.bLs = 0; this.bDodge = 0; this.bRegen = 0; this.bBurn = 0; this.bChill = 0;
       this.obstacles = [];
-      this.fieldCount = 0;
+      this.fieldCount = 0; this.ownCount = 0;
       this.nextId = 1;
       this.auraT = 0;
       this.q = [];
@@ -247,7 +247,7 @@
     recalc(u) {
       const d = u.def, m = u.m;
       m.hp = 0; m.dmg = 0; m.as = 0; m.armor = 0; m.speed = 0; m.range = 0; m.ap = 0; m.acd = 0; m.crit = 0; m.ls = 0; m.thorns = 0; m.regen = 0;
-      m.scar = 0; m.dodge = 0; m.ward = 0; m.vsLarge = 0; m.exec = 0; m.xp = 0; m.heal = 0; m.aoe = 0; m.knock = 0; m.legMend = 0;
+      m.scar = 0; m.dodge = 0; m.ward = 0; m.exec = 0; m.xp = 0; m.heal = 0; m.aoe = 0; m.knock = 0; m.legMend = 0;
       let onHit = d.onHit ? [d.onHit] : null;
       let immune = d.immune ? d.immune.slice() : null;
       let auras = d.aura ? [d.aura] : null;
@@ -485,7 +485,7 @@
           const f = foes[j];
           if (f.dead) continue;
           const ex = f.x - e.x, ey = f.y - e.y;
-          if (ex * ex + ey * ey < a2) n += f.def.boss ? 3 : f.r > 16 ? 2 : 1;
+          if (ex * ex + ey * ey < a2) n += u.side === 0 ? 1 : f.r > 16 ? 2 : 1;      // the squad aims where most foes stand, big or small (the enemy still favours your giants)
         }
         const s = n + rand() * 0.5;
         if (s > bs) { bs = s; best = e; }
@@ -522,13 +522,13 @@
         const large = tt.indexOf('large') >= 0;
         if (sd.antiLarge && (large || tt.indexOf('cav') >= 0)) mul *= sd.antiLarge;
         if (sd.vsTag) { for (const k in sd.vsTag) { if (tt.indexOf(k) >= 0 || (k === 'summon' && t.summon)) { mul *= sd.vsTag[k]; break; } } }
-        if (large && src.m.vsLarge) mul *= 1 + src.m.vsLarge;
         if (src.m.exec && t.hp < t.maxHp * 0.35) mul *= 1 + src.m.exec;
         if (src.holy && (tt.indexOf('undead') >= 0 || tt.indexOf('demon') >= 0)) mul *= 1 + src.holy;
         if (src.team === 0) {                    // relics that reward how, when and whom the company strikes
           const H = this.host; let k;
           if ((k = H.g('preyDmg')) && (t.stun > 0 || t.root > 0 || t.slowT > 0 || t.fearT > 0)) mul *= 1 + k;
-          if ((k = H.g('lordDmg')) && (t.def.boss || t.champ)) mul *= 1 + k;
+          if ((k = H.g('dotDmg')) && (t.burnT > 0 || t.poisT > 0)) mul *= 1 + k;      // a Witchfire Brand, an Ember Maul: on what already burns or festers
+          if ((k = H.g('few')) && this.fieldCount > this.ownCount) mul *= 1 + k;          // a Charm of the Few: outnumbered on the field
           if ((k = H.g('freshDmg')) && t.hp >= t.maxHp) mul *= 1 + k;      // a Herald's Tabard: the first blow on a fresh enemy
           if ((k = H.g('grudge')) && src.scar > 0) mul *= 1 + k * src.scar;
           if ((k = H.g('cornered')) && src.hp < src.maxHp * 0.5) mul *= 1 + k;
@@ -569,8 +569,9 @@
       if (src && !src.dead && o && !o.thorn) {
         if (o.melee || o.proj) {
           let ls = src.ls + (src.team === 0 ? this.bLs : 0);
-          if (src.team === 0) { if (this.lastStand) ls += 0.15; if (t.champ || t.def.boss) ls += this.host.g('lordLs'); }
-          if (ls > 0 && amt > 0 && !src.def.noHeal) { const h0 = src.hp; src.hp = Math.min(src.maxHp, src.hp + amt * ls * (o.melee ? 1 : 0.5)); if (src.team === 0 && src.hp > h0) this.mHeal(src, src.hp - h0); }
+          if (src.team === 0 && this.lastStand) ls += 0.15;
+          const cls = crit && src.team === 0 ? this.host.g('critLs') : 0;        // a Bloodletter's Chalice: a critical hit heals a share of itself, ranged or not
+          if ((ls > 0 || cls > 0) && amt > 0 && !src.def.noHeal) { const h0 = src.hp; src.hp = Math.min(src.maxHp, src.hp + amt * (ls * (o.melee ? 1 : 0.5) + cls)); if (src.team === 0 && src.hp > h0) this.mHeal(src, src.hp - h0); }
           if (o.melee && t.thorns > 0) this.damage(t, src, dealt * t.thorns, 'phys', { thorn: true });
           const list = o.onHit || src.onHit;
           if (list && !t.dead) this.applyOnHit(src, t, list, o);
@@ -1324,16 +1325,16 @@
       const t0 = this.teams[0], t1 = this.teams[1];
       t0.length = 0; t1.length = 0;
       this.grid.reset(CFG.W / 2 - 1120, an.y - 1700);
-      let ec = 0, fc = 0;
+      let ec = 0, fc = 0, oc = 0;
       for (let i = 0; i < us.length; i++) {
         const u = us[i];
         if (u.dead) continue;
         u.side = u.charmT > 0 ? 1 - u.team : u.team;
         (u.side === 0 ? t0 : t1).push(u);
         if (!u.leap) this.grid.insert(u);
-        if (u.team === 1) { ec++; if (u.inF) fc++; }
+        if (u.team === 1) { ec++; if (u.inF) fc++; } else if (!u.summon) oc++;
       }
-      this.enemyCount = ec; this.fieldCount = fc;
+      this.enemyCount = ec; this.fieldCount = fc; this.ownCount = oc;
       // A battle begins when the first enemy steps onto the field, and lasts until the last of them is down -
       // including those still walking in and the reserve yet to come - so the squad holds its ground through a lull
       // instead of falling back to its posts. (If nobody shows for a long while, the column gives up waiting.)
