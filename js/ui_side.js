@@ -15,7 +15,6 @@
     hook0.call(this);
     const self = this;
     $('blog').innerHTML = ic('scroll'); $('bmeter').innerHTML = ic('meter');
-    $('relico').insertAdjacentHTML('afterbegin', ic('relic'));
     // the box of little pictures under the squad opens everything in effect (on the picture clicked, if one was)
     const box = $('fxbox'); box.dataset.tk = 'fx:all';
     box.addEventListener('click', function (e) { const t = e.target.closest ? e.target.closest('[data-tk]') : null; self.openEffects(t && t !== box ? t.dataset.tk : null); });

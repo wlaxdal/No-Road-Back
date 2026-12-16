@@ -215,7 +215,7 @@
   };
 
   // ================================================================ a stop, on the field
-  P.hideOverlay = function () { if (this.sac) this.sacEnd(); const ov = this.el.overlay; ov.classList.add('hidden'); ov.classList.remove('stop', 'ghost'); ov.innerHTML = ''; this.panelKey = ''; this.stopSel = null; this.stopItems = null; };
+  P.hideOverlay = function () { if (this.sac) this.sacEnd(); const ov = this.el.overlay; ov.classList.add('hidden'); ov.classList.remove('stop', 'ghost'); ov.innerHTML = ''; this.panelKey = ''; this.stopSel = null; this.stopItems = null; this.arr = null; };
   P.onPoi = function () {
     const g = this.g;
     if (!g.panels.length && !g.roads) { g.closePanel(); return; }
@@ -296,6 +296,67 @@
     if (this.optsFor !== p) { this.optsFor = p; this.optsAt = now; }
     return '--ph:' + (now / 1000).toFixed(3) + ';--el:' + ((now - this.optsAt) / 1000).toFixed(3) + ';--n:' + (opts.split('class="fb act').length - 1);
   };
+  // A stop's things arrive in one quick order as it appears: first what there is to choose (each kind of stop's choices
+  // in their own way, see .sopts in style.css; the stop's words and plain answers grow up out of the ground), then what is
+  // for sale (each cloth grows up out of the ground and its wares spring up on it from the bottom), then the roads' signs,
+  // dropped into the road one by one. A click on any of it finishes it at once.
+  const ORG = '50% 100%', FOOT = '50% calc(100% + 14px)';      // what grows, grows from its foot; a sign lands on its post's
+  const GROW = function (o) { return [
+    { offset: 0, opacity: 0, transform: 'translateY(18px) scale(.7, .06)', transformOrigin: ORG, easing: 'cubic-bezier(.2, .85, .35, 1)' },
+    { offset: .4, opacity: o },
+    { offset: .6, transform: 'translateY(-3px) scale(1.03, 1.08)', transformOrigin: ORG, easing: 'ease-in-out' },
+    { offset: .82, transform: 'translateY(1px) scale(1, .97)', transformOrigin: ORG },
+    { offset: 1, opacity: o, transform: 'none', transformOrigin: ORG }]; };
+  const DROP = function (o) { return [
+    { offset: 0, opacity: 0, transform: 'translateY(-180px)', transformOrigin: FOOT, easing: 'cubic-bezier(.55, 0, .95, .6)' },      // falling, faster and faster
+    { offset: .2, opacity: o },
+    { offset: .58, transform: 'translateY(0) scale(1.08, .86)', transformOrigin: FOOT, easing: 'cubic-bezier(.25, .7, .4, 1)' },    // lands hard on its post
+    { offset: .76, transform: 'translateY(-7px) scale(.97, 1.04)', transformOrigin: FOOT, easing: 'ease-in-out' },
+    { offset: 1, opacity: o, transform: 'none', transformOrigin: FOOT }]; };
+  P.arriveFx = function (ov, signsOnly) {
+    if (!ov.animate || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    const list = this.arr = signsOnly && this.arr ? this.arr : [];
+    const go = function (el, keys, at, dur) {
+      const o = parseFloat(getComputedStyle(el).opacity);
+      list.push(el.animate(keys(isNaN(o) ? 1 : o), { duration: dur * 1000, delay: Math.max(0, at) * 1000, fill: 'backwards' }));
+    };
+    let t = 0.05;
+    if (!signsOnly) {
+      // the choices come in by themselves, on their own clock (--el: how long they have already stood)
+      const so = ov.querySelector('.sopts');
+      let shop = 0.06;
+      if (so) {
+        const cs = getComputedStyle(so), v = function (k, d) { const x = parseFloat(cs.getPropertyValue(k)); return isNaN(x) ? d : x; };
+        const n = so.querySelectorAll('.fb.act').length, el = v('--el', 0), a0 = v('--a0', 0.3), as = v('--as', 0.15), ad = v('--ad', 1);
+        t = Math.max(0.05, a0 + n * as - el);
+        shop = Math.max(0.06, a0 + (n - 1) * as + Math.min(0.25, 0.2 * ad) - el);
+      }
+      const cap = ov.querySelector('.smid .scap');
+      if (cap) { go(cap, GROW, 0.05, 0.3); t = Math.max(t, 0.12); }
+      const pills = ov.querySelectorAll('.spills .fb');
+      for (let i = 0; i < pills.length; i++) go(pills[i], GROW, t + i * 0.06, 0.32);
+      if (pills.length) shop = Math.max(shop, t + (pills.length - 1) * 0.06 + 0.1);
+      // then what is for sale, down both sides at once: each cloth, its wares from the bottom up, the button for a fresh lot
+      let any = false;
+      const cols = ov.querySelectorAll('.scol');
+      for (let c = 0; c < cols.length; c++) {
+        let at = shop;
+        for (let ch = cols[c].firstElementChild; ch; ch = ch.nextElementSibling) {
+          if (ch.classList.contains('swares')) {
+            any = true; go(ch, GROW, at, 0.34);
+            const ws = Array.prototype.slice.call(ch.querySelectorAll('.fb.ware')).sort(function (a, b) { return b.offsetTop - a.offsetTop || a.offsetLeft - b.offsetLeft; });
+            for (let k = 0; k < ws.length; k++) go(ws[k], GROW, at + 0.1 + k * 0.035, 0.3);
+            at += 0.1 + ws.length * 0.035;
+          } else if (ch.classList.contains('fb')) { any = true; go(ch, GROW, at, 0.3); at += 0.06; }
+        }
+      }
+      t = any ? shop + 0.32 : shop;
+    }
+    // last, the signs, one after another
+    const ss = ov.querySelectorAll('.sroads .fb.sign');
+    for (let i = 0; i < ss.length; i++) go(ss[i], DROP, t + i * 0.12, 0.52);
+  };
+  P.arriveEnd = function () { const a = this.arr; this.arr = null; if (a) for (let i = 0; i < a.length; i++) try { a[i].finish(); } catch (e) { /* gone */ } };
   P.stopView = function () {
     const g = this.g, run = g.run, self = this;
     if (g.state !== 'poi' || !run) return;
@@ -461,7 +522,7 @@
           pop: boss ? '<h4>' + r.bossName + '</h4><div class="k" style="color:' + dc + '">Lord of this land</div><p>Two warbands, then the lord. No halt between.</p><div class="s">Beyond: a sanctuary and a new land.</div>' :
             '<h4>' + G.DANGER_NAME[r.danger] + '</h4><div class="k" style="color:' + dc + '" title="' + FOES[r.danger] + '"><span class="foes">' + '<i></i>'.repeat(r.danger + 1) + '</span></div><p>' + G.icon('arrow', 'ii') + '<b>' + (r.known ? D.name : 'Unknown') + '</b></p>' + (r.known && dz && dz.s ? '<div class="s doesl" style="color:' + dz.t + '">' + G.icon(dz.p, 'ii') + dz.s + '</div>' : '')
               + (sells ? '<div class="s selll" style="color:' + SELLS_SAY[SELLK[r.poi] || 'mix'][1] + '">' + G.icon('flask', 'ii') + SELLS_SAY[SELLK[r.poi] || 'mix'][0] + '</div>' : '')      // every badge on the sign has its line
-              + (hire ? '<div class="s hirel" style="color:#9cc4f5">' + G.icon('person', 'ii') + 'Recruits for hire</div>' : '') + (rel ? (inv ? '<div class="s doesl" style="color:#9ef0c8">' + G.icon('leaf', 'ii') + 'Investments</div>' : '<div class="s doesl" style="color:#cfa8fa">' + G.icon('gem', 'ii') + 'Relics</div>') : ''),
+              + (hire ? '<div class="s hirel" style="color:#9cc4f5">' + G.icon('person', 'ii') + 'Recruits for hire</div>' : '') + (rel ? (inv ? '<div class="s doesl" style="color:#9ef0c8">' + G.icon('leaf', 'ii') + 'Investments</div>' : '<div class="s doesl" style="color:#cfa8fa">' + G.icon('gem', 'ii') + 'Sells relics</div>') : ''),
           go: boss ? 'face them' : 'march', act: function () { self.takeRoad(i); },
         });
       });
@@ -481,14 +542,16 @@
     else h += '<div class="pop">' + sel.pop + (sel.bare ? (sel.full ? '<div class="why">' + sel.full + '</div>' : '<div class="ipr">' + price(sel.cost, !sel.why) + '</div>') :
       sel.why ? '<div class="why">' + sel.why + '</div>' : '<div class="go">' + sel.go.charAt(0).toUpperCase() + sel.go.slice(1) + (sel.cost != null ? coin(sel.cost) : '') + '</div>') + '</div>';
 
-    const ov = this.el.overlay;
+    const ov = this.el.overlay, fresh = !ov.firstChild || !ov.classList.contains('stop'), hadRoads = !fresh && !!ov.querySelector('.sroads');
     // A stop is drawn again after every tap, purchase and change of post. Building it all afresh each time (every picture
     // decoded again) is a missed frame or several on a phone, just as a soldier sets off: only what has changed is touched.
-    if (!ov.firstChild || !ov.classList.contains('stop')) ov.innerHTML = h;
+    if (fresh) ov.innerHTML = h;
     else if (h !== this.stopH) { const t = document.createElement('template'); t.innerHTML = h; mKids(ov, t.content); const pp = ov.querySelector('.pop'); if (pp) pp._placed = null; }
     this.stopH = h;
     ov.classList.add('stop'); ov.classList.remove('hidden');
     this.fitStop();
+    if (fresh) this.arriveFx(ov, false);              // the stop appears: everything arrives in order
+    else if (signs && !hadRoads) this.arriveFx(ov, true);      // the roads open later: their signs drop in
     ov.classList.toggle('ghost', !!(this.form || this.sac));      // out of the way while the ranks are set, or a soldier picked
     this.panelKey = 'stop';
     this.handlers = {
@@ -507,6 +570,7 @@
     this.placeStop();
     if (!this.stopBound) {
       this.stopBound = true;
+      ov.addEventListener('pointerdown', function () { self.arriveEnd(); }, true);      // a click as the stop arrives: it is all there at once
       this.bindShopDrag();
       document.addEventListener('pointerdown', function (e) {
         if (self.sac && e.target !== self.el.cv && !(e.target.closest && e.target.closest('#roster .sc[data-u], #formhint'))) { self.sacEnd(); if (self.g.state === 'poi' && !self.form) self.stopView(); }

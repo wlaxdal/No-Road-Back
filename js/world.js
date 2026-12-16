@@ -38,7 +38,7 @@
     horde: { name: 'Teeming', desc: 'Swarms of lesser foes.' },
     giants: { name: 'Big Game', desc: 'Fewer enemies, but every warband is led by a champion.' },
   };
-  const DANGER_NAME = ['Quiet Road', 'King\'s Road', 'Perilous Road'];
+  const DANGER_NAME = ['Quiet Road', 'Average Road', 'Perilous Road'];
 
   class Game {
     constructor() {

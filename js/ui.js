@@ -685,7 +685,6 @@
       for (const u of run.roster) { if (u.temp) hired++; else if (u.down) down++; else if (!u.dead) alive++; }
       this.set('goldv', run.gold);
       this.renownBar();
-      this.set('relicv', run.relics.length);
       this.paceIcon();
       this.cls('pausev', 'hidden', !(this.paused && march && !this.modalOpen));
       if (leg) {
