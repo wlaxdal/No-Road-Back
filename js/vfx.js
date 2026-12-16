@@ -13,6 +13,7 @@
   const ZONE_COL = {
     fire: [255, 120, 40], acid: [160, 220, 60], web: [225, 225, 235], holy: [255, 236, 150], time: [90, 230, 220], vortex: [150, 80, 220], meteor: [255, 90, 40],
     blizzard: [190, 225, 255], gas: [150, 185, 60], grave: [120, 120, 140], vent: [255, 110, 30], rift: [130, 50, 200],
+    spores: [190, 140, 220], grassfire: [255, 140, 50], wards: [120, 235, 225], sinkhole: [214, 184, 120], lightning: [190, 215, 255], glamour: [255, 160, 230],
   };
   // how each kind of blast looks: style, core colour, ring colour, smoke colour, what it leaves on the ground
   const BOOM = {
@@ -21,6 +22,9 @@
     roots: ['roots', '#b8e080', '#7fbf50', '90,120,60', '#34481e'], holy: ['holy', '#ffffff', '#fff0a0', '255,246,200', null], grave: ['grave', '#c8c8d8', '#9a9ab0', '60,60,72', '#1e1e26'],
     vortex: ['void', '#e0c0ff', '#a060e0', '70,30,110', '#1c0c2c'], rift: ['void', '#e0c0ff', '#8a40d0', '60,20,100', '#180828'], acid: ['splash', '#e8ff90', '#b8e040', '150,200,60', '#4a5a14'],
     gas: ['splash', '#d8f080', '#a8c850', '150,185,60', null], web: ['web', '#ffffff', '#e8e8f0', '230,230,240', null], time: ['time', '#d8fffa', '#7fe6dc', '120,230,220', null],
+    // the six lands that strike with their own things: spores, grass fire, old wards, sinkholes, lightning, glamours
+    spores: ['spore', '#f0e0ff', '#c890f0', '160,110,190', null], grassfire: ['grass', '#ffe080', '#ff7a20', '74,62,50', '#2a1e0e'], wards: ['ward', '#e8fffc', '#7ff0e8', '110,120,120', null],
+    sinkhole: ['sink', '#f4e2b0', '#8a6430', '170,134,82', null], lightning: ['storm', '#ffffff', '#cfe2ff', '120,130,150', '#18181e'], glamour: ['glamour', '#fff4fe', '#ff9ae0', '255,200,240', null],
   };
 
   // ---------------- making particles ----------------
@@ -40,8 +44,18 @@
       burst(n, x, y, 0, 0, function (vx, vy, a) { add({ k: 'dot', x: x + Math.cos(a) * r, y: y + Math.sin(a) * r, vx: -Math.cos(a) * r * 3.4, vy: -Math.sin(a) * r * 3.4, life: 0.3, c: B[1], r: 2.4 }); });
       return;
     }
+    if (st === 'sink') {                // the dust devil bores down: the sand caves in and runs inward, then coughs up a cloud of dust
+      add({ k: 'scorch', g: 1, x, y, r: r * 0.7, life: 3, c: '#6a4e26', seed: rnd() * 100 });        // churned sand, soon smoothed over
+      add({ k: 'ring', x, y, r0: r * 1.1, r1: 6, life: 0.5, c: B[2], w: 5 }); add({ k: 'flash', x, y, r: r * 0.45, life: 0.55, c: '#3a2810', grow: -0.5 });
+      for (let i = 0; i < 3; i++) add({ k: 'swirl', x, y, r: r * (0.95 - i * 0.22), life: 0.6, c: i % 2 ? B[1] : B[2], spin: -(8 + i * 3), ph: i * 2.1 });
+      burst(n + 4, x, y, 0, 0, function (vx, vy, a) { const d = r * (0.8 + rnd() * 0.4); add({ k: 'dot', x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * 0.8, vx: -Math.cos(a) * d * 3, vy: -Math.sin(a) * d * 2.4, life: 0.35, c: rnd() < 0.5 ? B[1] : B[2], r: 2 }); });
+      burst(Math.ceil(n * 0.8), x, y, 0, 0, function (vx, vy, a) { const d = r * (0.6 + rnd() * 0.4); add({ k: 'debris', x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * 0.8, vx: -Math.cos(a) * d * 1.6, vy: -Math.sin(a) * d * 1.3, h: 2, vh: 50 + rnd() * 60, life: 0.6, c: rnd() < 0.5 ? '#c8a460' : '#8a6a38', s: 2 + rnd() * 2 }); });
+      add({ k: 'shock', x, y, r0: 6, r1: r * 0.8, life: 0.4, delay: 0.3, c: B[1], w: 4 });
+      burst(Math.ceil(n * 0.8), x, y, r * 0.2, r * 0.7, function (vx, vy) { add({ k: 'smoke', x: x + vx * 0.2, y: y + vy * 0.2, vx: vx * 0.5, vy: vy * 0.4 - 20, life: 1 + rnd() * 0.5, r: r * (0.16 + rnd() * 0.12), c: B[3], a: 0.5, delay: 0.3 }); });
+      return;
+    }
     add({ k: 'flash', x, y, r: r * (st === 'holy' ? 0.9 : 0.7), life: st === 'fire' ? 0.22 : 0.28, c: B[1], grow: 0.5 });
-    add({ k: 'shock', x, y, r0: r * 0.25, r1: r, life: 0.36, c: B[2], w: st === 'slam' ? 7 : 5, fill: st === 'fire' || st === 'frost' ? 0.22 : 0.1 });
+    add({ k: 'shock', x, y, r0: r * 0.25, r1: r, life: 0.36, c: B[2], w: st === 'slam' ? 7 : st === 'spore' ? 2.5 : 5, fill: st === 'fire' || st === 'frost' || st === 'grass' ? 0.22 : 0.1 });
     if (st === 'fire') {
       add({ k: 'flash', x, y, r: r * 0.4, life: 0.14, c: '#ffffff', grow: 0.2 });
       burst(n, x, y, r * 0.5, r * 2.2, function (vx, vy) { add({ k: 'flame', x: x + vx * 0.06, y: y + vy * 0.06, vx, vy: vy - 20, life: 0.3 + rnd() * 0.3, r: r * (0.16 + rnd() * 0.14) }); });
@@ -74,6 +88,42 @@
     } else if (st === 'time') {
       for (let i = 0; i < 3; i++) add({ k: 'shock', x, y, r0: 4, r1: r * (1 - i * 0.25), life: 0.5, delay: i * 0.1, c: B[2], w: 2.4 });
       add({ k: 'swirl', x, y, r: r * 0.7, life: 0.6, c: B[1], spin: -5, ph: 0 });
+    } else if (st === 'spore') {         // the puffball splits: a soft cloud of spores rolls out and hangs a moment, motes glinting in it
+      burst(n + 2, x, y, r * 0.5, r * 1.4, function (vx, vy) { add({ k: 'smoke', x: x + vx * 0.15, y: y + vy * 0.12, vx: vx * 0.6, vy: vy * 0.45 - 8, life: 1.1 + rnd() * 0.6, r: r * (0.2 + rnd() * 0.14), c: rnd() < 0.5 ? B[3] : '206,170,226', a: 0.42 }); });
+      burst(n + 6, x, y, r * 0.3, r * 1.3, function (vx, vy, a, i) { add({ k: 'sparkle', x: x + vx * 0.4, y: y + vy * 0.3, vx: vx * 0.25, vy: vy * 0.2 - 12 - rnd() * 14, life: 0.8 + rnd() * 0.6, c: i % 2 ? '#f0d8ff' : '#d8a8ff', s: 1.8 + rnd() * 1.6, plus: 1 }); });
+      burst(6, x, y, r * 0.6, r * 1.5, function (vx, vy) { add({ k: 'debris', x, y, vx, vy, h: 3, vh: 70 + rnd() * 90, life: 0.7, c: rnd() < 0.5 ? '#c4a8c8' : '#7a5a80', s: 1.8 + rnd() * 1.6 }); });
+      add({ k: 'swirl', x, y, r: r * 0.75, life: 0.8, c: 'rgba(220,180,255,0.7)', spin: 2.5, ph: rnd() * 3 });
+    } else if (st === 'grass') {         // the blazing tangle bursts and the dry grass round it goes up in a ring of fire
+      for (let i = 0; i < n + 8; i++) { const a = i * TAU / (n + 8) + rnd() * 0.25, d = r * (0.3 + rnd() * 0.2); add({ k: 'flame', x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * 0.8, vx: Math.cos(a) * r * 2.6, vy: Math.sin(a) * r * 2.1 - 14, life: 0.5 + rnd() * 0.35, r: r * (0.07 + rnd() * 0.05) }); }
+      burst(Math.ceil(n * 0.8), x, y, r * 0.1, r * 0.7, function (vx, vy) { add({ k: 'flame', x: x + vx * 0.6, y: y + vy * 0.5, vx: vx * 0.15, vy: -40 - rnd() * 30, life: 0.5 + rnd() * 0.3, r: r * (0.06 + rnd() * 0.05), delay: 0.1 + rnd() * 0.2 }); });
+      burst(Math.ceil(n * 0.7), x, y, r * 0.2, r * 0.8, function (vx, vy) { add({ k: 'smoke', x: x + vx * 0.3, y: y + vy * 0.3, vx: vx * 0.3, vy: vy * 0.3 - 30, life: 1 + rnd() * 0.6, r: r * (0.16 + rnd() * 0.12), c: B[3], a: 0.45, delay: 0.15 }); });
+      burst(n + 6, x, y, r * 0.6, r * 2.4, function (vx, vy) { add({ k: 'dot', x, y: y - 4, vx, vy: vy - 60, life: 0.6 + rnd() * 0.6, c: rnd() < 0.5 ? '#ffd060' : '#ff8a30', r: 1.4 + rnd() * 1.2 }); });
+      burst(8, x, y, r * 0.5, r * 1.6, function (vx, vy) { add({ k: 'debris', x, y, vx, vy, h: 3, vh: 80 + rnd() * 110, life: 0.8, c: rnd() < 0.5 ? '#d8a850' : '#5a4020', s: 1.6 + rnd() * 1.6, bone: 1 }); });   // burning straws
+    } else if (st === 'ward') {          // the ward-stone shatters and its old charge leaps out: a flaring square sigil, short arcs, rune-light rising
+      add({ k: 'hexfx', x, y, r0: r * 0.15, r1: r * 0.95, life: 0.5, c: B[2], sides: 4 }); add({ k: 'hexfx', x, y, r0: r * 0.1, r1: r * 0.7, life: 0.45, delay: 0.06, c: '#e8fffc', sides: 4 });
+      add({ k: 'cracks', g: 1, x, y, r: r * 0.7, life: 2.5, seed: rnd() * 100 });
+      burst(Math.ceil(n * 0.9), x, y, r * 0.8, r * 2, function (vx, vy) { add({ k: 'debris', x, y, vx, vy, h: 3, vh: 90 + rnd() * 110, life: 0.8, c: rnd() < 0.5 ? '#8a877c' : '#5e5c54', s: 2 + rnd() * 2.2 }); });
+      for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + rnd() * 0.5, d = r * (0.55 + rnd() * 0.35), pts = []; for (let j = 0; j < 3; j++) pts.push((rnd() - 0.5) * 10, (rnd() - 0.5) * 10); add({ k: 'boltfx', x, y: y - 2, x2: x + Math.cos(a) * d, y2: y + Math.sin(a) * d * 0.8, pts, life: 0.22, delay: rnd() * 0.08, c: B[2] }); }
+      burst(n, x, y, r * 0.2, r * 0.9, function (vx, vy) { add({ k: 'sparkle', x: x + vx * 0.6, y: y + vy * 0.5, vx: 0, vy: -24 - rnd() * 30, life: 0.6 + rnd() * 0.4, c: rnd() < 0.5 ? '#9ff8ee' : '#ffffff', s: 2.6 + rnd() * 2.4, plus: 1 }); });
+    } else if (st === 'storm') {         // as it touches down the sky answers: a great bolt to the spot, and the charge runs out over the ground
+      const top = Math.min((R.camY || 0) - 30, y - 240), p1 = [], p2 = [];
+      for (let j = 1; j < 10; j++) p1.push((rnd() - 0.5) * 34, (rnd() - 0.5) * 18);
+      for (let j = 1; j < 6; j++) p2.push((rnd() - 0.5) * 26, (rnd() - 0.5) * 14);
+      add({ k: 'boltfx', x: x + (rnd() - 0.5) * 120, y: top, x2: x, y2: y, pts: p1, life: 0.34, c: B[2] });
+      add({ k: 'boltfx', x: x + (rnd() - 0.5) * 160, y: top + 40, x2: x + (rnd() - 0.5) * 20, y2: y, pts: p2, life: 0.26, delay: 0.07, c: '#e8f2ff' });
+      add({ k: 'flash', x, y, r: r * 0.5, life: 0.16, c: '#ffffff', grow: 1.2 });
+      for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + rnd() * 0.6, d = r * (0.6 + rnd() * 0.4), pts = []; for (let j = 0; j < 3; j++) pts.push((rnd() - 0.5) * 12, (rnd() - 0.5) * 8); add({ k: 'boltfx', x, y, x2: x + Math.cos(a) * d, y2: y + Math.sin(a) * d * 0.8, pts, life: 0.2, delay: 0.03 + rnd() * 0.06, c: B[2] }); }
+      burst(n + 4, x, y, r * 1.4, r * 3.6, function (vx, vy) { add({ k: 'dot', x, y, vx, vy, life: 0.3 + rnd() * 0.2, c: rnd() < 0.5 ? '#ffffff' : '#cfe2ff', r: 1.5 }); });
+      burst(6, x, y, r * 0.6, r * 1.6, function (vx, vy) { add({ k: 'debris', x, y, vx, vy, h: 2, vh: 90 + rnd() * 100, life: 0.8, c: rnd() < 0.5 ? '#6a6c78' : '#3e4048', s: 1.8 + rnd() * 2 }); });
+      burst(Math.ceil(n / 2), x, y, r * 0.2, r * 0.7, function (vx, vy) { add({ k: 'smoke', x: x + vx * 0.2, y: y + vy * 0.2, vx: vx * 0.4, vy: vy * 0.4 - 20, life: 0.8 + rnd() * 0.4, r: r * (0.16 + rnd() * 0.12), c: B[3], a: 0.4, delay: 0.12 }); });
+      R.shake = Math.max(R.shake || 0, 6);
+    } else if (st === 'glamour') {       // the moth bursts into a glamour: rings of shifting colour, a flare of light, glittering scales and petals
+      const cols = ['#ff9ae0', '#8ff0e4', '#ffe890', '#c8a8ff'];
+      for (let i = 0; i < 3; i++) add({ k: 'shock', x, y, r0: r * 0.15, r1: r * (1 - i * 0.18), life: 0.5, delay: 0.05 + i * 0.09, c: cols[i], w: 3 });
+      add({ k: 'rays', x, y, r: r * 1.05, n: 12, life: 0.55, c: '#ffe0f8', spin: 1.4 });
+      burst(n + 4, x, y, r * 0.8, r * 2.2, function (vx, vy, a, i) { add({ k: 'shard', x, y, vx, vy: vy * 0.8, rot: a, spin: (rnd() - 0.5) * 14, life: 0.6 + rnd() * 0.3, c: i % 3 ? '#ffc8ec' : '#ffffff', s: 4 + rnd() * 3 }); });
+      burst(n, x, y, r * 0.2, r * 0.9, function (vx, vy, a, i) { add({ k: 'sparkle', x: x + vx * 0.6, y: y + vy * 0.5, vx: vx * 0.1, vy: -20 - rnd() * 30, life: 0.7 + rnd() * 0.5, c: cols[i % 4], s: 3 + rnd() * 3 }); });
+      add({ k: 'swirl', x, y, r: r * 0.6, life: 0.6, c: '#ffd8f4', spin: 6, ph: rnd() * 3 });
     }
   }
 
@@ -163,10 +213,6 @@
       case 'bandage': case 'kit': if (!e.one) wave('#f4f0e4', 150); for (const u of S) {
         if (e.one && u.id !== e.one) continue; sparkles(u, 3, '#ffffff', 1); add({ k: 'hexfx', x: u.x, y: u.y, r0: u.r + 16, r1: u.r + 3, life: 0.4, delay: dl(u), c: '#f4f0e4', sides: 4 }); } break;
       case 'elixir': wave('#c8a0ff', 150); for (const u of S) { for (let i = 0; i < 4; i++) add({ k: 'shock', x: u.x + (rnd() - 0.5) * u.r * 2, y: u.y - rnd() * 10, r0: 1, r1: 4 + rnd() * 3, life: 0.6, delay: rnd() * 0.5, c: i % 2 ? '#e0c8ff' : '#ffffff', w: 1.2 }); sparkles(u, 2, '#e0c8ff'); } break;
-      case 'whetstone': wave('#d8dce4', 150); for (const u of S) { add({ k: 'hitfx', x: u.x + u.r * 0.6, y: u.y - u.r * 0.4, ang: rnd() * TAU, n: 5, len: 10, life: 0.25, delay: dl(u) + rnd() * 0.3, c: '#fff6c0' }); sparkles(u, 1, '#ffffff'); } break;
-      case 'rivets': wave('#9aa6b8', 150); for (const u of S) add({ k: 'hexfx', x: u.x, y: u.y, r0: u.r + 22, r1: u.r + 4, life: 0.45, delay: dl(u), c: '#b8c4d4' }); break;
-      case 'rations': wave('#e8c070', 150); for (const u of S) { for (let i = 0; i < 2; i++) add({ k: 'smoke', x: u.x + (rnd() - 0.5) * 10, y: u.y - u.r, vx: 0, vy: -26, life: 0.9, delay: rnd() * 0.4, r: 4, c: '255,240,210', a: 0.5 }); sparkles(u, 2, '#ffd890', 1); } break;
-      case 'swiftroot': wave('#f0e070', 150); for (const u of S) sparkles(u, 4, '#fff6a0', 1); break;
       case 'contract': wave('#ffd75a', 150); for (let i = 0; i < 10; i++) add({ k: 'debris', x, y, vx: (rnd() - 0.5) * 160, vy: (rnd() - 0.5) * 120, h: 6, vh: 140 + rnd() * 100, life: 0.9, c: '#ffd75a', s: 2.6 }); break;
       case 'bounty': wave('#ff5a4a', 200); add({ k: 'rays', x, y: y - 200, r: 90, n: 8, life: 0.9, c: '#ff5a4a', spin: 1 }); add({ k: 'shock', x, y: y - 200, r0: 90, r1: 10, life: 0.8, c: '#ff5a4a', w: 4 }); break;
       default: wave(e.battle ? '#ffd080' : '#a8f0a0', e.battle ? 260 : 150);
@@ -677,9 +723,11 @@
   // and lands where the blow falls. Its shadow runs along the ground beneath it, growing and darkening as it comes down.
   // How it comes varies: lobbed from the side, dropped from on high, or skimming in low.
   const HZ = new WeakMap();
-  const HZ_R = { vent: 13, blizzard: 26, web: 11, gas: 15, grave: 11, rift: 14 };
+  const HZ_R = { vent: 13, blizzard: 26, web: 11, gas: 15, grave: 11, rift: 14, spores: 14, grassfire: 13, wards: 12, sinkhole: 16, lightning: 11, glamour: 13 };
+  // what lies under it: a sand devil throws a dusty patch, a glowing or fey thing only a faint shadow
+  const HZ_SH = { sinkhole: ['96,74,40', 0.75], lightning: ['0,0,0', 0.45], glamour: ['0,0,0', 0.6] };
   function hzSetup(z, R) {
-    const W = 880, top = R.camY, r1 = rnd(), r2 = rnd(), r3 = rnd(), k = z.kind;
+    const W = 880, top = R.camY, r1 = rnd(), r2 = rnd(), r3 = rnd(), r4 = rnd(), k = z.kind;
     const side = function (H0, H1) { const left = z.x < W / 2 ? r1 < 0.7 : r1 < 0.3; return { mode: 'lob', dx: (left ? -70 : W + 70) - z.x, dy: -260 + r2 * 340, H: H0 + r3 * (H1 - H0) }; };
     const above = function (H0, H1) { return { mode: 'lob', dx: -300 + r2 * 600, dy: top - 90 - z.y, H: H0 + r3 * (H1 - H0) }; };
     const fall = function (H0, H1, d0, d1) { const a = -Math.PI * (0.15 + r2 * 0.7), d = d0 + r3 * (d1 - d0); return { mode: 'fall', dx: Math.cos(a) * d, dy: Math.sin(a) * d, H: H0 + r1 * (H1 - H0) }; };
@@ -689,6 +737,18 @@
     else if (k === 'web') o = r1 < 0.65 ? side(50, 110) : fall(560, 660, 40, 140);
     else if (k === 'gas') o = r1 < 0.6 ? side(90, 150) : above(90, 150);
     else if (k === 'grave') { o = r1 < 0.6 ? side(0, 0) : above(0, 0); o.mode = 'skim'; }
+    // a puffball flung from the wood, tumbling: thrown from the trees at the side, or over the column from ahead
+    else if (k === 'spores') o = r4 < 0.6 ? side(80, 160) : above(100, 170);
+    // a blazing tumbleweed: mostly bounding in on the wind, now and then flung high by a gust
+    else if (k === 'grassfire') { o = side(150, 230); if (r4 < 0.75) { o.mode = 'roll'; o.hops = r2 < 0.5 ? 2 : 3; o.H = 22 + r3 * 32; } }
+    // a ward-stone off the old walls, tumbling end over end: thrown from the side or from ahead, or dropped from on high
+    else if (k === 'wards') o = r4 < 0.5 ? side(110, 200) : r4 < 0.85 ? above(120, 210) : fall(560, 680, 60, 180);
+    // a dust devil wandering in over the sand along the ground
+    else if (k === 'sinkhole') { o = r4 < 0.6 ? side(0, 0) : above(0, 0); o.mode = 'whirl'; }
+    // ball lightning loosed from the storm: down from the clouds, or drifting in from ahead, never quite straight
+    else if (k === 'lightning') { o = r4 < 0.7 ? fall(640, 800, 30, 180) : above(140, 240); o.jit = 7 + r3 * 6; }
+    // a fey moth fluttering in low, looping as it comes
+    else if (k === 'glamour') { o = r4 < 0.6 ? side(0, 0) : above(0, 0); o.mode = 'skim'; o.lift = 44 + r3 * 26; o.wob = 46; o.wf = 7; o.bob = 14; o.bf = 9; }
     else o = r1 < 0.65 ? fall(640, 780, 60, 220) : side(60, 110);
     if (R.all) { const d = Math.hypot(o.dx, o.dy) || 1, m = Math.min(1, 100 / d); o.dx *= m; o.dy *= m; o.H = o.mode === 'fall' ? 120 : Math.min(o.H, 50); }
     o.seed = rnd() * 100; o.trail = 0; HZ.set(z, o); return o;
@@ -698,15 +758,20 @@
     const g = 1 - f; out.x = z.x + o.dx * g; out.y = z.y + o.dy * g;
     if (o.mode === 'lob') out.h = 4 * o.H * f * g + 6 * g;
     else if (o.mode === 'fall') out.h = o.H * (1 - f * f);
-    else { const d = Math.hypot(o.dx, o.dy) || 1, w = Math.sin(f * 11 + o.seed) * 26 * g; out.x += -o.dy / d * w; out.y += o.dx / d * w; out.h = (30 + Math.sin(f * 14 + o.seed) * 8) * Math.min(1, g / 0.16); }
+    else if (o.mode === 'roll') { const d = Math.hypot(o.dx, o.dy) || 1, w = Math.sin(f * 5 + o.seed) * 18 * g; out.x += -o.dy / d * w; out.y += o.dx / d * w; out.h = Math.abs(Math.sin(f * Math.PI * o.hops)) * o.H * (1.2 - 0.4 * f); }
+    else if (o.mode === 'whirl') { const d = Math.hypot(o.dx, o.dy) || 1, w = (Math.sin(f * 7 + o.seed) * 34 + Math.sin(f * 23 + o.seed * 2) * 6) * g; out.x += -o.dy / d * w; out.y += o.dx / d * w; out.h = 0; }
+    else { const d = Math.hypot(o.dx, o.dy) || 1, w = Math.sin(f * (o.wf || 11) + o.seed) * (o.wob || 26) * g; out.x += -o.dy / d * w; out.y += o.dx / d * w; out.h = ((o.lift || 30) + Math.sin(f * (o.bf || 14) + o.seed) * (o.bob || 8)) * Math.min(1, g / 0.16); }
+    if (o.jit) { out.x += Math.sin(f * 47 + o.seed) * o.jit * g; out.y += Math.sin(f * 31 + o.seed * 1.7) * o.jit * 0.5 * g; }
     return out;
   }
   const HP = { x: 0, y: 0, h: 0 }, HP2 = { x: 0, y: 0, h: 0 };
   function hzShadow(ctx, z, R) {
     const o = HZ.get(z) || hzSetup(z, R), f = Math.max(0, Math.min(1, 1 - z.warn / (z.w0 || 1))), p = hzAt(z, o, f, HP), br = HZ_R[z.kind] || 12;
-    const near = 1 - Math.min(1, p.h / 420), r = br * (1.5 - 0.5 * near) * (z.kind === 'blizzard' ? 1.15 : 1), a = 0.07 + 0.25 * near * near;
-    ctx.fillStyle = 'rgba(0,0,0,' + (a * 0.5).toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, r * 1.25, r * 0.7, 0, 0, TAU); ctx.fill();
-    ctx.fillStyle = 'rgba(0,0,0,' + a.toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, r * 0.9, r * 0.5, 0, 0, TAU); ctx.fill();
+    const sh = HZ_SH[z.kind], c = sh ? sh[0] : '0,0,0';
+    const near = 1 - Math.min(1, p.h / 420), r = br * (1.5 - 0.5 * near) * (z.kind === 'blizzard' ? 1.15 : 1), a = (0.07 + 0.25 * near * near) * (sh ? sh[1] : 1);
+    ctx.fillStyle = 'rgba(' + c + ',' + (a * 0.5).toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, r * 1.25, r * 0.7, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(' + c + ',' + a.toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, r * 0.9, r * 0.5, 0, 0, TAU); ctx.fill();
+    if (z.kind === 'lightning') { ctx.fillStyle = 'rgba(170,200,255,' + (0.04 + 0.14 * near * near).toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, r * 1.6, r * 0.9, 0, 0, TAU); ctx.fill(); }   // its light on the ground
   }
   function hazards(ctx, sim, R, dt) {
     const zs = sim.zones, t = R.time; P = R.parts; LR = R;
@@ -715,15 +780,40 @@
       const o = HZ.get(z) || hzSetup(z, R), f = Math.max(0, Math.min(1, 1 - z.warn / (z.w0 || 1))), p = hzAt(z, o, f, HP), q = hzAt(z, o, Math.min(1, f + 0.02), HP2);
       const x = p.x, y = p.y - p.h, ang = Math.atan2((q.y - q.h) - y, q.x - x), k = z.kind, sc = 1 + Math.min(0.5, p.h / 1100), br = (HZ_R[k] || 12) * sc, nx = Math.cos(ang), ny = Math.sin(ang);
       // what it leaves in the air behind it
-      o.trail -= dt || 0.016;
-      if (o.trail <= 0 && P.length < 600) {
-        o.trail = k === 'web' || k === 'grave' ? 0.05 : 0.035;
+      o.trail -= dt || 0;
+      if (o.trail <= 0 && dt > 0 && P.length < 600) {            // (nothing is shed while the game is paused, or it piles up where it hangs)
+        o.trail = k === 'web' || k === 'grave' || k === 'wards' ? 0.05 : k === 'glamour' ? 0.04 : 0.035;
         if (k === 'vent') { add({ k: 'smoke', x: x - nx * br, y: y - ny * br, vx: (rnd() - 0.5) * 16, vy: -10, life: 0.9, r: br * 0.7, c: '50,40,36', a: 0.5 }); add({ k: 'flame', x: x - nx * br * 0.6, y: y - ny * br * 0.6, vx: -nx * 30 + (rnd() - 0.5) * 20, vy: -ny * 30 + (rnd() - 0.5) * 20, life: 0.3, r: br * 0.6 }); }
         else if (k === 'blizzard') { add({ k: 'smoke', x: x - nx * br * 0.8, y: y - ny * br * 0.8, vx: (rnd() - 0.5) * 30, vy: (rnd() - 0.5) * 30, life: 0.7, r: br * 0.5, c: '235,244,252', a: 0.5 }); add({ k: 'dot', x: x + (rnd() - 0.5) * br * 2, y: y + (rnd() - 0.5) * br * 2, vx: -nx * 60, vy: -ny * 60 + 30, life: 0.5, c: '#ffffff', r: 2 }); }
         else if (k === 'gas') add({ k: 'smoke', x: x - nx * br * 0.6, y: y - ny * br * 0.6, vx: (rnd() - 0.5) * 14, vy: -8, life: 1.1, r: br * 0.6, c: '150,190,60', a: 0.4 });
         else if (k === 'grave') add({ k: 'smoke', x: x - nx * 6, y: y - ny * 6, vx: 0, vy: -10, life: 0.6, r: 7, c: '140,230,190', a: 0.4 });
         else if (k === 'rift') { add({ k: 'dot', x: x + (rnd() - 0.5) * br, y: y + (rnd() - 0.5) * br, vx: -nx * 40, vy: -ny * 40, life: 0.5, c: rnd() < 0.5 ? '#c080ff' : '#e0c0ff', r: 2.2 }); add({ k: 'smoke', x: x - nx * br, y: y - ny * br, vx: 0, vy: 0, life: 0.5, r: br * 0.6, c: '60,20,100', a: 0.45 }); }
         else if (k === 'web') add({ k: 'tendril', x: x - nx * br, y: y - ny * br, ang: ang + Math.PI + (rnd() - 0.5) * 0.8, len: 16 + rnd() * 14, life: 0.5, c: '#f0f0f8', curl: (rnd() - 0.5), thin: 1 });
+        else if (k === 'spores') {                     // spores puffing off it, a few glowing motes drifting free
+          add({ k: 'smoke', x: x - nx * br * 0.7 + (rnd() - 0.5) * br * 0.6, y: y - ny * br * 0.7 + (rnd() - 0.5) * br * 0.6, vx: (rnd() - 0.5) * 18, vy: -6 - rnd() * 8, life: 1 + rnd() * 0.4, r: br * (0.45 + rnd() * 0.35), c: rnd() < 0.5 ? '200,160,232' : '232,206,246', a: 0.45 });
+          if (rnd() < 0.7) add({ k: 'dot', x: x + (rnd() - 0.5) * br * 1.6, y: y + (rnd() - 0.5) * br * 1.6, vx: (rnd() - 0.5) * 30, vy: (rnd() - 0.5) * 30 - 10, life: 0.7 + rnd() * 0.5, c: rnd() < 0.5 ? '#f8ecff' : '#e0b4ff', r: 1.8 + rnd() * 1.2 });
+        } else if (k === 'grassfire') {                // flames and embers streaming off it, smoke rising; where it bounces the grass catches for a moment
+          const yy = y - br * 0.85;                    // it rolls on the ground, so its middle sits a body's height up
+          add({ k: 'flame', x: x - nx * br * 0.6 + (rnd() - 0.5) * br * 0.8, y: yy - ny * br * 0.6 - br * 0.3, vx: -nx * 24 + (rnd() - 0.5) * 20, vy: -ny * 24 - 30, life: 0.3, r: br * 0.32 });
+          add({ k: 'smoke', x: x - nx * br, y: yy - ny * br - br * 0.5, vx: (rnd() - 0.5) * 16, vy: -18, life: 1, r: br * 0.6, c: '78,66,52', a: 0.38 });
+          if (rnd() < 0.7) add({ k: 'dot', x: x + (rnd() - 0.5) * br * 1.4, y: yy - br * 0.4, vx: (rnd() - 0.5) * 40, vy: -30 - rnd() * 40, life: 0.6 + rnd() * 0.4, c: rnd() < 0.5 ? '#ffd060' : '#ff8a30', r: 1.3 + rnd() });
+          if (o.mode === 'roll' && p.h < 4) add({ k: 'flame', x: p.x + (rnd() - 0.5) * br, y: p.y, vx: (rnd() - 0.5) * 10, vy: -16, life: 0.5, r: br * 0.4 });
+        } else if (k === 'wards') {                    // rune-light shed as it turns, a little stone grit
+          add({ k: 'sparkle', x: x + (rnd() - 0.5) * br * 1.2, y: y + (rnd() - 0.5) * br * 1.2, vx: -nx * 30 + (rnd() - 0.5) * 20, vy: -ny * 30 + (rnd() - 0.5) * 20, life: 0.45 + rnd() * 0.3, c: rnd() < 0.6 ? '#9ff8ee' : '#e8fffc', s: 2.4 + rnd() * 1.6, plus: rnd() < 0.5 ? 1 : 0 });
+          if (rnd() < 0.5) add({ k: 'smoke', x: x - nx * br * 0.8, y: y - ny * br * 0.8, vx: 0, vy: -6, life: 0.5, r: br * 0.45, c: '110,230,220', a: 0.22 });
+          if (rnd() < 0.4) add({ k: 'dot', x: x - nx * br * 0.5, y: y - ny * br * 0.5, vx: -nx * 30 + (rnd() - 0.5) * 30, vy: -ny * 30 + 20, life: 0.4, c: '#8a877c', r: 1.2 });
+        } else if (k === 'sinkhole') {                 // sand flung off the whirl, dust left behind at its foot
+          add({ k: 'smoke', x: x + (rnd() - 0.5) * br, y: y + (rnd() - 0.5) * br * 0.4, vx: -nx * 20 + (rnd() - 0.5) * 20, vy: -ny * 20 - 6, life: 0.9, r: br * 0.55, c: '176,140,88', a: 0.4 });
+          const a = rnd() * TAU, hh = rnd() * br * 3; add({ k: 'dot', x: x + Math.cos(a) * br * (0.5 + hh / (br * 3)), y: y - hh + Math.sin(a) * br * 0.25, vx: -Math.sin(a) * 120, vy: Math.cos(a) * 40, life: 0.5, c: rnd() < 0.5 ? '#f4e2b0' : '#7a5a2c', r: 1.5 });
+        } else if (k === 'lightning') {                // a glow left behind, sparks spitting, and now and then a crackle back up to the cloud
+          add({ k: 'smoke', x: x - nx * br * 0.6, y: y - ny * br * 0.6, vx: 0, vy: 0, life: 0.35, r: br * 0.7, c: '150,185,255', a: 0.3 });
+          add({ k: 'dot', x: x + (rnd() - 0.5) * br * 2, y: y + (rnd() - 0.5) * br * 2, vx: (rnd() - 0.5) * 120, vy: (rnd() - 0.5) * 120, life: 0.25, c: rnd() < 0.5 ? '#ffffff' : '#bcd4ff', r: 1.4 });
+          if (rnd() < 0.2) { const pts = []; for (let j = 0; j < 4; j++) pts.push((rnd() - 0.5) * 16, (rnd() - 0.5) * 10); add({ k: 'boltfx', x: x + (rnd() - 0.5) * 60, y: y - 70 - rnd() * 70, x2: x, y2: y, pts, life: 0.12, c: '#a8c8ff' }); }
+        } else if (k === 'glamour') {                  // glittering scales shaken from its wings, every colour in turn
+          const hh = (t * 120 + o.seed * 40 + rnd() * 120) % 360;
+          add({ k: 'sparkle', x: x - nx * br * 0.6 + (rnd() - 0.5) * br * 1.6, y: y - ny * br * 0.6 + (rnd() - 0.5) * br * 1.6, vx: (rnd() - 0.5) * 16, vy: 14 + rnd() * 16, life: 0.6 + rnd() * 0.5, c: 'hsl(' + hh.toFixed(0) + ',90%,82%)', s: 2 + rnd() * 2.2 });
+          if (rnd() < 0.4) add({ k: 'dot', x: x + (rnd() - 0.5) * br * 2, y: y + (rnd() - 0.5) * br, vx: (rnd() - 0.5) * 20, vy: 20, life: 0.7, c: '#fff6fc', r: 1.2 });
+        }
       }
       ctx.save(); ctx.translate(x, y);
       if (k === 'vent') {                              // a bomb of half-molten rock
@@ -751,6 +841,84 @@
         ctx.fillStyle = '#12201a'; ctx.beginPath(); ctx.ellipse(-br * 0.36, -br * 0.1, br * 0.24, br * 0.3, 0, 0, TAU); ctx.ellipse(br * 0.36, -br * 0.1, br * 0.24, br * 0.3, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.moveTo(0, br * 0.2); ctx.lineTo(-br * 0.12, br * 0.45); ctx.lineTo(br * 0.12, br * 0.45); ctx.fill();
         ctx.fillStyle = '#7dffc0'; ctx.beginPath(); ctx.arc(-br * 0.36, -br * 0.1, br * 0.1, 0, TAU); ctx.arc(br * 0.36, -br * 0.1, br * 0.1, 0, TAU); ctx.fill();
         ctx.strokeStyle = 'rgba(30,40,36,0.8)'; ctx.lineWidth = 0.8; ctx.beginPath(); for (let j = -1; j <= 1; j++) { ctx.moveTo(j * br * 0.25, br * 0.6); ctx.lineTo(j * br * 0.25, br); } ctx.stroke();
+      } else if (k === 'spores') {                     // a ripe puffball torn from the wood, tumbling, spores breathing from its mouth
+        const pf = 0.5 + 0.5 * Math.sin(t * 7 + o.seed);
+        ctx.fillStyle = 'rgba(190,130,230,' + (0.13 + 0.1 * pf).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(0, 0, br * 2.1, 0, TAU); ctx.fill();
+        ctx.rotate(t * 3 + o.seed);
+        ctx.fillStyle = '#b49ab8'; ctx.strokeStyle = 'rgba(46,20,52,0.85)'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.ellipse(0, 0, br, br * 0.9, 0, 0, TAU); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#d8c6da'; ctx.beginPath(); ctx.ellipse(-br * 0.12, -br * 0.16, br * 0.74, br * 0.6, 0, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#efe4f0'; ctx.beginPath(); ctx.ellipse(-br * 0.32, -br * 0.36, br * 0.26, br * 0.17, -0.5, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#8a6a90'; for (let j = 0; j < 7; j++) { const a = j * 2.3 + 0.4, rr = br * (0.35 + (j % 3) * 0.2); ctx.beginPath(); ctx.arc(Math.cos(a) * rr, Math.sin(a) * rr * 0.9, br * (0.07 + (j % 2) * 0.04), 0, TAU); ctx.fill(); }
+        ctx.fillStyle = '#3a1a40'; ctx.beginPath(); ctx.ellipse(br * 0.42, -br * 0.1, br * 0.26, br * 0.2, 0.3, 0, TAU); ctx.fill();
+        ctx.fillStyle = 'rgba(232,190,255,' + (0.55 + 0.45 * pf).toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(br * 0.42, -br * 0.1, br * 0.14, br * 0.1, 0.3, 0, TAU); ctx.fill();
+      } else if (k === 'grassfire') {                  // a tumbleweed of dry steppe grass, blazing, bounding in on the wind
+        const dist = Math.hypot(o.dx, o.dy), roll = f * dist / br * (o.dx < 0 ? 1 : -1) + o.seed;
+        ctx.translate(0, -br * 0.85);
+        ctx.fillStyle = 'rgba(255,130,40,0.2)'; ctx.beginPath(); ctx.arc(0, -br * 0.3, br * 2.2, 0, TAU); ctx.fill();
+        ctx.save(); ctx.rotate(roll);
+        ctx.fillStyle = 'rgba(70,46,18,0.8)'; ctx.beginPath(); ctx.arc(0, 0, br * 0.95, 0, TAU); ctx.fill();
+        ctx.lineWidth = 1.7; ctx.lineCap = 'round';
+        for (let j = 0; j < 12; j++) {
+          const cx = Math.cos(j * 2.4 + o.seed) * br * 0.36, cy = Math.sin(j * 1.7 + o.seed * 1.3) * br * 0.36, rr = br * (0.42 + ((j * 0.37 + o.seed) % 1) * 0.42), a0 = j * 1.9;
+          ctx.strokeStyle = j % 3 ? '#ecc878' : '#5a3c18'; ctx.beginPath(); ctx.arc(cx, cy, rr, a0, a0 + 2.3); ctx.stroke();
+        }
+        ctx.fillStyle = '#ffb040'; for (let j = 0; j < 4; j++) { const a = j * 1.6 + o.seed, fl = 0.6 + 0.4 * Math.sin(t * 30 + j * 2); ctx.beginPath(); ctx.arc(Math.cos(a) * br * 0.55, Math.sin(a) * br * 0.55, br * 0.13 * fl, 0, TAU); ctx.fill(); }
+        ctx.lineCap = 'butt'; ctx.restore();
+        for (let j = 0; j < 4; j++) {                  // flames licking up off it, whatever way it turns
+          const x0 = (j - 1.5) * br * 0.45, hh = br * (1.3 + 0.35 * Math.sin(t * 24 + j * 1.9) + (j === 1 || j === 2 ? 0.5 : 0)), w = br * 0.36, sw = Math.sin(t * 17 + j) * br * 0.2 - nx * br * 0.4;
+          ctx.fillStyle = 'rgba(255,104,24,0.9)'; ctx.beginPath(); ctx.moveTo(x0 - w, -br * 0.2); ctx.quadraticCurveTo(x0 - w * 0.4 + sw * 0.5, -hh * 0.6, x0 + sw, -hh); ctx.quadraticCurveTo(x0 + w * 0.4 + sw * 0.5, -hh * 0.6, x0 + w, -br * 0.2); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(255,224,112,0.85)'; ctx.beginPath(); ctx.moveTo(x0 - w * 0.5, -br * 0.2); ctx.quadraticCurveTo(x0 + sw * 0.4, -hh * 0.45, x0 + sw * 0.6, -hh * 0.62); ctx.quadraticCurveTo(x0 + w * 0.2, -hh * 0.4, x0 + w * 0.5, -br * 0.2); ctx.closePath(); ctx.fill();
+        }
+      } else if (k === 'wards') {                      // a ward-stone of the old walls, tumbling end over end, its runes waking
+        const pu = 0.55 + 0.45 * Math.sin(t * 16 + o.seed), sp = t * 5 + o.seed, w = br * 1.7, h = br * 1.2, c = br * 0.35;
+        ctx.fillStyle = 'rgba(110,235,225,' + (0.12 + 0.12 * pu).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(0, 0, br * 2.3, 0, TAU); ctx.fill();
+        ctx.rotate(sp * 0.6); ctx.scale(1, 0.3 + 0.7 * Math.abs(Math.cos(sp)));
+        ctx.fillStyle = '#86837a'; ctx.strokeStyle = 'rgba(24,24,22,0.9)'; ctx.lineWidth = 1.3; ctx.beginPath();
+        ctx.moveTo(-w / 2, -h / 2); ctx.lineTo(w / 2 - c, -h / 2); ctx.lineTo(w / 2, -h / 2 + c); ctx.lineTo(w / 2, h / 2); ctx.lineTo(-w / 2 + c, h / 2); ctx.lineTo(-w / 2, h / 2 - c * 0.6); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#a8a598'; ctx.beginPath(); ctx.moveTo(-w / 2 + 2, -h / 2 + 2); ctx.lineTo(w / 2 - c, -h / 2 + 2); ctx.lineTo(w / 2 - c * 0.4, -h * 0.1); ctx.lineTo(-w / 2 + 2, -h * 0.1); ctx.closePath(); ctx.fill();
+        const rune = function () { ctx.beginPath();
+          ctx.moveTo(-w * 0.22, -h * 0.32); ctx.lineTo(-w * 0.22, h * 0.32); ctx.moveTo(-w * 0.22, -h * 0.02); ctx.lineTo(-w * 0.36, -h * 0.28); ctx.moveTo(-w * 0.22, -h * 0.02); ctx.lineTo(-w * 0.08, -h * 0.28);
+          ctx.moveTo(w * 0.2, -h * 0.34); ctx.lineTo(w * 0.31, -h * 0.1); ctx.lineTo(w * 0.2, h * 0.08); ctx.lineTo(w * 0.09, -h * 0.1); ctx.closePath(); ctx.moveTo(w * 0.14, h * 0.0); ctx.lineTo(w * 0.32, h * 0.32); ctx.moveTo(w * 0.26, h * 0.0); ctx.lineTo(w * 0.08, h * 0.32); };
+        ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(110,240,230,' + (0.3 * pu).toFixed(3) + ')'; ctx.lineWidth = 4; rune(); ctx.stroke();
+        ctx.strokeStyle = '#7ff0e8'; ctx.lineWidth = 1.7; rune(); ctx.stroke(); ctx.strokeStyle = 'rgba(240,255,252,' + (0.5 + 0.5 * pu).toFixed(3) + ')'; ctx.lineWidth = 0.7; rune(); ctx.stroke(); ctx.lineCap = 'butt';
+      } else if (k === 'sinkhole') {                   // a dust devil of the dunes, whirling in over the sand to bore down where it stops
+        const H = br * 3.6, sw = Math.sin(t * 5 + o.seed) * br * 0.35, spin = t * 2.4;
+        ctx.fillStyle = 'rgba(140,104,56,0.35)'; ctx.beginPath(); ctx.ellipse(0, 0, br * 1.5, br * 0.6, 0, 0, TAU); ctx.fill();          // the dust skirt round its foot
+        ctx.beginPath(); ctx.moveTo(-br * 0.3, 0);
+        ctx.quadraticCurveTo(-br * 0.5 + sw * 0.5, -H * 0.5, -br * 1.3 + sw, -H); ctx.lineTo(br * 1.3 + sw, -H); ctx.quadraticCurveTo(br * 0.5 + sw * 0.5, -H * 0.5, br * 0.3, 0); ctx.closePath();
+        ctx.fillStyle = 'rgba(172,132,74,0.5)'; ctx.fill(); ctx.strokeStyle = 'rgba(104,74,36,0.5)'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.lineCap = 'round';
+        for (let j = 0; j < 7; j++) {                  // bands of sand climbing the whirl as it spins
+          const u = (j + (spin % 1)) / 7, yy = -H * u, rx = br * (0.32 + 1.0 * u), a0 = t * 9 + j * 1.3;
+          ctx.strokeStyle = 'rgba(' + (j % 2 ? '96,68,32' : '250,236,200') + ',' + (0.85 * (1 - u * 0.5)).toFixed(3) + ')'; ctx.lineWidth = 1.3 + 1.3 * (1 - u);
+          ctx.beginPath(); ctx.ellipse(sw * u, yy, rx, rx * 0.28, 0, a0, a0 + 3.4); ctx.stroke();
+        }
+        ctx.fillStyle = '#5a3e1c'; for (let j = 0; j < 8; j++) { const u = (j / 8 + t * 0.7) % 1, a = t * 9 + j * 2.1, rx = br * (0.32 + 1.0 * u); ctx.beginPath(); ctx.arc(sw * u + Math.cos(a) * rx, -H * u + Math.sin(a) * rx * 0.28, 1.4, 0, TAU); ctx.fill(); }
+        ctx.fillStyle = 'rgba(190,154,98,0.4)'; ctx.beginPath(); ctx.arc(sw - br * 0.6, -H, br * 0.8, 0, TAU); ctx.arc(sw + br * 0.6, -H - br * 0.15, br * 0.75, 0, TAU); ctx.fill();
+        ctx.lineCap = 'butt';
+      } else if (k === 'lightning') {                  // ball lightning loosed from the storm, crackling as it falls
+        const fl = 0.75 + rnd() * 0.25;
+        ctx.fillStyle = 'rgba(140,180,255,' + (0.16 * fl).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(0, 0, br * 2.8, 0, TAU); ctx.fill();
+        ctx.fillStyle = 'rgba(190,215,255,0.45)'; ctx.beginPath(); ctx.arc(0, 0, br * 1.35 * fl, 0, TAU); ctx.fill();
+        ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(200,225,255,0.9)'; ctx.lineWidth = 1.4; ctx.beginPath();
+        for (let j = 0; j < 5; j++) { let a = rnd() * TAU; ctx.moveTo(Math.cos(a) * br * 0.5, Math.sin(a) * br * 0.5); for (let s = 1; s <= 3; s++) { a += (rnd() - 0.5) * 1.2; const rr = br * (0.5 + s * 0.5); ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } }
+        ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.6; ctx.stroke(); ctx.lineJoin = 'miter';
+        ctx.fillStyle = '#e8f2ff'; ctx.beginPath(); ctx.arc(0, 0, br * 0.75, 0, TAU); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, br * 0.45, 0, TAU); ctx.fill();
+      } else if (k === 'glamour') {                    // a fey moth of the garden, wings shifting through every colour, eyes on its wings
+        const wsp = 0.22 + 0.78 * Math.abs(Math.sin(t * 14 + o.seed)), hue = (t * 120 + o.seed * 40) % 360;
+        ctx.fillStyle = 'hsla(' + hue.toFixed(0) + ',90%,80%,0.18)'; ctx.beginPath(); ctx.arc(0, 0, br * 2.4, 0, TAU); ctx.fill();
+        ctx.rotate(ang);
+        for (let s = -1; s <= 1; s += 2) {
+          ctx.save(); ctx.scale(1, s * wsp); ctx.strokeStyle = 'rgba(50,24,70,0.8)'; ctx.lineWidth = 1;
+          ctx.fillStyle = 'hsl(' + ((hue + 140) % 360).toFixed(0) + ',80%,74%)'; ctx.beginPath(); ctx.moveTo(-br * 0.2, 0); ctx.bezierCurveTo(-br * 0.1, br * 0.9, -br * 1.2, br * 1.2, -br * 1.15, br * 0.45); ctx.quadraticCurveTo(-br * 1.0, br * 0.1, -br * 0.2, 0); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = 'hsl(' + hue.toFixed(0) + ',85%,72%)'; ctx.beginPath(); ctx.moveTo(br * 0.25, 0); ctx.bezierCurveTo(br * 1.0, br * 0.6, br * 0.6, br * 1.55, -br * 0.25, br * 1.45); ctx.quadraticCurveTo(-br * 0.5, br * 0.6, br * 0.25, 0); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.ellipse(br * 0.15, br * 0.9, br * 0.32, br * 0.2, -0.6, 0, TAU); ctx.fill();
+          ctx.fillStyle = '#1a0c24'; ctx.beginPath(); ctx.arc(br * 0.12, br * 0.88, br * 0.17, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff6a8'; ctx.beginPath(); ctx.arc(br * 0.15, br * 0.84, br * 0.07, 0, TAU); ctx.fill();
+          ctx.restore();
+        }
+        ctx.fillStyle = '#3a2448'; ctx.beginPath(); ctx.ellipse(0, 0, br * 0.62, br * 0.2, 0, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#f0e0ff'; ctx.beginPath(); ctx.arc(br * 0.55, 0, br * 0.14, 0, TAU); ctx.fill();
+        ctx.strokeStyle = 'rgba(60,30,80,0.9)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(br * 0.6, -br * 0.05); ctx.quadraticCurveTo(br * 0.95, -br * 0.15, br * 1.05, -br * 0.4); ctx.moveTo(br * 0.6, br * 0.05); ctx.quadraticCurveTo(br * 0.95, br * 0.15, br * 1.05, br * 0.4); ctx.stroke();
       } else {                                         // rift: a shard of the broken sky
         ctx.fillStyle = 'rgba(150,70,230,0.22)'; ctx.beginPath(); ctx.arc(0, 0, br * 2.4, 0, TAU); ctx.fill();
         ctx.rotate(ang); ctx.fillStyle = 'rgba(160,90,240,0.5)'; ctx.beginPath(); ctx.moveTo(0, -br * 0.7); ctx.lineTo(-br * 4.2, 0); ctx.lineTo(0, br * 0.7); ctx.fill();

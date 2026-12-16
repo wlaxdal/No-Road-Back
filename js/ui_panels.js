@@ -1,10 +1,10 @@
-// NO ROAD BACK - DOM user interface, part 2: stops, the fork in the road, the squad screen, pause/help, title and game over.
+// NO ROAD BACK - DOM user interface, part 2: stops, the fork in the road, pause/help, title and game over.
 // Stops are drawn over the field only: both sidebars (formation, satchel) stay in reach while the squad is halted.
 (function (root) {
   'use strict';
   const G = root.G, CFG = G.CFG, BAL = G.BAL, A = G.Audio, H = G.uih;
   const P = G.UI.prototype;
-  const TC = H.TC, pct = H.pct, coin = H.coin, dot = H.dot, ic = H.ic, kv = H.kv, hpBar = H.hpBar, unitName = H.unitName, woes = H.woes, defStats = H.defStats;
+  const TC = H.TC, pct = H.pct, coin = H.coin, dot = H.dot, ic = H.ic, unitName = H.unitName, woes = H.woes, defStats = H.defStats;
   const KIND = { boon: 'Relic', order: 'Relic', invest: 'Investment', pact: 'Pact' };
   const I = function (k) { return G.icon(k); };
 
@@ -15,9 +15,7 @@
     if (this.panelKey !== key) A.play('ui_open', 0.2);
     ov.innerHTML = '<div class="panel ' + (cls || '') + '">' + html + '</div>';
     const self = this;
-    this.handlers = Object.assign({
-      squad: function () { self.openSquad('units'); },
-    }, handlers || {});
+    this.handlers = Object.assign({}, handlers || {});
     this.panelKey = key;
     ov.classList.remove('hidden', 'stop', 'ghost');
     const nb = ov.querySelector('.pbody');
@@ -55,104 +53,12 @@
     this.el.modal.classList.add('hidden'); this.el.modal.innerHTML = '';
     if (!quiet) this.refreshOverlay();
   };
-  P.openSquad = function (tab, sel) {
-    const g = this.g, sq = this.sq;
-    if (!g.run || g.state === 'menu' || g.state === 'over') return;
-    sq.tab = tab || sq.tab || 'units'; sq.confirm = null;
-    if (sel) sq.sel = sel;
-    this.openModal(); this.renderSquad();
-  };
-  P.unitDetail = function (u, atStop) {
-    if (!u) return '<p class="dim">No one left.</p>';
-    const g = this.g, d = u.def, sq = this.sq;
-    let h = '<h3>' + ic(d, 34) + u.name + ' <span class="dim">the ' + d.name + '</span></h3>' +
-      '<div class="sec" style="color:' + TC(d.tier) + ';margin:4px 0 8px">' + G.TIERS[d.tier].name + ' &middot; ' + G.ROLE_NAMES[d.role] + (u.forge ? ' &middot; tempered ' + u.forge + 'x' : '') + '</div>' + hpBar(u) +
-      '<div class="kv">' + kv('heart', (u.down ? 0 : Math.min(Math.round(u.maxHp), Math.ceil(u.hp))) + '/' + Math.round(u.maxHp), 'Health') + kv('swords', Math.round(u.dmg) + (d.dtype === 'magic' ? ' magic' : ''), 'Attack damage') +
-      kv('hourglass', (d.cd / (u.asMul || 1)).toFixed(2) + 's', 'Attack every') + (H.usesSpell(d) ? kv('spark', pct(u.ap), 'Spell power') : '') + kv('shield', Math.round(u.armor), 'Armor') +
-      (u.range > 60 ? kv('arrow', Math.round(u.range), 'Range') : kv('dagger', 'melee', 'Reach')) + kv('boot', Math.round(u.speed), 'Speed') + '</div>';
-    const ab = H.abilityLines(u, false, true), tr = H.traits(u);
-    if (ab || tr.length) {
-      h += '<div class="sec">Abilities</div><div class="traits">' + ab;
-      for (const t of tr) h += H.traitLine(t);
-      h += '</div>';
-    }
-    h += '<div class="sec">Condition</div>';
-    const pills = [];
-    if (u.down) pills.push('<span class="pill bad">Down: rises after the battle</span>');
-    if (u.scar > 0.005) pills.push('<span class="pill bad">' + G.icon('drop', 'ii') + '-' + pct(u.scar) + '</span>');
-    if (u.scar >= CFG.DOWN_SCAR) pills.push('<span class="pill bad">' + G.icon('skull', 'ii') + 'Grave: dies if struck down</span>');
-    for (const a of u.affl) pills.push('<span class="pill bad">' + G.AFFLICTIONS[a].name + ': ' + H.statIcons(G.AFFLICTIONS[a].desc) + '</span>');
-    if (u.forge > 0) pills.push('<span class="pill gold">Tempered ' + u.forge + 'x</span>');
-    if (u.temp) pills.push('<span class="pill good">Sellsword: leaves at the next stop</span>');
-    if (!pills.length) pills.push('<span class="pill good">Hale</span>');
-    h += pills.join('');
-    h += '<p class="dim" style="font-size:12.5px;margin-top:6px">' + G.icon('skull', 'ii') + (u.kills || 0) + '</p>';
-    if (atStop && g.headcount() > 1 && !u.temp) h += '<div class="sec">Sell</div><button class="btn small danger" data-a="dismiss">' + (sq.confirm === u ? 'Sure? Sell ' + u.name : 'Sell (+' + g.sellPrice(u) + ' gold)') + '</button>';
-    return h;
-  };
-  P.renderSquad = function () {
-    const g = this.g, run = g.run, sq = this.sq, self = this, atStop = g.state === 'poi';
-    if (!sq.sel || run.roster.indexOf(sq.sel) < 0) sq.sel = run.roster[0] || null;
-    // the tabs as pictures, their names on hover: soldiers, relics, the fallen
-    const tabs = [['units', 'person', 'Soldiers', g.headcount() + '/' + g.cap], ['relics', 'relic', 'Relics', run.relics.length], ['fallen', 'skull', 'Fallen', run.fallen.length]];
-    let h = '<div class="panel wide"><div class="phead"><h2>Warband</h2><div class="sub">' + (atStop ? 'Halted: soldiers can be sold.' : 'Paused.') + '</div><div class="purse">' + coin(run.gold) + '</div></div><div class="pbody"><div class="tabs" style="margin-bottom:12px">';
-    for (const t of tabs) h += '<button class="tab' + (sq.tab === t[0] ? ' on' : '') + '" data-a="tab" data-k="' + t[0] + '" title="' + t[2] + '">' + G.icon(t[1]) + '<b>' + t[3] + '</b></button>';
-    h += '</div>';
-    if (sq.tab === 'units') {
-      h += '<div class="squad"><div class="ugrid">';
-      run.roster.forEach(function (u, i) {
-        const d = u.def, f = [];
-        if (u.down) f.push('<span class="bad">down</span>');
-        if (u.scar >= CFG.DOWN_SCAR) f.push('<span class="bad">' + G.icon('skull', 'ii') + 'grave</span>'); else if (u.scar > 0.005) f.push('<span class="bad">' + G.icon('drop', 'ii') + pct(u.scar) + '</span>');
-        if (u.affl.length) f.push('<span class="bad">afflicted</span>');
-        if (u.temp) f.push('<span class="good">sellsword</span>');
-        h += '<div class="ucard' + (u === sq.sel ? ' sel' : '') + '" data-a="sel" data-i="' + i + '"><div class="t">' + ic(d, 24) + u.name + '</div><div class="s" style="color:' + TC(d.tier) + '">' + d.name + '</div>' + hpBar(u) + '<div class="f">' + (f.join('') || '&nbsp;') + '</div></div>';
-      });
-      h += '</div><div class="udetail">' + this.unitDetail(sq.sel, atStop) + '</div></div>';
-    } else if (sq.tab === 'relics') {
-      if (!run.relics.length) h += '<p class="dim">None yet. Lords, champions, shrines and perilous roads give them.</p>';
-      h += '<div class="rel">';
-      for (const r of run.relics) {
-        const d = G.RELICS[r.id];
-        let t = '';
-        if (d.timer > 0) t = r.c >= d.timer ? '<div class="stat good">Fulfilled</div>' : '<div class="stat bad">Pays in ' + (d.timer - r.c) + ' stop' + (d.timer - r.c > 1 ? 's' : '') + '</div>';
-        else if (d.grows) t = '<div class="stat good">Now: ' + G.relicLive(r, run).now + '</div>';
-        h += '<div class="card"><div class="tag" style="color:' + (d.kind === 'boon' || d.kind === 'order' ? TC(5) : d.kind === 'invest' ? TC(2) : '#ff8a70') + '">' + KIND[d.kind] + '</div><h3 class="ih">' + (G.ItemArt ? G.ItemArt.relicImg(r.id, 40) : '') + '<span>' + d.name + '</span></h3><div class="desc">' + d.desc + '</div>' + t + '</div>';
-      }
-      h += '</div>';
-      const b = run.bless;
-      if (b && (b.dmg || b.hp || b.as || b.acd)) h += '<div class="sec">Blessings</div><p>All ' + H.statIcons((b.dmg ? '+' + pct(b.dmg) + ' attack damage &nbsp; ' : '') + (b.hp ? '+' + pct(b.hp) + ' max health &nbsp; ' : '') + (b.as ? '+' + pct(b.as) + ' attack speed &nbsp; ' : '') + (b.acd ? '-' + pct(-b.acd) + ' ability cooldowns' : '')) + '</p>';
-      h += this.statusHTML();
-    } else {
-      if (!run.fallen.length) h += '<p class="dim">No one has fallen. Yet.</p>';
-      h += '<div class="list">';
-      for (const f of run.fallen.slice().reverse()) { const d = G.UNITS[f.type]; h += '<div class="li"><span class="nm">' + ic(d) + f.name + ' <span class="dim">the ' + (d ? d.name : f.type) + '</span></span><span class="mid">Fell on road ' + (f.leg + 1) + '</span></div>'; }
-      h += '</div>';
-    }
-    h += '</div><div class="pfoot">' + '<span class="dim">' + self.renownText() + '</span><span class="sp"></span><button class="btn primary" data-a="close">Close</button></div></div>';
-    const body = this.el.modal.querySelector('.ugrid'), det = this.el.modal.querySelector('.udetail');
-    const s1 = body ? body.scrollTop : 0, s2 = det ? det.scrollTop : 0;
-    this.el.modal.innerHTML = h;
-    const nb = this.el.modal.querySelector('.ugrid'), nd = this.el.modal.querySelector('.udetail');
-    if (nb) nb.scrollTop = s1;
-    if (nd && this.lastSel === sq.sel) nd.scrollTop = s2;
-    this.lastSel = sq.sel;
-    this.mhandlers = {
-      sel: function (i) { sq.sel = run.roster[i]; sq.confirm = null; self.renderSquad(); },
-      tab: function (i, el) { sq.tab = el.dataset.k; self.renderSquad(); },
-      close: function () { self.closeModal(); },
-      dismiss: function () {
-        if (sq.confirm === sq.sel) { g.dismiss(sq.sel); sq.sel = null; sq.confirm = null; g.save(); A.play('coin', 0); } else sq.confirm = sq.sel;
-        self.renderSquad();
-      },
-    };
-  };
   P.openPause = function () {
     const g = this.g, self = this;
     if (!g.run || g.state === 'menu' || g.state === 'over') return;
     this.openModal();
     this.el.modal.innerHTML = '<div class="panel narrow" style="width:420px"><div class="phead"><h2>Halt</h2></div><div class="pbody"><div class="mstack">' +
-      '<button class="btn primary" data-a="close">Resume</button><button class="btn" data-a="squad">Warband</button><button class="btn" data-a="help">How to play</button>' +
+      '<button class="btn primary" data-a="close">Resume</button><button class="btn" data-a="effects">In effect</button><button class="btn" data-a="help">How to play</button>' +
       '<button class="btn" data-a="sound">Sound: ' + (A.on ? 'on' : 'off') + '</button>' +
       '<div class="vols">' + [['master', 'Volume'], ['sfx', 'Effects'], ['amb', 'Ambience'], ['music', 'Music']].map(function (v) { return '<label><span>' + v[1] + '</span><input type="range" min="0" max="100" step="1" data-vol="' + v[0] + '" value="' + Math.round(A.vols[v[0]] * 100) + '"><b>' + Math.round(A.vols[v[0]] * 100) + '</b></label>'; }).join('') + '</div>' +
       '<button class="btn" data-a="full">Fullscreen</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '<button class="btn danger" data-a="quit">' + (this.quitArmed ? 'Confirm: abandon' : 'Abandon march') + '</button>' +
@@ -164,7 +70,7 @@
     }
     this.mhandlers = {
       close: function () { self.quitArmed = false; self.closeModal(); },
-      squad: function () { self.quitArmed = false; self.sq.tab = 'units'; self.renderSquad(); },
+      effects: function () { self.quitArmed = false; self.openEffects(); },
       help: function () { self.quitArmed = false; self.openHelp(); },
       sound: function () { A.init(); A.setOn(!A.on); self.cache = {}; self.openPause(); },
       full: function () { self.fullscreen(); },
@@ -211,13 +117,13 @@
     const key = [['heart', 'health'], ['hourglass', 'attack every'], ['arrow', 'range'], ['dagger', 'melee'], ['shield', 'armor'], ['boot', 'speed'], ['skull', 'kills']].map(function (p) { return ii(p[0]) + p[1]; }).join(' &middot; ');
     this.el.modal.innerHTML = '<div class="panel"><div class="phead"><h2>How to Play</h2></div><div class="pbody"><div class="help">' +
       sect('arrow', 'The march', ['The column marches north on its own, and <b>halts to fight</b>.', 'Foes come from ahead and both flanks, unannounced.', 'Each road ends at a guardian or a lord. Then a stop.', 'Foes grow stronger every road, whether you do or not.']) +
-      sect('flask', 'Backpack', ['<b>Any item, any time</b>: click it, or drag it onto the field or the squad.', 'Drag a healing item onto a soldier or its portrait to treat that one.', 'Edge: <span style="color:var(--road)">green</span> lasts to the next stop, <span style="color:var(--now)">blue</span> works at once.', 'Glowing: in effect. Dim: not now. Up to 5 per pocket.', 'Sold at stops only, never found.']) +
+      sect('flask', 'Backpack', ['<b>Any item, any time</b>: click it, or drag it onto the field or the squad.', 'Drag a healing item onto a soldier or its portrait to treat that one.', 'Glowing: in effect. Dim: not now. Up to 5 per pocket.', 'Sold at stops only, never found.']) +
       sect('person', 'Posts', ['Out of battle, drag a soldier to a post. Drop on a soldier to swap.', 'In battle the ranks are locked.']) +
       sect('heart', 'Wounds', ['Health returns after a battle. ' + ii('drop') + '<b>Scars</b> cut max health until mended.', 'Struck down: rises after the battle, badly scarred.', 'Struck down at 60% scars (red edge): <b>dies</b>.', 'Mend at healers, camps and sanctuaries, or with items.']) +
       sect('coin', 'Stops', ['Wares and recruits hang at the sides; roads are the signs.', 'Click once to look, again to buy, hire or go.', 'Dots on a sign: danger. More danger, more gold.', 'Sell a soldier from its card.']) +
-      sect('star', 'Growing', ['No levels: hire, temper at forges, gather relics.', '<b>Renown</b> adds squad places, up to 15: champion 1, guardian 2, lord 4.', 'Rare relics and pacts go beyond, up to 24.', 'Pacts and investments: pay now, gain later.']) +
+      sect('star', 'Growing', ['No levels: hire, and gather relics.', '<b>Renown</b> adds squad places, up to 15: champion 1, guardian 2, lord 4.', 'Rare relics and pacts go beyond, up to 24.', 'Pacts and investments: pay now, gain later.']) +
       sect('swords', 'Boosts', [ii('swords') + '<b>Attack damage</b>: attacks and weapon abilities.', ii('spark') + '<b>Spell power</b>: spells and heals. Plain <b>damage</b>: everything.', ii('bolt') + '<b>Attack speed</b>: attacks only, not abilities.', 'Crits and life steal: never spells. Ranged hits steal half.', 'Cards tag each ability ' + ii('swords') + 'or ' + ii('spark') + 'by what it uses.']) +
-      sect('scroll', 'Controls', ['<kbd>Space</kbd> pause &middot; <kbd>F</kbd> speed &middot; <kbd>Tab</kbd> warband', '<kbd>D</kbd> damage &middot; <kbd>M</kbd> mute &middot; <kbd>Esc</kbd> menu', 'Click any unit to see all about it.', 'Its card: ' + key + '.']) +
+      sect('scroll', 'Controls', ['<kbd>Space</kbd> pause &middot; <kbd>F</kbd> speed &middot; <kbd>Tab</kbd> in effect', '<kbd>D</kbd> damage &middot; <kbd>M</kbd> mute &middot; <kbd>Esc</kbd> menu', 'Click any unit to see all about it.', 'Its card: ' + key + '.']) +
       '</div></div><div class="pfoot"><span class="sp"></span><button class="btn primary" data-a="close">Onward</button></div></div>';
     this.mhandlers = { close: function () { self.closeModal(); } };
   };
@@ -257,12 +163,22 @@
     list.forEach(function (w, i) {
       let us = '';
       for (const id of w.units) us += '<div class="wbu"><img alt="" src="' + pic(id) + '"><b>' + G.UNITS[id].name + '</b></div>';
-      h += '<div class="wbx" data-a="wb" data-i="' + i + '"><div class="wb">' + us + '<div class="wbg">' + coin(w.gold) + '</div></div></div>';
+      h += '<div class="wbx" data-a="wb" data-i="' + i + '"><div class="wb">' + us + '<div class="wbg"><span class="g">+<i class="coin"></i>' + w.gold + '</span></div></div></div>';
     });
     h += '</div></div><div class="pfoot"><button class="btn" data-a="back">Back</button><span class="sp"></span></div></div>';
     this.el.menu.innerHTML = h;
     this.handlers = {
-      wb: function (i) { self.seed = seed; self.startRun(list[i]); },
+      // the screen fades to white, the march begins behind it, and it fades back in on the squad (see sim.intro)
+      wb: function (i) {
+        if (self.starting) return;
+        const f = self.el.fade; self.starting = true;
+        f.classList.add('white', 'on');
+        setTimeout(function () {
+          self.seed = seed; self.startRun(list[i]);
+          f.classList.add('slow'); f.classList.remove('on');
+          setTimeout(function () { f.classList.remove('white', 'slow'); self.starting = false; }, 1100);
+        }, 620);
+      },
       back: function () { self.showMenu(); },
     };
   };

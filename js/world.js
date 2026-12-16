@@ -33,7 +33,7 @@
   G.ROAD_MODS = {
     ambush: { name: 'Ambush Alley', desc: 'Every attack comes from the flanks.' },
     narrow: { name: 'Narrow Pass', desc: 'Enemies can only come from ahead.' },
-    night: { name: 'Night March', desc: 'Enemies move 20% faster. +25% gold.' },
+    night: { name: 'Night March', desc: 'The road is marched in the dark.' },
     fog: { name: 'Fogbound', desc: 'All ranged attacks have 25% less range.' },
     horde: { name: 'Teeming', desc: 'Swarms of lesser foes.' },
     giants: { name: 'Big Game', desc: 'Fewer enemies, but every warband is led by a champion.' },
@@ -187,6 +187,12 @@
       this.formUp();
       this.snapToSlots();
       this.startLeg({ danger: 1, mod: null, poi: 'merchant', known: true });
+      // the opening: the view starts close on the squad as it steps off and eases out to the march view (sim.intro);
+      // the first warband waits until a few seconds after that (introHold)
+      const sim = this.sim; let sy = 0;
+      for (const u of this.run.roster) sy += u.y;
+      sim.intro = { t: 0, hold: 1.2, dur: 2.6, z0: 2.1, p0: this.run.roster.length ? sy / this.run.roster.length - (sim.anchor.y - CFG.ANCHOR_SY + CFG.H / 2) : 0 };
+      this.introHold = sim.intro.hold + sim.intro.dur + 3;
       this.fire('start');
     }
     snapToSlots() {
@@ -371,7 +377,7 @@
       // gold: spread the leg's purse over everything that was built
       let sum = 0;
       for (const w of leg.waves) for (const g of w.groups) for (const s of g.units) sum += G.ENEMIES[s.type].cost * (s.champ ? BAL.CHAMP_COST : 1);
-      leg.goldPer = BAL.gold(n) * BAL.DANGER_GOLD[road.danger] * (road.mod === 'night' ? 1.25 : 1) * (run.mods.comet > 0 ? 1.5 : 1) / Math.max(1, sum);
+      leg.goldPer = BAL.gold(n) * BAL.DANGER_GOLD[road.danger] * (run.mods.comet > 0 ? 1.5 : 1) / Math.max(1, sum);
     }
     pickUnits(pool, classes, budget, out) {
       const rng = this.run.rng;
@@ -472,7 +478,6 @@
       const order = g.units.map((s, i) => i).sort((a, b) => rowOf(defs[a]) - rowOf(defs[b]));
       const rows = [[], [], []];
       for (const i of order) rows[rowOf(defs[i])].push(i);
-      const night = leg.road.mod === 'night' ? 1.2 : 1;
       const cx = g.side === 'top' ? CFG.W / 2 + rng.range(-200, 200) : 0;
       const cy = an.y + rng.range(-290, -70);
       for (let r = 0; r < 3; r++) {
@@ -493,7 +498,6 @@
           if (s.champ) o.champ = G.AFFIXES.find(a => a.id === s.champ);
           if (s.boss) { o.hpMul *= leg.bossHp || 1; o.dmgMul *= leg.bossDmg || 1; o.grp = null; x = CFG.W / 2; y = sim.spawnTop() - 190; }
           const u = sim.spawnEnemy(s.type, x, y, o);
-          if (night > 1) { u.spdBonus = night; sim.recalc(u); }
           u.goldVal = d.cost * (s.champ ? BAL.CHAMP_COST : 1) * leg.goldPer;
           if (s.boss) { leg.bossUnit = u; this.fire('boss', u); }
           if (s.champ) { if (w.guard && !leg.guardUnit) leg.guardUnit = u; this.fire('champion', u, w); }
@@ -604,6 +608,7 @@
       const sim = this.sim, run = this.run, leg = this.leg;
       sim.step(dt);
       run.time += dt;
+      if (this.introHold > 0) this.introHold -= dt;
       if (sim.moved > 0) { leg.dist += sim.moved; run.dist += sim.moved; }
       // One battle at a time. A warband is sprung by distance, but never while another battle is still being fought,
       // and never within a few seconds of the field being cleared - time to redress the ranks and dig through the
@@ -618,7 +623,7 @@
       if (hale) for (const u of sim.units) if (u.team === 0 && !u.dead && !u.summon && !u.noRegen && u.hp < u.maxHp * 0.995) { hale = false; break; }
       sim.quick = hale ? BAL.QUICK_MARCH : 1;
       for (let i = 0; i < leg.waves.length; i++) { const w = leg.waves[i]; if (w.triggered && !w.spawned) { busy = true; break; } }
-      const hold = busy || sim.calmT < (atEnd ? 1.5 : BAL.MIN_CALM);
+      const hold = busy || this.introHold > 0 || sim.calmT < (atEnd ? 1.5 : BAL.MIN_CALM);
       let allSpawned = true;
       for (let i = 0; i < leg.waves.length; i++) {
         const w = leg.waves[i];

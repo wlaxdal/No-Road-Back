@@ -140,7 +140,7 @@
       const list = G.CONS_IDS.map(function (id) { return G.CONSUMABLES[id]; }).filter(function (c) { return c.cat === cat; });
       return [C.name, list.map(function (c) { return card(C.col, (G.ItemArt ? G.ItemArt.img(c.id, 34) + ' ' : '') + esc(c.name), c.id, c.tag + ' &middot; ' + c.price + ' gold', '<div class="tx">' + esc(c.desc) + '</div>'); })];
     });
-    section('items', 'Items', 'Sold at trading posts, forges (supplies that last a road), healer tents (what protects) and war shrines (what kills); carried in the backpack and usable at any time on the march. Prices are base prices (40% cheaper at the start, rising to 7% dearer a road from road 8 on).', groups);
+    section('items', 'Items', 'Sold at trading posts, healer tents (what protects) and war shrines (what kills); carried in the backpack and usable at any time on the march. Prices are base prices (40% cheaper at the start, rising to 7% dearer a road from road 8 on).', groups);
   })();
 
   // ---------------- relics

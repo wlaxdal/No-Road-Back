@@ -17,7 +17,6 @@
     s_merchant: { label: 'Arrive: merchant', grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { for (let i = 0; i < 3; i++) A.metal(3000 + i * 400, 0.08, 0.03, i * 0.07); [523, 659, 784, 1047].forEach(function (f, i) { A.tone(f, 0.22, 'triangle', 0.08, 0, 0.22 + i * 0.09); }); } },
     s_healer: { label: 'Arrive: healer', grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { A.metal(523, 1.2, 0.07, 0, 1); A.metal(784, 1.2, 0.06, 0.25, 1); A.tone(262, 0.9, 'sine', 0.06, 0, 0.1); } },
     s_camp: { label: 'Arrive: camp', grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { A.sweep(0.5, 0.08, 300, 1500, 'bandpass', 0, 0.8); for (let i = 0; i < 4; i++) A.noise(0.02, 0.06, 3500 + Math.random() * 2000, 'highpass', 0.1 + i * 0.09); [196, 247, 294].forEach(function (f, i) { A.tone(f, 0.6, 'triangle', 0.09, 0, 0.2 + i * 0.16); }); } },
-    s_smith: { label: 'Arrive: smith', grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { A.metal(1150, 0.35, 0.09); A.noise(0.03, 0.12, 3000, 'highpass'); A.metal(1150, 0.35, 0.07, 0.3); A.noise(0.03, 0.1, 3000, 'highpass', 0.3); A.tone(147, 0.7, 'triangle', 0.1, 0, 0.3); } },
     s_apothecary: { label: 'Arrive: apothecary', grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { for (let i = 0; i < 4; i++) { const f = 350 + Math.random() * 400; A.tone(f, 0.05, 'sine', 0.07, f * 1.8, i * 0.07); } [880, 1047, 1319].forEach(function (f, i) { A.tone(f, 0.3, 'sine', 0.06, 0, 0.3 + i * 0.1); }); } },
     s_shrine: { label: 'Arrive: shrine', grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { A.metal(440, 1.6, 0.08, 0, 1); A.metal(660, 1.4, 0.05, 0.3, 1); A.sweep(0.8, 0.04, 3000, 8000, 'highpass', 0.2); } },
     s_altar: { label: 'Arrive: dark altar', grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { A.tone(110, 1.1, 'sawtooth', 0.07, 104); A.tone(156, 1.1, 'sine', 0.07, 150, 0.1); A.sweep(0.9, 0.05, 2500, 900, 'bandpass', 0.1, 7); } },
@@ -52,6 +51,74 @@
     ui_road: { label: 'A road taken', grp: 'Interface', pv: 0, max: 1, flat: 1, fn: function (A) { for (let i = 0; i < 3; i++) A.noise(0.05, 0.14, 500, 'lowpass', i * 0.14); A.tone(294, 0.2, 'triangle', 0.07, 0, 0.1); A.tone(440, 0.4, 'triangle', 0.07, 0, 0.3); } },
     ui_drop: { label: 'A soldier takes a post', grp: 'Interface', pv: 0.08, max: 2, flat: 1, fn: function (A) { A.tone(200, 0.05, 'sine', 0.14, 120); A.noise(0.02, 0.06, 1500, 'bandpass'); } },
     relic: { label: 'A relic claimed', grp: 'Interface', pv: 0, max: 1, flat: 1, fn: function (A) { [392, 494, 587, 784, 988].forEach(function (f, i) { A.tone(f, 0.4, 'triangle', 0.08, 0, i * 0.1); }); A.metal(784, 1.6, 0.06, 0.5, 1); A.sweep(1.0, 0.04, 3000, 9000, 'highpass', 0.3); } },
+    // ---- a choice made at a stop, each with its own picture on the field (stopfx.js) or coins flying in the panels
+    st_pact: { label: 'A pact is sworn', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, rev: 0.4, fn: function (A) {
+      A.rise = 1; A.sweep(0.5, 0.08, 300, 1800, 'bandpass', 0, 2); A.rise = 0;                 // a breath drawn in
+      A.tone(55, 1.6, 'sawtooth', 0.05, 50, 0.45); A.tone(58.3, 1.6, 'sawtooth', 0.045, 52, 0.45);    // a low grinding second
+      A.note('choir', 207.65, 0.45, 1.0, 0.05); A.note('choir', 220, 0.45, 1.0, 0.04);
+      A.hit('timp', 0.48, 0.3); A.metal(146.8, 1.4, 0.05, 0.5, 1);                             // the mark goes in
+      A.sweep(1.2, 0.05, 3000, 600, 'bandpass', 0.55, 6); } },                                  // and a whisper falls away
+    st_sacrifice: { label: 'A life given', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, rev: 0.5, fn: function (A) {
+      A.hit('kick', 0, 0.3); A.hit('kick', 0.32, 0.24);                                         // a heartbeat, the last
+      A.metal(98, 2.6, 0.09, 0.62, 1); A.tone(73.4, 2.0, 'sine', 0.08, 0, 0.62);               // a deep gong
+      A.note('choir', 293.66, 0.7, 1.4, 0.05); A.note('choir', 349.23, 0.75, 1.3, 0.04); A.note('choir', 440, 0.8, 1.2, 0.035);
+      A.sweep(1.6, 0.06, 200, 2400, 'bandpass', 0.6, 1.5); } },                                 // the red light runs out over the squad
+    st_blood: { label: 'Blood offered', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, rev: 0.35, fn: function (A) {
+      for (let i = 0; i < 4; i++) A.noise(0.12, 0.05, 1600 + i * 300, 'bandpass', i * 0.07, 2);   // palms opened, one after another
+      A.hit('kick', 0.3, 0.22); A.hit('kick', 0.52, 0.18);
+      A.note('pad', 146.83, 0.3, 1.2, 0.05); A.note('pad', 174.61, 0.3, 1.2, 0.04);
+      A.metal(587, 1.2, 0.04, 0.7, 1); } },
+    st_bless: { label: 'A blessing descends', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, rev: 0.5, fn: function (A) {
+      A.rise = 1; A.sweep(0.6, 0.05, 1500, 6000, 'highpass', 0, 0.7); A.rise = 0;
+      [392, 494, 587, 784].forEach(function (f, i) { A.note('choir', f, 0.05 + i * 0.06, 1.1 - i * 0.06, 0.035); });
+      A.metal(1568, 1.4, 0.035, 0.3, 1); A.metal(2093, 1.2, 0.025, 0.42, 1); } },
+    st_mend: { label: 'Healing light', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, rev: 0.45, fn: function (A) {
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) { A.note('pluck', f, i * 0.07, 0.5, 0.05); });   // a harp run
+      A.note('choir', 523.25, 0.1, 1.0, 0.03); A.note('choir', 659.25, 0.1, 1.0, 0.025);
+      A.metal(2093, 1.0, 0.025, 0.4, 1); } },
+    st_tithe: { label: 'Gold offered at a shrine', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, rev: 0.45, fn: function (A) {
+      for (let i = 0; i < 6; i++) A.metal(2600 + (i % 3) * 500, 0.12, 0.03, i * 0.06);          // coins into the bowl
+      A.metal(330, 1.6, 0.05, 0.42, 1); A.metal(495, 1.4, 0.035, 0.46, 1);                      // the shrine's bell
+      A.note('choir', 392, 0.5, 0.9, 0.03); A.note('choir', 587.33, 0.55, 0.85, 0.025); } },
+    st_coins: { label: 'Gold received', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, fn: function (A) {
+      for (let i = 0; i < 8; i++) A.metal(2800 + ((i * 7) % 5) * 320, 0.1, 0.03, i * 0.045 + (i % 2) * 0.012);
+      A.noise(0.12, 0.05, 500, 'lowpass', 0.42); A.tone(196, 0.16, 'triangle', 0.05, 150, 0.42); } },     // the purse swallows it
+    st_invest: { label: 'Gold invested', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, fn: function (A) {
+      for (let i = 0; i < 6; i++) A.metal(3000 - i * 180, 0.1, 0.028, i * 0.05);               // counted out, coin by coin
+      for (let i = 0; i < 5; i++) A.sweep(0.07, 0.03, 3500, 5200, 'bandpass', 0.38 + i * 0.075, 3);     // the clerk's quill
+      A.noise(0.09, 0.09, 260, 'lowpass', 0.8); A.tone(110, 0.14, 'sine', 0.08, 70, 0.8); } },     // and his stamp
+    st_borrow: { label: 'Gold borrowed', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, fn: function (A) {
+      for (let i = 0; i < 7; i++) A.metal(2400 + ((i * 5) % 4) * 380, 0.1, 0.028, i * 0.05);
+      A.note('pad', 98, 0.35, 1.1, 0.05); A.note('pad', 103.83, 0.35, 1.1, 0.04);              // something owed
+      A.noise(0.1, 0.06, 500, 'lowpass', 0.4); } },
+    st_payout: { label: 'An investment pays out', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, fn: function (A) {
+      A.metal(2349, 0.5, 0.05, 0, 1); A.metal(3136, 0.6, 0.04, 0.08, 1);
+      for (let i = 0; i < 12; i++) A.metal(2600 + ((i * 7) % 6) * 260, 0.1, 0.026, 0.12 + i * 0.05);
+      [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { A.tone(f, 0.25, 'triangle', 0.06, 0, 0.15 + i * 0.08); }); } },
+    st_debt: { label: 'A debt collected', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, fn: function (A) {
+      for (let i = 0; i < 6; i++) A.metal(3000 - i * 260, 0.1, 0.028, i * 0.06);
+      A.tone(220, 0.5, 'triangle', 0.05, 110, 0.35); A.noise(0.14, 0.06, 300, 'lowpass', 0.4); } },
+    st_warhorn: { label: 'A war horn', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, rev: 0.4, fn: function (A) {
+      A.note('brass', 110, 0, 0.9, 0.09); A.note('brass', 164.81, 0.05, 0.85, 0.05); A.note('brass', 146.83, 0.95, 0.6, 0.08);
+      A.hit('timp', 0, 0.3); A.hit('timp', 0.95, 0.3); A.hit('snare', 1.1, 0.15); A.hit('snare', 1.2, 0.15); } },
+    st_eat: { label: 'A meal by the fire', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, fn: function (A) {
+      for (let i = 0; i < 14; i++) A.noise(0.03, 0.03 + Math.random() * 0.03, 2500 + Math.random() * 3000, 'bandpass', Math.random() * 1.2, 4);   // the fire crackles
+      A.noise(1.3, 0.03, 400, 'lowpass', 0);
+      A.metal(1800, 0.2, 0.03, 0.2); A.metal(1650, 0.2, 0.025, 0.42);                          // a spoon on a bowl
+      [261.63, 329.63, 392].forEach(function (f, i) { A.note('flute', f, 0.3 + i * 0.12, 0.7, 0.03); }); } },
+    st_drill: { label: 'A drill', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, fn: function (A) {
+      for (let i = 0; i < 3; i++) {
+        const t = i * 0.28;
+        A.noise(0.08, 0.06, 900, 'bandpass', t, 3);                                             // "hup!"
+        A.metal(1200 + i * 90, 0.35, 0.06, t + 0.14); A.metal(1700 + i * 70, 0.3, 0.04, t + 0.15);    // steel on steel
+        A.hit('snare', t + 0.14, 0.1);
+      }
+      A.hit('timp', 0.84, 0.28); } },
+    st_meditate: { label: 'Meditation', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, rev: 0.6, fn: function (A) {
+      A.metal(196, 3.2, 0.06, 0, 1); A.metal(294, 2.6, 0.04, 0.9, 1);                          // two singing bowls
+      A.rise = 1; A.sweep(1.4, 0.03, 400, 1200, 'bandpass', 0, 2); A.rise = 0;                  // a long breath in
+      A.sweep(1.6, 0.025, 1200, 300, 'bandpass', 1.4, 2);                                       // and out
+      A.note('choir', 196, 0.2, 2.0, 0.02); } },
     // ---- the world: small sounds that come and go on the ambience bus
     a_bird: { label: 'Songbird', grp: 'World: creatures and the land', bus: 'amb', pv: 0.2, max: 2, fn: function (A) { const n = 2 + (Math.random() * 3 | 0), f = 2400 + Math.random() * 1200; for (let i = 0; i < n; i++) A.tone(f * (1 + (i % 2) * 0.12), 0.06, 'sine', 0.045, f * 1.3, i * 0.09); } },
     a_bird2: { label: 'Warbler', grp: 'World: creatures and the land', bus: 'amb', pv: 0.15, max: 2, fn: function (A) { const f = 1800 + Math.random() * 600; A.tone(f, 0.12, 'sine', 0.04, f * 1.5); A.tone(f * 1.5, 0.1, 'sine', 0.04, f, 0.13); A.tone(f * 1.2, 0.16, 'sine', 0.035, f * 1.6, 0.26); } },
@@ -88,6 +155,12 @@
     hz_gas: { label: 'Incoming: marsh gas', grp: 'World: the land strikes', pv: 0.08, max: 2, fn: function (A) { const d = A.arg || 1.5; A.rise = 1; A.tone(500, d, 'sine', 0.06, 220); A.sweep(d, 0.1, 1200, 600, 'bandpass', 0, 5); A.rise = 0; } },
     hz_grave: { label: 'Incoming: restless skull', grp: 'World: the land strikes', pv: 0.08, max: 2, fn: function (A) { const d = A.arg || 1.8; A.rise = 1; A.tone(900, d, 'sine', 0.06, 300); A.tone(1350, d, 'sine', 0.03, 450); A.rise = 0; } },
     hz_rift: { label: 'Incoming: shard of sky', grp: 'World: the land strikes', pv: 0.06, max: 2, fn: function (A) { const d = A.arg || 1.5; A.rise = 1; A.tone(800, d, 'sawtooth', 0.04, 120); A.tone(840, d, 'sawtooth', 0.03, 126); A.sweep(d, 0.1, 4000, 500, 'bandpass', 0, 3); A.rise = 0; } },
+    hz_spores: { label: 'Incoming: spore puffball', grp: 'World: the land strikes', pv: 0.08, max: 2, fn: function (A) { const d = A.arg || 1.5; A.rise = 1; A.sweep(d, 0.08, 500, 1300, 'bandpass', 0, 1.2); A.tone(240, d, 'sine', 0.035, 170); A.rise = 0; for (let i = 0; i < 4; i++) A.sweep(0.22, 0.045, 1500, 600, 'bandpass', d * (0.1 + i * 0.22), 1.5); } },
+    hz_grassfire: { label: 'Incoming: burning tumbleweed', grp: 'World: the land strikes', pv: 0.06, max: 2, fn: function (A) { const d = A.arg || 1.6; A.rise = 1; A.sweep(d, 0.13, 300, 1400, 'bandpass', 0, 0.7); A.rise = 0; for (let i = 0; i < 10; i++) A.noise(0.02, 0.04 + Math.random() * 0.05, 2500 + Math.random() * 3000, 'highpass', d * Math.sqrt(Math.random())); } },
+    hz_wards: { label: 'Incoming: ward-stone', grp: 'World: the land strikes', pv: 0.06, max: 2, fn: function (A) { const d = A.arg || 1.8; A.rise = 1; A.tone(520, d, 'sine', 0.035, 1040); A.tone(784, d, 'triangle', 0.016, 1568); A.sweep(d, 0.05, 2000, 5000, 'bandpass', 0, 6); A.rise = 0; A.note('glass', 1318.5, d * 0.55, 0.5, 0.03); A.note('glass', 1568, d * 0.8, 0.5, 0.03); } },
+    hz_sinkhole: { label: 'Incoming: dust devil', grp: 'World: the land strikes', pv: 0.08, max: 2, fn: function (A) { const d = A.arg || 1.7; A.rise = 1; A.sweep(d, 0.1, 1500, 3800, 'bandpass', 0, 1.5); A.sweep(d, 0.06, 300, 700, 'bandpass', 0, 1); A.rise = 0; for (let i = 0; i < 5; i++) A.sweep(d / 5 + 0.08, 0.04, 3200, 1400, 'bandpass', i * d / 5, 4); } },
+    hz_lightning: { label: 'Incoming: ball lightning', grp: 'World: the land strikes', pv: 0.06, max: 2, fn: function (A) { const d = A.arg || 1.5; A.rise = 1; A.tone(100, d, 'sawtooth', 0.035, 200); A.tone(104, d, 'square', 0.015, 208); A.sweep(d, 0.05, 1800, 6000, 'bandpass', 0, 5); A.rise = 0; for (let i = 0; i < 6; i++) A.noise(0.015, 0.05, 5000, 'highpass', Math.random() * d); } },
+    hz_glamour: { label: 'Incoming: fey moth', grp: 'World: the land strikes', pv: 0.1, max: 2, fn: function (A) { const d = A.arg || 1.6; A.rise = 1; A.tone(1320, d, 'sine', 0.022, 1580); A.tone(1335, d, 'sine', 0.022, 1600); A.rise = 0; A.note('bell', 1760, d * 0.35, 0.6, 0.025); A.note('bell', 2093, d * 0.65, 0.6, 0.022); for (let i = 0; i < 4; i++) A.sweep(0.12, 0.025, 4000, 2500, 'bandpass', d * (0.15 + i * 0.2), 5); } },
     // ---- explosions, one for each family of blast
     bfire: { label: 'Blast: fire', grp: 'Explosions', pv: 0.08, max: 3, fn: function (A) { A.noise(0.45, 0.4, 700, 'lowpass'); A.sweep(0.35, 0.14, 2500, 300, 'bandpass'); A.tone(95, 0.3, 'sine', 0.3, 38); for (let i = 0; i < 4; i++) A.noise(0.03, 0.08, 3000 + Math.random() * 2000, 'highpass', 0.08 + i * 0.07 + Math.random() * 0.03); } },
     bslam: { label: 'Blast: ground slam', grp: 'Explosions', pv: 0.08, max: 3, fn: function (A) { A.tone(70, 0.35, 'sine', 0.4, 28); A.noise(0.25, 0.3, 300, 'lowpass'); for (let i = 0; i < 3; i++) A.noise(0.04, 0.1, 1200 + Math.random() * 800, 'bandpass', 0.06 + i * 0.06, 2); } },
@@ -99,6 +172,12 @@
     bsplash: { label: 'Blast: acid or gas', grp: 'Explosions', pv: 0.1, max: 3, fn: function (A) { A.noise(0.25, 0.22, 900, 'lowpass'); for (let i = 0; i < 4; i++) { const f = 300 + Math.random() * 500; A.tone(f, 0.05, 'sine', 0.08, f * 2, 0.04 + i * 0.05); } A.sweep(0.3, 0.08, 1500, 5000, 'bandpass', 0.05, 2); } },
     bweb: { label: 'Blast: web', grp: 'Explosions', pv: 0.1, max: 3, fn: function (A) { A.sweep(0.18, 0.12, 3000, 800, 'bandpass', 0, 2); A.tone(500, 0.12, 'triangle', 0.06, 250); A.noise(0.08, 0.1, 500, 'lowpass'); } },
     btime: { label: 'Blast: time', grp: 'Explosions', pv: 0.04, max: 2, fn: function (A) { A.tone(880, 0.5, 'sine', 0.07, 440); A.tone(1320, 0.5, 'sine', 0.05, 660, 0.05); A.metal(1200, 0.5, 0.04, 0, 1); A.sweep(0.5, 0.05, 6000, 800, 'bandpass', 0, 4); } },
+    bspore: { label: 'Blast: spores', grp: 'Explosions', pv: 0.1, max: 3, fn: function (A) { A.noise(0.35, 0.26, 450, 'lowpass'); A.tone(130, 0.25, 'sine', 0.16, 70); A.sweep(0.6, 0.07, 700, 2600, 'bandpass', 0.06, 1.2); for (let i = 0; i < 3; i++) A.sweep(0.25, 0.04, 1800, 700, 'bandpass', 0.15 + i * 0.12, 1.5); } },
+    bgrass: { label: 'Blast: grass fire', grp: 'Explosions', pv: 0.08, max: 3, fn: function (A) { A.sweep(0.3, 0.22, 180, 900, 'bandpass', 0, 0.7); A.noise(0.6, 0.22, 800, 'lowpass', 0.03); A.tone(75, 0.35, 'sine', 0.25, 38); for (let i = 0; i < 7; i++) A.noise(0.025, 0.07, 2500 + Math.random() * 3000, 'highpass', 0.1 + i * 0.09 + Math.random() * 0.05); } },
+    bward: { label: 'Blast: ward-stone', grp: 'Explosions', pv: 0.08, max: 2, fn: function (A) { A.noise(0.16, 0.3, 1600, 'bandpass', 0, 0.8); A.tone(90, 0.25, 'sine', 0.22, 45); for (let i = 0; i < 5; i++) A.noise(0.03, 0.1, 1800 + Math.random() * 2200, 'bandpass', 0.03 + i * 0.05, 3); A.metal(1320, 0.7, 0.05, 0.02, true); A.tone(2640, 0.4, 'sine', 0.025, 2600, 0.05); } },
+    bsink: { label: 'Blast: sinkhole', grp: 'Explosions', pv: 0.06, max: 2, fn: function (A) { A.tone(52, 0.8, 'sine', 0.35, 26); A.noise(0.7, 0.26, 240, 'lowpass'); A.sweep(0.9, 0.1, 4000, 1200, 'bandpass', 0.08, 1.5); A.sweep(0.5, 0.06, 900, 300, 'bandpass', 0.3, 1); } },
+    bbolt: { label: 'Blast: lightning', grp: 'Explosions', pv: 0.06, max: 2, fn: function (A) { A.noise(0.07, 0.5, 3500, 'highpass'); A.noise(0.14, 0.32, 1400, 'bandpass', 0.015, 0.7); A.tone(58, 0.9, 'sine', 0.3, 30, 0.04); A.noise(1.1, 0.24, 180, 'lowpass', 0.06); for (let i = 0; i < 3; i++) A.noise(0.02, 0.1, 6000, 'highpass', 0.03 + i * 0.04); } },
+    bglamour: { label: 'Blast: glamour', grp: 'Explosions', pv: 0.1, max: 3, fn: function (A) { A.tone(700, 0.1, 'sine', 0.12, 1500); A.noise(0.1, 0.12, 2500, 'bandpass', 0, 1); for (let i = 0; i < 7; i++) { const f = 1800 + Math.random() * 2600; A.tone(f, 0.14, 'sine', 0.03, f * 1.02, 0.04 + i * 0.045); } A.note('bell', 1568, 0.05, 0.7, 0.03); A.note('bell', 2093, 0.1, 0.7, 0.025); } },
     rumble: { label: 'A big blast: the deep part underneath', grp: 'Explosions', pv: 0.06, max: 2, fn: function (A) { A.tone(48, 0.8, 'sine', 0.4, 24); A.noise(0.8, 0.3, 220, 'lowpass'); } },
     beamup: { label: 'A beam gathers', grp: 'Explosions', pv: 0.05, max: 2, fn: function (A) { A.tone(180, 0.9, 'sawtooth', 0.05, 900); A.sweep(0.9, 0.06, 500, 5000, 'bandpass', 0, 3); } },
     // ---- abilities
@@ -129,10 +208,6 @@
     i_holywater: { label: 'Holy Water', grp: 'Items: in battle', pv: 0.02, max: 2, flat: 1, fn: function (A) { A.noise(0.2, 0.16, 2500, 'bandpass', 0, 1); A.sweep(0.25, 0.08, 1500, 5000, 'bandpass', 0.03, 2); A.metal(880, 0.9, 0.08, 0.25, 1); A.tone(1320, 0.6, 'sine', 0.05, 0, 0.25); } },
     i_bandage: { label: 'Bandages and field kits', grp: 'Items: in camp', pv: 0.05, max: 2, flat: 1, fn: function (A) { A.sweep(0.22, 0.1, 1500, 4000, 'bandpass', 0, 1.5); A.sweep(0.22, 0.09, 1800, 4500, 'bandpass', 0.2, 1.5); A.tone(523, 0.2, 'sine', 0.06, 0, 0.36); } },
     i_elixir: { label: 'Elixir of Purity', grp: 'Items: in camp', pv: 0.03, max: 2, flat: 1, fn: function (A) { for (let i = 0; i < 5; i++) { const f = 400 + Math.random() * 500; A.tone(f, 0.05, 'sine', 0.07, f * 1.8, i * 0.06); } A.metal(1047, 0.6, 0.06, 0.32, 1); } },
-    i_whetstone: { label: 'Whetstones', grp: 'Items: in camp', pv: 0.05, max: 2, flat: 1, fn: function (A) { A.sweep(0.2, 0.12, 3000, 6500, 'bandpass', 0, 6); A.sweep(0.2, 0.12, 3200, 7000, 'bandpass', 0.26, 6); A.metal(2600, 0.3, 0.05, 0.5); } },
-    i_rivets: { label: 'Armor Rivets', grp: 'Items: in camp', pv: 0.05, max: 2, flat: 1, fn: function (A) { for (let i = 0; i < 3; i++) { A.metal(900, 0.12, 0.08, i * 0.16); A.tone(140, 0.05, 'sine', 0.16, 80, i * 0.16); } } },
-    i_rations: { label: 'Hearty Rations', grp: 'Items: in camp', pv: 0.03, max: 2, flat: 1, fn: function (A) { for (let i = 0; i < 3; i++) A.noise(0.04, 0.12, 900 + Math.random() * 400, 'bandpass', i * 0.11, 2); A.tone(330, 0.12, 'triangle', 0.08, 0, 0.36); A.tone(392, 0.2, 'triangle', 0.08, 0, 0.47); } },
-    i_swiftroot: { label: 'Swiftroot', grp: 'Items: in camp', pv: 0.04, max: 2, flat: 1, fn: function (A) { A.sweep(0.25, 0.14, 300, 900, 'lowpass', 0, 3); A.tone(100, 0.2, 'sine', 0.2, 70, 0.2); A.noise(0.1, 0.12, 500, 'lowpass', 0.2); } },
     // ---- melee, by what does the hitting
     slash: { label: 'Blade: sword or dagger slash', grp: 'Melee', pv: 0.09, max: 4, fn: function (A) { A.sweep(0.09, 0.12, 5200, 1800, 'bandpass', 0, 1.2); A.metal(1900, 0.12, 0.05); } },
     stab: { label: 'Point: spear or lance thrust', grp: 'Melee', pv: 0.09, max: 3, fn: function (A) { A.sweep(0.05, 0.1, 3000, 6000, 'bandpass', 0, 1.5); A.noise(0.045, 0.13, 900, 'lowpass', 0.02); } },
@@ -202,7 +277,8 @@
     giant: 'smash', golem: 'smash', tree: 'smash', cannon: 'smash', ballista: 'smash', beast: 'claw', claw: 'claw', spider: 'claw', wing: 'claw', dragon: 'claw', ghost: 'claw', bow: 'thud', xbow: 'thud', sling: 'thud', gun: 'thud', bomb: 'thud' };
   const MISSILE = { arrow: 'bow', bolt: 'xbow', ballista: 'xbow', stone: 'toss', boulder: 'toss', javelin: 'toss', thorn: 'toss', web: 'toss', shot: 'gun', shell: 'gun', bomb: 'gun', fire: 'sfire', fireball: 'sfire', vent: 'sfire', meteor: 'sfire',
     ice: 'sice', blizzard: 'sice', arcane: 'sarcane', orb: 'sarcane', rune: 'sarcane', note: 'sarcane', spark: 'sspark', shadow: 'sshadow', void: 'sshadow', rift: 'sshadow', grave: 'sshadow', holy: 'sholy', acid: 'sacid', gas: 'sacid' };
-  const BLAST = { fire: 'bfire', blast: 'bfire', meteor: 'bfire', vent: 'bfire', slam: 'bslam', frost: 'bfrost', blizzard: 'bfrost', roots: 'broots', holy: 'bholy', grave: 'bgrave', vortex: 'bvoid', rift: 'bvoid', acid: 'bsplash', gas: 'bsplash', web: 'bweb', time: 'btime' };
+  const BLAST = { fire: 'bfire', blast: 'bfire', meteor: 'bfire', vent: 'bfire', slam: 'bslam', frost: 'bfrost', blizzard: 'bfrost', roots: 'broots', holy: 'bholy', grave: 'bgrave', vortex: 'bvoid', rift: 'bvoid', acid: 'bsplash', gas: 'bsplash', web: 'bweb', time: 'btime',
+    spores: 'bspore', grassfire: 'bgrass', wards: 'bward', sinkhole: 'bsink', lightning: 'bbolt', glamour: 'bglamour' };
   const ABIL = { charge: 'acharge', warsong: 'awar', warcry: 'awar', bloodrage: 'awar', summon: 'asummon', roots: 'awhip', webshot: 'awhip', net: 'awhip', tongue: 'awhip', firerain: 'afire', meteor: 'afire', fireball: 'afire', breath: 'afire',
     dive: 'adash', backstab: 'adash', bladedance: 'adash', palm: 'adash', aimed: 'adash', volley: 'adash', heal: 'aheal', healpulse: 'aheal', chainheal: 'aheal', divine: 'aheal', consecrate: 'aheal', frost: 'afrost', nova: 'afrost', chain: 'sspark',
     vortex: 'adark', timewarp: 'adark', hex: 'adark', silence: 'adark', charm: 'adark', scream: 'adark', shieldwall: 'ashield', runeshield: 'ashield', acid: 'sacid', slam: null };
@@ -233,7 +309,7 @@
   };
   // what is heard at each kind of stop: name, seconds between
   const SITE = { recruit: ['p_murmur', 2.5, 'a_gear', 3, 'p_flag', 6], merchant: ['p_murmur', 2.2, 'p_coins', 4, 'p_cart', 11], healer: ['p_chime', 4, 'p_water', 2.5], camp: ['p_fire', 1.6, 'a_crackle', 2.4],
-    smith: ['p_anvil', 3.5, 'p_bellows', 5, 'p_quench', 13, 'a_crackle', 4], apothecary: ['p_bubble', 1.8, 'p_glass', 5, 'p_fire', 6], shrine: ['p_fire', 2.2, 'a_crackle', 3, 'p_anvil', 9, 'p_hum', 8], altar: ['p_darkhum', 5, 'a_whisper', 4],
+    apothecary: ['p_bubble', 1.8, 'p_glass', 5, 'p_fire', 6], shrine: ['p_fire', 2.2, 'a_crackle', 3, 'p_anvil', 9, 'p_hum', 8], altar: ['p_darkhum', 5, 'a_whisper', 4],
     lair: ['p_growl', 7, 'a_drip', 2.5], moneylender: ['p_coins', 3, 'p_quill', 4], event: [], sanctuary: ['p_hum', 5, 'p_chime', 5, 'a_bell', 14] };
   const STEP = { dirt: 'st_dirt', mud: 'st_mud', flag: 'st_stone', basalt: 'st_stone', snow: 'st_snow', warp: 'st_stone' };
   // ---------------- music ----------------

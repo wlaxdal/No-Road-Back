@@ -81,7 +81,6 @@
       if (this.mendUp()) return;
       if (leg.skirmish || leg.dist > leg.length * 0.5) return;
       const tough = leg.isBoss || leg.road.danger === 2 || g.bagCount() >= g.bagCap - 1;
-      if (tough && this.any(['whetstone', 'rivets', 'rations', 'swiftroot', 'contract'])) return;
     }
 
     // ---- stops
@@ -100,8 +99,6 @@
           this.housekeeping();
           const i = this.pickRoad(g.roads);
           const road = g.roads[i];
-          // supplies that last a stage are worth the most when opened before it begins
-          if (this.skill >= 1 && (road.boss || road.danger === 2)) { let k = 0; while (k++ < 6 && this.any(['whetstone', 'rivets', 'rations', 'swiftroot', 'contract'])) { /* open them all */ } }
           this.cool = 0;
           g.depart(i);
           return;
@@ -157,10 +154,6 @@
         case 'sanctuary': g.takeRelic(p, Math.floor(run.rng.next() * p.relics.length)); break;
         case 'recruit': this.recruit(p); break;
         case 'merchant': this.merchant(p); break;
-        case 'smith': {
-          this.shop(p);
-          break;
-        }
         case 'healer': {
           this.shop(p);
           break;
@@ -251,7 +244,7 @@
       const sc = this.avgScar(), full = g.headcount() / g.cap;
       const grave = run.roster.filter(u => u.scar >= 0.3).length;
       const shop = run.gold > 250 ? 1.2 : 0;        // gold to spare: the two stops that sell relics
-      const want = { recruit: full < 0.9 ? 3 : (run.gold > 150 ? 2 : 0.6), merchant: full < 0.9 ? 3 : run.gold > 110 ? 2 : 0.6, healer: (sc > 0.2 ? 3.5 : sc > 0.1 ? 1.5 : 0.2) + grave * 0.8, camp: (sc > 0.15 ? 3 : 1.6) + grave * 0.5, smith: run.gold > 160 ? 1.6 : 0.5,
+      const want = { recruit: full < 0.9 ? 3 : (run.gold > 150 ? 2 : 0.6), merchant: full < 0.9 ? 3 : run.gold > 110 ? 2 : 0.6, healer: (sc > 0.2 ? 3.5 : sc > 0.1 ? 1.5 : 0.2) + grave * 0.8, camp: (sc > 0.15 ? 3 : 1.6) + grave * 0.5, 
         shrine: 1.6, event: 1.4, altar: 1.2 + shop, lair: sc < 0.15 ? 1.8 : 0.3, moneylender: 1 + shop };
       let bi = 0, bs = -1e9;
       roads.forEach((r, i) => {

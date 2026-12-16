@@ -34,7 +34,7 @@
     let sig = '';
     const st = slots.map(function (id) {
       if (!id) { sig += '-,'; return null; }
-      const off = g.itemBlock(id), live = !!(run.stage[id] || sim.boons[id] > 0);
+      const off = g.itemBlock(id), live = !!(sim.boons[id] > 0);
       sig += id + (run.cons[id] || 0) + off + (live ? 'L' : '') + ',';
       return { off: off, live: live };
     });
@@ -44,7 +44,7 @@
     slots.forEach(function (id, i) {
       if (!id) { h += '<div class="cell none" data-slot="' + i + '"></div>'; return; }
       const c = G.CONSUMABLES[id], s = st[i];
-      h += '<div class="cell ' + (c.stage ? 'k-road' : 'k-now') + (s.off ? ' off' : '') + (s.live ? ' live' : '') + '" data-slot="' + i + '" data-id="' + id + '" data-tk="cons:' + id + '">' +
+      h += '<div class="cell k-now' + (s.off ? ' off' : '') + (s.live ? ' live' : '') + '" data-slot="' + i + '" data-id="' + id + '" data-tk="cons:' + id + '">' +
         (IA() ? IA().img(id, 64) : '<span>' + c.name + '</span>') + '<b>&times;' + (run.cons[id] || 0) + '</b></div>';
     });
     this.el.bag.innerHTML = h;
@@ -127,8 +127,95 @@
     an.onfinish = function () { im.remove(); to.classList.add('got'); setTimeout(function () { to.classList.remove('got'); }, 420); };
   };
 
+  // where things fly to: the purse, and the picture of something in the box of everything in effect (or the box itself)
+  P.purseEl = function () { return document.querySelector('#chipRelics .purse') || document.getElementById('chipRelics'); };
+  P.fxEl = function (tk) { this.renderEffects(); return (tk && this.el.effects.querySelector('.fxi[data-tk="' + tk + '"]')) || document.getElementById('fxbox'); };
+  // a handful of coins, from one place to another (an element or a rectangle), one after another along an arc
+  P.coinFly = function (from, to, n, owed, wait) {
+    if (!from || !to || !document.body.animate) return;
+    const a = from.getBoundingClientRect ? from.getBoundingClientRect() : from, b = to.getBoundingClientRect ? to.getBoundingClientRect() : to;
+    const ax = a.left + a.width / 2, ay = a.top + a.height / 2, dx = b.left + b.width / 2 - ax, dy = b.top + b.height / 2 - ay;
+    let left = n;
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement('i');
+      c.className = 'coin flycoin' + (owed ? ' owed' : '');
+      c.style.left = ax + 'px'; c.style.top = ay + 'px';
+      document.body.appendChild(c);
+      const jx = (Math.random() - 0.5) * 40, jy = (Math.random() - 0.5) * 26, lift = 40 + Math.random() * 60;
+      const an = c.animate([
+        { transform: 'translate(0,0) scale(.5)', opacity: 0 },
+        { transform: 'translate(' + jx + 'px,' + jy + 'px) scale(1.2)', opacity: 1, offset: 0.2 },
+        { transform: 'translate(' + (dx * 0.5 + jx * 0.5) + 'px,' + (dy * 0.5 - lift) + 'px) scale(1)', opacity: 1, offset: 0.58 },
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.7)', opacity: 0.9 },
+      ], { duration: 620 + Math.random() * 140, delay: (wait || 0) * 1000 + i * 45, easing: 'cubic-bezier(.45,.05,.45,1)', fill: 'backwards' });
+      an.onfinish = function () { c.remove(); if (--left === 0 && to.classList) { to.classList.add('got'); setTimeout(function () { to.classList.remove('got'); }, 420); } };
+    }
+  };
+  // a choice at a shrine, the altar, the lair or the moneylender, shown and heard: the field lights up (stopfx.js), and
+  // the pact's picture or the gold flies to where it now is
+  P.choiceFx = function (c, rc) {
+    const sim = this.g.sim, purse = this.purseEl();
+    if (c.pay && rc) this.coinFly(purse, rc, 7);                 // the gold goes to the shrine first, then its gift comes down
+    switch (c.fx) {
+      case 'pact': this.fly(rc, this.fxEl('relic:' + c.relic), G.ItemArt ? G.ItemArt.relicIcon(c.relic, 46) : ''); sim.emit({ t: 'stopfx', k: 'pact' }); A.play('st_pact', 0); break;
+      case 'blood': sim.emit({ t: 'stopfx', k: 'blood' }); A.play('st_blood', 0); break;
+      case 'bless': sim.emit({ t: 'stopfx', k: 'bless', tint: c.tint, delay: c.pay ? 0.45 : 0 }); A.play(c.pay ? 'st_tithe' : 'st_bless', 0); break;
+      case 'mend': sim.emit({ t: 'stopfx', k: 'mend', delay: c.pay ? 0.45 : 0 }); A.play(c.pay ? 'st_tithe' : 'st_mend', 0); break;
+      case 'coins': if (rc) this.coinFly(rc, purse, 9); A.play('st_coins', 0); break;
+      case 'warhorn': sim.emit({ t: 'stopfx', k: 'warhorn' }); A.play('st_warhorn', 0); break;
+      case 'invest': this.coinFly(purse, this.fxEl('gold:invest'), 9); A.play('st_invest', 0); break;
+      case 'borrow': if (rc) this.coinFly(rc, purse, 9, true); A.play('st_borrow', 0); break;
+      default: A.play('ui_pick', 0);
+    }
+  };
+  // gold that comes home (an investment returns, the vault opens): coins out of its picture into the purse, and down on the squad
+  P.payoutFx = function (o) {
+    const from = (o && o.from && this.el.effects.querySelector('.fxi[data-tk="' + o.from + '"]')) || document.getElementById('fxbox');
+    this.coinFly(from, this.purseEl(), 12, false, 0.45);
+    this.g.sim.emit({ t: 'stopfx', k: 'payout', amt: o && o.amt, delay: 0.3 });
+    A.play('st_payout', 0, { at: 0.4 });
+  };
+  // and gold that a debt takes away: out of the purse and gone
+  P.debtFx = function () {
+    const purse = this.purseEl(), r = purse.getBoundingClientRect();
+    this.coinFly(purse, { left: r.left + 40, top: -40, width: 0, height: 0 }, 8, true, 0.45);
+    A.play('st_debt', 0, { at: 0.4 });
+  };
+  // "Offer a life": the stop waits while the player picks who, on the field or among the portraits. Esc, the Cancel
+  // button or a click anywhere else thinks better of it. (Sellswords are not theirs to give.)
+  P.sacStart = function (p, i) {
+    if (this.sel) this.select(null);
+    this.sac = { p: p, i: i }; this.R.ui.sac = true; this.stopSel = null;
+    this.el.overlay.classList.add('ghost');                    // the stop steps back: every soldier on the field can be clicked
+    const h = this.el.formhint;
+    h.innerHTML = '<span>' + G.icon('skull', 'ii') + 'Choose who dies.</span><button class="btn small">Cancel</button>';
+    h.classList.remove('hidden'); h.classList.add('sac');
+    A.play('ui_pick', 0);
+  };
+  P.sacEnd = function () {
+    if (!this.sac) return;
+    this.sac = null; this.R.ui.sac = false;
+    if (!this.form) this.el.overlay.classList.remove('ghost');
+    const h = this.el.formhint; h.classList.add('hidden'); h.classList.remove('sac');
+  };
+  P.sacPick = function (u) {
+    const s = this.sac, g = this.g;
+    if (!s) return false;
+    this.sacEnd();
+    if (u && u.team === 0 && !u.summon && !u.temp && !u.dead && g.run.roster.indexOf(u) >= 0) {
+      const x = u.x, y = u.y;
+      if (g.eventChoose(s.p, s.i, u)) {
+        g.sim.emit({ t: 'death', x: x, y: y, r: u.r, team: 0, c: u.def.color, tags: u.def.tags, s: u.def.shape, u: u, kb: { x: 0, y: -1, f: 0.05 } });
+        g.sim.emit({ t: 'stopfx', k: 'sacrifice', x: x, y: y });
+        A.play('st_sacrifice', 0);
+      }
+    }
+    if (g.state === 'poi') this.stopView();
+    return true;
+  };
+
   // ================================================================ a stop, on the field
-  P.hideOverlay = function () { const ov = this.el.overlay; ov.classList.add('hidden'); ov.classList.remove('stop', 'ghost'); ov.innerHTML = ''; this.panelKey = ''; this.stopSel = null; this.stopItems = null; };
+  P.hideOverlay = function () { if (this.sac) this.sacEnd(); const ov = this.el.overlay; ov.classList.add('hidden'); ov.classList.remove('stop', 'ghost'); ov.innerHTML = ''; this.panelKey = ''; this.stopSel = null; this.stopItems = null; };
   P.onPoi = function () {
     const g = this.g;
     if (!g.panels.length && !g.roads) { g.closePanel(); return; }
@@ -153,7 +240,7 @@
   };
   // the flask on a sign is coloured for what is sold there: defensive items at the healer's, offensive at a shrine,
   // supplies that last the road at the forge
-  const SELLK = { healer: 'def', shrine: 'off', smith: 'road' };
+  const SELLK = { healer: 'def', shrine: 'off' };
   P.showRoads = function () { this.stopSel = null; this.stopView(); };
   P.showPanel = function () { this.stopView(); };
   P.refreshOverlay = function () { if (this.g.state === 'poi' && !this.form) this.stopView(); };
@@ -162,7 +249,7 @@
   const gl = function (pic, col, cls) { col = col || (!cls && G.ICON_TINT[pic]) || ''; return '<em class="gl' + (cls ? ' ' + cls : '') + '"' + (col ? ' style="color:' + col + '"' : '') + '>' + (G.ICONS[pic] ? G.icon(pic) : pic) + '</em>'; };
   const act = function (pic, name, sub) { return (pic.charAt(0) === '<' ? pic : gl(pic)) + '<span class="at"><b>' + name + '</b>' + (sub ? '<i>' + sub + '</i>' : '') + '</span>'; };
   // one line of what a choice at a stop gives or costs, short, with a picture for the stat or the loss:
-  // "+3% max health, all soldiers, permanent" -> [heart] All +3% max health; "Bran the Archer dies (cheapest)" -> [skull] Bran dies
+  // "+3% max health, all soldiers, permanent" -> [heart] All +3% max health; "A soldier of your choice dies" -> [skull] Pick one to die
   const STAT = { 'attack damage': 'swords', 'attack speed': 'bolt', 'max health': 'heart', health: 'heart', 'ability cooldowns': 'hourglass', armor: 'shield', gold: 'coin', renown: 'star', 'squad capacity': 'person' };
   const line = function (t) {
     let s = String(t), all = '', m;
@@ -171,8 +258,7 @@
     else s = s.replace(/, permanent$/, '');
     if ((m = /^All scarred: (.+)$/.exec(s))) return G.icon('drop', 'ii') + 'All ' + m[1];
     if ((m = /^(\d+) soldiers scarred: (.+)$/.exec(s))) return G.icon('drop', 'ii') + m[1] + ' soldiers ' + m[2];
-    if ((m = /^(.+?) the .+ dies \(cheapest\)$/.exec(s))) return G.icon('skull', 'ii') + m[1] + ' dies';
-    if (s === 'Your cheapest soldier dies') return G.icon('skull', 'ii') + 'Cheapest dies';
+    if (s === 'A soldier of your choice dies') return G.icon('skull', 'ii') + 'Pick one to die';
     if ((m = /^[+-]\d+%? (attack damage|attack speed|max health|ability cooldowns|health|gold|renown|armor|squad capacity)\b/.exec(s))) return G.icon(STAT[m[1]], 'ii') + all + s;
     return all + s;
   };
@@ -230,8 +316,8 @@
       self.fly(r, self.el.bag.querySelector('.cell[data-id="' + o.id + '"]'), src);
     }; };
     const buyRelic = function (i) { return function (el) {
-      const r = el ? el.getBoundingClientRect() : null, src = ia ? ia.relicIcon(p.relicShelf[i].id, 46) : '';
-      if (self.did(g.buyRelic(p, i), 'relic')) self.fly(r, document.getElementById('chipRelics'), src);
+      const id = p.relicShelf[i].id, r = el ? el.getBoundingClientRect() : null, src = ia ? ia.relicIcon(id, 46) : '';
+      if (self.did(g.buyRelic(p, i), 'relic')) { self.fly(r, self.fxEl('relic:' + id), src); if (r) self.coinFly(self.purseEl(), r, 5); }
     }; };
 
     let opts = '', okind = '', title = '', sub = '', cap = '', wares = '', acts = '', pills = '', heads = '', shopRe = '', relicW = '';
@@ -243,7 +329,7 @@
         if (!(o.left > 0)) { wares += '<div class="fb ware sold"></div>'; return; }      // bought: its place stays, empty
         const c = G.CONSUMABLES[o.id], have = run.cons[o.id] || 0, room = g.canCarry(o.id), can = run.gold >= o.price && room;
         const full = room ? '' : have ? 'Carrying the most.' : 'Backpack full.';
-        wares += fb('c' + i, 'ware ' + (c.stage ? 'k-road' : 'k-now'), tile(ia ? ia.img(o.id, 46) : esc(c.name), price(o.price, can), o.left), {
+        wares += fb('c' + i, 'ware k-now', tile(ia ? ia.img(o.id, 46) : esc(c.name), price(o.price, can), o.left), {
           pop: itemCard(c), bare: true, full: full,       // an item's card ends on its price alone (in red when it is too dear)
           go: 'buy', cost: o.price, why: full || (run.gold < o.price ? 'Not enough gold.' : ''), act: buyCons(i), dim: !can,
         });
@@ -269,9 +355,9 @@
           const camp = function (k, pic, name, text, snd) {
             opts += fb('camp' + k, 'act', act(pic, name, fx({ eat: '+3% max health, all soldiers, permanent', drill: '+3% attack speed, all soldiers, permanent', meditate: '-3% ability cooldowns, all soldiers, permanent' }[k])), { pop: '<h4>' + name + '</h4><p>' + text + '</p><div class="s">One rest per camp.</div>', go: name.toLowerCase(), act: function () { self.did(g.campAction(p, k), snd); } });
           };
-          camp('eat', 'heart', 'Eat', 'A hot meal and a long sleep.', 'aheal');
-          camp('drill', 'bolt', 'Drill', 'Drill until the arms ache.', 'levelup');
-          camp('meditate', 'hourglass', 'Meditate', 'Still the mind by the embers.', 'levelup');
+          camp('eat', 'heart', 'Eat', 'A hot meal and a long sleep.', 'st_eat');
+          camp('drill', 'bolt', 'Drill', 'Drill until the arms ache.', 'st_drill');
+          camp('meditate', 'hourglass', 'Meditate', 'Still the mind by the embers.', 'st_meditate');
         }
       } else if (p.type === 'event') {
         const info = g.eventInfo(p), free = G.freeEvent(p.ev);
@@ -283,8 +369,12 @@
           info.choices.forEach(function (c, i) {
             const can = !c.dis, pic = c.relic && ia ? ia.relicImg(c.relic, 46) : gl(c.pic || 'star', c.col || '#e9d5ff');
             opts += fb('ev' + i, 'act', act(pic, esc(c.label), fx(c.sub, c.bad, c.cost)), {
-              pop: '<h4>' + esc(c.label) + '</h4><p>' + c.hint + '</p><div class="s">Choose one.</div>', go: 'choose', why: c.dis || '', dim: !can,
-              act: function () { if (g.eventChoose(p, i)) { A.play('ui_pick', 0); self.stopSel = null; } },
+              pop: '<h4>' + esc(c.label) + '</h4><p>' + c.hint + '</p>' + (c.pick ? '' : '<div class="s">Choose one.</div>'), go: c.pick ? 'choose a soldier' : 'choose', why: c.dis || '', dim: !can,
+              act: function (el) {
+                if (c.pick) { self.sacStart(p, i); return; }
+                const rc = el ? el.getBoundingClientRect() : null;
+                if (g.eventChoose(p, i)) { self.stopSel = null; self.choiceFx(c, rc); }
+              },
             });
           });
         }
@@ -302,7 +392,15 @@
           const eff = o.kind === 'gold' ? '+' + Math.round(o.amt * (1 + g.g('gold'))) + ' gold' : o.kind === 'renown' ? '+' + o.amt + ' renown' : o.kind === 'unit' ? 'Joins the squad' : l.desc;
           opts += fb('rw' + i, 'act', act(pic || gl('star'), o.kind === 'gold' ? 'Gold' : o.kind === 'renown' ? 'Renown' : l.title, fx(eff, full ? 'Squad full' : '')), {
             pop: '<h4>' + l.title + '</h4><div class="k">' + (o.kind === 'relic' ? KIND[G.RELICS[o.id].kind] : l.sub) + '</div><p>' + l.desc + '</p>' + (o.kind === 'unit' ? '<div class="s">' + defStats(G.UNITS[o.id], o.level || 1) + '</div>' : ''),
-            go: 'take', why: full ? 'Squad full.' : '', dim: full, act: function () { const r = g.takeReward(p, i); if (r === true) { A.play('loot', 0); self.leave(); } else self.did(r); },
+            go: 'take', why: full ? 'Squad full.' : '', dim: full, act: function (el) {
+              const rc = el ? el.getBoundingClientRect() : null, r = g.takeReward(p, i);
+              if (r !== true) { self.did(r); return; }
+              A.play(o.kind === 'gold' ? 'st_coins' : 'loot', 0);
+              if (rc && o.kind === 'relic') self.fly(rc, self.fxEl('relic:' + o.id), ia ? ia.relicIcon(o.id, 46) : '');
+              else if (rc && o.kind === 'gold') self.coinFly(rc, self.purseEl(), 10);
+              else if (rc && o.kind === 'cons') { self.bagSig = null; self.renderBag(); self.fly(rc, self.el.bag.querySelector('.cell[data-id="' + o.id + '"]'), ia ? ia.icon(o.id, 46) : ''); }
+              self.leave();
+            },
           });
         });
         pills += '<button class="fb pill" data-a="go">Take nothing</button>';
@@ -313,7 +411,7 @@
             const r = G.RELICS[id];
             opts += fb('sx' + i, 'act', act(ia ? ia.relicImg(id, 46) : 'star', r.name, fx(r.desc)), {
               pop: '<h4>' + r.name + '</h4><div class="k" style="color:' + KCOL[r.kind] + '">' + KIND[r.kind] + '</div><p>' + r.desc + '</p>', go: 'take',
-              act: function (el) { const rc = el ? el.getBoundingClientRect() : null, src = ia ? ia.relicIcon(id, 46) : ''; if (g.takeRelic(p, i)) { A.play('relic', 0); g.save(); self.fly(rc, document.getElementById('chipRelics'), src); } },
+              act: function (el) { const rc = el ? el.getBoundingClientRect() : null, src = ia ? ia.relicIcon(id, 46) : ''; if (g.takeRelic(p, i)) { A.play('relic', 0); g.save(); self.fly(rc, self.fxEl('relic:' + id), src); } },
             });
           });
         }
@@ -388,7 +486,7 @@
     this.stopH = h;
     ov.classList.add('stop'); ov.classList.remove('hidden');
     this.fitStop();
-    ov.classList.toggle('ghost', !!this.form);
+    ov.classList.toggle('ghost', !!(this.form || this.sac));      // out of the way while the ranks are set, or a soldier picked
     this.panelKey = 'stop';
     this.handlers = {
       pick: function (i, el) {
@@ -408,6 +506,7 @@
       this.stopBound = true;
       this.bindShopDrag();
       document.addEventListener('pointerdown', function (e) {
+        if (self.sac && e.target !== self.el.cv && !(e.target.closest && e.target.closest('#roster .sc[data-u], #formhint'))) { self.sacEnd(); if (self.g.state === 'poi' && !self.form) self.stopView(); }
         if (!self.stopSel || (e.target.closest && e.target.closest('#overlay .fb, #overlay .pop'))) return;
         self.stopSel = null; if (self.g.state === 'poi' && !self.form) self.stopView();
       });

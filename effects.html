@@ -17,7 +17,7 @@
 <script>
 (function () {
   const V = G.Vfx, TAU = Math.PI * 2, CW = 220, CH = 170, COLS = 5;
-  const ITEMS = { draught: 'Healing Scroll', sip: 'Healing Draught', warhorn: 'War Horn', ironbark: 'Mending Scroll', tonic: 'Mending Tonic', quickoil: 'Quickening Oil', aegis: 'Aegis Scroll', bloodwine: 'Blood Wine', berserk: 'Berserker Brew', smoke: 'Smoke Bomb', salts: 'Smelling Salts', fireflask: 'Fire Flasks', frostbomb: 'Frost Bomb', thunder: 'Thunder Rune', holywater: 'Holy Water', bandage: 'Bandages', elixir: 'Elixir of Purity', whetstone: 'Whetstones', rivets: 'Armor Rivets', rations: 'Hearty Rations', swiftroot: 'Swiftroot' };
+  const ITEMS = { draught: 'Healing Scroll', sip: 'Healing Draught', warhorn: 'War Horn', ironbark: 'Mending Scroll', tonic: 'Mending Tonic', quickoil: 'Quickening Oil', aegis: 'Aegis Scroll', bloodwine: 'Blood Wine', berserk: 'Berserker Brew', smoke: 'Smoke Bomb', salts: 'Smelling Salts', fireflask: 'Fire Flasks', frostbomb: 'Frost Bomb', thunder: 'Thunder Rune', holywater: 'Holy Water', bandage: 'Bandages', elixir: 'Elixir of Purity' };
   const IW = 440, IH = 300;
   const R = { parts: [], shake: 0, time: 0, camY: 0, all: true, game: { sim: { units: [], boons: {} } } };
   const sim = { projs: [], zones: [], beams: [] };
@@ -34,7 +34,9 @@
   E('lord dies', ev({ t: 'death', r: 16, team: 1, c: '#a03a8a', boss: 1 }), 2.6); E('gunshot', ev({ t: 'shoot', k: 'shot' }), 0.8); E('bombard fires', ev({ t: 'shoot', k: 'shell' }), 1.1); E('heal', ev({ t: 'heal', n: 9 }), 0.7);
   for (const k of ['fire', 'blast', 'meteor', 'slam', 'frost', 'roots', 'holy', 'grave', 'vortex', 'acid', 'gas', 'web', 'time']) E('blast: ' + k, ev({ t: 'boom', r: 56, k }), 1.9);
   for (const k of ['fire', 'holy', 'vortex', 'web', 'grave', 'time']) cells.push({ label: 'area warning: ' + k, zone: k, every: 2.2, t: 0 });
-  for (const k of ['web', 'gas', 'grave', 'blizzard', 'vent', 'rift']) cells.push({ label: 'land attack: ' + ({ web: 'Gloomweald', gas: 'Mire', grave: 'Barrows', blizzard: 'Frostpeak', vent: 'Ashen', rift: 'Blight' })[k], zone: k, neutral: true, every: 2.6, t: 0 });
+  const LANDS = { web: 'Gloomweald', gas: 'Mire', grave: 'Barrows', blizzard: 'Frostpeak', vent: 'Ashen', rift: 'Blight', spores: 'Sporewood', grassfire: 'Steppe', wards: 'Ruins', sinkhole: 'Dunes', lightning: 'Peaks', glamour: 'Garden' };
+  for (const k in LANDS) cells.push({ label: 'land attack: ' + LANDS[k], zone: k, neutral: true, every: 2.6, t: 0 });
+  for (const k of ['spores', 'grassfire', 'wards', 'sinkhole', 'lightning', 'glamour']) E('blast: ' + k, ev({ t: 'boom', r: 56, k }), 1.9);
   cells.push({ label: 'beam: gathers, fires', beam: 1, every: 2.6, t: 0 });
   for (const k of ['arrow', 'bolt', 'javelin', 'ballista', 'thorn', 'stone', 'shot', 'orb', 'fire', 'ice', 'arcane', 'spark', 'shadow', 'rune', 'note', 'holy', 'web', 'acid', 'hex']) cells.push({ label: 'missile: ' + k, proj: k, every: 0.9, t: 0 });
   for (const k of ['boulder', 'bomb', 'shell', 'fireball']) cells.push({ label: 'lobbed: ' + k, proj: k, lob: 1, every: 1.3, t: 0 });

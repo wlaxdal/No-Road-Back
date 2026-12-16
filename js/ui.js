@@ -39,6 +39,7 @@
     noneed: 'No one needs it.',
     noneed1: 'No scars to mend.',
     noneed2: 'Not hurt.',
+    noheal: 'Cannot be healed.',
     active: 'Already in effect.',
     march: 'Only early on the open road.',
     pact: 'Forbidden by your pact.',
@@ -259,7 +260,6 @@
       this.el = { left: $('left'), right: $('right'), overlay: $('overlay'), modal: $('modal'), menu: $('menu'), formhint: $('formhint'), fade: $('fade'), toasts: $('toasts'), meter: $('meter'),
         tip: $('tip'), bag: $('bag'), roster: $('roster'), info: $('unitinfo'), effects: $('effects'), stage: $('stage'), cv: $('cv') };
       this.cache = {};
-      this.sq = { sel: null, tab: 'units', confirm: null };
       this.handlers = {}; this.mhandlers = {};
       this.panelKey = '';
       this.seed = 0;
@@ -277,11 +277,11 @@
       $('bpause').onclick = function () { self.togglePause(); };
       $('blog').onclick = function () { self.openLog(); };
       $('bmeter').onclick = function () { self.openMeters(); };
-      $('chipRelics').onclick = function () { self.openSquad('relics'); };
+      $('chipRelics').onclick = function () { self.openEffects('#relic'); };
       document.addEventListener('keydown', function (e) { A.init(); self.key(e); });
       document.addEventListener('pointerdown', function () { A.init(); }, { passive: true });
       document.addEventListener('pointerup', function () { A.init(); }, { passive: true });      // some phones only let sound start as a finger lifts
-      document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('button,.click,.ucard,.sc')) A.play('click', 0.03); }, true);
+      document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('button,.click,.sc')) A.play('click', 0.03); }, true);
       st.addEventListener('pointerdown', function (e) { self.ptr('down', e); });
       st.addEventListener('pointermove', function (e) { self.ptr('move', e); });
       st.addEventListener('pointerup', function (e) { self.ptr('up', e); });
@@ -302,7 +302,10 @@
       // the sidebars
       this.logTab = 'log';
       this.el.bag.addEventListener('click', function (e) { const b = e.target.closest ? e.target.closest('[data-use]') : null; if (b) self.use(b.dataset.use); });
-      this.el.formhint.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('button')) self.select(null); });
+      this.el.formhint.addEventListener('click', function (e) {
+        if (!(e.target.closest && e.target.closest('button'))) return;
+        if (self.sac) { self.sacEnd(); if (self.g.state === 'poi') self.stopView(); } else self.select(null);      // (it also asks who is to be sacrificed)
+      });
       const sell = function (e) { const b = e.target.closest ? e.target.closest('[data-sell]') : null; if (b) { e.stopPropagation(); self.sellClick(+b.dataset.sell); } };
       this.el.info.addEventListener('click', sell); this.el.tip.addEventListener('click', sell);
       this.el.roster.addEventListener('click', function (e) {
@@ -310,6 +313,7 @@
         if (!b) return;
         const u = self.findUnit(+b.dataset.u);
         if (!u || self.modalOpen) return;
+        if (self.sac) { self.sacPick(u); return; }                   // the one to be sacrificed
         // a portrait only ever selects: soldiers change posts only by being dragged on the field
         if (u === self.sel) self.select(null);
         else { A.play('ui_pick', 0); self.select(u, self.g.state !== 'poi'); }
@@ -322,7 +326,8 @@
         self.hideOverlay(); self.closeModal(true); self.exitForm(true);
         R.reset(); self.sel = null; self.form = false; R.ui.sel = null; R.ui.form = false; self.selH = null; self.el.formhint.classList.add('hidden'); self.paused = false; self.cache = {}; self.meterH = null; self.el.toasts.innerHTML = '';
         self.bagSig = null; self.fxSig = null; self.rosterSig = null; self.formSig = ''; self.frozen = null; self.showTip(null);
-        R.titleCard(g.biome.name, g.biome.sub);
+        const it = g.sim && g.sim.intro;          // at the opening of a march the land's name shows as the view settles
+        R.titleCard(g.biome.name, g.biome.sub, false, it ? it.hold + it.dur - 0.8 : 0);
         self.buildMarks(g.leg);
       });
       g.on('leg', function (leg) { self.hideOverlay(); self.buildMarks(leg); });
@@ -332,6 +337,8 @@
       g.on('lost', function () { A.play('lost', 0.3); });
       g.on('item', function () { self.bagT = 0; });
       g.on('poi', function () { self.onPoi(); });
+      g.on('payout', function (o) { self.payoutFx(o); });
+      g.on('debt', function () { self.debtFx(); });
       g.on('roads', function () { self.showRoads(); });
       g.on('biome', function (b) { R.biomeCard(b); A.play('biome', 0); });
       g.on('over', function (sum) { self.showOver(sum); });
@@ -340,11 +347,12 @@
       if (e.ctrlKey || e.metaKey || e.altKey || !e.key) return;     // leave the browser's own shortcuts alone
       const k = e.key.toLowerCase(), g = this.g;
       if (k === 'escape') {
+        if (this.sac) { this.sacEnd(); if (g.state === 'poi') this.stopView(); return; }
         if (this.modalOpen) this.closeModal(); else if (this.sel) this.select(null); else if (g.run && g.state !== 'menu' && g.state !== 'over') this.openPause();
         return;
       }
       if (!g.run || g.state === 'menu' || g.state === 'over') return;
-      if (k === 'tab') { e.preventDefault(); if (this.modalOpen) this.closeModal(); else this.openSquad('units'); return; }
+      if (k === 'tab') { e.preventDefault(); if (this.modalOpen) this.closeModal(); else this.openEffects(); return; }
       if (k === 'm') { A.setOn(!A.on); this.cache = {}; return; }
       if (k === 'd') { if (this.modalOpen) this.closeModal(); else this.openMeters(); return; }
       if (this.modalOpen) return;
@@ -410,7 +418,6 @@
     renderEffects() {
       const g = this.g, sim = g.sim, run = g.run, rows = [];
       for (const id in sim.boons) rows.push(['boon:' + id, G.CONSUMABLES[id].name, Math.ceil(sim.boons[id]) + 's', '', Math.min(1, sim.boons[id] / G.CONSUMABLES[id].dur)]);
-      for (const id in run.stage) rows.push(['cons:' + id, G.CONSUMABLES[id].name, 'this road', 'stage', 0]);
       for (const u of run.roster) if (u.temp) rows.push(['unit:' + u.id, 'Sellsword ' + u.name, 'this road', 'stage', 0]);
       const m = run.mods || {};
       if (m.ambush > 0) rows.push(['mod:ambush', 'Hunted', m.ambush + (m.ambush > 1 ? ' roads' : ' road'), 'mod', 0]);
@@ -462,6 +469,7 @@
     // Select a unit (or nothing). Its details go in the left sidebar. Out of battle the march holds still while a unit
     // is selected, and one of your own soldiers can then be sent to another post.
     select(u, noPause) {
+      if (this.sac) this.sacEnd();
       const g = this.g, ui = this.R.ui, was = this.form;
       if (u && (!g.run || g.state === 'over' || g.state === 'menu')) u = null;
       this.sel = u || null; ui.sel = this.sel; ui.hover = null; ui.drag = null; this.held = null; this.selH = null; this.sellAsk = null;
@@ -549,6 +557,7 @@
       if (kind === 'move') { ui.hover = null; return; }         // a post lights up only under a soldier being dragged
       if (kind !== 'down') return;
       const u = R.unitAt(p.x, p.y, touch ? 14 : 6), was = this.sel;
+      if (this.sac) { this.sacPick(u); return; }                     // the one to be sacrificed (anything else thinks better of it)
       const mine = this.movable(u) && !this.auto && this.canForm();
       // one of your own, with no other soldier waiting to be sent somewhere: pick it up
       if (mine) {

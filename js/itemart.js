@@ -240,47 +240,6 @@
       rr(26.5, 11.5, 11, 3.6, 1.2, '#cfe2ea', INK, 1.6);
       path(function () { c.moveTo(32, 2); c.lineTo(36.5, 7); c.lineTo(32, 12); c.lineTo(27.5, 7); c.closePath(); }, '#9af0de', INK, 1.6);
     },
-    whetstone: function () {
-      poly([8, 40, 44, 32, 56, 39, 56, 49, 20, 58, 8, 50], grad(8, 32, 56, 58, '#9299a5', '#565b66'), INK, 2.2);
-      poly([8, 40, 44, 32, 56, 39, 20, 48], '#b3bac5', INK, 1.6);
-      line([20, 48, 20, 58], INK, 1.6);
-      line([15, 41.5, 40, 36], '#8a919d', 1.2); line([24, 44.5, 48, 39.2], '#8a919d', 1.2);
-      // the blade laid across it
-      poly([14, 39, 52, 6, 56, 6, 55, 11, 19, 43], grad(14, 40, 56, 6, '#dfe6ee', '#8d97a6'), INK, 2);
-      line([17, 40.5, 53.5, 8.5], '#ffffff', 1.2);
-      poly([8, 37, 13, 32, 23, 44, 18, 48], '#d9b04a', INK, 1.8);
-      poly([6, 47, 12, 41, 16, 45, 10, 51], '#7a4a28', INK, 1.8);
-      star(34, 27, 4.2, '#fff2a0'); star(42, 28, 2.2, '#ffd27a'); star(30, 19, 2, '#ffd27a');
-    },
-    rivets: function () {
-      path(function () { c.moveTo(12, 12); c.lineTo(48, 12); c.quadraticCurveTo(50, 36, 30, 52); c.quadraticCurveTo(10, 36, 12, 12); }, grad(12, 12, 48, 50, '#b9c2cf', '#69727f'), INK, 2.4);
-      path(function () { c.moveTo(30, 13); c.lineTo(30, 51); }, null, '#515966', 1.6);
-      path(function () { c.moveTo(15.5, 15.5); c.lineTo(27, 15.5); c.lineTo(27, 44); c.quadraticCurveTo(15, 33, 15.5, 15.5); }, 'rgba(255,255,255,0.18)', null);
-      const rv = function (x, y, r) { circ(x, y, r, grad(x - r, y - r, x + r, y + r, '#ffe08a', '#b07a1c'), INK, 1.5); circ(x - r * 0.3, y - r * 0.3, r * 0.3, 'rgba(255,255,255,0.8)', null); };
-      rv(18, 18, 2.6); rv(42, 18, 2.6); rv(17.5, 29, 2.6); rv(42.5, 29, 2.6); rv(22, 39, 2.6); rv(38, 39, 2.6);
-      // loose rivets
-      rr(47, 47, 4.4, 9, 1, '#c99a34', INK, 1.5); oval(49.2, 47, 5, 2.6, '#ffe08a', INK, 1.5);
-      rr(54.5, 52, 3.6, 7, 1, '#c99a34', INK, 1.4); oval(56.3, 52, 4, 2.2, '#ffe08a', INK, 1.4);
-    },
-    rations: function () {
-      path(function () { c.moveTo(8, 38); c.quadraticCurveTo(6, 20, 26, 18); c.quadraticCurveTo(46, 16, 46, 34); c.quadraticCurveTo(46, 44, 30, 46); c.quadraticCurveTo(10, 48, 8, 38); }, grad(8, 18, 44, 46, '#e8b46a', '#a8662a'), INK, 2.2);
-      line([16, 24, 21, 33], '#7a4416', 2); line([24, 21.5, 29, 31], '#7a4416', 2); line([32, 21, 37, 30], '#7a4416', 2);
-      path(function () { c.moveTo(11, 30); c.quadraticCurveTo(13, 23, 20, 21); }, null, 'rgba(255,235,190,0.6)', 1.6);
-      // cheese
-      poly([28, 50, 56, 40, 56, 54, 28, 60], grad(28, 40, 56, 60, '#ffd84a', '#d99a1c'), INK, 2);
-      poly([28, 50, 56, 40, 44, 36], '#ffe98a', INK, 2);
-      circ(38, 53, 2.2, '#c98a14', null); circ(48, 49, 1.7, '#c98a14', null); circ(50.5, 54.5, 1.3, '#c98a14', null);
-      // a sprig
-      line([44, 22, 55, 12], '#3f7a2e', 1.8); oval(50, 14, 3.6, 1.8, '#6fbf4a', INK, 1.1, -0.2); oval(54, 19, 3.4, 1.7, '#6fbf4a', INK, 1.1, 0.9); oval(46, 18, 3, 1.5, '#6fbf4a', INK, 1.1, -1.2);
-    },
-    swiftroot: function () {
-      line([4, 22, 14, 22], '#fff0a0', 2); line([2, 31, 11, 31], '#fff0a0', 2); line([5, 40, 13, 40], '#fff0a0', 2);
-      path(function () { c.moveTo(30, 16); c.quadraticCurveTo(44, 20, 42, 32); c.quadraticCurveTo(50, 44, 54, 58); c.quadraticCurveTo(44, 50, 38, 42); c.quadraticCurveTo(36, 52, 30, 60); c.quadraticCurveTo(30, 48, 30, 40); c.quadraticCurveTo(22, 46, 14, 50); c.quadraticCurveTo(22, 38, 24, 30); c.quadraticCurveTo(22, 20, 30, 16); }, grad(14, 16, 54, 60, '#e8c878', '#9a6a2e'), INK, 2.2);
-      line([29, 24, 37, 26], '#7a4e1e', 1.2); line([28, 31, 38, 34], '#7a4e1e', 1.2); line([32, 44, 35, 40], '#7a4e1e', 1.2);
-      path(function () { c.moveTo(31, 17); c.quadraticCurveTo(24, 6, 14, 6); c.quadraticCurveTo(18, 16, 31, 17); }, grad(14, 6, 31, 17, '#b8f070', '#4f9a2e'), INK, 1.8);
-      path(function () { c.moveTo(32, 17); c.quadraticCurveTo(38, 2, 50, 4); c.quadraticCurveTo(46, 16, 32, 17); }, grad(32, 4, 50, 17, '#b8f070', '#4f9a2e'), INK, 1.8);
-      star(52, 24, 3.4, '#fff6a0'); star(8, 54, 2.4, '#fff6a0');
-    },
     contract: function () {
       paper([14, 8, 46, 8, 50, 12, 50, 54, 14, 54]);
       poly([46, 8, 46, 12, 50, 12], '#bfa878', INK, 1.5);
@@ -1155,11 +1114,6 @@
       glow(32, 36, 28, 'rgba(255,150,50,0.6)');
       line([12, 54, 50, 44], INK, 8); line([12, 54, 50, 44], '#7a4a28', 5); line([52, 54, 14, 44], INK, 8); line([52, 54, 14, 44], '#8a5a30', 5);
       flame(32, 46, 2.6, '#ff7a2a', '#ffe08a');
-    },
-    smith: function () {
-      poly([8, 28, 46, 28, 58, 22, 58, 34, 44, 36, 40, 44, 46, 54, 14, 54, 20, 44, 18, 36, 8, 34], grad(8, 22, 58, 54, '#b3bac5', '#4a505c'), INK, 2.4); line([12, 30.5, 44, 30.5], '#e8edf3', 1.6);
-      line([20, 22, 46, 4], INK, 5.4); line([20, 22, 46, 4], '#a8763c', 3); c.save(); c.translate(46, 5); c.rotate(-0.6); rr(-9, -6, 18, 12, 2, grad(-9, -6, 9, 6, '#8d97a6', '#3a404c'), INK, 2); c.restore();
-      star(30, 22, 4, '#ffd27a');
     },
     shrine: function () {                             // a red roadside shrine: stone steps, two pillars, a peaked roof
       rr(6, 52, 52, 7, 1.5, grad(6, 52, 6, 59, '#9aa0aa', '#565c66'), INK, 2); rr(12, 46, 40, 7, 1.5, grad(12, 46, 12, 53, '#b3bac5', '#6a707c'), INK, 2);

@@ -24,7 +24,7 @@ then visit http://localhost:5173.
 - **Right sidebar**: the backpack, what is in effect, and dispatches.
   - 22 items, usable **at any time on the march**, in a fight or out of one. Colour says what an item is for: *offensive* (red: damage, haste, stuns, fire) or *defensive* (blue: heals, shields, mending, cures). Most work on the whole squad; a few (Healing Draught, Mending Tonic, Bandages) on one soldier: the one you drop them on (on the field, or its portrait in the squad list), or whoever needs them most. Any item can also be dragged onto the squad list.
   - The **damage meter** shares the dispatch box: `Battle` shows the current (or last) fight, `March` the whole run. One row per soldier: total damage split into attacks, abilities, burn/poison and other, plus healing done and damage taken. Hover a row for the full breakdown. `D` cycles the tabs.
-  - Click an item or press its number (`1`-`9`, `0`). Items are never found on the road: apothecaries, merchants and smiths sell them.
+  - Click an item or press its number (`1`-`9`, `0`). Items are never found on the road: trading posts, healer tents and war shrines sell them.
 - Point at any soldier or enemy (or tap it) to see everything about it: health, attack damage, spell power, armor, abilities (a soldier's are tagged with the stat they use) and their cooldowns, traits, and what currently ails it.
 - Boosts name what they raise: **attack damage** (attacks and weapon abilities such as Volley, Slam and Charge), **spell power** (spells and heals), plain **damage** (everything), **attack speed** (attacks only) and **ability cooldowns** (every ability). Crits and life steal never come from spells, and ranged hits steal half.
 - Wounds leave **scars** (lost maximum health) and **afflictions**. A soldier struck down gets back up after the battle, scarred and injured; struck down while gravely scarred, they die for good.
@@ -35,7 +35,7 @@ then visit http://localhost:5173.
 - Risk pays: perilous roads, pacts, investments, lairs and the moneylender all hurt now and pay later.
 - Relics are sold at the Altar of Pacts and investments at the moneylender: each lays out four, and one may be bought per visit.
 
-Controls: `Space` pause, `F` speed, `Tab` warband, `D` damage meter, `M` mute, `Esc` menu. Everything can also be clicked or tapped.
+Controls: `Space` pause, `F` speed, `Tab` in effect, `D` damage meter, `M` mute, `Esc` menu. Everything can also be clicked or tapped.
 
 Progress is saved at every stop (browser local storage).
 
@@ -46,7 +46,7 @@ Progress is saved at every stop (browser local storage).
 | `js/data_units.js`, `js/data_enemies.js`, `js/data_items.js` | All content: units, enemies, bosses, biomes, items, relics, afflictions |
 | `js/sim.js`, `js/abilities.js` | Battle simulation: movement, collision, knockback, projectiles, telegraphed area hits, statuses, abilities |
 | `js/world.js` | Run director: roads, waves, scaling, loot, experience. `G.BAL` holds the balance knobs |
-| `js/poi.js`, `js/events.js` | Posts, the backpack, recruits at every stop, stops (merchant, apothecary, healer, camp, forge...), road events, save/load |
+| `js/poi.js`, `js/events.js` | Posts, the backpack, recruits at every stop, stops (merchant, healer, camp, shrine, altar, lair, moneylender), road events, save/load |
 | `js/figures.js` | Top-down vector figures for every player unit, enemy and lord (kits of armour, head, weapon; separate drawers for beasts, mounts, fliers and machines), posed from the simulation state; also renders the sidebar portraits and the rings that tell the sides apart (pale: yours, red: foes, spiked gold: champions, spiked red: lords) |
 | `js/scenery.js` | Ground, road, decorations, trees and rocks, and the weather of each land (painted per 400px chunk and cached; glowing and bubbling things animated on top). Add `?biome=0..6` to the URL to start a run in a given land |
 | `js/sites.js` | The twelve kinds of stop, each drawn as its own settlement or structure on both sides of the road, with a court across it (painted once per site and cached; flags, fires, smoke and lights animated on top). `sites.html` shows them all, in any land |

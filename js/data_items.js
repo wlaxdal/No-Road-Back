@@ -43,10 +43,6 @@
   cons('bandage', { name: 'Bandages', use: 'camp', price: 26, w: 10, tag: 'Mend', target: true, desc: 'Fully mends one soldier\'s scars: the one you drop it on, or your most scarred.' });
   cons('kit', { name: 'Surgeon\'s Kit', use: 'camp', price: 60, w: 5, tag: 'Mend', desc: 'Mends 40% of every soldier\'s scars.' });
   cons('elixir', { name: 'Elixir of Purity', use: 'camp', price: 38, w: 7, tag: 'Cure', desc: 'Lifts one affliction from every soldier.' });
-  cons('whetstone', { name: 'Whetstones', use: 'camp', price: 40, w: 6, tag: 'Road', stage: { dmg: 0.15 }, desc: '+15% attack damage until the next stop.' });
-  cons('rivets', { name: 'Armor Rivets', use: 'camp', price: 40, w: 6, tag: 'Road', stage: { armor: 15 }, desc: '+15 armor until the next stop.' });
-  cons('rations', { name: 'Hearty Rations', use: 'camp', price: 35, w: 6, tag: 'Road', stage: { regen: 0.012 }, desc: 'Soldiers regenerate 1.2% health a second in battle, until the next stop.' });
-  cons('swiftroot', { name: 'Swiftroot', use: 'camp', price: 40, w: 6, tag: 'Road', stage: { as: 0.15 }, desc: '+15% attack speed until the next stop.' });
   // the same, said as briefly as it can be: the picture beside its name, then who it works on, what it does and for how
   // long. An item's card (in a shop, in the backpack) says only this, and its price where it is for sale.
   const FX = {
@@ -58,8 +54,6 @@
     fireflask: ['flame', 'All attacks burn 25%/s for 12s'], frostbomb: ['snow', 'All attacks slow 40% for 12s'],
     thunder: ['bolt', 'All foes stunned for 3s'], holywater: ['skull', 'Undead and demons -28% health, stunned for 2s'],
     bandage: ['cross', 'One scars -100%'], kit: ['cross', 'All scars -40%'], elixir: ['cross', 'All -1 affliction'],
-    whetstone: ['swords', 'All +15% attack damage until next stop'], rivets: ['shield', 'All +15 armor until next stop'],
-    rations: ['heart', 'All +1.2% health/s in battle until next stop'], swiftroot: ['bolt', 'All +15% attack speed until next stop'],
   };
   for (const id in C) { const f = FX[id]; if (!f) throw new Error('item without a card line: ' + id); C[id].ico = f[0]; C[id].fx = f[1]; }
   // what an item is for - this is what its colour in the backpack and in shops says
@@ -69,8 +63,8 @@
   };
   G.CAT_ORDER = ['off', 'def', 'other'];
   const CAT = {
-    off: ['warhorn', 'quickoil', 'berserk', 'fireflask', 'frostbomb', 'thunder', 'holywater', 'whetstone', 'swiftroot'],
-    def: ['draught', 'sip', 'ironbark', 'tonic', 'aegis', 'bloodwine', 'smoke', 'salts', 'bandage', 'kit', 'elixir', 'rivets', 'rations'],
+    off: ['warhorn', 'quickoil', 'berserk', 'fireflask', 'frostbomb', 'thunder', 'holywater'],
+    def: ['draught', 'sip', 'ironbark', 'tonic', 'aegis', 'bloodwine', 'smoke', 'salts', 'bandage', 'kit', 'elixir'],
     sum: [], other: [],
   };
   for (const k in CAT) for (const id of CAT[k]) C[id].cat = k;
@@ -158,12 +152,12 @@
   relic('chronicler_quill', { name: 'Chronicler\'s Quill', kind: 'invest', desc: 'Nothing now. The renown bar needs 2% less every road (to 40% less).', grows: 1 });
   relic('long_road_banner', { name: 'Banner of the Long Road', kind: 'invest', desc: 'Nothing now. +1 squad capacity every 6 roads (to +3).', grows: 1 });
   // pacts (from the Altar of Pacts): a burden for some legs, then a permanent boon
-  relic('pact_iron', { name: 'Pact of Iron', kind: 'pact', desc: 'Burden (4 roads): -20% attack damage. Then: +18% attack damage, permanent.', timer: 4 });
-  relic('pact_flesh', { name: 'Pact of Flesh', kind: 'pact', desc: 'Burden (4 roads): -20% max health. Then: +22% max health, permanent.', timer: 4 });
-  relic('pact_meek', { name: 'Pact of the Meek', kind: 'pact', desc: 'Burden (3 roads): -10% max health and -10% attack damage. Then: +3 squad capacity, permanent.', timer: 3 });
-  relic('pact_hunted', { name: 'Pact of Chains', kind: 'pact', desc: 'Burden (4 roads): -20% attack speed. Then: choose a relic.', timer: 4 });
-  relic('pact_hunger', { name: 'Pact of Hunger', kind: 'pact', desc: 'Burden (4 roads): -50% gold from all sources. Then: +40% gold from all sources, permanent.', timer: 4 });
-  relic('pact_silence', { name: 'Pact of Rust', kind: 'pact', desc: 'Burden (4 roads): -20 armor. Then: shops charge 30% less for items and supplies.', timer: 4 });
+  relic('pact_iron', { name: 'Pact of Iron', kind: 'pact', desc: 'Burden (4 roads): -15% attack damage. Then: +14% attack damage, permanent.', timer: 4 });
+  relic('pact_flesh', { name: 'Pact of Flesh', kind: 'pact', desc: 'Burden (4 roads): -15% max health. Then: +17% max health, permanent.', timer: 4 });
+  relic('pact_meek', { name: 'Pact of the Meek', kind: 'pact', desc: 'Burden (3 roads): -8% max health and -8% attack damage. Then: +2 squad capacity, permanent.', timer: 3 });
+  relic('pact_hunted', { name: 'Pact of Chains', kind: 'pact', desc: 'Burden (4 roads): -15% attack speed. Then: choose a relic.', timer: 4 });
+  relic('pact_hunger', { name: 'Pact of Hunger', kind: 'pact', desc: 'Burden (4 roads): -38% gold from all sources. Then: +30% gold from all sources, permanent.', timer: 4 });
+  relic('pact_silence', { name: 'Pact of Rust', kind: 'pact', desc: 'Burden (4 roads): -15 armor. Then: shops charge 23% less for items and supplies.', timer: 4 });
 
   G.RELIC_POOL = Object.keys(R).filter(id => R[id].kind === 'boon');
   G.INVEST_POOL = Object.keys(R).filter(id => R[id].kind === 'invest');
@@ -219,12 +213,12 @@
       case 'mercy_bell': return { mod: { as: Math.min(0.27, 0.015 * c) }, now: '+' + (Math.min(0.27, 0.015 * c) * 100).toFixed(1).replace('.0', '') + '% attack speed' };
       case 'conq_levy': { const n = Math.min(3, inst.k || 0); return { g: { cap: n }, now: '+' + n + ' squad capacity' }; }
       case 'miser_chest': return { g: d.g, now: '+' + Math.min(20, Math.floor(((run && run.gold) || 0) / 25)) + '% damage' };
-      case 'pact_iron': return { mod: { dmg: c >= d.timer ? 0.18 : -0.2 } };
-      case 'pact_flesh': return { mod: { hp: c >= d.timer ? 0.22 : -0.2 } };
-      case 'pact_meek': return c >= d.timer ? { g: { cap: 3 } } : { mod: { hp: -0.1, dmg: -0.1 } };
-      case 'pact_hunted': return { mod: c >= d.timer ? {} : { as: -0.2 } };
-      case 'pact_hunger': return { g: { gold: c >= d.timer ? 0.4 : -0.5 } };
-      case 'pact_silence': return c >= d.timer ? { g: { consCost: -0.3 } } : { mod: { armor: -20 } };      // with Deep Pockets, prices meet their floor: half
+      case 'pact_iron': return { mod: { dmg: c >= d.timer ? 0.14 : -0.15 } };
+      case 'pact_flesh': return { mod: { hp: c >= d.timer ? 0.17 : -0.15 } };
+      case 'pact_meek': return c >= d.timer ? { g: { cap: 2 } } : { mod: { hp: -0.08, dmg: -0.08 } };
+      case 'pact_hunted': return { mod: c >= d.timer ? {} : { as: -0.15 } };
+      case 'pact_hunger': return { g: { gold: c >= d.timer ? 0.3 : -0.38 } };
+      case 'pact_silence': return c >= d.timer ? { g: { consCost: -0.23 } } : { mod: { armor: -15 } };      // with Deep Pockets, prices meet their floor: half
       default: return d;
     }
   };

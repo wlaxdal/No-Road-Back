@@ -45,6 +45,7 @@
       this.combat = false; this.calmT = 99; this.combatT = 0; this.joined = false;
       this.marchOn = false; this.marchSpeed = CFG.MARCH; this.moved = 0; this.vel = 0; this.scroll = 0;
       this.cam = 0; this.camT = 0; this.zoom = 1; this.zoomWant = 1; this.zoomHold = 0; this.pan = 0; this.panWant = 0; this.panHold = 0;
+      this.intro = null;               // the opening of a march: the view starts close on the squad and eases out (world newRun)
       this.kind = 'atk'; this.mx = { b: Sim.mzero(), r: Sim.mzero() };   // damage meter: what is dealing damage right now; items + unowned allies
       this.grid = new U.Grid(80, 28, 40);
       this.boons = {};                 // squad-wide effects of battle items: id -> seconds left
@@ -182,6 +183,15 @@
     // ground below the field that nobody stands on. Only your own move it, never the enemy, and once the fight is
     // over it settles back to the march view.
     updateCam(dt) {
+      // the opening shot: close on the squad as it steps off, held a moment, then easing out to the march view
+      const it = this.intro;
+      if (it) {
+        it.t += dt;
+        const f = Math.max(0, Math.min(1, (it.t - it.hold) / it.dur)), e = f * f * f * (f * (f * 6 - 15) + 10);
+        this.zoom = this.zoomWant = it.z0 + (1 - it.z0) * e; this.pan = this.panWant = it.p0 * (1 - e); this.zoomV = 0; this.panV = 0;
+        if (f >= 1) this.intro = null;
+        return;
+      }
       this.camT -= dt;
       if (this.camT <= 0) {
         this.camT = 0.2;
@@ -270,8 +280,6 @@
           if (r.onHit) (onHit || (onHit = [])).push(r.onHit);
         }
         if (host) {
-          const st = host.run && host.run.stage;        // camp supplies that last until the next stop
-          if (st) for (const k in st) add(G.CONSUMABLES[k].stage);
           const tr = host.g('trophy'); if (tr) m.dmg += tr * host.run.bosses;
           u.holy = host.g('holy');
           if (!u.summon) {
@@ -306,9 +314,7 @@
       u.ls = (d.lifesteal || 0) + m.ls + ls2;
       u.thorns = (d.thorns || 0) + m.thorns + th2;
       u.regen = (d.regen || 0) + m.regen + regen2;
-      // the share of that which comes from items (Hearty Rations): items heal by health before scars
-      u.iRegen = 0;
-      if (this.host && u.team === 0) { const st = this.host.run && this.host.run.stage; if (st) for (const k in st) { const sg = G.CONSUMABLES[k].stage; if (sg && sg.regen) u.iRegen += sg.regen; } }
+      u.iRegen = 0;                    // the share of that which comes from items (none now: the forge's rations are gone)
       u.scarRate = (d.scarRate || 1) * Math.max(0.1, 1 + m.scar);
       u.dodge = Math.min(0.6, (d.dodge || 0) + m.dodge);
       u.ward = (d.ward || 0) + m.ward;

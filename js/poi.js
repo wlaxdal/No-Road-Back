@@ -92,6 +92,7 @@
   // while paused at a stop: units drift to their places so formation edits are visible
   P.settle = function (dt) {
     const sim = this.sim, p = {};
+    sim.updateCam(dt);           // the view keeps easing back to the stop (it may have followed a fight far up the road)
     for (const u of sim.units) {
       if (u.dead || u.team !== 0) continue;
       let gx, gy;
@@ -110,7 +111,6 @@
     merchant: { name: 'Trading Post', icon: 'cart', desc: 'Goods of every kind, and soldiers seeking a banner.' },
     healer: { name: 'Healer\'s Tent', icon: 'cross', desc: 'The Sisters of the Lamp mend what battle breaks.' },
     camp: { name: 'Campsite', icon: 'fire', desc: 'A sheltered hollow, and soldiers by the fire. Time for one thing.' },
-    smith: { name: 'Field Forge', icon: 'anvil', desc: 'Supplies for the road, and soldiers seeking work.' },
     shrine: { name: 'War Shrine', icon: 'shrine', desc: 'The old gods of battle still listen here.' },
     altar: { name: 'Altar of Pacts', icon: 'altar', desc: 'Suffer now. Be rewarded later.' },
     lair: { name: 'Monster Lair', icon: 'skull', desc: 'Something guards a hoard.' },
@@ -126,7 +126,7 @@
     scar /= Math.max(1, run.roster.length);
     const need = this.cap - run.roster.length;
     return {
-      merchant: 24, healer: 12 + scar * 90, camp: 15, smith: n >= 1 ? 13 : 0,
+      merchant: 24, healer: 12 + scar * 90, camp: 15,
       shrine: 10, altar: n >= 3 ? 5 : 0, lair: n >= 3 ? 6 : 0, moneylender: n >= 2 ? 4 : 0,
     };
   };
@@ -206,8 +206,7 @@
   P.relicPrice = function (o) { return Math.round(o.price * Math.max(0.5, 1 + this.g('relicCost'))); };
   // four things on the rug: anything at the trading post, what keeps soldiers alive at the healer's, what kills at a shrine
   P.shopCons = function (kind) {
-    if (kind === 'stage') return this.rollCons([null, null, null, null], 0.85, 1, null, c => !!c.stage);              // the forge: supplies that last the road
-    return this.rollCons([null, null, null, null], 0.85, 1, null, c => !c.stage && (kind === 'mix' || c.cat === kind));   // everywhere else: things used up in the moment
+    return this.rollCons([null, null, null, null], 0.85, 1, null, c => kind === 'mix' || c.cat === kind);
   };
   P.makePoi = function (type) {
     const p = this.makePoi0(type);
@@ -219,7 +218,6 @@
     switch (type) {
       case 'recruit': return { type, offers: this.rollOffers(5), rerolls: 0 };
       case 'merchant': return { type, shop: 'mix', cons: this.shopCons('mix') };
-      case 'smith': return { type, shop: 'stage', cons: this.shopCons('stage') };
       case 'healer': return { type, shop: 'def', cons: this.shopCons('def') };
       case 'camp': return { type, used: false };
       case 'shrine': { const s = this.makeEventPoi(rng.pick(['shrine_blood', 'shrine_fortune', 'shrine_war'])); s.shop = 'off'; s.cons = this.shopCons('off'); return s; }
@@ -245,8 +243,8 @@
     return true;
   };
   // the few who wait at every stop: hiring on the road costs more than it did at a mustering post
-  G.HIRES = { merchant: 1, smith: 1, camp: 1 };
-  G.SELLS = { merchant: 1, smith: 1, healer: 1, shrine: 1 };      // the stops with items for sale      // the stops where soldiers can be hired
+  G.HIRES = { merchant: 1, camp: 1 };                       // the stops where soldiers can be hired
+  G.SELLS = { merchant: 1, healer: 1, shrine: 1 };           // the stops with items for sale
   P.musterOffers = function () { const o = this.rollOffers(BAL.MUSTER); for (const x of o) x.price = Math.round(x.price * BAL.MUSTER_COST); return o; };
   // what a fresh look costs: more with every look at this stop, and more the farther north the stop is (as the purse grows)
   P.rerollBase = function (k) { return Math.round((5 + 5 * k) * (1 + 0.15 * this.run.legsDone)); };
@@ -302,7 +300,7 @@
     if (c.use === 'battle') {
       if (!march && c.dur) return 'stop';    // it would run out before the road resumes
       if (id === 'salts') return sim.downed.length ? '' : 'noneed';
-      if (id === 'draught' || id === 'sip' || id === 'tonic') return sim.units.some(u => u.team === 0 && !u.dead && !u.down && u.hp < u.maxHp * 0.98) ? '' : 'noneed';
+      if (id === 'draught' || id === 'sip' || id === 'tonic') return sim.units.some(u => u.team === 0 && !u.dead && !u.down && !u.def.noHeal && u.hp < u.maxHp * 0.98) ? '' : 'noneed';     // the unliving cannot be healed
       if (id === 'thunder' || id === 'holywater') {
         if (sim.fieldCount === 0) return 'field';
         if (id === 'holywater' && !sim.units.some(e => e.team === 1 && !e.dead && e.inF && (e.def.tags.indexOf('undead') >= 0 || e.def.tags.indexOf('demon') >= 0))) return 'noneed';
@@ -311,7 +309,6 @@
       return '';
     }
     if (c.march && (!march || !leg || leg.skirmish || leg.bountyUsed || leg.dist > leg.length - 650)) return 'march';
-    if (c.stage) return run.stage[id] ? 'active' : '';
     const ro = run.roster;
     if (id === 'bandage' || id === 'kit') return ro.some(u => u.scar > 0.005) ? '' : 'noneed';
     if (id === 'elixir') return ro.some(u => u.affl.length > 0) ? '' : 'noneed';
@@ -322,27 +319,27 @@
     if (why) return why;
     if (target && (!G.CONSUMABLES[id].target || this.run.roster.indexOf(target) < 0)) target = null;
     if (target && id === 'bandage' && !(target.scar > 0.005)) return 'noneed1';
+    if (target && (id === 'sip' || id === 'tonic') && target.def.noHeal) return 'noheal';
     if (target && (id === 'sip' || id === 'tonic') && (target.dead || target.down || target.hp >= target.maxHp * 0.98)) return 'noneed2';
     const run = this.run, sim = this.sim, c = G.CONSUMABLES[id], n = run.legsDone, an = sim.anchor;
     const squad = sim.units.filter(u => u.team === 0 && !u.dead);
     const foes = sim.units.filter(u => u.team === 1 && !u.dead && u.inF);
     if (c.boon) sim.addBoon(id, c.dur);
-    if (c.stage) { run.stage[id] = 1; sim.recalcTeam(); }
     let one = null;                                    // the single soldier an item was used on, if it was
     switch (id) {
       case 'draught': for (const u of squad) sim.heal(null, u, u.baseMaxHp * 0.3); break;      // of their health before scars
       case 'sip': {                                    // one soldier: the one it was dropped on, or whoever is worst hurt
         let b = target || null;
-        if (!b) for (const u of squad) if (!u.summon && !u.down && (!b || u.hp / u.maxHp < b.hp / b.maxHp)) b = u;
-        if (!b) b = squad[0];
+        if (!b) for (const u of squad) if (!u.summon && !u.down && !u.def.noHeal && (!b || u.hp / u.maxHp < b.hp / b.maxHp)) b = u;
+        if (!b) return 'noneed';
         sim.heal(null, b, b.baseMaxHp * 0.3);
         one = b;
         break;
       }
       case 'tonic': {                                  // one soldier: the one it was dropped on, or whoever is worst hurt and not already mending
         let b = target || null;
-        if (!b) for (const u of squad) if (!u.summon && !u.down && u.hp < u.maxHp * 0.98 && (!b || (u.tonicT > 2) < (b.tonicT > 2) || ((u.tonicT > 2) === (b.tonicT > 2) && u.hp / u.maxHp < b.hp / b.maxHp))) b = u;
-        if (!b) b = squad[0];
+        if (!b) for (const u of squad) if (!u.summon && !u.down && !u.def.noHeal && u.hp < u.maxHp * 0.98 && (!b || (u.tonicT > 2) < (b.tonicT > 2) || ((u.tonicT > 2) === (b.tonicT > 2) && u.hp / u.maxHp < b.hp / b.maxHp))) b = u;
+        if (!b) return 'noneed';
         sim.tonic(b, c.regen, c.dur);
         one = b;
         break;
@@ -417,24 +414,15 @@
     const run = this.run, b = run.bless;
     if (a === 'eat') {
       b.hp = (b.hp || 0) + 0.03; this.refreshRelics(); this.healUp();
-      this.sim.emit({ t: 'sitefx', c: '#ff8a70', s: '\u2665' });
+      this.sim.emit({ t: 'stopfx', k: 'eat' });
     } else if (a === 'drill') {                       // attack speed, for good
       b.as = (b.as || 0) + 0.03; this.refreshRelics();
-      this.sim.emit({ t: 'sitefx', c: '#ffb040', s: '\u2694' });
+      this.sim.emit({ t: 'stopfx', k: 'drill' });
     } else if (a === 'meditate') {                    // shorter ability cooldowns, for good (a negative acd is a shorter cooldown)
       b.acd = (b.acd || 0) - 0.03; this.refreshRelics();
-      this.sim.emit({ t: 'sitefx', c: '#9ad0ff', s: '\u263E' });
+      this.sim.emit({ t: 'stopfx', k: 'meditate' });
     } else return false;
     poi.used = a;
-    return true;
-  };
-  P.forgeCost = function (u) { return Math.round(35 * (u.forge + 1) * (0.6 + 0.4 * (u.def.tier || 1))); };
-  P.forgeUnit = function (u) {
-    if (u.forge >= 3) return 'max';
-    const c = this.forgeCost(u);
-    if (this.run.gold < c) return 'gold';
-    this.run.gold -= c; u.forge++;
-    const f = u.hp / u.maxHp; this.sim.recalc(u); u.hp = u.maxHp * f;
     return true;
   };
   P.takeRelic = function (poi, i) {
@@ -473,6 +461,7 @@
       const run = this.run, amt = Math.round(2.5 * (r.paid || this.relicBase(Math.max(0, run.legsDone - d.timer))));
       run.gold += amt; run.goldEarned += amt; r.spent = true;
       this.toast('Dwarven Vault opens: +' + amt + ' gold', 'gold');
+      this.fire('payout', { amt: amt, from: 'relic:dwarven_vault' });
       return;
     }
     this.toast(d.name + ': fulfilled', 'gold');
@@ -482,8 +471,9 @@
     const run = this.run, leg = this.leg, sim = this.sim, rng = run.rng;
     sim.marchOn = false; sim.zones.length = 0; sim.projs.length = 0; sim.beams.length = 0;
     sim.clearBoons(); sim.combat = false; sim.reserves = false; sim.joined = false; sim.vel = 0;
+    sim.panWant = 0; sim.zoomWant = 1; sim.panHold = 0; sim.zoomHold = 0;      // the stop is framed at once, wherever the last fight drew the view
     sim.reviveDowned();
-    // would-be soldiers wait at the trading post, the field forge and the campsite (G.HIRES)
+    // would-be soldiers wait at the trading post and the campsite (G.HIRES)
     const shop = !leg.skirmish && !leg.isBoss && !!leg.road && !!G.HIRES[leg.road.poi];
     this.muster = shop ? { type: 'recruit', n: BAL.MUSTER, offers: this.musterOffers(), rerolls: 0 } : null;
     for (const u of sim.units) if (u.summon && u.life > 0) u.dead = true;
@@ -493,8 +483,7 @@
     run.legsDone++;
     (run.trail || (run.trail = []))[run.legsDone - 1] = leg.road.poi;        // the stops passed, for the rail beside the squad
     this.panels = [];
-    // what was bought for one stage ends here: supplies wear off, and the sellsword takes their leave
-    run.stage = {};
+    // the sellsword takes their leave
     for (const u of run.roster.slice()) {
       if (!u.temp) continue;
       this.removeUnit(u); u.dead = true;
@@ -513,8 +502,9 @@
       }
     }
     this.refreshRelics();
-    if (run.invest && run.legsDone >= run.invest.due) { run.gold += run.invest.amt; this.toast('Investment returns: +' + run.invest.amt + ' gold', 'gold'); run.invest = null; }
+    if (run.invest && run.legsDone >= run.invest.due) { run.gold += run.invest.amt; this.toast('Investment returns: +' + run.invest.amt + ' gold', 'gold'); this.fire('payout', { amt: run.invest.amt, from: 'gold:invest' }); run.invest = null; }
     if (run.debt && run.legsDone >= run.debt.due) {
+      this.fire('debt');
       if (run.gold >= run.debt.amt) { run.gold -= run.debt.amt; this.toast('Debt repaid: -' + run.debt.amt + ' gold', ''); }
       else { run.gold = 0; run.mods.ambush = 3; this.toast('Debt unpaid: all gold taken, hunters sent', 'bad'); }
       run.debt = null;
@@ -539,7 +529,7 @@
   P.lingers = function (p) {
     if (!p) return false;
     if (p.type === 'event') return (p.done || G.freeEvent(p.ev)) && !this.fight;
-    return p.type === 'merchant' || p.type === 'smith' || p.type === 'healer' || p.type === 'camp' || p.type === 'sanctuary';
+    return p.type === 'merchant' || p.type === 'healer' || p.type === 'camp' || p.type === 'sanctuary';
   };
   P.syncRoads = function () {
     if (this.state !== 'poi' || this.roads || this.fight || this.panels.length !== 1 || !this.lingers(this.panels[0])) return false;
@@ -605,7 +595,11 @@
     this.sim = new G.Sim(this);
     this.sim.scroll = s.scroll || 0; this.sim.spread = 1;
     if (!run.cons) run.cons = {};
-    if (!run.stage) run.stage = {};
+    for (const id in run.cons) if (!G.CONSUMABLES[id]) delete run.cons[id];             // items retired since the save was made (the forge's supplies)
+    delete run.stage;
+    const noForge = function (t) { return t === 'smith' ? 'merchant' : t; };
+    if (run.trail) run.trail = run.trail.map(noForge);
+    if (run.lastPoi) run.lastPoi = run.lastPoi.map(noForge);
     if (!run.trail) { run.trail = []; if (run.legsDone && run.lastPoi && run.lastPoi[0]) run.trail[run.legsDone - 1] = run.lastPoi[0]; }     // a save from before the rail
     this.syncSlots();
     this.waveId = s.wid || 0; this.obsChunk = null;
@@ -617,7 +611,10 @@
     this.snapToSlots();
     this.panels = (s.panels || []).filter(p => p.type !== 'event' || G.EVENTS[p.ev]);      // an event retired since the save was made is gone
     this.roads = s.roads || null; this.muster = s.muster || null; this.fight = s.fight || null;
+    if (this.roads) for (const r of this.roads) r.poi = noForge(r.poi);
     for (const p of this.panels) {                                         // ...and any still on offer
+      if (p.type === 'smith') { p.type = 'merchant'; p.shop = 'mix'; }
+      if (p.cons) p.cons = p.cons.filter(o => G.CONSUMABLES[o.id]);
       if (p.relic) { if (G.RELIC_SHOPS[p.ev] && !p.relicShelf && G.RELICS[p.relic.id]) p.relicShelf = [p.relic]; delete p.relic; }     // a save from when most stops sold a relic
       if (p.relicShelf) p.relicShelf = p.relicShelf.filter(o => G.RELICS[o.id]);
       if (p.relics) p.relics = p.relics.filter(id => G.RELICS[id]);

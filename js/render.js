@@ -46,7 +46,7 @@
       this.fade = 0; this.fadeDir = 0; this.card = null;
       this.amb = [];
       this.list = [];
-      this.ui = { form: false, sel: null, hover: null, hoverU: null, drag: null, dx: 0, dy: 0, dropU: null, dropAll: false };
+      this.ui = { form: false, sel: null, hover: null, hoverU: null, drag: null, dx: 0, dy: 0, dropU: null, dropAll: false, sac: false };
       this.onFx = null;               // audio hook
       this.camY = 0; this.zoom = 1; this.viewH = CFG.H; this.viewL = 0; this.scroll = 0; this.lastScroll = null; this.ds = 0;
       this.acc = 0;                   // simulated time still owed to the world (set by the frame loop): the ground glides on by that much
@@ -60,7 +60,7 @@
     reset() { this.lord = null; this.hold = false; this.lastScroll = null; this.flashT = 0; this.ui.hoverU = null; this.parts.length = 0; this.warns.length = 0; this.tiles = {}; this.tileOrder = []; this.amb.length = 0; this.shake = 0; }
     warn(side) { for (const w of this.warns) if (w.side === side) { w.t = 2.6; return; } this.warns.push({ side, t: 2.6 }); }
     biomeCard(b) { this.card = { name: b.name, sub: b.sub, t: 0 }; this.tiles = {}; this.tileOrder = []; this.amb.length = 0; this.wx = null; this.siteCache = {}; this.siteOrder = []; }
-    titleCard(name, sub, low) { this.card = { name, sub, t: 0, low: !!low }; }
+    titleCard(name, sub, low, delay) { this.card = { name, sub, t: -(delay || 0), low: !!low }; }      // delay: seconds before it shows
     // the lord of a land does not simply walk on: when it comes into sight the fight holds its breath for a moment
     lordEnter(u, sub, col, onRoar) { this.lord = { u, sub, col: col || '#ff7a50', onRoar, t: -1, wait: 0, roared: false }; }
     lordStep(dt, camY) {
@@ -119,6 +119,7 @@
       for (let i = 0; i < fx.length; i++) {
         const e = fx[i];
         if (this.onFx) this.onFx(e);
+        if (e.t === 'stopfx') { if (G.StopFx) G.StopFx.spawn(this, e); continue; }      // a choice made at a stop, shown on the squad
         if (P.length > 700 && e.t !== 'death' && e.t !== 'boom') continue;
         if (G.Vfx.spawn(this, e)) continue;
         switch (e.t) {
@@ -446,6 +447,11 @@
     }
 
     drawUnit(ctx, u, sim) {
+      if (this.ui.sac && u.team === 0 && !u.summon && !u.dead && !u.temp) {        // a soldier who could be given at the shrine glows red
+        const k = 0.5 + 0.5 * Math.sin(this.time * 5), cy = u.y - u.r * 0.4, r = u.r * (2.3 + 0.3 * k), gr = ctx.createRadialGradient(u.x, cy, 0, u.x, cy, r);
+        gr.addColorStop(0, 'rgba(255,50,30,' + (0.6 + 0.25 * k).toFixed(3) + ')'); gr.addColorStop(0.55, 'rgba(255,50,30,' + (0.3 + 0.12 * k).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(255,50,30,0)');
+        ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(u.x, cy, r, 0, TAU); ctx.fill();
+      }
       if (this.ui.dropU === u || (this.ui.dropAll && u.team === 0 && !u.summon && !u.dead)) { ctx.strokeStyle = '#7dfa8a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(u.x, u.y, u.r * 1.5, 0, TAU); ctx.stroke(); ctx.fillStyle = 'rgba(125,250,138,0.18)'; ctx.fill(); }      // an item is held over this soldier
       const d = u.def, r = u.r, x = u.x, lift = u.flying ? 12 + Math.sin(this.time * 3 + u.id) * 2 : 0, y = u.y - (u.h || 0) - lift;
       const fig = G.Fig.has(u);
@@ -692,7 +698,7 @@
             ctx.lineTo(p.x2, p.y2); ctx.stroke(); ctx.lineCap = 'butt'; ctx.globalAlpha = 1;
             break;
           case 'cone': ctx.fillStyle = '#ff8a30'; ctx.globalAlpha = 0.5 * f; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.arc(p.x, p.y, p.len * (0.5 + 0.5 * (1 - f)), p.ang - p.arc, p.ang + p.arc); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; break;
-          default: G.Vfx.part(ctx, p, f, dt); break;
+          default: if (p.sf) G.StopFx.part(ctx, p, f, dt); else G.Vfx.part(ctx, p, f, dt); break;
         }
       }
     }
@@ -750,6 +756,7 @@
       const c = this.card, ctx = this.ctx;
       if (!c) return;
       c.t += dt;
+      if (c.t < 0) return;
       const T = 3.4;
       if (c.t >= T) { this.card = null; return; }
       const a = c.t < 0.5 ? c.t / 0.5 : c.t > T - 0.8 ? (T - c.t) / 0.8 : 1;

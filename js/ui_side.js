@@ -123,7 +123,7 @@
       const base = u.baseMaxHp || u.maxHp || 1;
       const hp = u.down ? 0 : Math.round(Math.max(0, Math.min(1, u.hp / base)) * 20), sc = Math.round(Math.min(1, u.scar) * 20);
       const cls = 'sc' + (u.down ? ' down' : '') + (u.scar >= CFG.DOWN_SCAR ? ' grave' : '') + (u.affl.length ? ' affl' : '') + (u.temp ? ' temp' : '') + (u === this.sel ? ' sel' : '') +
-        (rui.dropU === u || rui.dropAll ? ' drop' : '');      // an item from the backpack is held over this portrait (or over the list, for one that works on all)
+        (rui.dropU === u || rui.dropAll ? ' drop' : '') + (rui.sac && !u.temp ? ' sac' : '');      // an item from the backpack is held over this portrait (or over the list, for one that works on all)
       const st = hp + '|' + sc + '|' + cls;
       if (this.rosterState[i] === st) continue;
       this.rosterState[i] = st;
@@ -210,7 +210,6 @@
     const g = this.g, sim = g.sim, run = g.run, ia = G.ItemArt, it = [];
     if (!ia) return;
     for (const id in sim.boons) it.push(['boon:' + id, ia.icon(id, 44), Math.ceil(sim.boons[id]), 'live']);
-    for (const id in run.stage) it.push(['cons:' + id, ia.icon(id, 44), '', 'stage']);
     for (const u of run.roster) if (u.temp) it.push(['unit:' + u.id, face(u.def.id, 44), '', 'stage']);
     const m = run.mods || {};
     if (m.ambush > 0) it.push(['mod:ambush', ic('swords'), m.ambush, 'bad']);
@@ -234,26 +233,25 @@
   // Grouped by how long it lasts (seconds, to the next stop, a few stages, for good), then wounds. The edge of each card says
   // whom it serves: green for you, red against you, amber both ways.
   const stg = function (n) { return n + (n === 1 ? ' road' : ' roads'); };
-  const bare = function (s) { return String(s).replace(/ (for [\d.]+s|until next stop)$/, ''); };     // an item's line, less how long: the badge says that
+  const bare = function (s) { return String(s).replace(/ for [\d.]+s$/, ''); };     // an item's line, less how long: the badge says that
   const glyph = function (k, col) { return G.icon(k, '', col || G.ICON_TINT[k]); };
   const efCard = function (k, cls, pic, name, text, left, bar, note) {
     return '<div class="efc ' + cls + '" data-k="' + k + '"><div class="efp">' + pic + '</div><div class="eft"><h4>' + name + '</h4>' + (text ? '<p>' + text + '</p>' : '') + (note ? '<div class="efn">' + note + '</div>' : '') + '</div>' +
       (left ? '<b class="efd">' + left + '</b>' : '') + (bar != null ? '<i class="efb" style="width:' + (Math.max(0, Math.min(1, bar)) * 100).toFixed(0) + '%"></i>' : '') + '</div>';
   };
-  const EFSEC = { now: 'Right now', stop: 'Until the next stop', soon: 'Next few roads', bless: 'Blessings', relic: 'Relics', wound: 'Wounds' };
+  const EFSEC = { now: 'Right now', stop: 'Until the next stop', soon: 'Next few roads', bless: 'Blessings', relic: 'Relics', wound: 'Wounds', fallen: 'Fallen' };
   P.openEffects = function (focus) {
     const g = this.g, self = this;
     if (!g.run || g.state === 'menu' || g.state === 'over') return;
     const run = g.run, sim = g.sim, ia = G.ItemArt, m = run.mods || {}, b = run.bless || {};
     const item = function (id) { return ia ? ia.img(id, 40, 'efi') : glyph('flask'); };
     const who = function (u) { const s = face(u.def.id, 40); return s ? '<img class="efi" alt="" src="' + s + '">' : glyph('person'); };
-    const sec = { now: [], stop: [], soon: [], bless: [], relic: [], wound: [] }, tally = { good: 0, bad: 0, ev: 0 };
+    const sec = { now: [], stop: [], soon: [], bless: [], relic: [], wound: [], fallen: [] }, tally = { good: 0, bad: 0, ev: 0 };
     const add = function (s, k, cls, pic, name, text, left, bar, note) { tally[cls]++; sec[s].push(efCard(k, cls, pic, name, text, left, bar, note)); };
     // items at work, for seconds
     for (const id in sim.boons) { const c = G.CONSUMABLES[id]; add('now', 'boon:' + id, id === 'berserk' ? 'ev' : 'good', item(id), c.name, bare(c.fx), Math.ceil(sim.boons[id]) + 's', sim.boons[id] / (c.dur || 1)); }
     for (const u of sim.units) if (u.team === 0 && !u.dead && u.tonicT > 0) { const c = G.CONSUMABLES.tonic; add('now', 'tonic:' + u.id, 'good', item('tonic'), c.name, bare(c.fx).replace(/^One /, u.name + ' '), Math.ceil(u.tonicT) + 's', u.tonicT / c.dur); }
     // until the next stop
-    for (const id in run.stage) { const c = G.CONSUMABLES[id]; add('stop', 'cons:' + id, 'good', item(id), c.name, bare(c.fx), 'Next stop'); }
     for (const u of run.roster) if (u.temp) add('stop', 'unit:' + u.id, 'good', who(u), 'Sellsword', u.name + ' the ' + u.def.name, 'Next stop');
     if (m.escort > 0) add('stop', 'mod:escort', 'ev', glyph('person', '#e3a94a'), 'Caravan escort', '+25% enemies' + (m.escortPay ? ', +' + m.escortPay + ' gold on arrival' : ''), 'Next stop');
     // the next few stages
@@ -279,40 +277,25 @@
       if (u.scar > 0.005) w.push(G.icon('drop', 'ii') + '-' + pct(u.scar));
       if (w.length) add('wound', 'unit:' + u.id, 'bad', who(u), u.name + ' <small>' + u.def.name + '</small>', w.join('<br>'));
     }
+    // and those who are gone, the latest first (not counted for or against: it is too late for that)
+    for (let i = run.fallen.length - 1; i >= 0; i--) {
+      const f = run.fallen[i], d = G.UNITS[f.type], s = d ? face(d.id, 40) : '';
+      sec.fallen.push(efCard('fallen:' + i, 'gone', s ? '<img class="efi" alt="" src="' + s + '">' : glyph('skull'), f.name + ' <small>' + (d ? d.name : f.type) + '</small>', '', 'Road ' + (f.leg + 1)));
+    }
     let h = '';
-    for (const k in EFSEC) if (sec[k].length) h += '<div class="sec">' + EFSEC[k] + '</div><div class="efgrid">' + sec[k].join('') + '</div>';
+    for (const k in EFSEC) if (sec[k].length) h += '<div class="sec" data-s="' + k + '">' + EFSEC[k] + '</div><div class="efgrid">' + sec[k].join('') + '</div>';
     if (!h) h = '<div class="efnone">' + G.icon('hourglass') + '<h4>Nothing in effect.</h4><p>Items at work, blessings, relics and wounds show here.</p></div>';
     const tl = function (cls, n, t) { return n ? '<span class="eftl ' + cls + '"><i></i><b>' + n + '</b>' + t + '</span>' : ''; };
     this.openModal();
     this.el.modal.innerHTML = '<div class="panel fxp"><div class="phead"><h2>In effect</h2><div class="sub">' + tl('good', tally.good, 'for you') + tl('bad', tally.bad, 'against you') + tl('ev', tally.ev, 'mixed') + '</div></div>' +
-      '<div class="pbody">' + h + '</div><div class="pfoot"><span class="sp"></span><button class="btn primary" data-a="close">Close</button></div></div>';
+      '<div class="pbody">' + h + '</div><div class="pfoot"><span class="dim">' + G.icon('person', 'ii') + g.headcount() + '/' + g.cap + ' &nbsp; ' + this.renownText() + '</span><span class="sp"></span><button class="btn primary" data-a="close">Close</button></div></div>';
     this.mhandlers = { close: function () { self.closeModal(); } };
     if (focus) {
-      const hit = this.el.modal.querySelectorAll('[data-k="' + focus + '"]');
-      for (const e of hit) e.classList.add('hl');
-      const pb = this.el.modal.querySelector('.pbody'), e0 = hit[0];        // scrolled to the middle of the panel (both share the panel as offset parent)
-      if (e0 && pb) pb.scrollTop = e0.offsetTop - pb.offsetTop - (pb.clientHeight - e0.offsetHeight) / 2;
+      const hit = this.el.modal.querySelectorAll(focus.charAt(0) === '#' ? '[data-s="' + focus.slice(1) + '"]' : '[data-k="' + focus + '"]');       // '#relic': open at that section
+      const sect = focus.charAt(0) === '#';
+      if (!sect) for (const e of hit) e.classList.add('hl');
+      const pb = this.el.modal.querySelector('.pbody'), e0 = hit[0];        // scrolled to the middle of the panel, or a section to its top (both share the panel as offset parent)
+      if (e0 && pb) pb.scrollTop = sect ? e0.offsetTop - pb.offsetTop - 6 : e0.offsetTop - pb.offsetTop - (pb.clientHeight - e0.offsetHeight) / 2;
     }
-  };
-  P.statusHTML = function () {
-    const g = this.g, sim = g.sim, run = g.run, rows = [];
-    for (const r of run.relics) {
-      const d = G.RELICS[r.id];
-      if (d.kind === 'pact' && d.timer > 0 && r.c < d.timer) rows.push([d.name, 'burden, ' + (d.timer - r.c) + ' more stop' + (d.timer - r.c > 1 ? 's' : ''), 'bad']);
-    }
-    for (const id in sim.boons) rows.push([G.CONSUMABLES[id].name, Math.ceil(sim.boons[id]) + 's left', '']);
-    for (const id in run.stage) rows.push([G.CONSUMABLES[id].name, 'to the next stop', 'good']);
-    for (const u of run.roster) if (u.temp) rows.push(['Sellsword ' + u.name, 'to the next stop', 'good']);
-    const m = run.mods || {};
-    if (m.ambush > 0) rows.push(['Hunted', m.ambush + (m.ambush > 1 ? ' roads' : ' road'), 'bad']);
-    if (m.comet > 0) rows.push(['The Comet', m.comet + (m.comet > 1 ? ' roads' : ' road'), 'bad']);
-    if (m.escort > 0) rows.push(['Caravan escort', 'this road', '']);
-    if (run.debt) rows.push(['Debt', run.debt.amt + ' gold in ' + Math.max(0, run.debt.due - run.legsDone) + ' roads', 'bad']);
-    if (run.invest) rows.push(['Investment', run.invest.amt + ' gold in ' + Math.max(0, run.invest.due - run.legsDone) + ' roads', 'good']);
-    let h = '<div class="sec">In effect</div>';
-    if (!rows.length) return h + '<p class="dim">Nothing.</p>';
-    h += '<div class="fxlist">';
-    for (const r of rows) h += '<div class="fxr ' + r[2] + '"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>';
-    return h + '</div>';
   };
 })(typeof window !== 'undefined' ? window : globalThis);

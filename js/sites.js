@@ -286,31 +286,6 @@
       horse(-306, 130, 1.2, '#6a4a30'); disc(-296, 150, 2.4, '#4a3a28');
     },
     // an open forge under a timber roof, a glowing hearth, anvils, a coal heap, racks of arms
-    smith: function (Y) {
-      court('#5e5a56', 'pave');
-      for (let i = 0; i < 40; i++) ell((rnd() - 0.5) * 500, (rnd() - 0.5) * 440, 3 + rnd() * 9, 2 + rnd() * 5, 'rgba(20,18,18,0.35)', rnd() * 3);
-      for (let i = 0; i < 9; i++) at((rnd() - 0.5) * 420, (rnd() - 0.5) * 400, rnd() * TAU, function () { c.strokeStyle = 'rgba(190,196,204,0.5)'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 6, 0.6, TAU - 0.6); c.stroke(); });
-      yards(Y);
-      pave(290, -190, 150, 190, '#7a7268', 22);
-      at(372, -148, 0, function () { box(-40, -34, 80, 60, '#5e5850'); disc(0, -4, 22, '#2a1c16', 'rgba(0,0,0,0.6)'); disc(0, -4, 16, '#e8601e', 0); disc(-2, -6, 9, '#ffc040', 0); box(22, -30, 14, 14, '#4a443e'); box(25, -27, 8, 8, '#1a1614', 0); });
-      A.push({ k: 'glow', x: 372, y: -152, r: 70, col: '#ff7a20', a: 0.26, rate: 4 }); A.push({ k: 'smoke', x: 401, y: -171, o: 1, dark: 1 }); A.push({ k: 'spark', x: 336, y: -84 });
-      anvil(336, -84, 0.3); anvil(400, -76, -0.5); box(300, -130, 16, 44, '#5a4630'); box(303, -127, 10, 38, '#3a6a8a', 0);
-      at(418, -30, 0, function () { disc(0, 0, 11, '#8a8880'); disc(0, 0, 3, '#4a3a28'); line([[-14, 8], [14, 8]], '#5a4630', 3); });
-      person(350, -96, 2.4, '#5a3a2a'); person(386, -62, -1, '#6a4a3a');
-      for (const p of [[292, -192], [438, -192], [292, -4], [438, -4]]) disc(p[0], p[1], 5, '#5a4630');
-      at(365, -206, 0, function () { c.fillStyle = 'rgba(0,0,0,0.2)'; c.fillRect(-76, 2, 156, 26); box(-80, -8, 156, 26, '#6a4c30'); c.strokeStyle = 'rgba(0,0,0,0.3)'; c.lineWidth = 1; c.beginPath(); for (let i = 1; i < 13; i++) { c.moveTo(-80 + i * 12, -8); c.lineTo(-80 + i * 12, 18); } c.stroke(); snowOn(0, 4, 150, 30); });
-      for (let i = 0; i < 26; i++) ell(330 + rnd() * 70, 40 + rnd() * 36, 5 + rnd() * 5, 4 + rnd() * 3, i % 5 ? '#1e1c1c' : '#3a3636', rnd() * 3);
-      house(380, 150, 96, 62, 0, '#6a5a4a', { chim: 1, door: -1, sign: '#c8ccd0' }); rack(300, 110, 1.57, 5); rack(300, 190, 1.57, 5);
-      for (let i = 0; i < 4; i++) at(310 + i * 26, 232, 0, function () { ell(2, 3, 8, 8, 'rgba(0,0,0,0.22)'); disc(0, 0, 8, ['#8a3a2e', '#3a5a8a', '#c8a040', '#4a6a4a'][i]); disc(0, 0, 2.6, '#c8ccd0'); });
-      barrel(430, 226); barrel(418, 236, 6, '#3a6a8a'); flag(288, 20, '#4a4e56', 22, 1);
-      // the other side: the smith's wagons, ingots, the farrier
-      wagon(-380, -180, 0.15, '#5a4630', null, 1.3); for (let i = 0; i < 5; i++) box(-410 + i * 13, -190 + (i % 2) * 8, 10, 6, '#8a909a'); wagon(-384, -110, -0.1, '#6a4a2c', '#8a8274', 1.25);
-      fence([[-440, -50], [-300, -50], [-300, 40], [-440, 40]]); horse(-360, -6, 0.2, '#7a5a3a'); horse(-410, 10, -0.3, '#2e2a26'); person(-336, 12, Math.PI, '#5a3a2a'); anvil(-318, 24, 1); hay(-424, -34, 0.1);
-      for (let i = 0; i < 3; i++) at(-410 + i * 40, 96, 0, function () { line([[0, -14], [0, 14]], '#5a4630', 2.4); ell(2, 3, 9, 7, 'rgba(0,0,0,0.22)'); ell(0, 0, 9, 7, '#9aa0a8'); c.strokeStyle = OUT; c.lineWidth = 1; c.stroke(); disc(0, -1, 3.4, '#b8bec6'); });
-      at(-330, 170, 0, function () { box(-36, -26, 72, 52, '#7a7268'); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) box(-30 + i * 16, -20 + j * 15, 12, 9, (i + j) % 2 ? '#b87a3a' : '#9aa0a8', 'rgba(0,0,0,0.4)'); });
-      atent(-404, 190, 58, 38, 0, '#8a8274'); firepit(-306, 100, 0.8); crate(-430, 236, 12); crate(-416, 244, 10, 0.4); barrel(-296, 232); flag(-288, -214, '#4a4e56', 22, 1);
-    },
-    // the apothecary: a painted wagon with shelves of bottles, cauldrons at the boil, drying racks and herb beds
     apothecary: function (Y) {
       court(sh(Y, -0.04));
       for (let i = 0; i < 9; i++) ell((rnd() - 0.5) * 440, (rnd() - 0.5) * 400, 14 + rnd() * 18, 9 + rnd() * 10, ['rgba(90,200,106,0.22)', 'rgba(160,90,216,0.22)', 'rgba(232,106,58,0.2)'][i % 3], rnd() * 3);
