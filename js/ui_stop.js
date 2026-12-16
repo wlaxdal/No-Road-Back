@@ -238,9 +238,10 @@
     boss: { c: '#a02a22', t: '#ff9a94', s: 'A battle to the death.', p: 'skull' },
     unknown: { c: '#6a6258', t: '#d8d0c0', s: '', p: 'question' },
   };
-  // the flask on a sign is coloured for what is sold there: defensive items at the healer's, offensive at a shrine,
-  // supplies that last the road at the forge
+  // the flask on a sign is coloured for what is sold there: defensive items at the healer's, offensive at a shrine, every
+  // kind at the trading post; and what a road's card says of it, in the flask's colour
   const SELLK = { healer: 'def', shrine: 'off' };
+  const SELLS_SAY = { def: ['Sells defensive items', '#a6d8fa'], off: ['Sells offensive items', '#ffa898'], mix: ['Sells all kinds of items', '#f0c070'] };
   P.showRoads = function () { this.stopSel = null; this.stopView(); };
   P.showPanel = function () { this.stopView(); };
   P.refreshOverlay = function () { if (this.g.state === 'poi' && !this.form) this.stopView(); };
@@ -458,7 +459,9 @@
         const arrow = '<svg class="arw" viewBox="0 0 24 24" style="transform:rotate(' + turn + 'deg)"><path d="M12 2l8 9h-5v11H9V11H4z"/></svg>';
         signs += fb('road' + i, 'sign', (ia ? ia.poiImg(boss ? 'boss' : r.known ? r.poi : 'unknown', 50) : '') + '<span class="dgr">' + arrow + '<span class="dg" style="--dc:' + dc + '">' + pips + '</span></span>' + (sells ? '<i class="sell' + (SELLK[r.poi] ? ' ' + SELLK[r.poi] : '') + '">' + G.icon('flask') + '</i>' : '') + (rel ? (inv ? '<i class="invest">' + G.icon('leaf') + '</i>' : '<i class="relic">' + G.icon('gem') + '</i>') : '') + (hire ? '<i class="hire">' + G.icon('person') + '</i>' : '') + does, {
           pop: boss ? '<h4>' + r.bossName + '</h4><div class="k" style="color:' + dc + '">Lord of this land</div><p>Two warbands, then the lord. No halt between.</p><div class="s">Beyond: a sanctuary and a new land.</div>' :
-            '<h4>' + G.DANGER_NAME[r.danger] + '</h4><div class="k" style="color:' + dc + '" title="' + FOES[r.danger] + '"><span class="foes">' + '<i></i>'.repeat(r.danger + 1) + '</span></div><p>' + G.icon('arrow', 'ii') + '<b>' + (r.known ? D.name : 'Unknown') + '</b></p>' + (r.known && dz && dz.s ? '<div class="s doesl" style="color:' + dz.t + '">' + G.icon(dz.p, 'ii') + dz.s + '</div>' : '') + (rel ? (inv ? '<div class="s doesl" style="color:#9ef0c8">' + G.icon('leaf', 'ii') + 'Investments</div>' : '<div class="s doesl" style="color:#cfa8fa">' + G.icon('gem', 'ii') + 'Relics</div>') : ''),
+            '<h4>' + G.DANGER_NAME[r.danger] + '</h4><div class="k" style="color:' + dc + '" title="' + FOES[r.danger] + '"><span class="foes">' + '<i></i>'.repeat(r.danger + 1) + '</span></div><p>' + G.icon('arrow', 'ii') + '<b>' + (r.known ? D.name : 'Unknown') + '</b></p>' + (r.known && dz && dz.s ? '<div class="s doesl" style="color:' + dz.t + '">' + G.icon(dz.p, 'ii') + dz.s + '</div>' : '')
+              + (sells ? '<div class="s selll" style="color:' + SELLS_SAY[SELLK[r.poi] || 'mix'][1] + '">' + G.icon('flask', 'ii') + SELLS_SAY[SELLK[r.poi] || 'mix'][0] + '</div>' : '')      // every badge on the sign has its line
+              + (hire ? '<div class="s hirel" style="color:#9cc4f5">' + G.icon('person', 'ii') + 'Recruits for hire</div>' : '') + (rel ? (inv ? '<div class="s doesl" style="color:#9ef0c8">' + G.icon('leaf', 'ii') + 'Investments</div>' : '<div class="s doesl" style="color:#cfa8fa">' + G.icon('gem', 'ii') + 'Relics</div>') : ''),
           go: boss ? 'face them' : 'march', act: function () { self.takeRoad(i); },
         });
       });

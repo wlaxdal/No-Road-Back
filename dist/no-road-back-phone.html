@@ -7046,6 +7046,15 @@ drum() { /* the drum is part of the music now */ },
     peal: [5, 4, 3, 2, 1, 0, -1, -1], odd5: [0, 2, 3, 0, 2], odd7: [0, 2, 3, 0, 2, 1, 2], odd9: [0, 2, 0, 2, 0, 2, 0, 2, 3] };
   const KICKS = function (at) { let s = ''; for (let i = 0; i < 8; i++) s += at.indexOf(i) >= 0 ? 'X' : '.'; return s; };
   const six = function (r) { return r.m === 6; };
+  // war drums under driving strings, in sixteenths: steel (Steel on Steel's), half (half time, heavier), three (the great
+  // drums in threes, threes and twos), timp (kettle drums), toms (toms answering the great drums)
+  const KITS = {
+    steel: { lines: { taiko: [['X.....X...X.....', 'X.....X...X...x.'], 0.28], snare: ['....X.......X...', 0.14], hat: ['xoxoxoxoxoxoxoxo', 0.055] }, fill: { tom: ['....X.X.XXXXXXXX', 0.17] } },
+    half: { lines: { taiko: [['X.........X.....', 'X.........X...x.'], 0.3], snare: ['........X.......', 0.15], hat: ['x.x.x.x.x.x.x.x.', 0.05] }, fill: { tom: ['X...X...X.X.XXXX', 0.17], snare: ['........X.X.XXXX', 0.12] } },
+    three: { lines: { taiko: [['X.....X.....X...', 'X.....X.....X.x.'], 0.28], snare: ['....X.......X...', 0.12], hat: ['xoxoxoxoxoxoxoxo', 0.05] }, fill: { tom: ['X..X..X.XXXXXXXX', 0.17] } },
+    timp: { lines: { timp: [['X.......X.......', 'X.......X.....x.'], 0.24], taiko: ['X...............', 0.2], snare: [['....X.......X...', '....X.......X.xx'], 0.13], hat: ['x.x.x.x.x.x.x.x.', 0.05] }, fill: { timp: ['X...X...rrrrrrrr', 0.22] } },
+    toms: { lines: { taiko: [['X.....X.X.......', 'X.....X.X.....x.'], 0.27], tom: [['..........X...X.', '..........X.XX..'], 0.14], snare: ['....X.......X...', 0.13], hat: ['x.x.x.x.x.x.x.x.', 0.05] }, fill: { tom: ['XX.XX.X.XXXXXXXX', 0.17] } }
+  };
   const ST = {
     // the first band: chords held, bass on the strong beats, the tune, a marching drum; the second time through the tune
     // rests, the third has a plucked voice above it
@@ -7129,7 +7138,7 @@ drum() { /* the drum is part of the music now */ },
     // battle strings: a driving figure of short bowed notes, war drums, brass with the theme over a choir
     ostinato: function (r) { return { label: 'driving strings', m: 8, gr: GR[8], dens: 's', dens2: 'm', intro: 1, im: 'ad', pm: ['adbL', 'adbpLx', 'adbpLx', 'adbpLCx'], parts: [
       { k: 'a', t: 'arp', i: r.a || 'cello', pat: r.ap || 'drive', rate: 2, len: 0.45, v: 0.03, oo: r.a === 'strings' ? 0 : -1 },
-      { k: 'd', t: 'perc', lines: { taiko: [['X.....X...X.....', 'X.....X...X...x.'], 0.28], snare: ['....X.......X...', 0.14], hat: ['xoxoxoxoxoxoxoxo', 0.055] }, fill: { tom: ['....X.X.XXXXXXXX', 0.17] }, fb: [7] },
+      { k: 'd', t: 'perc', lines: KITS.steel.lines, fill: KITS.steel.fill, fb: [7] },
       { k: 'b', t: 'bass', i: r.b || 'bass', pat: ['R . R . R . R .'], v: 0.14, leg: 0.5 },
       { k: 'p', t: 'pad', i: r.p || 'aah', vc: 'tri', v: 0.015 },
       { k: 'x', t: 'acc', kind: 'cym', v: 0.18 },
@@ -7270,17 +7279,88 @@ drum() { /* the drum is part of the music now */ },
       { k: 'b', t: 'bass', i: r.b || 'sub', pat: ['R - - - R - - -'], v: 0.11 },
       { k: 'L', t: 'lead', i: r.L || 'voice', v: 0.082 },
       { k: 'C', t: 'ctr', mode: 'echo', dly: 4, i: r.C || 'glass', v: 0.028 },
-      { k: 'B', t: 'chime', i: r.B || 'glass', p: 0.05, v: 0.02 }] }; }
+      { k: 'B', t: 'chime', i: r.B || 'glass', p: 0.05, v: 0.02 }] }; },
+    // war pipes: two drones under a chanter thick with grace notes, a second chanter in harmony, a pipe band's snares and bass drum
+    pipes: function (r) { return { label: 'war pipes', m: 8, gr: GR[8], dens: 'b', dens2: 'm', intro: 1, im: 'rd', pm: ['rdL', 'rdbL', 'rdbLC', 'rdbLC'], parts: [
+      { k: 'r', t: 'drone', i: r.r || 'drone', d: [0, 7], v: 0.03 },
+      { k: 'd', t: 'perc', lines: { snare: [['X.oxX.oxX.oxXrX.', 'X.oxX.oxXrXrX.x.'], 0.12], kick: ['X...X...', 0.22], tom: [['......x.', '....x.x.'], 0.11] }, fill: { snare: ['XrXrX.X.rrrrX.X.', 0.13], tom: ['X.X.XXXX', 0.13] }, fb: [3, 7] },
+      { k: 'b', t: 'bass', i: r.b || 'bass', pat: ['R . . . R . F .'], v: 0.12 },
+      { k: 'L', t: 'lead', i: r.L || 'gurdy', v: 0.09, orn: 0.5 },
+      { k: 'C', t: 'ctr', mode: 'dup', iv: -2, i: r.C || 'reed', v: 0.04 }] }; },
+    // a saltarello: a tambourine shaken on every eighth, dum and tek of a hand drum, a drone, a lute struck on the beats, a shawm
+    // leaping with the tune, a fiddle a third below it
+    salt: function (r) { return { label: 'saltarello', m: 6, gr: GR[6], dens: 'b', dens2: 'b', intro: 1, im: 'dr', pm: ['drbL', 'drbsL', 'drbsLC', 'drbsLC'], parts: [
+      { k: 'd', t: 'perc', lines: { dum: [['X..X..', 'X..X.x'], 0.24], tek: [['.xx.x.', '.xx.xx'], 0.1], tamb: ['XoxXox', 0.07] }, fill: { dum: ['X.XX.X', 0.24], tek: ['xxxxxx', 0.1] }, fb: [7] },
+      { k: 'r', t: 'drone', i: r.r || 'drone', d: [0, 4], v: 0.022 },
+      { k: 'b', t: 'bass', i: r.b || 'upright', pat: ['R . . F . .', 'R . . O . .'], v: 0.13 },
+      { k: 's', t: 'pad', i: r.s || 'lute', on: [0, 3], len: 1.5, vc: 'tri', v: 0.022, ch: 'arp' },
+      { k: 'L', t: 'lead', i: r.L || 'reed', v: 0.092, orn: 0.3 },
+      { k: 'C', t: 'ctr', mode: 'dup', iv: -2, i: r.C || 'fiddle', v: 0.04 }] }; },
+    // a chase: pizzicato running in sixteenths, held strings, low drums in threes, threes and twos, a fiddle with the tune and
+    // cellos an octave under it
+    chase: function (r) { return { label: 'chase', m: 8, gr: [3, 3, 2], dens: 'm', dens2: 'b', intro: 1, im: 'ad', pm: ['adbL', 'adbpL', 'adbpLCx', 'adbpLCx'], parts: [
+      { k: 'a', t: 'arp', i: r.a || 'pizz', pat: 'drive', rate: 2, len: 0.5, v: 0.026 },
+      { k: 'd', t: 'perc', lines: { kick: ['X..X..X.', 0.2], tom: [['......xx', '.....x.x'], 0.12], snare: ['....X...', 0.09], hat: ['xoxoxoxoxoxoxoxo', 0.045] }, fill: { tom: ['X.XX.XXXXXXXXXXX', 0.14] }, fb: [7] },
+      { k: 'b', t: 'bass', i: r.b || 'bass', pat: ['R . . R . . R .'], v: 0.14 },
+      { k: 'p', t: 'pad', i: r.p || 'strings', vc: 'tri', v: 0.012 },
+      { k: 'L', t: 'lead', i: r.L || 'fiddle', v: 0.088 },
+      { k: 'C', t: 'ctr', mode: 'dup', ko: -1, i: r.C || 'cello', v: 0.045 },
+      { k: 'x', t: 'acc', kind: 'cym', v: 0.16 }] }; },
+    // the horde: stamping feet and clapping hands, great drums, a low choir on open fifths, the tune roared by many voices, brass
+    // an octave under it, a gong at each round
+    horde: function (r) { return { label: 'horde', m: 8, gr: GR[8], dens: 's', dens2: 'm', intro: 1, im: 'd', pm: ['dpbL', 'dpbL', 'dpbLCx', 'dpbLCx'], parts: [
+      { k: 'd', t: 'perc', lines: { stomp: [['X..X..X.', 'X..X.XX.'], 0.24], clap: ['....X...', 0.14], taiko: [['X.......', 'X.....X.'], 0.26] }, fill: { taiko: ['X.X.XXXX', 0.26], clap: ['..X.X.XX', 0.14] }, fb: [3, 7] },
+      { k: 'p', t: 'pad', i: r.p || 'lowchoir', vc: 'pow', v: 0.02 },
+      { k: 'b', t: 'bass', i: r.b || 'sub', pat: ['R . . R . . R .'], v: 0.12 },
+      { k: 'L', t: 'lead', i: r.L || 'crew', v: 0.1 },
+      { k: 'C', t: 'ctr', mode: 'dup', ko: -1, i: r.C || 'brass', v: 0.045 },
+      { k: 'x', t: 'acc', kind: 'gong', v: 0.16 }] }; },
+    // a dance of the dead: bones rattling on the blocks, a kettle drum on the one, plucked strings on two and three, a marimba
+    // with the tune, a fiddle a third under it, strings behind
+    macabre: function (r) { return { label: 'dance of the dead', m: 6, gr: [2, 2, 2], dens: 'm', dens2: 'b', intro: 1, im: 'db', pm: ['dbsL', 'dbsLC', 'dbspLC', 'dbspLC'], parts: [
+      { k: 'd', t: 'perc', lines: { block: [['X.x.x.', 'X.x.xx'], 0.075], timp: ['X.....', 0.18] }, fill: { block: ['XxXxXx', 0.075], timp: ['X...rr', 0.18] }, fb: [7] },
+      { k: 'b', t: 'bass', i: r.b || 'upright', pat: ['R . . . . .', 'F . . . . .'], v: 0.13 },
+      { k: 's', t: 'pad', i: r.s || 'pizz', on: [2, 4], len: 1, vc: 'tri', v: 0.02, ch: 'arp' },
+      { k: 'p', t: 'pad', i: r.p || 'strings', vc: 'tri', v: 0.01 },
+      { k: 'L', t: 'lead', i: r.L || 'marimba', v: 0.1 },
+      { k: 'C', t: 'ctr', mode: 'dup', iv: -2, i: r.C || 'fiddle', v: 0.04 }] }; },
+    // a charge: kettle drums at the gallop, a snare, strings sawing at the chord, horns holding it, trumpets with the tune and
+    // horns a third under it, a crash at each round
+    charge: function (r) { return { label: 'charge', m: 6, gr: GR[6], dens: 'm', dens2: 'm', intro: 1, im: 'd', pm: ['dabL', 'dabpLx', 'dabpLCx', 'dabpLCx'], parts: [
+      { k: 'd', t: 'perc', lines: { timp: [['X.xX.x', 'X.xX.r'], 0.2], snare: [['...X..', '...X.x'], 0.1], kick: ['X..X..', 0.16] }, fill: { snare: ['X.rX.r', 0.11], timp: ['X.xXxX', 0.2] }, fb: [7] },
+      { k: 'a', t: 'arp', i: r.a || 'tremstr', pat: 'roll6', len: 0.6, v: 0.022 },
+      { k: 'b', t: 'bass', i: r.b || 'bass', pat: ['R . . F . .', 'R . . O . A'], v: 0.14 },
+      { k: 'p', t: 'pad', i: r.p || 'horn', vc: 'tri', v: 0.012 },
+      { k: 'L', t: 'lead', i: r.L || 'brass', v: 0.09 },
+      { k: 'C', t: 'ctr', mode: 'dup', iv: -2, i: r.C || 'horn', v: 0.045 },
+      { k: 'x', t: 'acc', kind: 'cym', v: 0.18 }] }; },
+    // driving strings as Steel on Steel has them, all strings: strings on the tune in place of brass and on the chords in
+    // place of the choir. Low strings driving in sixteenths, war drums (kit: one of KITS), a bass, held chords (trembling
+    // strings tremble on them), a second line under the tune. Its own choices: ap, ao (the strings' figure, an octave up or
+    // down), bp, bo (the bass, an octave up or down), pv, pvc, po (the chords' level, voicing, an octave up or down), Lo, Lv
+    // (the tune an octave up or down, its level), Cm, Civ, Cko, Cv (the second line's manner, steps from the tune, octave
+    // and level)
+    steel: function (r) { const K = KITS[r.kit || 'steel']; return { label: 'driving strings', m: 8, gr: GR[8], dens: 's', dens2: 'm', intro: 1, im: 'ad', pm: ['adbL', 'adbpLx', 'adbpLCx', 'adbpLCx'], parts: [
+      { k: 'a', t: 'arp', i: r.a || 'cello', pat: r.ap || 'drive', rate: 2, len: 0.45, v: 0.03, oo: r.ao !== undefined ? r.ao : r.a === 'strings' ? 0 : -1 },
+      { k: 'd', t: 'perc', lines: K.lines, fill: K.fill, fb: [7] },
+      { k: 'b', t: 'bass', i: r.b || 'bass', pat: [r.bp || 'R . R . R . R .'], v: 0.14, leg: 0.5, oo: r.bo || 0 },
+      Object.assign({ k: 'p', t: 'pad', i: r.p || 'strings', vc: r.pvc || 'tri', v: r.pv || 0.015, oo: r.po || 0 }, r.p === 'tremstr' ? { on: 'all', rate: 2, len: 0.45 } : {}),
+      { k: 'x', t: 'acc', kind: 'cym', v: 0.18 },
+      { k: 'L', t: 'lead', i: r.L || 'cello', v: r.Lv || 0.09, oo: r.Lo || 0 },
+      { k: 'C', t: 'ctr', mode: r.Cm || 'dup', iv: r.Civ !== undefined ? r.Civ : -2, ko: r.Cko, i: r.C || 'strings', v: r.Cv || 0.045 }] }; }
   };
 
   const LEAP = { fanfare: 0.8, epic: 0.5, taiko: 0.5, march: 0.4, ostinato: 0.4, forge: 0.4, clock: 0.4, doom: 0.3, gallop: 0.3, jig: 0.3, reel: 0.25, waltz: 0.3, tavern: 0.3, mbox: 0.3, odd: 0.3,
-    shanty: 0.2, pastoral: 0.2, ambient: 0.2, heart: 0.2, court: 0.15, nocturne: 0.15, ballad: 0.1, trem: 0.1, caravan: 0.1 }, SHAPE = { dirge: 'fall' };
+    shanty: 0.2, pastoral: 0.2, ambient: 0.2, heart: 0.2, court: 0.15, nocturne: 0.15, ballad: 0.1, trem: 0.1, caravan: 0.1,
+    charge: 0.7, horde: 0.5, chase: 0.4, macabre: 0.4, salt: 0.35, pipes: 0.3, steel: 0.4 }, SHAPE = { dirge: 'fall' };
   // ---------------- the new tracks ----------------
   // [scenario, name, style, key, scale, tempo, chords (one a bar, or two a bar in brackets), seed, other choices]
   // Other choices name an instrument for a part (L the tune, L2 the tune's second voice in a march, C the second line,
   // p held chords, s struck chords, a the figure, b bass, r the drone, B bells) or change the style: m (eighths in a bar),
   // dens (how busy the tune is: s, m, b), pent (pentatonic tune), wob (a worn music box, in cents), sw (a hornpipe's swing),
-  // intro (bars before the tune), g (louder or quieter). A new seed gives a new tune in the same manner.
+  // intro (bars before the tune), pm (which parts play each time round), g (louder or quieter). A new seed gives a new tune
+  // in the same manner; ts (the tune's own seed) gives a new tune and keeps the track's seed, which names it; tune (a tune
+  // written out as the first band's are, as To Arms' FIGHT) is played in place of one written from the seed.
   const NEW = [
     ['title', 'No Road Back', 'epic', 'D', 'aeol', 84, [0, 5, 2, 6, 3, 0, 4, 0], 1001],
     ['title', 'The Column Wakes', 'march', 'C', 'dor', 96, [0, 6, 3, 0, 0, 6, 4, 0], 1002],
@@ -7389,6 +7469,29 @@ drum() { /* the drum is part of the music now */ },
     ['battle', 'Gallop of Blades', 'gallop', 'E', 'aeol', 150, [0, 5, 6, 0, 0, 5, 6, 4], 1173, { C: 'horn' }],
     ['battle', 'Shieldwall', 'march', 'C', 'harm', 132, [0, 3, 4, 0, 0, 5, 4, 4], 1174, { L: 'brass', L2: 'horn' }],
     ['battle', 'Red Frenzy', 'odd', 'B', 'phry', 200, [0, 1, 0, 6, 0, 1, 6, 1], 1175, { m: 7, L: 'fiddle', a: 'pizz' }],
+    ['battle', 'Pipes at the Ford', 'pipes', 'A', 'mixo', 150, [0, 6, 0, 3, 0, 6, 3, 0], 1211],
+    ['battle', 'The Knife Dance', 'salt', 'D', 'harm', 184, [0, 3, 0, 4, 0, 5, 4, 0], 1212],
+    ['battle', 'Swarm of Arrows', 'chase', 'F', 'aeol', 160, [0, 6, 5, 6, 0, 6, 3, 4], 1213],
+    ['battle', 'The Horde Sings', 'horde', 'F#', 'phry', 124, [0, 6, 0, 5, 0, 6, 5, 1], 1214],
+    ['battle', 'Bone Rattle', 'macabre', 'G', 'harm', 168, [0, 4, 0, 5, 3, 0, 4, 0], 1215],
+    ['battle', 'Sound the Charge', 'charge', 'Bb', 'aeol', 180, [0, 5, 6, 0, 0, 5, 4, 4], 1216],
+    ['battle', 'Ninefold', 'odd', 'C#', 'hung', 190, [0, 0, 4, 4, 5, 5, 4, 0], 1217, { m: 9, L: 'brass', C: 'horn', a: 'dulcimer', b: 'bass', pm: ['dabL', 'dabL', 'dabLC', 'dabLC'] }],
+    ['battle', 'Tavern Brawl', 'reel', 'E', 'dor', 176, [0, 3, 6, 0, 0, 3, 6, 4], 1218],
+    ['battle', 'Whirling Blades', 'caravan', 'Eb', 'pdom', 168, [0, 1, 0, 3, 0, 1, 6, 0], 1219, { L: 'reed', pm: ['drL', 'drbLC', 'drbL', 'drbLC'] }],
+    ['battle', 'Hammer and Tongs', 'forge', 'Ab', 'phry', 136, [0, 1, 0, 6, 0, 1, 5, 6], 1220],
+    // after Steel on Steel, without its brass or its choir: cellos, strings or a fiddle on the tune, low, strings on the chords
+    ['battle', 'No Ground Given', 'steel', 'F', 'aeol', 136, [0, 0, 6, 6, 5, 5, 4, 4], 1221, { ts: 154, L: 'cello', Lv: 0.1, Cko: 0, po: -1 }],
+    ['battle', 'Sworn to the Line', 'steel', 'E', 'harm', 126, [0, 0, 3, 3, 5, 5, 4, 4], 1222, { ts: 77, L: 'cello', Lv: 0.1, C: 'cello', Civ: 0, Cko: -1, kit: 'half', ap: 'ost' }],
+    ['battle', 'Riven Shields', 'steel', 'D', 'phry', 150, [0, 0, 1, 1, 5, 5, 6, 6], 1223, { ts: 386, L: 'tremstr', Lo: -1, Lv: 0.085, C: 'cello', Civ: 0, Cko: 0, pvc: 'pow', po: -1, kit: 'three', ap: 'gallop', bp: 'R . . R . . R .', dens: 'm' }],
+    ['battle', 'The Red Field', 'steel', 'Eb', 'aeol', 132, [0, 0, 2, 2, 5, 5, 6, 6], 1224, { ts: 633, L: 'strings', Lo: -1, C: 'horn', Cm: 'guide', Cv: 0.03, p: 'tremstr', pv: 0.009, po: -1, kit: 'timp', ap: 'alb' }],
+    ['battle', 'Edge of the Blade', 'steel', 'A', 'dor', 144, [0, 0, 6, 6, 3, 3, 4, 4], 1225, { ts: 284, L: 'fiddle', Lo: -1, Lv: 0.088, C: 'cello', Cko: 0, kit: 'toms', ap: 'up', ao: 0, bo: -1, dens: 'm' }],
+    // To Arms (the first band's fight) set other ways: its tune and chords (the gallop's with a major fourth chord, as the
+    // dorian has it), each in a key and at a pace of its own, the tune there from the first time round
+    ['battle', 'To Arms, for strings', 'steel', 'C#', 'harm', 140, FIGHT.prog, 1226, { tune: FIGHT, L: 'tremstr', Lv: 0.085, C: 'cello', Civ: 0, Cko: -1 }],
+    ['battle', 'To Arms, on war drums', 'taiko', 'E', 'aeol', 116, FIGHT.prog, 1227, { tune: FIGHT, L: 'horn', C: 'tremstr', p: 'cello' }],
+    ['battle', 'To Arms, at a gallop', 'gallop', 'D', 'dor', 152, [0, 0, 0, 0, 3, 3, 4, 4], 1228, { tune: FIGHT, C: 'cello', pm: ['darL', 'darL', 'darLC', 'darLC'] }],
+    ['battle', 'To Arms, at the forge', 'forge', 'F', 'aeol', 132, FIGHT.prog, 1229, { tune: FIGHT, p: 'cello' }],
+    ['battle', 'To Arms, slow and heavy', 'epic', 'Eb', 'aeol', 100, FIGHT.prog, 1230, { tune: FIGHT, L: 'cello', C: 'cello', p: 'strings', pm: ['abdL', 'abdpL', 'abdpLCx', 'abdpLCx'] }],
 
     ['lord', 'The Lord of This Land', 'epic', 'C', 'harm', 108, [0, 3, 4, 0, 5, 3, 4, 4], 1181, { L: 'brass' }],
     ['lord', 'Crown of Thorns', 'doom', 'G', 'harm', 120, [0, 5, 3, 4, 0, 5, 4, 4], 1182],
@@ -7457,6 +7560,9 @@ drum() { /* the drum is part of the music now */ },
     night_1151: 0.547, night_1152: 0.5, night_1153: 0.924, night_1154: 1, night_1155: 0.435,
     stop_1161: 0.343, stop_1162: 0.421, stop_1163: 0.895, stop_1164: 1.11, stop_1165: 0.5,
     battle: 1.03, battle_91: 0.965, battle_92: 0.988, battle_93: 1.01, battle_94: 1.01, battle_1171: 0.971, battle_1172: 0.812, battle_1173: 1.1, battle_1174: 0.82, battle_1175: 0.86,
+    battle_1211: 0.856, battle_1212: 0.566, battle_1213: 1.07, battle_1214: 0.763, battle_1215: 1.12, battle_1216: 0.939, battle_1217: 1.04, battle_1218: 0.866, battle_1219: 0.55, battle_1220: 1.24,
+    battle_1221: 0.96, battle_1223: 1.252, battle_1224: 1.404, battle_1226: 1.223, battle_1227: 1.266, battle_1228: 1.237, battle_1229: 1.388,
+    battle_1230: 1.266,
     lord_asnow: 1, lord_1181: 1.42, lord_1182: 1.15, lord_1183: 1.84, lord_1184: 1.72, lord_1185: 1.35,
     victory_1191: 0.979, victory_1192: 0.817, victory_1193: 0.571, victory_1194: 0.786, victory_1195: 0.652,
     defeat_1201: 0.602, defeat_1202: 0.322, defeat_1203: 0.558, defeat_1204: 0.422, defeat_1205: 1.24, defeat_asnow: 2.28 };
@@ -7480,7 +7586,8 @@ drum() { /* the drum is part of the music now */ },
     garden_1142: [9], garden_1143: [5.5], garden_1144: [9], garden_1145: [9, 9],
     night_1151: [9], night_1153: [9, 8.5], night_1154: [9], night_1155: [9],
     stop_1161: [9], stop_1162: [9], stop_1163: [2.5], stop_1164: [2.5], stop_1165: [9],
-    battle_1174: [8], battle_1175: [5],
+    battle_1174: [8], battle_1175: [5], battle_1211: [3.5], battle_1212: [5.5], battle_1213: [3], battle_1214: [5.5], battle_1215: [2], battle_1216: [2.5],
+    battle_1217: [1], battle_1219: [7.5], battle_1220: [0.5], battle_1230: [9],
     lord_1181: [9], lord_1182: [1.5],
     victory_1191: [3.5], victory_1192: [4.5], victory_1193: [7.5], victory_1194: [6.5], victory_1195: [9],
     defeat_1201: [3, 0.5], defeat_1202: [9, 9], defeat_1203: [9, 1], defeat_1204: [9], defeat_1205: [4] };
@@ -7513,9 +7620,9 @@ drum() { /* the drum is part of the music now */ },
   NEW.forEach(function (r) {
     const o = r[8] || {}, s = ST[r[2]](o), root = typeof r[3] === 'number' ? r[3] : KEY[r[3]];
     const t = { id: r[0] + '_' + r[7], name: r[1], scn: r[0], label: s.label, root: root, scale: r[4], bpm: r[5], prog: r[6], seed: r[7],
-      m: s.m, gr: s.gr, sw: o.sw || 0, intro: o.intro !== undefined ? o.intro : (s.intro || 0), im: s.im || '', pm: s.pm, parts: s.parts, g: (o.g || 1) * (TRIM[r[0] + '_' + r[7]] || 1),
+      m: s.m, gr: s.gr, sw: o.sw || 0, intro: o.intro !== undefined ? o.intro : (s.intro || 0), im: s.im || '', pm: o.pm || s.pm, parts: s.parts, g: (o.g || 1) * (TRIM[r[0] + '_' + r[7]] || 1),
       lift: LIFT[r[0] + '_' + r[7]] || null };
-    const tu = writeTune({ prog: t.prog, m: t.m, gr: t.gr, seed: t.seed, dens: o.dens || s.dens || 'm', dens2: o.dens2 || s.dens2, lo: s.lo !== undefined ? s.lo : -3, hi: s.hi || 9, free: s.free || 0,
+    const tu = o.tune ? [bars(o.tune.a), bars(o.tune.b)] : writeTune({ prog: t.prog, m: t.m, gr: t.gr, seed: o.ts || t.seed, dens: o.dens || s.dens || 'm', dens2: o.dens2 || s.dens2, lo: s.lo !== undefined ? s.lo : -3, hi: s.hi || 9, free: s.free || 0,
       pent: o.pent ? PENT(t.scale) : null, leap: o.leap !== undefined ? o.leap : LEAP[r[2]] || 0, shape: o.shape || SHAPE[r[2]] });
     t.A = tu[0]; t.B = tu[1];
     add(finish(t));
@@ -7535,7 +7642,7 @@ drum() { /* the drum is part of the music now */ },
   const CHOSEN = ['title_1001', 'greenwood_22', 'greenwood_1013', 'gloomweald_31', 'gloomweald_1022', 'mire_42', 'mire_1035', 'barrow_54', 'barrow_1044',
     'frostpeak_1052', 'frostpeak_1054', 'ashen_1062', 'ashen_1064', 'blight_1071', 'blight_1074', 'coast_102', 'coast_1085', 'sporewood', 'sporewood_1093',
     'steppe', 'steppe_1103', 'ruins_1111', 'ruins_1113', 'dunes_142', 'dunes_1124', 'peaks_1131', 'peaks_1134', 'garden_1145',
-    'night_1152', 'night_1153', 'stop_asnow', 'battle_1171', 'lord_1185', 'victory_1194', 'defeat_asnow'];
+    'night_1152', 'night_1153', 'stop_asnow', 'battle', 'battle_1226', 'lord_1185', 'victory_1194', 'defeat_asnow'];
   const PICKS = 'noroadback_music', same = function (a, b) { return a.every(function (id) { return b.indexOf(id) >= 0; }) && b.every(function (id) { return a.indexOf(id) >= 0; }); };
   // this browser's own picks, or null. Picks saved before the game had its own, or the same as the game's, are let go,
   // so that later changes to the game's picks come through
@@ -15207,9 +15314,10 @@ drum() { /* the drum is part of the music now */ },
     boss: { c: '#a02a22', t: '#ff9a94', s: 'A battle to the death.', p: 'skull' },
     unknown: { c: '#6a6258', t: '#d8d0c0', s: '', p: 'question' },
   };
-  // the flask on a sign is coloured for what is sold there: defensive items at the healer's, offensive at a shrine,
-  // supplies that last the road at the forge
+  // the flask on a sign is coloured for what is sold there: defensive items at the healer's, offensive at a shrine, every
+  // kind at the trading post; and what a road's card says of it, in the flask's colour
   const SELLK = { healer: 'def', shrine: 'off' };
+  const SELLS_SAY = { def: ['Sells defensive items', '#a6d8fa'], off: ['Sells offensive items', '#ffa898'], mix: ['Sells all kinds of items', '#f0c070'] };
   P.showRoads = function () { this.stopSel = null; this.stopView(); };
   P.showPanel = function () { this.stopView(); };
   P.refreshOverlay = function () { if (this.g.state === 'poi' && !this.form) this.stopView(); };
@@ -15427,7 +15535,9 @@ drum() { /* the drum is part of the music now */ },
         const arrow = '<svg class="arw" viewBox="0 0 24 24" style="transform:rotate(' + turn + 'deg)"><path d="M12 2l8 9h-5v11H9V11H4z"/></svg>';
         signs += fb('road' + i, 'sign', (ia ? ia.poiImg(boss ? 'boss' : r.known ? r.poi : 'unknown', 50) : '') + '<span class="dgr">' + arrow + '<span class="dg" style="--dc:' + dc + '">' + pips + '</span></span>' + (sells ? '<i class="sell' + (SELLK[r.poi] ? ' ' + SELLK[r.poi] : '') + '">' + G.icon('flask') + '</i>' : '') + (rel ? (inv ? '<i class="invest">' + G.icon('leaf') + '</i>' : '<i class="relic">' + G.icon('gem') + '</i>') : '') + (hire ? '<i class="hire">' + G.icon('person') + '</i>' : '') + does, {
           pop: boss ? '<h4>' + r.bossName + '</h4><div class="k" style="color:' + dc + '">Lord of this land</div><p>Two warbands, then the lord. No halt between.</p><div class="s">Beyond: a sanctuary and a new land.</div>' :
-            '<h4>' + G.DANGER_NAME[r.danger] + '</h4><div class="k" style="color:' + dc + '" title="' + FOES[r.danger] + '"><span class="foes">' + '<i></i>'.repeat(r.danger + 1) + '</span></div><p>' + G.icon('arrow', 'ii') + '<b>' + (r.known ? D.name : 'Unknown') + '</b></p>' + (r.known && dz && dz.s ? '<div class="s doesl" style="color:' + dz.t + '">' + G.icon(dz.p, 'ii') + dz.s + '</div>' : '') + (rel ? (inv ? '<div class="s doesl" style="color:#9ef0c8">' + G.icon('leaf', 'ii') + 'Investments</div>' : '<div class="s doesl" style="color:#cfa8fa">' + G.icon('gem', 'ii') + 'Relics</div>') : ''),
+            '<h4>' + G.DANGER_NAME[r.danger] + '</h4><div class="k" style="color:' + dc + '" title="' + FOES[r.danger] + '"><span class="foes">' + '<i></i>'.repeat(r.danger + 1) + '</span></div><p>' + G.icon('arrow', 'ii') + '<b>' + (r.known ? D.name : 'Unknown') + '</b></p>' + (r.known && dz && dz.s ? '<div class="s doesl" style="color:' + dz.t + '">' + G.icon(dz.p, 'ii') + dz.s + '</div>' : '')
+              + (sells ? '<div class="s selll" style="color:' + SELLS_SAY[SELLK[r.poi] || 'mix'][1] + '">' + G.icon('flask', 'ii') + SELLS_SAY[SELLK[r.poi] || 'mix'][0] + '</div>' : '')      // every badge on the sign has its line
+              + (hire ? '<div class="s hirel" style="color:#9cc4f5">' + G.icon('person', 'ii') + 'Recruits for hire</div>' : '') + (rel ? (inv ? '<div class="s doesl" style="color:#9ef0c8">' + G.icon('leaf', 'ii') + 'Investments</div>' : '<div class="s doesl" style="color:#cfa8fa">' + G.icon('gem', 'ii') + 'Relics</div>') : ''),
           go: boss ? 'face them' : 'march', act: function () { self.takeRoad(i); },
         });
       });
