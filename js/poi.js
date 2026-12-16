@@ -421,7 +421,7 @@
     } else if (a === 'drill') {                       // attack speed, for good
       b.as = (b.as || 0) + 0.03; this.refreshRelics();
       this.sim.emit({ t: 'sitefx', c: '#ffb040', s: '\u2694' });
-    } else if (a === 'meditate') {                    // abilities recharge faster, for good (a negative acd is a shorter cooldown)
+    } else if (a === 'meditate') {                    // shorter ability cooldowns, for good (a negative acd is a shorter cooldown)
       b.acd = (b.acd || 0) - 0.03; this.refreshRelics();
       this.sim.emit({ t: 'sitefx', c: '#9ad0ff', s: '\u263E' });
     } else return false;

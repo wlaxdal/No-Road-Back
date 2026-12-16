@@ -67,42 +67,43 @@
     const g = this.g, d = u.def, sq = this.sq;
     let h = '<h3>' + ic(d, 34) + u.name + ' <span class="dim">the ' + d.name + '</span></h3>' +
       '<div class="sec" style="color:' + TC(d.tier) + ';margin:4px 0 8px">' + G.TIERS[d.tier].name + ' &middot; ' + G.ROLE_NAMES[d.role] + (u.forge ? ' &middot; tempered ' + u.forge + 'x' : '') + '</div>' + hpBar(u) +
-      '<div class="kv">' + kv('Health', (u.down ? 0 : Math.min(Math.round(u.maxHp), Math.ceil(u.hp))) + ' / ' + Math.round(u.maxHp)) + kv('Damage', Math.round(u.dmg) + (d.dtype === 'magic' ? ' magic' : '')) + kv('Attack every', (d.cd / (u.asMul || 1)).toFixed(2) + 's') +
-      kv('Armor', Math.round(u.armor)) + kv('Reach', u.range > 60 ? Math.round(u.range) : 'Melee') + kv('Speed', Math.round(u.speed)) + '</div>' +
-      '<p class="udesc">' + d.desc + '</p>';
-    const ab = H.abilityLines(u, false), tr = H.traits(u);
+      '<div class="kv">' + kv('heart', (u.down ? 0 : Math.min(Math.round(u.maxHp), Math.ceil(u.hp))) + '/' + Math.round(u.maxHp), 'Health') + kv('swords', Math.round(u.dmg) + (d.dtype === 'magic' ? ' magic' : ''), 'Attack damage') +
+      kv('hourglass', (d.cd / (u.asMul || 1)).toFixed(2) + 's', 'Attack every') + (H.usesSpell(d) ? kv('spark', pct(u.ap), 'Spell power') : '') + kv('shield', Math.round(u.armor), 'Armor') +
+      (u.range > 60 ? kv('arrow', Math.round(u.range), 'Range') : kv('dagger', 'melee', 'Reach')) + kv('boot', Math.round(u.speed), 'Speed') + '</div>';
+    const ab = H.abilityLines(u, false, true), tr = H.traits(u);
     if (ab || tr.length) {
       h += '<div class="sec">Abilities</div><div class="traits">' + ab;
-      for (const t of tr) h += '<div><b>' + t[0] + '</b>: ' + t[1] + '</div>';
+      for (const t of tr) h += H.traitLine(t);
       h += '</div>';
     }
     h += '<div class="sec">Condition</div>';
     const pills = [];
     if (u.down) pills.push('<span class="pill bad">Down: rises after the battle</span>');
-    if (u.scar > 0.005) pills.push('<span class="pill bad">Scars -' + pct(u.scar) + ' max health</span>');
-    if (u.scar >= CFG.DOWN_SCAR) pills.push('<span class="pill bad">Grave: dies if struck down</span>');
-    for (const a of u.affl) pills.push('<span class="pill bad">' + G.AFFLICTIONS[a].name + ': ' + G.AFFLICTIONS[a].desc + '</span>');
+    if (u.scar > 0.005) pills.push('<span class="pill bad">' + G.icon('drop', 'ii') + '-' + pct(u.scar) + '</span>');
+    if (u.scar >= CFG.DOWN_SCAR) pills.push('<span class="pill bad">' + G.icon('skull', 'ii') + 'Grave: dies if struck down</span>');
+    for (const a of u.affl) pills.push('<span class="pill bad">' + G.AFFLICTIONS[a].name + ': ' + H.statIcons(G.AFFLICTIONS[a].desc) + '</span>');
     if (u.forge > 0) pills.push('<span class="pill gold">Tempered ' + u.forge + 'x</span>');
     if (u.temp) pills.push('<span class="pill good">Sellsword: leaves at the next stop</span>');
     if (!pills.length) pills.push('<span class="pill good">Hale</span>');
     h += pills.join('');
-    h += '<p class="dim" style="font-size:12.5px;margin-top:6px">' + (u.kills || 0) + ' kills</p>';
+    h += '<p class="dim" style="font-size:12.5px;margin-top:6px">' + G.icon('skull', 'ii') + (u.kills || 0) + '</p>';
     if (atStop && g.headcount() > 1 && !u.temp) h += '<div class="sec">Sell</div><button class="btn small danger" data-a="dismiss">' + (sq.confirm === u ? 'Sure? Sell ' + u.name : 'Sell (+' + g.sellPrice(u) + ' gold)') + '</button>';
     return h;
   };
   P.renderSquad = function () {
     const g = this.g, run = g.run, sq = this.sq, self = this, atStop = g.state === 'poi';
     if (!sq.sel || run.roster.indexOf(sq.sel) < 0) sq.sel = run.roster[0] || null;
-    const tabs = [['units', 'Soldiers<b>' + g.headcount() + '/' + g.cap + '</b>'], ['relics', 'Relics<b>' + run.relics.length + '</b>'], ['fallen', 'Fallen<b>' + run.fallen.length + '</b>']];
+    // the tabs as pictures, their names on hover: soldiers, relics, the fallen
+    const tabs = [['units', 'person', 'Soldiers', g.headcount() + '/' + g.cap], ['relics', 'relic', 'Relics', run.relics.length], ['fallen', 'skull', 'Fallen', run.fallen.length]];
     let h = '<div class="panel wide"><div class="phead"><h2>Warband</h2><div class="sub">' + (atStop ? 'Halted: soldiers can be sold.' : 'Paused.') + '</div><div class="purse">' + coin(run.gold) + '</div></div><div class="pbody"><div class="tabs" style="margin-bottom:12px">';
-    for (const t of tabs) h += '<button class="tab' + (sq.tab === t[0] ? ' on' : '') + '" data-a="tab" data-k="' + t[0] + '">' + t[1] + '</button>';
+    for (const t of tabs) h += '<button class="tab' + (sq.tab === t[0] ? ' on' : '') + '" data-a="tab" data-k="' + t[0] + '" title="' + t[2] + '">' + G.icon(t[1]) + '<b>' + t[3] + '</b></button>';
     h += '</div>';
     if (sq.tab === 'units') {
       h += '<div class="squad"><div class="ugrid">';
       run.roster.forEach(function (u, i) {
         const d = u.def, f = [];
         if (u.down) f.push('<span class="bad">down</span>');
-        if (u.scar >= CFG.DOWN_SCAR) f.push('<span class="bad">grave</span>'); else if (u.scar > 0.005) f.push('<span class="bad">scar ' + pct(u.scar) + '</span>');
+        if (u.scar >= CFG.DOWN_SCAR) f.push('<span class="bad">' + G.icon('skull', 'ii') + 'grave</span>'); else if (u.scar > 0.005) f.push('<span class="bad">' + G.icon('drop', 'ii') + pct(u.scar) + '</span>');
         if (u.affl.length) f.push('<span class="bad">afflicted</span>');
         if (u.temp) f.push('<span class="good">sellsword</span>');
         h += '<div class="ucard' + (u === sq.sel ? ' sel' : '') + '" data-a="sel" data-i="' + i + '"><div class="t">' + ic(d, 24) + u.name + '</div><div class="s" style="color:' + TC(d.tier) + '">' + d.name + '</div>' + hpBar(u) + '<div class="f">' + (f.join('') || '&nbsp;') + '</div></div>';
@@ -120,7 +121,7 @@
       }
       h += '</div>';
       const b = run.bless;
-      if (b && (b.dmg || b.hp || b.as || b.acd)) h += '<div class="sec">Blessings</div><p>' + (b.dmg ? '+' + pct(b.dmg) + ' damage &nbsp; ' : '') + (b.hp ? '+' + pct(b.hp) + ' health &nbsp; ' : '') + (b.as ? '+' + pct(b.as) + ' attack speed &nbsp; ' : '') + (b.acd ? 'abilities ' + pct(-b.acd) + ' faster' : '') + '</p>';
+      if (b && (b.dmg || b.hp || b.as || b.acd)) h += '<div class="sec">Blessings</div><p>All ' + H.statIcons((b.dmg ? '+' + pct(b.dmg) + ' attack damage &nbsp; ' : '') + (b.hp ? '+' + pct(b.hp) + ' max health &nbsp; ' : '') + (b.as ? '+' + pct(b.as) + ' attack speed &nbsp; ' : '') + (b.acd ? '-' + pct(-b.acd) + ' ability cooldowns' : '')) + '</p>';
       h += this.statusHTML();
     } else {
       if (!run.fallen.length) h += '<p class="dim">No one has fallen. Yet.</p>';
@@ -205,14 +206,18 @@
     const self = this;
     this.openModal();
     const sect = function (icon, title, lines) { return '<h3>' + I(icon) + title + '</h3><ul>' + lines.map(function (l) { return '<li>' + l + '</li>'; }).join('') + '</ul>'; };
+    // the pictures a card uses for its figures, with what each means (its key)
+    const ii = function (k) { return G.icon(k, 'ii'); };
+    const key = [['heart', 'health'], ['hourglass', 'attack every'], ['arrow', 'range'], ['dagger', 'melee'], ['shield', 'armor'], ['boot', 'speed'], ['skull', 'kills']].map(function (p) { return ii(p[0]) + p[1]; }).join(' &middot; ');
     this.el.modal.innerHTML = '<div class="panel"><div class="phead"><h2>How to Play</h2></div><div class="pbody"><div class="help">' +
       sect('arrow', 'The march', ['The column marches north on its own, and <b>halts to fight</b>.', 'Foes come from ahead and both flanks, unannounced.', 'Each road ends at a guardian or a lord. Then a stop.', 'Foes grow stronger every road, whether you do or not.']) +
       sect('flask', 'Backpack', ['<b>Any item, any time</b>: click it, or drag it onto the field or the squad.', 'Drag a healing item onto a soldier or its portrait to treat that one.', 'Edge: <span style="color:var(--road)">green</span> lasts to the next stop, <span style="color:var(--now)">blue</span> works at once.', 'Glowing: in effect. Dim: not now. Up to 5 per pocket.', 'Sold at stops only, never found.']) +
       sect('person', 'Posts', ['Out of battle, drag a soldier to a post. Drop on a soldier to swap.', 'In battle the ranks are locked.']) +
-      sect('heart', 'Wounds', ['Health returns after a battle. <b>Scars</b> cut max health until mended.', 'Struck down: rises after the battle, badly scarred.', 'Struck down at 60% scars (red edge): <b>dies</b>.', 'Mend at healers, camps and sanctuaries, or with items.']) +
+      sect('heart', 'Wounds', ['Health returns after a battle. ' + ii('drop') + '<b>Scars</b> cut max health until mended.', 'Struck down: rises after the battle, badly scarred.', 'Struck down at 60% scars (red edge): <b>dies</b>.', 'Mend at healers, camps and sanctuaries, or with items.']) +
       sect('coin', 'Stops', ['Wares and recruits hang at the sides; roads are the signs.', 'Click once to look, again to buy, hire or go.', 'Dots on a sign: danger. More danger, more gold.', 'Sell a soldier from its card.']) +
       sect('star', 'Growing', ['No levels: hire, temper at forges, gather relics.', '<b>Renown</b> adds squad places, up to 15: champion 1, guardian 2, lord 4.', 'Rare relics and pacts go beyond, up to 24.', 'Pacts and investments: pay now, gain later.']) +
-      sect('scroll', 'Controls', ['<kbd>Space</kbd> pause &middot; <kbd>F</kbd> speed &middot; <kbd>Tab</kbd> warband', '<kbd>D</kbd> damage &middot; <kbd>M</kbd> mute &middot; <kbd>Esc</kbd> menu', 'Click any unit to see all about it.']) +
+      sect('swords', 'Boosts', [ii('swords') + '<b>Attack damage</b>: attacks and weapon abilities.', ii('spark') + '<b>Spell power</b>: spells and heals. Plain <b>damage</b>: everything.', ii('bolt') + '<b>Attack speed</b>: attacks only, not abilities.', 'Crits and life steal: never spells. Ranged hits steal half.', 'Cards tag each ability ' + ii('swords') + 'or ' + ii('spark') + 'by what it uses.']) +
+      sect('scroll', 'Controls', ['<kbd>Space</kbd> pause &middot; <kbd>F</kbd> speed &middot; <kbd>Tab</kbd> warband', '<kbd>D</kbd> damage &middot; <kbd>M</kbd> mute &middot; <kbd>Esc</kbd> menu', 'Click any unit to see all about it.', 'Its card: ' + key + '.']) +
       '</div></div><div class="pfoot"><span class="sp"></span><button class="btn primary" data-a="close">Onward</button></div></div>';
     this.mhandlers = { close: function () { self.closeModal(); } };
   };
@@ -224,9 +229,11 @@
     this.el.left.classList.add('hidden'); this.el.right.classList.add('hidden');
     const save = G.loadSave(), best = G.loadBest();
     let h = '<div class="title"><h1>NO ROAD BACK</h1><div class="orn">' + I('swords') + '</div><p>March north. Never turn back.</p></div><div class="mbtns">';
-    if (save) h += '<button class="btn primary" data-a="cont">Continue<small>Road ' + (save.run.legsDone + 1) + ' &middot; ' + (save.run.dist / CFG.LEAGUE).toFixed(1) + ' leagues &middot; ' + save.roster.length + ' soldiers</small></button>';
-    h += '<button class="btn' + (save ? '' : ' primary') + '" data-a="new">New march</button><button class="btn" data-a="help">How to play</button><button class="btn" data-a="full">Fullscreen</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '</div>';
-    h += '<div class="best">' + (best ? 'Best: <b>' + best.leagues + ' leagues</b> &middot; ' + best.legs + ' roads &middot; ' + best.biome : 'No marches yet.') + '</div>';
+    if (save) h += '<button class="btn primary" data-a="cont">Continue<small>Road ' + (save.run.legsDone + 1) + ' &middot; ' + G.icon('person', 'ii') + save.roster.length + '</small></button>';
+    h += '<button class="btn' + (save ? '' : ' primary') + '" data-a="new">New march</button><button class="btn" data-a="help">How to play</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '</div>';
+    // full screen: a small button in the corner; the best march: a crown and how far it went
+    h += '<button class="btn fsb" data-a="full" title="Fullscreen">' + I('full') + '</button>';
+    h += '<div class="best">' + (best ? G.icon('crown', 'ii') + '<b>' + best.leagues + ' leagues</b>' : 'No marches yet.') + '</div>';
     this.el.menu.innerHTML = h;
     this.el.menu.classList.remove('hidden');
     this.handlers = {
@@ -239,7 +246,7 @@
   };
   P.renownText = function () {
     const g = this.g;
-    return g.renownMaxed() ? 'Renown maxed' : 'Renown ' + (g.run.renown || 0) + '/' + g.renownNeed() + ' for +1 squad place';
+    return G.icon('star', 'ii') + (g.renownMaxed() ? 'Renown maxed' : (g.run.renown || 0) + '/' + g.renownNeed() + ' for +1 ' + G.icon('person', 'ii'));
   };
   P.showWarbands = function () {
     const self = this;

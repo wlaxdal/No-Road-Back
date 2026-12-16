@@ -519,10 +519,10 @@
   const sec = function (v) { return (Math.round(v * 10) / 10) + 's'; };
   G.ABIL_INFO = {
     volley: ['Volley', a => 'Looses ' + a.n + ' shots at once into the enemies in range.'],
-    aimed: ['Aimed Shot', a => 'A sure hit for ' + pc(a.mul) + ' damage on the most valuable target.'],
-    silence: ['Silencing Shot', a => 'Hits a caster for ' + pc(a.mul) + ' damage and silences them for ' + sec(a.dur) + '.'],
+    aimed: ['Aimed Shot', a => 'A sure hit for ' + pc(a.mul) + ' attack damage on the most valuable target.'],
+    silence: ['Silencing Shot', a => 'Hits a caster for ' + pc(a.mul) + ' attack damage and silences them for ' + sec(a.dur) + '.'],
     shieldwall: ['Shield Wall', a => 'Taunts nearby enemies for ' + sec(a.taunt) + ' and takes 60% less damage for ' + sec(a.dur) + '.'],
-    slam: ['Slam', a => 'Smashes the ground: ' + pc(a.mul) + ' damage around itself' + (a.stun ? ', stunning for ' + sec(a.stun) : '') + (a.knock ? ' and hurling foes back' : '') + '.'],
+    slam: ['Slam', a => 'Smashes the ground: ' + pc(a.mul) + ' attack damage around itself' + (a.stun ? ', stunning for ' + sec(a.stun) : '') + (a.knock ? ' and hurling foes back' : '') + '.'],
     nova: ['Nova', a => 'A burst of ' + (a.dtype === 'phys' ? 'force' : 'magic') + ' around itself' + (a.burn ? ' that sets foes burning' : a.poison ? ' that poisons' : a.slow ? ' that slows' : '') + '.'],
     consecrate: ['Consecrate', a => 'A burst of holy light: heals allies around it for ' + pc(a.heal) + ' and smites the enemies there.'],
     runeshield: ['Rune of Stone', a => 'Marks a hurt or exposed ally with a rune: ' + Math.round(a.cut * 100) + '% less damage taken for ' + sec(a.dur) + '.'],
@@ -539,11 +539,11 @@
     timewarp: ['Time Warp', a => 'Enemies caught in it are slowed ' + pc(a.slow) + ', allies hastened ' + pc(a.haste - 1) + ', for ' + sec(a.dur) + '.'],
     firerain: [a => (a.kind === 'blizzard' ? 'Ice Storm' : a.self ? 'Eruption' : 'Rain of Fire'), a => 'After a ' + sec(a.delay) + ' warning, ' + (a.self ? 'the ground around it erupts' : (a.n > 1 ? a.n + ' areas are' : 'an area is') + ' struck from above') + ': one burst' + (a.burn ? ' that sets its victims burning' : '') + (a.slow ? ' that slows by ' + pc(a.slow[0]) : '') + '.'],
     summon: ['Summon', a => 'Calls up to ' + a.max + ' ' + ((G.ENEMIES[a.type] || G.UNITS[a.type] || { name: 'minion' }).name) + 's to fight.'],
-    charge: ['Charge', a => 'Thunders through enemies in a line for ' + pc(a.mul) + ' damage, hurling them aside.'],
-    dive: ['Pounce', a => 'Leaps onto a distant enemy - by choice a marksman or caster - for ' + pc(a.mul) + ' damage' + (a.stun ? ', stunning for ' + sec(a.stun) : '') + '.'],
-    backstab: [a => (a.reset ? 'Execute' : 'Backstab'), a => 'A vicious strike for ' + pc(a.crit) + ' damage' + (a.flank ? ' - ' + pc(a.crit * a.flank) + ' if the victim is fighting someone else' : '') + (a.exec ? ' - doubled against enemies below ' + pc(a.exec) + ' health' : '') + (a.reset ? '. A kill readies it again at once' : '') + '.'],
+    charge: ['Charge', a => 'Thunders through enemies in a line for ' + pc(a.mul) + ' attack damage, hurling them aside.'],
+    dive: ['Pounce', a => 'Leaps onto a distant enemy - by choice a marksman or caster - for ' + pc(a.mul) + ' attack damage' + (a.stun ? ', stunning for ' + sec(a.stun) : '') + '.'],
+    backstab: [a => (a.reset ? 'Execute' : 'Backstab'), a => 'A vicious strike for ' + pc(a.crit) + ' attack damage' + (a.flank ? ' - ' + pc(a.crit * a.flank) + ' if the victim is fighting someone else' : '') + (a.exec ? ' - doubled against enemies below ' + pc(a.exec) + ' health' : '') + (a.reset ? '. A kill readies it again at once' : '') + '.'],
     bladedance: ['Blade Dance', a => 'A storm of ' + a.hits + ' cuts shared among the enemies around it.'],
-    palm: ['Stunning Blow', a => 'A blow for ' + pc(a.mul) + ' damage that stuns for ' + sec(a.stun) + ' and knocks back.'],
+    palm: ['Stunning Blow', a => 'A blow for ' + pc(a.mul) + ' attack damage that stuns for ' + sec(a.stun) + ' and knocks back.'],
     warsong: ['War Song', a => 'Nearby allies attack ' + pc(a.haste - 1) + ' faster' + (a.might ? ' and hit ' + pc(a.might - 1) + ' harder' : '') + ' for ' + sec(a.dur) + '.'],
     warcry: ['War Cry', a => 'Terrifies nearby enemies for ' + sec(a.fear) + '; allies hit ' + pc(a.might - 1) + ' harder for ' + sec(a.dur) + '.'],
     bloodrage: ['Blood Rage', a => 'Spends ' + pc(a.cost) + ' of its health to attack faster and hit harder for ' + sec(a.dur) + '.'],
@@ -564,11 +564,17 @@
     prison: ['Bone Prison', a => 'Roots and silences ' + a.n + ' soldiers for ' + sec(a.dur) + '.'],
     lobshot: ['Hurl Boulder', a => 'Hurls a boulder that crushes an area and knocks its victims down the road.'],
   };
+  // the stat an ability's numbers grow with, as soldier cards name it: attack damage (u.dmg: weapon abilities) or spell
+  // power (u.ap: spells and heals). Abilities that deal no damage and heal no one have neither.
+  G.ABIL_USES = {};
+  ['volley', 'aimed', 'silence', 'slam', 'charge', 'dive', 'backstab', 'bladedance', 'palm'].forEach(function (k) { G.ABIL_USES[k] = 'attack damage'; });
+  ['nova', 'consecrate', 'heal', 'healpulse', 'chainheal', 'divine', 'fireball', 'frost', 'chain', 'roots', 'acid', 'meteor', 'firerain', 'purify', 'drain',
+    'breath', 'tongue', 'hex', 'vortex', 'beam', 'lobshot'].forEach(function (k) { G.ABIL_USES[k] = 'spell power'; });
   G.abilInfo = function (a) {
     const e = G.ABIL_INFO[a.id];
     if (!e) return { name: a.id, text: '' };
     let text = '';
     try { text = e[1](a); } catch (err) { text = ''; }
-    return { name: a.name || (typeof e[0] === 'function' ? e[0](a) : e[0]), text: a.text || text, cd: a.cd };
+    return { name: a.name || (typeof e[0] === 'function' ? e[0](a) : e[0]), text: a.text || text, cd: a.cd, uses: G.ABIL_USES[a.id] || '' };
   };
 })(typeof window !== 'undefined' ? window : globalThis);

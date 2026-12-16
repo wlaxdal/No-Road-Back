@@ -262,21 +262,21 @@
     if (run.debt) add('soon', 'gold:debt', 'bad', glyph('coin'), 'Debt', run.debt.amt + ' gold due. Unpaid: all gold taken, and hunters', stg(Math.max(0, run.debt.due - run.legsDone)));
     if (run.invest) add('soon', 'gold:invest', 'good', glyph('coin'), 'Investment', 'Returns ' + run.invest.amt + ' gold', stg(Math.max(0, run.invest.due - run.legsDone)));
     // for good: blessings, then every relic (a pact under its burden counts against you until it pays)
-    for (const x of [['dmg', 'swords', 'damage'], ['hp', 'heart', 'max health'], ['as', 'bolt', 'attack speed']]) if (b[x[0]]) add('bless', 'bless:all', 'good', glyph(x[1]), '+' + pct(b[x[0]]) + ' ' + x[2], 'All soldiers');
-    if (b.acd) add('bless', 'bless:all', 'good', glyph('hourglass'), 'Abilities ' + pct(-b.acd) + ' faster', 'All soldiers');
+    for (const x of [['dmg', 'swords', 'attack damage'], ['hp', 'heart', 'max health'], ['as', 'bolt', 'attack speed']]) if (b[x[0]]) add('bless', 'bless:all', 'good', glyph(x[1]), '+' + pct(b[x[0]]) + ' ' + x[2], 'All soldiers');
+    if (b.acd) add('bless', 'bless:all', 'good', glyph('hourglass'), '-' + pct(-b.acd) + ' ability cooldowns', 'All soldiers');
     for (const r of run.relics) {
       const d = G.RELICS[r.id]; if (!d) continue;
       const live = G.relicLive(r, run) || {}, c = r.c || 0, wait = d.timer > 0 && c < d.timer;
       let cls = 'good', note = live.now ? 'Now: ' + live.now : '';
       if (d.kind === 'pact') { if (wait) cls = 'bad'; else note = 'Fulfilled'; }
-      else if (note.indexOf('Now: -') === 0) cls = 'ev';
+      else if (live.neg) cls = 'ev';
       add('relic', 'relic:' + r.id, cls, ia ? ia.relicImg(r.id, 40, 'efi') : glyph('relic'), d.name, d.desc, wait ? stg(d.timer - c) : '', wait ? c / d.timer : null, note);
     }
     // wounds that stay until treated
     for (const u of run.roster) {
       const w = [];
-      for (const a of u.affl || []) { const f = G.AFFLICTIONS[a]; if (f) w.push(f.name + ': ' + f.desc); }
-      if (u.scar > 0.005) w.push('Scars: -' + pct(u.scar) + ' max health');
+      for (const a of u.affl || []) { const f = G.AFFLICTIONS[a]; if (f) w.push(f.name + ': ' + H.statIcons(f.desc)); }
+      if (u.scar > 0.005) w.push(G.icon('drop', 'ii') + '-' + pct(u.scar));
       if (w.length) add('wound', 'unit:' + u.id, 'bad', who(u), u.name + ' <small>' + u.def.name + '</small>', w.join('<br>'));
     }
     let h = '';

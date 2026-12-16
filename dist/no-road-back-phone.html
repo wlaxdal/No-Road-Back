@@ -24,6 +24,7 @@
   --edge: #050302;                            /* the black line around every piece */
   --rule: #4a3b29; --rule2: #6b5534;          /* engraved lines */
   --brass: #c9a058; --brass2: #ecd08e; --brass3: #8a6a32;
+  --band: #0b0806; --bandln: 1px solid rgba(201, 160, 88, .55);   /* the black band a card's title sits on, and its brass rule */
   --text: #efe4cc; --dim: #b4a589; --mute: #84755f;
   --gold: #f4c853; --good: #9ad36f; --bad: #ef6a4e; --blue: #84b8ec; --violet: #bf9af0;
   --road: #76c86c; --now: #62a4e6;            /* how long an item works: the whole road, or the moment */
@@ -61,12 +62,12 @@ b { font-weight: 700; }
 .coin { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; flex: none;
   background: radial-gradient(circle at 35% 30%, #fff6c8 0 12%, #f2cb58 30%, #c08a1c 72%, #8a5c0c 100%); box-shadow: 0 0 0 1px #4a3006, inset 0 0 0 1.5px rgba(255, 236, 160, .35); }
 .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid #f2eee0; vertical-align: -2px; margin-right: 6px; }
-.uic { vertical-align: middle; margin: -4px 5px -2px -1px; border-radius: 4px; }
-.iic { flex: none; display: block; border-radius: 5px; }
+.uic { vertical-align: middle; margin: -4px 5px -2px -1px; border-radius: 0; }
+.iic { flex: none; display: block; border-radius: 0; }
 
 /* ---------------------------------------------------------------- buttons: iron plates, brass for the one that matters */
 .btn { appearance: none; position: relative; font: 700 14px var(--serif); letter-spacing: .03em; color: var(--text); cursor: pointer; white-space: nowrap;
-  padding: 9px 18px; border-radius: 6px; border: 1px solid var(--edge); background: var(--ironv);
+  padding: 9px 18px; border-radius: 0; border: 1px solid var(--edge); background: var(--ironv);
   box-shadow: inset 0 1px 0 rgba(255, 228, 180, .14), inset 0 0 0 1px rgba(201, 160, 88, .16), 0 2px 0 var(--edge), 0 4px 8px rgba(0, 0, 0, .35);
   text-shadow: 0 1px 0 rgba(0, 0, 0, .7); transition: filter .12s, transform .06s, box-shadow .12s; }
 .btn:hover { filter: brightness(1.22); box-shadow: inset 0 1px 0 rgba(255, 228, 180, .2), inset 0 0 0 1px rgba(236, 208, 142, .45), 0 2px 0 var(--edge), 0 4px 10px rgba(0, 0, 0, .4); }
@@ -88,13 +89,13 @@ b { font-weight: 700; }
 #left { left: 0; box-shadow: inset -1px 0 0 var(--edge), inset -3px 0 0 rgba(201, 160, 88, .16), inset -4px 0 0 rgba(0, 0, 0, .6), 8px 0 18px rgba(0, 0, 0, .5); }
 #right { right: 0; box-shadow: inset 1px 0 0 var(--edge), inset 3px 0 0 rgba(201, 160, 88, .16), inset 4px 0 0 rgba(0, 0, 0, .6), -8px 0 18px rgba(0, 0, 0, .5); }
 /* a tray cut into the board */
-.sbox { flex: none; border-radius: 7px; padding: 7px; background: rgba(4, 3, 2, .42); border: 1px solid rgba(0, 0, 0, .7);
+.sbox { flex: none; border-radius: 0; padding: 7px; background: rgba(4, 3, 2, .42); border: 1px solid rgba(0, 0, 0, .7);
   box-shadow: inset 0 2px 7px rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 226, 170, .07); }
 .empty { font-size: 11.5px; color: var(--dim); line-height: 1.4; }
 
 /* ---- the purse: a brass-trimmed plaque with four rivets; it opens the relics */
 #chipRelics { appearance: none; flex: none; width: 100%; height: 44px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; padding: 0 12px 0 11px; font: inherit; color: inherit; text-align: left;
-  border-radius: 7px; border: 1px solid var(--edge);
+  border-radius: 0; border: 1px solid var(--edge);
   background: radial-gradient(circle at 6px 6px, #f2d692 0 1.3px, #5a3e16 1.6px 2.2px, transparent 2.6px), radial-gradient(circle at calc(100% - 6px) 6px, #f2d692 0 1.3px, #5a3e16 1.6px 2.2px, transparent 2.6px),
     radial-gradient(circle at 6px calc(100% - 6px), #f2d692 0 1.3px, #5a3e16 1.6px 2.2px, transparent 2.6px), radial-gradient(circle at calc(100% - 6px) calc(100% - 6px), #f2d692 0 1.3px, #5a3e16 1.6px 2.2px, transparent 2.6px),
     linear-gradient(180deg, #33281d, #1e1812);
@@ -111,8 +112,8 @@ b { font-weight: 700; }
 #capv b { color: var(--text); font-size: 15px; letter-spacing: .02em; }
 #capv .cico { width: 15px; height: 15px; color: #fff; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .8)); }     /* the squad: a soldier's head and shoulders */
 #capv i { font-style: normal; color: var(--good); }
-#renbox { position: relative; flex: 1; height: 18px; border-radius: 9px; background: #0a0705; border: 1px solid var(--edge); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 226, 170, .08); overflow: hidden; }
-#renfill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 8px; transition: width .5s cubic-bezier(.3, .8, .3, 1);
+#renbox { position: relative; flex: 1; height: 18px; border-radius: 0; background: #0a0705; border: 1px solid var(--edge); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 226, 170, .08); overflow: hidden; }
+#renfill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 0; transition: width .5s cubic-bezier(.3, .8, .3, 1);
   background: linear-gradient(180deg, #e8c372, #a87b2e 60%, #7d5a1e); overflow: hidden; }
 /* Whatever moves all the time moves by transform or opacity only: the browser can then slide a finished picture about
    instead of painting the sidebars afresh on every frame, which a phone cannot keep up with. */
@@ -125,12 +126,12 @@ b { font-weight: 700; }
 /* ---- the squad at a glance: a grid of sockets, one per place in the banner */
 #squadbox { flex: 0 1 calc(var(--srows, 10) * 61px + 14px); min-height: 0; padding: 6px; }
 #roster { height: 100%; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(var(--srows, 10), minmax(0, 1fr)); gap: 4px; }
-.sc { position: relative; min-height: 0; border-radius: 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; user-select: none;
+.sc { position: relative; min-height: 0; border-radius: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; user-select: none;
   background: linear-gradient(180deg, #2f251b, #1d1712); border: 1px solid var(--edge); box-shadow: inset 0 1px 0 rgba(255, 230, 180, .1), 0 1px 2px rgba(0, 0, 0, .5); transition: filter .1s; }
 .sc:hover { filter: brightness(1.25); }
-.sc img { width: auto; height: calc(100% - 11px); max-height: 44px; border-radius: 4px; pointer-events: none; box-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+.sc img { width: auto; height: calc(100% - 11px); max-height: 44px; border-radius: 0; pointer-events: none; box-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
 .sc i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid #f2eee0; }
-.sc em { position: relative; width: 78%; height: 4px; border-radius: 2px; background: #080605; overflow: hidden; box-shadow: 0 0 0 1px rgba(0, 0, 0, .55); }
+.sc em { position: relative; width: 78%; height: 4px; border-radius: 0; background: #080605; overflow: hidden; box-shadow: 0 0 0 1px rgba(0, 0, 0, .55); }
 .sc em b { position: absolute; left: 0; top: 0; height: 100%; background: linear-gradient(180deg, #9be884, #4fae45); }
 .sc em s { position: absolute; right: 0; top: 0; height: 100%; background: repeating-linear-gradient(90deg, #6e1a12 0 2px, #b43b2a 2px 3px); }
 .sc.none { cursor: default; filter: none; background: rgba(0, 0, 0, .22); border: 1px dashed rgba(201, 160, 88, .22); box-shadow: inset 0 2px 5px rgba(0, 0, 0, .5); }
@@ -187,12 +188,12 @@ b { font-weight: 700; }
 
 #rail .rlord.beaten { color: var(--brass2); border-color: var(--brass); background: radial-gradient(circle at 50% 35%, #4d3c1e, #1a130a 75%); }
 
-.fxi { position: relative; flex: none; width: 26px; height: 26px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+.fxi { position: relative; flex: none; width: 26px; height: 26px; border-radius: 0; display: flex; align-items: center; justify-content: center;
   background: linear-gradient(180deg, #30261c, #1d1712); border: 1px solid var(--edge); box-shadow: inset 0 1px 0 rgba(255, 230, 180, .1); }
-.fxi img { width: 100%; height: 100%; border-radius: 5px; pointer-events: none; }
+.fxi img { width: 100%; height: 100%; border-radius: 0; pointer-events: none; }
 .fxi em { font-style: normal; font: 700 14px/1 var(--serif); color: var(--text); pointer-events: none; display: flex; }
 .fxi em .ico { width: 15px; height: 15px; }
-.fxi b { position: absolute; right: -2px; bottom: -3px; min-width: 13px; padding: 0 3px; border-radius: 7px; font: 700 10px/13px var(--sans); text-align: center; color: #fff; background: rgba(8, 6, 4, .85); box-shadow: 0 0 0 1px rgba(0, 0, 0, .7); pointer-events: none; }
+.fxi b { position: absolute; right: -2px; bottom: -3px; min-width: 13px; padding: 0 3px; border-radius: 0; font: 700 10px/13px var(--sans); text-align: center; color: #fff; background: rgba(8, 6, 4, .85); box-shadow: 0 0 0 1px rgba(0, 0, 0, .7); pointer-events: none; }
 .fxi.live { border-color: #5fbf58; box-shadow: 0 0 0 1px rgba(122, 214, 110, .5), 0 0 8px rgba(122, 214, 110, .5); }
 .fxi.stage { border-color: #3f7a3a; }
 .fxi.bad { border-color: #8a3222; } .fxi.bad em { color: #ff9a80; }
@@ -201,7 +202,7 @@ b { font-weight: 700; }
 /* ---- the right board: speed, pause, the backpack, the menu and the meters */
 .ctrl2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: none; padding: 0 7px; }
 .ctrl2.low { margin-top: auto; }
-.ibtn { appearance: none; position: relative; height: 80px; border-radius: 9px; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #e4cc98;
+.ibtn { appearance: none; position: relative; height: 80px; border-radius: 0; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #e4cc98;
   background: radial-gradient(ellipse at 50% 0%, rgba(255, 220, 160, .12), transparent 70%), var(--ironv); border: 1px solid var(--edge);
   box-shadow: inset 0 1px 0 rgba(255, 230, 186, .16), inset 0 0 0 1px rgba(201, 160, 88, .18), inset 0 -3px 0 rgba(0, 0, 0, .35), 0 3px 5px rgba(0, 0, 0, .5); transition: filter .1s, transform .06s, color .1s; }
 .ibtn:hover { filter: brightness(1.25); color: #fff0c8; }
@@ -218,19 +219,19 @@ b { font-weight: 700; }
 /* the backpack: two columns of leather pockets */
 #bagbox { flex: 0 1 calc(var(--rows, 6) * 85px + 12px); min-height: 0; padding: 6px; display: block; }
 #bag { height: 100%; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(var(--rows, 6), minmax(0, 1fr)); gap: 5px; }
-.cell { position: relative; min-height: 0; border-radius: 9px; display: flex; align-items: center; justify-content: center; touch-action: none; user-select: none;
+.cell { position: relative; min-height: 0; border-radius: 0; display: flex; align-items: center; justify-content: center; touch-action: none; user-select: none;
   background: rgba(0, 0, 0, .22); border: 1px solid rgba(0, 0, 0, .55); box-shadow: inset 0 2px 6px rgba(0, 0, 0, .55), 0 1px 0 rgba(255, 226, 170, .05); }
 .cell[data-id] { cursor: pointer; border-color: var(--edge); background: radial-gradient(ellipse at 50% 35%, rgba(255, 226, 170, .1), transparent 70%), linear-gradient(180deg, #34291f, #1f1812);
   box-shadow: inset 0 1px 0 rgba(255, 230, 186, .12), inset 0 -3px 0 var(--k, transparent), 0 2px 3px rgba(0, 0, 0, .5); transition: filter .1s; }
 .cell[data-id]:hover { filter: brightness(1.22); }
 .cell.k-road { --k: var(--road); } .cell.k-now { --k: var(--now); }
-.cell img { width: auto !important; height: min(62px, 80%) !important; max-width: 82%; aspect-ratio: 1; object-fit: contain; pointer-events: none; border-radius: 7px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .5)); }
-.cell b { position: absolute; right: 5px; bottom: 6px; min-width: 18px; padding: 1px 5px; border-radius: 8px; font: 700 12px/14px var(--sans); text-align: center; color: #fff6dc; background: rgba(8, 6, 4, .82); box-shadow: 0 0 0 1px rgba(0, 0, 0, .8); pointer-events: none; font-variant-numeric: tabular-nums; }
+.cell img { width: auto !important; height: min(62px, 80%) !important; max-width: 82%; aspect-ratio: 1; object-fit: contain; pointer-events: none; border-radius: 0; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .5)); }
+.cell b { position: absolute; right: 5px; bottom: 6px; min-width: 18px; padding: 1px 5px; border-radius: 0; font: 700 12px/14px var(--sans); text-align: center; color: #fff6dc; background: rgba(8, 6, 4, .82); box-shadow: 0 0 0 1px rgba(0, 0, 0, .8); pointer-events: none; font-variant-numeric: tabular-nums; }
 .cell.off img { filter: grayscale(.85) brightness(.5); } .cell.off b { color: var(--mute); }
 .cell.live { box-shadow: 0 0 0 2px #6fd067, 0 0 12px rgba(111, 208, 103, .6), inset 0 -3px 0 var(--k, transparent); }
 .cell.lift { opacity: .3; }
 .cell.dropt { outline: 2px solid var(--brass2); outline-offset: -2px; }
-.bagghost, .flyer { position: fixed; pointer-events: none; z-index: 99; border-radius: 7px; }
+.bagghost, .flyer { position: fixed; pointer-events: none; z-index: 99; border-radius: 0; }
 .bagghost { transform: translate(-50%, -50%) rotate(-4deg); filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .6)); }
 
 /* =====================================================================================================================
@@ -247,7 +248,7 @@ b { font-weight: 700; }
 /* dispatches as they happen: a line or two at the foot of the field, on the right */
 #toasts { position: absolute; right: calc(var(--sw) + 12px); bottom: 12px; width: 320px; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; gap: 4px; pointer-events: none; z-index: 2; }
 .toast { --k: #9a8a70; font-size: 12px; line-height: 1.3; }
-#toasts .toast { max-width: 100%; padding: 4px 10px 5px 11px; border-radius: 5px 2px 2px 5px; font: 600 12.5px/1.3 var(--sans); color: var(--text); text-shadow: 0 1px 1px #000;
+#toasts .toast { max-width: 100%; padding: 4px 10px 5px 11px; border-radius: 0; font: 600 12.5px/1.3 var(--sans); color: var(--text); text-shadow: 0 1px 1px #000;
   background: linear-gradient(90deg, rgba(14, 10, 7, .8), rgba(14, 10, 7, .93)); border: 1px solid rgba(0, 0, 0, .6); border-right: 3px solid var(--k); box-shadow: 0 3px 8px rgba(0, 0, 0, .4);
   animation: tin .22s cubic-bezier(.2, .9, .3, 1.2); transition: opacity .8s, transform .8s; }
 #toasts .toast.old { opacity: 0; transform: translateX(8px); }
@@ -256,13 +257,16 @@ b { font-weight: 700; }
 
 /* whoever is selected: a card at the foot of the field, on the left */
 #unitinfo { contain: layout; position: absolute; left: calc(var(--sw) + 8px); bottom: 10px; width: 200px; max-height: 560px; overflow: hidden; pointer-events: none; z-index: 3; font-size: 11px; line-height: 1.34; padding: 8px 10px 9px;
-  background: linear-gradient(180deg, rgba(30, 23, 17, .9), rgba(16, 12, 9, .9)); border: 1px solid var(--edge); border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(201, 160, 88, .3), 0 6px 16px rgba(0, 0, 0, .5); }
+  background: linear-gradient(180deg, rgba(30, 23, 17, .9), rgba(16, 12, 9, .9)); border: 1px solid var(--edge); border-radius: 0; box-shadow: inset 0 0 0 1px rgba(201, 160, 88, .3), 0 6px 16px rgba(0, 0, 0, .5); }
 #unitinfo h4 { font-size: 13.5px; }
-#unitinfo .tg { grid-template-columns: 1fr; }
+#unitinfo .tg { grid-template-columns: repeat(2, auto); gap: 2px 18px; }
+#unitinfo > h4:first-child { margin: -7px -9px 6px; padding: 6px 9px 5px; background: var(--band); border-bottom: var(--bandln); }
+#unitinfo > h4:first-child:has(+ .tsub) { margin-bottom: 0; padding-bottom: 2px; border-bottom: 0; }
+#unitinfo > h4:first-child + .tsub { margin: 0 -9px 6px; padding: 0 9px 5px; background: var(--band); border-bottom: var(--bandln); }
 
 /* sending a soldier to another post: a banner at the top of the field */
 #formhint { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 2; width: max-content; max-width: 660px; display: flex; align-items: center; gap: 14px;
-  padding: 6px 7px 6px 16px; border-radius: 8px; font: 600 13px var(--sans); color: var(--text);
+  padding: 6px 7px 6px 16px; border-radius: 0; font: 600 13px var(--sans); color: var(--text);
   background: linear-gradient(180deg, rgba(36, 28, 20, .95), rgba(20, 15, 11, .95)); border: 1px solid var(--edge); box-shadow: inset 0 0 0 1px rgba(201, 160, 88, .35), 0 6px 16px rgba(0, 0, 0, .5); }
 #formhint span { line-height: 1.35; }
 
@@ -293,7 +297,7 @@ b { font-weight: 700; }
 .scol.left { left: 12px; align-items: flex-start; }
 .scol.right { right: 12px; align-items: center; }
 /* a cloth hung from a brass rod, with a fringe: red for wares, blue for recruits, purple for the relic */
-.swares { position: relative; display: flex; flex-direction: column; flex-wrap: wrap; align-content: flex-start; max-height: 490px; gap: 7px 8px; padding: 12px 9px 11px; border-radius: 3px 3px 5px 5px;
+.swares { position: relative; display: flex; flex-direction: column; flex-wrap: wrap; align-content: flex-start; max-height: 490px; gap: 7px 8px; padding: 12px 9px 11px; border-radius: 0;
   --c1: #8c3528; --c2: #6a2419; --c3: #4a170f;
   background: var(--weave), repeating-linear-gradient(0deg, transparent 0 22px, rgba(232, 190, 110, .22) 22px 23px, transparent 23px 26px, rgba(232, 190, 110, .22) 26px 27px, transparent 27px 48px), linear-gradient(180deg, var(--c1), var(--c2) 60%, var(--c3));
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35), inset 0 10px 14px -8px rgba(0, 0, 0, .55), 0 8px 16px rgba(0, 0, 0, .45); }
@@ -304,7 +308,7 @@ b { font-weight: 700; }
 .swares.relic { --c1: #4e3470; --c2: #3a2656; --c3: #261838; margin-top: 8px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35), 0 0 16px rgba(236, 200, 120, .3), 0 8px 16px rgba(0, 0, 0, .45); }
 
 /* ---- a ware: a tile on the cloth with its price; recruits are tiles too */
-.fb.ware { width: 62px; padding: 5px 4px 4px; display: flex; flex-direction: column; align-items: center; gap: 3px; border-radius: 8px;
+.fb.ware { width: 62px; padding: 5px 4px 4px; display: flex; flex-direction: column; align-items: center; gap: 3px; border-radius: 0;
   background: linear-gradient(180deg, rgba(40, 31, 23, .96), rgba(22, 17, 12, .96)); border: 1px solid var(--edge);
   box-shadow: inset 0 1px 0 rgba(255, 230, 186, .14), inset 0 -3px 0 var(--k, transparent), 0 4px 8px rgba(0, 0, 0, .5); transition: transform .1s, box-shadow .1s, filter .1s; }
 .fb.ware.k-road { --k: var(--road); } .fb.ware.k-now { --k: var(--now); }
@@ -312,16 +316,16 @@ b { font-weight: 700; }
 .fb.ware.rel.shut { opacity: .5; box-shadow: inset 0 1px 0 rgba(255, 230, 186, .1), 0 4px 8px rgba(0, 0, 0, .5); }      /* the relics left once this visit's one is bought */
 .fb.ware:hover, .fb.ware.on { transform: translateX(3px); filter: brightness(1.15); box-shadow: inset 0 1px 0 rgba(255, 230, 186, .2), inset 0 -3px 0 var(--k, transparent), 0 0 0 1px var(--brass2), 0 6px 12px rgba(0, 0, 0, .55); }
 .scol.right .fb.ware:hover, .scol.right .fb.ware.on { transform: translateX(-3px); }
-.fb.ware.unit img { border-radius: 6px; box-shadow: 0 0 0 1.5px var(--tc), 0 2px 4px rgba(0, 0, 0, .5); background: #1a1410; }
+.fb.ware.unit img { border-radius: 0; box-shadow: 0 0 0 1.5px var(--tc), 0 2px 4px rgba(0, 0, 0, .5); background: #1a1410; }
 .fb.ware.sold { height: 76px; flex: none; background: rgba(0, 0, 0, .25); border: 1px dashed rgba(255, 220, 160, .22); box-shadow: inset 0 2px 6px rgba(0, 0, 0, .4); cursor: default; pointer-events: none; }
 .fb.ware.in { animation: recin .35s ease-out; }
 @keyframes recin { from { transform: translateY(-22px); opacity: 0; } to { transform: none; opacity: 1; } }
 .fb .pr { display: flex; align-items: center; font: 700 13px/1.15 var(--serif); white-space: nowrap; text-shadow: 0 1px 0 #000; }
 .fb .pr .coin { width: 10px; height: 10px; margin-right: 3px; }
-.fb .n { position: absolute; right: 3px; top: 2px; padding: 0 4px; border-radius: 6px; font: 700 10.5px/14px var(--sans); color: #fff; background: rgba(8, 6, 4, .8); }
+.fb .n { position: absolute; right: 3px; top: 2px; padding: 0 4px; border-radius: 0; font: 700 10.5px/14px var(--sans); color: #fff; background: rgba(8, 6, 4, .8); }
 
 /* ---- a fresh lot: an iron disc of a button below the cloth */
-.fb.reroll { width: 62px; height: 70px; flex-direction: column; justify-content: center; gap: 4px; padding: 4px; display: flex; align-items: center; align-self: center; border-radius: 10px;
+.fb.reroll { width: 62px; height: 70px; flex-direction: column; justify-content: center; gap: 4px; padding: 4px; display: flex; align-items: center; align-self: center; border-radius: 0;
   background: var(--ironv); border: 1px solid var(--edge); box-shadow: inset 0 1px 0 rgba(255, 230, 186, .16), inset 0 0 0 1px rgba(201, 160, 88, .2), 0 4px 8px rgba(0, 0, 0, .5); transition: filter .1s, transform .06s; }
 .fb.reroll em { font-style: normal; display: flex; color: #e4cc98; }
 .fb.reroll em .ico { width: 28px; height: 28px; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .55)); transition: transform .35s cubic-bezier(.3, 1.4, .5, 1); }
@@ -333,7 +337,7 @@ b { font-weight: 700; }
 
 /* ---- signposts: the roads onward */
 .sroads { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); display: flex; gap: 46px; }
-.fb.sign { width: 80px; padding: 7px 5px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; border-radius: 6px; border: 1.5px solid #1c1208;
+.fb.sign { width: 80px; padding: 7px 5px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; border-radius: 0; border: 1.5px solid #1c1208;
   background: radial-gradient(circle at 7px 7px, #d9b46a 0 1.2px, #3a2610 1.5px 2.2px, transparent 2.5px), radial-gradient(circle at calc(100% - 7px) 7px, #d9b46a 0 1.2px, #3a2610 1.5px 2.2px, transparent 2.5px),
     var(--fibersh), linear-gradient(180deg, #8a6038, #6a4626 60%, #553719);
   background-blend-mode: normal, normal, soft-light, normal;
@@ -341,7 +345,7 @@ b { font-weight: 700; }
 .fb.sign::after { content: ''; position: absolute; left: 50%; top: 100%; width: 8px; height: 14px; margin-left: -4px; background: linear-gradient(90deg, #3a2410, #6a4626 45%, #3a2410); border: 1.5px solid #1c1208; border-top: 0; }
 .fb.sign:hover, .fb.sign.on { transform: translateY(-3px); filter: brightness(1.12); border-color: var(--brass2); }
 .fb.sign .iic { filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .55)); }
-.sign .dgr { display: flex; align-items: center; gap: 5px; height: 22px; padding: 0 6px 0 3px; border-radius: 11px; background: rgba(20, 12, 5, .45); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .5); }
+.sign .dgr { display: flex; align-items: center; gap: 5px; height: 22px; padding: 0 6px 0 3px; border-radius: 0; background: rgba(20, 12, 5, .45); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .5); }
 .sign .arw { width: 21px; height: 21px; fill: #f6e8c4; stroke: #24170c; stroke-width: 1.3; stroke-linejoin: round; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6)); }
 .sign .dg { display: flex; gap: 4px; height: 10px; }
 .sign .dg i { width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 10%, var(--dc) 45%); box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .7), 0 0 6px var(--dc); }
@@ -361,13 +365,13 @@ b { font-weight: 700; }
 /* ---- the middle of a stop: its choices */
 .smid { position: absolute; left: 50%; top: 128px; transform: translateX(-50%); width: 600px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .smid.low { top: 200px; }             /* signs are up: what the stop offers sits below their posts */
-.scap { max-width: 470px; max-height: 96px; overflow-y: auto; padding: 8px 14px; border-radius: 8px; text-align: center; font: italic 13px/1.45 var(--serif); color: #e2d6bc;
+.scap { max-width: 470px; max-height: 96px; overflow-y: auto; padding: 8px 14px; border-radius: 0; text-align: center; font: italic 13px/1.45 var(--serif); color: #e2d6bc;
   background: rgba(14, 10, 7, .88); border: 1px solid var(--edge); box-shadow: inset 0 0 0 1px rgba(201, 160, 88, .25); pointer-events: auto; }
 .sopts { display: flex; gap: 10px; justify-content: center; align-items: stretch; }
 .spills { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 520px; }
 .sacts { display: flex; flex-direction: column; gap: 7px; align-items: stretch; }
 /* a choice: a card with a medallion; it says everything it does */
-.fb.act { width: 184px; display: flex; align-items: flex-start; gap: 9px; text-align: left; padding: 9px 11px 10px 9px; border-radius: 10px;
+.fb.act { width: 184px; display: flex; align-items: flex-start; gap: 9px; text-align: left; padding: 9px 11px 10px 9px; border-radius: 0;
   background: var(--grain), linear-gradient(180deg, rgba(44, 34, 25, .97), rgba(24, 18, 13, .97)); background-blend-mode: overlay, normal; border: 1px solid var(--edge);
   box-shadow: inset 0 0 0 1px rgba(201, 160, 88, .32), inset 0 1px 0 rgba(255, 230, 186, .14), 0 6px 14px rgba(0, 0, 0, .55); transition: transform .12s, box-shadow .12s, filter .12s; }
 .fb.act:hover, .fb.act.on { transform: translateY(-3px); filter: brightness(1.1); box-shadow: inset 0 0 0 1px var(--brass2), inset 0 1px 0 rgba(255, 230, 186, .2), 0 0 14px rgba(236, 200, 120, .3), 0 10px 18px rgba(0, 0, 0, .55); }
@@ -476,7 +480,7 @@ b { font-weight: 700; }
   .sopts .fb.act::after { opacity: .4; }
 }
 /* a plain answer: a ribbon */
-.fb.pill { padding: 7px 18px 8px; border-radius: 6px; font: 700 14px var(--serif); letter-spacing: .03em; max-width: 300px; color: var(--text); text-shadow: 0 1px 0 #000;
+.fb.pill { padding: 7px 18px 8px; border-radius: 0; font: 700 14px var(--serif); letter-spacing: .03em; max-width: 300px; color: var(--text); text-shadow: 0 1px 0 #000;
   background: var(--ironv); border: 1px solid var(--edge); box-shadow: inset 0 1px 0 rgba(255, 230, 186, .14), inset 0 0 0 1px rgba(201, 160, 88, .25), 0 4px 10px rgba(0, 0, 0, .5); transition: filter .1s, transform .06s; }
 .fb.pill:hover, .fb.pill.on { filter: brightness(1.22); }
 .fb.pill:active { transform: translateY(2px); }
@@ -484,14 +488,20 @@ b { font-weight: 700; }
 .fb.pill.dim { opacity: .6; }
 
 /* ---- the card a first click opens beside a button */
-.pop { position: absolute; visibility: hidden; width: 240px; z-index: 3; padding: 10px 12px 9px; border-radius: 9px; font-size: 12.5px; line-height: 1.4;
+.pop { position: absolute; visibility: hidden; width: 240px; z-index: 3; padding: 10px 12px 9px; border-radius: 0; font-size: 12.5px; line-height: 1.4;
   background: var(--grain), linear-gradient(180deg, #2b2118, #18120d); background-blend-mode: overlay, normal; border: 1px solid var(--edge);
   box-shadow: inset 0 0 0 1px rgba(201, 160, 88, .45), inset 0 2px 0 rgba(255, 230, 186, .08), 0 14px 30px rgba(0, 0, 0, .65); animation: popin .16s ease-out; }
 @keyframes popin { from { opacity: 0; transform: scale(.96); } }
 .pop h4 { font: 700 16px/1.2 var(--serif); color: #fbefd2; text-shadow: 0 1px 0 #000; }
+/* the title on a black band; a card's kind line (or a road's foes) joins the band */
+.pop > h4:first-child { margin: -9px -11px 6px; padding: 8px 11px 7px; background: var(--band); border-bottom: var(--bandln); }
+.pop > h4:first-child:has(+ .k) { margin-bottom: 0; padding-bottom: 2px; border-bottom: 0; }
+.pop > h4:first-child + .k { margin: 0 -11px 7px; padding: 0 11px 7px; background: var(--band); border-bottom: var(--bandln); }
 .pop .k { font: 700 12.5px/1.3 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .07em; color: var(--dim); margin-top: 2px; }
 .pop p { margin: 6px 0 0; color: #e0d4ba; }
 .pop .s { color: var(--dim); font-size: 11.5px; margin-top: 5px; }
+.pop .ds { display: inline-flex; align-items: center; margin-right: 9px; white-space: nowrap; }   /* a recruit's figures */
+.pop .ds .ii { color: #ecd08e; margin-right: 3px; }
 .pop .dimt { color: var(--dim); }
 .pop .go, .pop .why { margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(201, 160, 88, .25); font: 700 12.5px var(--serif); display: flex; align-items: center; gap: 6px; }
 .pop .go { color: var(--brass2); } .pop .why { color: var(--bad); }
@@ -503,6 +513,9 @@ b { font-weight: 700; }
 .pop .go::before { content: ''; width: 0; height: 0; border-left: 6px solid currentColor; border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
 .pop .go .g { margin-left: auto; }
 .pop .doesl { font-weight: 700; } .pop .selll { color: #f0c070; font-weight: 700; } .pop .hirel { color: #9cc4f5; font-weight: 700; }
+/* a road's foes: one, two or three dots in its danger colour */
+.pop .foes { display: inline-flex; gap: 4px; padding: 3px 1px 1px; }
+.pop .foes i { width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 10%, currentColor 45%); box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .7), 0 0 6px currentColor; }
 
 /* =====================================================================================================================
    PANELS: charters with a gilt rule and brass corners
@@ -510,7 +523,7 @@ b { font-weight: 700; }
 #menu { z-index: 6; }
 #modal { background: radial-gradient(ellipse at 50% 45%, rgba(10, 7, 5, .55), rgba(5, 3, 2, .82)); z-index: 7; }
 .panel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); zoom: var(--z); width: 980px; max-width: calc(100% - 12px); max-height: calc(min(660px, 704px / var(--z))); display: flex; flex-direction: column;
-  border-radius: 8px; border: 1px solid var(--edge);
+  border-radius: 0; border: 1px solid var(--edge);
   background: linear-gradient(var(--brass), var(--brass)) 4px 4px / 16px 2px no-repeat, linear-gradient(var(--brass), var(--brass)) 4px 4px / 2px 16px no-repeat,
     linear-gradient(var(--brass), var(--brass)) calc(100% - 4px) 4px / 16px 2px no-repeat, linear-gradient(var(--brass), var(--brass)) calc(100% - 4px) 4px / 2px 16px no-repeat,
     linear-gradient(var(--brass), var(--brass)) 4px calc(100% - 4px) / 16px 2px no-repeat, linear-gradient(var(--brass), var(--brass)) 4px calc(100% - 4px) / 2px 16px no-repeat,
@@ -518,15 +531,14 @@ b { font-weight: 700; }
     var(--grain), radial-gradient(ellipse at 50% 0%, #2c2219, transparent 70%), linear-gradient(180deg, #211a13, #15100c);
   background-blend-mode: normal, normal, normal, normal, normal, normal, normal, normal, overlay, normal, normal;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .6), inset 0 0 0 7px rgba(0, 0, 0, 0), 0 30px 80px rgba(0, 0, 0, .7), 0 0 0 1px rgba(201, 160, 88, .1); }
-.panel::before { content: ''; position: absolute; inset: 8px; border: 1px solid rgba(201, 160, 88, .2); border-radius: 4px; pointer-events: none; }
+.panel::before { content: ''; position: absolute; inset: 8px; border: 1px solid rgba(201, 160, 88, .2); border-radius: 0; pointer-events: none; }
 .panel.narrow { width: 700px; }
 .panel.wide { width: 1180px; }
 #overlay .panel { zoom: var(--zo); width: 840px; max-width: calc(864px / var(--zo)); max-height: calc(min(696px, 708px / var(--zo))); }
 #overlay .panel.narrow { width: 640px; }
 #overlay .panel.wide { width: 864px; }
-.phead { position: relative; padding: 20px 26px 14px; display: flex; align-items: flex-end; gap: 14px; }
-.phead::after { content: ''; position: absolute; left: 34px; right: 26px; bottom: 0; height: 1px; background: linear-gradient(90deg, var(--rule2), var(--rule) 60%, transparent); }
-.phead::before { content: ''; position: absolute; left: 25px; bottom: -3px; width: 7px; height: 7px; transform: rotate(45deg); background: var(--brass); box-shadow: 0 0 0 2px #1d1610; z-index: 1; }
+.phead { position: relative; margin: 9px 9px 0; padding: 12px 17px 10px; display: flex; align-items: flex-end; gap: 14px; background: var(--band); border-bottom: var(--bandln); }
+.phead::before { content: ''; position: absolute; left: 14px; bottom: -4px; width: 7px; height: 7px; transform: rotate(45deg); background: var(--brass); box-shadow: 0 0 0 2px #1d1610; z-index: 1; }
 .phead h2 { font-size: 26px; line-height: 1.05; font-variant-caps: small-caps; letter-spacing: .04em; color: var(--brass2); text-shadow: 0 2px 0 #000, 0 0 18px rgba(236, 200, 120, .15); }
 .phead .sub { flex: 1; padding-bottom: 3px; font: italic 13.5px var(--serif); color: var(--dim); }
 .phead .purse { font-size: 18px; }
@@ -550,63 +562,75 @@ b { font-weight: 700; }
 .story { font: italic 17px/1.5 var(--serif); color: #eadfc6; margin-bottom: 16px; text-align: center; }
 
 /* a card: a leather tile */
-.card { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; padding: 11px 13px; border-radius: 8px;
+.card { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; padding: 11px 13px; border-radius: 0;
   background: linear-gradient(180deg, #2c2219, #1c1611); border: 1px solid var(--edge); box-shadow: inset 0 1px 0 rgba(255, 230, 186, .1), inset 0 0 0 1px rgba(201, 160, 88, .12), 0 3px 6px rgba(0, 0, 0, .35); }
 .card.click { cursor: pointer; transition: transform .12s, box-shadow .12s, filter .12s; }
 .card.click:hover { transform: translateY(-3px); filter: brightness(1.08); box-shadow: inset 0 1px 0 rgba(255, 230, 186, .16), inset 0 0 0 1px var(--brass), 0 10px 20px rgba(0, 0, 0, .45); }
 .card.sold { opacity: .35; pointer-events: none; }
 .card h3 { font-size: 16px; }
 .card .tag { font: 700 12.5px var(--serif); font-variant-caps: all-small-caps; letter-spacing: .08em; color: var(--dim); }
+/* a card's title (and the kind line above it) on a black band */
+.card > .tag:first-child { margin: -10px -12px 0; padding: 7px 12px 0; background: var(--band); }
+.card > .tag:first-child + h3 { margin: -5px -12px 2px; padding: 1px 12px 7px; background: var(--band); border-bottom: var(--bandln); }
+.card > h3:first-child { margin: -10px -12px 2px; padding: 8px 12px 7px; background: var(--band); border-bottom: var(--bandln); }
 .card .desc { font-size: 12.5px; color: #d6caae; line-height: 1.4; }
 .card .stat { font-size: 12px; color: var(--dim); }
 .card .grow { flex: 1; }
 .card small { font-size: 12px; }
 h3.ih { display: flex; align-items: center; gap: 9px; }
 .list { display: flex; flex-direction: column; gap: 6px; }
-.li { display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-radius: 7px; background: rgba(0, 0, 0, .22); border: 1px solid rgba(0, 0, 0, .5); }
+.li { display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-radius: 0; background: rgba(0, 0, 0, .22); border: 1px solid rgba(0, 0, 0, .5); }
 .li .nm { width: 240px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .li .mid { flex: 1; font-size: 12.5px; color: var(--dim); }
-.bar { position: relative; height: 7px; border-radius: 4px; overflow: hidden; background: #0a0705; box-shadow: 0 0 0 1px #000; }
+.bar { position: relative; height: 7px; border-radius: 0; overflow: hidden; background: #0a0705; box-shadow: 0 0 0 1px #000; }
 .bar i { position: absolute; left: 0; top: 0; height: 100%; background: linear-gradient(180deg, #9be884, #4fae45); }
 .bar.foe i { background: linear-gradient(180deg, #ff8a70, #c8382a); }
 .bar em { position: absolute; right: 0; top: 0; height: 100%; background: repeating-linear-gradient(90deg, #6e1a12 0 2px, #b43b2a 2px 3px); }
-.pill { display: inline-block; margin: 0 5px 5px 0; padding: 3px 10px; border-radius: 12px; font-size: 12px; background: rgba(0, 0, 0, .25); border: 1px solid var(--rule); }
+.pill { display: inline-block; margin: 0 5px 5px 0; padding: 3px 10px; border-radius: 0; font-size: 12px; background: rgba(0, 0, 0, .25); border: 1px solid var(--rule); }
 .pill.bad { border-color: #7a2e22; color: #ffb4a2; } .pill.gold { border-color: #7a5a1e; color: #ffe39a; } .pill.good { border-color: #36703f; color: #b4eaa0; }
 
 /* tabs: bookmarks */
 .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--rule); }
-.tab { appearance: none; position: relative; top: 1px; padding: 7px 15px 6px; border-radius: 7px 7px 0 0; border: 1px solid transparent; border-bottom: 0; background: transparent; cursor: pointer;
+.tab { appearance: none; position: relative; top: 1px; padding: 7px 15px 6px; border-radius: 0; border: 1px solid transparent; border-bottom: 0; background: transparent; cursor: pointer;
   font: 700 14px var(--serif); letter-spacing: .02em; color: var(--dim); transition: color .1s, background .1s; }
 .tab:hover { color: var(--text); background: rgba(255, 230, 186, .04); }
 .tab.on { color: var(--brass2); background: linear-gradient(180deg, #2e241a, #1d1712); border-color: var(--rule); }
 .tab b { font: 700 12px var(--sans); color: var(--mute); margin-left: 4px; }
+.tab .ico { width: 15px; height: 15px; vertical-align: -3px; }
 .tab.on b { color: var(--dim); }
 
 /* ---- the warband */
 .squad { display: flex; gap: 18px; height: calc(min(520px, 704px / var(--z) - 160px)); }
 .ugrid { width: 590px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; align-content: start; overflow-y: auto; padding: 2px 6px 2px 2px; touch-action: pan-y; }
-.ucard { padding: 7px 9px 8px; border-radius: 8px; cursor: pointer; background: linear-gradient(180deg, #2c2219, #1c1611); border: 1px solid var(--edge); box-shadow: inset 0 1px 0 rgba(255, 230, 186, .08); transition: filter .1s; }
+.ucard { padding: 7px 9px 8px; border-radius: 0; cursor: pointer; background: linear-gradient(180deg, #2c2219, #1c1611); border: 1px solid var(--edge); box-shadow: inset 0 1px 0 rgba(255, 230, 186, .08); transition: filter .1s; }
 .ucard:hover { filter: brightness(1.18); }
 .ucard.sel { box-shadow: inset 0 0 0 1px var(--gold), 0 0 10px rgba(244, 200, 83, .3); background: linear-gradient(180deg, #3a2e20, #241c14); }
 .ucard .t { font: 700 14px var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ucard .s { font: 700 12.5px/1.2 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .05em; margin: 1px 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* a soldier's name and kind on a black band */
+.ucard .t { margin: -6px -8px 0; padding: 5px 8px 1px; background: var(--band); }
+.ucard .s { margin: 0 -8px 6px; padding: 1px 8px 5px; background: var(--band); border-bottom: var(--bandln); }
+.ucard .t .uic { box-shadow: 0 0 0 1px #000, 0 0 0 2px #8a6a32; margin-right: 7px; }
 .ucard .f { display: flex; gap: 7px; margin-top: 5px; font-size: 11px; color: var(--dim); min-height: 14px; }
 .udetail { flex: 1; overflow-y: auto; padding-right: 6px; touch-action: pan-y; }
 .udetail h3 { font-size: 22px; display: flex; align-items: center; }
 .udetail h3 .dim { font: italic 15px var(--serif); margin-left: 7px; }
 .udetail .sec:first-of-type { margin-top: 4px; }
 .kv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 8px; margin: 10px 0; font-size: 13px; }
-.kv div { padding: 6px 9px; border-radius: 6px; background: rgba(0, 0, 0, .25); border: 1px solid rgba(0, 0, 0, .45); font-variant-numeric: lining-nums tabular-nums; }
-.kv b { display: block; font: 700 11.5px var(--serif); font-variant-caps: all-small-caps; letter-spacing: .07em; color: var(--dim); }
+.kv div { display: flex; align-items: center; gap: 7px; white-space: nowrap; padding: 6px 9px; border-radius: 0; background: rgba(0, 0, 0, .25); border: 1px solid rgba(0, 0, 0, .45); font-variant-numeric: lining-nums tabular-nums; }
+.kv b { display: inline-flex; color: #ecd08e; }   /* a figure's picture (its name shows on hover) */
+.kv b .ico { width: 16px; height: 16px; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .55)); }
 .traits { font-size: 12.5px; line-height: 1.5; color: #d6caae; }
 .traits > div { margin-bottom: 3px; }
 .traits b { color: #ffe39a; }
 .traits em { font-style: normal; color: var(--dim); }
-.udesc { font: italic 13.5px/1.45 var(--serif); color: var(--dim); margin: 2px 0 4px; }
+.traits .cd, .tipc .ta .cd { white-space: nowrap; }   /* an ability's cooldown: "14s ⧗7s" or "14s ✓" */
+.cd .ii { margin: 0 .08em 0 .3em; }
+.ii.ut { margin: 0; color: var(--dim); }   /* what an ability draws on: swords or a spark */
 .rel { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .rel .card h3 { font-size: 15px; }
 .fxlist { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 14px; }
-.fxr { display: flex; justify-content: space-between; gap: 8px; padding: 5px 9px; border-radius: 6px; font-size: 12.5px; background: rgba(0, 0, 0, .22); border: 1px solid rgba(0, 0, 0, .45); }
+.fxr { display: flex; justify-content: space-between; gap: 8px; padding: 5px 9px; border-radius: 0; font-size: 12.5px; background: rgba(0, 0, 0, .22); border: 1px solid rgba(0, 0, 0, .45); }
 .fxr b { color: var(--gold); font-weight: 600; white-space: nowrap; } .fxr.good b { color: var(--good); } .fxr.bad b { color: #ff9a80; }
 
 /* ---- everything in effect: a card for each, edged by whom it serves (green for you, red against, amber both ways) */
@@ -618,12 +642,12 @@ h3.ih { display: flex; align-items: center; gap: 9px; }
 .eftl i { width: 8px; height: 8px; transform: rotate(45deg); background: var(--efc); box-shadow: 0 0 6px var(--efc); }
 .eftl b { color: var(--text); font-size: 14px; font-variant-numeric: lining-nums; }
 .efgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
-.efc { position: relative; display: flex; align-items: center; gap: 11px; min-height: 60px; padding: 8px 11px 9px 14px; border-radius: 8px; overflow: hidden;
+.efc { position: relative; display: flex; align-items: center; gap: 11px; min-height: 60px; padding: 8px 11px 9px 14px; border-radius: 0; overflow: hidden;
   background: linear-gradient(180deg, rgba(255, 236, 200, .045), rgba(0, 0, 0, .14)), rgba(0, 0, 0, .24); border: 1px solid rgba(0, 0, 0, .55); box-shadow: inset 0 1px 0 rgba(255, 230, 186, .06); }
 .efc::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--efc); box-shadow: 0 0 9px var(--efc); opacity: .9; }
-.efp { flex: none; width: 44px; height: 44px; border-radius: 7px; display: flex; align-items: center; justify-content: center;
+.efp { flex: none; width: 44px; height: 44px; border-radius: 0; display: flex; align-items: center; justify-content: center;
   background: radial-gradient(circle at 50% 38%, rgba(255, 236, 200, .1), rgba(0, 0, 0, .38)); box-shadow: inset 0 0 0 1px rgba(201, 160, 88, .32), 0 1px 0 rgba(0, 0, 0, .6); }
-.efp .efi { width: 40px; height: 40px; border-radius: 6px; }
+.efp .efi { width: 40px; height: 40px; border-radius: 0; }
 .efp .ico { width: 24px; height: 24px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .75)); }
 .eft { flex: 1; min-width: 0; }
 .eft h4 { font-size: 14.5px; line-height: 1.2; color: #fbefd2; text-shadow: 0 1px 0 #000; }
@@ -631,7 +655,7 @@ h3.ih { display: flex; align-items: center; gap: 9px; }
 .eft p { margin-top: 2px; font-size: 12.5px; line-height: 1.35; color: #d6caae; }
 .efn { margin-top: 3px; font: 700 12.5px var(--serif); color: var(--gold); }
 .efc.ev .efn { color: #f0b860; }
-.efd { flex: none; align-self: flex-start; padding: 2px 8px; border-radius: 10px; font: 700 12px/1.4 var(--serif); font-variant-numeric: lining-nums; white-space: nowrap;
+.efd { flex: none; align-self: flex-start; padding: 2px 8px; border-radius: 0; font: 700 12px/1.4 var(--serif); font-variant-numeric: lining-nums; white-space: nowrap;
   color: var(--efc); background: rgba(0, 0, 0, .42); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .65); }
 .efb { position: absolute; left: 3px; bottom: 0; height: 2px; background: var(--efc); opacity: .8; }
 .efc.hl { animation: efhl 1.6s ease-out 1; }
@@ -650,13 +674,13 @@ h3.ih { display: flex; align-items: center; gap: 9px; }
 .loglist .toast { padding: 3px 0 3px 9px; border-left: 2px solid var(--k); font-size: 13px; color: #e2d6bc; }
 .lsep { margin: 8px 0 2px; font: 700 12.5px var(--serif); font-variant-caps: all-small-caps; letter-spacing: .1em; color: var(--brass); }
 .lsep:first-child { margin-top: 0; }
-.vols { display: flex; flex-direction: column; gap: 7px; padding: 10px 12px; border-radius: 7px; background: rgba(0, 0, 0, .25); border: 1px solid rgba(0, 0, 0, .5); box-shadow: inset 0 2px 5px rgba(0, 0, 0, .35); }
+.vols { display: flex; flex-direction: column; gap: 7px; padding: 10px 12px; border-radius: 0; background: rgba(0, 0, 0, .25); border: 1px solid rgba(0, 0, 0, .5); box-shadow: inset 0 2px 5px rgba(0, 0, 0, .35); }
 .vols label { display: grid; grid-template-columns: 74px 1fr 28px; align-items: center; gap: 10px; font: 700 13.5px var(--serif); font-variant-caps: all-small-caps; letter-spacing: .06em; color: var(--dim); }
 .vols label b { text-align: right; font: 600 12px var(--sans); color: var(--text); font-variant-numeric: tabular-nums; }
 .vols input[type=range] { width: 100%; accent-color: var(--brass); }
 .songrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px; font: italic 13.5px var(--serif); color: var(--dim); }
 .songrow span { flex: 1; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.npb { appearance: none; flex: none; width: 28px; height: 28px; border-radius: 6px; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #e4cc98;
+.npb { appearance: none; flex: none; width: 28px; height: 28px; border-radius: 0; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #e4cc98;
   background: var(--ironv); border: 1px solid var(--edge); box-shadow: inset 0 1px 0 rgba(255, 230, 186, .14), inset 0 0 0 1px rgba(201, 160, 88, .16); }
 .npb:hover { filter: brightness(1.3); }
 .npb .ico { width: 12px; height: 12px; }
@@ -668,7 +692,7 @@ h3.ih { display: flex; align-items: center; gap: 9px; }
 .mkey { display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; margin-bottom: 10px; }
 .mkey .mlegend, .mkey .mhint { margin: 0; font-size: 11.5px; }
 .mlegend { display: flex; flex-wrap: wrap; gap: 2px 9px; font-size: 10.5px; color: var(--dim); margin-bottom: 2px; }
-.mlegend i, .mrow i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; }
+.mlegend i, .mrow i { display: inline-block; width: 8px; height: 8px; border-radius: 0; margin-right: 4px; }
 .mhint { font-size: 10.5px; color: var(--dim); margin-bottom: 5px; }
 .mhint .h, .mt .h { color: #82d68f; } .mhint .t, .mt .t { color: #ef8474; }
 .mt { padding: 4px 0 5px; border-top: 1px solid rgba(74, 59, 41, .6); cursor: default; }
@@ -676,7 +700,7 @@ h3.ih { display: flex; align-items: center; gap: 9px; }
 .mt .l1 { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
 .mt .l1 span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mt .l1 b { font: 700 14px var(--serif); color: var(--text); font-variant-numeric: lining-nums tabular-nums; }
-.mt .bar { height: 5px; display: flex; margin: 3px 0 2px; background: #0a0705; border-radius: 3px; }
+.mt .bar { height: 5px; display: flex; margin: 3px 0 2px; background: #0a0705; border-radius: 0; }
 .mt .bar i { position: static; display: block; height: 100%; }
 .mt .l2 { display: flex; gap: 10px; font-size: 10.5px; font-variant-numeric: tabular-nums; }
 .mt .gone { opacity: .6; }
@@ -691,11 +715,11 @@ h3.ih { display: flex; align-items: center; gap: 9px; }
 .help li { margin-bottom: 2px; }
 .help li::marker { color: var(--brass3); }
 .help b { color: #f4e6c4; }
-.help kbd { display: inline-block; min-width: 20px; padding: 0 5px; margin: 0 1px; border-radius: 4px; text-align: center; font: 700 11px/18px var(--sans); color: var(--text); background: var(--ironv); border: 1px solid var(--edge); box-shadow: inset 0 1px 0 rgba(255, 230, 186, .14), 0 1px 0 #000; }
+.help kbd { display: inline-block; min-width: 20px; padding: 0 5px; margin: 0 1px; border-radius: 0; text-align: center; font: 700 11px/18px var(--sans); color: var(--text); background: var(--ironv); border: 1px solid var(--edge); box-shadow: inset 0 1px 0 rgba(255, 230, 186, .14), 0 1px 0 #000; }
 
 /* ---- the end of a march */
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin: 6px 0 14px; }
-.stats div { padding: 11px 8px 10px; border-radius: 8px; text-align: center; background: rgba(0, 0, 0, .25); border: 1px solid rgba(0, 0, 0, .5); box-shadow: inset 0 1px 0 rgba(255, 230, 186, .06); }
+.stats div { padding: 11px 8px 10px; border-radius: 0; text-align: center; background: rgba(0, 0, 0, .25); border: 1px solid rgba(0, 0, 0, .5); box-shadow: inset 0 1px 0 rgba(255, 230, 186, .06); }
 .stats b { display: block; font: 700 26px/1.1 var(--serif); color: var(--brass2); font-variant-numeric: lining-nums; text-shadow: 0 2px 0 #000; }
 .stats span { font: 700 12.5px var(--serif); font-variant-caps: all-small-caps; letter-spacing: .08em; color: var(--dim); }
 .overrec { text-align: center; font: 700 15px var(--serif); }
@@ -731,6 +755,8 @@ h3.ih { display: flex; align-items: center; gap: 9px; }
 .mbtns .btn small { font-size: 12px; letter-spacing: 0; }
 .best { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; font: italic 14px var(--serif); color: var(--dim); text-shadow: 0 1px 2px #000; }
 .best b { font-style: normal; color: var(--brass2); }
+.best .ii { color: var(--brass2); }
+#menu .fsb { position: absolute; right: 18px; top: 16px; z-index: 2; padding: 8px 9px; line-height: 0; font-size: 18px; }   /* full screen, in the corner */
 
 /* choosing a company: three banners hung side by side */
 .wbs { display: flex; gap: 22px; justify-content: center; padding: 10px 6px 4px; }
@@ -745,7 +771,7 @@ h3.ih { display: flex; align-items: center; gap: 9px; }
 .wbx:nth-child(3) .wb { --c1: #24452c; --c2: #1a3321; --c3: #112216; }
 .wbu { display: flex; align-items: center; gap: 12px; padding: 7px 0; border-bottom: 1px solid rgba(255, 226, 170, .12); }
 .wbu:last-of-type { border-bottom: 0; }
-.wbu img { width: 64px; height: 64px; border-radius: 8px; flex: none; box-shadow: 0 0 0 1px #000, 0 3px 6px rgba(0, 0, 0, .5); }
+.wbu img { width: 64px; height: 64px; border-radius: 0; flex: none; box-shadow: 0 0 0 1px #000, 0 3px 6px rgba(0, 0, 0, .5); }
 .wbu b { font: 700 23px/1.1 var(--serif); letter-spacing: .01em; color: #fbefd2; text-shadow: 0 1px 0 #000, 0 2px 6px rgba(0, 0, 0, .45); }
 .wbg { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255, 226, 170, .18); font: 700 22px var(--serif); color: var(--gold); text-shadow: 0 1px 0 #000; }
 .wbg .coin { width: 16px; height: 16px; }
@@ -753,12 +779,17 @@ h3.ih { display: flex; align-items: center; gap: 9px; }
 /* =====================================================================================================================
    TOOLTIPS: slips of the same leather
    ===================================================================================================================== */
-#tip { position: absolute; zoom: var(--z); z-index: 9; width: max-content; max-width: 310px; padding: 9px 11px 10px; border-radius: 8px; font-size: 12px; line-height: 1.4; pointer-events: none;
+#tip { position: absolute; zoom: var(--z); z-index: 9; width: max-content; max-width: 310px; padding: 9px 11px 10px; border-radius: 0; font-size: 12px; line-height: 1.4; pointer-events: none;
   background: linear-gradient(180deg, rgba(36, 28, 21, .98), rgba(18, 14, 10, .98)); border: 1px solid var(--edge); box-shadow: inset 0 0 0 1px rgba(201, 160, 88, .42), 0 8px 24px rgba(0, 0, 0, .65); }
 .tipc h4 { display: flex; align-items: center; font-size: 15px; color: #fbefd2; text-shadow: 0 1px 0 #000; line-height: 1.2; }
 .tipc h4 small { font: italic 12.5px var(--serif); color: var(--dim); margin-left: 5px; }
 .tipc h4 .dim { font: italic 12.5px var(--serif); margin-left: 4px; }
 .tipc .tsub { margin: 2px 0 6px; font: 700 12.5px/1.2 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .07em; color: var(--dim); }
+/* the title on a black band; the kind line under it joins the band */
+#tip > h4:first-child { margin: -8px -10px 6px; padding: 7px 10px 6px; background: var(--band); border-bottom: var(--bandln); }
+#tip > h4:first-child:has(+ .tsub) { margin-bottom: 0; padding-bottom: 2px; border-bottom: 0; }
+#tip > h4:first-child + .tsub { margin: 0 -10px 7px; padding: 0 10px 6px; background: var(--band); border-bottom: var(--bandln); }
+.tipc > h4:first-child .uic { margin: 2px 10px 2px 2px; box-shadow: 0 0 0 1px #000, 0 0 0 2.5px #8a6a32, 0 2px 4px rgba(0, 0, 0, .6); }
 .tipc .bar { margin: 4px 0 6px; }
 /* at a stop, a soldier's card carries a button that sells it, at the end of its health bar (a click asks, a second sells) */
 .tipc .trow { display: flex; align-items: center; gap: 8px; margin: 3px 0 5px; }
@@ -766,17 +797,19 @@ h3.ih { display: flex; align-items: center; gap: 9px; }
 .tipc .sellb { pointer-events: auto; flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 4px; font-size: 12px; }
 .tipc .sellb .g { display: inline-flex; align-items: center; color: var(--gold); }
 .tipc .sellb.danger .g { color: #ffe2d6; }
-.tipc .tg { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 14px; margin: 4px 0 2px; }
-.tipc .tg div { display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; }
+.tipc .tg { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 2px 15px; margin: 6px 0 4px; }
+.tipc .tg div { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
 .tipc .tg span { color: var(--dim); }
+/* each figure's picture (How to play has the key), or a short word for a rare one */
+.tipc .tg > div > span { display: inline-flex; align-items: center; color: #ecd08e; font: 700 12.5px var(--serif); font-variant-caps: all-small-caps; letter-spacing: .06em; }
+.tipc .tg > div > span > .ico { width: 1.15em; height: 1.15em; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .55)); }
 .tipc .tg b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 .tipc .ta { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(201, 160, 88, .2); color: #d6caae; }
 .tipc .ta b { color: #ffe39a; }
 .tipc .ta em { font-style: normal; color: var(--dim); }
-.tipc .st { display: inline-block; margin: 3px 4px 0 0; padding: 0 7px; border-radius: 9px; font-size: 11px; border: 1px solid var(--rule); background: rgba(0, 0, 0, .25); }
+.tipc .st { display: inline-block; margin: 3px 4px 0 0; padding: 0 7px; border-radius: 0; font-size: 11px; border: 1px solid var(--rule); background: rgba(0, 0, 0, .25); }
 .tipc .st.bad { border-color: #7a2e22; color: #ffb4a2; }
 .tipc .st.good { border-color: #36703f; color: #b4eaa0; }
-.tipc .fl { margin-top: 6px; font: italic 12.5px/1.4 var(--serif); color: var(--dim); }
 .tipc .why { margin-top: 6px; color: #ffb4a2; }
 .tipc .ok { margin-top: 6px; color: #b4eaa0; }
 
@@ -786,7 +819,7 @@ h3.ih { display: flex; align-items: center; gap: 9px; }
 .np { display: flex; align-items: center; gap: 7px; white-space: nowrap; overflow: hidden; }
 .np i { font-style: normal; color: var(--brass); font-size: 14px; line-height: 1; flex: none; }
 .np span { overflow: hidden; text-overflow: ellipsis; }
-#nptitle { position: absolute; left: 18px; bottom: 16px; z-index: 6; max-width: 420px; padding: 6px 12px; border-radius: 7px; font: italic 13px var(--serif); color: var(--dim);
+#nptitle { position: absolute; left: 18px; bottom: 16px; z-index: 6; max-width: 420px; padding: 6px 12px; border-radius: 0; font: italic 13px var(--serif); color: var(--dim);
   background: rgba(12, 9, 7, .7); border: 1px solid rgba(0, 0, 0, .6); box-shadow: inset 0 0 0 1px rgba(201, 160, 88, .16); }
 #safe { position: fixed; left: 0; top: 0; width: 0; height: 0; visibility: hidden; pointer-events: none; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
 #rotate { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; background: var(--ink1); }
@@ -804,14 +837,14 @@ body.big .scap { font-size: 15px; } body.big .fb.pill { font-size: 16px; padding
 /* the sidebars: the squad count and the renown bar, as easy to read as the purse */
 body.big #squadhead { gap: 10px; padding: 1px 2px; }
 body.big #capv { font-size: 19px; gap: 6px; } body.big #capv b { font-size: 23px; } body.big #capv .cico { width: 22px; height: 22px; }
-body.big #renbox { height: 26px; border-radius: 13px; } body.big #renfill { border-radius: 12px; }
+body.big #renbox { height: 26px; border-radius: 0; } body.big #renfill { border-radius: 0; }
 body.big #renownv { font-size: 17px; gap: 5px; } body.big #renownv .ico { width: 16px; height: 16px; }
 body.compact .title { top: 34px; }
 body.compact .title h1 { font-size: 84px; }
 body.compact .mbtns { zoom: var(--z); top: calc(236px / var(--z)); gap: 8px; width: 290px; }
 body.compact .mbtns .btn { padding: 10px; font-size: 15.5px; }
 body.compact .best { bottom: 16px; font-size: 17px; }
-body.compact .phead { padding: 13px 18px 10px; } body.compact .phead::before { left: 17px; } body.compact .phead::after { left: 26px; right: 18px; } body.compact .phead h2 { font-size: 21px; }
+body.compact .phead { padding: 8px 13px 7px; } body.compact .phead::before { left: 10px; } body.compact .phead h2 { font-size: 21px; }
 body.compact .pbody { padding: 10px 18px; }
 body.compact .pfoot { padding: 9px 18px 13px; }
 body.compact #formhint, body.compact #pausev { zoom: var(--zo); }
@@ -997,7 +1030,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   // ---------------- Tier 1: Common ----------------
   def('militia', { name: 'Militia', tier: 1, cost: 28, role: 'melee', hp: 72, dmg: 8, cd: 1.0, speed: 62, armor: 5, r: 10, mass: 1,
     shape: 'sword', color: '#9fb0c0', pack: { per: 0.04, max: 0.4 },
-    desc: 'Cheap, steady infantry.', adesc: 'Shoulder to Shoulder: +4% damage for every other soldier in the squad (max +40%).' });
+    desc: 'Cheap, steady infantry.', adesc: 'Shoulder to Shoulder: +4% attack damage for every other soldier in the squad (max +40%).' });
   def('spearman', { name: 'Spearman', tier: 1, cost: 36, role: 'melee', hp: 78, dmg: 11, cd: 1.3, reach: 26, speed: 58, armor: 8, r: 10, mass: 1.1,
     shape: 'spear', color: '#b5a67a', antiLarge: 1.6, brace: true,
     desc: 'Long reach lets him strike from behind the first rank.', adesc: 'Brace: breaks enemy charges on contact and deals +60% damage to large foes and riders.' });
@@ -1044,7 +1077,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     desc: 'Unarmored and furious. Every swing cleaves.', adesc: 'Frenzy: attacks up to 100% faster as his health drops. Attacks hit all enemies around the target.' });
   def('rogue', { name: 'Rogue', tier: 2, cost: 70, role: 'skirm', hp: 66, dmg: 12, cd: 0.8, speed: 88, armor: 0, r: 9.5, mass: 0.9,
     shape: 'dagger', color: '#7d6a8f', prefer: 'busy', abil: { id: 'backstab', cd: 6, crit: 2.5, flank: 1.6 },
-    desc: 'Fights dirty: works around the melee and knifes whoever is looking the other way.', adesc: 'Backstab: a vicious strike for 250% damage - 400% if the victim is busy fighting someone else.' });
+    desc: 'Fights dirty: works around the melee and knifes whoever is looking the other way.', adesc: 'Backstab: a vicious strike for 250% attack damage - 400% if the victim is busy fighting someone else.' });
   def('pyromancer', { name: 'Pyromancer', tier: 2, cost: 85, role: 'caster', hp: 50, dmg: 10, cd: 1.6, range: 235, speed: 54, armor: 0, r: 9.5, mass: 0.9, dtype: 'magic',
     shape: 'staff', color: '#ee7a3a', proj: { kind: 'fire', speed: 420 }, abil: { id: 'fireball', cd: 6.5, dmg: 26, aoe: 62, burn: [5, 3], range: 260 },
     desc: 'Burns clustered enemies to cinders.', adesc: 'Fireball: explodes in an area and sets enemies ablaze.' });
@@ -1120,7 +1153,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
 
   // ---------------- Tier 4: Epic ----------------
   def('cataphract', { tier: 4, name: 'Cataphract', cost: 275, role: 'cav', hp: 400, dmg: 30, cd: 1.3, speed: 90, armor: 55, r: 14, mass: 4.5, shape: 'lance', color: '#b8a050', immune: ['knock'], tags: ['cav'], abil: { id: 'charge', cd: 8, speed: 430, dist: 340, mul: 2.8, knock: 340, min: 90, max: 420 },
-    desc: 'Horse and rider in one coat of scale. Nothing in the way stays in the way.', adesc: 'Charge: rides through the enemy line for 280% damage. Cannot be knocked back.' });
+    desc: 'Horse and rider in one coat of scale. Nothing in the way stays in the way.', adesc: 'Charge: rides through the enemy line for 280% attack damage. Cannot be knocked back.' });
   def('mammoth', { tier: 4, name: 'War Mammoth', cost: 310, role: 'cav', hp: 760, dmg: 38, cd: 1.7, speed: 70, armor: 25, r: 26, mass: 11, wide: true, shape: 'beast', color: '#7a5a42', cleave: 40, onHit: { knock: 220 }, immune: ['knock', 'fear'], tags: ['beast', 'large', 'cav'], abil: { id: 'charge', cd: 11, speed: 330, dist: 300, mul: 2.2, knock: 380, min: 80, max: 380 },
     desc: 'The northmen ride them. The road shakes.', adesc: 'Trample: charges through the enemy line, hurling aside everything it touches. Cleaves.' });
   def('stormgiant', { tier: 4, name: 'Storm Giant', cost: 310, role: 'caster', hp: 520, dmg: 30, cd: 1.8, range: 260, speed: 50, armor: 15, r: 24, mass: 9, wide: true, dtype: 'magic', shape: 'giant', color: '#6a8ad8', proj: { kind: 'spark', speed: 640 }, tags: ['large'], abil: { id: 'chain', cd: 6, dmg: 44, n: 6, jump: 150, fall: 0.88, range: 290 },
@@ -1130,7 +1163,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   def('plaguedoctor', { tier: 4, name: 'Plague Doctor', cost: 260, role: 'ranged', hp: 96, dmg: 14, cd: 1.6, range: 230, speed: 56, armor: 0, r: 9.5, mass: 0.9, shape: 'bomb', color: '#5a7a4a', proj: { kind: 'bomb', speed: 300, lob: true, aoe: 40, poison: [6, 4] }, abil: { id: 'acid', cd: 8, aoe: 85, dur: 6, vuln: 1.3, dmg: 20, poison: [9, 5], range: 260 },
     desc: 'He knows exactly what is in the flasks. That is the worrying part.', adesc: 'Miasma: a bursting flask that poisons an area and makes its victims take 30% more damage for 6s.' });
   def('valkyrie', { tier: 4, name: 'Valkyrie', cost: 285, role: 'skirm', hp: 240, dmg: 28, cd: 0.9, speed: 120, armor: 20, r: 12, mass: 1.6, flying: true, shape: 'wing', color: '#e8d8a0', prefer: 'back', abil: { id: 'dive', cd: 7, mul: 2.2, aoe: 50, stun: 0.6, range: 420, knock: 120 },
-    desc: 'Chooses who falls. Mostly archers.', adesc: 'Flying. Skyfall: drops onto a distant marksman or caster for 220% damage.' });
+    desc: 'Chooses who falls. Mostly archers.', adesc: 'Flying. Skyfall: drops onto a distant marksman or caster for 220% attack damage.' });
   def('thornguard', { tier: 4, name: 'Thornguard', cost: 270, role: 'tank', hp: 420, dmg: 16, cd: 1.3, speed: 50, armor: 40, r: 11.5, mass: 2.6, shape: 'shield', color: '#4a7a3a', thorns: 0.4, immune: ['knock'], abil: { id: 'shieldwall', cd: 10, dur: 4, r: 130, taunt: 3.5 },
     desc: 'Armour grown, not forged. Striking it is a mistake.', adesc: 'Thorns: returns 40% of melee damage to the attacker. Shield Wall: taunts nearby enemies and takes 60% less damage for 4s.' });
   def('griffin', { name: 'Griffin Rider', tier: 4, cost: 280, role: 'cav', hp: 265, dmg: 30, cd: 1.2, speed: 122, armor: 20, r: 16, mass: 3, flying: true,
@@ -1151,7 +1184,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     desc: 'Feeds on the slaughter.', adesc: 'Heals for 25% of damage dealt. Blood Rage: spends 10% health for a burst of speed and power.' });
   def('shadowblade', { name: 'Shadowblade', tier: 4, cost: 250, role: 'skirm', hp: 112, dmg: 30, cd: 0.8, speed: 100, armor: 5, r: 9.5, mass: 0.9, dodge: 0.15,
     shape: 'dagger', color: '#4a4466', prefer: 'weak', abil: { id: 'backstab', cd: 6, crit: 3, exec: 0.35, reset: true },
-    desc: 'Finishes what others start.', adesc: 'Hunts the weakest enemy in reach. Execute: strikes for triple damage, doubled against enemies below 35% health. A kill readies it again at once.' });
+    desc: 'Finishes what others start.', adesc: 'Hunts the weakest enemy in reach. Execute: strikes for triple attack damage, doubled against enemies below 35% health. A kill readies it again at once.' });
   def('priestess', { name: 'High Priestess', tier: 4, cost: 300, role: 'support', hp: 112, dmg: 12, cd: 1.4, range: 220, speed: 56, armor: 5, r: 10, mass: 0.9, dtype: 'magic',
     shape: 'holy', color: '#fff2c4', proj: { kind: 'holy', speed: 520 }, resurrect: true, abil: { id: 'chainheal', cd: 4, amt: 34, n: 3, range: 240 },
     desc: 'Death itself hesitates in her presence.', adesc: 'Chain Heal: heals 3 wounded allies. Intercession: once per battle, an ally who would die is saved instead.' });
@@ -1212,7 +1245,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   def('oracle', { tier: 5, name: 'Oracle', cost: 560, role: 'support', hp: 280, dmg: 14, cd: 1.4, range: 240, speed: 56, armor: 5, r: 10, mass: 0.9, dtype: 'magic', shape: 'holy', color: '#e0c8ff', proj: { kind: 'holy', speed: 520 }, abils: [{ id: 'chainheal', cd: 3.5, amt: 46, n: 4, range: 260 }, { id: 'timewarp', cd: 14, r: 150, dur: 5, slow: 0.5, haste: 1.35, range: 300 }],
     desc: 'Saw this battle years ago. Says it goes well, mostly.', adesc: 'Chain Heal: leaps between 4 hurt allies. Foresight: slows enemies and hastens allies in an area.' });
   def('deadeye', { tier: 5, name: 'Deadeye', cost: 540, role: 'ranged', hp: 240, dmg: 48, cd: 1.5, range: 400, speed: 62, armor: 5, r: 10, mass: 0.9, crit: 0.3, shape: 'bow', color: '#3a6a5a', proj: { kind: 'arrow', speed: 800, pierce: 2, apierce: 0.5 }, abil: { id: 'aimed', cd: 4, mul: 4.5, range: 520 },
-    desc: 'One arrow, one name crossed off.', adesc: 'Arrows pass through three enemies and half their armor. Kill Shot: 450% damage to the most dangerous enemy in sight.' });
+    desc: 'One arrow, one name crossed off.', adesc: 'Arrows pass through three enemies and half their armor. Kill Shot: 450% attack damage to the most dangerous enemy in sight.' });
   def('juggernaut', { tier: 5, name: 'Juggernaut', cost: 550, role: 'tank', hp: 950, dmg: 30, cd: 1.3, speed: 48, armor: 75, r: 12, mass: 5, shape: 'hammer', color: '#6a6e7a', immune: ['stun', 'knock', 'fear'], abil: { id: 'slam', cd: 7, r: 100, mul: 1.4, stun: 1.4, knock: 120 },
     desc: 'Somewhere inside all that iron there is said to be a dwarf.', adesc: 'Cannot be stunned, frightened or moved. Hammerfall: stuns everything around for 1.4s.' });
   def('voidmagus', { tier: 5, name: 'Void Magus', cost: 580, role: 'caster', hp: 250, dmg: 24, cd: 1.4, range: 280, speed: 54, armor: 0, r: 10, mass: 0.9, dtype: 'magic', shape: 'staff', color: '#7a3ac8', proj: { kind: 'arcane', speed: 520 }, abil: { id: 'vortex', cd: 11, range: 320, r: 120, dmg: 90, pull: 260, delay: 0.9 },
@@ -1232,8 +1265,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     abils: [{ id: 'tongue', cd: 4, range: 380, dmg: 110, text: 'Drags a distant enemy - by choice a marksman or caster - out of its line and into the Leviathan\'s jaws.' }, { id: 'slam', cd: 8, r: 130, mul: 1.3, stun: 1.5, knock: 300, name: 'Belly Flop' }],
     desc: 'The swamp is not a place. It is an animal, and this is its mouth.', adesc: 'Regenerates. Tongue Lash: drags enemy marksmen and casters into its jaws. Belly Flop: stuns and scatters everything around it.' });
   def('unseen', { tier: 6, name: 'The Unseen', cost: 1150, role: 'skirm', hp: 800, dmg: 85, cd: 0.6, speed: 120, armor: 20, r: 11.5, mass: 1.4, dodge: 0.4, crit: 0.3, shape: 'dagger', color: '#1e1c2a', prefer: 'back',
-    abils: [{ id: 'dive', cd: 6, mul: 2.5, aoe: 40, stun: 1.2, range: 460, knock: 0, name: 'Shadowstep', text: 'Vanishes, and reappears on a distant marksman or caster: 250% damage and a 1.2s stun.' }, { id: 'backstab', cd: 5, crit: 3, flank: 1.5 }],
-    desc: 'There is no record of this soldier. There is a record of the gaps.', adesc: 'Dodges 40% of attacks and hunts the enemy rear. Shadowstep: appears on a distant marksman or caster. Backstab: triple damage, more if the victim is busy.' });
+    abils: [{ id: 'dive', cd: 6, mul: 2.5, aoe: 40, stun: 1.2, range: 460, knock: 0, name: 'Shadowstep', text: 'Vanishes, and reappears on a distant marksman or caster: 250% attack damage and a 1.2s stun.' }, { id: 'backstab', cd: 5, crit: 3, flank: 1.5 }],
+    desc: 'There is no record of this soldier. There is a record of the gaps.', adesc: 'Dodges 40% of attacks and hunts the enemy rear. Shadowstep: appears on a distant marksman or caster. Backstab: triple attack damage, more if the victim is busy.' });
   def('winterqueen', { tier: 6, name: 'Rime Empress', cost: 1200, role: 'caster', hp: 700, dmg: 46, cd: 1.1, range: 290, speed: 70, armor: 15, r: 12, mass: 1.2, flying: true, dtype: 'magic', shape: 'staff', color: '#a8d8f0', proj: { kind: 'ice', speed: 520 }, onHit: { slow: [0.4, 2] }, immune: ['fear'],
     abils: [{ id: 'frost', cd: 6, dmg: 110, aoe: 140, slow: [0.7, 4], range: 320, name: 'Blizzard', text: 'A storm of ice on a wide area: heavy damage, and everything in it is slowed 70% for 4s.' }, { id: 'prison', cd: 10, n: 4, dur: 3.5, name: 'Ice Tomb', text: 'Freezes 4 enemies solid: held fast for 3.5s, and silenced.' }],
     desc: 'She did not conquer the north. It simply stopped moving when she arrived.', adesc: 'Flying. Her bolts slow. Blizzard: a wide storm that slows by 70%. Ice Tomb: freezes 4 enemies in place.' });
@@ -1242,10 +1275,10 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     desc: 'Sailors drowned to hear her. Soldiers are easier.', adesc: 'Beguile: the most dangerous enemy in reach fights for you for 6s. Siren Song: nearby allies attack 40% faster and hit 25% harder.' });
   def('palerider', { tier: 6, name: 'Pale Rider', cost: 1250, role: 'cav', hp: 1400, dmg: 80, cd: 1.1, speed: 112, armor: 50, r: 15, mass: 6, lifesteal: 0.15, shape: 'lance', color: '#e8e8dc', immune: ['knock', 'fear'], tags: ['cav'],
     abils: [{ id: 'charge', cd: 6, speed: 460, dist: 380, mul: 3.2, knock: 360, min: 90, max: 460 }, { id: 'warcry', cd: 10, r: 170, fear: 2.5, might: 1.2, dur: 5, name: 'Dread' }],
-    desc: 'The fourth horseman. The other three sent their regrets.', adesc: 'Heals for 15% of the damage dealt. Charge: 320% damage through a whole line. Dread: terrifies nearby enemies; allies hit harder.' });
+    desc: 'The fourth horseman. The other three sent their regrets.', adesc: 'Heals for 15% of the damage dealt. Charge: 320% attack damage through a whole line. Dread: terrifies nearby enemies; allies hit harder.' });
   def('lastguard', { tier: 6, name: 'The Last Guard', cost: 1150, role: 'tank', hp: 1800, dmg: 64, cd: 1.1, speed: 56, armor: 70, r: 12.5, mass: 5, shape: 'shield', color: '#8a8a98', cleave: 24, avenge: { dmg: 0.2, as: 0.12, max: 8 }, immune: ['knock', 'stun', 'fear'],
     abil: { id: 'shieldwall', cd: 9, dur: 5, r: 160, taunt: 4 },
-    desc: 'Has outlived every banner he ever served. He is tired of it.', adesc: 'Each time one of your soldiers falls in a battle he gains +20% damage and +12% attack speed (up to 8 times). Taunts nearby enemies.' });
+    desc: 'Has outlived every banner he ever served. He is tired of it.', adesc: 'Each time one of your soldiers falls in a battle he gains +20% attack damage and +12% attack speed (up to 8 times). Taunts nearby enemies.' });
   def('goldking', { tier: 6, name: 'The Gilded King', cost: 1300, role: 'ranged', hp: 900, dmg: 44, cd: 1.0, range: 250, speed: 56, armor: 30, r: 11, mass: 1.6, shape: 'holy', color: '#f0c040', proj: { kind: 'shot', speed: 760 }, income: 20, pierce: 1,
     abil: { id: 'mark', cd: 7, range: 360, vuln: 1.5, dur: 7, name: 'Bounty', text: 'Puts a price on the strongest enemy in reach: it takes 50% more damage from every source for 7s.' },
     desc: 'He does not fight wars. He buys them, and keeps the change.', adesc: 'Earns 20 gold after every battle. Bounty: the strongest enemy in reach takes 50% more damage for 7s.' });
@@ -1713,15 +1746,15 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
 
   // ---- lasting afflictions (until treated) ----
   G.AFFLICTIONS = {
-    arm: { name: 'Maimed Arm', desc: '-20% damage', mod: { dmg: -0.2 } },
+    arm: { name: 'Maimed Arm', desc: '-20% attack damage', mod: { dmg: -0.2 } },
     limp: { name: 'Limp', desc: '-30% movement speed', mod: { speed: -0.3 } },
     cursed: { name: 'Cursed', desc: 'Takes +20% damage', taken: 1.2 },
     venom: { name: 'Envenomed', desc: '-20% attack speed', mod: { as: -0.2 } },
     drained: { name: 'Soul-Drained', desc: '-15% max health', mod: { hp: -0.15 } },
     seared: { name: 'Seared', desc: 'Does not recover health between battles', noRegen: true },
     frostbite: { name: 'Frostbite', desc: '-25% move speed, -10% attack speed', mod: { speed: -0.25, as: -0.1 } },
-    hexed: { name: 'Hexed', desc: 'Abilities recharge 50% slower', mod: { acd: 0.5 } },
-    shaken: { name: 'Shaken', desc: '-10% damage, takes +10% damage', mod: { dmg: -0.1 }, taken: 1.1 },
+    hexed: { name: 'Hexed', desc: '+50% ability cooldowns', mod: { acd: 0.5 } },
+    shaken: { name: 'Shaken', desc: '-10% attack damage, takes +10% damage', mod: { dmg: -0.1 }, taken: 1.1 },
   };
   G.INJURIES = ['arm', 'limp', 'shaken'];   // possible results of a near-death blow
 
@@ -1744,14 +1777,14 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   cons('berserk', { name: 'Berserker Brew', use: 'battle', price: 35, w: 5, tag: 'Risk', dur: 10, boon: { dmg: 0.6, taken: 1.25 }, desc: '+60% damage, but +25% damage taken, for 10s.' });
   cons('smoke', { name: 'Smoke Bomb', use: 'battle', price: 35, w: 6, tag: 'Evade', dur: 8, boon: { dodge: 0.45 }, desc: 'Soldiers dodge 45% of attacks for 8s.' });
   cons('salts', { name: 'Smelling Salts', use: 'battle', price: 45, w: 6, tag: 'Revive', desc: 'Soldiers struck down this fight rise at once, with 40% health and no new injury.' });
-  cons('fireflask', { name: 'Fire Flasks', use: 'battle', price: 40, w: 7, tag: 'Burn', dur: 12, boon: { burn: 0.25 }, desc: 'For 12s every hit sets the foe alight for 4s, burning 25% of the hit each second.' });
-  cons('frostbomb', { name: 'Frost Bomb', use: 'battle', price: 40, w: 6, tag: 'Chill', dur: 12, boon: { chill: 0.4 }, desc: 'For 12s every hit slows the foe 40% for 2.5s (champions and lords half as much).' });
+  cons('fireflask', { name: 'Fire Flasks', use: 'battle', price: 40, w: 7, tag: 'Burn', dur: 12, boon: { burn: 0.25 }, desc: 'For 12s every attack sets the foe alight for 4s, burning 25% of the hit each second.' });
+  cons('frostbomb', { name: 'Frost Bomb', use: 'battle', price: 40, w: 6, tag: 'Chill', dur: 12, boon: { chill: 0.4 }, desc: 'For 12s every attack slows the foe 40% for 2.5s (champions and lords half as much).' });
   cons('thunder', { name: 'Thunder Rune', use: 'battle', price: 50, w: 5, tag: 'Area', desc: 'Stuns every enemy on the field for 3s (champions and lords less).' });
   cons('holywater', { name: 'Holy Water', use: 'battle', price: 40, w: 4, tag: 'Area', desc: 'Undead and demons on the field lose 28% health (lords 8%) and are stunned 2s.' });
   cons('bandage', { name: 'Bandages', use: 'camp', price: 26, w: 10, tag: 'Mend', target: true, desc: 'Fully mends one soldier\'s scars: the one you drop it on, or your most scarred.' });
   cons('kit', { name: 'Surgeon\'s Kit', use: 'camp', price: 60, w: 5, tag: 'Mend', desc: 'Mends 40% of every soldier\'s scars.' });
   cons('elixir', { name: 'Elixir of Purity', use: 'camp', price: 38, w: 7, tag: 'Cure', desc: 'Lifts one affliction from every soldier.' });
-  cons('whetstone', { name: 'Whetstones', use: 'camp', price: 40, w: 6, tag: 'Road', stage: { dmg: 0.15 }, desc: '+15% damage until the next stop.' });
+  cons('whetstone', { name: 'Whetstones', use: 'camp', price: 40, w: 6, tag: 'Road', stage: { dmg: 0.15 }, desc: '+15% attack damage until the next stop.' });
   cons('rivets', { name: 'Armor Rivets', use: 'camp', price: 40, w: 6, tag: 'Road', stage: { armor: 15 }, desc: '+15 armor until the next stop.' });
   cons('rations', { name: 'Hearty Rations', use: 'camp', price: 35, w: 6, tag: 'Road', stage: { regen: 0.012 }, desc: 'Soldiers regenerate 1.2% health a second in battle, until the next stop.' });
   cons('swiftroot', { name: 'Swiftroot', use: 'camp', price: 40, w: 6, tag: 'Road', stage: { as: 0.15 }, desc: '+15% attack speed until the next stop.' });
@@ -1761,12 +1794,12 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     draught: ['heart', 'All +30% health'], sip: ['heart', 'One +30% health'], warhorn: ['swords', 'All +35% damage for 12s'],
     ironbark: ['heart', 'All +4% health/s for 10s'], tonic: ['heart', 'One +4% health/s for 10s'],
     quickoil: ['bolt', 'All +40% attack speed, +25% move speed for 10s'], aegis: ['shield', 'All -50% damage taken for 6s'],
-    bloodwine: ['heart', 'All hits heal 25% of damage for 12s'], berserk: ['swords', 'All +60% damage, +25% taken for 10s'],
+    bloodwine: ['heart', 'All attacks heal 25% of damage for 12s'], berserk: ['swords', 'All +60% damage, +25% taken for 10s'],
     smoke: ['shield', 'All dodge +45% for 8s'], salts: ['cross', 'All downed rise at 40% health'],
-    fireflask: ['flame', 'All hits burn 25%/s for 12s'], frostbomb: ['snow', 'All hits slow 40% for 12s'],
+    fireflask: ['flame', 'All attacks burn 25%/s for 12s'], frostbomb: ['snow', 'All attacks slow 40% for 12s'],
     thunder: ['bolt', 'All foes stunned for 3s'], holywater: ['skull', 'Undead and demons -28% health, stunned for 2s'],
     bandage: ['cross', 'One scars -100%'], kit: ['cross', 'All scars -40%'], elixir: ['cross', 'All -1 affliction'],
-    whetstone: ['swords', 'All +15% damage until next stop'], rivets: ['shield', 'All +15 armor until next stop'],
+    whetstone: ['swords', 'All +15% attack damage until next stop'], rivets: ['shield', 'All +15 armor until next stop'],
     rations: ['heart', 'All +1.2% health/s in battle until next stop'], swiftroot: ['bolt', 'All +15% attack speed until next stop'],
   };
   for (const id in C) { const f = FX[id]; if (!f) throw new Error('item without a card line: ' + id); C[id].ico = f[0]; C[id].fx = f[1]; }
@@ -1791,43 +1824,43 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   const R = G.RELICS = {};
   function relic(id, o) { o.id = id; o.kind = o.kind || 'boon'; R[id] = o; }
   relic('war_drum', { name: 'War Drum', desc: 'All units attack 10% faster.', mod: { as: 0.1 } });
-  relic('whetstone_rack', { name: 'Whetstone Rack', desc: 'Melee units deal +12% damage.', mod: { dmg: 0.12 }, cond: 'melee' });
-  relic('fletchers_kit', { name: 'Fletcher\'s Kit', desc: 'Marksmen and siege deal +15% damage.', mod: { dmg: 0.15 }, cond: 'ranged' });
+  relic('whetstone_rack', { name: 'Whetstone Rack', desc: 'Melee units deal +12% attack damage.', mod: { dmg: 0.12 }, cond: 'melee' });
+  relic('fletchers_kit', { name: 'Fletcher\'s Kit', desc: 'Ranged soldiers deal +15% attack damage.', mod: { dmg: 0.15 }, cond: 'ranged' });
   relic('tower_shields', { name: 'Headsman\'s Axe', desc: 'Soldiers deal +30% damage to enemies below 35% health.', mod: { exec: 0.3 } });
   relic('field_surgeon', { name: 'Ogre-Tooth Charm', desc: 'Soldiers deal +25% damage to large enemies.', mod: { vsLarge: 0.25 } });
   relic('royal_charter', { name: 'Royal Charter', desc: '+2 squad capacity.', g: { cap: 2 } });
   relic('muster_roll', { name: 'Old Muster Roll', desc: '+1 squad capacity. +5% gold from all sources.', g: { cap: 1, gold: 0.05 }, coin: 1 });
   relic('tax_ledger', { name: 'Tax Ledger', desc: '+25% gold from all sources.', g: { gold: 0.25 }, coin: 1 });
-  relic('banner_valor', { name: 'Sanguine Edge', desc: 'Melee soldiers heal for 8% of the damage they deal.', mod: { ls: 0.08 }, cond: 'melee' });
+  relic('banner_valor', { name: 'Sanguine Edge', desc: 'Melee attacks heal 8% of the damage dealt.', mod: { ls: 0.08 }, cond: 'melee' });
   relic('vampiric_chalice', { name: 'Bloodlust Charm', desc: 'A soldier who kills attacks 25% faster for 4s.', g: { killHaste: 0.25 } });
   relic('thorned_banner', { name: 'Thorned Banner', desc: 'Melee attackers take 15% of their damage back.', mod: { thorns: 0.15 } });
-  relic('sands_haste', { name: 'Sands of Haste', desc: 'Abilities recharge 15% faster.', mod: { acd: -0.15 } });
+  relic('sands_haste', { name: 'Sands of Haste', desc: 'Ability cooldowns 15% shorter.', mod: { acd: -0.15 } });
   relic('phoenix_ember', { name: 'Assassin\'s Whetstone', desc: 'Critical hits deal 2.5 times damage instead of double.', g: { critDmg: 0.5 } });
   relic('giants_belt', { name: 'Giant\'s Belt', desc: 'All units gain +15% max health.', mod: { hp: 0.15 } });
   relic('holy_symbol', { name: 'Holy Symbol', desc: 'Healing is 30% stronger. +25% damage to undead and demons.', mod: { heal: 0.3 }, g: { holy: 0.25 } });
-  relic('stormglass', { name: 'Stormglass Rod', desc: '+20% ability power.', mod: { ap: 0.2 } });
-  relic('lucky_clover', { name: 'Four-Leaf Clover', desc: '+8% critical chance.', mod: { crit: 0.08 } });
+  relic('stormglass', { name: 'Stormglass Rod', desc: '+20% spell power.', mod: { ap: 0.2 } });
+  relic('lucky_clover', { name: 'Four-Leaf Clover', desc: '+8% critical chance on attacks.', mod: { crit: 0.08 } });
   relic('merc_contract', { name: 'Mercenary Contract', desc: 'Recruits cost 20% less.', g: { recruitCost: -0.2 }, coin: 1 });
-  relic('vanguard_boots', { name: 'Veterans\' Roll', desc: '+1.5% damage and max health per road a soldier has marched with you (max +24%).', g: { veteran: 0.015 } });
-  relic('oil_flasks', { name: 'Pitch Arrows', desc: 'Marksmen set their targets ablaze.', onHit: { burn: [4, 3] }, cond: 'ranged' });
+  relic('vanguard_boots', { name: 'Veterans\' Roll', desc: '+1.5% attack damage and max health per road a soldier has marched with you (max +24%).', g: { veteran: 0.015 } });
+  relic('oil_flasks', { name: 'Pitch Arrows', desc: 'Ranged attacks set their targets ablaze.', onHit: { burn: [4, 3] }, cond: 'ranged' });
   relic('frost_rune', { name: 'Frost Rune', desc: 'Melee attacks slow enemies by 20%.', onHit: { slow: [0.2, 1.5] }, cond: 'melee' });
   relic('grave_bell', { name: 'Bodkin Points', desc: 'Your soldiers\' attacks ignore 30% of enemy armor.', g: { pierce: 0.3 } });
   relic('brazen_horn', { name: 'Brazen Bull', desc: 'Your knockbacks are 50% stronger; your units are shoved 30% less.', mod: { knock: 0.5 }, g: { knockRes: 0.3 } });
-  relic('caltrops', { name: 'Kingsblood Chalice', desc: 'Soldiers heal 15% of the damage they deal to champions and lords.', g: { lordLs: 0.15 } });
+  relic('caltrops', { name: 'Kingsblood Chalice', desc: 'Attacks on champions and lords heal 15% of the damage dealt.', g: { lordLs: 0.15 } });
   relic('martyr', { name: 'Martyr\'s Reliquary', desc: 'When a unit falls, the rest heal 15% and deal +20% damage for 6s.', g: { martyr: 1 } });
   relic('satchel', { name: 'Jackal\'s Grin', desc: '+20% damage to stunned, rooted, slowed or terrified enemies.', g: { preyDmg: 0.2 } });
-  relic('monocle', { name: 'Marking Dye', desc: 'Marksmen mark targets: +12% damage taken for 3s.', onHit: { vuln: [1.12, 3] }, cond: 'ranged' });
-  relic('ironclad_wagon', { name: 'Last Stand Standard', desc: 'Once half your soldiers are down in a battle, the rest attack 25% faster and heal 15% of damage dealt.', g: { lastStand: 1 } });
-  relic('trophy_rack', { name: 'Trophy Rack', desc: '+4% damage for every boss slain.', g: { trophy: 0.04 } });
+  relic('monocle', { name: 'Marking Dye', desc: 'Ranged attacks mark targets: +12% damage taken for 3s.', onHit: { vuln: [1.12, 3] }, cond: 'ranged' });
+  relic('ironclad_wagon', { name: 'Last Stand Standard', desc: 'Once half your soldiers are down in a battle, the rest attack 25% faster and their attacks heal 15% of the damage dealt.', g: { lastStand: 1 } });
+  relic('trophy_rack', { name: 'Trophy Rack', desc: '+4% attack damage for every boss slain.', g: { trophy: 0.04 } });
   relic('mercy_bell', { name: 'Chronicle of the March', desc: 'Nothing now. Soldiers attack 1.5% faster for every road you carry it (to +27%).', grows: 1 });
   relic('blackpowder', { name: 'Alchemist\'s Bellows', desc: 'Burn and poison dealt by your soldiers are 40% stronger.', g: { dotAmp: 0.4 } });
   relic('kings_coin', { name: 'Kingslayer\'s Brand', desc: 'Soldiers deal +20% damage to champions and lords.', g: { lordDmg: 0.2 } });
   relic('second_standard', { name: 'Second Standard', desc: '+1 squad capacity. All units gain +5% max health.', mod: { hp: 0.05 }, g: { cap: 1 } });
-  relic('beast_totem', { name: 'Totem of the Pack', desc: 'Beasts in your squad have +25% health and damage.', mod: { hp: 0.25, dmg: 0.25 }, cond: 'beast' });
+  relic('beast_totem', { name: 'Totem of the Pack', desc: 'Beasts in your squad have +25% health and attack damage.', mod: { hp: 0.25, dmg: 0.25 }, cond: 'beast' });
   relic('pilgrim_staff', { name: 'Pilgrim\'s Staff', desc: 'Units regenerate 0.6% health per second in battle.', mod: { regen: 0.006 } });
   relic('bounty_board', { name: 'Bounty Board', desc: 'Champions and lords drop double gold.', g: { bounty: 1 }, coin: 1 });
-  relic('iron_rations', { name: 'Whetted by War', desc: 'Nothing now. Soldiers gain +2% damage for every road you carry it (to +30%).', grows: 1 });
-  relic('steel_nerves', { name: 'Mixed Arms Manual', desc: '+2% damage per different kind of soldier in the squad (max +24%).', g: { mixed: 0.02 } });
+  relic('iron_rations', { name: 'Whetted by War', desc: 'Nothing now. Soldiers gain +2% attack damage for every road you carry it (to +30%).', grows: 1 });
+  relic('steel_nerves', { name: 'Mixed Arms Manual', desc: '+2% attack damage per different kind of soldier in the squad (max +24%).', g: { mixed: 0.02 } });
   // relics of desperate hours, and of the satchel
   relic('horn_thunder', { name: 'Grudge-Keeper\'s Tally', desc: 'Scarred soldiers hit harder: +3% damage for every 4% of health lost to scars.', g: { grudge: 0.75 } });
   relic('aegis_standard', { name: 'Cornered Wolf Pelt', desc: 'Soldiers below half health deal +20% damage.', g: { cornered: 0.2 } });
@@ -1844,31 +1877,31 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   relic('world_seed', { name: 'Seed of the World Tree', kind: 'invest', desc: '-10% max health now. Grows +2.5% max health every road (to +50%).', grows: 1 });
   relic('dwarven_vault', { name: 'Dwarven Vault', kind: 'invest', desc: 'Sealed for 6 roads. Then it opens: 2.5 times its price in gold.', timer: 6, coin: 1 });
   relic('usurer_abacus', { name: 'Usurer\'s Abacus', kind: 'invest', desc: 'Nothing now. +2% gold per road carried (to +40%).', grows: 1, coin: 1 });
-  relic('grimoire', { name: 'Grimoire of Slow Mastery', kind: 'invest', desc: '-15% ability power now. Grows +3% every road (to +60%).', grows: 1 });
-  relic('whetstone_ages', { name: 'Whetstone of Ages', kind: 'invest', desc: '-10% damage now. +3% every road (to +50%).', grows: 1 });
+  relic('grimoire', { name: 'Grimoire of Slow Mastery', kind: 'invest', desc: '-15% spell power now. Grows +3% every road (to +60%).', grows: 1 });
+  relic('whetstone_ages', { name: 'Whetstone of Ages', kind: 'invest', desc: '-10% attack damage now. +3% every road (to +50%).', grows: 1 });
   relic('drill_metronome', { name: 'Drillmaster\'s Metronome', kind: 'invest', desc: '-10% attack speed now. +2.5% every road (to +40%).', grows: 1 });
-  relic('loaded_dice', { name: 'Loaded Dice', kind: 'invest', desc: 'Nothing now. +1% critical chance every road (to +20%).', grows: 1 });
+  relic('loaded_dice', { name: 'Loaded Dice', kind: 'invest', desc: 'Nothing now. +1% critical chance on attacks every road (to +20%).', grows: 1 });
   relic('cutthroat_razor', { name: 'Cutthroat\'s Razor', kind: 'invest', desc: 'Nothing now. +5% critical damage every road (to +100%: triple damage).', grows: 1 });
   relic('sapper_auger', { name: 'Sapper\'s Auger', kind: 'invest', desc: 'Nothing now. Attacks ignore 2% more armor every road (to 40%).', grows: 1 });
-  relic('leech_jar', { name: 'Leech Jar', kind: 'invest', desc: 'Nothing now. +0.5% life steal every road (to 12%).', grows: 1 });
+  relic('leech_jar', { name: 'Leech Jar', kind: 'invest', desc: 'Nothing now. +0.5% life steal on attacks every road (to 12%).', grows: 1 });
   relic('crownbreaker', { name: 'Crownbreaker\'s Maul', kind: 'invest', desc: 'Nothing now. +2% damage to champions and lords every road (to +40%).', grows: 1 });
   relic('giant_harpoon', { name: 'Giant-Tamer\'s Harpoon', kind: 'invest', desc: 'Nothing now. +2% damage to large enemies every road (to +40%).', grows: 1 });
   relic('reaper_glass', { name: 'Reaper\'s Hourglass', kind: 'invest', desc: 'Nothing now. +2% damage to enemies below 35% health every road (to +40%).', grows: 1 });
   relic('trapper_jaws', { name: 'Trapper\'s Jaws', kind: 'invest', desc: 'Nothing now. +1.5% damage to stunned, rooted, slowed or terrified enemies every road (to +35%).', grows: 1 });
-  relic('fletcher_quiver', { name: 'Fletcher\'s Quiver', kind: 'invest', desc: 'Marksmen: -10% damage now. +3% every road (to +50%).', grows: 1 });
+  relic('fletcher_quiver', { name: 'Fletcher\'s Quiver', kind: 'invest', desc: 'Ranged soldiers: -10% attack damage now. +3% every road (to +50%).', grows: 1 });
   relic('duelist_gauntlet', { name: 'Duelist\'s Gauntlet', kind: 'invest', desc: 'Melee soldiers: -10% attack speed now. +2.5% every road (to +40%).', grows: 1 });
-  relic('summoner_censer', { name: 'Phalanx Censer', kind: 'invest', desc: 'Spears, halberds and other long arms: -10% damage now. +3% every road (to +50%).', grows: 1 });
+  relic('summoner_censer', { name: 'Phalanx Censer', kind: 'invest', desc: 'Spears, halberds and other long arms: -10% attack damage now. +3% every road (to +50%).', grows: 1 });
   relic('herbal_mortar', { name: 'Herbalist\'s Mortar', kind: 'invest', desc: '-10% healing now. +2.5% every road (to +45%).', grows: 1 });
-  relic('clockwork_heart', { name: 'Clockwork Heart', kind: 'invest', desc: 'Abilities recharge 10% slower now. 2% faster every road (to 30% faster).', grows: 1 });
+  relic('clockwork_heart', { name: 'Clockwork Heart', kind: 'invest', desc: 'Ability cooldowns 10% longer now. 2% shorter every road (to 30% shorter).', grows: 1 });
   relic('plague_brazier', { name: 'Plague Brazier', kind: 'invest', desc: 'Nothing now. Burn and poison 3% stronger every road (to +60%).', grows: 1 });
   relic('quartermaster_keys', { name: 'Quartermaster\'s Keys', kind: 'invest', desc: 'Nothing now. Items and supplies cost 1.5% less every road (to 30% less).', grows: 1, coin: 1 });
   relic('recruiter_tankard', { name: 'Recruiter\'s Tankard', kind: 'invest', desc: 'Nothing now. Recruits cost 1.5% less every road (to 30% less).', grows: 1, coin: 1 });
   relic('chronicler_quill', { name: 'Chronicler\'s Quill', kind: 'invest', desc: 'Nothing now. The renown bar needs 2% less every road (to 40% less).', grows: 1 });
   relic('long_road_banner', { name: 'Banner of the Long Road', kind: 'invest', desc: 'Nothing now. +1 squad capacity every 6 roads (to +3).', grows: 1 });
   // pacts (from the Altar of Pacts): a burden for some legs, then a permanent boon
-  relic('pact_iron', { name: 'Pact of Iron', kind: 'pact', desc: 'Burden (4 roads): -20% damage. Then: +18% damage, permanent.', timer: 4 });
+  relic('pact_iron', { name: 'Pact of Iron', kind: 'pact', desc: 'Burden (4 roads): -20% attack damage. Then: +18% attack damage, permanent.', timer: 4 });
   relic('pact_flesh', { name: 'Pact of Flesh', kind: 'pact', desc: 'Burden (4 roads): -20% max health. Then: +22% max health, permanent.', timer: 4 });
-  relic('pact_meek', { name: 'Pact of the Meek', kind: 'pact', desc: 'Burden (3 roads): -10% max health and -10% damage. Then: +3 squad capacity, permanent.', timer: 3 });
+  relic('pact_meek', { name: 'Pact of the Meek', kind: 'pact', desc: 'Burden (3 roads): -10% max health and -10% attack damage. Then: +3 squad capacity, permanent.', timer: 3 });
   relic('pact_hunted', { name: 'Pact of Chains', kind: 'pact', desc: 'Burden (4 roads): -20% attack speed. Then: choose a relic.', timer: 4 });
   relic('pact_hunger', { name: 'Pact of Hunger', kind: 'pact', desc: 'Burden (4 roads): -50% gold from all sources. Then: +40% gold from all sources, permanent.', timer: 4 });
   relic('pact_silence', { name: 'Pact of Rust', kind: 'pact', desc: 'Burden (4 roads): -20 armor. Then: shops charge 30% less for items and supplies.', timer: 4 });
@@ -1880,13 +1913,14 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
 
   // Investments whose bonus grows with every stage carried, all read the same way:
   //   [mod: each soldier's or g: the company's, stat ('a+b': both), value now, gain per stage, up to, whom (cond),
-  //    what it reads as, 1 if the stat runs the other way (a discount, a faster recharge)]
-  // A label with '#' takes the number in its place ('recruits 12% cheaper'); any other follows it ('+12% damage').
+  //    what it reads as, 1 if the stat runs the other way (a discount, a shorter cooldown)]
+  // A label with '#' takes the number in its place ('recruits 12% cheaper'); any other follows it ('+12% damage'),
+  // with the stat's own sign when it runs the other way ('-12% ability cooldowns'). neg: the bonus is still a penalty.
   const GROW = G.INVEST_GROW = {
     world_seed: ['mod', 'hp', -0.10, 0.025, 0.50, null, '% max health'],
-    grimoire: ['mod', 'ap', -0.15, 0.03, 0.60, null, '% ability power'],
+    grimoire: ['mod', 'ap', -0.15, 0.03, 0.60, null, '% spell power'],
     usurer_abacus: ['g', 'gold', 0, 0.02, 0.40, null, '% gold'],
-    whetstone_ages: ['mod', 'dmg', -0.10, 0.03, 0.50, null, '% damage'],
+    whetstone_ages: ['mod', 'dmg', -0.10, 0.03, 0.50, null, '% attack damage'],
     drill_metronome: ['mod', 'as', -0.10, 0.025, 0.40, null, '% attack speed'],
     loaded_dice: ['mod', 'crit', 0, 0.01, 0.20, null, '% critical chance'],
     cutthroat_razor: ['g', 'critDmg', 0, 0.05, 1.00, null, '% critical damage'],
@@ -1896,11 +1930,11 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     giant_harpoon: ['mod', 'vsLarge', 0, 0.02, 0.40, null, '% damage to large enemies'],
     reaper_glass: ['mod', 'exec', 0, 0.02, 0.40, null, '% damage to the badly wounded'],
     trapper_jaws: ['g', 'preyDmg', 0, 0.015, 0.35, null, '% damage to disabled enemies'],
-    fletcher_quiver: ['mod', 'dmg', -0.10, 0.03, 0.50, 'ranged', '% marksman damage'],
+    fletcher_quiver: ['mod', 'dmg', -0.10, 0.03, 0.50, 'ranged', '% ranged attack damage'],
     duelist_gauntlet: ['mod', 'as', -0.10, 0.025, 0.40, 'melee', '% melee attack speed'],
-    summoner_censer: ['mod', 'dmg', -0.10, 0.03, 0.50, 'reach', '% long-arm damage'],
+    summoner_censer: ['mod', 'dmg', -0.10, 0.03, 0.50, 'reach', '% long-arm attack damage'],
     herbal_mortar: ['mod', 'heal', -0.10, 0.025, 0.45, null, '% healing'],
-    clockwork_heart: ['mod', 'acd', -0.10, 0.02, 0.30, null, '% ability recharge speed', 1],
+    clockwork_heart: ['mod', 'acd', -0.10, 0.02, 0.30, null, '% ability cooldowns', 1],
     plague_brazier: ['g', 'dotAmp', 0, 0.03, 0.60, null, '% burn and poison'],
     quartermaster_keys: ['g', 'consCost', 0, 0.015, 0.30, null, 'items and supplies # cheaper', 1],
     recruiter_tankard: ['g', 'recruitCost', 0, 0.015, 0.30, null, 'recruits # cheaper', 1],
@@ -1909,7 +1943,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   const growLive = function (gr, c, sg) {
     const v = Math.min(gr[4], gr[2] + gr[3] * c), st = {};
     for (const k of gr[1].split('+')) st[k] = gr[7] ? -v : v;
-    const o = { now: gr[6].indexOf('#') >= 0 ? gr[6].replace('#', Math.round(v * 1000) / 10 + '%') : sg(v) + gr[6] };
+    const o = { now: gr[6].indexOf('#') >= 0 ? gr[6].replace('#', Math.round(v * 1000) / 10 + '%') : sg(gr[7] ? -v : v) + gr[6], neg: v < 0 };
     o[gr[0]] = st; if (gr[5]) o.cond = gr[5];
     return o;
   };
@@ -1922,7 +1956,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     if (gr) return growLive(gr, c, sg);
     switch (inst.id) {
       case 'long_road_banner': { const n = Math.min(3, Math.floor(c / 6)); return { g: { cap: n }, now: '+' + n + ' squad capacity' }; }
-      case 'iron_rations': return { mod: { dmg: Math.min(0.3, 0.02 * c) }, now: '+' + Math.round(Math.min(0.3, 0.02 * c) * 100) + '% damage' };
+      case 'iron_rations': return { mod: { dmg: Math.min(0.3, 0.02 * c) }, now: '+' + Math.round(Math.min(0.3, 0.02 * c) * 100) + '% attack damage' };
       case 'mercy_bell': return { mod: { as: Math.min(0.27, 0.015 * c) }, now: '+' + (Math.min(0.27, 0.015 * c) * 100).toFixed(1).replace('.0', '') + '% attack speed' };
       case 'conq_levy': { const n = Math.min(3, inst.k || 0); return { g: { cap: n }, now: '+' + n + ' squad capacity' }; }
       case 'miser_chest': return { g: d.g, now: '+' + Math.min(20, Math.floor(((run && run.gold) || 0) / 25)) + '% damage' };
@@ -3877,10 +3911,10 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   const sec = function (v) { return (Math.round(v * 10) / 10) + 's'; };
   G.ABIL_INFO = {
     volley: ['Volley', a => 'Looses ' + a.n + ' shots at once into the enemies in range.'],
-    aimed: ['Aimed Shot', a => 'A sure hit for ' + pc(a.mul) + ' damage on the most valuable target.'],
-    silence: ['Silencing Shot', a => 'Hits a caster for ' + pc(a.mul) + ' damage and silences them for ' + sec(a.dur) + '.'],
+    aimed: ['Aimed Shot', a => 'A sure hit for ' + pc(a.mul) + ' attack damage on the most valuable target.'],
+    silence: ['Silencing Shot', a => 'Hits a caster for ' + pc(a.mul) + ' attack damage and silences them for ' + sec(a.dur) + '.'],
     shieldwall: ['Shield Wall', a => 'Taunts nearby enemies for ' + sec(a.taunt) + ' and takes 60% less damage for ' + sec(a.dur) + '.'],
-    slam: ['Slam', a => 'Smashes the ground: ' + pc(a.mul) + ' damage around itself' + (a.stun ? ', stunning for ' + sec(a.stun) : '') + (a.knock ? ' and hurling foes back' : '') + '.'],
+    slam: ['Slam', a => 'Smashes the ground: ' + pc(a.mul) + ' attack damage around itself' + (a.stun ? ', stunning for ' + sec(a.stun) : '') + (a.knock ? ' and hurling foes back' : '') + '.'],
     nova: ['Nova', a => 'A burst of ' + (a.dtype === 'phys' ? 'force' : 'magic') + ' around itself' + (a.burn ? ' that sets foes burning' : a.poison ? ' that poisons' : a.slow ? ' that slows' : '') + '.'],
     consecrate: ['Consecrate', a => 'A burst of holy light: heals allies around it for ' + pc(a.heal) + ' and smites the enemies there.'],
     runeshield: ['Rune of Stone', a => 'Marks a hurt or exposed ally with a rune: ' + Math.round(a.cut * 100) + '% less damage taken for ' + sec(a.dur) + '.'],
@@ -3897,11 +3931,11 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     timewarp: ['Time Warp', a => 'Enemies caught in it are slowed ' + pc(a.slow) + ', allies hastened ' + pc(a.haste - 1) + ', for ' + sec(a.dur) + '.'],
     firerain: [a => (a.kind === 'blizzard' ? 'Ice Storm' : a.self ? 'Eruption' : 'Rain of Fire'), a => 'After a ' + sec(a.delay) + ' warning, ' + (a.self ? 'the ground around it erupts' : (a.n > 1 ? a.n + ' areas are' : 'an area is') + ' struck from above') + ': one burst' + (a.burn ? ' that sets its victims burning' : '') + (a.slow ? ' that slows by ' + pc(a.slow[0]) : '') + '.'],
     summon: ['Summon', a => 'Calls up to ' + a.max + ' ' + ((G.ENEMIES[a.type] || G.UNITS[a.type] || { name: 'minion' }).name) + 's to fight.'],
-    charge: ['Charge', a => 'Thunders through enemies in a line for ' + pc(a.mul) + ' damage, hurling them aside.'],
-    dive: ['Pounce', a => 'Leaps onto a distant enemy - by choice a marksman or caster - for ' + pc(a.mul) + ' damage' + (a.stun ? ', stunning for ' + sec(a.stun) : '') + '.'],
-    backstab: [a => (a.reset ? 'Execute' : 'Backstab'), a => 'A vicious strike for ' + pc(a.crit) + ' damage' + (a.flank ? ' - ' + pc(a.crit * a.flank) + ' if the victim is fighting someone else' : '') + (a.exec ? ' - doubled against enemies below ' + pc(a.exec) + ' health' : '') + (a.reset ? '. A kill readies it again at once' : '') + '.'],
+    charge: ['Charge', a => 'Thunders through enemies in a line for ' + pc(a.mul) + ' attack damage, hurling them aside.'],
+    dive: ['Pounce', a => 'Leaps onto a distant enemy - by choice a marksman or caster - for ' + pc(a.mul) + ' attack damage' + (a.stun ? ', stunning for ' + sec(a.stun) : '') + '.'],
+    backstab: [a => (a.reset ? 'Execute' : 'Backstab'), a => 'A vicious strike for ' + pc(a.crit) + ' attack damage' + (a.flank ? ' - ' + pc(a.crit * a.flank) + ' if the victim is fighting someone else' : '') + (a.exec ? ' - doubled against enemies below ' + pc(a.exec) + ' health' : '') + (a.reset ? '. A kill readies it again at once' : '') + '.'],
     bladedance: ['Blade Dance', a => 'A storm of ' + a.hits + ' cuts shared among the enemies around it.'],
-    palm: ['Stunning Blow', a => 'A blow for ' + pc(a.mul) + ' damage that stuns for ' + sec(a.stun) + ' and knocks back.'],
+    palm: ['Stunning Blow', a => 'A blow for ' + pc(a.mul) + ' attack damage that stuns for ' + sec(a.stun) + ' and knocks back.'],
     warsong: ['War Song', a => 'Nearby allies attack ' + pc(a.haste - 1) + ' faster' + (a.might ? ' and hit ' + pc(a.might - 1) + ' harder' : '') + ' for ' + sec(a.dur) + '.'],
     warcry: ['War Cry', a => 'Terrifies nearby enemies for ' + sec(a.fear) + '; allies hit ' + pc(a.might - 1) + ' harder for ' + sec(a.dur) + '.'],
     bloodrage: ['Blood Rage', a => 'Spends ' + pc(a.cost) + ' of its health to attack faster and hit harder for ' + sec(a.dur) + '.'],
@@ -3922,12 +3956,18 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     prison: ['Bone Prison', a => 'Roots and silences ' + a.n + ' soldiers for ' + sec(a.dur) + '.'],
     lobshot: ['Hurl Boulder', a => 'Hurls a boulder that crushes an area and knocks its victims down the road.'],
   };
+  // the stat an ability's numbers grow with, as soldier cards name it: attack damage (u.dmg: weapon abilities) or spell
+  // power (u.ap: spells and heals). Abilities that deal no damage and heal no one have neither.
+  G.ABIL_USES = {};
+  ['volley', 'aimed', 'silence', 'slam', 'charge', 'dive', 'backstab', 'bladedance', 'palm'].forEach(function (k) { G.ABIL_USES[k] = 'attack damage'; });
+  ['nova', 'consecrate', 'heal', 'healpulse', 'chainheal', 'divine', 'fireball', 'frost', 'chain', 'roots', 'acid', 'meteor', 'firerain', 'purify', 'drain',
+    'breath', 'tongue', 'hex', 'vortex', 'beam', 'lobshot'].forEach(function (k) { G.ABIL_USES[k] = 'spell power'; });
   G.abilInfo = function (a) {
     const e = G.ABIL_INFO[a.id];
     if (!e) return { name: a.id, text: '' };
     let text = '';
     try { text = e[1](a); } catch (err) { text = ''; }
-    return { name: a.name || (typeof e[0] === 'function' ? e[0](a) : e[0]), text: a.text || text, cd: a.cd };
+    return { name: a.name || (typeof e[0] === 'function' ? e[0](a) : e[0]), text: a.text || text, cd: a.cd, uses: G.ABIL_USES[a.id] || '' };
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -5067,7 +5107,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     } else if (a === 'drill') {                       // attack speed, for good
       b.as = (b.as || 0) + 0.03; this.refreshRelics();
       this.sim.emit({ t: 'sitefx', c: '#ffb040', s: '\u2694' });
-    } else if (a === 'meditate') {                    // abilities recharge faster, for good (a negative acd is a shorter cooldown)
+    } else if (a === 'meditate') {                    // shorter ability cooldowns, for good (a negative acd is a shorter cooldown)
       b.acd = (b.acd || 0) - 0.03; this.refreshRelics();
       this.sim.emit({ t: 'sitefx', c: '#9ad0ff', s: '\u263E' });
     } else return false;
@@ -5384,7 +5424,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     text: 'Smoke curls from a hut on chicken-bone stilts. The woman inside does not look up from her cauldron. "Everything costs," she says. "Choose what you pay with."',
     choices: function (g) {
       return [
-        { label: 'Buy a draught of iron', hint: '-30 gold. A random unit is tempered (+10% damage, +10% max health, +6 armor).', dis: g.run.gold < 30 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 30; const c = g.run.roster.filter(u => (u.forge || 0) < 3); if (!c.length) return 'It does nothing your smiths have not already done.'; const u = g.run.rng.pick(c); g.temper(u); return u.name + ' drinks, retches, and stands up harder than before.'; } },
+        { label: 'Buy a draught of iron', hint: '-30 gold. A random unit is tempered (+10% attack damage, +10% max health, +6 armor).', dis: g.run.gold < 30 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 30; const c = g.run.roster.filter(u => (u.forge || 0) < 3); if (!c.length) return 'It does nothing your smiths have not already done.'; const u = g.run.rng.pick(c); g.temper(u); return u.name + ' drinks, retches, and stands up harder than before.'; } },
         { label: 'Pay in blood', hint: 'A random unit is scarred (25%). +3% max health, permanent.', go: function (g) { const u = randUnits(g, 1)[0]; scarUnit(g, u, 0.25); bless(g, 'hp', 0.03); return 'She opens ' + u.name + '\'s palm with a bone knife and fills a bowl. What the others drink from it, they do not forget.'; } },
         { label: 'Buy her remedy', hint: '-35 gold. Cure every affliction in the squad.', dis: g.run.gold < 35 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 35; cureAll(g); return 'Bitter tea, a muttered word, and a dozen old hurts loosen their grip.'; } },
         leave(),
@@ -5450,7 +5490,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     text: 'A one-eyed veteran is teaching farm boys to hold a spear wall. He looks over your column the way a butcher looks at a cow.',
     choices: function (g) {
       return [
-        { label: 'Pay for a day of drill', hint: '-35 gold. +3% damage, permanent.', dis: g.run.gold < 35 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 35; bless(g, 'dmg', 0.03); return 'By dusk your soldiers hate him. By dawn they are better.'; } },
+        { label: 'Pay for a day of drill', hint: '-35 gold. +3% attack damage, permanent.', dis: g.run.gold < 35 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 35; bless(g, 'dmg', 0.03); return 'By dusk your soldiers hate him. By dawn they are better.'; } },
         { label: 'Hire him', hint: '-80 gold. A Swordsman joins, his arms tempered twice.', dis: g.run.gold < 80 ? 'Not enough gold' : space(g) < 1 ? 'No room in the squad' : null, go: function (g) { g.run.gold -= 80; const u = g.addRecruit('swordsman', 1, true, { forge: 2 }); return u.name + ' spits, shoulders his pack, and takes a place in the front rank without being told.'; } },
         { label: 'Share his fire', hint: 'The squad mends 12% of its scars.', go: function (g) { mendAll(g, 0.12); return 'He knows a few things about keeping wounds clean.'; } },
       ];
@@ -5564,7 +5604,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     choices: function (g) {
       return [
         { label: 'Buy a field kit', hint: '-45 gold. 2 Bandages, an Elixir of Purity and a Healing Scroll.', dis: g.run.gold < 45 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 45; g.addCons('bandage', 2); g.addCons('elixir', 1); g.addCons('draught', 1); return 'He throws in a jar of something green "for luck". You bury it.'; } },
-        { label: 'Volunteer a test subject', hint: '50%: tempered twice (+20% damage, +20% max health, +12 armor). 50%: hexed and maimed.', go: function (g) {
+        { label: 'Volunteer a test subject', hint: '50%: tempered twice (+20% attack damage, +20% max health, +12 armor). 50%: hexed and maimed.', go: function (g) {
           const u = randUnits(g, 1)[0];
           if (g.run.rng.chance(0.5)) { g.temper(u, 2); return u.name + ' drinks the blue one. For a moment their eyes glow. Then they smile.'; }
           g.sim.afflict(u, 'hexed'); g.sim.afflict(u, 'arm'); return u.name + ' drinks the blue one. It should have been the red one.';
@@ -5628,9 +5668,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     choices: function (g) {
       const price = 60 + 4 * N(g);
       return [
-        { label: 'Offer blood', pic: 'drop', col: '#ff8a80', sub: '+8% damage, all soldiers, permanent', bad: 'All scarred: -10% max health', hint: 'All scarred 10%. +8% damage, permanent.', go: function (g) { scarAll(g, 0.1); g.run.bless.dmg += 0.08; g.refreshRelics(); return 'One by one they open their palms over the bowl. The idol\'s eyes are wet.'; } },
-        { label: 'Offer a life', pic: 'skull', col: '#e8e0d0', sub: '+10% damage, all soldiers, permanent', bad: dies(g), hint: 'Your cheapest soldier dies. +10% damage, permanent.', dis: g.run.roster.length < 3 ? 'Too few to spare' : null, go: function (g) { const u = weakest(g); const nm = u.name + ' the ' + u.def.name; killUnit(g, u); bless(g, 'dmg', 0.1); return nm + ' walks to the altar without being asked. The rest of you will remember what you learned today.'; } },
-        { label: 'Offer gold', pic: 'coin', col: '#f0c860', sub: '+6% damage, all soldiers, permanent', cost: price, hint: '-' + price + ' gold. +6% damage, permanent.', dis: g.run.gold < price ? 'Not enough gold' : null, go: function (g) { g.run.gold -= price; bless(g, 'dmg', 0.06); return 'The coins sink into the bowl as if it were deeper than it looks.'; } },
+        { label: 'Offer blood', pic: 'drop', col: '#ff8a80', sub: '+8% attack damage, all soldiers, permanent', bad: 'All scarred: -10% max health', hint: 'All scarred 10%. +8% attack damage, permanent.', go: function (g) { scarAll(g, 0.1); g.run.bless.dmg += 0.08; g.refreshRelics(); return 'One by one they open their palms over the bowl. The idol\'s eyes are wet.'; } },
+        { label: 'Offer a life', pic: 'skull', col: '#e8e0d0', sub: '+10% attack damage, all soldiers, permanent', bad: dies(g), hint: 'Your cheapest soldier dies. +10% attack damage, permanent.', dis: g.run.roster.length < 3 ? 'Too few to spare' : null, go: function (g) { const u = weakest(g); const nm = u.name + ' the ' + u.def.name; killUnit(g, u); bless(g, 'dmg', 0.1); return nm + ' walks to the altar without being asked. The rest of you will remember what you learned today.'; } },
+        { label: 'Offer gold', pic: 'coin', col: '#f0c860', sub: '+6% attack damage, all soldiers, permanent', cost: price, hint: '-' + price + ' gold. +6% attack damage, permanent.', dis: g.run.gold < price ? 'Not enough gold' : null, go: function (g) { g.run.gold -= price; bless(g, 'dmg', 0.06); return 'The coins sink into the bowl as if it were deeper than it looks.'; } },
       ];
     },
   };
@@ -12565,6 +12605,11 @@ drum() { /* the drum is part of the music now */ },
     question: S('<path d="M8.4 8.6a3.8 3.8 0 1 1 5.9 3.2c-1.3.9-2.3 1.6-2.3 3.3"/>', 2.9) + '<circle cx="12" cy="19.6" r="1.8"/>',
     check: S('<path d="M4.5 12.5l5 5L19.5 6.5"/>', 3),
     dagger: '<path d="M11 1.8h2l.6 11.4h-3.2zM6.5 13.2h11v1.9h-11zM10.9 15.1h2.2v4.4h-2.2z"/><circle cx="12" cy="20.6" r="1.6"/>',
+    // a unit's card: a boot for speed, a spark for spell power
+    boot: '<path d="M7 2.5h6.2v9.3l5.6 2.2a3 3 0 0 1 1.9 2.8V19H6.2A3.2 3.2 0 0 1 3 15.8v-.6c0-.8.4-1.5 1.1-1.9L7 12V2.5z"/><path d="M3 20.4h17.7V22H3z"/>',
+    spark: '<path d="M11 3c.6 5.2 2.5 7.6 8.6 9.2-6.1 1.6-8 4-8.6 9.3-.6-5.3-2.5-7.7-8.6-9.3C8.5 10.6 10.4 8.2 11 3z"/><path d="M19.2 1.6l.6 2.2 2.2.6-2.2.6-.6 2.2-.6-2.2-2.2-.6 2.2-.6z"/>',
+    // the four corners of a screen: full screen
+    full: S('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>', 2.4),
   };
   // the colours the item texts give their little pictures (see data_items FX)
   const TINT = { heart: '#f08a7a', swords: '#f2b26a', shield: '#8fc2f2', bolt: '#f3d35a', snow: '#a9dcff', cross: '#9ad36f', flame: '#ff9a4a', hourglass: '#d2bd8e', skull: '#e8e0d0', star: '#f3c652',
@@ -12596,8 +12641,16 @@ drum() { /* the drum is part of the music now */ },
   // a unit's portrait where it has a drawn figure, else its colour
   const face = function (id, px) { return (G.Portrait && G.Portrait.icon(id, px)) || (G.Fig ? G.Fig.icon(id, px) : ''); };      // the portrait; failing that, the figure seen from above
   const ic = function (d, px) { const src = d && d.id ? face(d.id, px || 22) : ''; return src ? '<img class="uic" alt="" style="width:' + (px || 22) + 'px;height:' + (px || 22) + 'px" src="' + src + '">' : dot(d && d.color ? d.color : '#888'); };
-  const kv = function (k, v) { return '<div><b>' + k + '</b>' + v + '</div>'; };
+  // a figure on the squad screen: its picture (the name shows on hover), then its value
+  const kv = function (p, v, t) { return '<div title="' + t + '"><b>' + G.icon(p) + '</b>' + v + '</div>'; };
   const cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+  // a stat moved by some percent, as its picture and the number: "-30% movement speed" -> boot -30% (wounds, blessings)
+  const STAT_IC = { 'attack damage': 'swords', 'attack speed': 'bolt', 'max health': 'heart', health: 'heart', 'movement speed': 'boot', 'move speed': 'boot', 'ability cooldowns': 'hourglass' };
+  const statIcons = function (t) {
+    return String(t).replace(/([+-]\d+%) (attack damage|attack speed|max health|movement speed|move speed|ability cooldowns|health)\b/g, function (m, n, k) { return G.icon(STAT_IC[k], 'ii') + n; });
+  };
+  // what an ability draws on, as a picture: swords for attack damage, a spark for spell power
+  const usesIcon = function (k) { return G.icon(k === 'spell power' ? 'spark' : 'swords', 'ii ut'); };
 
   // why an item cannot be used right now (see Game.itemBlock)
   const MKEYS = ['atk', 'abil', 'dot', 'oth'];
@@ -12630,12 +12683,18 @@ drum() { /* the drum is part of the music now */ },
     for (const a of u.affl) p.push('<span class="bad">' + G.AFFLICTIONS[a].name + '</span>');
     return p.join(' &middot; ');
   }
+  // what a soldier's abilities draw on (see G.ABIL_USES): spell power shows on cards only for those who have a spell
+  function usesSpell(d) { return d.abils.some(function (a) { return G.ABIL_USES[a.id] === 'spell power'; }); }
+  function abilTags(d) {
+    const p = [];
+    for (const a of d.abils) { const k = G.ABIL_USES[a.id]; if (k) p.push(G.abilInfo(a).name + ' ' + usesIcon(k)); }
+    return p.length ? '<div class="s">' + p.join(', ') + '</div>' : '';
+  }
+  // a recruit's figures on its card at a stop, as pictures: health, attack damage, attack every, armor, range or melee
   function defStats(d, lvl) {
-    const m = 1 + 0.2 * ((lvl || 1) - 1);
-    const p = ['HP ' + Math.round(d.hp * m), 'Dmg ' + Math.round(d.dmg * m) + ' / ' + d.cd + 's'];
-    if (d.armor) p.push('Armor ' + d.armor);
-    p.push(d.range > 60 ? 'Range ' + d.range : 'Melee');
-    return p.join(' &middot; ');
+    const m = 1 + 0.2 * ((lvl || 1) - 1), s = function (k, v) { return '<span class="ds">' + G.icon(k, 'ii') + v + '</span>'; };
+    return s('heart', Math.round(d.hp * m)) + s('swords', Math.round(d.dmg * m)) + s('hourglass', d.cd + 's') + (d.armor ? s('shield', d.armor) : '') +
+      (d.range > 60 ? s('arrow', d.range) : s('dagger', 'melee'));
   }
 
   // ---- what a unit is and does, in words (shared by the hover tooltip and the squad screen)
@@ -12650,6 +12709,16 @@ drum() { /* the drum is part of the music now */ },
     if (o.afflict) p.push(pct(o.afflict[1]) + ' chance of ' + G.AFFLICTIONS[o.afflict[0]].name + ' (' + G.AFFLICTIONS[o.afflict[0]].desc + ')');
     if (o.vuln) p.push('target takes +' + pct(o.vuln[0] - 1) + ' damage for ' + sec(o.vuln[1]));
     return p.join('; ');
+  }
+  // the picture for what a blow does, on a card's on-hit line: [glyph, colour if not its usual one]
+  function hitIcon(o) {
+    return o.burn ? ['flame'] : o.poison ? ['drop', '#9ad36f'] : o.slow ? ['snow'] : o.stun ? ['star'] : o.rot ? ['drop'] : o.afflict ? ['skull'] : o.knock ? ['arrow', '#d8d0c0'] : ['swords'];
+  }
+  // one line under a card's abilities: "Label: what it does", or for a blow, its picture and a few words ("Burns 3s")
+  function traitLine(t) {
+    if (!t[2]) return '<div><b>' + t[0] + '</b>: ' + t[1] + '</div>';
+    const s = statIcons(t[1].replace(/(burns|poisons) for /g, '$1 '));
+    return '<div class="hit">' + G.icon(t[2][0], 'ii', t[2][1] || G.ICON_TINT[t[2][0]]) + cap(s) + '</div>';
   }
   function auraText(a) {
     const p = [];
@@ -12683,8 +12752,8 @@ drum() { /* the drum is part of the music now */ },
     if (d.vsTag) t.push(['Bane', Object.keys(d.vsTag).map(function (k) { return '+' + pct(d.vsTag[k] - 1) + ' vs ' + (k === 'summon' ? 'summoned' : k); }).join(', ')]);
     if (d.riposte) t.push(['Riposte', pct(d.riposte) + ' chance to strike back in melee']);
     if (d.frenzy) t.push(['Frenzy', 'faster the more it is hurt (up to +' + pct(d.frenzy) + ')']);
-    if (d.pack) t.push(['Shoulder to shoulder', '+' + pct(d.pack.per) + ' damage per other soldier (max +' + pct(d.pack.max) + ')']);
-    if (d.avenge) t.push(['Take up the sword', '+' + pct(d.avenge.dmg) + ' damage, +' + pct(d.avenge.as) + ' attack speed per ally fallen this battle' + (u.avN ? ' (now ' + u.avN + '/' + d.avenge.max + ')' : ' (max ' + d.avenge.max + ')')]);
+    if (d.pack) t.push(['Shoulder to shoulder', '+' + pct(d.pack.per) + ' attack damage per other soldier (max +' + pct(d.pack.max) + ')']);
+    if (d.avenge) t.push(['Take up the sword', '+' + pct(d.avenge.dmg) + ' attack damage, +' + pct(d.avenge.as) + ' attack speed per ally fallen this battle' + (u.avN ? ' (now ' + u.avN + '/' + d.avenge.max + ')' : ' (max ' + d.avenge.max + ')')]);
     if (d.income) t.push(['Requisition', '+' + d.income + ' gold after each battle']);
     if (d.grow) t.push(['Promising', 'becomes a ' + G.UNITS[d.grow.into].name + ' after ' + d.grow.legs + ' roads' + (u.team === 0 && !u.summon ? ' (' + Math.max(0, d.grow.legs - u.grown) + ' left)' : '')]);
     if (d.resurrect) t.push(['Intercession', 'once a battle, saves a dying ally']);
@@ -12701,7 +12770,7 @@ drum() { /* the drum is part of the music now */ },
     }
     if (d.enrage) t.push(['Enrage', 'below ' + pct(d.enrage.at) + ' health, +' + pct(d.enrage.as - 1) + ' attack speed']);
     if (d.prefer && PREFER[d.prefer]) t.push(PREFER[d.prefer]);
-    if (u.onHit) for (const o of u.onHit) { const s = onHitText(o); if (s) t.push(['On hit', s]); }
+    if (u.onHit) for (const o of u.onHit) { const s = onHitText(o); if (s) t.push(['On hit', s, hitIcon(o)]); }
     if (u.auras) for (const a of u.auras) t.push(['Aura', auraText(a)]);
     if (u.immune && u.immune.length) t.push(['Immune to', u.immune.map(function (k) { return IMMUNE[k] || k; }).join(', ')]);
     return t;
@@ -12730,37 +12799,42 @@ drum() { /* the drum is part of the music now */ },
     if (u.aArmor > 0) good('Shielded +' + Math.round(u.aArmor) + ' armor');
     return s;
   }
+  // a card's figures: a picture and a number for each common one (How to play has the key), a short word for the rare ones
   function statGrid(g, u) {
     const d = u.def, sim = g.sim;
-    const cell = function (k, v) { return '<div><span>' + k + '</span><b>' + v + '</b></div>'; };
+    const cell = function (k, v) { return '<div><span>' + (G.ICONS[k] ? G.icon(k) : k) + '</span><b>' + v + '</b></div>'; };
     const red = function (a) { return a > 0 ? ' <span class="dim">(-' + pct(1 - 100 / (100 + a)) + ')</span>' : ''; };
     let h = '<div class="tg">';
-    h += cell('Health', (u.down ? 0 : Math.min(Math.round(u.maxHp), Math.ceil(u.hp))) + ' / ' + Math.round(u.maxHp));
-    h += cell('Damage', d.dmg > 0 ? Math.round(u.dmg) + (d.dtype === 'magic' ? ' magic' : '') : '-');
-    h += cell('Attack every', d.dmg > 0 ? (d.cd / Math.max(0.1, sim.asEff(u))).toFixed(2) + 's' : '-');
-    h += cell(u.range > 60 ? 'Range' : 'Reach', u.range > 60 ? Math.round(u.range) : 'melee');
-    h += cell('Armor', Math.round(u.armor + (u.aArmor || 0)) + red(u.armor + (u.aArmor || 0)));
-    h += cell('Speed', Math.round(u.speed));
-    if (u.ward > 0) h += cell('Spell ward', Math.round(u.ward) + red(u.ward));
-    if (u.crit > 0) h += cell('Critical hits', pct(u.crit) + ' x2');
+    h += cell('heart', (u.down ? 0 : Math.min(Math.round(u.maxHp), Math.ceil(u.hp))) + '/' + Math.round(u.maxHp));
+    h += cell('swords', d.dmg > 0 ? Math.round(u.dmg) + (d.dtype === 'magic' ? ' magic' : '') : '-');
+    h += cell('hourglass', d.dmg > 0 ? (d.cd / Math.max(0.1, sim.asEff(u))).toFixed(2) + 's' : '-');
+    if (usesSpell(d)) h += cell('spark', pct(u.ap));
+    h += cell(u.range > 60 ? 'arrow' : 'dagger', u.range > 60 ? Math.round(u.range) : 'melee');
+    h += cell('shield', Math.round(u.armor + (u.aArmor || 0)) + red(u.armor + (u.aArmor || 0)));
+    h += cell('boot', Math.round(u.speed));
+    if (u.ward > 0) h += cell('Ward', Math.round(u.ward) + red(u.ward));
+    if (u.crit > 0) h += cell('Crit', pct(u.crit) + ' x2');
     if (u.dodge > 0) h += cell('Dodge', pct(u.dodge));
-    if (u.ls > 0) h += cell('Life steal', pct(u.ls));
+    if (u.ls > 0) h += cell('Lifesteal', pct(u.ls));
     if (u.thorns > 0) h += cell('Thorns', pct(u.thorns));
-    if (u.regen > 0) h += cell('Regeneration', (u.regen * 100).toFixed(1) + '%/s');
+    if (u.regen > 0) h += cell('Regen', (u.regen * 100).toFixed(1) + '%/s');
     return h + '</div>';
   }
-  function abilityLines(u, live) {
+  // A unit's abilities, one a line. With icons (the game's cards): "Volley [swords] 8s ✓", what it draws on as a picture and
+  // its cooldown, then a tick when ready or how long until it is. Without (the compendium): "Volley · attack damage (every 8s, ready)".
+  function abilityLines(u, live, icons) {
     const d = u.def;
     let h = '';
     for (let i = 0; i < d.abils.length; i++) {
       const a = d.abils[i], info = G.abilInfo(a);
       let when = '';
       if (a.cd) {
-        when = ' <em>(every ' + Math.round(a.cd * (u.acd || 1)) + 's';
-        if (live && !u.down) when += u.abT[i] > 0.05 ? ', ready in ' + Math.ceil(u.abT[i]) + 's' : ', ready';
-        when += ')</em>';
+        const every = Math.round(a.cd * (u.acd || 1)), wait = live && !u.down ? (u.abT[i] > 0.05 ? Math.ceil(u.abT[i]) : 0) : -1;
+        when = icons ? ' <em class="cd">' + every + 's' + (wait > 0 ? ' ' + G.icon('hourglass', 'ii') + wait + 's' : wait === 0 ? ' ' + G.icon('check', 'ii', '#9ad36f') : '') + '</em>' :
+          ' <em>(every ' + every + 's' + (wait > 0 ? ', ready in ' + wait + 's' : wait === 0 ? ', ready' : '') + ')</em>';
       }
-      h += '<div><b>' + info.name + '</b>' + when + (info.text ? ': ' + info.text : '') + '</div>';
+      const tag = info.uses && u.team === 0 ? (icons ? ' ' + usesIcon(info.uses) : ' <span class="dim">&middot; ' + info.uses + '</span>') : '';
+      h += '<div><b>' + info.name + '</b>' + tag + when + (info.text ? ': ' + info.text : '') + '</div>';
     }
     return h;
   }
@@ -12782,22 +12856,24 @@ drum() { /* the drum is part of the music now */ },
     }
     let h = '<h4>' + ic(d, 34) + title + '</h4><div class="tsub" style="color:' + col + '">' + sub + '</div>' + (extra ? '<div class="trow">' + hpBar(u) + extra + '</div>' : hpBar(u)) + statGrid(g, u);
     const cond = conditions(u);
+    // wounds: scars as a drop of blood and how much max health they take (a skull once one more fall kills), afflictions
+    // with a picture for what they take
     if (!foe && !u.summon) {
-      if (u.scar > 0.005) cond.push('<span class="st bad">Scars -' + pct(u.scar) + ' max health' + (u.scar >= CFG.DOWN_SCAR ? ' &middot; dies if struck down' : '') + '</span>');
-      for (const a of u.affl) cond.push('<span class="st bad">' + G.AFFLICTIONS[a].name + ': ' + G.AFFLICTIONS[a].desc + '</span>');
+      if (u.scar > 0.005) cond.push('<span class="st bad">' + G.icon('drop', 'ii') + '-' + pct(u.scar) + (u.scar >= CFG.DOWN_SCAR ? ' &middot; ' + G.icon('skull', 'ii') + 'Grave' : '') + '</span>');
+      for (const a of u.affl) cond.push('<span class="st bad">' + G.AFFLICTIONS[a].name + ': ' + statIcons(G.AFFLICTIONS[a].desc) + '</span>');
       if (u.forge > 0) cond.push('<span class="st good">Tempered x' + u.forge + '</span>');
     }
     if (cond.length) h += '<div>' + cond.join('') + '</div>';
-    const ab = abilityLines(u, true), tr = traits(u);
+    const ab = abilityLines(u, true, true), tr = traits(u);
     if (ab || tr.length) {
       h += '<div class="ta">' + ab;
-      for (const t of tr) h += '<div><b>' + t[0] + '</b>: ' + t[1] + '</div>';
+      for (const t of tr) h += traitLine(t);
       h += '</div>';
     }
+    // the kills, as a skull and a number (the card is for deciding: its flavour is left to the compendium)
     if (!foe && !u.summon) {
-      h += '<div class="ta"><em>' + (u.forge ? 'Tempered ' + u.forge + 'x &middot; ' : '') + (u.kills || 0) + ' kills' + (u.temp ? ' &middot; leaves at the next stop' : '') + '</em></div>';
+      h += '<div class="ta"><em>' + (u.forge ? 'Tempered ' + u.forge + 'x &middot; ' : '') + G.icon('skull', 'ii') + (u.kills || 0) + (u.temp ? ' &middot; leaves at the next stop' : '') + '</em></div>';
     }
-    if (d.desc) h += '<div class="fl">' + d.desc + '</div>';
     return h;
   }
 
@@ -13160,8 +13236,8 @@ drum() { /* the drum is part of the music now */ },
       if (kind === 'fx') return '<h4>In effect</h4><div>Click to see everything.</div>';
       if (kind === 'bless') {
         const b = g.run.bless || {}, p = [];
-        if (b.dmg) p.push('+' + pct(b.dmg) + ' damage'); if (b.hp) p.push('+' + pct(b.hp) + ' max health'); if (b.as) p.push('+' + pct(b.as) + ' attack speed'); if (b.acd) p.push('abilities recharge ' + pct(-b.acd) + ' faster');
-        return '<h4>Blessings</h4><div>All soldiers ' + p.join(', ') + '</div>';
+        if (b.dmg) p.push('+' + pct(b.dmg) + ' attack damage'); if (b.hp) p.push('+' + pct(b.hp) + ' max health'); if (b.as) p.push('+' + pct(b.as) + ' attack speed'); if (b.acd) p.push('-' + pct(-b.acd) + ' ability cooldowns');
+        return '<h4>Blessings</h4><div>All ' + statIcons(p.join(' ')) + '</div>';
       }
       if (kind === 'gold') {
         const o = g.run[id]; if (!o) return '';
@@ -13282,7 +13358,7 @@ drum() { /* the drum is part of the music now */ },
   };
 
   G.UI = UI;
-  G.uih = { $: $, TC: TC, pct: pct, coin: coin, itemCard: itemCard, dot: dot, ic: ic, kv: kv, hpBar: hpBar, unitName: unitName, woes: woes, defStats: defStats, traits: traits, abilityLines: abilityLines, conditions: conditions, WHY: WHY };
+  G.uih = { abilTags: abilTags, usesSpell: usesSpell, $: $, TC: TC, pct: pct, coin: coin, itemCard: itemCard, dot: dot, ic: ic, kv: kv, hpBar: hpBar, unitName: unitName, woes: woes, defStats: defStats, traits: traits, traitLine: traitLine, abilityLines: abilityLines, conditions: conditions, statIcons: statIcons, WHY: WHY };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -13356,42 +13432,43 @@ drum() { /* the drum is part of the music now */ },
     const g = this.g, d = u.def, sq = this.sq;
     let h = '<h3>' + ic(d, 34) + u.name + ' <span class="dim">the ' + d.name + '</span></h3>' +
       '<div class="sec" style="color:' + TC(d.tier) + ';margin:4px 0 8px">' + G.TIERS[d.tier].name + ' &middot; ' + G.ROLE_NAMES[d.role] + (u.forge ? ' &middot; tempered ' + u.forge + 'x' : '') + '</div>' + hpBar(u) +
-      '<div class="kv">' + kv('Health', (u.down ? 0 : Math.min(Math.round(u.maxHp), Math.ceil(u.hp))) + ' / ' + Math.round(u.maxHp)) + kv('Damage', Math.round(u.dmg) + (d.dtype === 'magic' ? ' magic' : '')) + kv('Attack every', (d.cd / (u.asMul || 1)).toFixed(2) + 's') +
-      kv('Armor', Math.round(u.armor)) + kv('Reach', u.range > 60 ? Math.round(u.range) : 'Melee') + kv('Speed', Math.round(u.speed)) + '</div>' +
-      '<p class="udesc">' + d.desc + '</p>';
-    const ab = H.abilityLines(u, false), tr = H.traits(u);
+      '<div class="kv">' + kv('heart', (u.down ? 0 : Math.min(Math.round(u.maxHp), Math.ceil(u.hp))) + '/' + Math.round(u.maxHp), 'Health') + kv('swords', Math.round(u.dmg) + (d.dtype === 'magic' ? ' magic' : ''), 'Attack damage') +
+      kv('hourglass', (d.cd / (u.asMul || 1)).toFixed(2) + 's', 'Attack every') + (H.usesSpell(d) ? kv('spark', pct(u.ap), 'Spell power') : '') + kv('shield', Math.round(u.armor), 'Armor') +
+      (u.range > 60 ? kv('arrow', Math.round(u.range), 'Range') : kv('dagger', 'melee', 'Reach')) + kv('boot', Math.round(u.speed), 'Speed') + '</div>';
+    const ab = H.abilityLines(u, false, true), tr = H.traits(u);
     if (ab || tr.length) {
       h += '<div class="sec">Abilities</div><div class="traits">' + ab;
-      for (const t of tr) h += '<div><b>' + t[0] + '</b>: ' + t[1] + '</div>';
+      for (const t of tr) h += H.traitLine(t);
       h += '</div>';
     }
     h += '<div class="sec">Condition</div>';
     const pills = [];
     if (u.down) pills.push('<span class="pill bad">Down: rises after the battle</span>');
-    if (u.scar > 0.005) pills.push('<span class="pill bad">Scars -' + pct(u.scar) + ' max health</span>');
-    if (u.scar >= CFG.DOWN_SCAR) pills.push('<span class="pill bad">Grave: dies if struck down</span>');
-    for (const a of u.affl) pills.push('<span class="pill bad">' + G.AFFLICTIONS[a].name + ': ' + G.AFFLICTIONS[a].desc + '</span>');
+    if (u.scar > 0.005) pills.push('<span class="pill bad">' + G.icon('drop', 'ii') + '-' + pct(u.scar) + '</span>');
+    if (u.scar >= CFG.DOWN_SCAR) pills.push('<span class="pill bad">' + G.icon('skull', 'ii') + 'Grave: dies if struck down</span>');
+    for (const a of u.affl) pills.push('<span class="pill bad">' + G.AFFLICTIONS[a].name + ': ' + H.statIcons(G.AFFLICTIONS[a].desc) + '</span>');
     if (u.forge > 0) pills.push('<span class="pill gold">Tempered ' + u.forge + 'x</span>');
     if (u.temp) pills.push('<span class="pill good">Sellsword: leaves at the next stop</span>');
     if (!pills.length) pills.push('<span class="pill good">Hale</span>');
     h += pills.join('');
-    h += '<p class="dim" style="font-size:12.5px;margin-top:6px">' + (u.kills || 0) + ' kills</p>';
+    h += '<p class="dim" style="font-size:12.5px;margin-top:6px">' + G.icon('skull', 'ii') + (u.kills || 0) + '</p>';
     if (atStop && g.headcount() > 1 && !u.temp) h += '<div class="sec">Sell</div><button class="btn small danger" data-a="dismiss">' + (sq.confirm === u ? 'Sure? Sell ' + u.name : 'Sell (+' + g.sellPrice(u) + ' gold)') + '</button>';
     return h;
   };
   P.renderSquad = function () {
     const g = this.g, run = g.run, sq = this.sq, self = this, atStop = g.state === 'poi';
     if (!sq.sel || run.roster.indexOf(sq.sel) < 0) sq.sel = run.roster[0] || null;
-    const tabs = [['units', 'Soldiers<b>' + g.headcount() + '/' + g.cap + '</b>'], ['relics', 'Relics<b>' + run.relics.length + '</b>'], ['fallen', 'Fallen<b>' + run.fallen.length + '</b>']];
+    // the tabs as pictures, their names on hover: soldiers, relics, the fallen
+    const tabs = [['units', 'person', 'Soldiers', g.headcount() + '/' + g.cap], ['relics', 'relic', 'Relics', run.relics.length], ['fallen', 'skull', 'Fallen', run.fallen.length]];
     let h = '<div class="panel wide"><div class="phead"><h2>Warband</h2><div class="sub">' + (atStop ? 'Halted: soldiers can be sold.' : 'Paused.') + '</div><div class="purse">' + coin(run.gold) + '</div></div><div class="pbody"><div class="tabs" style="margin-bottom:12px">';
-    for (const t of tabs) h += '<button class="tab' + (sq.tab === t[0] ? ' on' : '') + '" data-a="tab" data-k="' + t[0] + '">' + t[1] + '</button>';
+    for (const t of tabs) h += '<button class="tab' + (sq.tab === t[0] ? ' on' : '') + '" data-a="tab" data-k="' + t[0] + '" title="' + t[2] + '">' + G.icon(t[1]) + '<b>' + t[3] + '</b></button>';
     h += '</div>';
     if (sq.tab === 'units') {
       h += '<div class="squad"><div class="ugrid">';
       run.roster.forEach(function (u, i) {
         const d = u.def, f = [];
         if (u.down) f.push('<span class="bad">down</span>');
-        if (u.scar >= CFG.DOWN_SCAR) f.push('<span class="bad">grave</span>'); else if (u.scar > 0.005) f.push('<span class="bad">scar ' + pct(u.scar) + '</span>');
+        if (u.scar >= CFG.DOWN_SCAR) f.push('<span class="bad">' + G.icon('skull', 'ii') + 'grave</span>'); else if (u.scar > 0.005) f.push('<span class="bad">' + G.icon('drop', 'ii') + pct(u.scar) + '</span>');
         if (u.affl.length) f.push('<span class="bad">afflicted</span>');
         if (u.temp) f.push('<span class="good">sellsword</span>');
         h += '<div class="ucard' + (u === sq.sel ? ' sel' : '') + '" data-a="sel" data-i="' + i + '"><div class="t">' + ic(d, 24) + u.name + '</div><div class="s" style="color:' + TC(d.tier) + '">' + d.name + '</div>' + hpBar(u) + '<div class="f">' + (f.join('') || '&nbsp;') + '</div></div>';
@@ -13409,7 +13486,7 @@ drum() { /* the drum is part of the music now */ },
       }
       h += '</div>';
       const b = run.bless;
-      if (b && (b.dmg || b.hp || b.as || b.acd)) h += '<div class="sec">Blessings</div><p>' + (b.dmg ? '+' + pct(b.dmg) + ' damage &nbsp; ' : '') + (b.hp ? '+' + pct(b.hp) + ' health &nbsp; ' : '') + (b.as ? '+' + pct(b.as) + ' attack speed &nbsp; ' : '') + (b.acd ? 'abilities ' + pct(-b.acd) + ' faster' : '') + '</p>';
+      if (b && (b.dmg || b.hp || b.as || b.acd)) h += '<div class="sec">Blessings</div><p>All ' + H.statIcons((b.dmg ? '+' + pct(b.dmg) + ' attack damage &nbsp; ' : '') + (b.hp ? '+' + pct(b.hp) + ' max health &nbsp; ' : '') + (b.as ? '+' + pct(b.as) + ' attack speed &nbsp; ' : '') + (b.acd ? '-' + pct(-b.acd) + ' ability cooldowns' : '')) + '</p>';
       h += this.statusHTML();
     } else {
       if (!run.fallen.length) h += '<p class="dim">No one has fallen. Yet.</p>';
@@ -13494,14 +13571,18 @@ drum() { /* the drum is part of the music now */ },
     const self = this;
     this.openModal();
     const sect = function (icon, title, lines) { return '<h3>' + I(icon) + title + '</h3><ul>' + lines.map(function (l) { return '<li>' + l + '</li>'; }).join('') + '</ul>'; };
+    // the pictures a card uses for its figures, with what each means (its key)
+    const ii = function (k) { return G.icon(k, 'ii'); };
+    const key = [['heart', 'health'], ['hourglass', 'attack every'], ['arrow', 'range'], ['dagger', 'melee'], ['shield', 'armor'], ['boot', 'speed'], ['skull', 'kills']].map(function (p) { return ii(p[0]) + p[1]; }).join(' &middot; ');
     this.el.modal.innerHTML = '<div class="panel"><div class="phead"><h2>How to Play</h2></div><div class="pbody"><div class="help">' +
       sect('arrow', 'The march', ['The column marches north on its own, and <b>halts to fight</b>.', 'Foes come from ahead and both flanks, unannounced.', 'Each road ends at a guardian or a lord. Then a stop.', 'Foes grow stronger every road, whether you do or not.']) +
       sect('flask', 'Backpack', ['<b>Any item, any time</b>: click it, or drag it onto the field or the squad.', 'Drag a healing item onto a soldier or its portrait to treat that one.', 'Edge: <span style="color:var(--road)">green</span> lasts to the next stop, <span style="color:var(--now)">blue</span> works at once.', 'Glowing: in effect. Dim: not now. Up to 5 per pocket.', 'Sold at stops only, never found.']) +
       sect('person', 'Posts', ['Out of battle, drag a soldier to a post. Drop on a soldier to swap.', 'In battle the ranks are locked.']) +
-      sect('heart', 'Wounds', ['Health returns after a battle. <b>Scars</b> cut max health until mended.', 'Struck down: rises after the battle, badly scarred.', 'Struck down at 60% scars (red edge): <b>dies</b>.', 'Mend at healers, camps and sanctuaries, or with items.']) +
+      sect('heart', 'Wounds', ['Health returns after a battle. ' + ii('drop') + '<b>Scars</b> cut max health until mended.', 'Struck down: rises after the battle, badly scarred.', 'Struck down at 60% scars (red edge): <b>dies</b>.', 'Mend at healers, camps and sanctuaries, or with items.']) +
       sect('coin', 'Stops', ['Wares and recruits hang at the sides; roads are the signs.', 'Click once to look, again to buy, hire or go.', 'Dots on a sign: danger. More danger, more gold.', 'Sell a soldier from its card.']) +
       sect('star', 'Growing', ['No levels: hire, temper at forges, gather relics.', '<b>Renown</b> adds squad places, up to 15: champion 1, guardian 2, lord 4.', 'Rare relics and pacts go beyond, up to 24.', 'Pacts and investments: pay now, gain later.']) +
-      sect('scroll', 'Controls', ['<kbd>Space</kbd> pause &middot; <kbd>F</kbd> speed &middot; <kbd>Tab</kbd> warband', '<kbd>D</kbd> damage &middot; <kbd>M</kbd> mute &middot; <kbd>Esc</kbd> menu', 'Click any unit to see all about it.']) +
+      sect('swords', 'Boosts', [ii('swords') + '<b>Attack damage</b>: attacks and weapon abilities.', ii('spark') + '<b>Spell power</b>: spells and heals. Plain <b>damage</b>: everything.', ii('bolt') + '<b>Attack speed</b>: attacks only, not abilities.', 'Crits and life steal: never spells. Ranged hits steal half.', 'Cards tag each ability ' + ii('swords') + 'or ' + ii('spark') + 'by what it uses.']) +
+      sect('scroll', 'Controls', ['<kbd>Space</kbd> pause &middot; <kbd>F</kbd> speed &middot; <kbd>Tab</kbd> warband', '<kbd>D</kbd> damage &middot; <kbd>M</kbd> mute &middot; <kbd>Esc</kbd> menu', 'Click any unit to see all about it.', 'Its card: ' + key + '.']) +
       '</div></div><div class="pfoot"><span class="sp"></span><button class="btn primary" data-a="close">Onward</button></div></div>';
     this.mhandlers = { close: function () { self.closeModal(); } };
   };
@@ -13513,9 +13594,11 @@ drum() { /* the drum is part of the music now */ },
     this.el.left.classList.add('hidden'); this.el.right.classList.add('hidden');
     const save = G.loadSave(), best = G.loadBest();
     let h = '<div class="title"><h1>NO ROAD BACK</h1><div class="orn">' + I('swords') + '</div><p>March north. Never turn back.</p></div><div class="mbtns">';
-    if (save) h += '<button class="btn primary" data-a="cont">Continue<small>Road ' + (save.run.legsDone + 1) + ' &middot; ' + (save.run.dist / CFG.LEAGUE).toFixed(1) + ' leagues &middot; ' + save.roster.length + ' soldiers</small></button>';
-    h += '<button class="btn' + (save ? '' : ' primary') + '" data-a="new">New march</button><button class="btn" data-a="help">How to play</button><button class="btn" data-a="full">Fullscreen</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '</div>';
-    h += '<div class="best">' + (best ? 'Best: <b>' + best.leagues + ' leagues</b> &middot; ' + best.legs + ' roads &middot; ' + best.biome : 'No marches yet.') + '</div>';
+    if (save) h += '<button class="btn primary" data-a="cont">Continue<small>Road ' + (save.run.legsDone + 1) + ' &middot; ' + G.icon('person', 'ii') + save.roster.length + '</small></button>';
+    h += '<button class="btn' + (save ? '' : ' primary') + '" data-a="new">New march</button><button class="btn" data-a="help">How to play</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '</div>';
+    // full screen: a small button in the corner; the best march: a crown and how far it went
+    h += '<button class="btn fsb" data-a="full" title="Fullscreen">' + I('full') + '</button>';
+    h += '<div class="best">' + (best ? G.icon('crown', 'ii') + '<b>' + best.leagues + ' leagues</b>' : 'No marches yet.') + '</div>';
     this.el.menu.innerHTML = h;
     this.el.menu.classList.remove('hidden');
     this.handlers = {
@@ -13528,7 +13611,7 @@ drum() { /* the drum is part of the music now */ },
   };
   P.renownText = function () {
     const g = this.g;
-    return g.renownMaxed() ? 'Renown maxed' : 'Renown ' + (g.run.renown || 0) + '/' + g.renownNeed() + ' for +1 squad place';
+    return G.icon('star', 'ii') + (g.renownMaxed() ? 'Renown maxed' : (g.run.renown || 0) + '/' + g.renownNeed() + ' for +1 ' + G.icon('person', 'ii'));
   };
   P.showWarbands = function () {
     const self = this;
@@ -13724,12 +13807,12 @@ drum() { /* the drum is part of the music now */ },
   };
   // what each kind of stop does, as a badge on its signpost: c badge colour, t text colour, p picture, s what the note says
   const DOES = {
-    healer: { c: '#b8383a', t: '#ff9a94', s: 'Mends 40% of scars. Cures afflictions.', p: 'cross' },
-    shrine: { c: '#2a8a84', t: '#7fe0d8', s: 'A blessing to win.', p: 'star' },
-    camp: { c: '#cc561c', t: '#ffb07a', s: 'One rest: eat, drill or meditate.', p: 'flame' },
-    altar: { c: '#5a3a94', t: '#c0a0f4', s: 'Swear a pact: suffer now, gain later.', p: 'drop' },
-    lair: { c: '#4a4038', t: '#e0d6c4', s: 'Fight a beast for its hoard.', p: 'swords' },
-    moneylender: { c: '#3d8a48', t: '#9ce0a4', s: 'Invest or borrow gold.', p: 'coin' },
+    healer: { c: '#b8383a', t: '#ff9a94', s: 'Mends scars and afflictions', p: 'cross' },
+    shrine: { c: '#2a8a84', t: '#7fe0d8', s: 'Blessing', p: 'star' },
+    camp: { c: '#cc561c', t: '#ffb07a', s: 'Eat, drill or meditate', p: 'flame' },
+    altar: { c: '#5a3a94', t: '#c0a0f4', s: 'Pacts', p: 'drop' },
+    lair: { c: '#4a4038', t: '#e0d6c4', s: 'A beast and its hoard', p: 'swords' },
+    moneylender: { c: '#3d8a48', t: '#9ce0a4', s: 'Invest or borrow', p: 'coin' },
     boss: { c: '#a02a22', t: '#ff9a94', s: 'A battle to the death.', p: 'skull' },
     unknown: { c: '#6a6258', t: '#d8d0c0', s: '', p: 'question' },
   };
@@ -13743,6 +13826,21 @@ drum() { /* the drum is part of the music now */ },
   const tile = function (pic, tag, n) { return pic + (n > 1 ? '<i class="n">&times;' + n + '</i>' : '') + (tag ? '<span class="pr">' + tag + '</span>' : ''); };
   const gl = function (pic, col, cls) { col = col || (!cls && G.ICON_TINT[pic]) || ''; return '<em class="gl' + (cls ? ' ' + cls : '') + '"' + (col ? ' style="color:' + col + '"' : '') + '>' + (G.ICONS[pic] ? G.icon(pic) : pic) + '</em>'; };
   const act = function (pic, name, sub) { return (pic.charAt(0) === '<' ? pic : gl(pic)) + '<span class="at"><b>' + name + '</b>' + (sub ? '<i>' + sub + '</i>' : '') + '</span>'; };
+  // one line of what a choice at a stop gives or costs, short, with a picture for the stat or the loss:
+  // "+3% max health, all soldiers, permanent" -> [heart] All +3% max health; "Bran the Archer dies (cheapest)" -> [skull] Bran dies
+  const STAT = { 'attack damage': 'swords', 'attack speed': 'bolt', 'max health': 'heart', health: 'heart', 'ability cooldowns': 'hourglass', armor: 'shield', gold: 'coin', renown: 'star', 'squad capacity': 'person' };
+  const line = function (t) {
+    let s = String(t), all = '', m;
+    if (s.indexOf('<') >= 0) return s;
+    if (/, all soldiers, permanent$/.test(s)) { s = s.replace(/, all soldiers, permanent$/, ''); all = 'All '; }
+    else s = s.replace(/, permanent$/, '');
+    if ((m = /^All scarred: (.+)$/.exec(s))) return G.icon('drop', 'ii') + 'All ' + m[1];
+    if ((m = /^(\d+) soldiers scarred: (.+)$/.exec(s))) return G.icon('drop', 'ii') + m[1] + ' soldiers ' + m[2];
+    if ((m = /^(.+?) the .+ dies \(cheapest\)$/.exec(s))) return G.icon('skull', 'ii') + m[1] + ' dies';
+    if (s === 'Your cheapest soldier dies') return G.icon('skull', 'ii') + 'Cheapest dies';
+    if ((m = /^[+-]\d+%? (attack damage|attack speed|max health|ability cooldowns|health|gold|renown|armor|squad capacity)\b/.exec(s))) return G.icon(STAT[m[1]], 'ii') + all + s;
+    return all + s;
+  };
   const price = function (n, can) { return '<span class="g' + (can ? '' : ' no') + '"><i class="coin"></i>' + n + '</span>'; };
 
   // a stop's offers arrive once, then float and glow on through every redraw a click makes: --el is how long they
@@ -13780,7 +13878,7 @@ drum() { /* the drum is part of the music now */ },
     const g = this.g, run = g.run, self = this;
     if (g.state !== 'poi' || !run) return;
     // everything an option does, on its button: what is gained, what it costs in blood, what it costs in gold
-    const fx = function (good, bad, cost) { return (good ? '<span class="pos">' + good + '</span>' : '') + (bad ? '<span class="neg">' + bad + '</span>' : '') + (cost ? '<span class="neg">' + price(cost, run.gold >= cost) + '</span>' : ''); };
+    const fx = function (good, bad, cost) { return (good ? '<span class="pos">' + line(good) + '</span>' : '') + (bad ? '<span class="neg">' + line(bad) + '</span>' : '') + (cost ? '<span class="neg">' + price(cost, run.gold >= cost) + '</span>' : ''); };
     if (g.syncRoads()) g.save();
     const p = g.panels[0] || null, roads = g.fight ? null : g.roads, m = g.fight ? null : g.muster;      // no road out once a fight has been picked
     const items = this.stopItems = {};
@@ -13834,7 +13932,7 @@ drum() { /* the drum is part of the music now */ },
         if (!p.used) {
           okind = 'camp';
           const camp = function (k, pic, name, text, snd) {
-            opts += fb('camp' + k, 'act', act(pic, name, fx({ eat: '+3% max health, all soldiers, permanent', drill: '+3% attack speed, all soldiers, permanent', meditate: 'Abilities recharge 3% faster, all soldiers, permanent' }[k])), { pop: '<h4>' + name + '</h4><p>' + text + '</p><div class="s">One rest per camp.</div>', go: name.toLowerCase(), act: function () { self.did(g.campAction(p, k), snd); } });
+            opts += fb('camp' + k, 'act', act(pic, name, fx({ eat: '+3% max health, all soldiers, permanent', drill: '+3% attack speed, all soldiers, permanent', meditate: '-3% ability cooldowns, all soldiers, permanent' }[k])), { pop: '<h4>' + name + '</h4><p>' + text + '</p><div class="s">One rest per camp.</div>', go: name.toLowerCase(), act: function () { self.did(g.campAction(p, k), snd); } });
           };
           camp('eat', 'heart', 'Eat', 'A hot meal and a long sleep.', 'aheal');
           camp('drill', 'bolt', 'Drill', 'Drill until the arms ache.', 'levelup');
@@ -13897,7 +13995,7 @@ drum() { /* the drum is part of the music now */ },
         if (o.sold) { row += '<div class="fb ware sold"></div>'; return; }
         const d = G.UNITS[o.unit], tc = TC(d.tier), can = run.gold >= o.price && !full, pf = face(o.unit, 92) || standing(o.unit);
         row += fb('u' + i, 'ware unit', tile('<img class="iic" alt="" style="width:46px;height:46px;--tc:' + tc + '" src="' + pf + '">', price(o.price, can)), {
-          pop: '<h4>' + d.name + '</h4><div class="k" style="color:' + tc + '">' + G.TIERS[d.tier].name + ' &middot; ' + G.ROLE_NAMES[d.role] + '</div><div class="s">' + defStats(d, o.level) + '</div><p>' + (d.adesc || d.desc) + '</p>',
+          pop: '<h4>' + d.name + '</h4><div class="k" style="color:' + tc + '">' + G.TIERS[d.tier].name + ' &middot; ' + G.ROLE_NAMES[d.role] + '</div><div class="s">' + defStats(d, o.level) + '</div>' + H.abilTags(d) + '<p>' + (d.adesc || d.desc) + '</p>',
           go: 'hire', cost: o.price, why: full ? 'Squad full.' : run.gold < o.price ? 'Not enough gold.' : '', dim: !can,
           act: function (el) { const r = el ? el.getBoundingClientRect() : null; if (self.did(g.buyUnit(m, i), 'ui_recruit')) self.flyHire(r, pf); },
         });
@@ -13927,7 +14025,7 @@ drum() { /* the drum is part of the music now */ },
         const arrow = '<svg class="arw" viewBox="0 0 24 24" style="transform:rotate(' + turn + 'deg)"><path d="M12 2l8 9h-5v11H9V11H4z"/></svg>';
         signs += fb('road' + i, 'sign', (ia ? ia.poiImg(boss ? 'boss' : r.known ? r.poi : 'unknown', 50) : '') + '<span class="dgr">' + arrow + '<span class="dg" style="--dc:' + dc + '">' + pips + '</span></span>' + (sells ? '<i class="sell' + (SELLK[r.poi] ? ' ' + SELLK[r.poi] : '') + '">' + G.icon('flask') + '</i>' : '') + (rel ? (inv ? '<i class="invest">' + G.icon('leaf') + '</i>' : '<i class="relic">' + G.icon('gem') + '</i>') : '') + (hire ? '<i class="hire">' + G.icon('person') + '</i>' : '') + does, {
           pop: boss ? '<h4>' + r.bossName + '</h4><div class="k" style="color:' + dc + '">Lord of this land</div><p>Two warbands, then the lord. No halt between.</p><div class="s">Beyond: a sanctuary and a new land.</div>' :
-            '<h4>' + G.DANGER_NAME[r.danger] + '</h4><div class="k" style="color:' + dc + '">' + FOES[r.danger] + '</div><p>To <b>' + (r.known ? D.name : 'the unknown') + '</b></p>' + (r.known && dz && dz.s ? '<div class="s doesl" style="color:' + dz.t + '">' + dz.s + '</div>' : '') + (rel ? (inv ? '<div class="s doesl" style="color:#9ef0c8">Sells investments.</div>' : '<div class="s doesl" style="color:#cfa8fa">Sells relics.</div>') : ''),
+            '<h4>' + G.DANGER_NAME[r.danger] + '</h4><div class="k" style="color:' + dc + '" title="' + FOES[r.danger] + '"><span class="foes">' + '<i></i>'.repeat(r.danger + 1) + '</span></div><p>' + G.icon('arrow', 'ii') + '<b>' + (r.known ? D.name : 'Unknown') + '</b></p>' + (r.known && dz && dz.s ? '<div class="s doesl" style="color:' + dz.t + '">' + G.icon(dz.p, 'ii') + dz.s + '</div>' : '') + (rel ? (inv ? '<div class="s doesl" style="color:#9ef0c8">' + G.icon('leaf', 'ii') + 'Investments</div>' : '<div class="s doesl" style="color:#cfa8fa">' + G.icon('gem', 'ii') + 'Relics</div>') : ''),
           go: boss ? 'face them' : 'march', act: function () { self.takeRoad(i); },
         });
       });
@@ -13945,7 +14043,7 @@ drum() { /* the drum is part of the music now */ },
     const sel = this.stopSel && items[this.stopSel];
     if (!sel) this.stopSel = null;
     else h += '<div class="pop">' + sel.pop + (sel.bare ? (sel.full ? '<div class="why">' + sel.full + '</div>' : '<div class="ipr">' + price(sel.cost, !sel.why) + '</div>') :
-      sel.why ? '<div class="why">' + sel.why + '</div>' : '<div class="go">' + (G.touch ? 'Tap' : 'Click') + ' again to ' + sel.go + (sel.cost != null ? coin(sel.cost) : '') + '</div>') + '</div>';
+      sel.why ? '<div class="why">' + sel.why + '</div>' : '<div class="go">' + sel.go.charAt(0).toUpperCase() + sel.go.slice(1) + (sel.cost != null ? coin(sel.cost) : '') + '</div>') + '</div>';
 
     const ov = this.el.overlay;
     // A stop is drawn again after every tap, purchase and change of post. Building it all afresh each time (every picture
@@ -14380,21 +14478,21 @@ drum() { /* the drum is part of the music now */ },
     if (run.debt) add('soon', 'gold:debt', 'bad', glyph('coin'), 'Debt', run.debt.amt + ' gold due. Unpaid: all gold taken, and hunters', stg(Math.max(0, run.debt.due - run.legsDone)));
     if (run.invest) add('soon', 'gold:invest', 'good', glyph('coin'), 'Investment', 'Returns ' + run.invest.amt + ' gold', stg(Math.max(0, run.invest.due - run.legsDone)));
     // for good: blessings, then every relic (a pact under its burden counts against you until it pays)
-    for (const x of [['dmg', 'swords', 'damage'], ['hp', 'heart', 'max health'], ['as', 'bolt', 'attack speed']]) if (b[x[0]]) add('bless', 'bless:all', 'good', glyph(x[1]), '+' + pct(b[x[0]]) + ' ' + x[2], 'All soldiers');
-    if (b.acd) add('bless', 'bless:all', 'good', glyph('hourglass'), 'Abilities ' + pct(-b.acd) + ' faster', 'All soldiers');
+    for (const x of [['dmg', 'swords', 'attack damage'], ['hp', 'heart', 'max health'], ['as', 'bolt', 'attack speed']]) if (b[x[0]]) add('bless', 'bless:all', 'good', glyph(x[1]), '+' + pct(b[x[0]]) + ' ' + x[2], 'All soldiers');
+    if (b.acd) add('bless', 'bless:all', 'good', glyph('hourglass'), '-' + pct(-b.acd) + ' ability cooldowns', 'All soldiers');
     for (const r of run.relics) {
       const d = G.RELICS[r.id]; if (!d) continue;
       const live = G.relicLive(r, run) || {}, c = r.c || 0, wait = d.timer > 0 && c < d.timer;
       let cls = 'good', note = live.now ? 'Now: ' + live.now : '';
       if (d.kind === 'pact') { if (wait) cls = 'bad'; else note = 'Fulfilled'; }
-      else if (note.indexOf('Now: -') === 0) cls = 'ev';
+      else if (live.neg) cls = 'ev';
       add('relic', 'relic:' + r.id, cls, ia ? ia.relicImg(r.id, 40, 'efi') : glyph('relic'), d.name, d.desc, wait ? stg(d.timer - c) : '', wait ? c / d.timer : null, note);
     }
     // wounds that stay until treated
     for (const u of run.roster) {
       const w = [];
-      for (const a of u.affl || []) { const f = G.AFFLICTIONS[a]; if (f) w.push(f.name + ': ' + f.desc); }
-      if (u.scar > 0.005) w.push('Scars: -' + pct(u.scar) + ' max health');
+      for (const a of u.affl || []) { const f = G.AFFLICTIONS[a]; if (f) w.push(f.name + ': ' + H.statIcons(f.desc)); }
+      if (u.scar > 0.005) w.push(G.icon('drop', 'ii') + '-' + pct(u.scar));
       if (w.length) add('wound', 'unit:' + u.id, 'bad', who(u), u.name + ' <small>' + u.def.name + '</small>', w.join('<br>'));
     }
     let h = '';

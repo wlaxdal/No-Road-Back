@@ -20,7 +20,7 @@
   // ---------------- Tier 1: Common ----------------
   def('militia', { name: 'Militia', tier: 1, cost: 28, role: 'melee', hp: 72, dmg: 8, cd: 1.0, speed: 62, armor: 5, r: 10, mass: 1,
     shape: 'sword', color: '#9fb0c0', pack: { per: 0.04, max: 0.4 },
-    desc: 'Cheap, steady infantry.', adesc: 'Shoulder to Shoulder: +4% damage for every other soldier in the squad (max +40%).' });
+    desc: 'Cheap, steady infantry.', adesc: 'Shoulder to Shoulder: +4% attack damage for every other soldier in the squad (max +40%).' });
   def('spearman', { name: 'Spearman', tier: 1, cost: 36, role: 'melee', hp: 78, dmg: 11, cd: 1.3, reach: 26, speed: 58, armor: 8, r: 10, mass: 1.1,
     shape: 'spear', color: '#b5a67a', antiLarge: 1.6, brace: true,
     desc: 'Long reach lets him strike from behind the first rank.', adesc: 'Brace: breaks enemy charges on contact and deals +60% damage to large foes and riders.' });
@@ -67,7 +67,7 @@
     desc: 'Unarmored and furious. Every swing cleaves.', adesc: 'Frenzy: attacks up to 100% faster as his health drops. Attacks hit all enemies around the target.' });
   def('rogue', { name: 'Rogue', tier: 2, cost: 70, role: 'skirm', hp: 66, dmg: 12, cd: 0.8, speed: 88, armor: 0, r: 9.5, mass: 0.9,
     shape: 'dagger', color: '#7d6a8f', prefer: 'busy', abil: { id: 'backstab', cd: 6, crit: 2.5, flank: 1.6 },
-    desc: 'Fights dirty: works around the melee and knifes whoever is looking the other way.', adesc: 'Backstab: a vicious strike for 250% damage - 400% if the victim is busy fighting someone else.' });
+    desc: 'Fights dirty: works around the melee and knifes whoever is looking the other way.', adesc: 'Backstab: a vicious strike for 250% attack damage - 400% if the victim is busy fighting someone else.' });
   def('pyromancer', { name: 'Pyromancer', tier: 2, cost: 85, role: 'caster', hp: 50, dmg: 10, cd: 1.6, range: 235, speed: 54, armor: 0, r: 9.5, mass: 0.9, dtype: 'magic',
     shape: 'staff', color: '#ee7a3a', proj: { kind: 'fire', speed: 420 }, abil: { id: 'fireball', cd: 6.5, dmg: 26, aoe: 62, burn: [5, 3], range: 260 },
     desc: 'Burns clustered enemies to cinders.', adesc: 'Fireball: explodes in an area and sets enemies ablaze.' });
@@ -143,7 +143,7 @@
 
   // ---------------- Tier 4: Epic ----------------
   def('cataphract', { tier: 4, name: 'Cataphract', cost: 275, role: 'cav', hp: 400, dmg: 30, cd: 1.3, speed: 90, armor: 55, r: 14, mass: 4.5, shape: 'lance', color: '#b8a050', immune: ['knock'], tags: ['cav'], abil: { id: 'charge', cd: 8, speed: 430, dist: 340, mul: 2.8, knock: 340, min: 90, max: 420 },
-    desc: 'Horse and rider in one coat of scale. Nothing in the way stays in the way.', adesc: 'Charge: rides through the enemy line for 280% damage. Cannot be knocked back.' });
+    desc: 'Horse and rider in one coat of scale. Nothing in the way stays in the way.', adesc: 'Charge: rides through the enemy line for 280% attack damage. Cannot be knocked back.' });
   def('mammoth', { tier: 4, name: 'War Mammoth', cost: 310, role: 'cav', hp: 760, dmg: 38, cd: 1.7, speed: 70, armor: 25, r: 26, mass: 11, wide: true, shape: 'beast', color: '#7a5a42', cleave: 40, onHit: { knock: 220 }, immune: ['knock', 'fear'], tags: ['beast', 'large', 'cav'], abil: { id: 'charge', cd: 11, speed: 330, dist: 300, mul: 2.2, knock: 380, min: 80, max: 380 },
     desc: 'The northmen ride them. The road shakes.', adesc: 'Trample: charges through the enemy line, hurling aside everything it touches. Cleaves.' });
   def('stormgiant', { tier: 4, name: 'Storm Giant', cost: 310, role: 'caster', hp: 520, dmg: 30, cd: 1.8, range: 260, speed: 50, armor: 15, r: 24, mass: 9, wide: true, dtype: 'magic', shape: 'giant', color: '#6a8ad8', proj: { kind: 'spark', speed: 640 }, tags: ['large'], abil: { id: 'chain', cd: 6, dmg: 44, n: 6, jump: 150, fall: 0.88, range: 290 },
@@ -153,7 +153,7 @@
   def('plaguedoctor', { tier: 4, name: 'Plague Doctor', cost: 260, role: 'ranged', hp: 96, dmg: 14, cd: 1.6, range: 230, speed: 56, armor: 0, r: 9.5, mass: 0.9, shape: 'bomb', color: '#5a7a4a', proj: { kind: 'bomb', speed: 300, lob: true, aoe: 40, poison: [6, 4] }, abil: { id: 'acid', cd: 8, aoe: 85, dur: 6, vuln: 1.3, dmg: 20, poison: [9, 5], range: 260 },
     desc: 'He knows exactly what is in the flasks. That is the worrying part.', adesc: 'Miasma: a bursting flask that poisons an area and makes its victims take 30% more damage for 6s.' });
   def('valkyrie', { tier: 4, name: 'Valkyrie', cost: 285, role: 'skirm', hp: 240, dmg: 28, cd: 0.9, speed: 120, armor: 20, r: 12, mass: 1.6, flying: true, shape: 'wing', color: '#e8d8a0', prefer: 'back', abil: { id: 'dive', cd: 7, mul: 2.2, aoe: 50, stun: 0.6, range: 420, knock: 120 },
-    desc: 'Chooses who falls. Mostly archers.', adesc: 'Flying. Skyfall: drops onto a distant marksman or caster for 220% damage.' });
+    desc: 'Chooses who falls. Mostly archers.', adesc: 'Flying. Skyfall: drops onto a distant marksman or caster for 220% attack damage.' });
   def('thornguard', { tier: 4, name: 'Thornguard', cost: 270, role: 'tank', hp: 420, dmg: 16, cd: 1.3, speed: 50, armor: 40, r: 11.5, mass: 2.6, shape: 'shield', color: '#4a7a3a', thorns: 0.4, immune: ['knock'], abil: { id: 'shieldwall', cd: 10, dur: 4, r: 130, taunt: 3.5 },
     desc: 'Armour grown, not forged. Striking it is a mistake.', adesc: 'Thorns: returns 40% of melee damage to the attacker. Shield Wall: taunts nearby enemies and takes 60% less damage for 4s.' });
   def('griffin', { name: 'Griffin Rider', tier: 4, cost: 280, role: 'cav', hp: 265, dmg: 30, cd: 1.2, speed: 122, armor: 20, r: 16, mass: 3, flying: true,
@@ -174,7 +174,7 @@
     desc: 'Feeds on the slaughter.', adesc: 'Heals for 25% of damage dealt. Blood Rage: spends 10% health for a burst of speed and power.' });
   def('shadowblade', { name: 'Shadowblade', tier: 4, cost: 250, role: 'skirm', hp: 112, dmg: 30, cd: 0.8, speed: 100, armor: 5, r: 9.5, mass: 0.9, dodge: 0.15,
     shape: 'dagger', color: '#4a4466', prefer: 'weak', abil: { id: 'backstab', cd: 6, crit: 3, exec: 0.35, reset: true },
-    desc: 'Finishes what others start.', adesc: 'Hunts the weakest enemy in reach. Execute: strikes for triple damage, doubled against enemies below 35% health. A kill readies it again at once.' });
+    desc: 'Finishes what others start.', adesc: 'Hunts the weakest enemy in reach. Execute: strikes for triple attack damage, doubled against enemies below 35% health. A kill readies it again at once.' });
   def('priestess', { name: 'High Priestess', tier: 4, cost: 300, role: 'support', hp: 112, dmg: 12, cd: 1.4, range: 220, speed: 56, armor: 5, r: 10, mass: 0.9, dtype: 'magic',
     shape: 'holy', color: '#fff2c4', proj: { kind: 'holy', speed: 520 }, resurrect: true, abil: { id: 'chainheal', cd: 4, amt: 34, n: 3, range: 240 },
     desc: 'Death itself hesitates in her presence.', adesc: 'Chain Heal: heals 3 wounded allies. Intercession: once per battle, an ally who would die is saved instead.' });
@@ -235,7 +235,7 @@
   def('oracle', { tier: 5, name: 'Oracle', cost: 560, role: 'support', hp: 280, dmg: 14, cd: 1.4, range: 240, speed: 56, armor: 5, r: 10, mass: 0.9, dtype: 'magic', shape: 'holy', color: '#e0c8ff', proj: { kind: 'holy', speed: 520 }, abils: [{ id: 'chainheal', cd: 3.5, amt: 46, n: 4, range: 260 }, { id: 'timewarp', cd: 14, r: 150, dur: 5, slow: 0.5, haste: 1.35, range: 300 }],
     desc: 'Saw this battle years ago. Says it goes well, mostly.', adesc: 'Chain Heal: leaps between 4 hurt allies. Foresight: slows enemies and hastens allies in an area.' });
   def('deadeye', { tier: 5, name: 'Deadeye', cost: 540, role: 'ranged', hp: 240, dmg: 48, cd: 1.5, range: 400, speed: 62, armor: 5, r: 10, mass: 0.9, crit: 0.3, shape: 'bow', color: '#3a6a5a', proj: { kind: 'arrow', speed: 800, pierce: 2, apierce: 0.5 }, abil: { id: 'aimed', cd: 4, mul: 4.5, range: 520 },
-    desc: 'One arrow, one name crossed off.', adesc: 'Arrows pass through three enemies and half their armor. Kill Shot: 450% damage to the most dangerous enemy in sight.' });
+    desc: 'One arrow, one name crossed off.', adesc: 'Arrows pass through three enemies and half their armor. Kill Shot: 450% attack damage to the most dangerous enemy in sight.' });
   def('juggernaut', { tier: 5, name: 'Juggernaut', cost: 550, role: 'tank', hp: 950, dmg: 30, cd: 1.3, speed: 48, armor: 75, r: 12, mass: 5, shape: 'hammer', color: '#6a6e7a', immune: ['stun', 'knock', 'fear'], abil: { id: 'slam', cd: 7, r: 100, mul: 1.4, stun: 1.4, knock: 120 },
     desc: 'Somewhere inside all that iron there is said to be a dwarf.', adesc: 'Cannot be stunned, frightened or moved. Hammerfall: stuns everything around for 1.4s.' });
   def('voidmagus', { tier: 5, name: 'Void Magus', cost: 580, role: 'caster', hp: 250, dmg: 24, cd: 1.4, range: 280, speed: 54, armor: 0, r: 10, mass: 0.9, dtype: 'magic', shape: 'staff', color: '#7a3ac8', proj: { kind: 'arcane', speed: 520 }, abil: { id: 'vortex', cd: 11, range: 320, r: 120, dmg: 90, pull: 260, delay: 0.9 },
@@ -255,8 +255,8 @@
     abils: [{ id: 'tongue', cd: 4, range: 380, dmg: 110, text: 'Drags a distant enemy - by choice a marksman or caster - out of its line and into the Leviathan\'s jaws.' }, { id: 'slam', cd: 8, r: 130, mul: 1.3, stun: 1.5, knock: 300, name: 'Belly Flop' }],
     desc: 'The swamp is not a place. It is an animal, and this is its mouth.', adesc: 'Regenerates. Tongue Lash: drags enemy marksmen and casters into its jaws. Belly Flop: stuns and scatters everything around it.' });
   def('unseen', { tier: 6, name: 'The Unseen', cost: 1150, role: 'skirm', hp: 800, dmg: 85, cd: 0.6, speed: 120, armor: 20, r: 11.5, mass: 1.4, dodge: 0.4, crit: 0.3, shape: 'dagger', color: '#1e1c2a', prefer: 'back',
-    abils: [{ id: 'dive', cd: 6, mul: 2.5, aoe: 40, stun: 1.2, range: 460, knock: 0, name: 'Shadowstep', text: 'Vanishes, and reappears on a distant marksman or caster: 250% damage and a 1.2s stun.' }, { id: 'backstab', cd: 5, crit: 3, flank: 1.5 }],
-    desc: 'There is no record of this soldier. There is a record of the gaps.', adesc: 'Dodges 40% of attacks and hunts the enemy rear. Shadowstep: appears on a distant marksman or caster. Backstab: triple damage, more if the victim is busy.' });
+    abils: [{ id: 'dive', cd: 6, mul: 2.5, aoe: 40, stun: 1.2, range: 460, knock: 0, name: 'Shadowstep', text: 'Vanishes, and reappears on a distant marksman or caster: 250% attack damage and a 1.2s stun.' }, { id: 'backstab', cd: 5, crit: 3, flank: 1.5 }],
+    desc: 'There is no record of this soldier. There is a record of the gaps.', adesc: 'Dodges 40% of attacks and hunts the enemy rear. Shadowstep: appears on a distant marksman or caster. Backstab: triple attack damage, more if the victim is busy.' });
   def('winterqueen', { tier: 6, name: 'Rime Empress', cost: 1200, role: 'caster', hp: 700, dmg: 46, cd: 1.1, range: 290, speed: 70, armor: 15, r: 12, mass: 1.2, flying: true, dtype: 'magic', shape: 'staff', color: '#a8d8f0', proj: { kind: 'ice', speed: 520 }, onHit: { slow: [0.4, 2] }, immune: ['fear'],
     abils: [{ id: 'frost', cd: 6, dmg: 110, aoe: 140, slow: [0.7, 4], range: 320, name: 'Blizzard', text: 'A storm of ice on a wide area: heavy damage, and everything in it is slowed 70% for 4s.' }, { id: 'prison', cd: 10, n: 4, dur: 3.5, name: 'Ice Tomb', text: 'Freezes 4 enemies solid: held fast for 3.5s, and silenced.' }],
     desc: 'She did not conquer the north. It simply stopped moving when she arrived.', adesc: 'Flying. Her bolts slow. Blizzard: a wide storm that slows by 70%. Ice Tomb: freezes 4 enemies in place.' });
@@ -265,10 +265,10 @@
     desc: 'Sailors drowned to hear her. Soldiers are easier.', adesc: 'Beguile: the most dangerous enemy in reach fights for you for 6s. Siren Song: nearby allies attack 40% faster and hit 25% harder.' });
   def('palerider', { tier: 6, name: 'Pale Rider', cost: 1250, role: 'cav', hp: 1400, dmg: 80, cd: 1.1, speed: 112, armor: 50, r: 15, mass: 6, lifesteal: 0.15, shape: 'lance', color: '#e8e8dc', immune: ['knock', 'fear'], tags: ['cav'],
     abils: [{ id: 'charge', cd: 6, speed: 460, dist: 380, mul: 3.2, knock: 360, min: 90, max: 460 }, { id: 'warcry', cd: 10, r: 170, fear: 2.5, might: 1.2, dur: 5, name: 'Dread' }],
-    desc: 'The fourth horseman. The other three sent their regrets.', adesc: 'Heals for 15% of the damage dealt. Charge: 320% damage through a whole line. Dread: terrifies nearby enemies; allies hit harder.' });
+    desc: 'The fourth horseman. The other three sent their regrets.', adesc: 'Heals for 15% of the damage dealt. Charge: 320% attack damage through a whole line. Dread: terrifies nearby enemies; allies hit harder.' });
   def('lastguard', { tier: 6, name: 'The Last Guard', cost: 1150, role: 'tank', hp: 1800, dmg: 64, cd: 1.1, speed: 56, armor: 70, r: 12.5, mass: 5, shape: 'shield', color: '#8a8a98', cleave: 24, avenge: { dmg: 0.2, as: 0.12, max: 8 }, immune: ['knock', 'stun', 'fear'],
     abil: { id: 'shieldwall', cd: 9, dur: 5, r: 160, taunt: 4 },
-    desc: 'Has outlived every banner he ever served. He is tired of it.', adesc: 'Each time one of your soldiers falls in a battle he gains +20% damage and +12% attack speed (up to 8 times). Taunts nearby enemies.' });
+    desc: 'Has outlived every banner he ever served. He is tired of it.', adesc: 'Each time one of your soldiers falls in a battle he gains +20% attack damage and +12% attack speed (up to 8 times). Taunts nearby enemies.' });
   def('goldking', { tier: 6, name: 'The Gilded King', cost: 1300, role: 'ranged', hp: 900, dmg: 44, cd: 1.0, range: 250, speed: 56, armor: 30, r: 11, mass: 1.6, shape: 'holy', color: '#f0c040', proj: { kind: 'shot', speed: 760 }, income: 20, pierce: 1,
     abil: { id: 'mark', cd: 7, range: 360, vuln: 1.5, dur: 7, name: 'Bounty', text: 'Puts a price on the strongest enemy in reach: it takes 50% more damage from every source for 7s.' },
     desc: 'He does not fight wars. He buys them, and keeps the change.', adesc: 'Earns 20 gold after every battle. Bounty: the strongest enemy in reach takes 50% more damage for 7s.' });

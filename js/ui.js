@@ -15,8 +15,16 @@
   // a unit's portrait where it has a drawn figure, else its colour
   const face = function (id, px) { return (G.Portrait && G.Portrait.icon(id, px)) || (G.Fig ? G.Fig.icon(id, px) : ''); };      // the portrait; failing that, the figure seen from above
   const ic = function (d, px) { const src = d && d.id ? face(d.id, px || 22) : ''; return src ? '<img class="uic" alt="" style="width:' + (px || 22) + 'px;height:' + (px || 22) + 'px" src="' + src + '">' : dot(d && d.color ? d.color : '#888'); };
-  const kv = function (k, v) { return '<div><b>' + k + '</b>' + v + '</div>'; };
+  // a figure on the squad screen: its picture (the name shows on hover), then its value
+  const kv = function (p, v, t) { return '<div title="' + t + '"><b>' + G.icon(p) + '</b>' + v + '</div>'; };
   const cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+  // a stat moved by some percent, as its picture and the number: "-30% movement speed" -> boot -30% (wounds, blessings)
+  const STAT_IC = { 'attack damage': 'swords', 'attack speed': 'bolt', 'max health': 'heart', health: 'heart', 'movement speed': 'boot', 'move speed': 'boot', 'ability cooldowns': 'hourglass' };
+  const statIcons = function (t) {
+    return String(t).replace(/([+-]\d+%) (attack damage|attack speed|max health|movement speed|move speed|ability cooldowns|health)\b/g, function (m, n, k) { return G.icon(STAT_IC[k], 'ii') + n; });
+  };
+  // what an ability draws on, as a picture: swords for attack damage, a spark for spell power
+  const usesIcon = function (k) { return G.icon(k === 'spell power' ? 'spark' : 'swords', 'ii ut'); };
 
   // why an item cannot be used right now (see Game.itemBlock)
   const MKEYS = ['atk', 'abil', 'dot', 'oth'];
@@ -49,12 +57,18 @@
     for (const a of u.affl) p.push('<span class="bad">' + G.AFFLICTIONS[a].name + '</span>');
     return p.join(' &middot; ');
   }
+  // what a soldier's abilities draw on (see G.ABIL_USES): spell power shows on cards only for those who have a spell
+  function usesSpell(d) { return d.abils.some(function (a) { return G.ABIL_USES[a.id] === 'spell power'; }); }
+  function abilTags(d) {
+    const p = [];
+    for (const a of d.abils) { const k = G.ABIL_USES[a.id]; if (k) p.push(G.abilInfo(a).name + ' ' + usesIcon(k)); }
+    return p.length ? '<div class="s">' + p.join(', ') + '</div>' : '';
+  }
+  // a recruit's figures on its card at a stop, as pictures: health, attack damage, attack every, armor, range or melee
   function defStats(d, lvl) {
-    const m = 1 + 0.2 * ((lvl || 1) - 1);
-    const p = ['HP ' + Math.round(d.hp * m), 'Dmg ' + Math.round(d.dmg * m) + ' / ' + d.cd + 's'];
-    if (d.armor) p.push('Armor ' + d.armor);
-    p.push(d.range > 60 ? 'Range ' + d.range : 'Melee');
-    return p.join(' &middot; ');
+    const m = 1 + 0.2 * ((lvl || 1) - 1), s = function (k, v) { return '<span class="ds">' + G.icon(k, 'ii') + v + '</span>'; };
+    return s('heart', Math.round(d.hp * m)) + s('swords', Math.round(d.dmg * m)) + s('hourglass', d.cd + 's') + (d.armor ? s('shield', d.armor) : '') +
+      (d.range > 60 ? s('arrow', d.range) : s('dagger', 'melee'));
   }
 
   // ---- what a unit is and does, in words (shared by the hover tooltip and the squad screen)
@@ -69,6 +83,16 @@
     if (o.afflict) p.push(pct(o.afflict[1]) + ' chance of ' + G.AFFLICTIONS[o.afflict[0]].name + ' (' + G.AFFLICTIONS[o.afflict[0]].desc + ')');
     if (o.vuln) p.push('target takes +' + pct(o.vuln[0] - 1) + ' damage for ' + sec(o.vuln[1]));
     return p.join('; ');
+  }
+  // the picture for what a blow does, on a card's on-hit line: [glyph, colour if not its usual one]
+  function hitIcon(o) {
+    return o.burn ? ['flame'] : o.poison ? ['drop', '#9ad36f'] : o.slow ? ['snow'] : o.stun ? ['star'] : o.rot ? ['drop'] : o.afflict ? ['skull'] : o.knock ? ['arrow', '#d8d0c0'] : ['swords'];
+  }
+  // one line under a card's abilities: "Label: what it does", or for a blow, its picture and a few words ("Burns 3s")
+  function traitLine(t) {
+    if (!t[2]) return '<div><b>' + t[0] + '</b>: ' + t[1] + '</div>';
+    const s = statIcons(t[1].replace(/(burns|poisons) for /g, '$1 '));
+    return '<div class="hit">' + G.icon(t[2][0], 'ii', t[2][1] || G.ICON_TINT[t[2][0]]) + cap(s) + '</div>';
   }
   function auraText(a) {
     const p = [];
@@ -102,8 +126,8 @@
     if (d.vsTag) t.push(['Bane', Object.keys(d.vsTag).map(function (k) { return '+' + pct(d.vsTag[k] - 1) + ' vs ' + (k === 'summon' ? 'summoned' : k); }).join(', ')]);
     if (d.riposte) t.push(['Riposte', pct(d.riposte) + ' chance to strike back in melee']);
     if (d.frenzy) t.push(['Frenzy', 'faster the more it is hurt (up to +' + pct(d.frenzy) + ')']);
-    if (d.pack) t.push(['Shoulder to shoulder', '+' + pct(d.pack.per) + ' damage per other soldier (max +' + pct(d.pack.max) + ')']);
-    if (d.avenge) t.push(['Take up the sword', '+' + pct(d.avenge.dmg) + ' damage, +' + pct(d.avenge.as) + ' attack speed per ally fallen this battle' + (u.avN ? ' (now ' + u.avN + '/' + d.avenge.max + ')' : ' (max ' + d.avenge.max + ')')]);
+    if (d.pack) t.push(['Shoulder to shoulder', '+' + pct(d.pack.per) + ' attack damage per other soldier (max +' + pct(d.pack.max) + ')']);
+    if (d.avenge) t.push(['Take up the sword', '+' + pct(d.avenge.dmg) + ' attack damage, +' + pct(d.avenge.as) + ' attack speed per ally fallen this battle' + (u.avN ? ' (now ' + u.avN + '/' + d.avenge.max + ')' : ' (max ' + d.avenge.max + ')')]);
     if (d.income) t.push(['Requisition', '+' + d.income + ' gold after each battle']);
     if (d.grow) t.push(['Promising', 'becomes a ' + G.UNITS[d.grow.into].name + ' after ' + d.grow.legs + ' roads' + (u.team === 0 && !u.summon ? ' (' + Math.max(0, d.grow.legs - u.grown) + ' left)' : '')]);
     if (d.resurrect) t.push(['Intercession', 'once a battle, saves a dying ally']);
@@ -120,7 +144,7 @@
     }
     if (d.enrage) t.push(['Enrage', 'below ' + pct(d.enrage.at) + ' health, +' + pct(d.enrage.as - 1) + ' attack speed']);
     if (d.prefer && PREFER[d.prefer]) t.push(PREFER[d.prefer]);
-    if (u.onHit) for (const o of u.onHit) { const s = onHitText(o); if (s) t.push(['On hit', s]); }
+    if (u.onHit) for (const o of u.onHit) { const s = onHitText(o); if (s) t.push(['On hit', s, hitIcon(o)]); }
     if (u.auras) for (const a of u.auras) t.push(['Aura', auraText(a)]);
     if (u.immune && u.immune.length) t.push(['Immune to', u.immune.map(function (k) { return IMMUNE[k] || k; }).join(', ')]);
     return t;
@@ -149,37 +173,42 @@
     if (u.aArmor > 0) good('Shielded +' + Math.round(u.aArmor) + ' armor');
     return s;
   }
+  // a card's figures: a picture and a number for each common one (How to play has the key), a short word for the rare ones
   function statGrid(g, u) {
     const d = u.def, sim = g.sim;
-    const cell = function (k, v) { return '<div><span>' + k + '</span><b>' + v + '</b></div>'; };
+    const cell = function (k, v) { return '<div><span>' + (G.ICONS[k] ? G.icon(k) : k) + '</span><b>' + v + '</b></div>'; };
     const red = function (a) { return a > 0 ? ' <span class="dim">(-' + pct(1 - 100 / (100 + a)) + ')</span>' : ''; };
     let h = '<div class="tg">';
-    h += cell('Health', (u.down ? 0 : Math.min(Math.round(u.maxHp), Math.ceil(u.hp))) + ' / ' + Math.round(u.maxHp));
-    h += cell('Damage', d.dmg > 0 ? Math.round(u.dmg) + (d.dtype === 'magic' ? ' magic' : '') : '-');
-    h += cell('Attack every', d.dmg > 0 ? (d.cd / Math.max(0.1, sim.asEff(u))).toFixed(2) + 's' : '-');
-    h += cell(u.range > 60 ? 'Range' : 'Reach', u.range > 60 ? Math.round(u.range) : 'melee');
-    h += cell('Armor', Math.round(u.armor + (u.aArmor || 0)) + red(u.armor + (u.aArmor || 0)));
-    h += cell('Speed', Math.round(u.speed));
-    if (u.ward > 0) h += cell('Spell ward', Math.round(u.ward) + red(u.ward));
-    if (u.crit > 0) h += cell('Critical hits', pct(u.crit) + ' x2');
+    h += cell('heart', (u.down ? 0 : Math.min(Math.round(u.maxHp), Math.ceil(u.hp))) + '/' + Math.round(u.maxHp));
+    h += cell('swords', d.dmg > 0 ? Math.round(u.dmg) + (d.dtype === 'magic' ? ' magic' : '') : '-');
+    h += cell('hourglass', d.dmg > 0 ? (d.cd / Math.max(0.1, sim.asEff(u))).toFixed(2) + 's' : '-');
+    if (usesSpell(d)) h += cell('spark', pct(u.ap));
+    h += cell(u.range > 60 ? 'arrow' : 'dagger', u.range > 60 ? Math.round(u.range) : 'melee');
+    h += cell('shield', Math.round(u.armor + (u.aArmor || 0)) + red(u.armor + (u.aArmor || 0)));
+    h += cell('boot', Math.round(u.speed));
+    if (u.ward > 0) h += cell('Ward', Math.round(u.ward) + red(u.ward));
+    if (u.crit > 0) h += cell('Crit', pct(u.crit) + ' x2');
     if (u.dodge > 0) h += cell('Dodge', pct(u.dodge));
-    if (u.ls > 0) h += cell('Life steal', pct(u.ls));
+    if (u.ls > 0) h += cell('Lifesteal', pct(u.ls));
     if (u.thorns > 0) h += cell('Thorns', pct(u.thorns));
-    if (u.regen > 0) h += cell('Regeneration', (u.regen * 100).toFixed(1) + '%/s');
+    if (u.regen > 0) h += cell('Regen', (u.regen * 100).toFixed(1) + '%/s');
     return h + '</div>';
   }
-  function abilityLines(u, live) {
+  // A unit's abilities, one a line. With icons (the game's cards): "Volley [swords] 8s ✓", what it draws on as a picture and
+  // its cooldown, then a tick when ready or how long until it is. Without (the compendium): "Volley · attack damage (every 8s, ready)".
+  function abilityLines(u, live, icons) {
     const d = u.def;
     let h = '';
     for (let i = 0; i < d.abils.length; i++) {
       const a = d.abils[i], info = G.abilInfo(a);
       let when = '';
       if (a.cd) {
-        when = ' <em>(every ' + Math.round(a.cd * (u.acd || 1)) + 's';
-        if (live && !u.down) when += u.abT[i] > 0.05 ? ', ready in ' + Math.ceil(u.abT[i]) + 's' : ', ready';
-        when += ')</em>';
+        const every = Math.round(a.cd * (u.acd || 1)), wait = live && !u.down ? (u.abT[i] > 0.05 ? Math.ceil(u.abT[i]) : 0) : -1;
+        when = icons ? ' <em class="cd">' + every + 's' + (wait > 0 ? ' ' + G.icon('hourglass', 'ii') + wait + 's' : wait === 0 ? ' ' + G.icon('check', 'ii', '#9ad36f') : '') + '</em>' :
+          ' <em>(every ' + every + 's' + (wait > 0 ? ', ready in ' + wait + 's' : wait === 0 ? ', ready' : '') + ')</em>';
       }
-      h += '<div><b>' + info.name + '</b>' + when + (info.text ? ': ' + info.text : '') + '</div>';
+      const tag = info.uses && u.team === 0 ? (icons ? ' ' + usesIcon(info.uses) : ' <span class="dim">&middot; ' + info.uses + '</span>') : '';
+      h += '<div><b>' + info.name + '</b>' + tag + when + (info.text ? ': ' + info.text : '') + '</div>';
     }
     return h;
   }
@@ -201,22 +230,24 @@
     }
     let h = '<h4>' + ic(d, 34) + title + '</h4><div class="tsub" style="color:' + col + '">' + sub + '</div>' + (extra ? '<div class="trow">' + hpBar(u) + extra + '</div>' : hpBar(u)) + statGrid(g, u);
     const cond = conditions(u);
+    // wounds: scars as a drop of blood and how much max health they take (a skull once one more fall kills), afflictions
+    // with a picture for what they take
     if (!foe && !u.summon) {
-      if (u.scar > 0.005) cond.push('<span class="st bad">Scars -' + pct(u.scar) + ' max health' + (u.scar >= CFG.DOWN_SCAR ? ' &middot; dies if struck down' : '') + '</span>');
-      for (const a of u.affl) cond.push('<span class="st bad">' + G.AFFLICTIONS[a].name + ': ' + G.AFFLICTIONS[a].desc + '</span>');
+      if (u.scar > 0.005) cond.push('<span class="st bad">' + G.icon('drop', 'ii') + '-' + pct(u.scar) + (u.scar >= CFG.DOWN_SCAR ? ' &middot; ' + G.icon('skull', 'ii') + 'Grave' : '') + '</span>');
+      for (const a of u.affl) cond.push('<span class="st bad">' + G.AFFLICTIONS[a].name + ': ' + statIcons(G.AFFLICTIONS[a].desc) + '</span>');
       if (u.forge > 0) cond.push('<span class="st good">Tempered x' + u.forge + '</span>');
     }
     if (cond.length) h += '<div>' + cond.join('') + '</div>';
-    const ab = abilityLines(u, true), tr = traits(u);
+    const ab = abilityLines(u, true, true), tr = traits(u);
     if (ab || tr.length) {
       h += '<div class="ta">' + ab;
-      for (const t of tr) h += '<div><b>' + t[0] + '</b>: ' + t[1] + '</div>';
+      for (const t of tr) h += traitLine(t);
       h += '</div>';
     }
+    // the kills, as a skull and a number (the card is for deciding: its flavour is left to the compendium)
     if (!foe && !u.summon) {
-      h += '<div class="ta"><em>' + (u.forge ? 'Tempered ' + u.forge + 'x &middot; ' : '') + (u.kills || 0) + ' kills' + (u.temp ? ' &middot; leaves at the next stop' : '') + '</em></div>';
+      h += '<div class="ta"><em>' + (u.forge ? 'Tempered ' + u.forge + 'x &middot; ' : '') + G.icon('skull', 'ii') + (u.kills || 0) + (u.temp ? ' &middot; leaves at the next stop' : '') + '</em></div>';
     }
-    if (d.desc) h += '<div class="fl">' + d.desc + '</div>';
     return h;
   }
 
@@ -579,8 +610,8 @@
       if (kind === 'fx') return '<h4>In effect</h4><div>Click to see everything.</div>';
       if (kind === 'bless') {
         const b = g.run.bless || {}, p = [];
-        if (b.dmg) p.push('+' + pct(b.dmg) + ' damage'); if (b.hp) p.push('+' + pct(b.hp) + ' max health'); if (b.as) p.push('+' + pct(b.as) + ' attack speed'); if (b.acd) p.push('abilities recharge ' + pct(-b.acd) + ' faster');
-        return '<h4>Blessings</h4><div>All soldiers ' + p.join(', ') + '</div>';
+        if (b.dmg) p.push('+' + pct(b.dmg) + ' attack damage'); if (b.hp) p.push('+' + pct(b.hp) + ' max health'); if (b.as) p.push('+' + pct(b.as) + ' attack speed'); if (b.acd) p.push('-' + pct(-b.acd) + ' ability cooldowns');
+        return '<h4>Blessings</h4><div>All ' + statIcons(p.join(' ')) + '</div>';
       }
       if (kind === 'gold') {
         const o = g.run[id]; if (!o) return '';
@@ -701,5 +732,5 @@
   };
 
   G.UI = UI;
-  G.uih = { $: $, TC: TC, pct: pct, coin: coin, itemCard: itemCard, dot: dot, ic: ic, kv: kv, hpBar: hpBar, unitName: unitName, woes: woes, defStats: defStats, traits: traits, abilityLines: abilityLines, conditions: conditions, WHY: WHY };
+  G.uih = { abilTags: abilTags, usesSpell: usesSpell, $: $, TC: TC, pct: pct, coin: coin, itemCard: itemCard, dot: dot, ic: ic, kv: kv, hpBar: hpBar, unitName: unitName, woes: woes, defStats: defStats, traits: traits, traitLine: traitLine, abilityLines: abilityLines, conditions: conditions, statIcons: statIcons, WHY: WHY };
 })(typeof window !== 'undefined' ? window : globalThis);

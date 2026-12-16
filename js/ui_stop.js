@@ -142,12 +142,12 @@
   };
   // what each kind of stop does, as a badge on its signpost: c badge colour, t text colour, p picture, s what the note says
   const DOES = {
-    healer: { c: '#b8383a', t: '#ff9a94', s: 'Mends 40% of scars. Cures afflictions.', p: 'cross' },
-    shrine: { c: '#2a8a84', t: '#7fe0d8', s: 'A blessing to win.', p: 'star' },
-    camp: { c: '#cc561c', t: '#ffb07a', s: 'One rest: eat, drill or meditate.', p: 'flame' },
-    altar: { c: '#5a3a94', t: '#c0a0f4', s: 'Swear a pact: suffer now, gain later.', p: 'drop' },
-    lair: { c: '#4a4038', t: '#e0d6c4', s: 'Fight a beast for its hoard.', p: 'swords' },
-    moneylender: { c: '#3d8a48', t: '#9ce0a4', s: 'Invest or borrow gold.', p: 'coin' },
+    healer: { c: '#b8383a', t: '#ff9a94', s: 'Mends scars and afflictions', p: 'cross' },
+    shrine: { c: '#2a8a84', t: '#7fe0d8', s: 'Blessing', p: 'star' },
+    camp: { c: '#cc561c', t: '#ffb07a', s: 'Eat, drill or meditate', p: 'flame' },
+    altar: { c: '#5a3a94', t: '#c0a0f4', s: 'Pacts', p: 'drop' },
+    lair: { c: '#4a4038', t: '#e0d6c4', s: 'A beast and its hoard', p: 'swords' },
+    moneylender: { c: '#3d8a48', t: '#9ce0a4', s: 'Invest or borrow', p: 'coin' },
     boss: { c: '#a02a22', t: '#ff9a94', s: 'A battle to the death.', p: 'skull' },
     unknown: { c: '#6a6258', t: '#d8d0c0', s: '', p: 'question' },
   };
@@ -161,6 +161,21 @@
   const tile = function (pic, tag, n) { return pic + (n > 1 ? '<i class="n">&times;' + n + '</i>' : '') + (tag ? '<span class="pr">' + tag + '</span>' : ''); };
   const gl = function (pic, col, cls) { col = col || (!cls && G.ICON_TINT[pic]) || ''; return '<em class="gl' + (cls ? ' ' + cls : '') + '"' + (col ? ' style="color:' + col + '"' : '') + '>' + (G.ICONS[pic] ? G.icon(pic) : pic) + '</em>'; };
   const act = function (pic, name, sub) { return (pic.charAt(0) === '<' ? pic : gl(pic)) + '<span class="at"><b>' + name + '</b>' + (sub ? '<i>' + sub + '</i>' : '') + '</span>'; };
+  // one line of what a choice at a stop gives or costs, short, with a picture for the stat or the loss:
+  // "+3% max health, all soldiers, permanent" -> [heart] All +3% max health; "Bran the Archer dies (cheapest)" -> [skull] Bran dies
+  const STAT = { 'attack damage': 'swords', 'attack speed': 'bolt', 'max health': 'heart', health: 'heart', 'ability cooldowns': 'hourglass', armor: 'shield', gold: 'coin', renown: 'star', 'squad capacity': 'person' };
+  const line = function (t) {
+    let s = String(t), all = '', m;
+    if (s.indexOf('<') >= 0) return s;
+    if (/, all soldiers, permanent$/.test(s)) { s = s.replace(/, all soldiers, permanent$/, ''); all = 'All '; }
+    else s = s.replace(/, permanent$/, '');
+    if ((m = /^All scarred: (.+)$/.exec(s))) return G.icon('drop', 'ii') + 'All ' + m[1];
+    if ((m = /^(\d+) soldiers scarred: (.+)$/.exec(s))) return G.icon('drop', 'ii') + m[1] + ' soldiers ' + m[2];
+    if ((m = /^(.+?) the .+ dies \(cheapest\)$/.exec(s))) return G.icon('skull', 'ii') + m[1] + ' dies';
+    if (s === 'Your cheapest soldier dies') return G.icon('skull', 'ii') + 'Cheapest dies';
+    if ((m = /^[+-]\d+%? (attack damage|attack speed|max health|ability cooldowns|health|gold|renown|armor|squad capacity)\b/.exec(s))) return G.icon(STAT[m[1]], 'ii') + all + s;
+    return all + s;
+  };
   const price = function (n, can) { return '<span class="g' + (can ? '' : ' no') + '"><i class="coin"></i>' + n + '</span>'; };
 
   // a stop's offers arrive once, then float and glow on through every redraw a click makes: --el is how long they
@@ -198,7 +213,7 @@
     const g = this.g, run = g.run, self = this;
     if (g.state !== 'poi' || !run) return;
     // everything an option does, on its button: what is gained, what it costs in blood, what it costs in gold
-    const fx = function (good, bad, cost) { return (good ? '<span class="pos">' + good + '</span>' : '') + (bad ? '<span class="neg">' + bad + '</span>' : '') + (cost ? '<span class="neg">' + price(cost, run.gold >= cost) + '</span>' : ''); };
+    const fx = function (good, bad, cost) { return (good ? '<span class="pos">' + line(good) + '</span>' : '') + (bad ? '<span class="neg">' + line(bad) + '</span>' : '') + (cost ? '<span class="neg">' + price(cost, run.gold >= cost) + '</span>' : ''); };
     if (g.syncRoads()) g.save();
     const p = g.panels[0] || null, roads = g.fight ? null : g.roads, m = g.fight ? null : g.muster;      // no road out once a fight has been picked
     const items = this.stopItems = {};
@@ -252,7 +267,7 @@
         if (!p.used) {
           okind = 'camp';
           const camp = function (k, pic, name, text, snd) {
-            opts += fb('camp' + k, 'act', act(pic, name, fx({ eat: '+3% max health, all soldiers, permanent', drill: '+3% attack speed, all soldiers, permanent', meditate: 'Abilities recharge 3% faster, all soldiers, permanent' }[k])), { pop: '<h4>' + name + '</h4><p>' + text + '</p><div class="s">One rest per camp.</div>', go: name.toLowerCase(), act: function () { self.did(g.campAction(p, k), snd); } });
+            opts += fb('camp' + k, 'act', act(pic, name, fx({ eat: '+3% max health, all soldiers, permanent', drill: '+3% attack speed, all soldiers, permanent', meditate: '-3% ability cooldowns, all soldiers, permanent' }[k])), { pop: '<h4>' + name + '</h4><p>' + text + '</p><div class="s">One rest per camp.</div>', go: name.toLowerCase(), act: function () { self.did(g.campAction(p, k), snd); } });
           };
           camp('eat', 'heart', 'Eat', 'A hot meal and a long sleep.', 'aheal');
           camp('drill', 'bolt', 'Drill', 'Drill until the arms ache.', 'levelup');
@@ -315,7 +330,7 @@
         if (o.sold) { row += '<div class="fb ware sold"></div>'; return; }
         const d = G.UNITS[o.unit], tc = TC(d.tier), can = run.gold >= o.price && !full, pf = face(o.unit, 92) || standing(o.unit);
         row += fb('u' + i, 'ware unit', tile('<img class="iic" alt="" style="width:46px;height:46px;--tc:' + tc + '" src="' + pf + '">', price(o.price, can)), {
-          pop: '<h4>' + d.name + '</h4><div class="k" style="color:' + tc + '">' + G.TIERS[d.tier].name + ' &middot; ' + G.ROLE_NAMES[d.role] + '</div><div class="s">' + defStats(d, o.level) + '</div><p>' + (d.adesc || d.desc) + '</p>',
+          pop: '<h4>' + d.name + '</h4><div class="k" style="color:' + tc + '">' + G.TIERS[d.tier].name + ' &middot; ' + G.ROLE_NAMES[d.role] + '</div><div class="s">' + defStats(d, o.level) + '</div>' + H.abilTags(d) + '<p>' + (d.adesc || d.desc) + '</p>',
           go: 'hire', cost: o.price, why: full ? 'Squad full.' : run.gold < o.price ? 'Not enough gold.' : '', dim: !can,
           act: function (el) { const r = el ? el.getBoundingClientRect() : null; if (self.did(g.buyUnit(m, i), 'ui_recruit')) self.flyHire(r, pf); },
         });
@@ -345,7 +360,7 @@
         const arrow = '<svg class="arw" viewBox="0 0 24 24" style="transform:rotate(' + turn + 'deg)"><path d="M12 2l8 9h-5v11H9V11H4z"/></svg>';
         signs += fb('road' + i, 'sign', (ia ? ia.poiImg(boss ? 'boss' : r.known ? r.poi : 'unknown', 50) : '') + '<span class="dgr">' + arrow + '<span class="dg" style="--dc:' + dc + '">' + pips + '</span></span>' + (sells ? '<i class="sell' + (SELLK[r.poi] ? ' ' + SELLK[r.poi] : '') + '">' + G.icon('flask') + '</i>' : '') + (rel ? (inv ? '<i class="invest">' + G.icon('leaf') + '</i>' : '<i class="relic">' + G.icon('gem') + '</i>') : '') + (hire ? '<i class="hire">' + G.icon('person') + '</i>' : '') + does, {
           pop: boss ? '<h4>' + r.bossName + '</h4><div class="k" style="color:' + dc + '">Lord of this land</div><p>Two warbands, then the lord. No halt between.</p><div class="s">Beyond: a sanctuary and a new land.</div>' :
-            '<h4>' + G.DANGER_NAME[r.danger] + '</h4><div class="k" style="color:' + dc + '">' + FOES[r.danger] + '</div><p>To <b>' + (r.known ? D.name : 'the unknown') + '</b></p>' + (r.known && dz && dz.s ? '<div class="s doesl" style="color:' + dz.t + '">' + dz.s + '</div>' : '') + (rel ? (inv ? '<div class="s doesl" style="color:#9ef0c8">Sells investments.</div>' : '<div class="s doesl" style="color:#cfa8fa">Sells relics.</div>') : ''),
+            '<h4>' + G.DANGER_NAME[r.danger] + '</h4><div class="k" style="color:' + dc + '" title="' + FOES[r.danger] + '"><span class="foes">' + '<i></i>'.repeat(r.danger + 1) + '</span></div><p>' + G.icon('arrow', 'ii') + '<b>' + (r.known ? D.name : 'Unknown') + '</b></p>' + (r.known && dz && dz.s ? '<div class="s doesl" style="color:' + dz.t + '">' + G.icon(dz.p, 'ii') + dz.s + '</div>' : '') + (rel ? (inv ? '<div class="s doesl" style="color:#9ef0c8">' + G.icon('leaf', 'ii') + 'Investments</div>' : '<div class="s doesl" style="color:#cfa8fa">' + G.icon('gem', 'ii') + 'Relics</div>') : ''),
           go: boss ? 'face them' : 'march', act: function () { self.takeRoad(i); },
         });
       });
@@ -363,7 +378,7 @@
     const sel = this.stopSel && items[this.stopSel];
     if (!sel) this.stopSel = null;
     else h += '<div class="pop">' + sel.pop + (sel.bare ? (sel.full ? '<div class="why">' + sel.full + '</div>' : '<div class="ipr">' + price(sel.cost, !sel.why) + '</div>') :
-      sel.why ? '<div class="why">' + sel.why + '</div>' : '<div class="go">' + (G.touch ? 'Tap' : 'Click') + ' again to ' + sel.go + (sel.cost != null ? coin(sel.cost) : '') + '</div>') + '</div>';
+      sel.why ? '<div class="why">' + sel.why + '</div>' : '<div class="go">' + sel.go.charAt(0).toUpperCase() + sel.go.slice(1) + (sel.cost != null ? coin(sel.cost) : '') + '</div>') + '</div>';
 
     const ov = this.el.overlay;
     // A stop is drawn again after every tap, purchase and change of post. Building it all afresh each time (every picture

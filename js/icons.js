@@ -43,6 +43,11 @@
     question: S('<path d="M8.4 8.6a3.8 3.8 0 1 1 5.9 3.2c-1.3.9-2.3 1.6-2.3 3.3"/>', 2.9) + '<circle cx="12" cy="19.6" r="1.8"/>',
     check: S('<path d="M4.5 12.5l5 5L19.5 6.5"/>', 3),
     dagger: '<path d="M11 1.8h2l.6 11.4h-3.2zM6.5 13.2h11v1.9h-11zM10.9 15.1h2.2v4.4h-2.2z"/><circle cx="12" cy="20.6" r="1.6"/>',
+    // a unit's card: a boot for speed, a spark for spell power
+    boot: '<path d="M7 2.5h6.2v9.3l5.6 2.2a3 3 0 0 1 1.9 2.8V19H6.2A3.2 3.2 0 0 1 3 15.8v-.6c0-.8.4-1.5 1.1-1.9L7 12V2.5z"/><path d="M3 20.4h17.7V22H3z"/>',
+    spark: '<path d="M11 3c.6 5.2 2.5 7.6 8.6 9.2-6.1 1.6-8 4-8.6 9.3-.6-5.3-2.5-7.7-8.6-9.3C8.5 10.6 10.4 8.2 11 3z"/><path d="M19.2 1.6l.6 2.2 2.2.6-2.2.6-.6 2.2-.6-2.2-2.2-.6 2.2-.6z"/>',
+    // the four corners of a screen: full screen
+    full: S('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>', 2.4),
   };
   // the colours the item texts give their little pictures (see data_items FX)
   const TINT = { heart: '#f08a7a', swords: '#f2b26a', shield: '#8fc2f2', bolt: '#f3d35a', snow: '#a9dcff', cross: '#9ad36f', flame: '#ff9a4a', hourglass: '#d2bd8e', skull: '#e8e0d0', star: '#f3c652',
