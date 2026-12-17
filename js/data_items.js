@@ -17,6 +17,27 @@
   };
   G.INJURIES = ['arm', 'limp', 'shaken'];   // possible results of a near-death blow
 
+  // ---- blessings: lasting gifts to every soldier, from the War Shrine and the campsite (run.bless) ----
+  // k: what it adds to; g: a figure for the whole squad (as some relics have), not each soldier's own. Then its picture,
+  // its words ("+8% attack damage") and the colour of the light it comes down in (stopfx.js).
+  G.BLESS = [
+    { k: 'dmg', ico: 'swords', w: 'attack damage', tint: 'amber' },
+    { k: 'as', ico: 'bolt', w: 'attack speed', tint: 'blue' },
+    { k: 'crit', ico: 'dagger', w: 'critical chance', tint: 'gold' },
+    { k: 'critDmg', ico: 'dagger', w: 'critical damage', tint: 'gold', g: 1 },
+    { k: 'ap', ico: 'spark', w: 'spell power', tint: 'violet' },
+    { k: 'acd', ico: 'hourglass', w: 'ability cooldowns', tint: 'sand' },
+    { k: 'ls', ico: 'heart', w: 'life steal', tint: 'crimson' },
+    { k: 'dotAmp', ico: 'flame', w: 'burn and poison', tint: 'ember', g: 1 },
+    { k: 'pierce', ico: 'shield', w: 'armor ignored', tint: 'steel', g: 1 },
+    { k: 'preyDmg', ico: 'lock', w: 'damage to disabled enemies', tint: 'green', g: 1 },
+    { k: 'hp', ico: 'heart', w: 'max health', tint: 'rose' },
+    { k: 'heal', ico: 'cross', w: 'healing', tint: 'white' },
+  ];
+  G.BLESS_OF = {}; for (const b of G.BLESS) G.BLESS_OF[b.k] = b;
+  // "+8% attack damage", "-5% ability cooldowns"
+  G.blessText = function (k, v) { return (v < 0 ? '-' : '+') + Math.round(Math.abs(v) * 100) + '% ' + G.BLESS_OF[k].w; };
+
   // ---- the satchel: things the squad carries and uses up ----
   // Every item can be used at any time on the march, in a fight or out of one. Most act on the whole squad (or the
   // whole enemy) at once; a target item works on one soldier: the one it is dropped on, or the one who needs it most.
@@ -34,15 +55,15 @@
   cons('aegis', { name: 'Aegis Scroll', use: 'battle', price: 45, w: 6, tag: 'Guard', dur: 6, boon: { taken: 0.5 }, desc: '-50% damage taken for 6s.' });
   cons('bloodwine', { name: 'Blood Wine', use: 'battle', price: 40, w: 6, tag: 'Leech', dur: 12, boon: { ls: 0.25 }, desc: 'Attacks heal 25% of the damage dealt, for 12s.' });
   cons('berserk', { name: 'Berserker Brew', use: 'battle', price: 35, w: 5, tag: 'Risk', dur: 10, boon: { dmg: 0.6, taken: 1.25 }, desc: '+60% damage, but +25% damage taken, for 10s.' });
-  cons('smoke', { name: 'Smoke Bomb', use: 'battle', price: 35, w: 6, tag: 'Evade', dur: 8, boon: { dodge: 0.45 }, desc: 'Soldiers dodge 45% of attacks for 8s.' });
   cons('salts', { name: 'Smelling Salts', use: 'battle', price: 45, w: 6, tag: 'Revive', desc: 'Soldiers struck down this fight rise at once, with 40% health and no new injury.' });
   cons('fireflask', { name: 'Fire Flasks', use: 'battle', price: 40, w: 7, tag: 'Burn', dur: 12, boon: { burn: 0.25 }, desc: 'For 12s every attack sets the foe alight for 4s, burning 25% of the hit each second.' });
   cons('frostbomb', { name: 'Frost Bomb', use: 'battle', price: 40, w: 6, tag: 'Chill', dur: 12, boon: { chill: 0.4 }, desc: 'For 12s every attack slows the foe 40% for 2.5s (champions and lords half as much).' });
   cons('thunder', { name: 'Thunder Rune', use: 'battle', price: 50, w: 5, tag: 'Area', desc: 'Stuns every enemy on the field for 3s (champions and lords less).' });
   cons('holywater', { name: 'Holy Water', use: 'battle', price: 40, w: 4, tag: 'Area', desc: 'Undead and demons on the field lose 28% health (lords 8%) and are stunned 2s.' });
   cons('bandage', { name: 'Bandages', use: 'camp', price: 26, w: 10, tag: 'Mend', target: true, desc: 'Fully mends one soldier\'s scars: the one you drop it on, or your most scarred.' });
-  cons('kit', { name: 'Surgeon\'s Kit', use: 'camp', price: 60, w: 5, tag: 'Mend', desc: 'Mends 40% of every soldier\'s scars.' });
-  cons('elixir', { name: 'Elixir of Purity', use: 'camp', price: 38, w: 7, tag: 'Cure', desc: 'Lifts one affliction from every soldier.' });
+  cons('kit', { name: 'Surgeon\'s Kit', use: 'camp', price: 120, w: 5, tag: 'Mend', desc: 'Fully mends every soldier\'s scars.' });
+  cons('elixir', { name: 'Elixir of Purity', use: 'camp', price: 26, w: 8, tag: 'Cure', target: true, desc: 'Lifts every affliction from one soldier: the one you drop it on, or your strongest afflicted soldier.' });
+  cons('purity', { name: 'Scroll of Purity', use: 'camp', price: 38, w: 6, tag: 'Cure', desc: 'Lifts one affliction from every soldier.' });
   // the same, said as briefly as it can be: the picture beside its name, then who it works on, what it does and for how
   // long. An item's card (in a shop, in the backpack) says only this, and its price where it is for sale.
   const FX = {
@@ -50,10 +71,10 @@
     ironbark: ['heart', 'All +4% health/s for 10s'], tonic: ['heart', 'One +4% health/s for 10s'],
     quickoil: ['bolt', 'All +40% attack speed, +25% move speed for 10s'], aegis: ['shield', 'All -50% damage taken for 6s'],
     bloodwine: ['heart', 'All attacks heal 25% of damage for 12s'], berserk: ['swords', 'All +60% damage, +25% taken for 10s'],
-    smoke: ['shield', 'All dodge +45% for 8s'], salts: ['cross', 'All downed rise at 40% health'],
+    salts: ['cross', 'All downed rise at 40% health'],
     fireflask: ['flame', 'All attacks burn 25%/s for 12s'], frostbomb: ['snow', 'All attacks slow 40% for 12s'],
     thunder: ['bolt', 'All foes stunned for 3s'], holywater: ['skull', 'Undead and demons -28% health, stunned for 2s'],
-    bandage: ['cross', 'One scars -100%'], kit: ['cross', 'All scars -40%'], elixir: ['cross', 'All -1 affliction'],
+    bandage: ['cross', 'One scars -100%'], kit: ['cross', 'All scars -100%'], elixir: ['cross', 'One cured of all afflictions'], purity: ['cross', 'All -1 affliction'],
   };
   for (const id in C) { const f = FX[id]; if (!f) throw new Error('item without a card line: ' + id); C[id].ico = f[0]; C[id].fx = f[1]; }
   // what an item is for - this is what its colour in the backpack and in shops says
@@ -64,7 +85,7 @@
   G.CAT_ORDER = ['off', 'def', 'other'];
   const CAT = {
     off: ['warhorn', 'quickoil', 'berserk', 'fireflask', 'frostbomb', 'thunder', 'holywater'],
-    def: ['draught', 'sip', 'ironbark', 'tonic', 'aegis', 'bloodwine', 'smoke', 'salts', 'bandage', 'kit', 'elixir'],
+    def: ['draught', 'sip', 'ironbark', 'tonic', 'aegis', 'bloodwine', 'salts', 'bandage', 'kit', 'elixir', 'purity'],
     sum: [], other: [],
   };
   for (const k in CAT) for (const id of CAT[k]) C[id].cat = k;

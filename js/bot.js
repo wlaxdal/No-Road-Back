@@ -54,7 +54,7 @@
       if (f < 0.45 && this.use('draught')) return;
       if (f < 0.6 && this.use('sip')) return;
       if (f < 0.7 && this.use('tonic')) return;
-      if (f < 0.5 && hard && this.any(['aegis', 'ironbark', 'smoke'])) return;
+      if (f < 0.5 && hard && this.any(['aegis', 'ironbark'])) return;
       if (!hard || !s.joined || s.combatT < 1.5) return;
       // a hard fight: break their charge, then pour it on
       if (fc >= 5 && this.any(['thunder', 'frostbomb'])) return;
@@ -62,17 +62,18 @@
       if (fc >= 6 && this.use('fireflask')) return;
       if (this.any(['warhorn', 'quickoil', 'bloodwine', 'hounds'])) return;
       if (f > 0.6 && threat > 1.2 && this.use('berserk')) return;
-      if (f < 0.75 && this.any(['ironbark', 'aegis', 'smoke'])) return;
+      if (f < 0.75 && this.any(['ironbark', 'aegis'])) return;
     }
     // camp supplies: what mends, when it is needed; what lasts a stage, on the stages that matter
     mendUp() {
       const ro = this.g.run.roster;
       if (!ro.length) return false;
-      let worst = 0, sum = 0, affl = 0;
-      for (const u of ro) { if (u.scar > worst) worst = u.scar; sum += u.scar; affl += u.affl.length; }
+      let worst = 0, sum = 0, affl = 0, sick = 0;
+      for (const u of ro) { if (u.scar > worst) worst = u.scar; sum += u.scar; affl += u.affl.length; if (u.affl.length) sick++; }
+      if (sum / ro.length >= 0.14 && this.use('kit')) return true;     // the kit mends everyone fully: a bandage first would be wasted
       if (worst >= (this.skill >= 2 ? 0.22 : 0.28) && this.use('bandage')) return true;
-      if (sum / ro.length >= 0.14 && this.use('kit')) return true;
-      if (affl >= 2 && this.use('elixir')) return true;
+      if (sick >= 3 && this.use('purity')) return true;
+      if (affl >= 1 && this.use('elixir')) return true;
       return false;
     }
     lull() {
@@ -244,13 +245,13 @@
         const h = (c.hint || '') + ' ' + c.label;
         if (free || i < ch.length - 1) s += 0.5;                       // doing something beats walking away
         if (/Fight|Attack/.test(h)) s += healthy ? 0.5 : -2;
-        if (/dies|soul|life/i.test(h)) s -= this.skill >= 1 ? 1.2 : 0.3;
+        if (/dies|\bsoul\b(?!-)|\blife\b(?! steal)/i.test(h)) s -= this.skill >= 1 ? 1.2 : 0.3;     // a life, not life steal or the Soul-Drained
         if (/joins/.test(h)) s += 0.5;
         if (/relic/i.test(h) && !/cursed/i.test(h)) s += 0.3;
         if (/collectors/.test(h)) s -= 0.6;
         if (/scarred|\+\d+% scars|hurt|maimed|hexed|fall ill/.test(h) && !healthy) s -= 0.8;
         if (p.ev === 'altar') s += healthy && run.legsDone < 22 ? 0.3 : -1;
-        if (p.ev === 'shrine_mercy') s += i === 0 ? 0.6 : (this.avgScar() > 0.25 ? 1 : -0.5);
+        if (/until cured/.test(h)) s -= run.cons.elixir || run.cons.purity ? 0.1 : healthy ? 0.4 : 0.9;     // the War Shrine's afflictions
         if (s > bs) { bs = s; pick = i; }
       });
       if (pick >= 0) g.eventChoose(p, pick);

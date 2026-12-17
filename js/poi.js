@@ -219,7 +219,7 @@
       case 'merchant': return { type, shop: 'mix', cons: this.shopCons('mix') };
       case 'healer': return { type, shop: 'def', cons: this.shopCons('def') };
       case 'camp': return { type, used: false };
-      case 'shrine': { const s = this.makeEventPoi(rng.pick(['shrine_blood', 'shrine_fortune', 'shrine_war'])); s.shop = 'off'; s.cons = this.shopCons('off'); return s; }
+      case 'shrine': { const s = this.makeEventPoi('shrine_war'); s.shop = 'off'; s.cons = this.shopCons('off'); return s; }
       case 'altar': return this.makeEventPoi('altar');
       case 'moneylender': return this.makeEventPoi('moneylender');
       case 'sanctuary': {
@@ -309,14 +309,17 @@
     if (c.march && (!march || !leg || leg.skirmish || leg.bountyUsed || leg.dist > leg.length - 650)) return 'march';
     const ro = run.roster;
     if (id === 'bandage' || id === 'kit') return ro.some(u => u.scar > 0.005) ? '' : 'noneed';
-    if (id === 'elixir') return ro.some(u => u.affl.length > 0) ? '' : 'noneed';
+    if (id === 'elixir' || id === 'purity') return ro.some(u => u.affl.length > 0) ? '' : 'noneed';
     return '';
   };
+  // the strongest soldier: the dearest to hire, then the hardiest
+  function stronger(a, b) { const ca = a.def.cost || 0, cb = b.def.cost || 0; return ca !== cb ? ca > cb : a.maxHp > b.maxHp; }
   P.useItem = function (id, target) {
     const why = this.itemBlock(id);
     if (why) return why;
     if (target && (!G.CONSUMABLES[id].target || this.run.roster.indexOf(target) < 0)) target = null;
     if (target && id === 'bandage' && !(target.scar > 0.005)) return 'noneed1';
+    if (target && id === 'elixir' && !target.affl.length) return 'noneed3';
     if (target && (id === 'sip' || id === 'tonic') && target.def.noHeal) return 'noheal';
     if (target && (id === 'sip' || id === 'tonic') && (target.dead || target.down || target.hp >= target.maxHp * 0.98)) return 'noneed2';
     const run = this.run, sim = this.sim, c = G.CONSUMABLES[id], n = run.legsDone, an = sim.anchor;
@@ -360,8 +363,17 @@
         this.toast(b.name + ': scars mended', 'good');
         break;
       }
-      case 'kit': for (const u of run.roster) { sim.mend(u, 0.4); if (this.state === 'poi' && !u.noRegen) u.hp = u.maxHp; } break;
-      case 'elixir': for (const u of run.roster) if (u.affl.length) { u.affl.shift(); sim.recalc(u); } break;
+      case 'kit': for (const u of run.roster) { sim.mend(u, 1); if (this.state === 'poi' && !u.noRegen) u.hp = u.maxHp; } this.toast('All scars mended', 'good'); break;
+      case 'elixir': {                                 // one soldier, every affliction: the one it was dropped on, or the strongest with any
+        let b = target || null;
+        if (!b) for (const u of run.roster) if (u.affl.length && (!b || stronger(u, b))) b = u;
+        const gone = b.affl.splice(0).map(function (a) { return (G.AFFLICTIONS[a] || {}).name; }).filter(Boolean);
+        sim.recalc(b); if (this.state === 'poi' && !b.noRegen) b.hp = b.maxHp;
+        one = b;
+        this.toast(b.name + ': ' + (gone.length ? gone.join(', ') : 'afflictions') + ' lifted', 'good');
+        break;
+      }
+      case 'purity': for (const u of run.roster) if (u.affl.length) { u.affl.shift(); sim.recalc(u); if (this.state === 'poi' && !u.noRegen) u.hp = u.maxHp; } break;
     }
     run.cons[id]--; if (run.cons[id] <= 0) delete run.cons[id];
     this.syncSlots();
@@ -636,6 +648,7 @@
     this.updateFrontRow(); this.sim.recalcTeam();
     for (const u of run.roster) u.hp = u.maxHp;
     this.snapToSlots();
+    for (const p of s.panels || []) if (p.type === 'event' && G.OLD_SHRINES.indexOf(p.ev) >= 0) { p.ev = 'shrine_war'; p.d = {}; }     // the shrines before the War Shrine: it stands there now
     this.panels = (s.panels || []).filter(p => p.type !== 'event' || G.EVENTS[p.ev]);      // an event retired since the save was made is gone
     this.roads = s.roads || null; this.muster = s.muster || null; this.fight = s.fight || null;
     if ((s.panels || []).some(p => p.type === 'event' && p.ev === 'lair')) { this.panels = this.panels.filter(p => p.title !== 'The Hoard'); this.fight = null; }   // stood at a Monster Lair: its fight and its hoard go with it

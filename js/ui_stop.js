@@ -155,13 +155,17 @@
   // the pact's picture or the gold flies to where it now is
   P.choiceFx = function (c, rc) {
     const sim = this.g.sim, purse = this.purseEl();
-    if (c.pay && rc) this.coinFly(purse, rc, 7);                 // the gold goes to the shrine first, then its gift comes down
     switch (c.fx) {
       case 'pact': this.fly(rc, this.fxEl('relic:' + c.relic), G.ItemArt ? G.ItemArt.relicIcon(c.relic, 46) : ''); sim.emit({ t: 'stopfx', k: 'pact' }); A.play('st_pact', 0); break;
-      case 'blood': sim.emit({ t: 'stopfx', k: 'blood' }); A.play('st_blood', 0); break;
-      case 'bless': sim.emit({ t: 'stopfx', k: 'bless', tint: c.tint, delay: c.pay ? 0.45 : 0 }); A.play(c.pay ? 'st_tithe' : 'st_bless', 0); break;
-      case 'mend': sim.emit({ t: 'stopfx', k: 'mend', delay: c.pay ? 0.45 : 0 }); A.play(c.pay ? 'st_tithe' : 'st_mend', 0); break;
-      case 'coins': if (rc) this.coinFly(rc, purse, 9); A.play('st_coins', 0); break;
+      case 'blood':                                                // the squad bleeds, then the gift comes down in its own colour
+        sim.emit({ t: 'stopfx', k: 'blood' }); A.play('st_blood', 0);
+        if (c.tint) { sim.emit({ t: 'stopfx', k: 'bless', tint: c.tint, delay: 0.8 }); A.play('st_bless', 0, { at: 0.8 }); }
+        break;
+      case 'afflict':                                              // the War Shrine's marks sink into the two who bear them, then the gift
+        sim.emit({ t: 'stopfx', k: 'afflict', ids: (c.us || []).map(function (u) { return u.id; }) }); A.play('st_afflict', 0);
+        sim.emit({ t: 'stopfx', k: 'bless', tint: c.tint, delay: 1.1 }); A.play('st_bless', 0, { at: 1.1 });
+        break;
+      case 'bless': sim.emit({ t: 'stopfx', k: 'bless', tint: c.tint }); A.play('st_bless', 0); break;
       case 'invest': this.coinFly(purse, this.fxEl('gold:invest'), 9); A.play('st_invest', 0); break;
       case 'borrow': if (rc) this.coinFly(rc, purse, 9, true); A.play('st_borrow', 0); break;
       default: A.play('ui_pick', 0);
@@ -209,11 +213,12 @@
     if (!s) return false;
     this.sacEnd();
     if (u && u.team === 0 && !u.summon && !u.temp && !u.dead && g.run.roster.indexOf(u) >= 0) {
-      const x = u.x, y = u.y;
+      const x = u.x, y = u.y, c = g.eventInfo(s.p).choices[s.i];
       if (g.eventChoose(s.p, s.i, u)) {
         g.sim.emit({ t: 'death', x: x, y: y, r: u.r, team: 0, c: u.def.color, tags: u.def.tags, s: u.def.shape, u: u, kb: { x: 0, y: -1, f: 0.05 } });
         g.sim.emit({ t: 'stopfx', k: 'sacrifice', x: x, y: y });
         A.play('st_sacrifice', 0);
+        if (c && c.tint) { g.sim.emit({ t: 'stopfx', k: 'bless', tint: c.tint, delay: 1.3 }); A.play('st_bless', 0, { at: 1.3 }); }     // then the gift comes down, in its own colour
       }
     }
     if (g.state === 'poi') this.stopView();
@@ -256,7 +261,10 @@
   const act = function (pic, name, sub) { return (pic.charAt(0) === '<' ? pic : gl(pic)) + '<span class="at"><b>' + name + '</b>' + (sub ? '<i>' + sub + '</i>' : '') + '</span>'; };
   // one line of what a choice at a stop gives or costs, short, with a picture for the stat or the loss:
   // "+3% max health, all soldiers, permanent" -> [heart] All +3% max health; "A soldier of your choice dies" -> [skull] Pick one to die
-  const STAT = { 'attack damage': 'swords', 'attack speed': 'bolt', 'max health': 'heart', health: 'heart', 'ability cooldowns': 'hourglass', armor: 'shield', gold: 'coin', 'critical chance': 'dagger' };
+  // (the blessings' words, longest first, so that "max health" is found before "health")
+  const STAT = { health: 'heart', armor: 'shield', gold: 'coin' };
+  for (const b of G.BLESS) STAT[b.w] = b.ico;
+  const STAT_RE = new RegExp('^[+-]\\d+%? (' + Object.keys(STAT).sort(function (a, b) { return b.length - a.length; }).join('|') + ')\\b');
   const line = function (t) {
     let s = String(t), all = '', m;
     if (s.indexOf('<') >= 0) return s;
@@ -264,8 +272,9 @@
     else s = s.replace(/, permanent$/, '');
     if ((m = /^All scarred: (.+)$/.exec(s))) return G.icon('drop', 'ii') + 'All ' + m[1];
     if ((m = /^(\d+) soldiers scarred: (.+)$/.exec(s))) return G.icon('drop', 'ii') + m[1] + ' soldiers ' + m[2];
+    if ((m = /^Afflicted: (.+)$/.exec(s))) return G.icon('broken', 'ii') + esc(m[1]);      // the War Shrine's marks: who, and which
     if (s === 'A soldier of your choice dies') return G.icon('skull', 'ii') + 'Pick one to die';
-    if ((m = /^[+-]\d+%? (attack damage|attack speed|max health|ability cooldowns|health|gold|critical chance|armor)\b/.exec(s))) return G.icon(STAT[m[1]], 'ii') + all + s;
+    if ((m = STAT_RE.exec(s))) return G.icon(STAT[m[1]], 'ii') + all + s;
     return all + s;
   };
   const price = function (n, can) { return '<span class="g' + (can ? '' : ' no') + '"><i class="coin"></i>' + n + '</span>'; };

@@ -18,7 +18,9 @@
   }
   const TINT = {                           // a blessing's light, by what it gives
     gold: ['255,214,120', '#ffd878'], rose: ['255,150,150', '#ff9a9a'], blue: ['150,200,255', '#a8d4ff'],
-    amber: ['255,180,90', '#ffbe6a'], white: ['215,255,220', '#b8f5c0'],
+    amber: ['255,180,90', '#ffbe6a'], white: ['215,255,220', '#b8f5c0'], violet: ['200,160,255', '#c8a8ff'],
+    sand: ['235,210,150', '#e8d09a'], crimson: ['255,90,110', '#ff6a7c'], ember: ['255,140,60', '#ff9a4a'],
+    steel: ['190,215,240', '#c4dcf2'], green: ['150,230,120', '#9ae07a'],
   };
 
   const FX = {
@@ -62,6 +64,20 @@
         plain({ k: 'sparkle', x: u.x, y: u.y - u.r - 4, vx: 0, vy: -26, s: 6, c: '#ffb070', life: 0.85, delay: d + 0.05 });
       }
     },
+    // the War Shrine's marks: a violet circle under each of the two who bear them, two brands sink into each, and dark
+    // smoke curls off them (their names have already risen over them in red)
+    afflict: function (R, e) {
+      const ids = e.ids || [];
+      squad(R).filter(function (u) { return ids.indexOf(u.id) >= 0; }).forEach(function (u, i) {
+        const d = i * 0.18;
+        add({ k: 'sf_glow', x: u.x, y: u.y - 8, r: u.r * 3.4, c: '120,30,170', a: 0.45, life: 1.4, delay: d });
+        add({ k: 'sf_rune', g: 1, x: u.x, y: u.y + 3, r: u.r * 2.2, c: '#a45cf0', life: 1.6, delay: d, spin: i % 2 ? 2 : -2 });
+        for (let k = 0; k < 2; k++) add({ k: 'sf_brand', x: u.x + (k ? 5 : -5), y: u.y - u.r - 40, ty: u.y - (u.h || 0) - 6, c: '#e0b8ff', life: 1.0, delay: d + 0.15 + k * 0.3 });
+        for (let k = 0; k < 7; k++) add({ k: 'sf_wisp', x: u.x + (rnd() - 0.5) * u.r * 1.6, y: u.y + (rnd() - 0.5) * 6, vx: (rnd() - 0.5) * 16, vy: -22 - rnd() * 24, r: 4 + rnd() * 4, grow: 1.6,
+          c: k % 3 ? '36,8,52' : '130,50,200', a: k % 3 ? 0.55 : 0.35, life: 1.1 + rnd() * 0.8, delay: d + 0.7 + rnd() * 0.3 });
+        for (let k = 0; k < 3; k++) plain({ k: 'tendril', x: u.x + (rnd() - 0.5) * u.r, y: u.y + 4, ang: -Math.PI / 2 + (rnd() - 0.5) * 1.4, len: u.r * (1.6 + rnd()), curl: (rnd() - 0.5) * 2.4, c: '#8a44e0', life: 0.9, delay: d + 0.72 + k * 0.08 });
+      });
+    },
     // blood offered: every soldier bleeds a little into the earth, and the shrine answers in gold
     blood: function (R) {
       squad(R).forEach(function (u, i) {
@@ -81,13 +97,6 @@
         add({ k: 'sf_wave', g: 1, x: u.x, y: u.y, r0: u.r * 0.6, r1: u.r * 2.6, c: c, w: 2, life: 0.9, delay: d + 0.2 });
         for (let k = 0; k < 5; k++) add({ k: 'sf_mote', x: u.x + (rnd() - 0.5) * u.r * 2, y: u.y - rnd() * u.r, vx: (rnd() - 0.5) * 8, vy: -20 - rnd() * 30, r: 1.6 + rnd() * 1.4, c: c, ph: rnd() * TAU, life: 1 + rnd() * 0.7, delay: d + 0.2 + rnd() * 0.4 });
         plain({ k: 'sparkle', x: u.x, y: u.y - u.r - 8, vx: 0, vy: -18, s: 7, c: '#fff6d8', life: 0.9, delay: d + 0.35, plus: e.tint === 'white' });
-      });
-    },
-    // the Lamp's mercy: the same light, white and green, and wounds closing
-    mend: function (R, e) {
-      FX.bless(R, { tint: 'white' });
-      squad(R).forEach(function (u, i) {
-        for (let k = 0; k < 3; k++) plain({ k: 'sparkle', x: u.x + (rnd() - 0.5) * u.r * 1.6, y: u.y - rnd() * u.r * 1.4, vx: 0, vy: -22, s: 5, c: '#7dfa8a', plus: true, life: 0.8, delay: 0.3 + i * 0.07 + k * 0.15 });
       });
     },
     // the campsite. Eat: the fire flares, embers rise, and hearts float up off full bellies

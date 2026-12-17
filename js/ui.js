@@ -39,6 +39,7 @@
     noneed: 'No one needs it.',
     noneed1: 'No scars to mend.',
     noneed2: 'Not hurt.',
+    noneed3: 'No afflictions.',
     noheal: 'Cannot be healed.',
     active: 'Already in effect.',
     march: 'Only early on the open road.',
@@ -620,10 +621,10 @@
       if (kind === 'relic') { const r = G.RELICS[id], own = g.run.relics.find(x => x.id === id); return r ? '<h4>' + r.name + '</h4><div>' + r.desc + '</div>' + (own && G.pactDone(own) ? '<div class="tdone">Fulfilled</div>' : '') : ''; }
       if (kind === 'rail' || kind === 'stop' || kind === 'lord') return this.railTip(kind, id);
       if (kind === 'fx') return '<h4>In effect</h4><div>Click to see everything.</div>';
-      if (kind === 'bless') {
+      if (kind === 'bless') {                     // every blessing, one to a line: its picture, then what it gives
         const b = g.run.bless || {}, p = [];
-        if (b.dmg) p.push('+' + pct(b.dmg) + ' attack damage'); if (b.hp) p.push('+' + pct(b.hp) + ' max health'); if (b.as) p.push('+' + pct(b.as) + ' attack speed'); if (b.crit) p.push('+' + pct(b.crit) + ' critical chance'); if (b.acd) p.push('-' + pct(-b.acd) + ' ability cooldowns');
-        return '<h4>Blessings</h4><div>All ' + statIcons(p.join(' ')) + '</div>';
+        for (const x of G.BLESS) if (b[x.k]) p.push(G.icon(x.ico, 'ii', G.ICON_TINT[x.ico]) + G.blessText(x.k, b[x.k]));
+        return '<h4>Blessings</h4><div>All soldiers:</div><div>' + p.join('<br>') + '</div>';
       }
       if (kind === 'gold') {
         const o = g.run[id]; if (!o) return '';

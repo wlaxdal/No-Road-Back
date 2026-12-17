@@ -143,15 +143,6 @@
       circ(22, 18, 2, 'rgba(255,255,255,0.6)', null); circ(32, 15, 1.4, 'rgba(255,255,255,0.6)', null);
       poly([22, 38, 26, 36, 30, 38, 34, 36, 36, 38, 34, 43, 22.5, 43], '#b3202e', null);        // an angry mouth branded on the wood
     },
-    smoke: function () {
-      circ(47, 17, 7, '#8f97a4', null); circ(54, 24, 5, '#7b8390', null); circ(51, 9, 5, '#a9b1bd', null); circ(41, 10, 4.5, '#9aa2ae', null);
-      circ(28, 39, 17, grad(14, 24, 42, 56, '#5a6170', '#22262e'), INK, 2.4);
-      path(function () { c.arc(28, 39, 12.5, Math.PI * 1.05, Math.PI * 1.4); }, null, 'rgba(255,255,255,0.45)', 2.2);
-      rr(24, 18, 9, 6, 1.5, '#8f98a4', INK, 1.8);
-      fuse(28.5, 18, 38, 13, false);
-      circ(39, 14, 3.2, '#c9d0da', null);
-      rr(13, 37, 30, 4.6, 1, '#3a3f4a', INK, 1.4);
-    },
     banner: function () {
       line([17, 8, 17, 58], INK, 5.4); line([17, 8, 17, 58], '#a87a48', 2.6);
       circ(17, 7, 3.6, '#f2c84a', INK, 1.8);
@@ -239,6 +230,14 @@
       line([23, 33, 20.5, 43], 'rgba(255,255,255,0.8)', 1.8);
       rr(26.5, 11.5, 11, 3.6, 1.2, '#cfe2ea', INK, 1.6);
       path(function () { c.moveTo(32, 2); c.lineTo(36.5, 7); c.lineTo(32, 12); c.lineTo(27.5, 7); c.closePath(); }, '#9af0de', INK, 1.6);
+    },
+    purity: function () {                           // a scroll of purity: parchment on two rods, a white star on a sea-green seal
+      glow(32, 33, 26, 'rgba(160,255,235,0.45)');
+      paper([15, 14, 49, 14, 49, 50, 15, 50]);
+      rr(11, 9, 42, 7, 3.5, '#c9ad74', INK, 2); rr(11, 48, 42, 7, 3.5, '#c9ad74', INK, 2);
+      circ(11.5, 12.5, 2.6, '#8a5a2a', INK, 1.4); circ(52.5, 12.5, 2.6, '#8a5a2a', INK, 1.4); circ(11.5, 51.5, 2.6, '#8a5a2a', INK, 1.4); circ(52.5, 51.5, 2.6, '#8a5a2a', INK, 1.4);
+      circ(32, 32, 10.5, grad(22, 22, 42, 42, '#f2fffb', '#5fd0b6'), '#1f7a68', 1.6);
+      star(32, 32, 8.5, '#ffffff'); star(23.5, 23, 2.2, '#9af0de'); star(41, 41, 2, '#9af0de');
     },
     contract: function () {
       paper([14, 8, 46, 8, 50, 12, 50, 54, 14, 54]);

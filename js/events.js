@@ -27,7 +27,6 @@
   function best(g) { let b = g.run.roster[0]; for (const u of g.run.roster) if ((u.forge || 0) * 1000 + u.maxHp > (b.forge || 0) * 1000 + b.maxHp) b = u; return b; }
   function dies() { return 'A soldier of your choice dies'; }
   function sacOk(g, u) { return !!u && !u.dead && !u.temp && !u.summon && g.run.roster.indexOf(u) >= 0; }
-  function gain(g, amt) { return '+' + Math.round(amt * (1 + g.g('gold'))) + ' gold'; }
   function weakest(g) { let b = null; for (const u of g.run.roster) if (!u.temp && (!b || (u.def.cost || 0) < (b.def.cost || 0))) b = u; return b; }
   function killUnit(g, u) {
     g.run.lost++;
@@ -318,53 +317,76 @@
     },
   };
 
-  // ================================================================ shrines
-  EV.shrine_blood = {
-    title: 'Shrine of the Red Mother', w: 0, icon: 'shrine',
-    text: 'A basalt idol, its lap stained black. She gives strength to those who bleed for it.',
-    choices: function (g) {
-      const price = 60 + 4 * N(g);
-      return [
-        { label: 'Offer blood', pic: 'drop', col: '#ff8a80', fx: 'blood', sub: '+8% attack damage, all soldiers, permanent', bad: 'All scarred: +10% scars', hint: 'All +10% scars. +8% attack damage, permanent.', go: function (g) { scarAll(g, 0.1); g.run.bless.dmg += 0.08; g.refreshRelics(); return 'One by one they open their palms over the bowl. The idol\'s eyes are wet.'; } },
-        { label: 'Offer a life', pic: 'skull', col: '#e8e0d0', pick: 1, sub: '+10% attack damage, all soldiers, permanent', bad: dies(g), hint: 'Choose a soldier to die. +10% attack damage, permanent.', dis: g.headcount() < 3 ? 'Too few to spare' : null, go: function (g, poi, u) { if (!sacOk(g, u)) u = weakest(g); const nm = u.name + ' the ' + u.def.name; killUnit(g, u); bless(g, 'dmg', 0.1); return nm + ' walks to the altar. The rest of you will remember what you learned today.'; } },
-        { label: 'Offer gold', pic: 'coin', col: '#f0c860', fx: 'bless', pay: 1, tint: 'amber', sub: '+6% attack damage, all soldiers, permanent', cost: price, hint: '-' + price + ' gold. +6% attack damage, permanent.', dis: g.run.gold < price ? 'Not enough gold' : null, go: function (g) { g.run.gold -= price; bless(g, 'dmg', 0.06); return 'The coins sink into the bowl as if it were deeper than it looks.'; } },
-      ];
-    },
+  // ================================================================ the war shrine
+  // Three gifts drawn from the blessings (G.BLESS), one for each price: scars on everyone, two afflictions on each of two
+  // soldiers, or a life of your choosing. The dearer the price, the larger the gift. What is offered, and who would bear
+  // the afflictions, is settled on arrival and shown before anything is paid.
+  const GIFT = {          // what each gift is worth: [for scars, for afflictions, for a life]
+    dmg: [0.08, 0.10, 0.12], as: [0.05, 0.06, 0.08], crit: [0.04, 0.05, 0.06], critDmg: [0.20, 0.25, 0.30],
+    ap: [0.10, 0.12, 0.15], acd: [-0.05, -0.06, -0.08], ls: [0.03, 0.04, 0.05], dotAmp: [0.15, 0.20, 0.25],
+    pierce: [0.08, 0.10, 0.12], preyDmg: [0.10, 0.12, 0.15], hp: [0, 0.06, 0.08], heal: [0.10, 0.12, 0.15],
   };
-  EV.shrine_mercy = {
-    title: 'Shrine of the Lamp', w: 0, icon: 'cross',
-    text: 'A white stone, a clear spring, a lamp that has never gone out. The air smells of clean linen.',
-    choices: function (g) {
-      const price = 55 + 4 * N(g);
-      return [
-        { label: 'Pray', fx: 'mend', hint: 'The squad mends 35% of its scars and each unit sheds one affliction.', go: function (g) { for (const u of g.run.roster) { g.sim.mend(u, 0.35); if (u.affl.length) u.affl.shift(); g.sim.recalc(u); u.hp = u.maxHp; } return 'The spring water is cold, and kind.'; } },
-        { label: 'Leave a generous offering', fx: 'mend', pay: 1, hint: '-' + price + ' gold. Every unit is made whole.', dis: g.run.gold < price ? 'Not enough gold' : null, go: function (g) { g.run.gold -= price; for (const u of g.run.roster) g.fullMend(u); return 'Scars smooth. Curses lift. Your soldiers look years younger.'; } },
-      ];
-    },
-  };
-  EV.shrine_fortune = {
-    title: 'Shrine of the Laughing Coin', w: 0, icon: 'coin',
-    text: 'A grinning brass face with a slot for a mouth. It gives fair weight for whatever it is fed, and it never cheats.',
-    choices: function (g) {
-      return [
-        { label: 'Feed it', pic: 'dagger', col: '#f0c860', fx: 'bless', pay: 1, tint: 'gold', sub: '+3% critical chance, all soldiers, permanent', cost: 60, hint: '-60 gold. +3% critical chance, permanent.', dis: g.run.gold < 60 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 60; bless(g, 'crit', 0.03); return 'It laughs until the hills ring, and your soldiers\' blows begin to find the gaps.'; } },
-        { label: 'Buy its blessing', pic: 'heart', col: '#f08a7a', fx: 'bless', pay: 1, tint: 'rose', sub: '+4% max health, all soldiers, permanent', cost: 50, hint: '-50 gold. +4% max health, permanent.', dis: g.run.gold < 50 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 50; g.run.bless.hp += 0.04; g.refreshRelics(); return 'It swallows, and warmth settles into your bones and stays.'; } },
-        { label: 'Hold out your hand', pic: 'coin', col: '#f0c860', fx: 'coins', sub: gain(g, 30 + 3 * N(g)), hint: 'About ' + (30 + 3 * N(g)) + ' gold.', go: function (g) { return 'It spits a neat stack of coin into your palm: ' + purse(g, 30 + 3 * N(g)) + '.'; } },
-      ];
-    },
-  };
+  const NOTE = { crit: ' on attacks', ls: ' on attacks', preyDmg: ' (stunned, rooted, slowed or terrified)' };
+  const SHRINE_SCARS = 0.08;
+  const MARKS = ['arm', 'venom', 'cursed', 'shaken', 'drained'];       // the afflictions it lays on: each costs any soldier something
+  const PAIRS = [];
+  for (let i = 0; i < MARKS.length; i++) for (let j = i + 1; j < MARKS.length; j++) PAIRS.push([MARKS[i], MARKS[j]]);
+  // the three gifts, in the order of their prices (never max health for scars: the scars would take back what it gives)
+  function gifts(g, poi) {
+    const d = poi.d;
+    if (!d.gifts || d.gifts.length !== 3 || d.gifts.some(k => !GIFT[k])) {
+      const ks = g.run.rng.shuffle(Object.keys(GIFT)), first = ks.find(k => k !== 'hp');
+      d.gifts = [first].concat(ks.filter(k => k !== first).slice(0, 2));
+    }
+    return d.gifts;
+  }
+  function canBear(u, a) { return !u.dead && !u.temp && !u.summon && u.affl.length <= 1 && u.affl.indexOf(a[0]) < 0 && u.affl.indexOf(a[1]) < 0; }
+  // who would bear the afflictions, and which two: those named on arrival while they still can; if one cannot (sold,
+  // fallen, too afflicted already) another takes their place, and another pair if no two soldiers can take this one.
+  // null when no two soldiers can bear any pair. The dice are only rolled when something has to change.
+  function marks(g, poi) {
+    const d = poi.d, ro = g.run.roster;
+    const find = function (w) { return ro.find(u => u.name === w[0] && u.def.id === w[1]); };
+    if (d.mark) {
+      const us = d.mark.who.map(find);
+      if (us.length === 2 && us[0] && us[1] && us[0] !== us[1] && canBear(us[0], d.mark.a) && canBear(us[1], d.mark.a)) return { a: d.mark.a, us: us };
+    }
+    const ok = PAIRS.filter(a => ro.filter(u => canBear(u, a)).length >= 2);
+    if (!ok.length) { d.mark = null; return null; }
+    const a = (d.mark && ok.find(p => p.join() === d.mark.a.join())) || g.run.rng.pick(ok);
+    const keep = d.mark ? d.mark.who.map(find).filter((u, i, all) => u && canBear(u, a) && all.indexOf(u) === i).slice(0, 2) : [];
+    const us = keep.concat(g.run.rng.sample(ro.filter(u => keep.indexOf(u) < 0 && canBear(u, a)), 2 - keep.length));
+    d.mark = { a: a, who: us.map(u => [u.name, u.def.id]) };
+    return { a: a, us: us };
+  }
+  function both(us) { return us.map(u => u.name).join(' and '); }
   EV.shrine_war = {
-    title: 'Shrine of the Iron Father', w: 0, icon: 'anvil',
-    text: 'A ring of rusted swords driven point-down into the earth. Soldiers have prayed here since before there were kings.',
-    choices: function (g) {
-      const price = 50 + 3 * N(g);
+    title: 'War Shrine', w: 0, icon: 'shrine',
+    text: 'A ring of rusted swords around a black stone. The old gods of battle give to those who pay.',
+    init: function (g, poi) { gifts(g, poi); marks(g, poi); },
+    choices: function (g, poi) {
+      const k = gifts(g, poi), m = marks(g, poi);
+      // the gift each price buys: its line on the button ("All +8% attack damage"), and the words of its card
+      const sub = function (i) { return G.blessText(k[i], GIFT[k[i]][i]) + ', all soldiers, permanent'; };
+      const card = function (i) { return G.blessText(k[i], GIFT[k[i]][i]) + (NOTE[k[i]] || '') + ', permanent.'; };
+      const give = function (g, i) { bless(g, k[i], GIFT[k[i]][i]); };
+      const an = m ? m.a.map(id => G.AFFLICTIONS[id]) : null;
+      const pct = Math.round(SHRINE_SCARS * 100) + '%';
       return [
-        { label: 'Keep the vigil', pic: 'moon', col: '#b8c8f0', fx: 'bless', tint: 'blue', sub: '+4% attack speed, all soldiers, permanent', bad: 'All scarred: +6% scars', hint: 'All +6% scars. +4% attack speed, permanent.', go: function (g) { scarAll(g, 0.06); bless(g, 'as', 0.04); return 'No sleep. No fire. At dawn they are harder, and more tired.'; } },
-        { label: 'Swear the oath', pic: 'bolt', col: '#f3d35a', fx: 'bless', pay: 1, tint: 'gold', sub: '+6% attack speed, all soldiers, permanent', cost: price, hint: '-' + price + ' gold. +6% attack speed, permanent.', dis: g.run.gold < price ? 'Not enough gold' : null, go: function (g) { g.run.gold -= price; g.run.bless.as += 0.06; g.refreshRelics(); return 'You leave your gold among the swords. Your soldiers\' hands feel lighter.'; } },
-        { label: 'Blood the swords', pic: 'skull', col: '#e8e0d0', pick: 1, sub: '+8% attack speed, all soldiers, permanent', bad: dies(g), hint: 'Choose a soldier to die. +8% attack speed, permanent.', dis: g.headcount() < 3 ? 'Too few to spare' : null, go: function (g, poi, u) { if (!sacOk(g, u)) u = weakest(g); const nm = u.name + ' the ' + u.def.name; killUnit(g, u); bless(g, 'as', 0.08); return nm + ' kneels among the swords. They are not rusted any more.'; } },
+        { label: 'Offer blood', pic: 'drop', col: '#ff8a80', fx: 'blood', tint: G.BLESS_OF[k[0]].tint, sub: sub(0), bad: 'All scarred: +' + pct + ' scars', hint: 'All +' + pct + ' scars. ' + card(0),
+          go: function (g) { scarAll(g, SHRINE_SCARS); give(g, 0); return 'One by one they open their palms over the stone. It drinks, and gives.'; } },
+        { label: 'Bear the marks', pic: 'broken', col: '#c890ff', fx: 'afflict', tint: G.BLESS_OF[k[1]].tint, us: m ? m.us : null, sub: sub(1),
+          bad: m ? 'Afflicted: ' + m.us.map(u => u.name).join(', ') + ': ' + an.map(a => a.name).join(', ') : 'Afflicted: two soldiers, two afflictions each',
+          hint: (m ? both(m.us) + ' each take ' + an.map(a => a.name + ' (' + a.desc.charAt(0).toLowerCase() + a.desc.slice(1) + ')').join(' and ') + ', until cured. ' : 'Two soldiers each take two afflictions, until cured. ') + card(1),
+          dis: m ? null : 'Too few to bear it',
+          go: function (g, poi) { const n = marks(g, poi); if (!n) return 'No one can bear it.'; for (const u of n.us) for (const a of n.a) g.sim.afflict(u, a); give(g, 1); return both(n.us) + ' step into the ring of swords, and come out marked.'; } },
+        { label: 'Offer a life', pic: 'skull', col: '#e8e0d0', pick: 1, tint: G.BLESS_OF[k[2]].tint, sub: sub(2), bad: dies(g), hint: 'Choose a soldier to die. ' + card(2), dis: g.headcount() < 3 ? 'Too few to spare' : null,
+          go: function (g, poi, u) { if (!sacOk(g, u)) u = weakest(g); const nm = u.name + ' the ' + u.def.name; killUnit(g, u); give(g, 2); return nm + ' kneels among the swords. The rest of you will remember what you learned today.'; } },
       ];
     },
   };
+  // the shrines there were before the War Shrine took their place: a save standing at one finds the War Shrine there
+  G.OLD_SHRINES = ['shrine_blood', 'shrine_fortune', 'shrine_mercy'];
 
   // ================================================================ altar of pacts / moneylender
   EV.altar = {

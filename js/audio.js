@@ -81,18 +81,16 @@
       A.hit('kick', 0.3, 0.22); A.hit('kick', 0.52, 0.18);
       A.note('pad', 146.83, 0.3, 1.2, 0.05); A.note('pad', 174.61, 0.3, 1.2, 0.04);
       A.metal(587, 1.2, 0.04, 0.7, 1); } },
+    st_afflict: { label: 'Afflictions laid on', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, rev: 0.45, fn: function (A) {
+      A.sweep(0.5, 0.06, 2400, 500, 'bandpass', 0, 3);                                          // a hiss through the swords
+      A.hit('timp', 0.18, 0.22); A.metal(116.5, 1.1, 0.05, 0.18, 1);                            // the first mark goes in
+      A.hit('timp', 0.48, 0.2); A.metal(164.8, 1.1, 0.045, 0.48, 1);                            // and the second, a tritone off
+      A.note('pad', 110, 0.2, 1.4, 0.04); A.note('pad', 116.54, 0.25, 1.3, 0.035);             // a sour low second
+      A.sweep(1.1, 0.04, 2600, 500, 'bandpass', 0.6, 6); } },                                   // and a whisper falls away
     st_bless: { label: 'A blessing descends', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, rev: 0.5, fn: function (A) {
       A.rise = 1; A.sweep(0.6, 0.05, 1500, 6000, 'highpass', 0, 0.7); A.rise = 0;
       [392, 494, 587, 784].forEach(function (f, i) { A.note('choir', f, 0.05 + i * 0.06, 1.1 - i * 0.06, 0.035); });
       A.metal(1568, 1.4, 0.035, 0.3, 1); A.metal(2093, 1.2, 0.025, 0.42, 1); } },
-    st_mend: { label: 'Healing light', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, rev: 0.45, fn: function (A) {
-      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) { A.note('pluck', f, i * 0.07, 0.5, 0.05); });   // a harp run
-      A.note('choir', 523.25, 0.1, 1.0, 0.03); A.note('choir', 659.25, 0.1, 1.0, 0.025);
-      A.metal(2093, 1.0, 0.025, 0.4, 1); } },
-    st_tithe: { label: 'Gold offered at a shrine', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, rev: 0.45, fn: function (A) {
-      for (let i = 0; i < 6; i++) A.metal(2600 + (i % 3) * 500, 0.12, 0.03, i * 0.06);          // coins into the bowl
-      A.metal(330, 1.6, 0.05, 0.42, 1); A.metal(495, 1.4, 0.035, 0.46, 1);                      // the shrine's bell
-      A.note('choir', 392, 0.5, 0.9, 0.03); A.note('choir', 587.33, 0.55, 0.85, 0.025); } },
     st_coins: { label: 'Gold received', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, fn: function (A) {
       for (let i = 0; i < 8; i++) A.metal(2800 + ((i * 7) % 5) * 320, 0.1, 0.03, i * 0.045 + (i % 2) * 0.012);
       A.noise(0.12, 0.05, 500, 'lowpass', 0.42); A.tone(196, 0.16, 'triangle', 0.05, 150, 0.42); } },     // the purse swallows it
@@ -217,7 +215,6 @@
     i_aegis: { label: 'Aegis Scroll', grp: 'Items: in battle', pv: 0.02, max: 2, flat: 1, fn: function (A) { A.metal(784, 0.9, 0.08, 0, 1); A.tone(196, 0.7, 'sine', 0.12); A.tone(294, 0.7, 'sine', 0.07, 0, 0.05); A.sweep(0.5, 0.05, 2000, 8000, 'highpass'); } },
     i_bloodwine: { label: 'Blood Wine', grp: 'Items: in battle', pv: 0.03, max: 2, flat: 1, fn: function (A) { A.tone(110, 0.14, 'sine', 0.28, 70); A.tone(110, 0.16, 'sine', 0.24, 65, 0.2); A.tone(233, 0.6, 'sawtooth', 0.05, 220, 0.05); A.tone(240, 0.06, 'sine', 0.08, 380); } },
     i_berserk: { label: 'Berserker Brew', grp: 'Items: in battle', pv: 0.04, max: 2, flat: 1, fn: function (A) { A.tone(130, 0.55, 'sawtooth', 0.14, 85); A.tone(138, 0.55, 'sawtooth', 0.1, 92); A.noise(0.45, 0.2, 900, 'bandpass', 0, 0.7); A.tone(70, 0.2, 'sine', 0.3, 35); } },
-    i_smoke: { label: 'Smoke Bomb', grp: 'Items: in battle', pv: 0.05, max: 2, flat: 1, fn: function (A) { A.noise(0.05, 0.3, 1200, 'lowpass'); A.tone(140, 0.08, 'sine', 0.2, 60); A.sweep(1.0, 0.12, 4000, 700, 'bandpass', 0.03, 0.7); } },
     i_salts: { label: 'Smelling Salts', grp: 'Items: in battle', pv: 0.03, max: 2, flat: 1, fn: function (A) { A.sweep(0.22, 0.1, 5000, 9000, 'highpass'); A.tone(440, 0.3, 'sine', 0.1, 1320, 0.12); } },
     i_fireflask: { label: 'Fire Flasks', grp: 'Items: in battle', pv: 0.04, max: 2, flat: 1, fn: function (A) { A.noise(0.1, 0.12, 2600, 'bandpass', 0, 1.2); A.sweep(0.42, 0.24, 300, 2600, 'bandpass', 0.08, 0.9); A.noise(0.7, 0.2, 520, 'lowpass', 0.12); A.tone(80, 0.5, 'sine', 0.2, 48, 0.1); for (let i = 0; i < 9; i++) A.noise(0.025, 0.09, 3500 + Math.random() * 3500, 'highpass', 0.3 + i * 0.06 + Math.random() * 0.03); } },
     i_frostbomb: { label: 'Frost Bomb', grp: 'Items: in battle', pv: 0.03, max: 2, flat: 1, fn: function (A) { A.sweep(0.6, 0.14, 5200, 900, 'bandpass', 0, 1.6); A.noise(0.5, 0.07, 6500, 'highpass', 0.05); for (let i = 0; i < 8; i++) A.noise(0.02, 0.08, 5000 + Math.random() * 3500, 'bandpass', 0.12 + i * 0.055 + Math.random() * 0.02, 7); A.metal(2900, 0.7, 0.07, 0.18, 1); A.metal(3900, 0.5, 0.045, 0.34, 1); A.tone(2200, 0.4, 'sine', 0.04, 1500, 0.2); } },
@@ -225,6 +222,7 @@
     i_holywater: { label: 'Holy Water', grp: 'Items: in battle', pv: 0.02, max: 2, flat: 1, fn: function (A) { A.noise(0.2, 0.16, 2500, 'bandpass', 0, 1); A.sweep(0.25, 0.08, 1500, 5000, 'bandpass', 0.03, 2); A.metal(880, 0.9, 0.08, 0.25, 1); A.tone(1320, 0.6, 'sine', 0.05, 0, 0.25); } },
     i_bandage: { label: 'Bandages and field kits', grp: 'Items: in camp', pv: 0.05, max: 2, flat: 1, fn: function (A) { A.sweep(0.22, 0.1, 1500, 4000, 'bandpass', 0, 1.5); A.sweep(0.22, 0.09, 1800, 4500, 'bandpass', 0.2, 1.5); A.tone(523, 0.2, 'sine', 0.06, 0, 0.36); } },
     i_elixir: { label: 'Elixir of Purity', grp: 'Items: in camp', pv: 0.03, max: 2, flat: 1, fn: function (A) { for (let i = 0; i < 5; i++) { const f = 400 + Math.random() * 500; A.tone(f, 0.05, 'sine', 0.07, f * 1.8, i * 0.06); } A.metal(1047, 0.6, 0.06, 0.32, 1); } },
+    i_purity: { label: 'Scroll of Purity', grp: 'Items: in camp', pv: 0.03, max: 2, flat: 1, fn: function (A) { A.sweep(0.25, 0.07, 1200, 3400, 'bandpass', 0, 1.4); for (let i = 0; i < 7; i++) { const f = 500 + Math.random() * 700; A.tone(f, 0.06, 'sine', 0.06, f * 1.8, 0.1 + i * 0.05); } A.metal(1319, 0.8, 0.06, 0.42, 1); A.metal(1760, 0.7, 0.04, 0.5, 1); } },
     // ---- melee, by what does the hitting
     slash: { label: 'Blade: sword or dagger slash', grp: 'Melee', pv: 0.09, max: 4, fn: function (A) { A.sweep(0.09, 0.12, 5200, 1800, 'bandpass', 0, 1.2); A.metal(1900, 0.12, 0.05); } },
     stab: { label: 'Point: spear or lance thrust', grp: 'Melee', pv: 0.09, max: 3, fn: function (A) { A.sweep(0.05, 0.1, 3000, 6000, 'bandpass', 0, 1.5); A.noise(0.045, 0.13, 900, 'lowpass', 0.02); } },

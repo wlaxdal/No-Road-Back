@@ -61,7 +61,11 @@
 
     refreshRelics() {
       this.liveRelics = this.run.relics.map(r => G.relicLive(r, this.run));
-      if (this.run.bless) this.liveRelics.push({ mod: this.run.bless });   // permanent shrine blessings
+      if (this.run.bless) {                                                  // permanent blessings: each soldier's own, and the squad's
+        const mod = {}, gs = {};
+        for (const k in this.run.bless) if (this.run.bless[k]) ((G.BLESS_OF[k] || {}).g ? gs : mod)[k] = this.run.bless[k];
+        this.liveRelics.push({ mod: mod, g: gs });
+      }
       const s = {};
       for (const r of this.liveRelics) if (r.g) for (const k in r.g) s[k] = (s[k] || 0) + r.g[k];
       this.gsum = s;

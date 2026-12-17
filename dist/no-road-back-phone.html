@@ -1464,7 +1464,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   def('spore_tyrant', { name: 'Old Rot, the Spore Tyrant', boss: true, bm: 1.1, hp: 2500, dmg: 32, cd: 1.5, speed: 52, armor: 25, r: 30, mass: 13, shape: 'tree', color: '#8a2a5a', cleave: 44, tags: ['fungus', 'large'], immune: ['charm', 'fear', 'poison'],
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'roots', name: 'Mycelium', cd: 12, dmg: 12, aoe: 90, dur: 1.5, range: 400 },
-      { id: 'summon', cd: 9, type: 'sporeling', n: 6, max: 18, life: 60 },
+      { id: 'summon', cd: 9, type: 'sporeling', n: 2, max: 2, life: 60 },      // two at a time, never more than two about him
       { id: 'nova', name: 'Spore Cloud', text: 'A choking cloud that poisons everything around it.', cd: 12, r: 125, dmg: 24, dtype: 'magic', poison: [6, 4], knock: 160 }] });
 
   // ============ The Red Steppe (jackal-men & horse-lords) - for the Sunken Mire ============
@@ -1718,6 +1718,27 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   };
   G.INJURIES = ['arm', 'limp', 'shaken'];   // possible results of a near-death blow
 
+  // ---- blessings: lasting gifts to every soldier, from the War Shrine and the campsite (run.bless) ----
+  // k: what it adds to; g: a figure for the whole squad (as some relics have), not each soldier's own. Then its picture,
+  // its words ("+8% attack damage") and the colour of the light it comes down in (stopfx.js).
+  G.BLESS = [
+    { k: 'dmg', ico: 'swords', w: 'attack damage', tint: 'amber' },
+    { k: 'as', ico: 'bolt', w: 'attack speed', tint: 'blue' },
+    { k: 'crit', ico: 'dagger', w: 'critical chance', tint: 'gold' },
+    { k: 'critDmg', ico: 'dagger', w: 'critical damage', tint: 'gold', g: 1 },
+    { k: 'ap', ico: 'spark', w: 'spell power', tint: 'violet' },
+    { k: 'acd', ico: 'hourglass', w: 'ability cooldowns', tint: 'sand' },
+    { k: 'ls', ico: 'heart', w: 'life steal', tint: 'crimson' },
+    { k: 'dotAmp', ico: 'flame', w: 'burn and poison', tint: 'ember', g: 1 },
+    { k: 'pierce', ico: 'shield', w: 'armor ignored', tint: 'steel', g: 1 },
+    { k: 'preyDmg', ico: 'lock', w: 'damage to disabled enemies', tint: 'green', g: 1 },
+    { k: 'hp', ico: 'heart', w: 'max health', tint: 'rose' },
+    { k: 'heal', ico: 'cross', w: 'healing', tint: 'white' },
+  ];
+  G.BLESS_OF = {}; for (const b of G.BLESS) G.BLESS_OF[b.k] = b;
+  // "+8% attack damage", "-5% ability cooldowns"
+  G.blessText = function (k, v) { return (v < 0 ? '-' : '+') + Math.round(Math.abs(v) * 100) + '% ' + G.BLESS_OF[k].w; };
+
   // ---- the satchel: things the squad carries and uses up ----
   // Every item can be used at any time on the march, in a fight or out of one. Most act on the whole squad (or the
   // whole enemy) at once; a target item works on one soldier: the one it is dropped on, or the one who needs it most.
@@ -1735,15 +1756,15 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   cons('aegis', { name: 'Aegis Scroll', use: 'battle', price: 45, w: 6, tag: 'Guard', dur: 6, boon: { taken: 0.5 }, desc: '-50% damage taken for 6s.' });
   cons('bloodwine', { name: 'Blood Wine', use: 'battle', price: 40, w: 6, tag: 'Leech', dur: 12, boon: { ls: 0.25 }, desc: 'Attacks heal 25% of the damage dealt, for 12s.' });
   cons('berserk', { name: 'Berserker Brew', use: 'battle', price: 35, w: 5, tag: 'Risk', dur: 10, boon: { dmg: 0.6, taken: 1.25 }, desc: '+60% damage, but +25% damage taken, for 10s.' });
-  cons('smoke', { name: 'Smoke Bomb', use: 'battle', price: 35, w: 6, tag: 'Evade', dur: 8, boon: { dodge: 0.45 }, desc: 'Soldiers dodge 45% of attacks for 8s.' });
   cons('salts', { name: 'Smelling Salts', use: 'battle', price: 45, w: 6, tag: 'Revive', desc: 'Soldiers struck down this fight rise at once, with 40% health and no new injury.' });
   cons('fireflask', { name: 'Fire Flasks', use: 'battle', price: 40, w: 7, tag: 'Burn', dur: 12, boon: { burn: 0.25 }, desc: 'For 12s every attack sets the foe alight for 4s, burning 25% of the hit each second.' });
   cons('frostbomb', { name: 'Frost Bomb', use: 'battle', price: 40, w: 6, tag: 'Chill', dur: 12, boon: { chill: 0.4 }, desc: 'For 12s every attack slows the foe 40% for 2.5s (champions and lords half as much).' });
   cons('thunder', { name: 'Thunder Rune', use: 'battle', price: 50, w: 5, tag: 'Area', desc: 'Stuns every enemy on the field for 3s (champions and lords less).' });
   cons('holywater', { name: 'Holy Water', use: 'battle', price: 40, w: 4, tag: 'Area', desc: 'Undead and demons on the field lose 28% health (lords 8%) and are stunned 2s.' });
   cons('bandage', { name: 'Bandages', use: 'camp', price: 26, w: 10, tag: 'Mend', target: true, desc: 'Fully mends one soldier\'s scars: the one you drop it on, or your most scarred.' });
-  cons('kit', { name: 'Surgeon\'s Kit', use: 'camp', price: 60, w: 5, tag: 'Mend', desc: 'Mends 40% of every soldier\'s scars.' });
-  cons('elixir', { name: 'Elixir of Purity', use: 'camp', price: 38, w: 7, tag: 'Cure', desc: 'Lifts one affliction from every soldier.' });
+  cons('kit', { name: 'Surgeon\'s Kit', use: 'camp', price: 120, w: 5, tag: 'Mend', desc: 'Fully mends every soldier\'s scars.' });
+  cons('elixir', { name: 'Elixir of Purity', use: 'camp', price: 26, w: 8, tag: 'Cure', target: true, desc: 'Lifts every affliction from one soldier: the one you drop it on, or your strongest afflicted soldier.' });
+  cons('purity', { name: 'Scroll of Purity', use: 'camp', price: 38, w: 6, tag: 'Cure', desc: 'Lifts one affliction from every soldier.' });
   // the same, said as briefly as it can be: the picture beside its name, then who it works on, what it does and for how
   // long. An item's card (in a shop, in the backpack) says only this, and its price where it is for sale.
   const FX = {
@@ -1751,10 +1772,10 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     ironbark: ['heart', 'All +4% health/s for 10s'], tonic: ['heart', 'One +4% health/s for 10s'],
     quickoil: ['bolt', 'All +40% attack speed, +25% move speed for 10s'], aegis: ['shield', 'All -50% damage taken for 6s'],
     bloodwine: ['heart', 'All attacks heal 25% of damage for 12s'], berserk: ['swords', 'All +60% damage, +25% taken for 10s'],
-    smoke: ['shield', 'All dodge +45% for 8s'], salts: ['cross', 'All downed rise at 40% health'],
+    salts: ['cross', 'All downed rise at 40% health'],
     fireflask: ['flame', 'All attacks burn 25%/s for 12s'], frostbomb: ['snow', 'All attacks slow 40% for 12s'],
     thunder: ['bolt', 'All foes stunned for 3s'], holywater: ['skull', 'Undead and demons -28% health, stunned for 2s'],
-    bandage: ['cross', 'One scars -100%'], kit: ['cross', 'All scars -40%'], elixir: ['cross', 'All -1 affliction'],
+    bandage: ['cross', 'One scars -100%'], kit: ['cross', 'All scars -100%'], elixir: ['cross', 'One cured of all afflictions'], purity: ['cross', 'All -1 affliction'],
   };
   for (const id in C) { const f = FX[id]; if (!f) throw new Error('item without a card line: ' + id); C[id].ico = f[0]; C[id].fx = f[1]; }
   // what an item is for - this is what its colour in the backpack and in shops says
@@ -1765,7 +1786,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   G.CAT_ORDER = ['off', 'def', 'other'];
   const CAT = {
     off: ['warhorn', 'quickoil', 'berserk', 'fireflask', 'frostbomb', 'thunder', 'holywater'],
-    def: ['draught', 'sip', 'ironbark', 'tonic', 'aegis', 'bloodwine', 'smoke', 'salts', 'bandage', 'kit', 'elixir'],
+    def: ['draught', 'sip', 'ironbark', 'tonic', 'aegis', 'bloodwine', 'salts', 'bandage', 'kit', 'elixir', 'purity'],
     sum: [], other: [],
   };
   for (const k in CAT) for (const id of CAT[k]) C[id].cat = k;
@@ -4012,7 +4033,11 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
 
     refreshRelics() {
       this.liveRelics = this.run.relics.map(r => G.relicLive(r, this.run));
-      if (this.run.bless) this.liveRelics.push({ mod: this.run.bless });   // permanent shrine blessings
+      if (this.run.bless) {                                                  // permanent blessings: each soldier's own, and the squad's
+        const mod = {}, gs = {};
+        for (const k in this.run.bless) if (this.run.bless[k]) ((G.BLESS_OF[k] || {}).g ? gs : mod)[k] = this.run.bless[k];
+        this.liveRelics.push({ mod: mod, g: gs });
+      }
       const s = {};
       for (const r of this.liveRelics) if (r.g) for (const k in r.g) s[k] = (s[k] || 0) + r.g[k];
       this.gsum = s;
@@ -4877,7 +4902,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       case 'merchant': return { type, shop: 'mix', cons: this.shopCons('mix') };
       case 'healer': return { type, shop: 'def', cons: this.shopCons('def') };
       case 'camp': return { type, used: false };
-      case 'shrine': { const s = this.makeEventPoi(rng.pick(['shrine_blood', 'shrine_fortune', 'shrine_war'])); s.shop = 'off'; s.cons = this.shopCons('off'); return s; }
+      case 'shrine': { const s = this.makeEventPoi('shrine_war'); s.shop = 'off'; s.cons = this.shopCons('off'); return s; }
       case 'altar': return this.makeEventPoi('altar');
       case 'moneylender': return this.makeEventPoi('moneylender');
       case 'sanctuary': {
@@ -4967,14 +4992,17 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     if (c.march && (!march || !leg || leg.skirmish || leg.bountyUsed || leg.dist > leg.length - 650)) return 'march';
     const ro = run.roster;
     if (id === 'bandage' || id === 'kit') return ro.some(u => u.scar > 0.005) ? '' : 'noneed';
-    if (id === 'elixir') return ro.some(u => u.affl.length > 0) ? '' : 'noneed';
+    if (id === 'elixir' || id === 'purity') return ro.some(u => u.affl.length > 0) ? '' : 'noneed';
     return '';
   };
+  // the strongest soldier: the dearest to hire, then the hardiest
+  function stronger(a, b) { const ca = a.def.cost || 0, cb = b.def.cost || 0; return ca !== cb ? ca > cb : a.maxHp > b.maxHp; }
   P.useItem = function (id, target) {
     const why = this.itemBlock(id);
     if (why) return why;
     if (target && (!G.CONSUMABLES[id].target || this.run.roster.indexOf(target) < 0)) target = null;
     if (target && id === 'bandage' && !(target.scar > 0.005)) return 'noneed1';
+    if (target && id === 'elixir' && !target.affl.length) return 'noneed3';
     if (target && (id === 'sip' || id === 'tonic') && target.def.noHeal) return 'noheal';
     if (target && (id === 'sip' || id === 'tonic') && (target.dead || target.down || target.hp >= target.maxHp * 0.98)) return 'noneed2';
     const run = this.run, sim = this.sim, c = G.CONSUMABLES[id], n = run.legsDone, an = sim.anchor;
@@ -5018,8 +5046,17 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         this.toast(b.name + ': scars mended', 'good');
         break;
       }
-      case 'kit': for (const u of run.roster) { sim.mend(u, 0.4); if (this.state === 'poi' && !u.noRegen) u.hp = u.maxHp; } break;
-      case 'elixir': for (const u of run.roster) if (u.affl.length) { u.affl.shift(); sim.recalc(u); } break;
+      case 'kit': for (const u of run.roster) { sim.mend(u, 1); if (this.state === 'poi' && !u.noRegen) u.hp = u.maxHp; } this.toast('All scars mended', 'good'); break;
+      case 'elixir': {                                 // one soldier, every affliction: the one it was dropped on, or the strongest with any
+        let b = target || null;
+        if (!b) for (const u of run.roster) if (u.affl.length && (!b || stronger(u, b))) b = u;
+        const gone = b.affl.splice(0).map(function (a) { return (G.AFFLICTIONS[a] || {}).name; }).filter(Boolean);
+        sim.recalc(b); if (this.state === 'poi' && !b.noRegen) b.hp = b.maxHp;
+        one = b;
+        this.toast(b.name + ': ' + (gone.length ? gone.join(', ') : 'afflictions') + ' lifted', 'good');
+        break;
+      }
+      case 'purity': for (const u of run.roster) if (u.affl.length) { u.affl.shift(); sim.recalc(u); if (this.state === 'poi' && !u.noRegen) u.hp = u.maxHp; } break;
     }
     run.cons[id]--; if (run.cons[id] <= 0) delete run.cons[id];
     this.syncSlots();
@@ -5294,6 +5331,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     this.updateFrontRow(); this.sim.recalcTeam();
     for (const u of run.roster) u.hp = u.maxHp;
     this.snapToSlots();
+    for (const p of s.panels || []) if (p.type === 'event' && G.OLD_SHRINES.indexOf(p.ev) >= 0) { p.ev = 'shrine_war'; p.d = {}; }     // the shrines before the War Shrine: it stands there now
     this.panels = (s.panels || []).filter(p => p.type !== 'event' || G.EVENTS[p.ev]);      // an event retired since the save was made is gone
     this.roads = s.roads || null; this.muster = s.muster || null; this.fight = s.fight || null;
     if ((s.panels || []).some(p => p.type === 'event' && p.ev === 'lair')) { this.panels = this.panels.filter(p => p.title !== 'The Hoard'); this.fight = null; }   // stood at a Monster Lair: its fight and its hoard go with it
@@ -5367,7 +5405,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   function best(g) { let b = g.run.roster[0]; for (const u of g.run.roster) if ((u.forge || 0) * 1000 + u.maxHp > (b.forge || 0) * 1000 + b.maxHp) b = u; return b; }
   function dies() { return 'A soldier of your choice dies'; }
   function sacOk(g, u) { return !!u && !u.dead && !u.temp && !u.summon && g.run.roster.indexOf(u) >= 0; }
-  function gain(g, amt) { return '+' + Math.round(amt * (1 + g.g('gold'))) + ' gold'; }
   function weakest(g) { let b = null; for (const u of g.run.roster) if (!u.temp && (!b || (u.def.cost || 0) < (b.def.cost || 0))) b = u; return b; }
   function killUnit(g, u) {
     g.run.lost++;
@@ -5658,53 +5695,76 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     },
   };
 
-  // ================================================================ shrines
-  EV.shrine_blood = {
-    title: 'Shrine of the Red Mother', w: 0, icon: 'shrine',
-    text: 'A basalt idol, its lap stained black. She gives strength to those who bleed for it.',
-    choices: function (g) {
-      const price = 60 + 4 * N(g);
-      return [
-        { label: 'Offer blood', pic: 'drop', col: '#ff8a80', fx: 'blood', sub: '+8% attack damage, all soldiers, permanent', bad: 'All scarred: +10% scars', hint: 'All +10% scars. +8% attack damage, permanent.', go: function (g) { scarAll(g, 0.1); g.run.bless.dmg += 0.08; g.refreshRelics(); return 'One by one they open their palms over the bowl. The idol\'s eyes are wet.'; } },
-        { label: 'Offer a life', pic: 'skull', col: '#e8e0d0', pick: 1, sub: '+10% attack damage, all soldiers, permanent', bad: dies(g), hint: 'Choose a soldier to die. +10% attack damage, permanent.', dis: g.headcount() < 3 ? 'Too few to spare' : null, go: function (g, poi, u) { if (!sacOk(g, u)) u = weakest(g); const nm = u.name + ' the ' + u.def.name; killUnit(g, u); bless(g, 'dmg', 0.1); return nm + ' walks to the altar. The rest of you will remember what you learned today.'; } },
-        { label: 'Offer gold', pic: 'coin', col: '#f0c860', fx: 'bless', pay: 1, tint: 'amber', sub: '+6% attack damage, all soldiers, permanent', cost: price, hint: '-' + price + ' gold. +6% attack damage, permanent.', dis: g.run.gold < price ? 'Not enough gold' : null, go: function (g) { g.run.gold -= price; bless(g, 'dmg', 0.06); return 'The coins sink into the bowl as if it were deeper than it looks.'; } },
-      ];
-    },
+  // ================================================================ the war shrine
+  // Three gifts drawn from the blessings (G.BLESS), one for each price: scars on everyone, two afflictions on each of two
+  // soldiers, or a life of your choosing. The dearer the price, the larger the gift. What is offered, and who would bear
+  // the afflictions, is settled on arrival and shown before anything is paid.
+  const GIFT = {          // what each gift is worth: [for scars, for afflictions, for a life]
+    dmg: [0.08, 0.10, 0.12], as: [0.05, 0.06, 0.08], crit: [0.04, 0.05, 0.06], critDmg: [0.20, 0.25, 0.30],
+    ap: [0.10, 0.12, 0.15], acd: [-0.05, -0.06, -0.08], ls: [0.03, 0.04, 0.05], dotAmp: [0.15, 0.20, 0.25],
+    pierce: [0.08, 0.10, 0.12], preyDmg: [0.10, 0.12, 0.15], hp: [0, 0.06, 0.08], heal: [0.10, 0.12, 0.15],
   };
-  EV.shrine_mercy = {
-    title: 'Shrine of the Lamp', w: 0, icon: 'cross',
-    text: 'A white stone, a clear spring, a lamp that has never gone out. The air smells of clean linen.',
-    choices: function (g) {
-      const price = 55 + 4 * N(g);
-      return [
-        { label: 'Pray', fx: 'mend', hint: 'The squad mends 35% of its scars and each unit sheds one affliction.', go: function (g) { for (const u of g.run.roster) { g.sim.mend(u, 0.35); if (u.affl.length) u.affl.shift(); g.sim.recalc(u); u.hp = u.maxHp; } return 'The spring water is cold, and kind.'; } },
-        { label: 'Leave a generous offering', fx: 'mend', pay: 1, hint: '-' + price + ' gold. Every unit is made whole.', dis: g.run.gold < price ? 'Not enough gold' : null, go: function (g) { g.run.gold -= price; for (const u of g.run.roster) g.fullMend(u); return 'Scars smooth. Curses lift. Your soldiers look years younger.'; } },
-      ];
-    },
-  };
-  EV.shrine_fortune = {
-    title: 'Shrine of the Laughing Coin', w: 0, icon: 'coin',
-    text: 'A grinning brass face with a slot for a mouth. It gives fair weight for whatever it is fed, and it never cheats.',
-    choices: function (g) {
-      return [
-        { label: 'Feed it', pic: 'dagger', col: '#f0c860', fx: 'bless', pay: 1, tint: 'gold', sub: '+3% critical chance, all soldiers, permanent', cost: 60, hint: '-60 gold. +3% critical chance, permanent.', dis: g.run.gold < 60 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 60; bless(g, 'crit', 0.03); return 'It laughs until the hills ring, and your soldiers\' blows begin to find the gaps.'; } },
-        { label: 'Buy its blessing', pic: 'heart', col: '#f08a7a', fx: 'bless', pay: 1, tint: 'rose', sub: '+4% max health, all soldiers, permanent', cost: 50, hint: '-50 gold. +4% max health, permanent.', dis: g.run.gold < 50 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 50; g.run.bless.hp += 0.04; g.refreshRelics(); return 'It swallows, and warmth settles into your bones and stays.'; } },
-        { label: 'Hold out your hand', pic: 'coin', col: '#f0c860', fx: 'coins', sub: gain(g, 30 + 3 * N(g)), hint: 'About ' + (30 + 3 * N(g)) + ' gold.', go: function (g) { return 'It spits a neat stack of coin into your palm: ' + purse(g, 30 + 3 * N(g)) + '.'; } },
-      ];
-    },
-  };
+  const NOTE = { crit: ' on attacks', ls: ' on attacks', preyDmg: ' (stunned, rooted, slowed or terrified)' };
+  const SHRINE_SCARS = 0.08;
+  const MARKS = ['arm', 'venom', 'cursed', 'shaken', 'drained'];       // the afflictions it lays on: each costs any soldier something
+  const PAIRS = [];
+  for (let i = 0; i < MARKS.length; i++) for (let j = i + 1; j < MARKS.length; j++) PAIRS.push([MARKS[i], MARKS[j]]);
+  // the three gifts, in the order of their prices (never max health for scars: the scars would take back what it gives)
+  function gifts(g, poi) {
+    const d = poi.d;
+    if (!d.gifts || d.gifts.length !== 3 || d.gifts.some(k => !GIFT[k])) {
+      const ks = g.run.rng.shuffle(Object.keys(GIFT)), first = ks.find(k => k !== 'hp');
+      d.gifts = [first].concat(ks.filter(k => k !== first).slice(0, 2));
+    }
+    return d.gifts;
+  }
+  function canBear(u, a) { return !u.dead && !u.temp && !u.summon && u.affl.length <= 1 && u.affl.indexOf(a[0]) < 0 && u.affl.indexOf(a[1]) < 0; }
+  // who would bear the afflictions, and which two: those named on arrival while they still can; if one cannot (sold,
+  // fallen, too afflicted already) another takes their place, and another pair if no two soldiers can take this one.
+  // null when no two soldiers can bear any pair. The dice are only rolled when something has to change.
+  function marks(g, poi) {
+    const d = poi.d, ro = g.run.roster;
+    const find = function (w) { return ro.find(u => u.name === w[0] && u.def.id === w[1]); };
+    if (d.mark) {
+      const us = d.mark.who.map(find);
+      if (us.length === 2 && us[0] && us[1] && us[0] !== us[1] && canBear(us[0], d.mark.a) && canBear(us[1], d.mark.a)) return { a: d.mark.a, us: us };
+    }
+    const ok = PAIRS.filter(a => ro.filter(u => canBear(u, a)).length >= 2);
+    if (!ok.length) { d.mark = null; return null; }
+    const a = (d.mark && ok.find(p => p.join() === d.mark.a.join())) || g.run.rng.pick(ok);
+    const keep = d.mark ? d.mark.who.map(find).filter((u, i, all) => u && canBear(u, a) && all.indexOf(u) === i).slice(0, 2) : [];
+    const us = keep.concat(g.run.rng.sample(ro.filter(u => keep.indexOf(u) < 0 && canBear(u, a)), 2 - keep.length));
+    d.mark = { a: a, who: us.map(u => [u.name, u.def.id]) };
+    return { a: a, us: us };
+  }
+  function both(us) { return us.map(u => u.name).join(' and '); }
   EV.shrine_war = {
-    title: 'Shrine of the Iron Father', w: 0, icon: 'anvil',
-    text: 'A ring of rusted swords driven point-down into the earth. Soldiers have prayed here since before there were kings.',
-    choices: function (g) {
-      const price = 50 + 3 * N(g);
+    title: 'War Shrine', w: 0, icon: 'shrine',
+    text: 'A ring of rusted swords around a black stone. The old gods of battle give to those who pay.',
+    init: function (g, poi) { gifts(g, poi); marks(g, poi); },
+    choices: function (g, poi) {
+      const k = gifts(g, poi), m = marks(g, poi);
+      // the gift each price buys: its line on the button ("All +8% attack damage"), and the words of its card
+      const sub = function (i) { return G.blessText(k[i], GIFT[k[i]][i]) + ', all soldiers, permanent'; };
+      const card = function (i) { return G.blessText(k[i], GIFT[k[i]][i]) + (NOTE[k[i]] || '') + ', permanent.'; };
+      const give = function (g, i) { bless(g, k[i], GIFT[k[i]][i]); };
+      const an = m ? m.a.map(id => G.AFFLICTIONS[id]) : null;
+      const pct = Math.round(SHRINE_SCARS * 100) + '%';
       return [
-        { label: 'Keep the vigil', pic: 'moon', col: '#b8c8f0', fx: 'bless', tint: 'blue', sub: '+4% attack speed, all soldiers, permanent', bad: 'All scarred: +6% scars', hint: 'All +6% scars. +4% attack speed, permanent.', go: function (g) { scarAll(g, 0.06); bless(g, 'as', 0.04); return 'No sleep. No fire. At dawn they are harder, and more tired.'; } },
-        { label: 'Swear the oath', pic: 'bolt', col: '#f3d35a', fx: 'bless', pay: 1, tint: 'gold', sub: '+6% attack speed, all soldiers, permanent', cost: price, hint: '-' + price + ' gold. +6% attack speed, permanent.', dis: g.run.gold < price ? 'Not enough gold' : null, go: function (g) { g.run.gold -= price; g.run.bless.as += 0.06; g.refreshRelics(); return 'You leave your gold among the swords. Your soldiers\' hands feel lighter.'; } },
-        { label: 'Blood the swords', pic: 'skull', col: '#e8e0d0', pick: 1, sub: '+8% attack speed, all soldiers, permanent', bad: dies(g), hint: 'Choose a soldier to die. +8% attack speed, permanent.', dis: g.headcount() < 3 ? 'Too few to spare' : null, go: function (g, poi, u) { if (!sacOk(g, u)) u = weakest(g); const nm = u.name + ' the ' + u.def.name; killUnit(g, u); bless(g, 'as', 0.08); return nm + ' kneels among the swords. They are not rusted any more.'; } },
+        { label: 'Offer blood', pic: 'drop', col: '#ff8a80', fx: 'blood', tint: G.BLESS_OF[k[0]].tint, sub: sub(0), bad: 'All scarred: +' + pct + ' scars', hint: 'All +' + pct + ' scars. ' + card(0),
+          go: function (g) { scarAll(g, SHRINE_SCARS); give(g, 0); return 'One by one they open their palms over the stone. It drinks, and gives.'; } },
+        { label: 'Bear the marks', pic: 'broken', col: '#c890ff', fx: 'afflict', tint: G.BLESS_OF[k[1]].tint, us: m ? m.us : null, sub: sub(1),
+          bad: m ? 'Afflicted: ' + m.us.map(u => u.name).join(', ') + ': ' + an.map(a => a.name).join(', ') : 'Afflicted: two soldiers, two afflictions each',
+          hint: (m ? both(m.us) + ' each take ' + an.map(a => a.name + ' (' + a.desc.charAt(0).toLowerCase() + a.desc.slice(1) + ')').join(' and ') + ', until cured. ' : 'Two soldiers each take two afflictions, until cured. ') + card(1),
+          dis: m ? null : 'Too few to bear it',
+          go: function (g, poi) { const n = marks(g, poi); if (!n) return 'No one can bear it.'; for (const u of n.us) for (const a of n.a) g.sim.afflict(u, a); give(g, 1); return both(n.us) + ' step into the ring of swords, and come out marked.'; } },
+        { label: 'Offer a life', pic: 'skull', col: '#e8e0d0', pick: 1, tint: G.BLESS_OF[k[2]].tint, sub: sub(2), bad: dies(g), hint: 'Choose a soldier to die. ' + card(2), dis: g.headcount() < 3 ? 'Too few to spare' : null,
+          go: function (g, poi, u) { if (!sacOk(g, u)) u = weakest(g); const nm = u.name + ' the ' + u.def.name; killUnit(g, u); give(g, 2); return nm + ' kneels among the swords. The rest of you will remember what you learned today.'; } },
       ];
     },
   };
+  // the shrines there were before the War Shrine took their place: a save standing at one finds the War Shrine there
+  G.OLD_SHRINES = ['shrine_blood', 'shrine_fortune', 'shrine_mercy'];
 
   // ================================================================ altar of pacts / moneylender
   EV.altar = {
@@ -5825,7 +5885,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       if (f < 0.45 && this.use('draught')) return;
       if (f < 0.6 && this.use('sip')) return;
       if (f < 0.7 && this.use('tonic')) return;
-      if (f < 0.5 && hard && this.any(['aegis', 'ironbark', 'smoke'])) return;
+      if (f < 0.5 && hard && this.any(['aegis', 'ironbark'])) return;
       if (!hard || !s.joined || s.combatT < 1.5) return;
       // a hard fight: break their charge, then pour it on
       if (fc >= 5 && this.any(['thunder', 'frostbomb'])) return;
@@ -5833,17 +5893,18 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       if (fc >= 6 && this.use('fireflask')) return;
       if (this.any(['warhorn', 'quickoil', 'bloodwine', 'hounds'])) return;
       if (f > 0.6 && threat > 1.2 && this.use('berserk')) return;
-      if (f < 0.75 && this.any(['ironbark', 'aegis', 'smoke'])) return;
+      if (f < 0.75 && this.any(['ironbark', 'aegis'])) return;
     }
     // camp supplies: what mends, when it is needed; what lasts a stage, on the stages that matter
     mendUp() {
       const ro = this.g.run.roster;
       if (!ro.length) return false;
-      let worst = 0, sum = 0, affl = 0;
-      for (const u of ro) { if (u.scar > worst) worst = u.scar; sum += u.scar; affl += u.affl.length; }
+      let worst = 0, sum = 0, affl = 0, sick = 0;
+      for (const u of ro) { if (u.scar > worst) worst = u.scar; sum += u.scar; affl += u.affl.length; if (u.affl.length) sick++; }
+      if (sum / ro.length >= 0.14 && this.use('kit')) return true;     // the kit mends everyone fully: a bandage first would be wasted
       if (worst >= (this.skill >= 2 ? 0.22 : 0.28) && this.use('bandage')) return true;
-      if (sum / ro.length >= 0.14 && this.use('kit')) return true;
-      if (affl >= 2 && this.use('elixir')) return true;
+      if (sick >= 3 && this.use('purity')) return true;
+      if (affl >= 1 && this.use('elixir')) return true;
       return false;
     }
     lull() {
@@ -6015,13 +6076,13 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         const h = (c.hint || '') + ' ' + c.label;
         if (free || i < ch.length - 1) s += 0.5;                       // doing something beats walking away
         if (/Fight|Attack/.test(h)) s += healthy ? 0.5 : -2;
-        if (/dies|soul|life/i.test(h)) s -= this.skill >= 1 ? 1.2 : 0.3;
+        if (/dies|\bsoul\b(?!-)|\blife\b(?! steal)/i.test(h)) s -= this.skill >= 1 ? 1.2 : 0.3;     // a life, not life steal or the Soul-Drained
         if (/joins/.test(h)) s += 0.5;
         if (/relic/i.test(h) && !/cursed/i.test(h)) s += 0.3;
         if (/collectors/.test(h)) s -= 0.6;
         if (/scarred|\+\d+% scars|hurt|maimed|hexed|fall ill/.test(h) && !healthy) s -= 0.8;
         if (p.ev === 'altar') s += healthy && run.legsDone < 22 ? 0.3 : -1;
-        if (p.ev === 'shrine_mercy') s += i === 0 ? 0.6 : (this.avgScar() > 0.25 ? 1 : -0.5);
+        if (/until cured/.test(h)) s -= run.cons.elixir || run.cons.purity ? 0.1 : healthy ? 0.4 : 0.9;     // the War Shrine's afflictions
         if (s > bs) { bs = s; pick = i; }
       });
       if (pick >= 0) g.eventChoose(p, pick);
@@ -6134,18 +6195,16 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       A.hit('kick', 0.3, 0.22); A.hit('kick', 0.52, 0.18);
       A.note('pad', 146.83, 0.3, 1.2, 0.05); A.note('pad', 174.61, 0.3, 1.2, 0.04);
       A.metal(587, 1.2, 0.04, 0.7, 1); } },
+    st_afflict: { label: 'Afflictions laid on', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, rev: 0.45, fn: function (A) {
+      A.sweep(0.5, 0.06, 2400, 500, 'bandpass', 0, 3);                                          // a hiss through the swords
+      A.hit('timp', 0.18, 0.22); A.metal(116.5, 1.1, 0.05, 0.18, 1);                            // the first mark goes in
+      A.hit('timp', 0.48, 0.2); A.metal(164.8, 1.1, 0.045, 0.48, 1);                            // and the second, a tritone off
+      A.note('pad', 110, 0.2, 1.4, 0.04); A.note('pad', 116.54, 0.25, 1.3, 0.035);             // a sour low second
+      A.sweep(1.1, 0.04, 2600, 500, 'bandpass', 0.6, 6); } },                                   // and a whisper falls away
     st_bless: { label: 'A blessing descends', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, rev: 0.5, fn: function (A) {
       A.rise = 1; A.sweep(0.6, 0.05, 1500, 6000, 'highpass', 0, 0.7); A.rise = 0;
       [392, 494, 587, 784].forEach(function (f, i) { A.note('choir', f, 0.05 + i * 0.06, 1.1 - i * 0.06, 0.035); });
       A.metal(1568, 1.4, 0.035, 0.3, 1); A.metal(2093, 1.2, 0.025, 0.42, 1); } },
-    st_mend: { label: 'Healing light', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, rev: 0.45, fn: function (A) {
-      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) { A.note('pluck', f, i * 0.07, 0.5, 0.05); });   // a harp run
-      A.note('choir', 523.25, 0.1, 1.0, 0.03); A.note('choir', 659.25, 0.1, 1.0, 0.025);
-      A.metal(2093, 1.0, 0.025, 0.4, 1); } },
-    st_tithe: { label: 'Gold offered at a shrine', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, rev: 0.45, fn: function (A) {
-      for (let i = 0; i < 6; i++) A.metal(2600 + (i % 3) * 500, 0.12, 0.03, i * 0.06);          // coins into the bowl
-      A.metal(330, 1.6, 0.05, 0.42, 1); A.metal(495, 1.4, 0.035, 0.46, 1);                      // the shrine's bell
-      A.note('choir', 392, 0.5, 0.9, 0.03); A.note('choir', 587.33, 0.55, 0.85, 0.025); } },
     st_coins: { label: 'Gold received', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, fn: function (A) {
       for (let i = 0; i < 8; i++) A.metal(2800 + ((i * 7) % 5) * 320, 0.1, 0.03, i * 0.045 + (i % 2) * 0.012);
       A.noise(0.12, 0.05, 500, 'lowpass', 0.42); A.tone(196, 0.16, 'triangle', 0.05, 150, 0.42); } },     // the purse swallows it
@@ -6270,7 +6329,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     i_aegis: { label: 'Aegis Scroll', grp: 'Items: in battle', pv: 0.02, max: 2, flat: 1, fn: function (A) { A.metal(784, 0.9, 0.08, 0, 1); A.tone(196, 0.7, 'sine', 0.12); A.tone(294, 0.7, 'sine', 0.07, 0, 0.05); A.sweep(0.5, 0.05, 2000, 8000, 'highpass'); } },
     i_bloodwine: { label: 'Blood Wine', grp: 'Items: in battle', pv: 0.03, max: 2, flat: 1, fn: function (A) { A.tone(110, 0.14, 'sine', 0.28, 70); A.tone(110, 0.16, 'sine', 0.24, 65, 0.2); A.tone(233, 0.6, 'sawtooth', 0.05, 220, 0.05); A.tone(240, 0.06, 'sine', 0.08, 380); } },
     i_berserk: { label: 'Berserker Brew', grp: 'Items: in battle', pv: 0.04, max: 2, flat: 1, fn: function (A) { A.tone(130, 0.55, 'sawtooth', 0.14, 85); A.tone(138, 0.55, 'sawtooth', 0.1, 92); A.noise(0.45, 0.2, 900, 'bandpass', 0, 0.7); A.tone(70, 0.2, 'sine', 0.3, 35); } },
-    i_smoke: { label: 'Smoke Bomb', grp: 'Items: in battle', pv: 0.05, max: 2, flat: 1, fn: function (A) { A.noise(0.05, 0.3, 1200, 'lowpass'); A.tone(140, 0.08, 'sine', 0.2, 60); A.sweep(1.0, 0.12, 4000, 700, 'bandpass', 0.03, 0.7); } },
     i_salts: { label: 'Smelling Salts', grp: 'Items: in battle', pv: 0.03, max: 2, flat: 1, fn: function (A) { A.sweep(0.22, 0.1, 5000, 9000, 'highpass'); A.tone(440, 0.3, 'sine', 0.1, 1320, 0.12); } },
     i_fireflask: { label: 'Fire Flasks', grp: 'Items: in battle', pv: 0.04, max: 2, flat: 1, fn: function (A) { A.noise(0.1, 0.12, 2600, 'bandpass', 0, 1.2); A.sweep(0.42, 0.24, 300, 2600, 'bandpass', 0.08, 0.9); A.noise(0.7, 0.2, 520, 'lowpass', 0.12); A.tone(80, 0.5, 'sine', 0.2, 48, 0.1); for (let i = 0; i < 9; i++) A.noise(0.025, 0.09, 3500 + Math.random() * 3500, 'highpass', 0.3 + i * 0.06 + Math.random() * 0.03); } },
     i_frostbomb: { label: 'Frost Bomb', grp: 'Items: in battle', pv: 0.03, max: 2, flat: 1, fn: function (A) { A.sweep(0.6, 0.14, 5200, 900, 'bandpass', 0, 1.6); A.noise(0.5, 0.07, 6500, 'highpass', 0.05); for (let i = 0; i < 8; i++) A.noise(0.02, 0.08, 5000 + Math.random() * 3500, 'bandpass', 0.12 + i * 0.055 + Math.random() * 0.02, 7); A.metal(2900, 0.7, 0.07, 0.18, 1); A.metal(3900, 0.5, 0.045, 0.34, 1); A.tone(2200, 0.4, 'sine', 0.04, 1500, 0.2); } },
@@ -6278,6 +6336,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     i_holywater: { label: 'Holy Water', grp: 'Items: in battle', pv: 0.02, max: 2, flat: 1, fn: function (A) { A.noise(0.2, 0.16, 2500, 'bandpass', 0, 1); A.sweep(0.25, 0.08, 1500, 5000, 'bandpass', 0.03, 2); A.metal(880, 0.9, 0.08, 0.25, 1); A.tone(1320, 0.6, 'sine', 0.05, 0, 0.25); } },
     i_bandage: { label: 'Bandages and field kits', grp: 'Items: in camp', pv: 0.05, max: 2, flat: 1, fn: function (A) { A.sweep(0.22, 0.1, 1500, 4000, 'bandpass', 0, 1.5); A.sweep(0.22, 0.09, 1800, 4500, 'bandpass', 0.2, 1.5); A.tone(523, 0.2, 'sine', 0.06, 0, 0.36); } },
     i_elixir: { label: 'Elixir of Purity', grp: 'Items: in camp', pv: 0.03, max: 2, flat: 1, fn: function (A) { for (let i = 0; i < 5; i++) { const f = 400 + Math.random() * 500; A.tone(f, 0.05, 'sine', 0.07, f * 1.8, i * 0.06); } A.metal(1047, 0.6, 0.06, 0.32, 1); } },
+    i_purity: { label: 'Scroll of Purity', grp: 'Items: in camp', pv: 0.03, max: 2, flat: 1, fn: function (A) { A.sweep(0.25, 0.07, 1200, 3400, 'bandpass', 0, 1.4); for (let i = 0; i < 7; i++) { const f = 500 + Math.random() * 700; A.tone(f, 0.06, 'sine', 0.06, f * 1.8, 0.1 + i * 0.05); } A.metal(1319, 0.8, 0.06, 0.42, 1); A.metal(1760, 0.7, 0.04, 0.5, 1); } },
     // ---- melee, by what does the hitting
     slash: { label: 'Blade: sword or dagger slash', grp: 'Melee', pv: 0.09, max: 4, fn: function (A) { A.sweep(0.09, 0.12, 5200, 1800, 'bandpass', 0, 1.2); A.metal(1900, 0.12, 0.05); } },
     stab: { label: 'Point: spear or lance thrust', grp: 'Melee', pv: 0.09, max: 3, fn: function (A) { A.sweep(0.05, 0.1, 3000, 6000, 'bandpass', 0, 1.5); A.noise(0.045, 0.13, 900, 'lowpass', 0.02); } },
@@ -9439,15 +9498,6 @@ drum() { /* the drum is part of the music now */ },
       circ(22, 18, 2, 'rgba(255,255,255,0.6)', null); circ(32, 15, 1.4, 'rgba(255,255,255,0.6)', null);
       poly([22, 38, 26, 36, 30, 38, 34, 36, 36, 38, 34, 43, 22.5, 43], '#b3202e', null);        // an angry mouth branded on the wood
     },
-    smoke: function () {
-      circ(47, 17, 7, '#8f97a4', null); circ(54, 24, 5, '#7b8390', null); circ(51, 9, 5, '#a9b1bd', null); circ(41, 10, 4.5, '#9aa2ae', null);
-      circ(28, 39, 17, grad(14, 24, 42, 56, '#5a6170', '#22262e'), INK, 2.4);
-      path(function () { c.arc(28, 39, 12.5, Math.PI * 1.05, Math.PI * 1.4); }, null, 'rgba(255,255,255,0.45)', 2.2);
-      rr(24, 18, 9, 6, 1.5, '#8f98a4', INK, 1.8);
-      fuse(28.5, 18, 38, 13, false);
-      circ(39, 14, 3.2, '#c9d0da', null);
-      rr(13, 37, 30, 4.6, 1, '#3a3f4a', INK, 1.4);
-    },
     banner: function () {
       line([17, 8, 17, 58], INK, 5.4); line([17, 8, 17, 58], '#a87a48', 2.6);
       circ(17, 7, 3.6, '#f2c84a', INK, 1.8);
@@ -9535,6 +9585,14 @@ drum() { /* the drum is part of the music now */ },
       line([23, 33, 20.5, 43], 'rgba(255,255,255,0.8)', 1.8);
       rr(26.5, 11.5, 11, 3.6, 1.2, '#cfe2ea', INK, 1.6);
       path(function () { c.moveTo(32, 2); c.lineTo(36.5, 7); c.lineTo(32, 12); c.lineTo(27.5, 7); c.closePath(); }, '#9af0de', INK, 1.6);
+    },
+    purity: function () {                           // a scroll of purity: parchment on two rods, a white star on a sea-green seal
+      glow(32, 33, 26, 'rgba(160,255,235,0.45)');
+      paper([15, 14, 49, 14, 49, 50, 15, 50]);
+      rr(11, 9, 42, 7, 3.5, '#c9ad74', INK, 2); rr(11, 48, 42, 7, 3.5, '#c9ad74', INK, 2);
+      circ(11.5, 12.5, 2.6, '#8a5a2a', INK, 1.4); circ(52.5, 12.5, 2.6, '#8a5a2a', INK, 1.4); circ(11.5, 51.5, 2.6, '#8a5a2a', INK, 1.4); circ(52.5, 51.5, 2.6, '#8a5a2a', INK, 1.4);
+      circ(32, 32, 10.5, grad(22, 22, 42, 42, '#f2fffb', '#5fd0b6'), '#1f7a68', 1.6);
+      star(32, 32, 8.5, '#ffffff'); star(23.5, 23, 2.2, '#9af0de'); star(41, 41, 2, '#9af0de');
     },
     contract: function () {
       paper([14, 8, 46, 8, 50, 12, 50, 54, 14, 54]);
@@ -12194,10 +12252,6 @@ drum() { /* the drum is part of the music now */ },
         wave('#ff5030'); R.shake = Math.max(R.shake, 5);
         for (const u of S) { add({ k: 'rays', x: u.x, y: u.y, r: u.r + 18, n: 7, life: 0.4, delay: dl(u), c: '#ff5030', spin: 2 }); for (let i = 0; i < 3; i++) add({ k: 'flame', x: u.x + (rnd() - 0.5) * u.r, y: u.y, vx: (rnd() - 0.5) * 40, vy: -70 - rnd() * 50, life: 0.4 + rnd() * 0.2, delay: dl(u), r: 5 + rnd() * 3 }); }
         break;
-      case 'smoke':
-        add({ k: 'flash', x, y, r: 30, life: 0.2, c: '#ffffff', grow: 1 });
-        for (let i = 0; i < 26; i++) { const a = rnd() * TAU, d = rnd() * 150; add({ k: 'smoke', x: x + Math.cos(a) * 20, y: y + 40 + Math.sin(a) * 20, vx: Math.cos(a) * d * 1.4, vy: Math.sin(a) * d * 1.2, life: 1.6 + rnd() * 1.2, r: 22 + rnd() * 22, c: '205,205,205', a: 0.4, delay: rnd() * 0.15 }); }
-        break;
       case 'banner':
         add({ k: 'bannerfx', x, y: y - 10, life: 6, c: '#a8f0a0' }); wave('#a8f0a0'); add({ k: 'shock', x, y, r0: 16, r1: 230, life: 0.7, delay: 0.15, c: '#ffffff', w: 2 });
         for (const u of S) sparkles(u, 3, '#d8ffd0');
@@ -12235,7 +12289,7 @@ drum() { /* the drum is part of the music now */ },
       // ---- camp supplies
       case 'bandage': case 'kit': if (!e.one) wave('#f4f0e4', 150); for (const u of S) {
         if (e.one && u.id !== e.one) continue; sparkles(u, 3, '#ffffff', 1); add({ k: 'hexfx', x: u.x, y: u.y, r0: u.r + 16, r1: u.r + 3, life: 0.4, delay: dl(u), c: '#f4f0e4', sides: 4 }); } break;
-      case 'elixir': wave('#c8a0ff', 150); for (const u of S) { for (let i = 0; i < 4; i++) add({ k: 'shock', x: u.x + (rnd() - 0.5) * u.r * 2, y: u.y - rnd() * 10, r0: 1, r1: 4 + rnd() * 3, life: 0.6, delay: rnd() * 0.5, c: i % 2 ? '#e0c8ff' : '#ffffff', w: 1.2 }); sparkles(u, 2, '#e0c8ff'); } break;
+      case 'elixir': case 'purity': if (!e.one) wave('#c8a0ff', 150); for (const u of S) { if (e.one && u.id !== e.one) continue; for (let i = 0; i < 4; i++) add({ k: 'shock', x: u.x + (rnd() - 0.5) * u.r * 2, y: u.y - rnd() * 10, r0: 1, r1: 4 + rnd() * 3, life: 0.6, delay: rnd() * 0.5, c: i % 2 ? '#e0c8ff' : '#ffffff', w: 1.2 }); sparkles(u, e.one ? 4 : 2, '#e0c8ff'); } break;
       case 'contract': wave('#ffd75a', 150); for (let i = 0; i < 10; i++) add({ k: 'debris', x, y, vx: (rnd() - 0.5) * 160, vy: (rnd() - 0.5) * 120, h: 6, vh: 140 + rnd() * 100, life: 0.9, c: '#ffd75a', s: 2.6 }); break;
       case 'bounty': wave('#ff5a4a', 200); add({ k: 'rays', x, y: y - 200, r: 90, n: 8, life: 0.9, c: '#ff5a4a', spin: 1 }); add({ k: 'shock', x, y: y - 200, r0: 90, r1: 10, life: 0.8, c: '#ff5a4a', w: 4 }); break;
       default: wave(e.battle ? '#ffd080' : '#a8f0a0', e.battle ? 260 : 150);
@@ -12243,7 +12297,7 @@ drum() { /* the drum is part of the music now */ },
   }
 
   // what a lasting item does to a soldier, for as long as it lasts: something on the ground beneath them, something on them
-  const AURA = { warhorn: '255,176,64', ironbark: '140,230,150', quickoil: '255,240,140', bloodwine: '230,60,80', berserk: '255,80,48', smoke: '200,200,200', aegis: '191,228,255', fireflask: '255,138,48', frostbomb: '168,228,255', banner: '168,240,160' };
+  const AURA = { warhorn: '255,176,64', ironbark: '140,230,150', quickoil: '255,240,140', bloodwine: '230,60,80', berserk: '255,80,48', aegis: '191,228,255', fireflask: '255,138,48', frostbomb: '168,228,255', banner: '168,240,160' };
   function aura(ctx, u, sim, R, over) {
     const b = sim.boons, t = R.time, r = u.r, x = u.x, y = u.y;
     if (u.team === 0 && b) {
@@ -12266,7 +12320,6 @@ drum() { /* the drum is part of the music now */ },
           else if (id === 'berserk') { for (let j = -1; j <= 1; j += 2) { const fl = 5 + Math.sin(t * 17 + u.id + j) * 2.4; ctx.beginPath(); ctx.moveTo(x + j * r * 0.5 - 2.4, y - r * 0.5); ctx.quadraticCurveTo(x + j * r * 0.5 + j, y - r * 0.5 - fl * 0.6, x + j * r * 0.5, y - r * 0.5 - fl * 1.5); ctx.quadraticCurveTo(x + j * r * 0.5 + 2, y - r * 0.5 - fl * 0.5, x + j * r * 0.5 + 2.4, y - r * 0.5); ctx.fill(); } }
           else if (id === 'bloodwine') { const q = t * 3 + u.id; ctx.beginPath(); ctx.arc(x + Math.cos(q) * (r + 3), y + Math.sin(q) * (r + 3) * 0.8, 2, 0, TAU); ctx.fill(); }
           else if (id === 'ash') { for (let j = 0; j < 2; j++) { const q = t * 2.4 + u.id + j * Math.PI; ctx.beginPath(); ctx.arc(x + Math.cos(q) * (r + 4), y - 3 + Math.sin(q) * (r + 4) * 0.5, 1.8, 0, TAU); ctx.fill(); } }
-          else if (id === 'smoke') { ctx.fillStyle = 'rgba(' + c + ',' + (a * 0.3).toFixed(3) + ')'; for (let j = 0; j < 2; j++) { const q = t * 0.9 + u.id * 1.7 + j * 2.6; ctx.beginPath(); ctx.arc(x + Math.cos(q) * r * 0.9, y + Math.sin(q * 1.3) * r * 0.6, r * 0.75, 0, TAU); ctx.fill(); } }
         }
         i++;
       }
@@ -12996,7 +13049,7 @@ drum() { /* the drum is part of the music now */ },
   const BOOM_COL = { fire: '#ff8a30', blast: '#ffd080', slam: '#d8c8a0', frost: '#a8e4ff', roots: '#7fbf50', holy: '#fff0a0', grave: '#9a9ab0', meteor: '#ff6a20', blizzard: '#c8ecff', vortex: '#a060e0', acid: '#b8e040',
     web: '#e8e8f0', gas: '#a8c850', vent: '#ff7a20', rift: '#a060e0', time: '#7fe6dc' };
   // battle items and camp supplies: the colour of the signal that goes up when one is used
-  const ITEM_COL = { draught: '#7dfa8a', sip: '#7dfa8a', warhorn: '#ffb040', ironbark: '#8ce696', tonic: '#8ce696', quickoil: '#fff08c', aegis: '#bfe4ff', bloodwine: '#ff6a7a', berserk: '#ff5030', smoke: '#c8c8c8',
+  const ITEM_COL = { draught: '#7dfa8a', sip: '#7dfa8a', warhorn: '#ffb040', ironbark: '#8ce696', tonic: '#8ce696', quickoil: '#fff08c', aegis: '#bfe4ff', bloodwine: '#ff6a7a', berserk: '#ff5030',
     banner: '#a8f0a0', salts: '#fff6c0', hounds: '#cfa070', fireflask: '#ff8a30', frostbomb: '#a8e4ff', thunder: '#fff0a0', holywater: '#fff6c0' };
   const ITEM_FLASH = { thunder: [255, 244, 170], holywater: [255, 246, 192] };
 
@@ -13810,7 +13863,9 @@ drum() { /* the drum is part of the music now */ },
   }
   const TINT = {                           // a blessing's light, by what it gives
     gold: ['255,214,120', '#ffd878'], rose: ['255,150,150', '#ff9a9a'], blue: ['150,200,255', '#a8d4ff'],
-    amber: ['255,180,90', '#ffbe6a'], white: ['215,255,220', '#b8f5c0'],
+    amber: ['255,180,90', '#ffbe6a'], white: ['215,255,220', '#b8f5c0'], violet: ['200,160,255', '#c8a8ff'],
+    sand: ['235,210,150', '#e8d09a'], crimson: ['255,90,110', '#ff6a7c'], ember: ['255,140,60', '#ff9a4a'],
+    steel: ['190,215,240', '#c4dcf2'], green: ['150,230,120', '#9ae07a'],
   };
 
   const FX = {
@@ -13854,6 +13909,20 @@ drum() { /* the drum is part of the music now */ },
         plain({ k: 'sparkle', x: u.x, y: u.y - u.r - 4, vx: 0, vy: -26, s: 6, c: '#ffb070', life: 0.85, delay: d + 0.05 });
       }
     },
+    // the War Shrine's marks: a violet circle under each of the two who bear them, two brands sink into each, and dark
+    // smoke curls off them (their names have already risen over them in red)
+    afflict: function (R, e) {
+      const ids = e.ids || [];
+      squad(R).filter(function (u) { return ids.indexOf(u.id) >= 0; }).forEach(function (u, i) {
+        const d = i * 0.18;
+        add({ k: 'sf_glow', x: u.x, y: u.y - 8, r: u.r * 3.4, c: '120,30,170', a: 0.45, life: 1.4, delay: d });
+        add({ k: 'sf_rune', g: 1, x: u.x, y: u.y + 3, r: u.r * 2.2, c: '#a45cf0', life: 1.6, delay: d, spin: i % 2 ? 2 : -2 });
+        for (let k = 0; k < 2; k++) add({ k: 'sf_brand', x: u.x + (k ? 5 : -5), y: u.y - u.r - 40, ty: u.y - (u.h || 0) - 6, c: '#e0b8ff', life: 1.0, delay: d + 0.15 + k * 0.3 });
+        for (let k = 0; k < 7; k++) add({ k: 'sf_wisp', x: u.x + (rnd() - 0.5) * u.r * 1.6, y: u.y + (rnd() - 0.5) * 6, vx: (rnd() - 0.5) * 16, vy: -22 - rnd() * 24, r: 4 + rnd() * 4, grow: 1.6,
+          c: k % 3 ? '36,8,52' : '130,50,200', a: k % 3 ? 0.55 : 0.35, life: 1.1 + rnd() * 0.8, delay: d + 0.7 + rnd() * 0.3 });
+        for (let k = 0; k < 3; k++) plain({ k: 'tendril', x: u.x + (rnd() - 0.5) * u.r, y: u.y + 4, ang: -Math.PI / 2 + (rnd() - 0.5) * 1.4, len: u.r * (1.6 + rnd()), curl: (rnd() - 0.5) * 2.4, c: '#8a44e0', life: 0.9, delay: d + 0.72 + k * 0.08 });
+      });
+    },
     // blood offered: every soldier bleeds a little into the earth, and the shrine answers in gold
     blood: function (R) {
       squad(R).forEach(function (u, i) {
@@ -13873,13 +13942,6 @@ drum() { /* the drum is part of the music now */ },
         add({ k: 'sf_wave', g: 1, x: u.x, y: u.y, r0: u.r * 0.6, r1: u.r * 2.6, c: c, w: 2, life: 0.9, delay: d + 0.2 });
         for (let k = 0; k < 5; k++) add({ k: 'sf_mote', x: u.x + (rnd() - 0.5) * u.r * 2, y: u.y - rnd() * u.r, vx: (rnd() - 0.5) * 8, vy: -20 - rnd() * 30, r: 1.6 + rnd() * 1.4, c: c, ph: rnd() * TAU, life: 1 + rnd() * 0.7, delay: d + 0.2 + rnd() * 0.4 });
         plain({ k: 'sparkle', x: u.x, y: u.y - u.r - 8, vx: 0, vy: -18, s: 7, c: '#fff6d8', life: 0.9, delay: d + 0.35, plus: e.tint === 'white' });
-      });
-    },
-    // the Lamp's mercy: the same light, white and green, and wounds closing
-    mend: function (R, e) {
-      FX.bless(R, { tint: 'white' });
-      squad(R).forEach(function (u, i) {
-        for (let k = 0; k < 3; k++) plain({ k: 'sparkle', x: u.x + (rnd() - 0.5) * u.r * 1.6, y: u.y - rnd() * u.r * 1.4, vx: 0, vy: -22, s: 5, c: '#7dfa8a', plus: true, life: 0.8, delay: 0.3 + i * 0.07 + k * 0.15 });
       });
     },
     // the campsite. Eat: the fire flares, embers rise, and hearts float up off full bellies
@@ -14090,6 +14152,8 @@ drum() { /* the drum is part of the music now */ },
     crown: '<path d="M3.2 8.4l4.6 4.2L12 5.2l4.2 7.4 4.6-4.2-1.6 9.4H4.8z"/><rect x="4.8" y="18.6" width="14.4" height="2.8" rx="1"/><circle cx="3.2" cy="7.5" r="1.6"/><circle cx="12" cy="4.3" r="1.6"/><circle cx="20.8" cy="7.5" r="1.6"/>',
     helm: '<path fill-rule="evenodd" d="M12 2.5c-4.6 0-7.8 3.3-7.8 7.9V20c0 .8.7 1.5 1.5 1.5h12.6c.8 0 1.5-.7 1.5-1.5v-9.6c0-4.6-3.2-7.9-7.8-7.9zM6.8 10.4h10.4v2H6.8zm4.2 3.8h2v5.4h-2z"/>',
     drop: '<path d="M12 2.2c4 5.9 7 9.3 7 13a7 7 0 0 1-14 0c0-3.7 3-7.1 7-13z"/>',
+    // an affliction: a heart with a crack down it
+    broken: '<path fill-rule="evenodd" d="M12 20.6c-.3 0-.6-.1-.8-.3C8 17.8 3.2 14 3.2 9.3c0-2.7 2.1-4.8 4.7-4.8 1.7 0 3.2.9 4.1 2.3.9-1.4 2.4-2.3 4.1-2.3 2.6 0 4.7 2.1 4.7 4.8 0 4.7-4.8 8.5-8 11-.2.2-.5.3-.8.3zM11.2 6.9L9 11.6l2.5 2.4-1.8 3.6L12 20.1l-.6-2.5 1.9-3.7-2.4-2.4 2.1-4.6z"/>',
     lock: '<path fill-rule="evenodd" d="M7 10.2V7.6a5 5 0 0 1 10 0v2.6h.8c.9 0 1.6.7 1.6 1.6v8.1c0 .9-.7 1.6-1.6 1.6H6.2c-.9 0-1.6-.7-1.6-1.6v-8.1c0-.9.7-1.6 1.6-1.6zm2.5 0h5V7.6a2.5 2.5 0 0 0-5 0z"/>',
     reroll: S('<path d="M19.3 10.4A7.4 7.4 0 0 0 6.3 7.1M4.7 13.6a7.4 7.4 0 0 0 13 3.3"/>', 2.5) + '<path d="M4.4 9.4l4.4-1.5-4-3.2zM19.6 14.6l-4.4 1.5 4 3.2z"/>',
     arrow: '<path d="M12 2l8 9h-5v11H9V11H4z"/>',
@@ -14104,7 +14168,7 @@ drum() { /* the drum is part of the music now */ },
   };
   // the colours the item texts give their little pictures (see data_items FX)
   const TINT = { heart: '#f08a7a', swords: '#f2b26a', shield: '#8fc2f2', bolt: '#f3d35a', snow: '#a9dcff', cross: '#9ad36f', flame: '#ff9a4a', hourglass: '#d2bd8e', skull: '#e8e0d0', star: '#f3c652',
-    leaf: '#9ad36f', coin: '#f0c860', drop: '#ff8a80', moon: '#b8c8f0' };
+    leaf: '#9ad36f', coin: '#f0c860', drop: '#ff8a80', moon: '#b8c8f0', broken: '#c890ff', spark: '#c8a8ff', lock: '#9ae07a' };
   G.ICONS = P; G.ICON_TINT = TINT;
   G.icon = function (name, cls, col) {
     return '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true"' + (col ? ' style="color:' + col + '"' : '') + '>' + (P[name] || P.question) + '</svg>';
@@ -14156,6 +14220,7 @@ drum() { /* the drum is part of the music now */ },
     noneed: 'No one needs it.',
     noneed1: 'No scars to mend.',
     noneed2: 'Not hurt.',
+    noneed3: 'No afflictions.',
     noheal: 'Cannot be healed.',
     active: 'Already in effect.',
     march: 'Only early on the open road.',
@@ -14737,10 +14802,10 @@ drum() { /* the drum is part of the music now */ },
       if (kind === 'relic') { const r = G.RELICS[id], own = g.run.relics.find(x => x.id === id); return r ? '<h4>' + r.name + '</h4><div>' + r.desc + '</div>' + (own && G.pactDone(own) ? '<div class="tdone">Fulfilled</div>' : '') : ''; }
       if (kind === 'rail' || kind === 'stop' || kind === 'lord') return this.railTip(kind, id);
       if (kind === 'fx') return '<h4>In effect</h4><div>Click to see everything.</div>';
-      if (kind === 'bless') {
+      if (kind === 'bless') {                     // every blessing, one to a line: its picture, then what it gives
         const b = g.run.bless || {}, p = [];
-        if (b.dmg) p.push('+' + pct(b.dmg) + ' attack damage'); if (b.hp) p.push('+' + pct(b.hp) + ' max health'); if (b.as) p.push('+' + pct(b.as) + ' attack speed'); if (b.crit) p.push('+' + pct(b.crit) + ' critical chance'); if (b.acd) p.push('-' + pct(-b.acd) + ' ability cooldowns');
-        return '<h4>Blessings</h4><div>All ' + statIcons(p.join(' ')) + '</div>';
+        for (const x of G.BLESS) if (b[x.k]) p.push(G.icon(x.ico, 'ii', G.ICON_TINT[x.ico]) + G.blessText(x.k, b[x.k]));
+        return '<h4>Blessings</h4><div>All soldiers:</div><div>' + p.join('<br>') + '</div>';
       }
       if (kind === 'gold') {
         const o = g.run[id]; if (!o) return '';
@@ -15251,13 +15316,17 @@ drum() { /* the drum is part of the music now */ },
   // the pact's picture or the gold flies to where it now is
   P.choiceFx = function (c, rc) {
     const sim = this.g.sim, purse = this.purseEl();
-    if (c.pay && rc) this.coinFly(purse, rc, 7);                 // the gold goes to the shrine first, then its gift comes down
     switch (c.fx) {
       case 'pact': this.fly(rc, this.fxEl('relic:' + c.relic), G.ItemArt ? G.ItemArt.relicIcon(c.relic, 46) : ''); sim.emit({ t: 'stopfx', k: 'pact' }); A.play('st_pact', 0); break;
-      case 'blood': sim.emit({ t: 'stopfx', k: 'blood' }); A.play('st_blood', 0); break;
-      case 'bless': sim.emit({ t: 'stopfx', k: 'bless', tint: c.tint, delay: c.pay ? 0.45 : 0 }); A.play(c.pay ? 'st_tithe' : 'st_bless', 0); break;
-      case 'mend': sim.emit({ t: 'stopfx', k: 'mend', delay: c.pay ? 0.45 : 0 }); A.play(c.pay ? 'st_tithe' : 'st_mend', 0); break;
-      case 'coins': if (rc) this.coinFly(rc, purse, 9); A.play('st_coins', 0); break;
+      case 'blood':                                                // the squad bleeds, then the gift comes down in its own colour
+        sim.emit({ t: 'stopfx', k: 'blood' }); A.play('st_blood', 0);
+        if (c.tint) { sim.emit({ t: 'stopfx', k: 'bless', tint: c.tint, delay: 0.8 }); A.play('st_bless', 0, { at: 0.8 }); }
+        break;
+      case 'afflict':                                              // the War Shrine's marks sink into the two who bear them, then the gift
+        sim.emit({ t: 'stopfx', k: 'afflict', ids: (c.us || []).map(function (u) { return u.id; }) }); A.play('st_afflict', 0);
+        sim.emit({ t: 'stopfx', k: 'bless', tint: c.tint, delay: 1.1 }); A.play('st_bless', 0, { at: 1.1 });
+        break;
+      case 'bless': sim.emit({ t: 'stopfx', k: 'bless', tint: c.tint }); A.play('st_bless', 0); break;
       case 'invest': this.coinFly(purse, this.fxEl('gold:invest'), 9); A.play('st_invest', 0); break;
       case 'borrow': if (rc) this.coinFly(rc, purse, 9, true); A.play('st_borrow', 0); break;
       default: A.play('ui_pick', 0);
@@ -15305,11 +15374,12 @@ drum() { /* the drum is part of the music now */ },
     if (!s) return false;
     this.sacEnd();
     if (u && u.team === 0 && !u.summon && !u.temp && !u.dead && g.run.roster.indexOf(u) >= 0) {
-      const x = u.x, y = u.y;
+      const x = u.x, y = u.y, c = g.eventInfo(s.p).choices[s.i];
       if (g.eventChoose(s.p, s.i, u)) {
         g.sim.emit({ t: 'death', x: x, y: y, r: u.r, team: 0, c: u.def.color, tags: u.def.tags, s: u.def.shape, u: u, kb: { x: 0, y: -1, f: 0.05 } });
         g.sim.emit({ t: 'stopfx', k: 'sacrifice', x: x, y: y });
         A.play('st_sacrifice', 0);
+        if (c && c.tint) { g.sim.emit({ t: 'stopfx', k: 'bless', tint: c.tint, delay: 1.3 }); A.play('st_bless', 0, { at: 1.3 }); }     // then the gift comes down, in its own colour
       }
     }
     if (g.state === 'poi') this.stopView();
@@ -15352,7 +15422,10 @@ drum() { /* the drum is part of the music now */ },
   const act = function (pic, name, sub) { return (pic.charAt(0) === '<' ? pic : gl(pic)) + '<span class="at"><b>' + name + '</b>' + (sub ? '<i>' + sub + '</i>' : '') + '</span>'; };
   // one line of what a choice at a stop gives or costs, short, with a picture for the stat or the loss:
   // "+3% max health, all soldiers, permanent" -> [heart] All +3% max health; "A soldier of your choice dies" -> [skull] Pick one to die
-  const STAT = { 'attack damage': 'swords', 'attack speed': 'bolt', 'max health': 'heart', health: 'heart', 'ability cooldowns': 'hourglass', armor: 'shield', gold: 'coin', 'critical chance': 'dagger' };
+  // (the blessings' words, longest first, so that "max health" is found before "health")
+  const STAT = { health: 'heart', armor: 'shield', gold: 'coin' };
+  for (const b of G.BLESS) STAT[b.w] = b.ico;
+  const STAT_RE = new RegExp('^[+-]\\d+%? (' + Object.keys(STAT).sort(function (a, b) { return b.length - a.length; }).join('|') + ')\\b');
   const line = function (t) {
     let s = String(t), all = '', m;
     if (s.indexOf('<') >= 0) return s;
@@ -15360,8 +15433,9 @@ drum() { /* the drum is part of the music now */ },
     else s = s.replace(/, permanent$/, '');
     if ((m = /^All scarred: (.+)$/.exec(s))) return G.icon('drop', 'ii') + 'All ' + m[1];
     if ((m = /^(\d+) soldiers scarred: (.+)$/.exec(s))) return G.icon('drop', 'ii') + m[1] + ' soldiers ' + m[2];
+    if ((m = /^Afflicted: (.+)$/.exec(s))) return G.icon('broken', 'ii') + esc(m[1]);      // the War Shrine's marks: who, and which
     if (s === 'A soldier of your choice dies') return G.icon('skull', 'ii') + 'Pick one to die';
-    if ((m = /^[+-]\d+%? (attack damage|attack speed|max health|ability cooldowns|health|gold|critical chance|armor)\b/.exec(s))) return G.icon(STAT[m[1]], 'ii') + all + s;
+    if ((m = STAT_RE.exec(s))) return G.icon(STAT[m[1]], 'ii') + all + s;
     return all + s;
   };
   const price = function (n, can) { return '<span class="g' + (can ? '' : ' no') + '"><i class="coin"></i>' + n + '</span>'; };
@@ -16049,7 +16123,7 @@ drum() { /* the drum is part of the music now */ },
     if (run.debt) it.push(['gold:debt', ic('coin'), Math.max(0, run.debt.due - run.legsDone), 'bad']);
     if (run.invest) it.push(['gold:invest', ic('coin'), Math.max(0, run.invest.due - run.legsDone), 'stage']);
     const b = run.bless || {};
-    if (b.dmg || b.hp || b.as || b.crit || b.acd) it.push(['bless:all', G.icon('star', '', G.ICON_TINT.star), '', '']);     // shrine blessings and camp drills, for good
+    if (G.BLESS.some(function (x) { return b[x.k]; })) it.push(['bless:all', G.icon('star', '', G.ICON_TINT.star), '', '']);     // shrine blessings and camp drills, for good
     for (const r of run.relics) { const d = G.RELICS[r.id], left = d.timer > 0 && r.c < d.timer ? d.timer - r.c : 0; it.push(['relic:' + r.id, ia.relicIcon(r.id, 44, G.pactDone(r)), left || '', left ? 'bad' : '']); }
     let sig = '';
     for (const e of it) sig += e[0] + e[2] + e[3] + '|';
@@ -16091,8 +16165,7 @@ drum() { /* the drum is part of the music now */ },
     if (run.debt) add('soon', 'gold:debt', 'bad', glyph('coin'), 'Debt', run.debt.amt + ' gold due. Unpaid: all gold taken, and hunters', stg(Math.max(0, run.debt.due - run.legsDone)));
     if (run.invest) add('soon', 'gold:invest', 'good', glyph('coin'), 'Investment', 'Returns ' + run.invest.amt + ' gold', stg(Math.max(0, run.invest.due - run.legsDone)));
     // for good: blessings, then every relic (a pact under its burden counts against you until it pays)
-    for (const x of [['dmg', 'swords', 'attack damage'], ['hp', 'heart', 'max health'], ['as', 'bolt', 'attack speed'], ['crit', 'dagger', 'critical chance']]) if (b[x[0]]) add('bless', 'bless:all', 'good', glyph(x[1]), '+' + pct(b[x[0]]) + ' ' + x[2], 'All soldiers');
-    if (b.acd) add('bless', 'bless:all', 'good', glyph('hourglass'), '-' + pct(-b.acd) + ' ability cooldowns', 'All soldiers');
+    for (const x of G.BLESS) if (b[x.k]) add('bless', 'bless:all', 'good', glyph(x.ico), G.blessText(x.k, b[x.k]), 'All soldiers');
     for (const r of run.relics) {
       const d = G.RELICS[r.id]; if (!d) continue;
       const live = G.relicLive(r, run) || {}, c = r.c || 0, wait = d.timer > 0 && c < d.timer;

@@ -37,6 +37,8 @@
     crown: '<path d="M3.2 8.4l4.6 4.2L12 5.2l4.2 7.4 4.6-4.2-1.6 9.4H4.8z"/><rect x="4.8" y="18.6" width="14.4" height="2.8" rx="1"/><circle cx="3.2" cy="7.5" r="1.6"/><circle cx="12" cy="4.3" r="1.6"/><circle cx="20.8" cy="7.5" r="1.6"/>',
     helm: '<path fill-rule="evenodd" d="M12 2.5c-4.6 0-7.8 3.3-7.8 7.9V20c0 .8.7 1.5 1.5 1.5h12.6c.8 0 1.5-.7 1.5-1.5v-9.6c0-4.6-3.2-7.9-7.8-7.9zM6.8 10.4h10.4v2H6.8zm4.2 3.8h2v5.4h-2z"/>',
     drop: '<path d="M12 2.2c4 5.9 7 9.3 7 13a7 7 0 0 1-14 0c0-3.7 3-7.1 7-13z"/>',
+    // an affliction: a heart with a crack down it
+    broken: '<path fill-rule="evenodd" d="M12 20.6c-.3 0-.6-.1-.8-.3C8 17.8 3.2 14 3.2 9.3c0-2.7 2.1-4.8 4.7-4.8 1.7 0 3.2.9 4.1 2.3.9-1.4 2.4-2.3 4.1-2.3 2.6 0 4.7 2.1 4.7 4.8 0 4.7-4.8 8.5-8 11-.2.2-.5.3-.8.3zM11.2 6.9L9 11.6l2.5 2.4-1.8 3.6L12 20.1l-.6-2.5 1.9-3.7-2.4-2.4 2.1-4.6z"/>',
     lock: '<path fill-rule="evenodd" d="M7 10.2V7.6a5 5 0 0 1 10 0v2.6h.8c.9 0 1.6.7 1.6 1.6v8.1c0 .9-.7 1.6-1.6 1.6H6.2c-.9 0-1.6-.7-1.6-1.6v-8.1c0-.9.7-1.6 1.6-1.6zm2.5 0h5V7.6a2.5 2.5 0 0 0-5 0z"/>',
     reroll: S('<path d="M19.3 10.4A7.4 7.4 0 0 0 6.3 7.1M4.7 13.6a7.4 7.4 0 0 0 13 3.3"/>', 2.5) + '<path d="M4.4 9.4l4.4-1.5-4-3.2zM19.6 14.6l-4.4 1.5 4 3.2z"/>',
     arrow: '<path d="M12 2l8 9h-5v11H9V11H4z"/>',
@@ -51,7 +53,7 @@
   };
   // the colours the item texts give their little pictures (see data_items FX)
   const TINT = { heart: '#f08a7a', swords: '#f2b26a', shield: '#8fc2f2', bolt: '#f3d35a', snow: '#a9dcff', cross: '#9ad36f', flame: '#ff9a4a', hourglass: '#d2bd8e', skull: '#e8e0d0', star: '#f3c652',
-    leaf: '#9ad36f', coin: '#f0c860', drop: '#ff8a80', moon: '#b8c8f0' };
+    leaf: '#9ad36f', coin: '#f0c860', drop: '#ff8a80', moon: '#b8c8f0', broken: '#c890ff', spark: '#c8a8ff', lock: '#9ae07a' };
   G.ICONS = P; G.ICON_TINT = TINT;
   G.icon = function (name, cls, col) {
     return '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true"' + (col ? ' style="color:' + col + '"' : '') + '>' + (P[name] || P.question) + '</svg>';

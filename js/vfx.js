@@ -171,10 +171,6 @@
         wave('#ff5030'); R.shake = Math.max(R.shake, 5);
         for (const u of S) { add({ k: 'rays', x: u.x, y: u.y, r: u.r + 18, n: 7, life: 0.4, delay: dl(u), c: '#ff5030', spin: 2 }); for (let i = 0; i < 3; i++) add({ k: 'flame', x: u.x + (rnd() - 0.5) * u.r, y: u.y, vx: (rnd() - 0.5) * 40, vy: -70 - rnd() * 50, life: 0.4 + rnd() * 0.2, delay: dl(u), r: 5 + rnd() * 3 }); }
         break;
-      case 'smoke':
-        add({ k: 'flash', x, y, r: 30, life: 0.2, c: '#ffffff', grow: 1 });
-        for (let i = 0; i < 26; i++) { const a = rnd() * TAU, d = rnd() * 150; add({ k: 'smoke', x: x + Math.cos(a) * 20, y: y + 40 + Math.sin(a) * 20, vx: Math.cos(a) * d * 1.4, vy: Math.sin(a) * d * 1.2, life: 1.6 + rnd() * 1.2, r: 22 + rnd() * 22, c: '205,205,205', a: 0.4, delay: rnd() * 0.15 }); }
-        break;
       case 'banner':
         add({ k: 'bannerfx', x, y: y - 10, life: 6, c: '#a8f0a0' }); wave('#a8f0a0'); add({ k: 'shock', x, y, r0: 16, r1: 230, life: 0.7, delay: 0.15, c: '#ffffff', w: 2 });
         for (const u of S) sparkles(u, 3, '#d8ffd0');
@@ -212,7 +208,7 @@
       // ---- camp supplies
       case 'bandage': case 'kit': if (!e.one) wave('#f4f0e4', 150); for (const u of S) {
         if (e.one && u.id !== e.one) continue; sparkles(u, 3, '#ffffff', 1); add({ k: 'hexfx', x: u.x, y: u.y, r0: u.r + 16, r1: u.r + 3, life: 0.4, delay: dl(u), c: '#f4f0e4', sides: 4 }); } break;
-      case 'elixir': wave('#c8a0ff', 150); for (const u of S) { for (let i = 0; i < 4; i++) add({ k: 'shock', x: u.x + (rnd() - 0.5) * u.r * 2, y: u.y - rnd() * 10, r0: 1, r1: 4 + rnd() * 3, life: 0.6, delay: rnd() * 0.5, c: i % 2 ? '#e0c8ff' : '#ffffff', w: 1.2 }); sparkles(u, 2, '#e0c8ff'); } break;
+      case 'elixir': case 'purity': if (!e.one) wave('#c8a0ff', 150); for (const u of S) { if (e.one && u.id !== e.one) continue; for (let i = 0; i < 4; i++) add({ k: 'shock', x: u.x + (rnd() - 0.5) * u.r * 2, y: u.y - rnd() * 10, r0: 1, r1: 4 + rnd() * 3, life: 0.6, delay: rnd() * 0.5, c: i % 2 ? '#e0c8ff' : '#ffffff', w: 1.2 }); sparkles(u, e.one ? 4 : 2, '#e0c8ff'); } break;
       case 'contract': wave('#ffd75a', 150); for (let i = 0; i < 10; i++) add({ k: 'debris', x, y, vx: (rnd() - 0.5) * 160, vy: (rnd() - 0.5) * 120, h: 6, vh: 140 + rnd() * 100, life: 0.9, c: '#ffd75a', s: 2.6 }); break;
       case 'bounty': wave('#ff5a4a', 200); add({ k: 'rays', x, y: y - 200, r: 90, n: 8, life: 0.9, c: '#ff5a4a', spin: 1 }); add({ k: 'shock', x, y: y - 200, r0: 90, r1: 10, life: 0.8, c: '#ff5a4a', w: 4 }); break;
       default: wave(e.battle ? '#ffd080' : '#a8f0a0', e.battle ? 260 : 150);
@@ -220,7 +216,7 @@
   }
 
   // what a lasting item does to a soldier, for as long as it lasts: something on the ground beneath them, something on them
-  const AURA = { warhorn: '255,176,64', ironbark: '140,230,150', quickoil: '255,240,140', bloodwine: '230,60,80', berserk: '255,80,48', smoke: '200,200,200', aegis: '191,228,255', fireflask: '255,138,48', frostbomb: '168,228,255', banner: '168,240,160' };
+  const AURA = { warhorn: '255,176,64', ironbark: '140,230,150', quickoil: '255,240,140', bloodwine: '230,60,80', berserk: '255,80,48', aegis: '191,228,255', fireflask: '255,138,48', frostbomb: '168,228,255', banner: '168,240,160' };
   function aura(ctx, u, sim, R, over) {
     const b = sim.boons, t = R.time, r = u.r, x = u.x, y = u.y;
     if (u.team === 0 && b) {
@@ -243,7 +239,6 @@
           else if (id === 'berserk') { for (let j = -1; j <= 1; j += 2) { const fl = 5 + Math.sin(t * 17 + u.id + j) * 2.4; ctx.beginPath(); ctx.moveTo(x + j * r * 0.5 - 2.4, y - r * 0.5); ctx.quadraticCurveTo(x + j * r * 0.5 + j, y - r * 0.5 - fl * 0.6, x + j * r * 0.5, y - r * 0.5 - fl * 1.5); ctx.quadraticCurveTo(x + j * r * 0.5 + 2, y - r * 0.5 - fl * 0.5, x + j * r * 0.5 + 2.4, y - r * 0.5); ctx.fill(); } }
           else if (id === 'bloodwine') { const q = t * 3 + u.id; ctx.beginPath(); ctx.arc(x + Math.cos(q) * (r + 3), y + Math.sin(q) * (r + 3) * 0.8, 2, 0, TAU); ctx.fill(); }
           else if (id === 'ash') { for (let j = 0; j < 2; j++) { const q = t * 2.4 + u.id + j * Math.PI; ctx.beginPath(); ctx.arc(x + Math.cos(q) * (r + 4), y - 3 + Math.sin(q) * (r + 4) * 0.5, 1.8, 0, TAU); ctx.fill(); } }
-          else if (id === 'smoke') { ctx.fillStyle = 'rgba(' + c + ',' + (a * 0.3).toFixed(3) + ')'; for (let j = 0; j < 2; j++) { const q = t * 0.9 + u.id * 1.7 + j * 2.6; ctx.beginPath(); ctx.arc(x + Math.cos(q) * r * 0.9, y + Math.sin(q * 1.3) * r * 0.6, r * 0.75, 0, TAU); ctx.fill(); } }
         }
         i++;
       }

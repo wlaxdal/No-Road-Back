@@ -194,7 +194,7 @@
   def('spore_tyrant', { name: 'Old Rot, the Spore Tyrant', boss: true, bm: 1.1, hp: 2500, dmg: 32, cd: 1.5, speed: 52, armor: 25, r: 30, mass: 13, shape: 'tree', color: '#8a2a5a', cleave: 44, tags: ['fungus', 'large'], immune: ['charm', 'fear', 'poison'],
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'roots', name: 'Mycelium', cd: 12, dmg: 12, aoe: 90, dur: 1.5, range: 400 },
-      { id: 'summon', cd: 9, type: 'sporeling', n: 6, max: 18, life: 60 },
+      { id: 'summon', cd: 9, type: 'sporeling', n: 2, max: 2, life: 60 },      // two at a time, never more than two about him
       { id: 'nova', name: 'Spore Cloud', text: 'A choking cloud that poisons everything around it.', cd: 12, r: 125, dmg: 24, dtype: 'magic', poison: [6, 4], knock: 160 }] });
 
   // ============ The Red Steppe (jackal-men & horse-lords) - for the Sunken Mire ============
