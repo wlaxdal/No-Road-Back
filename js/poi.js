@@ -109,7 +109,7 @@
   G.POI = {
     recruit: { name: 'Mustering Post', icon: 'tent', desc: 'Sellswords and volunteers wait by the road, eager for coin.', retired: true },   // no longer a stop: there are recruits at every stop now
     merchant: { name: 'Trading Post', icon: 'cart', desc: 'Goods of every kind, and soldiers seeking a banner.' },
-    healer: { name: 'Healer\'s Tent', icon: 'cross', desc: 'The Sisters of the Lamp mend what battle breaks.' },
+    healer: { name: 'Holy Shrine', icon: 'cross', desc: 'The Sisters of the Lamp mend what battle breaks.' },
     camp: { name: 'Campsite', icon: 'fire', desc: 'A sheltered hollow, and soldiers by the fire. Time for one thing.' },
     shrine: { name: 'War Shrine', icon: 'shrine', desc: 'The old gods of battle still listen here.' },
     altar: { name: 'Altar of Pacts', icon: 'altar', desc: 'Suffer now. Be rewarded later.' },
@@ -204,7 +204,7 @@
   };
   // what a relic for sale costs
   P.relicPrice = function (o) { return o.price; };
-  // four things on the rug: anything at the trading post, what keeps soldiers alive at the healer's, what kills at a shrine
+  // four things on the rug: anything at the trading post, what keeps soldiers alive at the Holy Shrine, what kills at the War Shrine
   P.shopCons = function (kind) {
     return this.rollCons([null, null, null, null], 0.85, 1, null, c => kind === 'mix' || c.cat === kind);
   };
@@ -554,7 +554,7 @@
       const levy = run.relics.find(r => r.id === 'conq_levy');
       if (levy && (levy.k || 0) < 3) { levy.k = (levy.k || 0) + 1; this.refreshRelics(); this.toast('Conqueror\'s Levy: +8% attack speed', 'gold'); }
       this.panels.push(this.makePoi('sanctuary'));      // after a pact's prize, if one is due: nothing waits behind the sanctuary
-      sim.emit({ t: 'sitefx', c: '#fff0a0', s: '\u271A', big: 1 });      // and its healing is seen, as at the healer's
+      sim.emit({ t: 'sitefx', c: '#fff0a0', s: '\u271A', big: 1 });      // and its healing is seen, as at the Holy Shrine
       sim.recalcTeam();
     } else {
       this.panels.push(this.makePoi(leg.road.poi));

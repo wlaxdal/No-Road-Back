@@ -248,7 +248,7 @@
     boss: { c: '#a02a22', t: '#ff9a94', s: 'A battle to the death.', p: 'skull' },
     unknown: { c: '#6a6258', t: '#d8d0c0', s: '', p: 'question' },
   };
-  // the flask on a sign is coloured for what is sold there: defensive items at the healer's, offensive at a shrine, every
+  // the flask on a sign is coloured for what is sold there: defensive items at the Holy Shrine, offensive at the War Shrine, every
   // kind at the trading post; and what a road's card says of it, in the flask's colour
   const SELLK = { healer: 'def', shrine: 'off' };
   const SELLS_SAY = { def: ['Sells defensive items', '#a6d8fa'], off: ['Sells offensive items', '#ffa898'], mix: ['Sells all kinds of items', '#f0c070'] };

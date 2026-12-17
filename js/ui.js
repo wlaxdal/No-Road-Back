@@ -687,7 +687,7 @@
       let alive = 0, down = 0, hired = 0;
       for (const u of run.roster) { if (u.temp) hired++; else if (u.down) down++; else if (!u.dead) alive++; }
       this.set('goldv', run.gold);
-      this.html('roadv', 'Road <b>' + (run.legsDone + 1) + '</b>');
+      this.html('roadv', 'League <b>' + (Math.floor(g.leagues) + 1) + '</b>');      // the league the column is marching through, from 1
       this.squadCount();
       this.paceIcon();
       this.cls('pausev', 'hidden', !(this.paused && march && !this.modalOpen));

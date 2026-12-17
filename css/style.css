@@ -89,9 +89,9 @@ b { font-weight: 700; }
 .purse { display: flex; align-items: center; font: 700 21px/1 var(--serif); color: var(--gold); text-shadow: 0 1px 0 #000, 0 0 10px rgba(244, 200, 83, .25); font-variant-numeric: lining-nums tabular-nums; }
 .purse .coin { width: 16px; height: 16px; margin-right: 7px; }
 
-/* ---- over the gold box, on its black band: the road the column is on */
+/* ---- over the gold box, on its black band: the league the column is in */
 #roadv { flex: none; height: 26px; margin-bottom: -7px; display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--band); border: 1px solid var(--edge); border-bottom: var(--bandln);
-  font: 700 15px/1 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .16em; color: var(--dim); text-shadow: 0 1px 0 #000; font-variant-numeric: lining-nums; }
+  font: 700 15px/1 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .16em; color: var(--dim); text-shadow: 0 1px 0 #000; font-variant-numeric: lining-nums tabular-nums; }
 #roadv b { font-size: 20px; font-variant-caps: normal; letter-spacing: .02em; color: #fbefd2; }      /* full-size figures: this font's small caps shrink them too */
 /* ---- in the gold box, on the right: how many march, of how many places */
 #capv { flex: none; display: flex; align-items: center; gap: 4px; font: 700 13px/1 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .06em; color: var(--dim); white-space: nowrap; font-variant-numeric: lining-nums; }

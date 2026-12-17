@@ -237,7 +237,7 @@
       lamp(-290, -86); lamp(-290, 90); person(-300, 60, 0.4, '#8a2e3a', { hood: 1 });
       A.push({ k: 'pennants', x1: -286, y1: -238, x2: 286, y2: -238, o: 1 });
     },
-    // the Sisters of the Lamp: a long white infirmary, cots in rows, a herb garden and a well
+    // the Holy Shrine, kept by the Sisters of the Lamp: a long white infirmary, cots in rows, a herb garden and a well
     healer: function (Y) {
       court('#c4bca8', 'pave');
       disc(0, 0, 84, '#d8d0bc', 'rgba(0,0,0,0.25)'); ring(0, 0, 70, '#c8a040', 3); disc(0, 0, 30, '#e8b838', 'rgba(0,0,0,0.3)'); poly([[0, -22], [12, 4], [0, 16], [-12, 4]], '#fff4c0', 0);

@@ -1117,10 +1117,16 @@
       rr(11, 4.5, 42, 4, 1.5, grad(0, 4, 0, 8.5, '#c08a50', '#6a4022'), INK, 1.8);
     },
     apothecary: function () { ART.sip(); },
-    healer: function () {
-      poly([32, 8, 58, 54, 6, 54], grad(6, 8, 58, 54, '#8cc4f4', '#2f6aa8'), INK, 2.4); poly([32, 8, 40, 54, 24, 54], '#16263c', INK, 1.6);
-      rr(28, 22, 8, 22, 1.5, '#ffffff', '#1c3a5e', 1.2); rr(21, 29, 22, 8, 1.5, '#ffffff', '#1c3a5e', 1.2); rr(28.6, 29.6, 6.8, 6.8, 0, '#ffffff', null);
-      line([32, 8, 32, 2], INK, 2.4); poly([32, 2, 42, 5, 32, 8], '#5aa8e8', INK, 1.2);
+    healer: function () {                             // the Holy Shrine: pale stone under a blue dome, the Sisters' Lamp burning in its niche
+      glow(32, 32, 30, 'rgba(255,244,200,0.4)');
+      rr(7, 53, 50, 6, 1.5, grad(7, 53, 7, 59, '#e4dccb', '#9a8e76'), INK, 2); rr(12, 47, 40, 7, 1.5, grad(12, 47, 12, 54, '#f2ecdf', '#b0a48a'), INK, 2);
+      rr(16, 29, 32, 19, 1, grad(16, 29, 48, 48, '#f8f4ea', '#bdb39c'), INK, 2);
+      const niche = function () { c.moveTo(25.5, 47); c.lineTo(25.5, 39); c.arc(32, 39, 6.5, Math.PI, 0); c.lineTo(38.5, 47); c.closePath(); };
+      path(niche, '#16263c', null); c.save(); c.beginPath(); niche(); c.clip(); glow(32, 43, 11, 'rgba(255,210,110,0.9)'); c.restore();
+      flame(32, 43.5, 0.58, '#ffc040', '#fff8dc'); path(niche, null, INK, 1.6);
+      path(function () { c.moveTo(15, 28); c.arc(32, 28, 17, Math.PI, 0); c.closePath(); }, grad(15, 11, 49, 28, '#8cc4f4', '#2f6aa8'), INK, 2.4);
+      rr(12, 26, 40, 5, 1.2, grad(12, 26, 12, 31, '#f0c040', '#a87a18'), INK, 1.8);
+      line([32, 11, 32, 4.5], INK, 3.2); line([32, 11, 32, 4.5], '#f0c040', 1.6); circ(32, 4.4, 2.6, '#ffe680', INK, 1.3);
     },
     camp: function () {
       glow(32, 36, 28, 'rgba(255,150,50,0.6)');
