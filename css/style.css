@@ -90,8 +90,11 @@ b { font-weight: 700; }
 .purse { display: flex; align-items: center; font: 700 21px/1 var(--serif); color: var(--gold); text-shadow: 0 1px 0 #000, 0 0 10px rgba(244, 200, 83, .25); font-variant-numeric: lining-nums tabular-nums; }
 .purse .coin { width: 16px; height: 16px; margin-right: 7px; }
 
-/* ---- the squad's head: how many march, of how many places */
-#squadhead { flex: none; display: flex; align-items: center; gap: 8px; padding: 0 2px; }
+/* ---- over the gold box, on its black band: the road the column is on */
+#roadv { flex: none; height: 26px; margin-bottom: -7px; display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--band); border: 1px solid var(--edge); border-bottom: var(--bandln);
+  font: 700 15px/1 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .16em; color: var(--dim); text-shadow: 0 1px 0 #000; font-variant-numeric: lining-nums; }
+#roadv b { font-size: 20px; font-variant-caps: normal; letter-spacing: .02em; color: #fbefd2; }      /* full-size figures: this font's small caps shrink them too */
+/* ---- in the gold box, on the right: how many march, of how many places */
 #capv { flex: none; display: flex; align-items: center; gap: 4px; font: 700 13px/1 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .06em; color: var(--dim); white-space: nowrap; font-variant-numeric: lining-nums; }
 #capv b { color: var(--text); font-size: 15px; letter-spacing: .02em; }
 #capv .cico { width: 15px; height: 15px; color: #fff; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .8)); }     /* the squad: a soldier's head and shoulders */
@@ -732,6 +735,7 @@ h3.ih { display: flex; align-items: center; gap: 9px; }
 .tipc h4 { display: flex; align-items: center; font-size: 15px; color: #fbefd2; text-shadow: 0 1px 0 #000; line-height: 1.2; }
 .tipc h4 small { font: italic 12.5px var(--serif); color: var(--dim); margin-left: 5px; }
 .tipc h4 .dim { font: italic 12.5px var(--serif); margin-left: 4px; }
+.tipc .tdone { margin-top: 4px; font: 700 13px var(--serif); color: var(--gold); }      /* a pact that has paid */
 .tipc .tsub { margin: 2px 0 6px; font: 700 12.5px/1.2 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .07em; color: var(--dim); }
 /* the title on a black band; the kind line under it joins the band */
 #tip > h4:first-child { margin: -8px -10px 6px; padding: 7px 10px 6px; background: var(--band); border-bottom: var(--bandln); }
@@ -783,8 +787,7 @@ body.big .fb.act .at b { font-size: 16px; }
 body.big .fb.act .at i, body.big .fb.act .at .pos, body.big .fb.act .at .neg { font-size: 14px; line-height: 1.22; }
 body.big .scap { font-size: 15px; } body.big .fb.pill { font-size: 16px; padding: 9px 20px 10px; }
 /* the sidebars: the squad count, as easy to read as the purse */
-body.big #squadhead { gap: 10px; padding: 1px 2px; }
-body.big #capv { font-size: 19px; gap: 6px; } body.big #capv b { font-size: 23px; } body.big #capv .cico { width: 22px; height: 22px; }
+body.big #capv { font-size: 19px; gap: 6px; } body.big #capv b { font-size: 21px; } body.big #capv .cico { width: 20px; height: 20px; }      /* as large as the gold beside it */
 body.compact .title { top: 34px; }
 body.compact .title h1 { font-size: 84px; }
 body.compact .mbtns { zoom: var(--z); top: calc(236px / var(--z)); gap: 8px; width: 290px; }

@@ -215,7 +215,7 @@
     if (run.invest) it.push(['gold:invest', ic('coin'), Math.max(0, run.invest.due - run.legsDone), 'stage']);
     const b = run.bless || {};
     if (b.dmg || b.hp || b.as || b.crit || b.acd) it.push(['bless:all', G.icon('star', '', G.ICON_TINT.star), '', '']);     // shrine blessings and camp drills, for good
-    for (const r of run.relics) { const d = G.RELICS[r.id], left = d.timer > 0 && r.c < d.timer ? d.timer - r.c : 0; it.push(['relic:' + r.id, ia.relicIcon(r.id, 44), left || '', left ? 'bad' : '']); }
+    for (const r of run.relics) { const d = G.RELICS[r.id], left = d.timer > 0 && r.c < d.timer ? d.timer - r.c : 0; it.push(['relic:' + r.id, ia.relicIcon(r.id, 44, G.pactDone(r)), left || '', left ? 'bad' : '']); }
     let sig = '';
     for (const e of it) sig += e[0] + e[2] + e[3] + '|';
     if (sig === this.fxSig) return;
@@ -264,7 +264,7 @@
       let cls = 'good', note = live.now ? 'Now: ' + live.now : '';
       if (d.kind === 'pact') { if (wait) cls = 'bad'; else note = 'Fulfilled'; }
       else if (live.neg) cls = 'ev';
-      add('relic', 'relic:' + r.id, cls, ia ? ia.relicImg(r.id, 40, 'efi') : glyph('relic'), d.name, d.desc, wait ? stg(d.timer - c) : '', wait ? c / d.timer : null, note);
+      add('relic', 'relic:' + r.id, cls, ia ? ia.relicImg(r.id, 40, 'efi', G.pactDone(r)) : glyph('relic'), d.name, d.desc, wait ? stg(d.timer - c) : '', wait ? c / d.timer : null, note);
     }
     // wounds that stay until treated
     for (const u of run.roster) {

@@ -1250,7 +1250,7 @@
           if (res) {
             u.abT[i] = res === 'reset' ? 0.7 : a.cd * u.acd * (0.9 + 0.2 * rand()); if (i === 0) u.abW = false;
             u.castA = 0.45;
-            if (this.fxOn && !a.quiet) this.emit({ t: 'cast', x: u.x, y: u.y, r: u.r, k: a.id, team: u.team });
+            if (this.fxOn && !a.quiet) this.emit({ t: 'cast', x: u.x, y: u.y, r: u.r, k: a.id, team: u.team, by: u.def.id });
             if (u.dead || u.charge || u.leap || u.chanT > 0) return;
           } else { u.abT[i] = 0.3 + rand() * 0.25; if (i === 0) u.abW = true; }      // ready, with nothing to use it on yet: looks again shortly (abW keeps its bar full meanwhile)
         }

@@ -127,7 +127,7 @@
     }
     return tail;
   }
-  const bpmOf = function (t) { return t.key === 'land' ? Math.min(173, Math.max(96, A.BYID.greenwood.bpm * t.bpm)) : t.bpm; };
+  const bpmOf = function (t) { return t.bpm; };
   const LU = function (z) { return -0.691 + 10 * Math.log10(z + 1e-20); };
   function gated(z) {   // ITU-R BS.1770: blocks of 0.4 s every 0.1 s, those under -70 and then under the mean less 10 left out
     const bl = [], mean = function (a) { let s = 0; for (const x of a) s += x; return a.length ? s / a.length : 0; };

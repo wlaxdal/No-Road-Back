@@ -201,6 +201,8 @@
     return o;
   };
 
+  // a pact whose burden is over: it has paid, for good
+  G.pactDone = function (inst) { const d = R[inst.id]; return !!d && d.kind === 'pact' && !(d.timer > 0 && (inst.c || 0) < d.timer); };
   // live modifiers of timed relics (pacts / growing investments). inst = {id, c: stages held, k: lords slain while held}
   G.relicLive = function (inst, run) {
     const d = R[inst.id], c = inst.c || 0;

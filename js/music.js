@@ -889,7 +889,7 @@
   });
   function oldFight(id, name, scn, f, A2, B2, lord) {
     const s = ST.fight({ kick: f.kick, ost: f.ost, lord: lord });
-    return finish({ id: id, name: name, scn: scn, cur: 1, label: s.label, key: 'land', bpm: lord ? 1.44 : 1.34, prog: f.prog, m: 8, gr: GR[8], intro: 0, im: '', pm: s.pm, parts: s.parts, A: A2, B: B2, g: TRIM[id] || 1 });
+    return finish({ id: id, name: name, scn: scn, cur: 1, label: s.label, key: 'land', bpm: lord ? 150 : 140, prog: f.prog, m: 8, gr: GR[8], intro: 0, im: '', pm: s.pm, parts: s.parts, A: A2, B: B2, g: TRIM[id] || 1 });
   }
   add(oldFight('battle', 'To Arms', 'battle', FIGHT, bars(FIGHT.a), bars(FIGHT.b)));
   FIGHTS.forEach(function (r) { const m = composeOld(r[1], 'stab', r[4], 0, true); add(oldFight('battle_' + r[4], r[0], 'battle', { prog: r[1], ost: r[2], kick: r[3] }, bars(m[0]), bars(m[1]))); });
@@ -981,7 +981,7 @@
     const key = tr.key === 'land' ? (M.land || BYID[M.biome] || BYID.greenwood) : tr;
     const P = { src: src, tr: tr, scn: scn, deck: deck, t: at, bar: o.bar || 0, step: 0, held: !!o.held, fresh: true, dim: 1, mix: src.mix || null, alone: src.alone ? Object.keys(src.mix).join('') : '',
       root: key.root, sc: SCALE[key.scale] || SCALE.aeol, vc: {}, vk: {}, gv: {}, o: {}, ko: {} };
-    P.bpm = tr.key === 'land' ? clamp(key.bpm * tr.bpm, 96, 173) : tr.bpm * (src.tempo || 1);
+    P.bpm = tr.bpm * (src.tempo || 1);         // a fight in the land's key keeps its own steady tempo, whatever the land's tune
     P.sd = 30 / P.bpm;
     if (P.bar >= tr.len) P.bar = tr.intro || 0;
     let lead = null; for (const pt of tr.parts) if (pt.t === 'lead') { lead = pt; break; }
@@ -1241,7 +1241,7 @@
       if (ty === 'perc') for (const ln of pt.ln) put(DNAME[ln.k]); else if (ty === 'acc') put(DNAME[pt.kind]); else { put(INAME[pt.i]); if (pt.vi) for (const k in pt.vi) put(INAME[pt.vi[k]]); }
     }
     const key = t.key === 'land' ? 'in the land\'s key' : keyName(t.root) + ' ' + MODE[t.scale];
-    return [t.label, meter(t), key, t.key === 'land' ? '' : t.bpm + ' bpm'].filter(Boolean).join(' · ') + ' · ' + ins.join(', ');
+    return [t.label, meter(t), key, t.bpm + ' bpm'].filter(Boolean).join(' · ') + ' · ' + ins.join(', ');
   };
   Object.assign(A, { TRACKS: TRACKS, BYID: BYID, ALL: ALL, SCENES: SCENES, LANDS: LANDS, CHOSEN: CHOSEN, pool: pool, pickTrack: pickTrack, SCALE: SCALE, now: null, mus: null });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -103,8 +103,11 @@ b { font-weight: 700; }
 .purse { display: flex; align-items: center; font: 700 21px/1 var(--serif); color: var(--gold); text-shadow: 0 1px 0 #000, 0 0 10px rgba(244, 200, 83, .25); font-variant-numeric: lining-nums tabular-nums; }
 .purse .coin { width: 16px; height: 16px; margin-right: 7px; }
 
-/* ---- the squad's head: how many march, of how many places */
-#squadhead { flex: none; display: flex; align-items: center; gap: 8px; padding: 0 2px; }
+/* ---- over the gold box, on its black band: the road the column is on */
+#roadv { flex: none; height: 26px; margin-bottom: -7px; display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--band); border: 1px solid var(--edge); border-bottom: var(--bandln);
+  font: 700 15px/1 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .16em; color: var(--dim); text-shadow: 0 1px 0 #000; font-variant-numeric: lining-nums; }
+#roadv b { font-size: 20px; font-variant-caps: normal; letter-spacing: .02em; color: #fbefd2; }      /* full-size figures: this font's small caps shrink them too */
+/* ---- in the gold box, on the right: how many march, of how many places */
 #capv { flex: none; display: flex; align-items: center; gap: 4px; font: 700 13px/1 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .06em; color: var(--dim); white-space: nowrap; font-variant-numeric: lining-nums; }
 #capv b { color: var(--text); font-size: 15px; letter-spacing: .02em; }
 #capv .cico { width: 15px; height: 15px; color: #fff; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .8)); }     /* the squad: a soldier's head and shoulders */
@@ -745,6 +748,7 @@ h3.ih { display: flex; align-items: center; gap: 9px; }
 .tipc h4 { display: flex; align-items: center; font-size: 15px; color: #fbefd2; text-shadow: 0 1px 0 #000; line-height: 1.2; }
 .tipc h4 small { font: italic 12.5px var(--serif); color: var(--dim); margin-left: 5px; }
 .tipc h4 .dim { font: italic 12.5px var(--serif); margin-left: 4px; }
+.tipc .tdone { margin-top: 4px; font: 700 13px var(--serif); color: var(--gold); }      /* a pact that has paid */
 .tipc .tsub { margin: 2px 0 6px; font: 700 12.5px/1.2 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .07em; color: var(--dim); }
 /* the title on a black band; the kind line under it joins the band */
 #tip > h4:first-child { margin: -8px -10px 6px; padding: 7px 10px 6px; background: var(--band); border-bottom: var(--bandln); }
@@ -796,8 +800,7 @@ body.big .fb.act .at b { font-size: 16px; }
 body.big .fb.act .at i, body.big .fb.act .at .pos, body.big .fb.act .at .neg { font-size: 14px; line-height: 1.22; }
 body.big .scap { font-size: 15px; } body.big .fb.pill { font-size: 16px; padding: 9px 20px 10px; }
 /* the sidebars: the squad count, as easy to read as the purse */
-body.big #squadhead { gap: 10px; padding: 1px 2px; }
-body.big #capv { font-size: 19px; gap: 6px; } body.big #capv b { font-size: 23px; } body.big #capv .cico { width: 22px; height: 22px; }
+body.big #capv { font-size: 19px; gap: 6px; } body.big #capv b { font-size: 21px; } body.big #capv .cico { width: 20px; height: 20px; }      /* as large as the gold beside it */
 body.compact .title { top: 34px; }
 body.compact .title h1 { font-size: 84px; }
 body.compact .mbtns { zoom: var(--z); top: calc(236px / var(--z)); gap: 8px; width: 290px; }
@@ -819,10 +822,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   <!-- left sidebar: the march and the squad -->
   <aside id="left" class="side hidden">
     <div id="rail" data-tk="rail:land"></div>
-    <button id="chipRelics" title="Gold and relics (click for details)"><span class="purse"><i class="coin"></i><b id="goldv">0</b></span></button>
-    <div id="squadhead">
-      <span id="capv" title="Soldiers / squad places"></span>
-    </div>
+    <div id="roadv"></div>
+    <button id="chipRelics" title="Gold and relics (click for details)"><span class="purse"><i class="coin"></i><b id="goldv">0</b></span><span id="capv" title="Soldiers / squad places"></span></button>
     <div class="sbox hidden" id="bossbox">
       <div id="bossname"></div>
       <div id="bossbar"><div id="bossfill"></div></div>
@@ -1900,6 +1901,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     return o;
   };
 
+  // a pact whose burden is over: it has paid, for good
+  G.pactDone = function (inst) { const d = R[inst.id]; return !!d && d.kind === 'pact' && !(d.timer > 0 && (inst.c || 0) < d.timer); };
   // live modifiers of timed relics (pacts / growing investments). inst = {id, c: stages held, k: lords slain while held}
   G.relicLive = function (inst, run) {
     const d = R[inst.id], c = inst.c || 0;
@@ -3179,7 +3182,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
           if (res) {
             u.abT[i] = res === 'reset' ? 0.7 : a.cd * u.acd * (0.9 + 0.2 * rand()); if (i === 0) u.abW = false;
             u.castA = 0.45;
-            if (this.fxOn && !a.quiet) this.emit({ t: 'cast', x: u.x, y: u.y, r: u.r, k: a.id, team: u.team });
+            if (this.fxOn && !a.quiet) this.emit({ t: 'cast', x: u.x, y: u.y, r: u.r, k: a.id, team: u.team, by: u.def.id });
             if (u.dead || u.charge || u.leap || u.chanT > 0) return;
           } else { u.abT[i] = 0.3 + rand() * 0.25; if (i === 0) u.abW = true; }      // ready, with nothing to use it on yet: looks again shortly (abW keeps its bar full meanwhile)
         }
@@ -4780,7 +4783,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     const need = this.cap - run.roster.length;
     return {
       merchant: 24, healer: 12 + scar * 90, camp: 15,
-      shrine: 10, altar: n >= 3 ? 5 : 0, moneylender: n >= 2 ? 4 : 0,
+      shrine: 10, altar: n >= 1 ? 5 : 0, moneylender: n >= 1 ? 4 : 0,      // both from road 2 on
     };
   };
   P.pickPoiTypes = function (k) {
@@ -5139,6 +5142,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       return;
     }
     this.toast(d.name + ': fulfilled', 'gold');
+    if (d.kind === 'pact') this.fire('pactdone', r);
     if (r.id === 'pact_hunted') this.panels.push(this.makeReward('The Chains Fall', 'You have carried the weight long enough. Claim your prize.', this.randomRelic(null, 3).map(id => ({ kind: 'relic', id }))));
   };
   P.arrive = function () {
@@ -5190,7 +5194,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       this.toast('+' + BAL.LORD_PLACE + ' squad place', 'gold');
       const levy = run.relics.find(r => r.id === 'conq_levy');
       if (levy && (levy.k || 0) < 3) { levy.k = (levy.k || 0) + 1; this.refreshRelics(); this.toast('Conqueror\'s Levy: +8% attack speed', 'gold'); }
-      this.panels.unshift(this.makePoi('sanctuary'));
+      this.panels.push(this.makePoi('sanctuary'));      // after a pact's prize, if one is due: nothing waits behind the sanctuary
+      sim.emit({ t: 'sitefx', c: '#fff0a0', s: '\u271A', big: 1 });      // and its healing is seen, as at the healer's
       sim.recalcTeam();
     } else {
       this.panels.push(this.makePoi(leg.road.poi));
@@ -6109,6 +6114,13 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       A.note('choir', 207.65, 0.45, 1.0, 0.05); A.note('choir', 220, 0.45, 1.0, 0.04);
       A.hit('timp', 0.48, 0.3); A.metal(146.8, 1.4, 0.05, 0.5, 1);                             // the mark goes in
       A.sweep(1.2, 0.05, 3000, 600, 'bandpass', 0.55, 6); } },                                  // and a whisper falls away
+    st_pactdone: { label: 'A pact is fulfilled', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, rev: 0.4, fn: function (A) {
+      A.noise(0.06, 0.14, 2400, 'bandpass', 0, 1.2); A.metal(1318.5, 0.45, 0.06); A.metal(1760, 0.4, 0.045, 0.04); A.metal(987.8, 0.5, 0.04, 0.09);   // the chain snaps
+      A.hit('timp', 0.1, 0.2);
+      [261.63, 329.63, 392, 523.25, 659.25, 783.99].forEach(function (f, i) { A.note('harp', f, 0.16 + i * 0.055, 0.9, 0.045); });            // and a bright run up
+      for (const f of [261.63, 329.63, 392]) A.note('strings', f, 0.42, 1.2, 0.035);
+      A.note('bell', 1046.5, 0.48, 1.4, 0.035);
+    } },
     st_sacrifice: { label: 'A life given', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, rev: 0.5, fn: function (A) {
       A.hit('kick', 0, 0.3); A.hit('kick', 0.32, 0.24);                                         // a heartbeat, the last
       A.metal(98, 2.6, 0.09, 0.62, 1); A.tone(73.4, 2.0, 'sine', 0.08, 0, 0.62);               // a deep gong
@@ -6231,6 +6243,13 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     // ---- abilities
     acharge: { label: 'Ability: a charge', grp: 'Abilities', pv: 0.08, max: 2, fn: function (A) { A.sweep(0.4, 0.12, 300, 1800, 'bandpass', 0, 1); for (let i = 0; i < 5; i++) A.tone(90, 0.05, 'sine', 0.16, 50, i * 0.07); } },
     awar: { label: 'Ability: war cry or song', grp: 'Abilities', pv: 0.05, max: 2, fn: function (A) { A.tone(196, 0.5, 'sawtooth', 0.1, 220); A.tone(294, 0.5, 'sawtooth', 0.07, 330, 0.03); A.noise(0.3, 0.1, 1000, 'bandpass', 0, 0.8); } },
+    // the bard's Crescendo: a strum of the lute, down and lightly back up, on a chord picked at random
+    abard: { label: 'Ability: the bard\'s Crescendo', grp: 'Abilities', pv: 0.02, max: 1, fn: function (A) {
+      const ch = [[98, 123.47, 146.83, 196, 246.94, 392], [130.81, 164.81, 196, 261.63, 329.63], [146.83, 220, 293.66, 369.99], [82.41, 123.47, 164.81, 196, 246.94, 329.63]][Math.floor(Math.random() * 4)];
+      A.noise(0.03, 0.05, 2600, 'highpass', 0, 0.7);                                                      // the pick across the strings
+      ch.forEach(function (f, i) { A.note('lute', f, i * 0.022, 0.95 - i * 0.05, 0.075); });
+      ch.slice(-3).reverse().forEach(function (f, i) { A.note('lute', f, 0.24 + i * 0.018, 0.6, 0.038); });
+    } },
     asummon: { label: 'Ability: summoning', grp: 'Abilities', pv: 0.06, max: 2, fn: function (A) { A.tone(110, 0.6, 'sawtooth', 0.07, 330); A.tone(165, 0.6, 'sine', 0.07, 495, 0.05); A.sweep(0.6, 0.07, 400, 3000, 'bandpass', 0, 3); } },
     awhip: { label: 'Ability: roots, net or tongue lash out', grp: 'Abilities', pv: 0.1, max: 2, fn: function (A) { A.sweep(0.16, 0.12, 500, 4000, 'bandpass', 0, 2); A.noise(0.03, 0.16, 3500, 'highpass', 0.15); } },
     afire: { label: 'Ability: fire unleashed', grp: 'Abilities', pv: 0.08, max: 2, fn: function (A) { A.sweep(0.5, 0.16, 300, 2400, 'bandpass', 0, 0.7); A.tone(120, 0.4, 'sawtooth', 0.06, 70); A.noise(0.4, 0.14, 500, 'lowpass'); } },
@@ -6327,6 +6346,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     ice: 'sice', blizzard: 'sice', arcane: 'sarcane', orb: 'sarcane', rune: 'sarcane', note: 'sarcane', spark: 'sspark', shadow: 'sshadow', void: 'sshadow', rift: 'sshadow', grave: 'sshadow', holy: 'sholy', acid: 'sacid', gas: 'sacid' };
   const BLAST = { fire: 'bfire', blast: 'bfire', meteor: 'bfire', vent: 'bfire', slam: 'bslam', frost: 'bfrost', blizzard: 'bfrost', roots: 'broots', holy: 'bholy', grave: 'bgrave', vortex: 'bvoid', rift: 'bvoid', acid: 'bsplash', gas: 'bsplash', web: 'bweb', time: 'btime',
     spores: 'bspore', grassfire: 'bgrass', wards: 'bward', sinkhole: 'bsink', lightning: 'bbolt', glamour: 'bglamour' };
+  const CAST_BY = { bard: 'abard' };      // a soldier whose ability has a sound of its own
   const ABIL = { charge: 'acharge', warsong: 'awar', warcry: 'awar', bloodrage: 'awar', summon: 'asummon', roots: 'awhip', webshot: 'awhip', net: 'awhip', tongue: 'awhip', firerain: 'afire', meteor: 'afire', fireball: 'afire', breath: 'afire',
     dive: 'adash', backstab: 'adash', bladedance: 'adash', palm: 'adash', aimed: 'adash', volley: 'adash', heal: 'aheal', healpulse: 'aheal', chainheal: 'aheal', divine: 'aheal', consecrate: 'aheal', frost: 'afrost', nova: 'afrost', chain: 'sspark',
     vortex: 'adark', timewarp: 'adark', hex: 'adark', silence: 'adark', charm: 'adark', scream: 'adark', shieldwall: 'ashield', runeshield: 'ashield', acid: 'sacid', slam: null };
@@ -6608,7 +6628,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         case 'miss': this.play('whiff', 0.12, P); break;
         case 'swing': this.play('swing', 0.15, P); break;
         case 'shoot': this.play(MISSILE[e.k] || 'sarcane', 0.06, P); break;
-        case 'cast': { const n = ABIL[e.k]; if (n !== null) this.play(n || 'cast', 0.08, P); break; }
+        case 'cast': { const n = (e.by && CAST_BY[e.by]) || ABIL[e.k]; if (n !== null) this.play(n || 'cast', 0.08, P); break; }
         case 'boom': { const n = BLAST[e.k] || 'boom'; if (e.r > 100) { P.vol = 1.25; this.play(n, 0.1, P); P.vol = 1; this.play('rumble', 0.25, P); } else { P.vol = e.r < 45 ? 0.7 : 1; this.play(n, 0.1, P); } break; }
         case 'zone': if (e.n && SOUNDS['hz_' + e.k]) { P.d = e.w; this.play('hz_' + e.k, 0.2, P); P.d = 0; } break;
         case 'charge': this.play('acharge', 0.15, P); break;
@@ -7610,7 +7630,7 @@ drum() { /* the drum is part of the music now */ },
   });
   function oldFight(id, name, scn, f, A2, B2, lord) {
     const s = ST.fight({ kick: f.kick, ost: f.ost, lord: lord });
-    return finish({ id: id, name: name, scn: scn, cur: 1, label: s.label, key: 'land', bpm: lord ? 1.44 : 1.34, prog: f.prog, m: 8, gr: GR[8], intro: 0, im: '', pm: s.pm, parts: s.parts, A: A2, B: B2, g: TRIM[id] || 1 });
+    return finish({ id: id, name: name, scn: scn, cur: 1, label: s.label, key: 'land', bpm: lord ? 150 : 140, prog: f.prog, m: 8, gr: GR[8], intro: 0, im: '', pm: s.pm, parts: s.parts, A: A2, B: B2, g: TRIM[id] || 1 });
   }
   add(oldFight('battle', 'To Arms', 'battle', FIGHT, bars(FIGHT.a), bars(FIGHT.b)));
   FIGHTS.forEach(function (r) { const m = composeOld(r[1], 'stab', r[4], 0, true); add(oldFight('battle_' + r[4], r[0], 'battle', { prog: r[1], ost: r[2], kick: r[3] }, bars(m[0]), bars(m[1]))); });
@@ -7702,7 +7722,7 @@ drum() { /* the drum is part of the music now */ },
     const key = tr.key === 'land' ? (M.land || BYID[M.biome] || BYID.greenwood) : tr;
     const P = { src: src, tr: tr, scn: scn, deck: deck, t: at, bar: o.bar || 0, step: 0, held: !!o.held, fresh: true, dim: 1, mix: src.mix || null, alone: src.alone ? Object.keys(src.mix).join('') : '',
       root: key.root, sc: SCALE[key.scale] || SCALE.aeol, vc: {}, vk: {}, gv: {}, o: {}, ko: {} };
-    P.bpm = tr.key === 'land' ? clamp(key.bpm * tr.bpm, 96, 173) : tr.bpm * (src.tempo || 1);
+    P.bpm = tr.bpm * (src.tempo || 1);         // a fight in the land's key keeps its own steady tempo, whatever the land's tune
     P.sd = 30 / P.bpm;
     if (P.bar >= tr.len) P.bar = tr.intro || 0;
     let lead = null; for (const pt of tr.parts) if (pt.t === 'lead') { lead = pt; break; }
@@ -7962,7 +7982,7 @@ drum() { /* the drum is part of the music now */ },
       if (ty === 'perc') for (const ln of pt.ln) put(DNAME[ln.k]); else if (ty === 'acc') put(DNAME[pt.kind]); else { put(INAME[pt.i]); if (pt.vi) for (const k in pt.vi) put(INAME[pt.vi[k]]); }
     }
     const key = t.key === 'land' ? 'in the land\'s key' : keyName(t.root) + ' ' + MODE[t.scale];
-    return [t.label, meter(t), key, t.key === 'land' ? '' : t.bpm + ' bpm'].filter(Boolean).join(' · ') + ' · ' + ins.join(', ');
+    return [t.label, meter(t), key, t.bpm + ' bpm'].filter(Boolean).join(' · ') + ' · ' + ins.join(', ');
   };
   Object.assign(A, { TRACKS: TRACKS, BYID: BYID, ALL: ALL, SCENES: SCENES, LANDS: LANDS, CHOSEN: CHOSEN, pool: pool, pickTrack: pickTrack, SCALE: SCALE, now: null, mus: null });
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -9596,11 +9616,12 @@ drum() { /* the drum is part of the music now */ },
     circ(0, 2, 1.9, '#e0463c', INK, 0.9 / s); circ(-7, 4, 1.2, '#5aa8e8', null); circ(7, 4, 1.2, '#5aa8e8', null);
     c.restore();
   }
-  function pact(emblem) {       // every pact: an oath sealed in violet wax, with the mark of what was sworn
-    glow(32, 32, 30, 'rgba(182,114,234,0.5)');
+  let pdone = false;            // drawing a pact that has been fulfilled
+  function pact(emblem) {       // every pact: an oath sealed in violet wax, with the mark of what was sworn (green, once it has paid)
+    glow(32, 32, 30, pdone ? 'rgba(104,226,120,0.6)' : 'rgba(182,114,234,0.5)');
     paper([12, 9, 52, 9, 52, 55, 12, 55], '#bfa87a');
     line([17, 15, 47, 15], '#6a5a3c', 1.4); line([17, 49, 40, 49], '#6a5a3c', 1.4);
-    circ(32, 32, 14, grad(18, 18, 46, 46, '#c890f4', '#5a2a8a'), INK, 2);
+    circ(32, 32, 14, pdone ? grad(18, 18, 46, 46, '#a8f5a4', '#1d7a3a') : grad(18, 18, 46, 46, '#c890f4', '#5a2a8a'), INK, 2);
     circ(32, 32, 10.5, null, 'rgba(255,255,255,0.35)', 1.2);
     emblem();
   }
@@ -10318,25 +10339,27 @@ drum() { /* the drum is part of the music now */ },
     pact_silence: function () { pact(function () { path(function () { c.moveTo(23, 23); c.lineTo(41, 23); c.quadraticCurveTo(42, 36, 32, 43); c.quadraticCurveTo(22, 36, 23, 23); }, grad(23, 23, 41, 43, '#c98a5a', '#7a3e1e'), INK, 1.6); line([33, 23, 30, 29, 34, 33, 31, 42], '#2a140a', 1.5); circ(27, 28, 1.6, '#5a2a12', null); circ(37, 35, 1.3, '#5a2a12', null); circ(36, 27, 1, '#e8a868', null); }); },
   };
   const RCOL = { boon: '#e3a94a', order: '#e3a94a', invest: '#62c46e', pact: '#b672ea' };
-  function drawRelic(ctx, id, x, y, size) {
+  function drawRelic(ctx, id, x, y, size, done) {
     const R = G.RELICS && G.RELICS[id], col = (R && RCOL[R.kind]) || '#e3a94a';
+    pdone = !!done && !!R && R.kind === 'pact';
     c = ctx; c.save(); c.translate(x, y); c.scale(size / 64, size / 64);
     c.lineJoin = 'round'; c.lineCap = 'round';
     c.save(); c.beginPath(); c.moveTo(12, 1); c.arcTo(63, 1, 63, 63, 11); c.arcTo(63, 63, 1, 63, 11); c.arcTo(1, 63, 1, 1, 11); c.arcTo(1, 1, 63, 1, 11); c.closePath(); c.clip();
     c.fillStyle = grad(0, 0, 0, 64, '#3a2a30', '#1a1213'); c.fillRect(0, 0, 64, 64);
-    c.globalAlpha = 0.3; glow(32, 36, 34, col); c.globalAlpha = 1;
+    c.globalAlpha = 0.3; glow(32, 36, 34, pdone ? RCOL.invest : col); c.globalAlpha = 1;
     if (RART[id]) RART[id]();
     c.restore();
     rr(1, 1, 62, 62, 11, null, col, 1.8);
-    c.restore(); c = null;
+    c.restore(); c = null; pdone = false;
   }
   const rcache = {};
-  function relicIcon(id, px) {
-    const key = id + ':' + px;
+  function relicIcon(id, px, done) {
+    done = !!done && !!G.RELICS && !!G.RELICS[id] && G.RELICS[id].kind === 'pact';
+    const key = id + ':' + px + (done ? ':done' : '');
     if (rcache[key]) return rcache[key];
     if (!RART[id] || typeof document === 'undefined') return '';
     const cv = document.createElement('canvas'), q = 2; cv.width = cv.height = px * q;
-    drawRelic(cv.getContext('2d'), id, 0, 0, px * q);
+    drawRelic(cv.getContext('2d'), id, 0, 0, px * q, done);
     return (rcache[key] = cv.toDataURL());
   }
 
@@ -10435,7 +10458,7 @@ drum() { /* the drum is part of the music now */ },
     return (scache[key] = cv.toDataURL());
   }
   G.ItemArt = { poiIcon: poiIcon, poiImg: function (type, px) { return '<img class="iic" alt="" style="width:' + px + 'px;height:' + px + 'px" src="' + poiIcon(type, px) + '">'; }, has: function (id) { return !!ART[id]; }, draw: draw, icon: icon, hasRelic: function (id) { return !!RART[id]; }, drawRelic: drawRelic, relicIcon: relicIcon,
-    relicImg: function (id, px, cls) { const s = relicIcon(id, px); return s ? '<img class="' + (cls || 'iic') + '" alt="" style="width:' + px + 'px;height:' + px + 'px" src="' + s + '">' : ''; },
+    relicImg: function (id, px, cls, done) { const s = relicIcon(id, px, done); return s ? '<img class="' + (cls || 'iic') + '" alt="" style="width:' + px + 'px;height:' + px + 'px" src="' + s + '">' : ''; },
     img: function (id, px, cls) { const s = icon(id, px); return s ? '<img class="' + (cls || 'iic') + '" alt="" style="width:' + px + 'px;height:' + px + 'px" src="' + s + '">' : ''; } };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -13801,6 +13824,20 @@ drum() { /* the drum is part of the music now */ },
         for (let k = 0; k < 3; k++) plain({ k: 'tendril', x: u.x + (rnd() - 0.5) * u.r, y: u.y + 4, ang: -Math.PI / 2 + (rnd() - 0.5) * 1.4, len: u.r * (1.6 + rnd()), curl: (rnd() - 0.5) * 2.4, c: '#7c3ad8', life: 0.9, delay: d + 0.62 + k * 0.08 });
       });
     },
+    // a pact has paid: the violet mark shows on every soldier a last time and breaks, its links fly, and green light rises
+    pactdone: function (R) {
+      const us = squad(R), c = centre(us, R);
+      add({ k: 'sf_glow', x: c.x, y: c.y - 10, r: 300, c: '110,230,130', a: 0.28, life: 1.5, delay: 0.35 });
+      us.forEach(function (u, i) {
+        const d = i * 0.05;
+        add({ k: 'sf_rune', g: 1, x: u.x, y: u.y + 3, r: u.r * 2.1, c: '#b46cff', life: 0.55, delay: d, spin: i % 2 ? 2.4 : -2.4 });
+        add({ k: 'sf_wave', g: 1, x: u.x, y: u.y, r0: u.r * 0.9, r1: u.r * 3.2, c: '#7dfa8a', w: 3, life: 0.85, delay: d + 0.42 });
+        add({ k: 'sf_beam', x: u.x, y: u.y + 2, w: u.r * 2.2, h: 280, c: '125,250,140', life: 1.2, delay: d + 0.42 });
+        for (let k = 0; k < 5; k++) { const a = rnd() * TAU, s = 60 + rnd() * 70; add({ k: 'sf_spark', x: u.x, y: u.y - u.r * 0.5, vx: Math.cos(a) * s, vy: -40 - rnd() * 80, c: '#d8c8ff', life: 0.5 + rnd() * 0.3, delay: d + 0.42 }); }
+        for (let k = 0; k < 5; k++) add({ k: 'sf_mote', x: u.x + (rnd() - 0.5) * u.r * 2, y: u.y - rnd() * u.r, vx: (rnd() - 0.5) * 8, vy: -24 - rnd() * 30, r: 1.6 + rnd() * 1.4, c: '#9dfcaa', ph: rnd() * TAU, life: 1 + rnd() * 0.6, delay: d + 0.5 + rnd() * 0.3 });
+        plain({ k: 'sparkle', x: u.x, y: u.y - u.r - 8, vx: 0, vy: -18, s: 7, c: '#e4ffd8', life: 0.9, delay: d + 0.6 });
+      });
+    },
     // a life given at a shrine: red light falls on where they stood, and a red wave carries the gift to the rest
     sacrifice: function (R, e) {
       add({ k: 'sf_beam', x: e.x, y: e.y, w: 36, h: 470, c: '255,64,52', life: 1.5 });
@@ -14415,6 +14452,7 @@ drum() { /* the drum is part of the music now */ },
       g.on('item', function () { self.bagT = 0; });
       g.on('poi', function () { self.onPoi(); });
       g.on('payout', function (o) { self.payoutFx(o); });
+      g.on('pactdone', function (r) { self.pactFx(r); });
       g.on('debt', function () { self.debtFx(); });
       g.on('roads', function () { self.showRoads(); });
       g.on('biome', function (b) { R.biomeCard(b); A.play('biome', 0); });
@@ -14594,7 +14632,7 @@ drum() { /* the drum is part of the music now */ },
       // under a finger one of your own shows its card beside the squad list, where a tap on its portrait shows it; only a foe has the card at the foot of the field
       const pin = u && G.touch && u.team === 0 && !u.summon ? 'unit:' + u.id : null;
       if (pin !== this.pinKey) { const old = this.pinKey; this.pinKey = pin; if (pin || this.tipKey === old) this.showTip(null); }
-      const h = u && !pin ? unitTip(g, u, this.sellHtml(u)) : '';
+      const h = u && !pin && !ui.drag ? unitTip(g, u, this.sellHtml(u)) : '';      // none while it is being dragged
       if (h !== this.selH) { this.selH = h; this.el.info.innerHTML = h; this.el.info.classList.toggle('hidden', !h); }
     }
 
@@ -14619,11 +14657,12 @@ drum() { /* the drum is part of the music now */ },
         const u = this.held, p = this.fieldXY(e), slot = R.slotAt(p.x, p.y);
         if (kind === 'move') {
           if (Math.abs(p.x - this.downX) + Math.abs(p.y - this.downY) > 9) this.dragMoved = true;
-          if (this.dragMoved) { ui.drag = u; ui.dx = (p.x - CFG.W / 2) / R.zoom + CFG.W / 2; ui.dy = p.y / R.zoom + R.camY; }
+          if (this.dragMoved) { const first = !ui.drag; ui.drag = u; ui.dx = (p.x - CFG.W / 2) / R.zoom + CFG.W / 2; ui.dy = p.y / R.zoom + R.camY; if (first) { this.renderSel(); this.showTip(null); } }
           ui.hover = slot;
           return;
         }
         this.held = null; ui.drag = null; ui.hover = null;
+        if (this.dragMoved) this.renderSel();
         if (this.sel !== u || !this.form || !this.movable(u) || !this.canForm()) return;
         if (this.dragMoved) { if (kind === 'up' && slot) { g.setSlot(u, slot.c, slot.r); A.play('ui_drop', 0); this.select(null); } }
         else if (this.heldWasSel) this.select(null);              // a click on the soldier already selected lets it go
@@ -14691,7 +14730,7 @@ drum() { /* the drum is part of the music now */ },
           comet: '<h4>The Comet</h4><div>20% more enemies, 50% more gold.</div>',
           escort: '<h4>Caravan escort</h4><div>+25% enemies this road. Paid on arrival.</div>' }[id] || '';
       }
-      if (kind === 'relic') { const r = G.RELICS[id]; return r ? '<h4>' + r.name + '</h4><div>' + r.desc + '</div>' : ''; }
+      if (kind === 'relic') { const r = G.RELICS[id], own = g.run.relics.find(x => x.id === id); return r ? '<h4>' + r.name + '</h4><div>' + r.desc + '</div>' + (own && G.pactDone(own) ? '<div class="tdone">Fulfilled</div>' : '') : ''; }
       if (kind === 'rail' || kind === 'stop' || kind === 'lord') return this.railTip(kind, id);
       if (kind === 'fx') return '<h4>In effect</h4><div>Click to see everything.</div>';
       if (kind === 'bless') {
@@ -14761,6 +14800,7 @@ drum() { /* the drum is part of the music now */ },
       let alive = 0, down = 0, hired = 0;
       for (const u of run.roster) { if (u.temp) hired++; else if (u.down) down++; else if (!u.dead) alive++; }
       this.set('goldv', run.gold);
+      this.html('roadv', 'Road <b>' + (run.legsDone + 1) + '</b>');
       this.squadCount();
       this.paceIcon();
       this.cls('pausev', 'hidden', !(this.paused && march && !this.modalOpen));
@@ -15211,6 +15251,13 @@ drum() { /* the drum is part of the music now */ },
     this.g.sim.emit({ t: 'stopfx', k: 'payout', amt: o && o.amt, delay: 0.3 });
     A.play('st_payout', 0, { at: 0.4 });
   };
+  // a pact that has paid: its mark breaks on every soldier in green light (stopfx.js), and its picture flashes
+  P.pactFx = function (r) {
+    const self = this;
+    this.g.sim.emit({ t: 'stopfx', k: 'pactdone', delay: 0.8 });
+    A.play('st_pactdone', 0, { at: 0.8 });
+    setTimeout(function () { const el = self.fxEl('relic:' + r.id); if (el && el.classList) { el.classList.add('got'); setTimeout(function () { el.classList.remove('got'); }, 460); } }, 900);
+  };
   // and gold that a debt takes away: out of the purse and gone
   P.debtFx = function () {
     const purse = this.purseEl(), r = purse.getBoundingClientRect();
@@ -15267,7 +15314,7 @@ drum() { /* the drum is part of the music now */ },
   const DOES = {
     healer: { c: '#b8383a', t: '#ff9a94', s: 'Mends scars and afflictions', p: 'cross' },
     shrine: { c: '#2a8a84', t: '#7fe0d8', s: 'Blessing', p: 'star' },
-    camp: { c: '#cc561c', t: '#ffb07a', s: 'Eat, drill or meditate', p: 'flame' },
+    camp: { c: '#cc561c', t: '#ffb07a', s: 'Train', p: 'flame' },
     altar: { c: '#5a3a94', t: '#c0a0f4', s: 'Pacts', p: 'drop' },
     moneylender: { c: '#3d8a48', t: '#9ce0a4', s: 'Invest or borrow', p: 'coin' },
     boss: { c: '#a02a22', t: '#ff9a94', s: 'A battle to the death.', p: 'skull' },
@@ -15401,7 +15448,7 @@ drum() { /* the drum is part of the music now */ },
     const p = g.panels[0] || null, roads = g.fight ? null : g.roads, m = g.fight ? null : g.muster;      // no road out once a fight has been picked
     const items = this.stopItems = {};
     const ia = IA();
-    // one floating button: a first click opens its card, a second does act()
+    // one floating button: a first click opens its card, a second does act() (o.one: a first click does it, its button saying all the card would)
     const fb = function (key, cls, inner, o) {
       items[key] = o;
       return '<button class="fb ' + cls + (self.stopSel === key ? ' on' : '') + (o.dim ? ' dim' : '') + '" data-a="pick" data-k="' + key + '"' + (o.u ? ' data-u="' + o.u + '"' : '') + '>' + inner + '</button>';
@@ -15450,7 +15497,7 @@ drum() { /* the drum is part of the music now */ },
         if (!p.used) {
           okind = 'camp';
           const camp = function (k, pic, name, text, snd) {
-            opts += fb('camp' + k, 'act', act(pic, name, fx({ eat: '+3% max health, all soldiers, permanent', drill: '+3% attack speed, all soldiers, permanent', meditate: '-3% ability cooldowns, all soldiers, permanent' }[k])), { pop: '<h4>' + name + '</h4><p>' + text + '</p><div class="s">One rest per camp.</div>', go: name.toLowerCase(), act: function () { self.did(g.campAction(p, k), snd); } });
+            opts += fb('camp' + k, 'act', act(pic, name, fx({ eat: '+3% max health, all soldiers, permanent', drill: '+3% attack speed, all soldiers, permanent', meditate: '-3% ability cooldowns, all soldiers, permanent' }[k])), { pop: '<h4>' + name + '</h4><p>' + text + '</p><div class="s">One rest per camp.</div>', go: name.toLowerCase(), one: 1, act: function () { self.did(g.campAction(p, k), snd); } });
           };
           camp('eat', 'heart', 'Eat', 'A hot meal and a long sleep.', 'st_eat');
           camp('drill', 'bolt', 'Drill', 'Drill until the arms ache.', 'st_drill');
@@ -15466,7 +15513,7 @@ drum() { /* the drum is part of the music now */ },
           info.choices.forEach(function (c, i) {
             const can = !c.dis, pic = c.relic && ia ? ia.relicImg(c.relic, 46) : gl(c.pic || 'star', c.col || '#e9d5ff');
             opts += fb('ev' + i, 'act', act(pic, esc(c.label), fx(c.sub, c.bad, c.cost)), {
-              pop: '<h4>' + esc(c.label) + '</h4><p>' + c.hint + '</p>' + (c.pick ? '' : '<div class="s">Choose one.</div>'), go: c.pick ? 'choose a soldier' : 'choose', why: c.dis || '', dim: !can,
+              pop: '<h4>' + esc(c.label) + '</h4><p>' + c.hint + '</p>' + (c.pick ? '' : '<div class="s">Choose one.</div>'), go: c.pick ? 'choose a soldier' : 'choose', why: c.dis || '', dim: !can, one: 1,
               act: function (el) {
                 if (c.pick) { self.sacStart(p, i); return; }
                 const rc = el ? el.getBoundingClientRect() : null;
@@ -15489,7 +15536,7 @@ drum() { /* the drum is part of the music now */ },
           const eff = o.kind === 'gold' ? '+' + Math.round(o.amt * (1 + g.g('gold'))) + ' gold' : o.kind === 'unit' ? 'Joins the squad' : l.desc;
           opts += fb('rw' + i, 'act', act(pic || gl('star'), o.kind === 'gold' ? 'Gold' : l.title, fx(eff, full ? 'Squad full' : '')), {
             pop: '<h4>' + l.title + '</h4><div class="k">' + (o.kind === 'relic' ? KIND[G.RELICS[o.id].kind] : l.sub) + '</div><p>' + l.desc + '</p>' + (o.kind === 'unit' ? '<div class="s">' + defStats(G.UNITS[o.id], o.level || 1) + '</div>' : ''),
-            go: 'take', why: full ? 'Squad full.' : '', dim: full, act: function (el) {
+            go: 'take', why: full ? 'Squad full.' : '', dim: full, one: o.kind !== 'unit', act: function (el) {
               const rc = el ? el.getBoundingClientRect() : null, r = g.takeReward(p, i);
               if (r !== true) { self.did(r); return; }
               A.play(o.kind === 'gold' ? 'st_coins' : 'loot', 0);
@@ -15500,20 +15547,20 @@ drum() { /* the drum is part of the music now */ },
             },
           });
         });
-        pills += '<button class="fb pill" data-a="go">Take nothing</button>';
+        if (!p.options.length || p.options.some(function (o) { return o.kind !== 'relic'; })) pills += '<button class="fb pill" data-a="go">Take nothing</button>';      // a pact's prize of relics is taken, not passed up
       } else if (p.type === 'sanctuary') {
         if (!p.taken) {
           okind = 'sanct';
           p.relics.forEach(function (id, i) {
             const r = G.RELICS[id];
             opts += fb('sx' + i, 'act', act(ia ? ia.relicImg(id, 46) : 'star', r.name, fx(r.desc)), {
-              pop: '<h4>' + r.name + '</h4><div class="k" style="color:' + KCOL[r.kind] + '">' + KIND[r.kind] + '</div><p>' + r.desc + '</p>', go: 'take',
+              pop: '<h4>' + r.name + '</h4><div class="k" style="color:' + KCOL[r.kind] + '">' + KIND[r.kind] + '</div><p>' + r.desc + '</p>', go: 'take', one: 1,
               act: function (el) { const rc = el ? el.getBoundingClientRect() : null, src = ia ? ia.relicIcon(id, 46) : ''; if (g.takeRelic(p, i)) { A.play('relic', 0); g.save(); self.fly(rc, self.fxEl('relic:' + id), src); } },
             });
           });
         } else if (p.sworn && !p.swornTaken) {
           // then soldiers come to the banner of the company that slew the lord, and one may join, into the place it made
-          okind = 'sworn'; cap = 'Sworn to your banner: one joins, free.';
+          okind = 'sworn';
           if (self.swornFor !== p) { self.swornFor = p; A.play('sworn', 0, { at: 0.45 }); }
           const full = g.headcount() >= g.cap;
           p.sworn.forEach(function (id, i) {
@@ -15567,7 +15614,7 @@ drum() { /* the drum is part of the music now */ },
         const turn = roads.length === 3 ? (i - 1) * 50 : roads.length === 2 ? (i ? 45 : -45) : 0;
         const arrow = '<svg class="arw" viewBox="0 0 24 24" style="transform:rotate(' + turn + 'deg)"><path d="M12 2l8 9h-5v11H9V11H4z"/></svg>';
         signs += fb('road' + i, 'sign', (ia ? ia.poiImg(boss ? 'boss' : r.known ? r.poi : 'unknown', 50) : '') + '<span class="dgr">' + arrow + '<span class="dg" style="--dc:' + dc + '">' + pips + '</span></span>' + (sells ? '<i class="sell' + (SELLK[r.poi] ? ' ' + SELLK[r.poi] : '') + '">' + G.icon('flask') + '</i>' : '') + (rel ? (inv ? '<i class="invest">' + G.icon('leaf') + '</i>' : '<i class="relic">' + G.icon('gem') + '</i>') : '') + (hire ? '<i class="hire">' + G.icon('person') + '</i>' : '') + does, {
-          pop: boss ? '<h4>' + r.bossName + '</h4><div class="k" style="color:' + dc + '">Lord of this land</div><p>Two warbands, then the lord. No halt between.</p><div class="s">Beyond: a sanctuary and a new land.</div>' :
+          pop: boss ? '<h4>' + r.bossName + '</h4><div class="k" style="color:' + dc + '">Lord of this land</div>' :
             '<h4>' + G.DANGER_NAME[r.danger] + '</h4><div class="k" style="color:' + dc + '" title="' + FOES[r.danger] + '"><span class="foes">' + '<i></i>'.repeat(r.danger + 1) + '</span></div><p>' + G.icon('arrow', 'ii') + '<b>' + (r.known ? D.name : 'Unknown') + '</b></p>' + (r.known && dz && dz.s ? '<div class="s doesl" style="color:' + dz.t + '">' + G.icon(dz.p, 'ii') + dz.s + '</div>' : '')
               + (sells ? '<div class="s selll" style="color:' + SELLS_SAY[SELLK[r.poi] || 'mix'][1] + '">' + G.icon('flask', 'ii') + SELLS_SAY[SELLK[r.poi] || 'mix'][0] + '</div>' : '')      // every badge on the sign has its line
               + (hire ? '<div class="s hirel" style="color:#9cc4f5">' + G.icon('person', 'ii') + 'Recruits for hire</div>' : '') + (rel ? (inv ? '<div class="s doesl" style="color:#9ef0c8">' + G.icon('leaf', 'ii') + 'Investments</div>' : '<div class="s doesl" style="color:#cfa8fa">' + G.icon('gem', 'ii') + 'Sells relics</div>') : ''),
@@ -15582,7 +15629,8 @@ drum() { /* the drum is part of the music now */ },
     // who can be hired down the left side, what is for sale down the right, the roads and any choice at the top
     let h = muster ? '<div class="scol left">' + muster + '</div>' : '';
     if (wares || acts || relicW) h += '<div class="scol right">' + (wares ? '<div class="swares">' + wares + '</div>' + shopRe : '') + (relicW ? '<div class="swares relic' + (p && p.ev === 'moneylender' ? ' inv' : '') + '">' + relicW + '</div>' : '') + (acts ? '<div class="sacts">' + acts + '</div>' : '') + '</div>';
-    if (this.stopAnnounce && title) { this.stopAnnounce = false; const lb = document.getElementById('stoplabel'); lb.textContent = title.replace(/&amp;/g, '&').replace(/&#39;/g, "'"); lb.classList.remove('show'); void lb.offsetWidth; lb.classList.add('show'); }
+    const here = p && p.type === 'reward' && g.leg ? G.POI[g.leg.isBoss ? 'sanctuary' : g.leg.road && g.leg.road.poi] : null;      // a prize waiting on arrival: the place is still named
+    if (this.stopAnnounce && title) { this.stopAnnounce = false; const lb = document.getElementById('stoplabel'); lb.textContent = (here ? here.name : title).replace(/&amp;/g, '&').replace(/&#39;/g, "'"); lb.classList.remove('show'); void lb.offsetWidth; lb.classList.add('show'); }
     if (signs) h += '<div class="sroads">' + signs + '</div>';
     h += '<div class="smid' + (signs || opts ? ' low' : '') + '">' + (cap ? '<div class="scap">' + cap + '</div>' : '') + (opts ? '<div class="sopts o-' + okind + '" style="' + this.optsClock(okind === 'sworn' ? p.sworn : p, opts) + '">' + opts + '</div>' : '') + (pills ? '<div class="spills">' + pills + '</div>' : '') + '</div>' + heads;
     const sel = this.stopSel && items[this.stopSel];
@@ -15606,7 +15654,10 @@ drum() { /* the drum is part of the music now */ },
       pick: function (i, el) {
         const k = el.dataset.k, it = items[k];
         if (!it) return;
-        if (self.stopSel !== k) { self.stopSel = k; A.play('ui_pick', 0); self.stopView(); return; }
+        if (self.stopSel !== k) {
+          if (it.one && !it.why && performance.now() - (self.optsAt || 0) > 400) { self.stopSel = null; it.act(el); if (self.g.state === 'poi') self.stopView(); return; }
+          self.stopSel = k; A.play('ui_pick', 0); self.stopView(); return;
+        }
         if (it.why) { A.play('deny', 0); return; }
         it.act(el);
         if (self.g.state === 'poi') self.stopView();
@@ -15980,7 +16031,7 @@ drum() { /* the drum is part of the music now */ },
     if (run.invest) it.push(['gold:invest', ic('coin'), Math.max(0, run.invest.due - run.legsDone), 'stage']);
     const b = run.bless || {};
     if (b.dmg || b.hp || b.as || b.crit || b.acd) it.push(['bless:all', G.icon('star', '', G.ICON_TINT.star), '', '']);     // shrine blessings and camp drills, for good
-    for (const r of run.relics) { const d = G.RELICS[r.id], left = d.timer > 0 && r.c < d.timer ? d.timer - r.c : 0; it.push(['relic:' + r.id, ia.relicIcon(r.id, 44), left || '', left ? 'bad' : '']); }
+    for (const r of run.relics) { const d = G.RELICS[r.id], left = d.timer > 0 && r.c < d.timer ? d.timer - r.c : 0; it.push(['relic:' + r.id, ia.relicIcon(r.id, 44, G.pactDone(r)), left || '', left ? 'bad' : '']); }
     let sig = '';
     for (const e of it) sig += e[0] + e[2] + e[3] + '|';
     if (sig === this.fxSig) return;
@@ -16029,7 +16080,7 @@ drum() { /* the drum is part of the music now */ },
       let cls = 'good', note = live.now ? 'Now: ' + live.now : '';
       if (d.kind === 'pact') { if (wait) cls = 'bad'; else note = 'Fulfilled'; }
       else if (live.neg) cls = 'ev';
-      add('relic', 'relic:' + r.id, cls, ia ? ia.relicImg(r.id, 40, 'efi') : glyph('relic'), d.name, d.desc, wait ? stg(d.timer - c) : '', wait ? c / d.timer : null, note);
+      add('relic', 'relic:' + r.id, cls, ia ? ia.relicImg(r.id, 40, 'efi', G.pactDone(r)) : glyph('relic'), d.name, d.desc, wait ? stg(d.timer - c) : '', wait ? c / d.timer : null, note);
     }
     // wounds that stay until treated
     for (const u of run.roster) {

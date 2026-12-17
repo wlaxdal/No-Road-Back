@@ -174,6 +174,13 @@
     this.g.sim.emit({ t: 'stopfx', k: 'payout', amt: o && o.amt, delay: 0.3 });
     A.play('st_payout', 0, { at: 0.4 });
   };
+  // a pact that has paid: its mark breaks on every soldier in green light (stopfx.js), and its picture flashes
+  P.pactFx = function (r) {
+    const self = this;
+    this.g.sim.emit({ t: 'stopfx', k: 'pactdone', delay: 0.8 });
+    A.play('st_pactdone', 0, { at: 0.8 });
+    setTimeout(function () { const el = self.fxEl('relic:' + r.id); if (el && el.classList) { el.classList.add('got'); setTimeout(function () { el.classList.remove('got'); }, 460); } }, 900);
+  };
   // and gold that a debt takes away: out of the purse and gone
   P.debtFx = function () {
     const purse = this.purseEl(), r = purse.getBoundingClientRect();
@@ -230,7 +237,7 @@
   const DOES = {
     healer: { c: '#b8383a', t: '#ff9a94', s: 'Mends scars and afflictions', p: 'cross' },
     shrine: { c: '#2a8a84', t: '#7fe0d8', s: 'Blessing', p: 'star' },
-    camp: { c: '#cc561c', t: '#ffb07a', s: 'Eat, drill or meditate', p: 'flame' },
+    camp: { c: '#cc561c', t: '#ffb07a', s: 'Train', p: 'flame' },
     altar: { c: '#5a3a94', t: '#c0a0f4', s: 'Pacts', p: 'drop' },
     moneylender: { c: '#3d8a48', t: '#9ce0a4', s: 'Invest or borrow', p: 'coin' },
     boss: { c: '#a02a22', t: '#ff9a94', s: 'A battle to the death.', p: 'skull' },
@@ -364,7 +371,7 @@
     const p = g.panels[0] || null, roads = g.fight ? null : g.roads, m = g.fight ? null : g.muster;      // no road out once a fight has been picked
     const items = this.stopItems = {};
     const ia = IA();
-    // one floating button: a first click opens its card, a second does act()
+    // one floating button: a first click opens its card, a second does act() (o.one: a first click does it, its button saying all the card would)
     const fb = function (key, cls, inner, o) {
       items[key] = o;
       return '<button class="fb ' + cls + (self.stopSel === key ? ' on' : '') + (o.dim ? ' dim' : '') + '" data-a="pick" data-k="' + key + '"' + (o.u ? ' data-u="' + o.u + '"' : '') + '>' + inner + '</button>';
@@ -413,7 +420,7 @@
         if (!p.used) {
           okind = 'camp';
           const camp = function (k, pic, name, text, snd) {
-            opts += fb('camp' + k, 'act', act(pic, name, fx({ eat: '+3% max health, all soldiers, permanent', drill: '+3% attack speed, all soldiers, permanent', meditate: '-3% ability cooldowns, all soldiers, permanent' }[k])), { pop: '<h4>' + name + '</h4><p>' + text + '</p><div class="s">One rest per camp.</div>', go: name.toLowerCase(), act: function () { self.did(g.campAction(p, k), snd); } });
+            opts += fb('camp' + k, 'act', act(pic, name, fx({ eat: '+3% max health, all soldiers, permanent', drill: '+3% attack speed, all soldiers, permanent', meditate: '-3% ability cooldowns, all soldiers, permanent' }[k])), { pop: '<h4>' + name + '</h4><p>' + text + '</p><div class="s">One rest per camp.</div>', go: name.toLowerCase(), one: 1, act: function () { self.did(g.campAction(p, k), snd); } });
           };
           camp('eat', 'heart', 'Eat', 'A hot meal and a long sleep.', 'st_eat');
           camp('drill', 'bolt', 'Drill', 'Drill until the arms ache.', 'st_drill');
@@ -429,7 +436,7 @@
           info.choices.forEach(function (c, i) {
             const can = !c.dis, pic = c.relic && ia ? ia.relicImg(c.relic, 46) : gl(c.pic || 'star', c.col || '#e9d5ff');
             opts += fb('ev' + i, 'act', act(pic, esc(c.label), fx(c.sub, c.bad, c.cost)), {
-              pop: '<h4>' + esc(c.label) + '</h4><p>' + c.hint + '</p>' + (c.pick ? '' : '<div class="s">Choose one.</div>'), go: c.pick ? 'choose a soldier' : 'choose', why: c.dis || '', dim: !can,
+              pop: '<h4>' + esc(c.label) + '</h4><p>' + c.hint + '</p>' + (c.pick ? '' : '<div class="s">Choose one.</div>'), go: c.pick ? 'choose a soldier' : 'choose', why: c.dis || '', dim: !can, one: 1,
               act: function (el) {
                 if (c.pick) { self.sacStart(p, i); return; }
                 const rc = el ? el.getBoundingClientRect() : null;
@@ -452,7 +459,7 @@
           const eff = o.kind === 'gold' ? '+' + Math.round(o.amt * (1 + g.g('gold'))) + ' gold' : o.kind === 'unit' ? 'Joins the squad' : l.desc;
           opts += fb('rw' + i, 'act', act(pic || gl('star'), o.kind === 'gold' ? 'Gold' : l.title, fx(eff, full ? 'Squad full' : '')), {
             pop: '<h4>' + l.title + '</h4><div class="k">' + (o.kind === 'relic' ? KIND[G.RELICS[o.id].kind] : l.sub) + '</div><p>' + l.desc + '</p>' + (o.kind === 'unit' ? '<div class="s">' + defStats(G.UNITS[o.id], o.level || 1) + '</div>' : ''),
-            go: 'take', why: full ? 'Squad full.' : '', dim: full, act: function (el) {
+            go: 'take', why: full ? 'Squad full.' : '', dim: full, one: o.kind !== 'unit', act: function (el) {
               const rc = el ? el.getBoundingClientRect() : null, r = g.takeReward(p, i);
               if (r !== true) { self.did(r); return; }
               A.play(o.kind === 'gold' ? 'st_coins' : 'loot', 0);
@@ -463,20 +470,20 @@
             },
           });
         });
-        pills += '<button class="fb pill" data-a="go">Take nothing</button>';
+        if (!p.options.length || p.options.some(function (o) { return o.kind !== 'relic'; })) pills += '<button class="fb pill" data-a="go">Take nothing</button>';      // a pact's prize of relics is taken, not passed up
       } else if (p.type === 'sanctuary') {
         if (!p.taken) {
           okind = 'sanct';
           p.relics.forEach(function (id, i) {
             const r = G.RELICS[id];
             opts += fb('sx' + i, 'act', act(ia ? ia.relicImg(id, 46) : 'star', r.name, fx(r.desc)), {
-              pop: '<h4>' + r.name + '</h4><div class="k" style="color:' + KCOL[r.kind] + '">' + KIND[r.kind] + '</div><p>' + r.desc + '</p>', go: 'take',
+              pop: '<h4>' + r.name + '</h4><div class="k" style="color:' + KCOL[r.kind] + '">' + KIND[r.kind] + '</div><p>' + r.desc + '</p>', go: 'take', one: 1,
               act: function (el) { const rc = el ? el.getBoundingClientRect() : null, src = ia ? ia.relicIcon(id, 46) : ''; if (g.takeRelic(p, i)) { A.play('relic', 0); g.save(); self.fly(rc, self.fxEl('relic:' + id), src); } },
             });
           });
         } else if (p.sworn && !p.swornTaken) {
           // then soldiers come to the banner of the company that slew the lord, and one may join, into the place it made
-          okind = 'sworn'; cap = 'Sworn to your banner: one joins, free.';
+          okind = 'sworn';
           if (self.swornFor !== p) { self.swornFor = p; A.play('sworn', 0, { at: 0.45 }); }
           const full = g.headcount() >= g.cap;
           p.sworn.forEach(function (id, i) {
@@ -530,7 +537,7 @@
         const turn = roads.length === 3 ? (i - 1) * 50 : roads.length === 2 ? (i ? 45 : -45) : 0;
         const arrow = '<svg class="arw" viewBox="0 0 24 24" style="transform:rotate(' + turn + 'deg)"><path d="M12 2l8 9h-5v11H9V11H4z"/></svg>';
         signs += fb('road' + i, 'sign', (ia ? ia.poiImg(boss ? 'boss' : r.known ? r.poi : 'unknown', 50) : '') + '<span class="dgr">' + arrow + '<span class="dg" style="--dc:' + dc + '">' + pips + '</span></span>' + (sells ? '<i class="sell' + (SELLK[r.poi] ? ' ' + SELLK[r.poi] : '') + '">' + G.icon('flask') + '</i>' : '') + (rel ? (inv ? '<i class="invest">' + G.icon('leaf') + '</i>' : '<i class="relic">' + G.icon('gem') + '</i>') : '') + (hire ? '<i class="hire">' + G.icon('person') + '</i>' : '') + does, {
-          pop: boss ? '<h4>' + r.bossName + '</h4><div class="k" style="color:' + dc + '">Lord of this land</div><p>Two warbands, then the lord. No halt between.</p><div class="s">Beyond: a sanctuary and a new land.</div>' :
+          pop: boss ? '<h4>' + r.bossName + '</h4><div class="k" style="color:' + dc + '">Lord of this land</div>' :
             '<h4>' + G.DANGER_NAME[r.danger] + '</h4><div class="k" style="color:' + dc + '" title="' + FOES[r.danger] + '"><span class="foes">' + '<i></i>'.repeat(r.danger + 1) + '</span></div><p>' + G.icon('arrow', 'ii') + '<b>' + (r.known ? D.name : 'Unknown') + '</b></p>' + (r.known && dz && dz.s ? '<div class="s doesl" style="color:' + dz.t + '">' + G.icon(dz.p, 'ii') + dz.s + '</div>' : '')
               + (sells ? '<div class="s selll" style="color:' + SELLS_SAY[SELLK[r.poi] || 'mix'][1] + '">' + G.icon('flask', 'ii') + SELLS_SAY[SELLK[r.poi] || 'mix'][0] + '</div>' : '')      // every badge on the sign has its line
               + (hire ? '<div class="s hirel" style="color:#9cc4f5">' + G.icon('person', 'ii') + 'Recruits for hire</div>' : '') + (rel ? (inv ? '<div class="s doesl" style="color:#9ef0c8">' + G.icon('leaf', 'ii') + 'Investments</div>' : '<div class="s doesl" style="color:#cfa8fa">' + G.icon('gem', 'ii') + 'Sells relics</div>') : ''),
@@ -545,7 +552,8 @@
     // who can be hired down the left side, what is for sale down the right, the roads and any choice at the top
     let h = muster ? '<div class="scol left">' + muster + '</div>' : '';
     if (wares || acts || relicW) h += '<div class="scol right">' + (wares ? '<div class="swares">' + wares + '</div>' + shopRe : '') + (relicW ? '<div class="swares relic' + (p && p.ev === 'moneylender' ? ' inv' : '') + '">' + relicW + '</div>' : '') + (acts ? '<div class="sacts">' + acts + '</div>' : '') + '</div>';
-    if (this.stopAnnounce && title) { this.stopAnnounce = false; const lb = document.getElementById('stoplabel'); lb.textContent = title.replace(/&amp;/g, '&').replace(/&#39;/g, "'"); lb.classList.remove('show'); void lb.offsetWidth; lb.classList.add('show'); }
+    const here = p && p.type === 'reward' && g.leg ? G.POI[g.leg.isBoss ? 'sanctuary' : g.leg.road && g.leg.road.poi] : null;      // a prize waiting on arrival: the place is still named
+    if (this.stopAnnounce && title) { this.stopAnnounce = false; const lb = document.getElementById('stoplabel'); lb.textContent = (here ? here.name : title).replace(/&amp;/g, '&').replace(/&#39;/g, "'"); lb.classList.remove('show'); void lb.offsetWidth; lb.classList.add('show'); }
     if (signs) h += '<div class="sroads">' + signs + '</div>';
     h += '<div class="smid' + (signs || opts ? ' low' : '') + '">' + (cap ? '<div class="scap">' + cap + '</div>' : '') + (opts ? '<div class="sopts o-' + okind + '" style="' + this.optsClock(okind === 'sworn' ? p.sworn : p, opts) + '">' + opts + '</div>' : '') + (pills ? '<div class="spills">' + pills + '</div>' : '') + '</div>' + heads;
     const sel = this.stopSel && items[this.stopSel];
@@ -569,7 +577,10 @@
       pick: function (i, el) {
         const k = el.dataset.k, it = items[k];
         if (!it) return;
-        if (self.stopSel !== k) { self.stopSel = k; A.play('ui_pick', 0); self.stopView(); return; }
+        if (self.stopSel !== k) {
+          if (it.one && !it.why && performance.now() - (self.optsAt || 0) > 400) { self.stopSel = null; it.act(el); if (self.g.state === 'poi') self.stopView(); return; }
+          self.stopSel = k; A.play('ui_pick', 0); self.stopView(); return;
+        }
         if (it.why) { A.play('deny', 0); return; }
         it.act(el);
         if (self.g.state === 'poi') self.stopView();

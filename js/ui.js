@@ -338,6 +338,7 @@
       g.on('item', function () { self.bagT = 0; });
       g.on('poi', function () { self.onPoi(); });
       g.on('payout', function (o) { self.payoutFx(o); });
+      g.on('pactdone', function (r) { self.pactFx(r); });
       g.on('debt', function () { self.debtFx(); });
       g.on('roads', function () { self.showRoads(); });
       g.on('biome', function (b) { R.biomeCard(b); A.play('biome', 0); });
@@ -517,7 +518,7 @@
       // under a finger one of your own shows its card beside the squad list, where a tap on its portrait shows it; only a foe has the card at the foot of the field
       const pin = u && G.touch && u.team === 0 && !u.summon ? 'unit:' + u.id : null;
       if (pin !== this.pinKey) { const old = this.pinKey; this.pinKey = pin; if (pin || this.tipKey === old) this.showTip(null); }
-      const h = u && !pin ? unitTip(g, u, this.sellHtml(u)) : '';
+      const h = u && !pin && !ui.drag ? unitTip(g, u, this.sellHtml(u)) : '';      // none while it is being dragged
       if (h !== this.selH) { this.selH = h; this.el.info.innerHTML = h; this.el.info.classList.toggle('hidden', !h); }
     }
 
@@ -542,11 +543,12 @@
         const u = this.held, p = this.fieldXY(e), slot = R.slotAt(p.x, p.y);
         if (kind === 'move') {
           if (Math.abs(p.x - this.downX) + Math.abs(p.y - this.downY) > 9) this.dragMoved = true;
-          if (this.dragMoved) { ui.drag = u; ui.dx = (p.x - CFG.W / 2) / R.zoom + CFG.W / 2; ui.dy = p.y / R.zoom + R.camY; }
+          if (this.dragMoved) { const first = !ui.drag; ui.drag = u; ui.dx = (p.x - CFG.W / 2) / R.zoom + CFG.W / 2; ui.dy = p.y / R.zoom + R.camY; if (first) { this.renderSel(); this.showTip(null); } }
           ui.hover = slot;
           return;
         }
         this.held = null; ui.drag = null; ui.hover = null;
+        if (this.dragMoved) this.renderSel();
         if (this.sel !== u || !this.form || !this.movable(u) || !this.canForm()) return;
         if (this.dragMoved) { if (kind === 'up' && slot) { g.setSlot(u, slot.c, slot.r); A.play('ui_drop', 0); this.select(null); } }
         else if (this.heldWasSel) this.select(null);              // a click on the soldier already selected lets it go
@@ -614,7 +616,7 @@
           comet: '<h4>The Comet</h4><div>20% more enemies, 50% more gold.</div>',
           escort: '<h4>Caravan escort</h4><div>+25% enemies this road. Paid on arrival.</div>' }[id] || '';
       }
-      if (kind === 'relic') { const r = G.RELICS[id]; return r ? '<h4>' + r.name + '</h4><div>' + r.desc + '</div>' : ''; }
+      if (kind === 'relic') { const r = G.RELICS[id], own = g.run.relics.find(x => x.id === id); return r ? '<h4>' + r.name + '</h4><div>' + r.desc + '</div>' + (own && G.pactDone(own) ? '<div class="tdone">Fulfilled</div>' : '') : ''; }
       if (kind === 'rail' || kind === 'stop' || kind === 'lord') return this.railTip(kind, id);
       if (kind === 'fx') return '<h4>In effect</h4><div>Click to see everything.</div>';
       if (kind === 'bless') {
@@ -684,6 +686,7 @@
       let alive = 0, down = 0, hired = 0;
       for (const u of run.roster) { if (u.temp) hired++; else if (u.down) down++; else if (!u.dead) alive++; }
       this.set('goldv', run.gold);
+      this.html('roadv', 'Road <b>' + (run.legsDone + 1) + '</b>');
       this.squadCount();
       this.paceIcon();
       this.cls('pausev', 'hidden', !(this.paused && march && !this.modalOpen));

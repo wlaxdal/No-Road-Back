@@ -64,6 +64,13 @@
       A.note('choir', 207.65, 0.45, 1.0, 0.05); A.note('choir', 220, 0.45, 1.0, 0.04);
       A.hit('timp', 0.48, 0.3); A.metal(146.8, 1.4, 0.05, 0.5, 1);                             // the mark goes in
       A.sweep(1.2, 0.05, 3000, 600, 'bandpass', 0.55, 6); } },                                  // and a whisper falls away
+    st_pactdone: { label: 'A pact is fulfilled', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, rev: 0.4, fn: function (A) {
+      A.noise(0.06, 0.14, 2400, 'bandpass', 0, 1.2); A.metal(1318.5, 0.45, 0.06); A.metal(1760, 0.4, 0.045, 0.04); A.metal(987.8, 0.5, 0.04, 0.09);   // the chain snaps
+      A.hit('timp', 0.1, 0.2);
+      [261.63, 329.63, 392, 523.25, 659.25, 783.99].forEach(function (f, i) { A.note('harp', f, 0.16 + i * 0.055, 0.9, 0.045); });            // and a bright run up
+      for (const f of [261.63, 329.63, 392]) A.note('strings', f, 0.42, 1.2, 0.035);
+      A.note('bell', 1046.5, 0.48, 1.4, 0.035);
+    } },
     st_sacrifice: { label: 'A life given', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, rev: 0.5, fn: function (A) {
       A.hit('kick', 0, 0.3); A.hit('kick', 0.32, 0.24);                                         // a heartbeat, the last
       A.metal(98, 2.6, 0.09, 0.62, 1); A.tone(73.4, 2.0, 'sine', 0.08, 0, 0.62);               // a deep gong
@@ -186,6 +193,13 @@
     // ---- abilities
     acharge: { label: 'Ability: a charge', grp: 'Abilities', pv: 0.08, max: 2, fn: function (A) { A.sweep(0.4, 0.12, 300, 1800, 'bandpass', 0, 1); for (let i = 0; i < 5; i++) A.tone(90, 0.05, 'sine', 0.16, 50, i * 0.07); } },
     awar: { label: 'Ability: war cry or song', grp: 'Abilities', pv: 0.05, max: 2, fn: function (A) { A.tone(196, 0.5, 'sawtooth', 0.1, 220); A.tone(294, 0.5, 'sawtooth', 0.07, 330, 0.03); A.noise(0.3, 0.1, 1000, 'bandpass', 0, 0.8); } },
+    // the bard's Crescendo: a strum of the lute, down and lightly back up, on a chord picked at random
+    abard: { label: 'Ability: the bard\'s Crescendo', grp: 'Abilities', pv: 0.02, max: 1, fn: function (A) {
+      const ch = [[98, 123.47, 146.83, 196, 246.94, 392], [130.81, 164.81, 196, 261.63, 329.63], [146.83, 220, 293.66, 369.99], [82.41, 123.47, 164.81, 196, 246.94, 329.63]][Math.floor(Math.random() * 4)];
+      A.noise(0.03, 0.05, 2600, 'highpass', 0, 0.7);                                                      // the pick across the strings
+      ch.forEach(function (f, i) { A.note('lute', f, i * 0.022, 0.95 - i * 0.05, 0.075); });
+      ch.slice(-3).reverse().forEach(function (f, i) { A.note('lute', f, 0.24 + i * 0.018, 0.6, 0.038); });
+    } },
     asummon: { label: 'Ability: summoning', grp: 'Abilities', pv: 0.06, max: 2, fn: function (A) { A.tone(110, 0.6, 'sawtooth', 0.07, 330); A.tone(165, 0.6, 'sine', 0.07, 495, 0.05); A.sweep(0.6, 0.07, 400, 3000, 'bandpass', 0, 3); } },
     awhip: { label: 'Ability: roots, net or tongue lash out', grp: 'Abilities', pv: 0.1, max: 2, fn: function (A) { A.sweep(0.16, 0.12, 500, 4000, 'bandpass', 0, 2); A.noise(0.03, 0.16, 3500, 'highpass', 0.15); } },
     afire: { label: 'Ability: fire unleashed', grp: 'Abilities', pv: 0.08, max: 2, fn: function (A) { A.sweep(0.5, 0.16, 300, 2400, 'bandpass', 0, 0.7); A.tone(120, 0.4, 'sawtooth', 0.06, 70); A.noise(0.4, 0.14, 500, 'lowpass'); } },
@@ -282,6 +296,7 @@
     ice: 'sice', blizzard: 'sice', arcane: 'sarcane', orb: 'sarcane', rune: 'sarcane', note: 'sarcane', spark: 'sspark', shadow: 'sshadow', void: 'sshadow', rift: 'sshadow', grave: 'sshadow', holy: 'sholy', acid: 'sacid', gas: 'sacid' };
   const BLAST = { fire: 'bfire', blast: 'bfire', meteor: 'bfire', vent: 'bfire', slam: 'bslam', frost: 'bfrost', blizzard: 'bfrost', roots: 'broots', holy: 'bholy', grave: 'bgrave', vortex: 'bvoid', rift: 'bvoid', acid: 'bsplash', gas: 'bsplash', web: 'bweb', time: 'btime',
     spores: 'bspore', grassfire: 'bgrass', wards: 'bward', sinkhole: 'bsink', lightning: 'bbolt', glamour: 'bglamour' };
+  const CAST_BY = { bard: 'abard' };      // a soldier whose ability has a sound of its own
   const ABIL = { charge: 'acharge', warsong: 'awar', warcry: 'awar', bloodrage: 'awar', summon: 'asummon', roots: 'awhip', webshot: 'awhip', net: 'awhip', tongue: 'awhip', firerain: 'afire', meteor: 'afire', fireball: 'afire', breath: 'afire',
     dive: 'adash', backstab: 'adash', bladedance: 'adash', palm: 'adash', aimed: 'adash', volley: 'adash', heal: 'aheal', healpulse: 'aheal', chainheal: 'aheal', divine: 'aheal', consecrate: 'aheal', frost: 'afrost', nova: 'afrost', chain: 'sspark',
     vortex: 'adark', timewarp: 'adark', hex: 'adark', silence: 'adark', charm: 'adark', scream: 'adark', shieldwall: 'ashield', runeshield: 'ashield', acid: 'sacid', slam: null };
@@ -563,7 +578,7 @@
         case 'miss': this.play('whiff', 0.12, P); break;
         case 'swing': this.play('swing', 0.15, P); break;
         case 'shoot': this.play(MISSILE[e.k] || 'sarcane', 0.06, P); break;
-        case 'cast': { const n = ABIL[e.k]; if (n !== null) this.play(n || 'cast', 0.08, P); break; }
+        case 'cast': { const n = (e.by && CAST_BY[e.by]) || ABIL[e.k]; if (n !== null) this.play(n || 'cast', 0.08, P); break; }
         case 'boom': { const n = BLAST[e.k] || 'boom'; if (e.r > 100) { P.vol = 1.25; this.play(n, 0.1, P); P.vol = 1; this.play('rumble', 0.25, P); } else { P.vol = e.r < 45 ? 0.7 : 1; this.play(n, 0.1, P); } break; }
         case 'zone': if (e.n && SOUNDS['hz_' + e.k]) { P.d = e.w; this.play('hz_' + e.k, 0.2, P); P.d = 0; } break;
         case 'charge': this.play('acharge', 0.15, P); break;

@@ -126,7 +126,7 @@
     const need = this.cap - run.roster.length;
     return {
       merchant: 24, healer: 12 + scar * 90, camp: 15,
-      shrine: 10, altar: n >= 3 ? 5 : 0, moneylender: n >= 2 ? 4 : 0,
+      shrine: 10, altar: n >= 1 ? 5 : 0, moneylender: n >= 1 ? 4 : 0,      // both from road 2 on
     };
   };
   P.pickPoiTypes = function (k) {
@@ -485,6 +485,7 @@
       return;
     }
     this.toast(d.name + ': fulfilled', 'gold');
+    if (d.kind === 'pact') this.fire('pactdone', r);
     if (r.id === 'pact_hunted') this.panels.push(this.makeReward('The Chains Fall', 'You have carried the weight long enough. Claim your prize.', this.randomRelic(null, 3).map(id => ({ kind: 'relic', id }))));
   };
   P.arrive = function () {
@@ -536,7 +537,8 @@
       this.toast('+' + BAL.LORD_PLACE + ' squad place', 'gold');
       const levy = run.relics.find(r => r.id === 'conq_levy');
       if (levy && (levy.k || 0) < 3) { levy.k = (levy.k || 0) + 1; this.refreshRelics(); this.toast('Conqueror\'s Levy: +8% attack speed', 'gold'); }
-      this.panels.unshift(this.makePoi('sanctuary'));
+      this.panels.push(this.makePoi('sanctuary'));      // after a pact's prize, if one is due: nothing waits behind the sanctuary
+      sim.emit({ t: 'sitefx', c: '#fff0a0', s: '\u271A', big: 1 });      // and its healing is seen, as at the healer's
       sim.recalcTeam();
     } else {
       this.panels.push(this.makePoi(leg.road.poi));

@@ -35,6 +35,20 @@
         for (let k = 0; k < 3; k++) plain({ k: 'tendril', x: u.x + (rnd() - 0.5) * u.r, y: u.y + 4, ang: -Math.PI / 2 + (rnd() - 0.5) * 1.4, len: u.r * (1.6 + rnd()), curl: (rnd() - 0.5) * 2.4, c: '#7c3ad8', life: 0.9, delay: d + 0.62 + k * 0.08 });
       });
     },
+    // a pact has paid: the violet mark shows on every soldier a last time and breaks, its links fly, and green light rises
+    pactdone: function (R) {
+      const us = squad(R), c = centre(us, R);
+      add({ k: 'sf_glow', x: c.x, y: c.y - 10, r: 300, c: '110,230,130', a: 0.28, life: 1.5, delay: 0.35 });
+      us.forEach(function (u, i) {
+        const d = i * 0.05;
+        add({ k: 'sf_rune', g: 1, x: u.x, y: u.y + 3, r: u.r * 2.1, c: '#b46cff', life: 0.55, delay: d, spin: i % 2 ? 2.4 : -2.4 });
+        add({ k: 'sf_wave', g: 1, x: u.x, y: u.y, r0: u.r * 0.9, r1: u.r * 3.2, c: '#7dfa8a', w: 3, life: 0.85, delay: d + 0.42 });
+        add({ k: 'sf_beam', x: u.x, y: u.y + 2, w: u.r * 2.2, h: 280, c: '125,250,140', life: 1.2, delay: d + 0.42 });
+        for (let k = 0; k < 5; k++) { const a = rnd() * TAU, s = 60 + rnd() * 70; add({ k: 'sf_spark', x: u.x, y: u.y - u.r * 0.5, vx: Math.cos(a) * s, vy: -40 - rnd() * 80, c: '#d8c8ff', life: 0.5 + rnd() * 0.3, delay: d + 0.42 }); }
+        for (let k = 0; k < 5; k++) add({ k: 'sf_mote', x: u.x + (rnd() - 0.5) * u.r * 2, y: u.y - rnd() * u.r, vx: (rnd() - 0.5) * 8, vy: -24 - rnd() * 30, r: 1.6 + rnd() * 1.4, c: '#9dfcaa', ph: rnd() * TAU, life: 1 + rnd() * 0.6, delay: d + 0.5 + rnd() * 0.3 });
+        plain({ k: 'sparkle', x: u.x, y: u.y - u.r - 8, vx: 0, vy: -18, s: 7, c: '#e4ffd8', life: 0.9, delay: d + 0.6 });
+      });
+    },
     // a life given at a shrine: red light falls on where they stood, and a red wave carries the gift to the rest
     sacrifice: function (R, e) {
       add({ k: 'sf_beam', x: e.x, y: e.y, w: 36, h: 470, c: '255,64,52', life: 1.5 });

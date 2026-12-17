@@ -323,11 +323,12 @@
     circ(0, 2, 1.9, '#e0463c', INK, 0.9 / s); circ(-7, 4, 1.2, '#5aa8e8', null); circ(7, 4, 1.2, '#5aa8e8', null);
     c.restore();
   }
-  function pact(emblem) {       // every pact: an oath sealed in violet wax, with the mark of what was sworn
-    glow(32, 32, 30, 'rgba(182,114,234,0.5)');
+  let pdone = false;            // drawing a pact that has been fulfilled
+  function pact(emblem) {       // every pact: an oath sealed in violet wax, with the mark of what was sworn (green, once it has paid)
+    glow(32, 32, 30, pdone ? 'rgba(104,226,120,0.6)' : 'rgba(182,114,234,0.5)');
     paper([12, 9, 52, 9, 52, 55, 12, 55], '#bfa87a');
     line([17, 15, 47, 15], '#6a5a3c', 1.4); line([17, 49, 40, 49], '#6a5a3c', 1.4);
-    circ(32, 32, 14, grad(18, 18, 46, 46, '#c890f4', '#5a2a8a'), INK, 2);
+    circ(32, 32, 14, pdone ? grad(18, 18, 46, 46, '#a8f5a4', '#1d7a3a') : grad(18, 18, 46, 46, '#c890f4', '#5a2a8a'), INK, 2);
     circ(32, 32, 10.5, null, 'rgba(255,255,255,0.35)', 1.2);
     emblem();
   }
@@ -1045,25 +1046,27 @@
     pact_silence: function () { pact(function () { path(function () { c.moveTo(23, 23); c.lineTo(41, 23); c.quadraticCurveTo(42, 36, 32, 43); c.quadraticCurveTo(22, 36, 23, 23); }, grad(23, 23, 41, 43, '#c98a5a', '#7a3e1e'), INK, 1.6); line([33, 23, 30, 29, 34, 33, 31, 42], '#2a140a', 1.5); circ(27, 28, 1.6, '#5a2a12', null); circ(37, 35, 1.3, '#5a2a12', null); circ(36, 27, 1, '#e8a868', null); }); },
   };
   const RCOL = { boon: '#e3a94a', order: '#e3a94a', invest: '#62c46e', pact: '#b672ea' };
-  function drawRelic(ctx, id, x, y, size) {
+  function drawRelic(ctx, id, x, y, size, done) {
     const R = G.RELICS && G.RELICS[id], col = (R && RCOL[R.kind]) || '#e3a94a';
+    pdone = !!done && !!R && R.kind === 'pact';
     c = ctx; c.save(); c.translate(x, y); c.scale(size / 64, size / 64);
     c.lineJoin = 'round'; c.lineCap = 'round';
     c.save(); c.beginPath(); c.moveTo(12, 1); c.arcTo(63, 1, 63, 63, 11); c.arcTo(63, 63, 1, 63, 11); c.arcTo(1, 63, 1, 1, 11); c.arcTo(1, 1, 63, 1, 11); c.closePath(); c.clip();
     c.fillStyle = grad(0, 0, 0, 64, '#3a2a30', '#1a1213'); c.fillRect(0, 0, 64, 64);
-    c.globalAlpha = 0.3; glow(32, 36, 34, col); c.globalAlpha = 1;
+    c.globalAlpha = 0.3; glow(32, 36, 34, pdone ? RCOL.invest : col); c.globalAlpha = 1;
     if (RART[id]) RART[id]();
     c.restore();
     rr(1, 1, 62, 62, 11, null, col, 1.8);
-    c.restore(); c = null;
+    c.restore(); c = null; pdone = false;
   }
   const rcache = {};
-  function relicIcon(id, px) {
-    const key = id + ':' + px;
+  function relicIcon(id, px, done) {
+    done = !!done && !!G.RELICS && !!G.RELICS[id] && G.RELICS[id].kind === 'pact';
+    const key = id + ':' + px + (done ? ':done' : '');
     if (rcache[key]) return rcache[key];
     if (!RART[id] || typeof document === 'undefined') return '';
     const cv = document.createElement('canvas'), q = 2; cv.width = cv.height = px * q;
-    drawRelic(cv.getContext('2d'), id, 0, 0, px * q);
+    drawRelic(cv.getContext('2d'), id, 0, 0, px * q, done);
     return (rcache[key] = cv.toDataURL());
   }
 
@@ -1162,6 +1165,6 @@
     return (scache[key] = cv.toDataURL());
   }
   G.ItemArt = { poiIcon: poiIcon, poiImg: function (type, px) { return '<img class="iic" alt="" style="width:' + px + 'px;height:' + px + 'px" src="' + poiIcon(type, px) + '">'; }, has: function (id) { return !!ART[id]; }, draw: draw, icon: icon, hasRelic: function (id) { return !!RART[id]; }, drawRelic: drawRelic, relicIcon: relicIcon,
-    relicImg: function (id, px, cls) { const s = relicIcon(id, px); return s ? '<img class="' + (cls || 'iic') + '" alt="" style="width:' + px + 'px;height:' + px + 'px" src="' + s + '">' : ''; },
+    relicImg: function (id, px, cls, done) { const s = relicIcon(id, px, done); return s ? '<img class="' + (cls || 'iic') + '" alt="" style="width:' + px + 'px;height:' + px + 'px" src="' + s + '">' : ''; },
     img: function (id, px, cls) { const s = icon(id, px); return s ? '<img class="' + (cls || 'iic') + '" alt="" style="width:' + px + 'px;height:' + px + 'px" src="' + s + '">' : ''; } };
 })(typeof window !== 'undefined' ? window : globalThis);
