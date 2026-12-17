@@ -35,7 +35,7 @@
     ambush: { name: 'Ambush Alley', desc: 'Every attack comes from the flanks.' },
     narrow: { name: 'Narrow Pass', desc: 'Enemies can only come from ahead.' },
     night: { name: 'Night March', desc: 'The road is marched in the dark.' },
-    fog: { name: 'Fogbound', desc: 'All ranged attacks have 25% less range.' },
+    fog: { name: 'Fogbound', desc: 'The road is marched in fog.' },
     horde: { name: 'Teeming', desc: 'Swarms of lesser foes.' },
     giants: { name: 'Big Game', desc: 'Fewer enemies, but every warband is led by a champion.' },
   };
@@ -275,7 +275,6 @@
       };
       (run.roadD || (run.roadD = []))[n] = isBoss ? 2 : road.danger;      // how dangerous each road was, for the colours of the rail beside the squad
       this.buildLegWaves(leg);
-      sim.rangeMul = road.mod === 'fog' ? 0.75 : 1;
       sim.recalcTeam();
       sim.marchOn = true;
       run.phoenixUsed = false;
@@ -615,7 +614,7 @@
       // with nobody hurt there is nothing to wait for, and the column steps out at a quick march; while anyone is still
       // getting their health back (or lying where they fell) it keeps its usual pace
       let hale = !busy && !sim.combat && !sim.downed.length;
-      if (hale) for (const u of sim.units) if (u.team === 0 && !u.dead && !u.summon && !u.noRegen && u.hp < u.maxHp * 0.995) { hale = false; break; }
+      if (hale) for (const u of sim.units) if (u.team === 0 && !u.dead && !u.summon && u.hp < u.maxHp * 0.995) { hale = false; break; }
       sim.quick = hale ? BAL.QUICK_MARCH : 1;
       for (let i = 0; i < leg.waves.length; i++) { const w = leg.waves[i]; if (w.triggered && !w.spawned) { busy = true; break; } }
       const hold = busy || this.introHold > 0 || sim.calmT < (atEnd ? 1.5 : BAL.MIN_CALM);

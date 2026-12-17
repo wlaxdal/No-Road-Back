@@ -41,7 +41,6 @@
       this.t = 0;
       this.anchor = { x: CFG.W / 2, y: 0 };
       this.spread = 1;
-      this.rangeMul = 1;
       this.frontRow = 0;
       this.combat = false; this.calmT = 99; this.combatT = 0; this.joined = false;
       this.marchOn = false; this.marchSpeed = CFG.MARCH; this.moved = 0; this.vel = 0; this.scroll = 0;
@@ -71,7 +70,7 @@
         r: def.r, mass: def.mass, flying: !!def.flying,
         level: 1, xp: 0, scar: 0, affl: [], slot: null, forge: 0, grown: 0, legs: 0, kills: 0, name: '', inF: team === 0, leashL: 1e9,
         hp: 1, maxHp: 1, baseMaxHp: 1, dmg: 0, asMul: 1, armor: 0, speed: def.speed, range: def.range, ap: 1, acd: 1, crit: 0, ls: 0, thorns: 0, regen: 0,
-        scarRate: 1, dodge: 0, ward: 0, taken: 1, ten: 1, rot: 1, holy: 0, noRegen: false,
+        scarRate: 1, dodge: 0, ward: 0, taken: 1, ten: 1, rot: 1, holy: 0,
         m: {}, onHit: null, immune: null, auras: null,
         aAs: 0, aDmg: 0, aArmor: 0, aRegen: 0, aAcd: 0, avN: 0,
         atkT: rand() * 0.6, abT: new Array(n), thinkT: rand() * 0.3, dotT: rand() * 0.5,
@@ -94,7 +93,7 @@
       const d = G.UNITS[type];
       const u = this.makeUnit(d, 0, o.x !== undefined ? o.x : this.anchor.x + (rand() - 0.5) * 120, o.y !== undefined ? o.y : this.anchor.y + 96 + rand() * 24);
       u.level = 1; u.xp = 0;
-      u.scar = o.scar || 0; u.affl = o.affl ? o.affl.slice() : []; u.forge = o.forge || 0; u.grown = o.grown || 0; u.legs = o.legs || 0;
+      u.scar = o.scar || 0; u.affl = o.affl ? o.affl.filter(a => G.AFFLICTIONS[a]) : []; u.forge = o.forge || 0; u.grown = o.grown || 0; u.legs = o.legs || 0;     // afflictions retired since a save was made (Seared) are gone
       if (o.mt) u.mt = { b: Sim.mzero(), r: Object.assign(Sim.mzero(), o.mt) };
       u.kills = o.kills || 0; u.name = o.name || ''; u.slot = o.slot || null; u.temp = !!o.temp;
       this.recalc(u); u.hp = u.maxHp;
@@ -251,7 +250,7 @@
       let onHit = d.onHit ? [d.onHit] : null;
       let immune = d.immune ? d.immune.slice() : null;
       let auras = d.aura ? [d.aura] : null;
-      let taken = 1, lvl = 1, hpMul = 1, dmgMul = 1, noRegen = false, as2 = 1, spd2 = 1, regen2 = 0, ls2 = 0, th2 = 0;
+      let taken = 1, lvl = 1, hpMul = 1, dmgMul = 1, as2 = 1, spd2 = 1, regen2 = 0, ls2 = 0, th2 = 0;
       const add = function (mod) { for (const k in mod) m[k] = (m[k] || 0) + mod[k]; };
       const host = this.host;
       if (u.team === 0) {
@@ -259,9 +258,9 @@
         if (!u.summon) {
           for (let i = 0; i < u.affl.length; i++) {
             const a = G.AFFLICTIONS[u.affl[i]];
+            if (!a) continue;
             if (a.mod) add(a.mod);
             if (a.taken) taken *= a.taken;
-            if (a.noRegen) noRegen = true;
           }
         }
         const rel = host ? host.liveRelics : null;
@@ -310,7 +309,7 @@
       u.asMul = Math.max(0.3, 1 + m.as) * as2;
       u.armor = d.armor + m.armor;
       u.speed = d.speed * Math.max(0.3, 1 + m.speed) * spd2 * (u.spdBonus || 1);
-      u.range = d.range * (1 + m.range) * (d.range > 60 ? this.rangeMul : 1);
+      u.range = d.range * (1 + m.range);
       u.ap = lvl * Math.max(0.2, 1 + m.ap) * dmgMul;
       u.acd = Math.max(0.4, 1 + m.acd);
       u.crit = (d.crit || 0) + m.crit;
@@ -321,7 +320,7 @@
       u.scarRate = (d.scarRate || 1) * Math.max(0.1, 1 + m.scar);
       u.dodge = Math.min(0.6, (d.dodge || 0) + m.dodge);
       u.ward = (d.ward || 0) + m.ward;
-      u.taken = taken; u.noRegen = noRegen;
+      u.taken = taken;
       u.onHit = onHit; u.immune = immune; u.auras = auras;
       u.rot = d.onHit && d.onHit.rot ? d.onHit.rot : 1;
       if (u.hp > u.maxHp) u.hp = u.maxHp;
@@ -404,7 +403,7 @@
     cleanse(t) { t.stun = 0; t.root = 0; t.slowT = 0; t.fearT = 0; t.silT = 0; t.charmT = 0; t.burnT = 0; t.poisT = 0; t.vulnT = 0; }
     afflict(t, id) {
       if (t.dead || t.team !== 0 || t.summon || this.isImmune(t, 'afflict')) return false;
-      if (t.affl.indexOf(id) >= 0 || t.affl.length >= 3) return false;
+      if (!G.AFFLICTIONS[id] || t.affl.indexOf(id) >= 0 || t.affl.length >= 3) return false;
       t.affl.push(id);
       this.recalc(t);
       this.emit({ t: 'status', x: t.x, y: t.y, k: 'afflict' });
@@ -1374,7 +1373,7 @@
           const f = Math.exp(-5.5 * dt); u.kx *= f; u.ky *= f;
           if (u.kx * u.kx + u.ky * u.ky < 4) { u.kx = 0; u.ky = 0; }
         }
-        if (calm && u.team === 0 && u.hp < u.maxHp && !u.noRegen) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * regenMul);
+        if (calm && u.team === 0 && u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * regenMul);
       }
       this.collide();
       // field bounds: the fight stays on the field. Enemies walk in from beyond its edges and cannot leave again.

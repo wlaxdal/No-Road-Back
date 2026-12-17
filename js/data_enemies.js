@@ -115,7 +115,7 @@
   def('cultist', { name: 'Cultist', grp: 'swarm', u: 0, hp: 80, dmg: 11, cd: 1.0, speed: 66, r: 10, mass: 1, shape: 'dagger', color: '#7a2a3a', tags: ['cultist'],
     onDeath: { buff: { r: 120, haste: 1.3, might: 1.2, dur: 4 } } });
   def('imp', { name: 'Imp', grp: 'ranged', u: 0, cm: 1.15, hp: 50, dmg: 10, cd: 1.3, range: 200, speed: 90, r: 8, mass: 0.5, flying: true, dtype: 'magic', shape: 'wing', color: '#e05a3a', proj: { kind: 'fire', speed: 480 }, onHit: { burn: [4, 3] }, tags: ['demon'] });
-  def('hellhound', { name: 'Hellhound', grp: 'flank', u: 0, cm: 1.1, hp: 120, dmg: 13, cd: 0.75, speed: 118, r: 10, mass: 1.1, shape: 'beast', color: '#a82a1a', prefer: 'back', onHit: { burn: [5, 3], afflict: ['seared', 0.06] }, tags: ['demon', 'beast'] });
+  def('hellhound', { name: 'Hellhound', grp: 'flank', u: 0, cm: 1.1, hp: 120, dmg: 13, cd: 0.75, speed: 118, r: 10, mass: 1.1, shape: 'beast', color: '#a82a1a', prefer: 'back', onHit: { burn: [5, 3] }, tags: ['demon', 'beast'] });
   def('flame_elemental', { name: 'Flame Elemental', grp: 'line', u: 1, cm: 1.3, hp: 190, dmg: 14, cd: 1.2, speed: 64, r: 12, mass: 1.6, dtype: 'magic', shape: 'orb', color: '#ff8a2a', immune: ['burn'], tags: ['demon'],
     abil: { id: 'nova', cd: 3.2, r: 60, dmg: 8, dtype: 'magic', burn: [4, 2], quiet: true }, onDeath: { explode: { r: 68, dmg: 30, dtype: 'magic', burn: [5, 3] } } });
   def('warlock', { name: 'Warlock', grp: 'support', u: 1, hp: 140, dmg: 15, cd: 1.5, range: 240, speed: 54, r: 10, mass: 1, dtype: 'magic', shape: 'staff', color: '#5a1a4a', proj: { kind: 'fire', speed: 460 }, tags: ['cultist', 'caster'],

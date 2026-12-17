@@ -1,5 +1,5 @@
 // NO ROAD BACK - DOM user interface, part 4: the two sidebars.
-// Left: the purse (which opens relics and everything in effect), the squad as a grid of cells, whoever is selected.
+// Left: the purse, the squad as a grid of cells, whoever is selected.
 // Right: speed and menu, the backpack, dispatches and the damage meters behind a button each, and the song.
 // Down the left board's inner edge runs the road north: where the column is in this land, and where its lord waits.
 (function (root) {

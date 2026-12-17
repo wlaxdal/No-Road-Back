@@ -151,11 +151,11 @@
     a_throb: { label: 'The Blight pulses', grp: 'World: weather', bus: 'amb', pv: 0.04, max: 1, fn: function (A) { A.tone(55, 0.9, 'sine', 0.18, 50); A.tone(82, 0.9, 'sine', 0.08, 76); } },
     a_thunder: { label: 'Thunder', grp: 'World: weather', bus: 'amb', pv: 0.1, max: 2, fn: function (A) { A.noise(0.05, 0.22, 4000, 'highpass'); A.noise(1.6, 0.3, 300, 'lowpass', 0.05); A.tone(50, 1.2, 'sine', 0.25, 28, 0.05); A.noise(1.4, 0.12, 160, 'lowpass', 0.9); } },
     a_patter: { label: 'Raindrops close by', grp: 'World: weather', bus: 'amb', pv: 0.3, max: 3, fn: function (A) { for (let i = 0; i < 3; i++) A.noise(0.03, 0.02, 1200 + Math.random() * 1400, 'bandpass', Math.random() * 0.25, 1.5); } },
-    st_dirt: { label: 'Footsteps: dirt road', grp: 'World: the march', bus: 'amb', pv: 0.2, max: 5, fn: function (A) { A.noise(0.05, 0.2, 500, 'lowpass'); A.noise(0.03, 0.08, 2200, 'bandpass', 0.01, 1); } },
-    st_mud: { label: 'Footsteps: mud', grp: 'World: the march', bus: 'amb', pv: 0.2, max: 5, fn: function (A) { A.sweep(0.09, 0.18, 300, 900, 'lowpass', 0, 3); A.noise(0.04, 0.07, 1500, 'bandpass', 0.05, 2); } },
-    st_stone: { label: 'Footsteps: stone', grp: 'World: the march', bus: 'amb', pv: 0.2, max: 5, fn: function (A) { A.noise(0.03, 0.18, 1800, 'bandpass', 0, 1.5); A.noise(0.04, 0.14, 400, 'lowpass'); } },
+    st_dirt: { label: 'Footsteps: dirt road', grp: 'World: the march', bus: 'amb', pv: 0.2, max: 5, fn: function (A) { A.noise(0.07, 0.22, 420, 'lowpass', 0, 0.7); A.sweep(0.06, 0.04, 1300, 800, 'bandpass', 0.006, 0.9); } },
+    st_mud: { label: 'Footsteps: mud', grp: 'World: the march', bus: 'amb', pv: 0.2, max: 5, fn: function (A) { A.sweep(0.09, 0.18, 300, 900, 'lowpass', 0, 3); A.noise(0.04, 0.04, 1200, 'bandpass', 0.05, 2); } },
+    st_stone: { label: 'Footsteps: stone', grp: 'World: the march', bus: 'amb', pv: 0.2, max: 5, fn: function (A) { A.noise(0.05, 0.17, 500, 'lowpass', 0, 0.9); A.sweep(0.06, 0.06, 1000, 700, 'bandpass', 0.004, 1.6); } },
     st_snow: { label: 'Footsteps: snow', grp: 'World: the march', bus: 'amb', pv: 0.2, max: 5, fn: function (A) { A.sweep(0.09, 0.14, 2600, 1400, 'bandpass', 0, 2.5); } },
-    a_gear: { label: 'Gear and harness', grp: 'World: the march', bus: 'amb', pv: 0.3, max: 2, fn: function (A) { A.metal(2600 + Math.random() * 1200, 0.06, 0.014); A.metal(3400, 0.05, 0.01, 0.07); } },
+    a_gear: { label: 'Gear and harness', grp: 'World: the march', bus: 'amb', pv: 0.3, max: 2, fn: function (A) { A.metal(2600 + Math.random() * 1200, 0.06, 0.007); A.metal(3400, 0.05, 0.005, 0.07); } },
     // ---- the land strikes: what is heard coming before it lands (A.arg: how long it is in the air)
     hz_vent: { label: 'Incoming: lava bomb', grp: 'World: the land strikes', pv: 0.06, max: 2, fn: function (A) { const d = A.arg || 1.7; A.rise = 1; A.sweep(d, 0.2, 300, 2000, 'bandpass', 0, 0.8); A.tone(700, d, 'sawtooth', 0.03, 250); A.rise = 0; } },
     hz_blizzard: { label: 'Incoming: great snowball', grp: 'World: the land strikes', pv: 0.06, max: 2, fn: function (A) { const d = A.arg || 1.8; A.rise = 1; A.sweep(d, 0.2, 2500, 900, 'bandpass', 0, 3); A.tone(1200, d, 'sine', 0.035, 500); A.rise = 0; } },
@@ -377,10 +377,13 @@
     upright: { w: [['triangle', 1, 1], ['sine', 1, 0.6], ['sine', 2, 0.15]], a: 0.006, r: 0.18, dec: 1, lpk: [6, 2], lpt: 0.3 }
   };
   const BUSES = ['sfx', 'amb', 'music'], VOICES = 48;     // VOICES: the most single tones and noises that may sound at once, over everything
+  // The land's sounds are booked this far ahead. One asked for 'now' can reach the audio thread a few milliseconds late,
+  // past its soft start, and begin at full strength: a click. Nothing on the land waits on the eye, so it can wait 50 ms.
+  const AMB_LEAD = 0.05;
 
   const A = G.Audio = {
     ctx: null, master: null, bus: null, limiter: null, meter: null, on: true, vol: 0.5, vols: { master: 0.5, sfx: 1, amb: 0.55, music: 0.45 },
-    last: {}, vq: [], voices: 0, recent: {}, drumT: 0, beat: 0, noiseBuf: null, revBuf: null, out: null, pitch: 1, t0: 0, files: {}, dropped: 0,
+    last: {}, vq: [], voices: 0, recent: {}, drumT: 0, beat: 0, noiseBuf: null, bedBuf: null, revBuf: null, out: null, pitch: 1, soft: 0, t0: 0, files: {}, dropped: 0,
     SOUNDS: SOUNDS, BUSES: BUSES,
 
     // ctx may be handed in (an OfflineAudioContext, to render a sound for checking); otherwise the page's own is made
@@ -402,6 +405,9 @@
         const len = c.sampleRate * 1.0, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
         for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
         this.noiseBuf = buf;
+        // the beds' own noise, nine seconds of it: a one-second loop is heard as a pattern repeating every second
+        const bl = Math.floor(c.sampleRate * 9), bb = this.bedBuf = c.createBuffer(1, bl, c.sampleRate), bd = bb.getChannelData(0);
+        for (let i = 0; i < bl; i++) bd[i] = Math.random() * 2 - 1;
         // a little room: a short noise tail to send some sounds through
         const rl = Math.floor(c.sampleRate * 1.3), rb = this.revBuf = c.createBuffer(2, rl, c.sampleRate);
         for (let ch = 0; ch < 2; ch++) { const r = rb.getChannelData(ch); for (let i = 0; i < rl; i++) r[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / rl, 2.6); }
@@ -448,7 +454,9 @@
       const o = c.createOscillator(), g = c.createGain();
       o.type = type || 'sine'; o.frequency.setValueAtTime(freq * k, t);
       if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, slide * k), t + dur);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.2, t + (this.rise ? dur * 0.92 : 0.008)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      if (this.soft && !this.rise) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || 0.2, t + 0.008); }      // the land's sounds come in without a click
+      else { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.2, t + (this.rise ? dur * 0.92 : 0.008)); }
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       o.connect(g); g.connect(this.out || this.bus.sfx); this.hold(o, this.cur || '_', t, dur); o.start(t); o.stop(t + dur + 0.03);
     },
     noise(dur, vol, freq, ftype, delay, q) {
@@ -457,7 +465,9 @@
       const s = c.createBufferSource(); s.buffer = this.noiseBuf; s.loop = true;
       const f = c.createBiquadFilter(); f.type = ftype || 'lowpass'; f.frequency.value = (freq || 1200) * this.pitch; f.Q.value = q || 0.8;
       const g = c.createGain();
-      g.gain.setValueAtTime((vol || 0.2) * 1.6, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      if (this.soft) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime((vol || 0.2) * 1.6, t + 0.003); }    // a struck noise starts at full strength; the land's do not
+      else g.gain.setValueAtTime((vol || 0.2) * 1.6, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       s.connect(f); f.connect(g); g.connect(this.out || this.bus.sfx); this.hold(s, this.cur || '_', t, dur); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.03);
     },
     // noise through a filter that slides from f0 to f1: a whoosh, a swish, a rush of air
@@ -477,7 +487,9 @@
         if (freq * P[i] * k > 15000) continue;                  // above what can be heard (or played)
         const o = c.createOscillator(), g = c.createGain(), d = dur / (1 + i * (bell ? 0.5 : 0.9));
         o.type = i === 0 && !bell ? 'triangle' : 'sine'; o.frequency.setValueAtTime(freq * P[i] * k, t);
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime((vol || 0.06) / (1 + i * 0.6), t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        if (this.soft) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime((vol || 0.06) / (1 + i * 0.6), t + 0.004); }
+        else { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime((vol || 0.06) / (1 + i * 0.6), t + 0.004); }
+        g.gain.exponentialRampToValueAtTime(0.0001, t + d);
         o.connect(g); g.connect(this.out || this.bus.sfx); this.hold(o, this.cur || '_', t, d); o.start(t); o.stop(t + d + 0.03);
       }
     },
@@ -497,13 +509,14 @@
       const out = c.createGain(); out.gain.value = (o && o.vol !== undefined ? o.vol : 1) * crowd * vary;
       let tail = out;
       if (!S.flat && o && o.x !== undefined && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = Math.max(-0.75, Math.min(0.75, (o.x / 880 - 0.5) * 1.7)); out.connect(p); tail = p; }
-      tail.connect(this.bus[(o && o.bus) || S.bus || 'sfx']);
+      const bus = (o && o.bus) || S.bus || 'sfx', lead = bus === 'amb' ? AMB_LEAD : 0;
+      tail.connect(this.bus[bus]);
       if (o && o.rev || S.rev) { const sg = c.createGain(); sg.gain.value = (o && o.rev) || S.rev; tail.connect(sg); sg.connect(this.reverb); }
-      this.out = out; this.cur = name; this.t0 = (o && o.at) || 0; this.pitch = S.pv ? 1 + (Math.random() * 2 - 1) * S.pv : 1; this.arg = (o && o.d) || 0; this.rise = 0;
+      this.out = out; this.cur = name; this.t0 = ((o && o.at) || 0) + lead; this.pitch = S.pv ? 1 + (Math.random() * 2 - 1) * S.pv : 1; this.arg = (o && o.d) || 0; this.rise = 0; this.soft = bus === 'amb' ? 1 : 0;
       const f = this.files[name];
-      if (f && f.buf) { const src = c.createBufferSource(); src.buffer = f.buf; src.playbackRate.value = this.pitch; src.connect(out); this.hold(src, name, now, f.buf.duration); src.start(now); }
+      if (f && f.buf) { const src = c.createBufferSource(); src.buffer = f.buf; src.playbackRate.value = this.pitch; src.connect(out); this.hold(src, name, now + lead, f.buf.duration); src.start(now + lead); }
       else { const v0 = this.vq.length; S.fn(this); if (!S.parts) S.parts = Math.max(1, this.vq.length - v0); }
-      this.out = null; this.cur = null; this.t0 = 0; this.pitch = 1; this.rise = 0;
+      this.out = null; this.cur = null; this.t0 = 0; this.pitch = 1; this.rise = 0; this.soft = 0;
       return true;
     },
     // ---------------- ambience: the land, its weather, the night, and the tramp of the column ----------------
@@ -515,16 +528,19 @@
       let M = this.amb;
       if (!M) {
         M = this.amb = { L: {}, T: {}, stepT: 0, bolt: 0, key: '' };
-        const mk = function (A, name, ftype, f0, q) {
-          const src = c.createBufferSource(); src.buffer = A.noiseBuf; src.loop = true; const f = c.createBiquadFilter(); f.type = ftype; f.frequency.value = f0; f.Q.value = q;
-          const g = c.createGain(); g.gain.value = 0; src.connect(f); f.connect(g); g.connect(A.bus.amb); src.start(0, Math.random()); M.L[name] = { f: f, g: g };
+        // each bed reads the long noise at its own speed, from its own place, so no two line up and none repeats soon
+        const mk = function (A, name, ftype, f0, q, rate) {
+          const src = c.createBufferSource(); src.buffer = A.bedBuf || A.noiseBuf; src.loop = true; src.playbackRate.value = rate; const f = c.createBiquadFilter(); f.type = ftype; f.frequency.value = f0; f.Q.value = q;
+          const g = c.createGain(); g.gain.value = 0; src.connect(f); f.connect(g); g.connect(A.bus.amb); src.start(0, Math.random() * src.buffer.duration); M.L[name] = { f: f, g: g, s: src, r: rate };
         };
-        mk(this, 'wind', 'bandpass', 500, 0.7); mk(this, 'air', 'lowpass', 160, 0.7); mk(this, 'rain', 'bandpass', 1300, 0.35); mk(this, 'hiss', 'bandpass', 5000, 1.2);
+        mk(this, 'wind', 'bandpass', 500, 0.7, 1); mk(this, 'air', 'lowpass', 160, 0.7, 0.93); mk(this, 'rain', 'bandpass', 1300, 0.35, 1.07); mk(this, 'hiss', 'bandpass', 5000, 1.2, 0.97);
         const dg = c.createGain(); dg.gain.value = 0; dg.connect(this.bus.amb); M.L.drone = { g: dg };
         for (const fq of [55, 55.7, 82.4]) { const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = fq; o.connect(dg); o.start(); }
       }
       const T = c.currentTime + (st.at || 0), P = st.run && this.on ? AMB[st.biome] || AMB.greenwood : null, wx = st.wx, set = function (n, v, f) { const L = M.L[n]; L.g.gain.setTargetAtTime(v, T, 0.6); if (f && L.f) L.f.frequency.setTargetAtTime(f, T, 0.5); };
       if (!P) { for (const n in M.L) set(n, 0); return; }
+      // the beds' speed wanders a little, now and then, so the long noise never comes round the same way twice
+      if (!(M.drift > T)) { M.drift = T + 2 + Math.random() * 3; for (const n of ['wind', 'air', 'rain', 'hiss']) { const L = M.L[n]; L.s.playbackRate.setTargetAtTime(L.r * (0.94 + Math.random() * 0.12), T, 1.5); } }
       const duck = (st.combat ? 0.55 : 1) * (st.paused ? 0.5 : 1), gust = st.gust || 0, night = st.night ? 1 : 0;
       const W2 = WXS[wx] || WXS.clear;
       set('wind', (P.wind + W2.wind + night * 0.03) * (1 + gust * 1.3) * duck, (P.wf + (W2.wf || 0)) * (1 + gust * 0.5));

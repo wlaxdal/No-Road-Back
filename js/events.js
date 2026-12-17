@@ -14,7 +14,7 @@
   function purse(g, amt) { return g.addGold(amt) + ' gold'; }
   function scarUnit(g, u, f) { u.scar = Math.min(CFG.SCAR_CAP, u.scar + f); g.sim.recalc(u); u.hp = Math.min(u.hp, u.maxHp); }
   function scarAll(g, f) { for (const u of g.run.roster) scarUnit(g, u, f); }
-  function mendAll(g, f) { for (const u of g.run.roster) { g.sim.mend(u, f); if (!u.noRegen) u.hp = u.maxHp; } }
+  function mendAll(g, f) { for (const u of g.run.roster) { g.sim.mend(u, f); u.hp = u.maxHp; } }
   function cureAll(g) { for (const u of g.run.roster) { u.affl.length = 0; g.sim.recalc(u); u.hp = u.maxHp; } }
   function bless(g, k, amt) { g.run.bless[k] = (g.run.bless[k] || 0) + amt; g.refreshRelics(); }
   function randUnits(g, n) { return g.run.rng.sample(g.run.roster, Math.min(n, g.run.roster.length)); }
@@ -324,20 +324,21 @@
   const GIFT = {          // what each gift is worth: [for scars, for afflictions, for a life]
     dmg: [0.08, 0.10, 0.12], as: [0.05, 0.06, 0.08], crit: [0.04, 0.05, 0.06], critDmg: [0.20, 0.25, 0.30],
     ap: [0.10, 0.12, 0.15], acd: [-0.05, -0.06, -0.08], ls: [0.03, 0.04, 0.05], dotAmp: [0.15, 0.20, 0.25],
-    pierce: [0.08, 0.10, 0.12], preyDmg: [0.10, 0.12, 0.15], hp: [0, 0.06, 0.08], heal: [0.10, 0.12, 0.15],
+    pierce: [0.08, 0.10, 0.12], preyDmg: [0.10, 0.12, 0.15], hp: [0.05, 0.06, 0.08], heal: [0.10, 0.12, 0.15],
   };
   const NOTE = { crit: ' on attacks', ls: ' on attacks', preyDmg: ' (stunned, rooted, slowed or terrified)' };
   const SHRINE_SCARS = 0.08;
   const MARKS = ['arm', 'venom', 'cursed', 'shaken', 'drained'];       // the afflictions it lays on: each costs any soldier something
   const PAIRS = [];
   for (let i = 0; i < MARKS.length; i++) for (let j = i + 1; j < MARKS.length; j++) PAIRS.push([MARKS[i], MARKS[j]]);
-  // the three gifts, in the order of their prices (never max health for scars: the scars would take back what it gives)
+  // the three gifts, in the order of their prices. Max health is always one of them, at any of the three prices; a save
+  // from before that finds it in place of one of the gifts it was shown
   function gifts(g, poi) {
-    const d = poi.d;
+    const d = poi.d, rng = g.run.rng;
     if (!d.gifts || d.gifts.length !== 3 || d.gifts.some(k => !GIFT[k])) {
-      const ks = g.run.rng.shuffle(Object.keys(GIFT)), first = ks.find(k => k !== 'hp');
-      d.gifts = [first].concat(ks.filter(k => k !== first).slice(0, 2));
-    }
+      d.gifts = rng.shuffle(Object.keys(GIFT).filter(k => k !== 'hp')).slice(0, 2);
+      d.gifts.splice(rng.int(0, 2), 0, 'hp');
+    } else if (d.gifts.indexOf('hp') < 0) d.gifts[rng.int(0, 2)] = 'hp';
     return d.gifts;
   }
   function canBear(u, a) { return !u.dead && !u.temp && !u.summon && u.affl.length <= 1 && u.affl.indexOf(a[0]) < 0 && u.affl.indexOf(a[1]) < 0; }

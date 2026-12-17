@@ -92,14 +92,13 @@ b { font-weight: 700; }
   box-shadow: inset 0 2px 7px rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 226, 170, .07); }
 .empty { font-size: 11.5px; color: var(--dim); line-height: 1.4; }
 
-/* ---- the purse: a brass-trimmed plaque with four rivets; it opens the relics */
-#chipRelics { appearance: none; flex: none; width: 100%; height: 44px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; padding: 0 12px 0 11px; font: inherit; color: inherit; text-align: left;
+/* ---- the purse: a brass-trimmed plaque with four rivets */
+#chipRelics { appearance: none; flex: none; width: 100%; height: 44px; display: flex; justify-content: space-between; align-items: center; cursor: default; padding: 0 12px 0 11px; font: inherit; color: inherit; text-align: left;
   border-radius: 0; border: 1px solid var(--edge);
   background: radial-gradient(circle at 6px 6px, #f2d692 0 1.3px, #5a3e16 1.6px 2.2px, transparent 2.6px), radial-gradient(circle at calc(100% - 6px) 6px, #f2d692 0 1.3px, #5a3e16 1.6px 2.2px, transparent 2.6px),
     radial-gradient(circle at 6px calc(100% - 6px), #f2d692 0 1.3px, #5a3e16 1.6px 2.2px, transparent 2.6px), radial-gradient(circle at calc(100% - 6px) calc(100% - 6px), #f2d692 0 1.3px, #5a3e16 1.6px 2.2px, transparent 2.6px),
     linear-gradient(180deg, #33281d, #1e1812);
   box-shadow: inset 0 0 0 1px rgba(201, 160, 88, .42), inset 0 1px 0 rgba(255, 232, 186, .16), 0 3px 6px rgba(0, 0, 0, .5); transition: box-shadow .12s, filter .12s; }
-#chipRelics:hover { filter: brightness(1.15); box-shadow: inset 0 0 0 1px rgba(236, 208, 142, .75), inset 0 1px 0 rgba(255, 232, 186, .2), 0 3px 8px rgba(0, 0, 0, .55); }
 .purse { display: flex; align-items: center; font: 700 21px/1 var(--serif); color: var(--gold); text-shadow: 0 1px 0 #000, 0 0 10px rgba(244, 200, 83, .25); font-variant-numeric: lining-nums tabular-nums; }
 .purse .coin { width: 16px; height: 16px; margin-right: 7px; }
 
@@ -823,7 +822,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   <aside id="left" class="side hidden">
     <div id="rail" data-tk="rail:land"></div>
     <div id="roadv"></div>
-    <button id="chipRelics" title="Gold and relics (click for details)"><span class="purse"><i class="coin"></i><b id="goldv">0</b></span><span id="capv" title="Soldiers / squad places"></span></button>
+    <div id="chipRelics"><span class="purse"><i class="coin"></i><b id="goldv">0</b></span><span id="capv" title="Soldiers / squad places"></span></div>
     <div class="sbox hidden" id="bossbox">
       <div id="bossname"></div>
       <div id="bossbar"><div id="bossfill"></div></div>
@@ -1384,7 +1383,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   def('cultist', { name: 'Cultist', grp: 'swarm', u: 0, hp: 80, dmg: 11, cd: 1.0, speed: 66, r: 10, mass: 1, shape: 'dagger', color: '#7a2a3a', tags: ['cultist'],
     onDeath: { buff: { r: 120, haste: 1.3, might: 1.2, dur: 4 } } });
   def('imp', { name: 'Imp', grp: 'ranged', u: 0, cm: 1.15, hp: 50, dmg: 10, cd: 1.3, range: 200, speed: 90, r: 8, mass: 0.5, flying: true, dtype: 'magic', shape: 'wing', color: '#e05a3a', proj: { kind: 'fire', speed: 480 }, onHit: { burn: [4, 3] }, tags: ['demon'] });
-  def('hellhound', { name: 'Hellhound', grp: 'flank', u: 0, cm: 1.1, hp: 120, dmg: 13, cd: 0.75, speed: 118, r: 10, mass: 1.1, shape: 'beast', color: '#a82a1a', prefer: 'back', onHit: { burn: [5, 3], afflict: ['seared', 0.06] }, tags: ['demon', 'beast'] });
+  def('hellhound', { name: 'Hellhound', grp: 'flank', u: 0, cm: 1.1, hp: 120, dmg: 13, cd: 0.75, speed: 118, r: 10, mass: 1.1, shape: 'beast', color: '#a82a1a', prefer: 'back', onHit: { burn: [5, 3] }, tags: ['demon', 'beast'] });
   def('flame_elemental', { name: 'Flame Elemental', grp: 'line', u: 1, cm: 1.3, hp: 190, dmg: 14, cd: 1.2, speed: 64, r: 12, mass: 1.6, dtype: 'magic', shape: 'orb', color: '#ff8a2a', immune: ['burn'], tags: ['demon'],
     abil: { id: 'nova', cd: 3.2, r: 60, dmg: 8, dtype: 'magic', burn: [4, 2], quiet: true }, onDeath: { explode: { r: 68, dmg: 30, dtype: 'magic', burn: [5, 3] } } });
   def('warlock', { name: 'Warlock', grp: 'support', u: 1, hp: 140, dmg: 15, cd: 1.5, range: 240, speed: 54, r: 10, mass: 1, dtype: 'magic', shape: 'staff', color: '#5a1a4a', proj: { kind: 'fire', speed: 460 }, tags: ['cultist', 'caster'],
@@ -1710,7 +1709,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     cursed: { name: 'Cursed', desc: 'Takes +20% damage', taken: 1.2 },
     venom: { name: 'Envenomed', desc: '-20% attack speed', mod: { as: -0.2 } },
     drained: { name: 'Soul-Drained', desc: '-15% max health', mod: { hp: -0.15 } },
-    seared: { name: 'Seared', desc: 'Does not recover health between battles', noRegen: true },
     frostbite: { name: 'Frostbite', desc: '-25% move speed, -10% attack speed', mod: { speed: -0.25, as: -0.1 } },
     hexed: { name: 'Hexed', desc: '+50% ability cooldowns', mod: { acd: 0.5 } },
     shaken: { name: 'Shaken', desc: '-10% attack damage, takes +10% damage', mod: { dmg: -0.1 }, taken: 1.1 },
@@ -1763,7 +1761,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   cons('bandage', { name: 'Bandages', use: 'camp', price: 26, w: 10, tag: 'Mend', target: true, desc: 'Fully mends one soldier\'s scars: the one you drop it on, or your most scarred.' });
   cons('kit', { name: 'Surgeon\'s Kit', use: 'camp', price: 120, w: 5, tag: 'Mend', desc: 'Fully mends every soldier\'s scars.' });
   cons('elixir', { name: 'Elixir of Purity', use: 'camp', price: 26, w: 8, tag: 'Cure', target: true, desc: 'Lifts every affliction from one soldier: the one you drop it on, or your strongest afflicted soldier.' });
-  cons('purity', { name: 'Scroll of Purity', use: 'camp', price: 38, w: 6, tag: 'Cure', desc: 'Lifts one affliction from every soldier.' });
+  cons('purity', { name: 'Scroll of Purity', use: 'camp', price: 48, w: 6, tag: 'Cure', desc: 'Lifts every affliction from every soldier.' });
   // the same, said as briefly as it can be: the picture beside its name, then who it works on, what it does and for how
   // long. An item's card (in a shop, in the backpack) says only this, and its price where it is for sale.
   const FX = {
@@ -1774,7 +1772,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     salts: ['cross', 'All downed rise at 40% health'],
     fireflask: ['flame', 'All attacks burn 25%/s for 12s'], frostbomb: ['snow', 'All attacks slow 40% for 12s'],
     thunder: ['bolt', 'All foes stunned for 3s'], holywater: ['skull', 'Undead and demons -28% health, stunned for 2s'],
-    bandage: ['cross', 'One scars -100%'], kit: ['cross', 'All scars -100%'], elixir: ['cross', 'One cured of all afflictions'], purity: ['cross', 'All -1 affliction'],
+    bandage: ['cross', 'One scars -100%'], kit: ['cross', 'All scars -100%'], elixir: ['cross', 'One cured of all afflictions'], purity: ['cross', 'All cured of all afflictions'],
   };
   for (const id in C) { const f = FX[id]; if (!f) throw new Error('item without a card line: ' + id); C[id].ico = f[0]; C[id].fx = f[1]; }
   // what an item is for - this is what its colour in the backpack and in shops says
@@ -1802,7 +1800,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   relic('fletchers_kit', { name: 'Fletcher\'s Kit', desc: 'Ranged soldiers deal +15% attack damage.', mod: { dmg: 0.15 }, cond: 'ranged' });
   relic('tower_shields', { name: 'Headsman\'s Axe', desc: 'Soldiers deal +30% damage to enemies below 35% health.', mod: { exec: 0.3 } });
   relic('field_surgeon', { name: 'Charm of the Few', desc: 'Soldiers deal +15% damage while enemies on the field outnumber them.', g: { few: 0.15 } });
-  relic('royal_charter', { name: 'Royal Charter', desc: 'Lords offer 4 soldiers to choose from, out of the whole of their rarity.' });      // see lordOffers
+  relic('royal_charter', { name: 'Royal Charter', desc: 'Soldiers for hire are rarer, as if 6 roads farther north.' });      // see rollOffers
   relic('muster_roll', { name: 'Old Muster Roll', desc: '+3% attack damage for each other soldier of the same kind in the squad (max +15%).', g: { kin: 0.03 } });
   relic('tax_ledger', { name: 'Tax Ledger', desc: '+25% gold from all sources.', g: { gold: 0.25 }, coin: 1 });
   relic('banner_valor', { name: 'Sanguine Edge', desc: 'Melee attacks heal 8% of the damage dealt.', mod: { ls: 0.08 }, cond: 'melee' });
@@ -1994,7 +1992,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       this.t = 0;
       this.anchor = { x: CFG.W / 2, y: 0 };
       this.spread = 1;
-      this.rangeMul = 1;
       this.frontRow = 0;
       this.combat = false; this.calmT = 99; this.combatT = 0; this.joined = false;
       this.marchOn = false; this.marchSpeed = CFG.MARCH; this.moved = 0; this.vel = 0; this.scroll = 0;
@@ -2024,7 +2021,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         r: def.r, mass: def.mass, flying: !!def.flying,
         level: 1, xp: 0, scar: 0, affl: [], slot: null, forge: 0, grown: 0, legs: 0, kills: 0, name: '', inF: team === 0, leashL: 1e9,
         hp: 1, maxHp: 1, baseMaxHp: 1, dmg: 0, asMul: 1, armor: 0, speed: def.speed, range: def.range, ap: 1, acd: 1, crit: 0, ls: 0, thorns: 0, regen: 0,
-        scarRate: 1, dodge: 0, ward: 0, taken: 1, ten: 1, rot: 1, holy: 0, noRegen: false,
+        scarRate: 1, dodge: 0, ward: 0, taken: 1, ten: 1, rot: 1, holy: 0,
         m: {}, onHit: null, immune: null, auras: null,
         aAs: 0, aDmg: 0, aArmor: 0, aRegen: 0, aAcd: 0, avN: 0,
         atkT: rand() * 0.6, abT: new Array(n), thinkT: rand() * 0.3, dotT: rand() * 0.5,
@@ -2047,7 +2044,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       const d = G.UNITS[type];
       const u = this.makeUnit(d, 0, o.x !== undefined ? o.x : this.anchor.x + (rand() - 0.5) * 120, o.y !== undefined ? o.y : this.anchor.y + 96 + rand() * 24);
       u.level = 1; u.xp = 0;
-      u.scar = o.scar || 0; u.affl = o.affl ? o.affl.slice() : []; u.forge = o.forge || 0; u.grown = o.grown || 0; u.legs = o.legs || 0;
+      u.scar = o.scar || 0; u.affl = o.affl ? o.affl.filter(a => G.AFFLICTIONS[a]) : []; u.forge = o.forge || 0; u.grown = o.grown || 0; u.legs = o.legs || 0;     // afflictions retired since a save was made (Seared) are gone
       if (o.mt) u.mt = { b: Sim.mzero(), r: Object.assign(Sim.mzero(), o.mt) };
       u.kills = o.kills || 0; u.name = o.name || ''; u.slot = o.slot || null; u.temp = !!o.temp;
       this.recalc(u); u.hp = u.maxHp;
@@ -2204,7 +2201,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       let onHit = d.onHit ? [d.onHit] : null;
       let immune = d.immune ? d.immune.slice() : null;
       let auras = d.aura ? [d.aura] : null;
-      let taken = 1, lvl = 1, hpMul = 1, dmgMul = 1, noRegen = false, as2 = 1, spd2 = 1, regen2 = 0, ls2 = 0, th2 = 0;
+      let taken = 1, lvl = 1, hpMul = 1, dmgMul = 1, as2 = 1, spd2 = 1, regen2 = 0, ls2 = 0, th2 = 0;
       const add = function (mod) { for (const k in mod) m[k] = (m[k] || 0) + mod[k]; };
       const host = this.host;
       if (u.team === 0) {
@@ -2212,9 +2209,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         if (!u.summon) {
           for (let i = 0; i < u.affl.length; i++) {
             const a = G.AFFLICTIONS[u.affl[i]];
+            if (!a) continue;
             if (a.mod) add(a.mod);
             if (a.taken) taken *= a.taken;
-            if (a.noRegen) noRegen = true;
           }
         }
         const rel = host ? host.liveRelics : null;
@@ -2263,7 +2260,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       u.asMul = Math.max(0.3, 1 + m.as) * as2;
       u.armor = d.armor + m.armor;
       u.speed = d.speed * Math.max(0.3, 1 + m.speed) * spd2 * (u.spdBonus || 1);
-      u.range = d.range * (1 + m.range) * (d.range > 60 ? this.rangeMul : 1);
+      u.range = d.range * (1 + m.range);
       u.ap = lvl * Math.max(0.2, 1 + m.ap) * dmgMul;
       u.acd = Math.max(0.4, 1 + m.acd);
       u.crit = (d.crit || 0) + m.crit;
@@ -2274,7 +2271,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       u.scarRate = (d.scarRate || 1) * Math.max(0.1, 1 + m.scar);
       u.dodge = Math.min(0.6, (d.dodge || 0) + m.dodge);
       u.ward = (d.ward || 0) + m.ward;
-      u.taken = taken; u.noRegen = noRegen;
+      u.taken = taken;
       u.onHit = onHit; u.immune = immune; u.auras = auras;
       u.rot = d.onHit && d.onHit.rot ? d.onHit.rot : 1;
       if (u.hp > u.maxHp) u.hp = u.maxHp;
@@ -2357,7 +2354,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     cleanse(t) { t.stun = 0; t.root = 0; t.slowT = 0; t.fearT = 0; t.silT = 0; t.charmT = 0; t.burnT = 0; t.poisT = 0; t.vulnT = 0; }
     afflict(t, id) {
       if (t.dead || t.team !== 0 || t.summon || this.isImmune(t, 'afflict')) return false;
-      if (t.affl.indexOf(id) >= 0 || t.affl.length >= 3) return false;
+      if (!G.AFFLICTIONS[id] || t.affl.indexOf(id) >= 0 || t.affl.length >= 3) return false;
       t.affl.push(id);
       this.recalc(t);
       this.emit({ t: 'status', x: t.x, y: t.y, k: 'afflict' });
@@ -3327,7 +3324,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
           const f = Math.exp(-5.5 * dt); u.kx *= f; u.ky *= f;
           if (u.kx * u.kx + u.ky * u.ky < 4) { u.kx = 0; u.ky = 0; }
         }
-        if (calm && u.team === 0 && u.hp < u.maxHp && !u.noRegen) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * regenMul);
+        if (calm && u.team === 0 && u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * regenMul);
       }
       this.collide();
       // field bounds: the fight stays on the field. Enemies walk in from beyond its edges and cannot leave again.
@@ -4006,7 +4003,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     ambush: { name: 'Ambush Alley', desc: 'Every attack comes from the flanks.' },
     narrow: { name: 'Narrow Pass', desc: 'Enemies can only come from ahead.' },
     night: { name: 'Night March', desc: 'The road is marched in the dark.' },
-    fog: { name: 'Fogbound', desc: 'All ranged attacks have 25% less range.' },
+    fog: { name: 'Fogbound', desc: 'The road is marched in fog.' },
     horde: { name: 'Teeming', desc: 'Swarms of lesser foes.' },
     giants: { name: 'Big Game', desc: 'Fewer enemies, but every warband is led by a champion.' },
   };
@@ -4246,7 +4243,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       };
       (run.roadD || (run.roadD = []))[n] = isBoss ? 2 : road.danger;      // how dangerous each road was, for the colours of the rail beside the squad
       this.buildLegWaves(leg);
-      sim.rangeMul = road.mod === 'fog' ? 0.75 : 1;
       sim.recalcTeam();
       sim.marchOn = true;
       run.phoenixUsed = false;
@@ -4586,7 +4582,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       // with nobody hurt there is nothing to wait for, and the column steps out at a quick march; while anyone is still
       // getting their health back (or lying where they fell) it keeps its usual pace
       let hale = !busy && !sim.combat && !sim.downed.length;
-      if (hale) for (const u of sim.units) if (u.team === 0 && !u.dead && !u.summon && !u.noRegen && u.hp < u.maxHp * 0.995) { hale = false; break; }
+      if (hale) for (const u of sim.units) if (u.team === 0 && !u.dead && !u.summon && u.hp < u.maxHp * 0.995) { hale = false; break; }
       sim.quick = hale ? BAL.QUICK_MARCH : 1;
       for (let i = 0; i < leg.waves.length; i++) { const w = leg.waves[i]; if (w.triggered && !w.spawned) { busy = true; break; } }
       const hold = busy || this.introHold > 0 || sim.calmT < (atEnd ? 1.5 : BAL.MIN_CALM);
@@ -4844,8 +4840,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     }));
   };
 
-  P.rollOffers = function (k, up) {
-    const rng = this.run.rng, n = this.run.legsDone + (up ? 6 : 0);
+  // soldiers for hire: rarer the farther north (with a Royal Charter, as if six roads farther still)
+  P.rollOffers = function (k) {
+    const rng = this.run.rng, n = this.run.legsDone + (this.hasRelic('royal_charter') ? 6 : 0);
     const tw = [0, Math.max(8, 70 - 3 * n), Math.min(40, 24 + n * 0.8), Math.min(36, 1 + n * 1.7), n < 8 ? 0 : Math.min(24, (n - 7) * 1.5), n < 15 ? 0 : Math.min(11, (n - 14) * 0.6), this.run.cycle >= 1 ? 5 + 3 * this.run.cycle : 0];      // the Ancients answer only from the second cycle of lands
     const out = [];
     for (let i = 0; i < k; i++) {
@@ -4905,7 +4902,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       case 'altar': return this.makeEventPoi('altar');
       case 'moneylender': return this.makeEventPoi('moneylender');
       case 'sanctuary': {
-        for (const u of run.roster) { this.sim.mend(u, 0.5); if (u.affl.length) { u.affl.shift(); this.sim.recalc(u); } if (!u.noRegen) u.hp = u.maxHp; }
+        for (const u of run.roster) { this.sim.mend(u, 0.5); if (u.affl.length) { u.affl.shift(); this.sim.recalc(u); } u.hp = u.maxHp; }
         return { type, relics: this.randomRelic(null, 3), taken: false, sworn: this.lordOffers(), swornTaken: false };
       }
       default: return this.makeEventPoi(this.pickEvent());
@@ -5040,22 +5037,25 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       case 'bandage': {
         let b = target || null;
         if (!b) for (const u of run.roster) if (!b || u.scar > b.scar) b = u;
-        sim.mend(b, 1); if (this.state === 'poi' && !b.noRegen) b.hp = b.maxHp;
+        sim.mend(b, 1); if (this.state === 'poi') b.hp = b.maxHp;
         one = b;
         this.toast(b.name + ': scars mended', 'good');
         break;
       }
-      case 'kit': for (const u of run.roster) { sim.mend(u, 1); if (this.state === 'poi' && !u.noRegen) u.hp = u.maxHp; } this.toast('All scars mended', 'good'); break;
+      case 'kit': for (const u of run.roster) { sim.mend(u, 1); if (this.state === 'poi') u.hp = u.maxHp; } this.toast('All scars mended', 'good'); break;
       case 'elixir': {                                 // one soldier, every affliction: the one it was dropped on, or the strongest with any
         let b = target || null;
         if (!b) for (const u of run.roster) if (u.affl.length && (!b || stronger(u, b))) b = u;
         const gone = b.affl.splice(0).map(function (a) { return (G.AFFLICTIONS[a] || {}).name; }).filter(Boolean);
-        sim.recalc(b); if (this.state === 'poi' && !b.noRegen) b.hp = b.maxHp;
+        sim.recalc(b); if (this.state === 'poi') b.hp = b.maxHp;
         one = b;
         this.toast(b.name + ': ' + (gone.length ? gone.join(', ') : 'afflictions') + ' lifted', 'good');
         break;
       }
-      case 'purity': for (const u of run.roster) if (u.affl.length) { u.affl.shift(); sim.recalc(u); if (this.state === 'poi' && !u.noRegen) u.hp = u.maxHp; } break;
+      case 'purity':                                   // every soldier, every affliction
+        for (const u of run.roster) if (u.affl.length) { u.affl.length = 0; sim.recalc(u); if (this.state === 'poi') u.hp = u.maxHp; }
+        this.toast('All afflictions lifted', 'good');
+        break;
     }
     run.cons[id]--; if (run.cons[id] <= 0) delete run.cons[id];
     this.syncSlots();
@@ -5126,18 +5126,18 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   // three of the lord's rarity. The first land's lord sends a Common, the next an Uncommon, then a Rare, an Epic, a
   // Legendary (the fifth and sixth lands' lords alike) and from the seventh an Ancient. Until the eighth they come from
   // the cheapest 40% of that rarity (any costing the same as the dearest of those come too); from the eighth any Ancient
-  // may answer. A Royal Charter: four to choose from, out of the whole of the rarity.
+  // may answer.
   G.LORD_TIER = [1, 1, 2, 3, 4, 5, 5, 6];
   P.lordPool = function (lords) {
     const tier = G.LORD_TIER[Math.max(1, Math.min(lords, 7))];
     const ids = G.RECRUITABLE.filter(id => G.UNITS[id].tier === tier).sort((a, b) => G.UNITS[a].cost - G.UNITS[b].cost);
-    if (lords >= 8 || this.hasRelic('royal_charter')) return ids;
+    if (lords >= 8) return ids;
     const top = G.UNITS[ids[Math.min(ids.length, Math.max(BAL.LORD_PICK, Math.floor(ids.length * BAL.LORD_CHEAP))) - 1]].cost;
     return ids.filter(id => G.UNITS[id].cost <= top);
   };
   P.lordOffers = function () {
-    const pool = this.lordPool(this.run.bosses), n = BAL.LORD_PICK + (this.hasRelic('royal_charter') ? 1 : 0);
-    return this.run.rng.sample(pool, Math.min(n, pool.length));
+    const pool = this.lordPool(this.run.bosses);
+    return this.run.rng.sample(pool, Math.min(BAL.LORD_PICK, pool.length));
   };
   P.takeSworn = function (poi, i) {
     if (!poi.taken || !poi.sworn || poi.swornTaken || !poi.sworn[i]) return false;
@@ -5167,7 +5167,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
 
   // ================================================================ arrival / departure flow
   P.healUp = function () {
-    for (const u of this.sim.units) if (u.team === 0 && !u.dead && !u.noRegen) u.hp = u.maxHp;
+    for (const u of this.sim.units) if (u.team === 0 && !u.dead) u.hp = u.maxHp;
   };
   P.relicMatured = function (r) {
     const d = G.RELICS[r.id];
@@ -5236,8 +5236,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       sim.recalcTeam();
     } else {
       this.panels.push(this.makePoi(leg.road.poi));
-      if (leg.road.poi === 'healer') { for (const u of run.roster) { sim.mend(u, 0.4); u.affl.length = 0; sim.recalc(u); if (!u.noRegen) u.hp = u.maxHp; } sim.emit({ t: 'sitefx', c: '#fff0a0', s: '\u271A', big: 1 }); }
-      else if (leg.road.poi === 'camp') { for (const u of run.roster) { sim.mend(u, 0.2); if (!u.noRegen) u.hp = u.maxHp; } sim.emit({ t: 'sitefx', c: '#7dfa8a', s: '\u271A' }); }
+      if (leg.road.poi === 'healer') { for (const u of run.roster) { sim.mend(u, 0.4); u.affl.length = 0; sim.recalc(u); u.hp = u.maxHp; } sim.emit({ t: 'sitefx', c: '#fff0a0', s: '\u271A', big: 1 }); }
+      else if (leg.road.poi === 'camp') { for (const u of run.roster) { sim.mend(u, 0.2); u.hp = u.maxHp; } sim.emit({ t: 'sitefx', c: '#7dfa8a', s: '\u271A' }); }
     }
     run.lastPoi = [leg.road.poi];
     this.fire('poi');
@@ -5275,7 +5275,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     let sum = 0;
     for (const g of w.groups) for (const s of g.units) sum += G.ENEMIES[s.type].cost * (s.champ ? BAL.CHAMP_COST : 1);
     leg.goldPer = BAL.gold(n) * (f.gold || 0.35) / Math.max(1, sum);
-    sim.marchOn = false; sim.rangeMul = 1;
+    sim.marchOn = false;
     this.state = 'march';
     this.fire('leg', leg);
   };
@@ -5391,7 +5391,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   function purse(g, amt) { return g.addGold(amt) + ' gold'; }
   function scarUnit(g, u, f) { u.scar = Math.min(CFG.SCAR_CAP, u.scar + f); g.sim.recalc(u); u.hp = Math.min(u.hp, u.maxHp); }
   function scarAll(g, f) { for (const u of g.run.roster) scarUnit(g, u, f); }
-  function mendAll(g, f) { for (const u of g.run.roster) { g.sim.mend(u, f); if (!u.noRegen) u.hp = u.maxHp; } }
+  function mendAll(g, f) { for (const u of g.run.roster) { g.sim.mend(u, f); u.hp = u.maxHp; } }
   function cureAll(g) { for (const u of g.run.roster) { u.affl.length = 0; g.sim.recalc(u); u.hp = u.maxHp; } }
   function bless(g, k, amt) { g.run.bless[k] = (g.run.bless[k] || 0) + amt; g.refreshRelics(); }
   function randUnits(g, n) { return g.run.rng.sample(g.run.roster, Math.min(n, g.run.roster.length)); }
@@ -5701,20 +5701,21 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   const GIFT = {          // what each gift is worth: [for scars, for afflictions, for a life]
     dmg: [0.08, 0.10, 0.12], as: [0.05, 0.06, 0.08], crit: [0.04, 0.05, 0.06], critDmg: [0.20, 0.25, 0.30],
     ap: [0.10, 0.12, 0.15], acd: [-0.05, -0.06, -0.08], ls: [0.03, 0.04, 0.05], dotAmp: [0.15, 0.20, 0.25],
-    pierce: [0.08, 0.10, 0.12], preyDmg: [0.10, 0.12, 0.15], hp: [0, 0.06, 0.08], heal: [0.10, 0.12, 0.15],
+    pierce: [0.08, 0.10, 0.12], preyDmg: [0.10, 0.12, 0.15], hp: [0.05, 0.06, 0.08], heal: [0.10, 0.12, 0.15],
   };
   const NOTE = { crit: ' on attacks', ls: ' on attacks', preyDmg: ' (stunned, rooted, slowed or terrified)' };
   const SHRINE_SCARS = 0.08;
   const MARKS = ['arm', 'venom', 'cursed', 'shaken', 'drained'];       // the afflictions it lays on: each costs any soldier something
   const PAIRS = [];
   for (let i = 0; i < MARKS.length; i++) for (let j = i + 1; j < MARKS.length; j++) PAIRS.push([MARKS[i], MARKS[j]]);
-  // the three gifts, in the order of their prices (never max health for scars: the scars would take back what it gives)
+  // the three gifts, in the order of their prices. Max health is always one of them, at any of the three prices; a save
+  // from before that finds it in place of one of the gifts it was shown
   function gifts(g, poi) {
-    const d = poi.d;
+    const d = poi.d, rng = g.run.rng;
     if (!d.gifts || d.gifts.length !== 3 || d.gifts.some(k => !GIFT[k])) {
-      const ks = g.run.rng.shuffle(Object.keys(GIFT)), first = ks.find(k => k !== 'hp');
-      d.gifts = [first].concat(ks.filter(k => k !== first).slice(0, 2));
-    }
+      d.gifts = rng.shuffle(Object.keys(GIFT).filter(k => k !== 'hp')).slice(0, 2);
+      d.gifts.splice(rng.int(0, 2), 0, 'hp');
+    } else if (d.gifts.indexOf('hp') < 0) d.gifts[rng.int(0, 2)] = 'hp';
     return d.gifts;
   }
   function canBear(u, a) { return !u.dead && !u.temp && !u.summon && u.affl.length <= 1 && u.affl.indexOf(a[0]) < 0 && u.affl.indexOf(a[1]) < 0; }
@@ -5902,8 +5903,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       for (const u of ro) { if (u.scar > worst) worst = u.scar; sum += u.scar; affl += u.affl.length; if (u.affl.length) sick++; }
       if (sum / ro.length >= 0.14 && this.use('kit')) return true;     // the kit mends everyone fully: a bandage first would be wasted
       if (worst >= (this.skill >= 2 ? 0.22 : 0.28) && this.use('bandage')) return true;
-      if (sick >= 3 && this.use('purity')) return true;
+      if (sick >= 2 && this.use('purity')) return true;     // the scroll cures everyone of everything: worth it from two afflicted soldiers
       if (affl >= 1 && this.use('elixir')) return true;
+      if (affl >= 2 && this.use('purity')) return true;     // one soldier with several, and no elixir to hand
       return false;
     }
     lull() {
@@ -6264,11 +6266,11 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     a_throb: { label: 'The Blight pulses', grp: 'World: weather', bus: 'amb', pv: 0.04, max: 1, fn: function (A) { A.tone(55, 0.9, 'sine', 0.18, 50); A.tone(82, 0.9, 'sine', 0.08, 76); } },
     a_thunder: { label: 'Thunder', grp: 'World: weather', bus: 'amb', pv: 0.1, max: 2, fn: function (A) { A.noise(0.05, 0.22, 4000, 'highpass'); A.noise(1.6, 0.3, 300, 'lowpass', 0.05); A.tone(50, 1.2, 'sine', 0.25, 28, 0.05); A.noise(1.4, 0.12, 160, 'lowpass', 0.9); } },
     a_patter: { label: 'Raindrops close by', grp: 'World: weather', bus: 'amb', pv: 0.3, max: 3, fn: function (A) { for (let i = 0; i < 3; i++) A.noise(0.03, 0.02, 1200 + Math.random() * 1400, 'bandpass', Math.random() * 0.25, 1.5); } },
-    st_dirt: { label: 'Footsteps: dirt road', grp: 'World: the march', bus: 'amb', pv: 0.2, max: 5, fn: function (A) { A.noise(0.05, 0.2, 500, 'lowpass'); A.noise(0.03, 0.08, 2200, 'bandpass', 0.01, 1); } },
-    st_mud: { label: 'Footsteps: mud', grp: 'World: the march', bus: 'amb', pv: 0.2, max: 5, fn: function (A) { A.sweep(0.09, 0.18, 300, 900, 'lowpass', 0, 3); A.noise(0.04, 0.07, 1500, 'bandpass', 0.05, 2); } },
-    st_stone: { label: 'Footsteps: stone', grp: 'World: the march', bus: 'amb', pv: 0.2, max: 5, fn: function (A) { A.noise(0.03, 0.18, 1800, 'bandpass', 0, 1.5); A.noise(0.04, 0.14, 400, 'lowpass'); } },
+    st_dirt: { label: 'Footsteps: dirt road', grp: 'World: the march', bus: 'amb', pv: 0.2, max: 5, fn: function (A) { A.noise(0.07, 0.22, 420, 'lowpass', 0, 0.7); A.sweep(0.06, 0.04, 1300, 800, 'bandpass', 0.006, 0.9); } },
+    st_mud: { label: 'Footsteps: mud', grp: 'World: the march', bus: 'amb', pv: 0.2, max: 5, fn: function (A) { A.sweep(0.09, 0.18, 300, 900, 'lowpass', 0, 3); A.noise(0.04, 0.04, 1200, 'bandpass', 0.05, 2); } },
+    st_stone: { label: 'Footsteps: stone', grp: 'World: the march', bus: 'amb', pv: 0.2, max: 5, fn: function (A) { A.noise(0.05, 0.17, 500, 'lowpass', 0, 0.9); A.sweep(0.06, 0.06, 1000, 700, 'bandpass', 0.004, 1.6); } },
     st_snow: { label: 'Footsteps: snow', grp: 'World: the march', bus: 'amb', pv: 0.2, max: 5, fn: function (A) { A.sweep(0.09, 0.14, 2600, 1400, 'bandpass', 0, 2.5); } },
-    a_gear: { label: 'Gear and harness', grp: 'World: the march', bus: 'amb', pv: 0.3, max: 2, fn: function (A) { A.metal(2600 + Math.random() * 1200, 0.06, 0.014); A.metal(3400, 0.05, 0.01, 0.07); } },
+    a_gear: { label: 'Gear and harness', grp: 'World: the march', bus: 'amb', pv: 0.3, max: 2, fn: function (A) { A.metal(2600 + Math.random() * 1200, 0.06, 0.007); A.metal(3400, 0.05, 0.005, 0.07); } },
     // ---- the land strikes: what is heard coming before it lands (A.arg: how long it is in the air)
     hz_vent: { label: 'Incoming: lava bomb', grp: 'World: the land strikes', pv: 0.06, max: 2, fn: function (A) { const d = A.arg || 1.7; A.rise = 1; A.sweep(d, 0.2, 300, 2000, 'bandpass', 0, 0.8); A.tone(700, d, 'sawtooth', 0.03, 250); A.rise = 0; } },
     hz_blizzard: { label: 'Incoming: great snowball', grp: 'World: the land strikes', pv: 0.06, max: 2, fn: function (A) { const d = A.arg || 1.8; A.rise = 1; A.sweep(d, 0.2, 2500, 900, 'bandpass', 0, 3); A.tone(1200, d, 'sine', 0.035, 500); A.rise = 0; } },
@@ -6490,10 +6492,13 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     upright: { w: [['triangle', 1, 1], ['sine', 1, 0.6], ['sine', 2, 0.15]], a: 0.006, r: 0.18, dec: 1, lpk: [6, 2], lpt: 0.3 }
   };
   const BUSES = ['sfx', 'amb', 'music'], VOICES = 48;     // VOICES: the most single tones and noises that may sound at once, over everything
+  // The land's sounds are booked this far ahead. One asked for 'now' can reach the audio thread a few milliseconds late,
+  // past its soft start, and begin at full strength: a click. Nothing on the land waits on the eye, so it can wait 50 ms.
+  const AMB_LEAD = 0.05;
 
   const A = G.Audio = {
     ctx: null, master: null, bus: null, limiter: null, meter: null, on: true, vol: 0.5, vols: { master: 0.5, sfx: 1, amb: 0.55, music: 0.45 },
-    last: {}, vq: [], voices: 0, recent: {}, drumT: 0, beat: 0, noiseBuf: null, revBuf: null, out: null, pitch: 1, t0: 0, files: {}, dropped: 0,
+    last: {}, vq: [], voices: 0, recent: {}, drumT: 0, beat: 0, noiseBuf: null, bedBuf: null, revBuf: null, out: null, pitch: 1, soft: 0, t0: 0, files: {}, dropped: 0,
     SOUNDS: SOUNDS, BUSES: BUSES,
 
     // ctx may be handed in (an OfflineAudioContext, to render a sound for checking); otherwise the page's own is made
@@ -6515,6 +6520,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         const len = c.sampleRate * 1.0, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
         for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
         this.noiseBuf = buf;
+        // the beds' own noise, nine seconds of it: a one-second loop is heard as a pattern repeating every second
+        const bl = Math.floor(c.sampleRate * 9), bb = this.bedBuf = c.createBuffer(1, bl, c.sampleRate), bd = bb.getChannelData(0);
+        for (let i = 0; i < bl; i++) bd[i] = Math.random() * 2 - 1;
         // a little room: a short noise tail to send some sounds through
         const rl = Math.floor(c.sampleRate * 1.3), rb = this.revBuf = c.createBuffer(2, rl, c.sampleRate);
         for (let ch = 0; ch < 2; ch++) { const r = rb.getChannelData(ch); for (let i = 0; i < rl; i++) r[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / rl, 2.6); }
@@ -6561,7 +6569,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       const o = c.createOscillator(), g = c.createGain();
       o.type = type || 'sine'; o.frequency.setValueAtTime(freq * k, t);
       if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, slide * k), t + dur);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.2, t + (this.rise ? dur * 0.92 : 0.008)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      if (this.soft && !this.rise) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || 0.2, t + 0.008); }      // the land's sounds come in without a click
+      else { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.2, t + (this.rise ? dur * 0.92 : 0.008)); }
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       o.connect(g); g.connect(this.out || this.bus.sfx); this.hold(o, this.cur || '_', t, dur); o.start(t); o.stop(t + dur + 0.03);
     },
     noise(dur, vol, freq, ftype, delay, q) {
@@ -6570,7 +6580,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       const s = c.createBufferSource(); s.buffer = this.noiseBuf; s.loop = true;
       const f = c.createBiquadFilter(); f.type = ftype || 'lowpass'; f.frequency.value = (freq || 1200) * this.pitch; f.Q.value = q || 0.8;
       const g = c.createGain();
-      g.gain.setValueAtTime((vol || 0.2) * 1.6, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      if (this.soft) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime((vol || 0.2) * 1.6, t + 0.003); }    // a struck noise starts at full strength; the land's do not
+      else g.gain.setValueAtTime((vol || 0.2) * 1.6, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       s.connect(f); f.connect(g); g.connect(this.out || this.bus.sfx); this.hold(s, this.cur || '_', t, dur); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.03);
     },
     // noise through a filter that slides from f0 to f1: a whoosh, a swish, a rush of air
@@ -6590,7 +6602,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         if (freq * P[i] * k > 15000) continue;                  // above what can be heard (or played)
         const o = c.createOscillator(), g = c.createGain(), d = dur / (1 + i * (bell ? 0.5 : 0.9));
         o.type = i === 0 && !bell ? 'triangle' : 'sine'; o.frequency.setValueAtTime(freq * P[i] * k, t);
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime((vol || 0.06) / (1 + i * 0.6), t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        if (this.soft) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime((vol || 0.06) / (1 + i * 0.6), t + 0.004); }
+        else { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime((vol || 0.06) / (1 + i * 0.6), t + 0.004); }
+        g.gain.exponentialRampToValueAtTime(0.0001, t + d);
         o.connect(g); g.connect(this.out || this.bus.sfx); this.hold(o, this.cur || '_', t, d); o.start(t); o.stop(t + d + 0.03);
       }
     },
@@ -6610,13 +6624,14 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       const out = c.createGain(); out.gain.value = (o && o.vol !== undefined ? o.vol : 1) * crowd * vary;
       let tail = out;
       if (!S.flat && o && o.x !== undefined && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = Math.max(-0.75, Math.min(0.75, (o.x / 880 - 0.5) * 1.7)); out.connect(p); tail = p; }
-      tail.connect(this.bus[(o && o.bus) || S.bus || 'sfx']);
+      const bus = (o && o.bus) || S.bus || 'sfx', lead = bus === 'amb' ? AMB_LEAD : 0;
+      tail.connect(this.bus[bus]);
       if (o && o.rev || S.rev) { const sg = c.createGain(); sg.gain.value = (o && o.rev) || S.rev; tail.connect(sg); sg.connect(this.reverb); }
-      this.out = out; this.cur = name; this.t0 = (o && o.at) || 0; this.pitch = S.pv ? 1 + (Math.random() * 2 - 1) * S.pv : 1; this.arg = (o && o.d) || 0; this.rise = 0;
+      this.out = out; this.cur = name; this.t0 = ((o && o.at) || 0) + lead; this.pitch = S.pv ? 1 + (Math.random() * 2 - 1) * S.pv : 1; this.arg = (o && o.d) || 0; this.rise = 0; this.soft = bus === 'amb' ? 1 : 0;
       const f = this.files[name];
-      if (f && f.buf) { const src = c.createBufferSource(); src.buffer = f.buf; src.playbackRate.value = this.pitch; src.connect(out); this.hold(src, name, now, f.buf.duration); src.start(now); }
+      if (f && f.buf) { const src = c.createBufferSource(); src.buffer = f.buf; src.playbackRate.value = this.pitch; src.connect(out); this.hold(src, name, now + lead, f.buf.duration); src.start(now + lead); }
       else { const v0 = this.vq.length; S.fn(this); if (!S.parts) S.parts = Math.max(1, this.vq.length - v0); }
-      this.out = null; this.cur = null; this.t0 = 0; this.pitch = 1; this.rise = 0;
+      this.out = null; this.cur = null; this.t0 = 0; this.pitch = 1; this.rise = 0; this.soft = 0;
       return true;
     },
     // ---------------- ambience: the land, its weather, the night, and the tramp of the column ----------------
@@ -6628,16 +6643,19 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       let M = this.amb;
       if (!M) {
         M = this.amb = { L: {}, T: {}, stepT: 0, bolt: 0, key: '' };
-        const mk = function (A, name, ftype, f0, q) {
-          const src = c.createBufferSource(); src.buffer = A.noiseBuf; src.loop = true; const f = c.createBiquadFilter(); f.type = ftype; f.frequency.value = f0; f.Q.value = q;
-          const g = c.createGain(); g.gain.value = 0; src.connect(f); f.connect(g); g.connect(A.bus.amb); src.start(0, Math.random()); M.L[name] = { f: f, g: g };
+        // each bed reads the long noise at its own speed, from its own place, so no two line up and none repeats soon
+        const mk = function (A, name, ftype, f0, q, rate) {
+          const src = c.createBufferSource(); src.buffer = A.bedBuf || A.noiseBuf; src.loop = true; src.playbackRate.value = rate; const f = c.createBiquadFilter(); f.type = ftype; f.frequency.value = f0; f.Q.value = q;
+          const g = c.createGain(); g.gain.value = 0; src.connect(f); f.connect(g); g.connect(A.bus.amb); src.start(0, Math.random() * src.buffer.duration); M.L[name] = { f: f, g: g, s: src, r: rate };
         };
-        mk(this, 'wind', 'bandpass', 500, 0.7); mk(this, 'air', 'lowpass', 160, 0.7); mk(this, 'rain', 'bandpass', 1300, 0.35); mk(this, 'hiss', 'bandpass', 5000, 1.2);
+        mk(this, 'wind', 'bandpass', 500, 0.7, 1); mk(this, 'air', 'lowpass', 160, 0.7, 0.93); mk(this, 'rain', 'bandpass', 1300, 0.35, 1.07); mk(this, 'hiss', 'bandpass', 5000, 1.2, 0.97);
         const dg = c.createGain(); dg.gain.value = 0; dg.connect(this.bus.amb); M.L.drone = { g: dg };
         for (const fq of [55, 55.7, 82.4]) { const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = fq; o.connect(dg); o.start(); }
       }
       const T = c.currentTime + (st.at || 0), P = st.run && this.on ? AMB[st.biome] || AMB.greenwood : null, wx = st.wx, set = function (n, v, f) { const L = M.L[n]; L.g.gain.setTargetAtTime(v, T, 0.6); if (f && L.f) L.f.frequency.setTargetAtTime(f, T, 0.5); };
       if (!P) { for (const n in M.L) set(n, 0); return; }
+      // the beds' speed wanders a little, now and then, so the long noise never comes round the same way twice
+      if (!(M.drift > T)) { M.drift = T + 2 + Math.random() * 3; for (const n of ['wind', 'air', 'rain', 'hiss']) { const L = M.L[n]; L.s.playbackRate.setTargetAtTime(L.r * (0.94 + Math.random() * 0.12), T, 1.5); } }
       const duck = (st.combat ? 0.55 : 1) * (st.paused ? 0.5 : 1), gust = st.gust || 0, night = st.night ? 1 : 0;
       const W2 = WXS[wx] || WXS.clear;
       set('wind', (P.wind + W2.wind + night * 0.03) * (1 + gust * 1.3) * duck, (P.wf + (W2.wf || 0)) * (1 + gust * 0.5));
@@ -14458,7 +14476,6 @@ drum() { /* the drum is part of the music now */ },
       $('bpause').onclick = function () { self.togglePause(); };
       $('blog').onclick = function () { self.openLog(); };
       $('bmeter').onclick = function () { self.openMeters(); };
-      $('chipRelics').onclick = function () { self.openEffects('#relic'); };
       document.addEventListener('keydown', function (e) { A.init(); self.key(e); });
       document.addEventListener('pointerdown', function () { A.init(); }, { passive: true });
       document.addEventListener('pointerup', function () { A.init(); }, { passive: true });      // some phones only let sound start as a finger lifts
@@ -14991,7 +15008,7 @@ drum() { /* the drum is part of the music now */ },
     if (!g.run || g.state === 'menu' || g.state === 'over') return;
     this.openModal();
     this.el.modal.innerHTML = '<div class="panel narrow" style="width:420px"><div class="phead"><h2>Halt</h2></div><div class="pbody"><div class="mstack">' +
-      '<button class="btn primary" data-a="close">Resume</button><button class="btn" data-a="effects">In effect</button><button class="btn" data-a="help">How to play</button>' +
+      '<button class="btn primary" data-a="close">Resume</button><button class="btn" data-a="help">How to play</button>' +
       '<button class="btn" data-a="sound">Sound: ' + (A.on ? 'on' : 'off') + '</button>' +
       '<div class="vols">' + [['master', 'Volume'], ['sfx', 'Effects'], ['amb', 'Ambience'], ['music', 'Music']].map(function (v) { return '<label><span>' + v[1] + '</span><input type="range" min="0" max="100" step="1" data-vol="' + v[0] + '" value="' + Math.round(A.vols[v[0]] * 100) + '"><b>' + Math.round(A.vols[v[0]] * 100) + '</b></label>'; }).join('') + '</div>' +
       '<button class="btn" data-a="full">Fullscreen</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '<button class="btn danger" data-a="quit">' + (this.quitArmed ? 'Confirm: abandon' : 'Abandon march') + '</button>' +
@@ -15003,7 +15020,6 @@ drum() { /* the drum is part of the music now */ },
     }
     this.mhandlers = {
       close: function () { self.quitArmed = false; self.closeModal(); },
-      effects: function () { self.quitArmed = false; self.openEffects(); },
       help: function () { self.quitArmed = false; self.openHelp(); },
       sound: function () { A.init(); A.setOn(!A.on); self.cache = {}; self.openPause(); },
       full: function () { self.fullscreen(); },
@@ -15907,7 +15923,7 @@ drum() { /* the drum is part of the music now */ },
 </script>
 <script>
 // NO ROAD BACK - DOM user interface, part 4: the two sidebars.
-// Left: the purse (which opens relics and everything in effect), the squad as a grid of cells, whoever is selected.
+// Left: the purse, the squad as a grid of cells, whoever is selected.
 // Right: speed and menu, the backpack, dispatches and the damage meters behind a button each, and the song.
 // Down the left board's inner edge runs the road north: where the column is in this land, and where its lord waits.
 (function (root) {

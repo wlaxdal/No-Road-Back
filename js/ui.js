@@ -278,7 +278,6 @@
       $('bpause').onclick = function () { self.togglePause(); };
       $('blog').onclick = function () { self.openLog(); };
       $('bmeter').onclick = function () { self.openMeters(); };
-      $('chipRelics').onclick = function () { self.openEffects('#relic'); };
       document.addEventListener('keydown', function (e) { A.init(); self.key(e); });
       document.addEventListener('pointerdown', function () { A.init(); }, { passive: true });
       document.addEventListener('pointerup', function () { A.init(); }, { passive: true });      // some phones only let sound start as a finger lifts

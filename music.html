@@ -113,7 +113,7 @@
   // music.js raises it); the highest peak; and the longest silence. n: how many to render at once (4). A choice that plays
   // another track (the land's own tune, softer...) is measured with each it would play: the title screen's kept tracks, or
   // those of the land chosen above; or name one, as 'stop_asnow>coast_1085'.
-  const KEEP = ['ctx', 'master', 'bus', 'limiter', 'meter', 'noiseBuf', 'revBuf', 'reverb', 'last', 'vq', 'recent', 'voices', 'dropped', 'amb', 'mus', 'now', 't0', 'out'];
+  const KEEP = ['ctx', 'master', 'bus', 'limiter', 'meter', 'noiseBuf', 'bedBuf', 'revBuf', 'reverb', 'last', 'vq', 'recent', 'voices', 'dropped', 'amb', 'mus', 'now', 't0', 'out'];
   const qdB = function (q) { return 20 * Math.log10(q); };            // WebAudio's lowpass and highpass filters take their Q in dB
   function weigh(c, src, kind) {
     const f = [], bq = function (type, fq, q, gain) { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = fq; if (q !== undefined) b.Q.value = q; if (gain !== undefined) b.gain.value = gain; f.push(b); };

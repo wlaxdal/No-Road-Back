@@ -58,7 +58,7 @@
     if (!g.run || g.state === 'menu' || g.state === 'over') return;
     this.openModal();
     this.el.modal.innerHTML = '<div class="panel narrow" style="width:420px"><div class="phead"><h2>Halt</h2></div><div class="pbody"><div class="mstack">' +
-      '<button class="btn primary" data-a="close">Resume</button><button class="btn" data-a="effects">In effect</button><button class="btn" data-a="help">How to play</button>' +
+      '<button class="btn primary" data-a="close">Resume</button><button class="btn" data-a="help">How to play</button>' +
       '<button class="btn" data-a="sound">Sound: ' + (A.on ? 'on' : 'off') + '</button>' +
       '<div class="vols">' + [['master', 'Volume'], ['sfx', 'Effects'], ['amb', 'Ambience'], ['music', 'Music']].map(function (v) { return '<label><span>' + v[1] + '</span><input type="range" min="0" max="100" step="1" data-vol="' + v[0] + '" value="' + Math.round(A.vols[v[0]] * 100) + '"><b>' + Math.round(A.vols[v[0]] * 100) + '</b></label>'; }).join('') + '</div>' +
       '<button class="btn" data-a="full">Fullscreen</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '<button class="btn danger" data-a="quit">' + (this.quitArmed ? 'Confirm: abandon' : 'Abandon march') + '</button>' +
@@ -70,7 +70,6 @@
     }
     this.mhandlers = {
       close: function () { self.quitArmed = false; self.closeModal(); },
-      effects: function () { self.quitArmed = false; self.openEffects(); },
       help: function () { self.quitArmed = false; self.openHelp(); },
       sound: function () { A.init(); A.setOn(!A.on); self.cache = {}; self.openPause(); },
       full: function () { self.fullscreen(); },

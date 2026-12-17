@@ -64,7 +64,7 @@
   $('battle').onclick = function () { A.init(); fight(A, 5, function (t, n, gap) { setTimeout(function () { A.play(n, gap, { x: Math.random() * 880 }); }, t * 1000); }); };
   // Render sounds without playing them and measure what comes out: is there a signal, how loud, does it clip.
   async function render(secs, fill) {
-    const keep = {}; for (const k of ['ctx', 'master', 'bus', 'limiter', 'meter', 'noiseBuf', 'revBuf', 'reverb', 'last', 'vq', 'recent', 'voices', 'dropped', 'amb', 'mus']) keep[k] = A[k];
+    const keep = {}; for (const k of ['ctx', 'master', 'bus', 'limiter', 'meter', 'noiseBuf', 'bedBuf', 'revBuf', 'reverb', 'last', 'vq', 'recent', 'voices', 'dropped', 'amb', 'mus']) keep[k] = A[k];
     const oc = new OfflineAudioContext(2, Math.ceil(44100 * secs), 44100);
     A.ctx = null; A.init(oc); A.dropped = 0; fill(A);
     const dropped = A.dropped, buf = await oc.startRendering();

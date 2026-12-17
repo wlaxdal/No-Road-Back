@@ -162,8 +162,9 @@
     }));
   };
 
-  P.rollOffers = function (k, up) {
-    const rng = this.run.rng, n = this.run.legsDone + (up ? 6 : 0);
+  // soldiers for hire: rarer the farther north (with a Royal Charter, as if six roads farther still)
+  P.rollOffers = function (k) {
+    const rng = this.run.rng, n = this.run.legsDone + (this.hasRelic('royal_charter') ? 6 : 0);
     const tw = [0, Math.max(8, 70 - 3 * n), Math.min(40, 24 + n * 0.8), Math.min(36, 1 + n * 1.7), n < 8 ? 0 : Math.min(24, (n - 7) * 1.5), n < 15 ? 0 : Math.min(11, (n - 14) * 0.6), this.run.cycle >= 1 ? 5 + 3 * this.run.cycle : 0];      // the Ancients answer only from the second cycle of lands
     const out = [];
     for (let i = 0; i < k; i++) {
@@ -223,7 +224,7 @@
       case 'altar': return this.makeEventPoi('altar');
       case 'moneylender': return this.makeEventPoi('moneylender');
       case 'sanctuary': {
-        for (const u of run.roster) { this.sim.mend(u, 0.5); if (u.affl.length) { u.affl.shift(); this.sim.recalc(u); } if (!u.noRegen) u.hp = u.maxHp; }
+        for (const u of run.roster) { this.sim.mend(u, 0.5); if (u.affl.length) { u.affl.shift(); this.sim.recalc(u); } u.hp = u.maxHp; }
         return { type, relics: this.randomRelic(null, 3), taken: false, sworn: this.lordOffers(), swornTaken: false };
       }
       default: return this.makeEventPoi(this.pickEvent());
@@ -358,22 +359,25 @@
       case 'bandage': {
         let b = target || null;
         if (!b) for (const u of run.roster) if (!b || u.scar > b.scar) b = u;
-        sim.mend(b, 1); if (this.state === 'poi' && !b.noRegen) b.hp = b.maxHp;
+        sim.mend(b, 1); if (this.state === 'poi') b.hp = b.maxHp;
         one = b;
         this.toast(b.name + ': scars mended', 'good');
         break;
       }
-      case 'kit': for (const u of run.roster) { sim.mend(u, 1); if (this.state === 'poi' && !u.noRegen) u.hp = u.maxHp; } this.toast('All scars mended', 'good'); break;
+      case 'kit': for (const u of run.roster) { sim.mend(u, 1); if (this.state === 'poi') u.hp = u.maxHp; } this.toast('All scars mended', 'good'); break;
       case 'elixir': {                                 // one soldier, every affliction: the one it was dropped on, or the strongest with any
         let b = target || null;
         if (!b) for (const u of run.roster) if (u.affl.length && (!b || stronger(u, b))) b = u;
         const gone = b.affl.splice(0).map(function (a) { return (G.AFFLICTIONS[a] || {}).name; }).filter(Boolean);
-        sim.recalc(b); if (this.state === 'poi' && !b.noRegen) b.hp = b.maxHp;
+        sim.recalc(b); if (this.state === 'poi') b.hp = b.maxHp;
         one = b;
         this.toast(b.name + ': ' + (gone.length ? gone.join(', ') : 'afflictions') + ' lifted', 'good');
         break;
       }
-      case 'purity': for (const u of run.roster) if (u.affl.length) { u.affl.shift(); sim.recalc(u); if (this.state === 'poi' && !u.noRegen) u.hp = u.maxHp; } break;
+      case 'purity':                                   // every soldier, every affliction
+        for (const u of run.roster) if (u.affl.length) { u.affl.length = 0; sim.recalc(u); if (this.state === 'poi') u.hp = u.maxHp; }
+        this.toast('All afflictions lifted', 'good');
+        break;
     }
     run.cons[id]--; if (run.cons[id] <= 0) delete run.cons[id];
     this.syncSlots();
@@ -444,18 +448,18 @@
   // three of the lord's rarity. The first land's lord sends a Common, the next an Uncommon, then a Rare, an Epic, a
   // Legendary (the fifth and sixth lands' lords alike) and from the seventh an Ancient. Until the eighth they come from
   // the cheapest 40% of that rarity (any costing the same as the dearest of those come too); from the eighth any Ancient
-  // may answer. A Royal Charter: four to choose from, out of the whole of the rarity.
+  // may answer.
   G.LORD_TIER = [1, 1, 2, 3, 4, 5, 5, 6];
   P.lordPool = function (lords) {
     const tier = G.LORD_TIER[Math.max(1, Math.min(lords, 7))];
     const ids = G.RECRUITABLE.filter(id => G.UNITS[id].tier === tier).sort((a, b) => G.UNITS[a].cost - G.UNITS[b].cost);
-    if (lords >= 8 || this.hasRelic('royal_charter')) return ids;
+    if (lords >= 8) return ids;
     const top = G.UNITS[ids[Math.min(ids.length, Math.max(BAL.LORD_PICK, Math.floor(ids.length * BAL.LORD_CHEAP))) - 1]].cost;
     return ids.filter(id => G.UNITS[id].cost <= top);
   };
   P.lordOffers = function () {
-    const pool = this.lordPool(this.run.bosses), n = BAL.LORD_PICK + (this.hasRelic('royal_charter') ? 1 : 0);
-    return this.run.rng.sample(pool, Math.min(n, pool.length));
+    const pool = this.lordPool(this.run.bosses);
+    return this.run.rng.sample(pool, Math.min(BAL.LORD_PICK, pool.length));
   };
   P.takeSworn = function (poi, i) {
     if (!poi.taken || !poi.sworn || poi.swornTaken || !poi.sworn[i]) return false;
@@ -485,7 +489,7 @@
 
   // ================================================================ arrival / departure flow
   P.healUp = function () {
-    for (const u of this.sim.units) if (u.team === 0 && !u.dead && !u.noRegen) u.hp = u.maxHp;
+    for (const u of this.sim.units) if (u.team === 0 && !u.dead) u.hp = u.maxHp;
   };
   P.relicMatured = function (r) {
     const d = G.RELICS[r.id];
@@ -554,8 +558,8 @@
       sim.recalcTeam();
     } else {
       this.panels.push(this.makePoi(leg.road.poi));
-      if (leg.road.poi === 'healer') { for (const u of run.roster) { sim.mend(u, 0.4); u.affl.length = 0; sim.recalc(u); if (!u.noRegen) u.hp = u.maxHp; } sim.emit({ t: 'sitefx', c: '#fff0a0', s: '\u271A', big: 1 }); }
-      else if (leg.road.poi === 'camp') { for (const u of run.roster) { sim.mend(u, 0.2); if (!u.noRegen) u.hp = u.maxHp; } sim.emit({ t: 'sitefx', c: '#7dfa8a', s: '\u271A' }); }
+      if (leg.road.poi === 'healer') { for (const u of run.roster) { sim.mend(u, 0.4); u.affl.length = 0; sim.recalc(u); u.hp = u.maxHp; } sim.emit({ t: 'sitefx', c: '#fff0a0', s: '\u271A', big: 1 }); }
+      else if (leg.road.poi === 'camp') { for (const u of run.roster) { sim.mend(u, 0.2); u.hp = u.maxHp; } sim.emit({ t: 'sitefx', c: '#7dfa8a', s: '\u271A' }); }
     }
     run.lastPoi = [leg.road.poi];
     this.fire('poi');
@@ -593,7 +597,7 @@
     let sum = 0;
     for (const g of w.groups) for (const s of g.units) sum += G.ENEMIES[s.type].cost * (s.champ ? BAL.CHAMP_COST : 1);
     leg.goldPer = BAL.gold(n) * (f.gold || 0.35) / Math.max(1, sum);
-    sim.marchOn = false; sim.rangeMul = 1;
+    sim.marchOn = false;
     this.state = 'march';
     this.fire('leg', leg);
   };

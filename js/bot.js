@@ -72,8 +72,9 @@
       for (const u of ro) { if (u.scar > worst) worst = u.scar; sum += u.scar; affl += u.affl.length; if (u.affl.length) sick++; }
       if (sum / ro.length >= 0.14 && this.use('kit')) return true;     // the kit mends everyone fully: a bandage first would be wasted
       if (worst >= (this.skill >= 2 ? 0.22 : 0.28) && this.use('bandage')) return true;
-      if (sick >= 3 && this.use('purity')) return true;
+      if (sick >= 2 && this.use('purity')) return true;     // the scroll cures everyone of everything: worth it from two afflicted soldiers
       if (affl >= 1 && this.use('elixir')) return true;
+      if (affl >= 2 && this.use('purity')) return true;     // one soldier with several, and no elixir to hand
       return false;
     }
     lull() {

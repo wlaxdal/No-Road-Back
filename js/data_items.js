@@ -10,7 +10,6 @@
     cursed: { name: 'Cursed', desc: 'Takes +20% damage', taken: 1.2 },
     venom: { name: 'Envenomed', desc: '-20% attack speed', mod: { as: -0.2 } },
     drained: { name: 'Soul-Drained', desc: '-15% max health', mod: { hp: -0.15 } },
-    seared: { name: 'Seared', desc: 'Does not recover health between battles', noRegen: true },
     frostbite: { name: 'Frostbite', desc: '-25% move speed, -10% attack speed', mod: { speed: -0.25, as: -0.1 } },
     hexed: { name: 'Hexed', desc: '+50% ability cooldowns', mod: { acd: 0.5 } },
     shaken: { name: 'Shaken', desc: '-10% attack damage, takes +10% damage', mod: { dmg: -0.1 }, taken: 1.1 },
@@ -63,7 +62,7 @@
   cons('bandage', { name: 'Bandages', use: 'camp', price: 26, w: 10, tag: 'Mend', target: true, desc: 'Fully mends one soldier\'s scars: the one you drop it on, or your most scarred.' });
   cons('kit', { name: 'Surgeon\'s Kit', use: 'camp', price: 120, w: 5, tag: 'Mend', desc: 'Fully mends every soldier\'s scars.' });
   cons('elixir', { name: 'Elixir of Purity', use: 'camp', price: 26, w: 8, tag: 'Cure', target: true, desc: 'Lifts every affliction from one soldier: the one you drop it on, or your strongest afflicted soldier.' });
-  cons('purity', { name: 'Scroll of Purity', use: 'camp', price: 38, w: 6, tag: 'Cure', desc: 'Lifts one affliction from every soldier.' });
+  cons('purity', { name: 'Scroll of Purity', use: 'camp', price: 48, w: 6, tag: 'Cure', desc: 'Lifts every affliction from every soldier.' });
   // the same, said as briefly as it can be: the picture beside its name, then who it works on, what it does and for how
   // long. An item's card (in a shop, in the backpack) says only this, and its price where it is for sale.
   const FX = {
@@ -74,7 +73,7 @@
     salts: ['cross', 'All downed rise at 40% health'],
     fireflask: ['flame', 'All attacks burn 25%/s for 12s'], frostbomb: ['snow', 'All attacks slow 40% for 12s'],
     thunder: ['bolt', 'All foes stunned for 3s'], holywater: ['skull', 'Undead and demons -28% health, stunned for 2s'],
-    bandage: ['cross', 'One scars -100%'], kit: ['cross', 'All scars -100%'], elixir: ['cross', 'One cured of all afflictions'], purity: ['cross', 'All -1 affliction'],
+    bandage: ['cross', 'One scars -100%'], kit: ['cross', 'All scars -100%'], elixir: ['cross', 'One cured of all afflictions'], purity: ['cross', 'All cured of all afflictions'],
   };
   for (const id in C) { const f = FX[id]; if (!f) throw new Error('item without a card line: ' + id); C[id].ico = f[0]; C[id].fx = f[1]; }
   // what an item is for - this is what its colour in the backpack and in shops says
@@ -102,7 +101,7 @@
   relic('fletchers_kit', { name: 'Fletcher\'s Kit', desc: 'Ranged soldiers deal +15% attack damage.', mod: { dmg: 0.15 }, cond: 'ranged' });
   relic('tower_shields', { name: 'Headsman\'s Axe', desc: 'Soldiers deal +30% damage to enemies below 35% health.', mod: { exec: 0.3 } });
   relic('field_surgeon', { name: 'Charm of the Few', desc: 'Soldiers deal +15% damage while enemies on the field outnumber them.', g: { few: 0.15 } });
-  relic('royal_charter', { name: 'Royal Charter', desc: 'Lords offer 4 soldiers to choose from, out of the whole of their rarity.' });      // see lordOffers
+  relic('royal_charter', { name: 'Royal Charter', desc: 'Soldiers for hire are rarer, as if 6 roads farther north.' });      // see rollOffers
   relic('muster_roll', { name: 'Old Muster Roll', desc: '+3% attack damage for each other soldier of the same kind in the squad (max +15%).', g: { kin: 0.03 } });
   relic('tax_ledger', { name: 'Tax Ledger', desc: '+25% gold from all sources.', g: { gold: 0.25 }, coin: 1 });
   relic('banner_valor', { name: 'Sanguine Edge', desc: 'Melee attacks heal 8% of the damage dealt.', mod: { ls: 0.08 }, cond: 'melee' });
