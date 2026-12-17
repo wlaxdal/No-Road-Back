@@ -13,6 +13,7 @@
     sp1: S('<path d="M9 5l7 7-7 7"/>', 3),
     sp2: S('<path d="M5.5 5l7 7-7 7M12.5 5l7 7-7 7"/>', 3),
     sp3: S('<path d="M2.5 5.5l6 6.5-6 6.5M9 5.5l6 6.5-6 6.5M15.5 5.5l6 6.5-6 6.5"/>', 2.8),
+    slow: S('<path d="M15 5l-7 7 7 7"/>', 3),      // the slower button: one chevron back
     // a rolled letter: the menu, and the dispatches behind it
     scroll: '<path fill-rule="evenodd" d="M6.2 5.8h11.6v12.4H6.2zM8.7 8.9h6.6v1.5H8.7zm0 2.8h6.6v1.5H8.7zm0 2.8h4.2v1.5H8.7z"/><rect x="3.4" y="2.8" width="17.2" height="4.4" rx="2.2"/><rect x="3.4" y="16.8" width="17.2" height="4.4" rx="2.2"/>',
     meter: '<rect x="3.4" y="11.5" width="4.6" height="9.5" rx="1.1"/><rect x="9.7" y="3.5" width="4.6" height="17.5" rx="1.1"/><rect x="16" y="7.5" width="4.6" height="13.5" rx="1.1"/>',
@@ -47,13 +48,14 @@
     dagger: '<path d="M11 1.8h2l.6 11.4h-3.2zM6.5 13.2h11v1.9h-11zM10.9 15.1h2.2v4.4h-2.2z"/><circle cx="12" cy="20.6" r="1.6"/>',
     // a unit's card: a boot for speed, a spark for spell power
     boot: '<path d="M7 2.5h6.2v9.3l5.6 2.2a3 3 0 0 1 1.9 2.8V19H6.2A3.2 3.2 0 0 1 3 15.8v-.6c0-.8.4-1.5 1.1-1.9L7 12V2.5z"/><path d="M3 20.4h17.7V22H3z"/>',
+    egg: '<path d="M12 2.4c-3.9 0-7.1 6.2-7.1 11 0 4.3 3.1 7.6 7.1 7.6s7.1-3.3 7.1-7.6c0-4.8-3.2-11-7.1-11z"/><path d="M7.4 12.6l2.3-1.6 1.8 2 2.1-2.4 1.9 1.9 1.8-1.2" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.3" stroke-linejoin="round"/><ellipse cx="9.6" cy="7.6" rx="1.3" ry="2" fill="#fff" fill-opacity=".45"/>',      // a summons: the token that calls one
     spark: '<path d="M11 3c.6 5.2 2.5 7.6 8.6 9.2-6.1 1.6-8 4-8.6 9.3-.6-5.3-2.5-7.7-8.6-9.3C8.5 10.6 10.4 8.2 11 3z"/><path d="M19.2 1.6l.6 2.2 2.2.6-2.2.6-.6 2.2-.6-2.2-2.2-.6 2.2-.6z"/>',
     // the four corners of a screen: full screen
     full: S('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>', 2.4),
   };
   // the colours the item texts give their little pictures (see data_items FX)
   const TINT = { heart: '#f08a7a', swords: '#f2b26a', shield: '#8fc2f2', bolt: '#f3d35a', snow: '#a9dcff', cross: '#9ad36f', flame: '#ff9a4a', hourglass: '#d2bd8e', skull: '#e8e0d0', star: '#f3c652',
-    leaf: '#9ad36f', coin: '#f0c860', drop: '#ff8a80', moon: '#b8c8f0', broken: '#c890ff', spark: '#c8a8ff', lock: '#9ae07a' };
+    leaf: '#9ad36f', coin: '#f0c860', drop: '#ff8a80', moon: '#b8c8f0', broken: '#c890ff', spark: '#c8a8ff', lock: '#9ae07a', egg: '#f4d9a8' };
   G.ICONS = P; G.ICON_TINT = TINT;
   G.icon = function (name, cls, col) {
     return '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true"' + (col ? ' style="color:' + col + '"' : '') + '>' + (P[name] || P.question) + '</svg>';

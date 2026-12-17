@@ -1106,9 +1106,9 @@
       else { ctx.fillStyle = lifted ? 'rgba(0,0,0,0.17)' : 'rgba(0,0,0,0.24)'; ctx.beginPath(); ctx.ellipse(u.x + r * 0.16, u.y + r * 0.26, r * (lifted ? 0.86 : 1.02), r * (lifted ? 0.8 : 0.96), 0, 0, TAU); ctx.fill(); }
       if (!down && u.team !== 0) {                                  // foes: a dark ring; gold and spiked for a champion, red for the lord of the land
         const boss = u.def.boss, champ = !!u.champ;
-        ctx.strokeStyle = boss ? 'rgba(255,70,50,0.85)' : champ ? 'rgba(255,208,64,0.9)' : 'rgba(205,44,32,0.72)'; ctx.lineWidth = boss ? 2.6 : champ ? 2.2 : 1.5;
+        ctx.strokeStyle = boss ? 'rgba(255,70,50,0.85)' : champ ? 'rgba(255,208,64,0.9)' : 'rgba(205,44,32,0.72)'; ctx.lineWidth = boss ? 3.4 : champ ? 2.9 : 2;
         ctx.beginPath(); ctx.arc(u.x, u.y, r * 1.16, 0, TAU); ctx.stroke();
-        if (champ || boss) { ctx.fillStyle = ctx.strokeStyle; const n = boss ? 12 : 8; for (let i = 0; i < n; i++) { const a = i * TAU / n + t * 0.3, c = Math.cos(a), sn = Math.sin(a), r0 = r * 1.16, r1 = r0 + (boss ? 6 : 4.5); ctx.beginPath(); ctx.moveTo(u.x + Math.cos(a - 0.09) * r0, u.y + Math.sin(a - 0.09) * r0); ctx.lineTo(u.x + c * r1, u.y + sn * r1); ctx.lineTo(u.x + Math.cos(a + 0.09) * r0, u.y + Math.sin(a + 0.09) * r0); ctx.fill(); } }
+        if (champ || boss) { ctx.fillStyle = ctx.strokeStyle; const n = boss ? 12 : 8; for (let i = 0; i < n; i++) { const a = i * TAU / n + t * 0.3, c = Math.cos(a), sn = Math.sin(a), r0 = r * 1.16, r1 = r0 + (boss ? 9 : 7); ctx.beginPath(); ctx.moveTo(u.x + Math.cos(a - 0.09) * r0, u.y + Math.sin(a - 0.09) * r0); ctx.lineTo(u.x + c * r1, u.y + sn * r1); ctx.lineTo(u.x + Math.cos(a + 0.09) * r0, u.y + Math.sin(a + 0.09) * r0); ctx.fill(); } }
       }
     }
     ctx.save();
@@ -1268,7 +1268,7 @@
     const d = G.UNITS && G.UNITS[defId];
     if (!d || !KITS[defId] || typeof document === 'undefined') return '';
     const c = document.createElement('canvas'), q = 2; c.width = c.height = px * q;
-    const ctx = c.getContext('2d'), big = d.r > 16, sc = px * q / (big ? 52 : 34) * (10 / d.r);
+    const ctx = c.getContext('2d'), big = d.r > 24, sc = px * q / (big ? 52 : 34) * (10 / d.r);      // a big body is drawn smaller in its frame
     ctx.translate(px * q / 2, px * q / 2 + px * q * 0.06); ctx.scale(sc, sc);
     draw(ctx, { id: 2, def: d, team: 0, x: 0, y: 0, r: d.r, face: -Math.PI / 2, anim: 0, atkT: 9, flash: 0, castA: 0, moving: false, target: null, forge: 0 }, { time: 0.4 }, null, 0, 0, false, true);
     return (icons[key] = c.toDataURL());
@@ -1295,5 +1295,9 @@
       ctx.restore(); ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
     },
     icon: icon, KITS: KITS, SUB: SUB,
+    // for the summons' bodies, drawn in js/sumfig.js: the table of creature shapes and the brushes they are drawn with
+    CUSTOM: CUSTOM,
+    lib: { TAU: TAU, OUT: OUT, mix: mix, lerp: lerp, clamp01: clamp01, easeOut: easeOut, smooth: smooth, ell: ell, line: line, limb: limb, poly: poly, glow: glow, flame: flame, wing: wing, quadruped: quadruped,
+      alpha: function () { return BASEA; } },
   };
 })(typeof window !== 'undefined' ? window : globalThis);

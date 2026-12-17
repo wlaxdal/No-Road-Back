@@ -4,13 +4,14 @@
   const G = root.G;
   const U = G.util, CFG = G.CFG, BAL = G.BAL;
   const P = G.Game.prototype;
-  const ORDER = [3, 4, 2, 5, 1, 6, 0, 7];        // the eight columns, from the middle outwards
+  const MIDC = (CFG.COLS - 1) / 2;                 // the middle column (there are seven)
+  const ORDER = (function () { const o = [MIDC]; for (let d = 1; d <= MIDC; d++) o.push(MIDC - d, MIDC + d); return o; })();   // the columns, from the middle outwards
 
   // ================================================================ formations
   function row(r, cols) { return (cols || ORDER).map(c => [c, r]); }
-  // posts written as [d, r]: the pair of posts d steps out from the middle (0 = the two centre posts, 3 = the two ends) in rank r
-  function pair(list) { const o = []; for (const s of list) o.push([3 - s[0], s[1]], [4 + s[0], s[1]]); return o; }
-  // where each kind of soldier first stands, in order of preference: eight posts across, three ranks deep (rank 0 leads)
+  // posts written as [d, r]: the posts d steps out from the middle on either side (0 = the centre post, 3 = the two ends) in rank r
+  function pair(list) { const o = []; for (const s of list) { if (s[0] === 0) o.push([MIDC, s[1]]); else o.push([MIDC - s[0], s[1]], [MIDC + s[0], s[1]]); } return o; }
+  // where each kind of soldier first stands, in order of preference: seven posts across, three ranks deep (rank 0 leads)
   function firstPosts() {
     const front = row(0).concat(row(1));
     const back = row(2).concat(row(1).reverse());
@@ -162,10 +163,14 @@
     }));
   };
 
+  // how often each rarity (1-6) comes up n roads north: soldiers for hire, and summons
+  P.tierWeights = function (n) {
+    return [0, Math.max(8, 70 - 3 * n), Math.min(40, 24 + n * 0.8), Math.min(36, 1 + n * 1.7), n < 8 ? 0 : Math.min(24, (n - 7) * 1.5), n < 15 ? 0 : Math.min(11, (n - 14) * 0.6), this.run.cycle >= 1 ? 5 + 3 * this.run.cycle : 0];
+  };
   // soldiers for hire: rarer the farther north (with a Royal Charter, as if six roads farther still)
   P.rollOffers = function (k) {
     const rng = this.run.rng, n = this.run.legsDone + (this.hasRelic('royal_charter') ? 6 : 0);
-    const tw = [0, Math.max(8, 70 - 3 * n), Math.min(40, 24 + n * 0.8), Math.min(36, 1 + n * 1.7), n < 8 ? 0 : Math.min(24, (n - 7) * 1.5), n < 15 ? 0 : Math.min(11, (n - 14) * 0.6), this.run.cycle >= 1 ? 5 + 3 * this.run.cycle : 0];      // the Ancients answer only from the second cycle of lands
+    const tw = this.tierWeights(n);      // the Ancients answer only from the second cycle of lands
     const out = [];
     for (let i = 0; i < k; i++) {
       const tier = rng.weighted([1, 2, 3, 4, 5, 6], t => tw[t]);
@@ -211,7 +216,59 @@
   P.makePoi = function (type) {
     const p = this.makePoi0(type);
     if (p && G.RELIC_SHOPS[type]) p.relicShelf = this.relicOffers(4, G.RELIC_SHOPS[type]);
+    if (p && G.CALL_SHOPS[type]) p.callShelf = this.callOffers(4);
     return p;
+  };
+
+  // ================================================================ summons: called up for one battle
+  // Four stops lay out summons (G.CALL_SHOPS): four tokens, each the thing that calls one up (an egg, a feather, a
+  // shell...), as rare as soldiers for hire are that far north, and no second look. One may be bought each visit, for
+  // about what a relic costs there (a little more for a rare one, a little less for a common one). A token waits in a
+  // summons slot - one at first, a second once three lords have fallen, a third after six - until it is used in a
+  // battle: the summons fights beside the squad, with the squad's relics and boons, and departs when the battle is over.
+  G.CALL_SHOPS = { shrine: 1, healer: 1, altar: 1, moneylender: 1 };
+  P.callSlots = function () { const b = this.run.bosses || 0; return 1 + (b >= 3 ? 1 : 0) + (b >= 6 ? 1 : 0); };
+  P.callOffers = function (k) {
+    const run = this.run, rng = run.rng, n = run.legsDone, tw = this.tierWeights(n);
+    let sw = 0, st = 0;
+    for (let t = 1; t <= 6; t++) { sw += tw[t]; st += t * tw[t]; }
+    const mid = st / sw, base = this.relicBase(n), out = [];
+    for (let i = 0; i < k; i++) {
+      const tier = rng.weighted([1, 2, 3, 4, 5, 6], t => tw[t]);
+      const all = G.SUMMONS.filter(id => G.UNITS[id].tier === tier && !out.some(o => o.id === id));
+      const fresh = all.filter(id => !out.some(o => G.UNITS[o.id].sum === G.UNITS[id].sum));      // four different kinds, where it can
+      const id = rng.pick(fresh.length ? fresh : all.length ? all : G.SUMMONS.filter(x => G.UNITS[x].tier === tier));
+      const rare = Math.max(0.85, Math.min(1.3, 1 + 0.1 * (tier - mid)));
+      out.push({ id, price: Math.round(base * rare * rng.range(0.93, 1.07)), sold: false });
+    }
+    return out;
+  };
+  P.callBought = function (poi) { return !!(poi && poi.callShelf && poi.callShelf.some(o => o.sold)); };      // this visit's one summons
+  P.buyCall = function (poi, i) {
+    const o = poi && poi.callShelf && poi.callShelf[i], run = this.run;
+    if (!o || o.sold) return 'sold';
+    if (this.callBought(poi)) return 'one';
+    if ((run.calls || []).length >= this.callSlots()) return 'slots';
+    if (run.gold < o.price) return 'gold';
+    run.gold -= o.price; o.sold = true;
+    (run.calls || (run.calls = [])).push(o.id);
+    return true;
+  };
+  // why a summons cannot be called up now ('' when it can): only in a battle
+  P.callBlock = function () { return this.state === 'march' && this.sim.combat ? '' : 'calm'; };
+  // call up the summons in slot i: at (x, y) on the field when it was dragged there, else in the middle of the view
+  P.callUp = function (i, x, y) {
+    const run = this.run, id = run.calls && run.calls[i], sim = this.sim;
+    if (!id || !G.UNITS[id]) return 'none';
+    const b = this.callBlock();
+    if (b) return b;
+    if (x === undefined || x === null) { const c = sim.viewMid(); x = c.x; y = c.y; }
+    const p = sim.freeSpot(x, y, G.UNITS[id].r);
+    run.calls.splice(i, 1);
+    run.callsUsed = (run.callsUsed || 0) + 1;
+    const u = sim.addCalled(id, p.x, p.y);
+    this.fire('call', u);
+    return true;
   };
   P.makePoi0 = function (type) {
     const run = this.run, rng = run.rng, n = run.legsDone;
@@ -382,7 +439,7 @@
     run.cons[id]--; if (run.cons[id] <= 0) delete run.cons[id];
     this.syncSlots();
     run.itemsUsed = (run.itemsUsed || 0) + 1;
-    sim.emit(one ? { t: 'item', k: id, x: one.x, y: one.y - 20, battle: false, one: one.id } : { t: 'item', k: id, x: an.x, y: an.y - 20, battle: c.use === 'battle' });
+    sim.emit(one ? { t: 'item', k: id, x: one.x, y: one.y - one.r - 8, battle: false, one: one.id } : { t: 'item', k: id, x: an.x, y: an.y - 20, battle: c.use === 'battle' });
     this.fire('item', id);
     if (this.state === 'poi') this.save();
     return true;
@@ -444,7 +501,7 @@
     poi.taken = true; this.addRelic(poi.relics[i]);
     return true;
   };
-  // A lord slain: one more place in the squad (see arrive) and, once its relic is chosen, a soldier to fill it: one of
+  // A lord slain: one more place in the squad, two for the 4th to 6th (see arrive) and, once its relic is chosen, a soldier to fill one: one of
   // three of the lord's rarity. The first land's lord sends a Common, the next an Uncommon, then a Rare, an Epic, a
   // Legendary (the fifth and sixth lands' lords alike) and from the seventh an Ancient. Until the eighth they come from
   // the cheapest 40% of that rarity (any costing the same as the dearest of those come too); from the eighth any Ancient
@@ -514,6 +571,7 @@
     const shop = !leg.skirmish && !leg.isBoss && !!leg.road && !!G.HIRES[leg.road.poi];
     this.muster = shop ? { type: 'recruit', n: BAL.MUSTER, offers: this.musterOffers(), rerolls: 0 } : null;
     for (const u of sim.units) if (u.summon && u.life > 0) u.dead = true;
+    for (const u of sim.units) if (u.called && !u.dead) sim.kill(u, null, true);      // a summons never follows the column to a stop
     sim.units = sim.units.filter(u => !u.dead);
     this.state = 'poi';
     if (leg.skirmish) { this.healUp(); this.fire('poi'); this.save(); return; }
@@ -549,8 +607,9 @@
     this.healUp();
     if (leg.isBoss) {
       run.bosses++; run.biome++; run.cycle = Math.floor(run.biome / G.BIOMES.length);
-      run.cap = Math.min(BAL.MAX_CAP, run.cap + BAL.LORD_PLACE);      // every lord slain: one more place in the squad
-      this.toast('+' + BAL.LORD_PLACE + ' squad place', 'gold');
+      const was = run.cap;      // every lord slain: one more place in the squad, two for the fourth, fifth and sixth
+      run.cap = Math.min(BAL.MAX_CAP, run.cap + (BAL.LORD_PLACE[run.bosses - 1] || 1));
+      if (run.cap > was) this.toast('+' + (run.cap - was) + ' squad place' + (run.cap - was > 1 ? 's' : ''), 'gold');
       const levy = run.relics.find(r => r.id === 'conq_levy');
       if (levy && (levy.k || 0) < 3) { levy.k = (levy.k || 0) + 1; this.refreshRelics(); this.toast('Conqueror\'s Levy: +8% attack speed', 'gold'); }
       this.panels.push(this.makePoi('sanctuary'));      // after a pact's prize, if one is due: nothing waits behind the sanctuary
@@ -617,7 +676,7 @@
   P.serialize = function () {
     const run = this.run, o = {};
     for (const k in run) if (k !== 'rng' && k !== 'roster') o[k] = run[k];
-    return { v: G.SAVE_V, run: o, rs: run.rng.s, cs: G.rng.s, roster: run.roster.map(packUnit), panels: this.panels, muster: this.muster || null, roads: this.roads, fight: this.fight, scroll: this.sim.scroll, spread: this.sim.spread, wid: this.waveId, grid: 8 };
+    return { v: G.SAVE_V, run: o, rs: run.rng.s, cs: G.rng.s, roster: run.roster.map(packUnit), panels: this.panels, muster: this.muster || null, roads: this.roads, fight: this.fight, scroll: this.sim.scroll, spread: this.sim.spread, wid: this.waveId, grid: 7 };
   };
   // storage may be missing (headless) or blocked (private mode, sandboxed frames): never let it throw
   function store() { try { return typeof localStorage !== 'undefined' && localStorage ? localStorage : null; } catch (e) { return null; } }
@@ -637,6 +696,7 @@
     this.sim = new G.Sim(this);
     this.sim.scroll = s.scroll || 0; this.sim.spread = 1;
     if (!run.cons) run.cons = {};
+    run.calls = (run.calls || []).filter(id => G.UNITS[id] && G.UNITS[id].called);      // the summons tokens carried (a save from before them has none)
     for (const id in run.cons) if (!G.CONSUMABLES[id]) delete run.cons[id];             // items retired since the save was made (the forge's supplies)
     delete run.stage;
     // stops retired since the save was made: the forge became the trading post, and a Monster Lair passed is something on the road
@@ -648,7 +708,7 @@
     this.waveId = s.wid || 0; this.obsChunk = null;
     this.refreshRelics();
     for (const p of s.roster) { const u = this.sim.addPlayer(p.type, p); run.roster.push(u); }
-    if (s.grid !== 8) this.formUp();   // a save from an older grid: form up afresh
+    if (s.grid !== 7) this.formUp();   // a save from an older grid (eight across, five deep): form up afresh
     this.updateFrontRow(); this.sim.recalcTeam();
     for (const u of run.roster) u.hp = u.maxHp;
     this.snapToSlots();
@@ -663,6 +723,7 @@
       if (p.cons) p.cons = p.cons.filter(o => G.CONSUMABLES[o.id]);
       if (p.relic) { if (G.RELIC_SHOPS[p.ev] && !p.relicShelf && G.RELICS[p.relic.id]) p.relicShelf = [p.relic]; delete p.relic; }     // a save from when most stops sold a relic
       if (p.relicShelf) p.relicShelf = p.relicShelf.filter(o => G.RELICS[o.id]);
+      if (p.callShelf) p.callShelf = p.callShelf.filter(o => G.UNITS[o.id] && G.UNITS[o.id].called);
       if (p.relics) p.relics = p.relics.filter(id => G.RELICS[id]);
       if (p.options) p.options = p.options.filter(o => o.kind !== 'relic' || G.RELICS[o.id]);
     }

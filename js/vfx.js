@@ -30,11 +30,12 @@
   // ---------------- making particles ----------------
   let P = null, LR = null;
   function add(o) { o.max = o.life; P.push(o); return o; }
+  function hexRgb(h) { const n = parseInt(h.slice(1), 16); return ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255); }
   function burst(n, x, y, s0, s1, fn) { for (let i = 0; i < n; i++) { const a = rnd() * TAU, s = s0 + rnd() * (s1 - s0); fn(Math.cos(a) * s, Math.sin(a) * s, a, i); } }
 
   function boom(R, x, y, r, kind) {
-    const B = BOOM[kind] || BOOM.blast, st = B[0], n = Math.max(4, Math.min(16, Math.round(r / 7))), big = r > 80;
-    if (big) R.shake = Math.max(R.shake, Math.min(10, r / 14));
+    const B = BOOM[kind] || BOOM.blast, st = B[0], n = Math.max(4, Math.min(16, Math.round(r / 10.5))), big = r > 120;      // blasts are half as big again as the bodies: so are these marks
+    if (big) R.shake = Math.max(R.shake, Math.min(10, r / 21));
     if (kind === 'blizzard' || kind === 'vent') burst(kind === 'vent' ? 8 : 12, x, y, r * 0.6, r * 1.6, function (vx, vy) { add({ k: 'debris', x, y, vx, vy, h: 3, vh: 110 + rnd() * 140, life: 1, c: kind === 'vent' ? (rnd() < 0.4 ? '#ff7a20' : '#2a1c18') : '#f4f9fc', s: 2.6 + rnd() * 3 }); });
     if (B[4]) add({ k: 'scorch', g: 1, x, y, r: r * 0.8, life: 6, c: B[4], seed: rnd() * 100 });
     if (st === 'void') {
@@ -352,12 +353,13 @@
       }
       case 'down':
         add({ k: 'shock', x: e.x, y: e.y, r0: e.r, r1: e.r + 26, life: 0.5, c: '#ff5a4a', w: 3 });
-        burst(5, e.x, e.y, 20, 60, function (vx, vy) { add({ k: 'smoke', x: e.x, y: e.y + e.r * 0.5, vx, vy: vy * 0.5, life: 0.5 + rnd() * 0.3, r: 5 + rnd() * 4, c: '150,134,110', a: 0.4 }); });
+        burst(5, e.x, e.y, 30, 90, function (vx, vy) { add({ k: 'smoke', x: e.x, y: e.y + e.r * 0.5, vx, vy: vy * 0.5, life: 0.5 + rnd() * 0.3, r: 7 + rnd() * 6, c: '150,134,110', a: 0.4 }); });
         add({ k: 'text', x: e.x, y: e.y - e.r - 6, vy: -18, life: 1.2, s: 'DOWN', c: '#ff5a4a', size: 12 });
         return true;
       case 'revive':
-        add({ k: 'pillar', x: e.x, y: e.y, w: 30, h: 190, life: 0.7, c: '255,246,192' }); add({ k: 'ring', x: e.x, y: e.y, r0: 34, r1: 6, life: 0.5, c: '#fff6c0', w: 3 });
-        for (let i = 0; i < 7; i++) add({ k: 'sparkle', x: e.x + (rnd() - 0.5) * 26, y: e.y + (rnd() - 0.5) * 20, vx: 0, vy: -40 - rnd() * 50, life: 0.6 + rnd() * 0.5, c: '#fff6c0', s: 3 + rnd() * 3 });
+        { const er = e.r || 20;
+          add({ k: 'pillar', x: e.x, y: e.y, w: er * 1.5, h: 190 + er * 2, life: 0.7, c: '255,246,192' }); add({ k: 'ring', x: e.x, y: e.y, r0: er + 24, r1: er * 0.3, life: 0.5, c: '#fff6c0', w: 3 });
+          for (let i = 0; i < 7; i++) add({ k: 'sparkle', x: e.x + (rnd() - 0.5) * er * 1.3, y: e.y + (rnd() - 0.5) * er, vx: 0, vy: -40 - rnd() * 50, life: 0.6 + rnd() * 0.5, c: '#fff6c0', s: 3 + rnd() * 3 }); }
         return true;
       case 'ring':
         add({ k: 'shock', x: e.x, y: e.y, r0: 8, r1: e.r, life: 0.45, c: e.c, w: e.q ? 2 : 4, fill: e.q ? 0 : 0.1 });
@@ -384,7 +386,7 @@
         for (let i = 0; i < 3; i++) { const a = rnd() * TAU; add({ k: 'dot', x: e.x2, y: e.y2 - 4, vx: Math.cos(a) * 110, vy: Math.sin(a) * 110, life: 0.22, c: '#e8f2ff', r: 1.6 }); }
         return true;
       }
-      case 'slash': add({ k: 'slashfx', x: e.x, y: e.y - 4, x2: e.x2, y2: e.y2 - 4, life: 0.22 }); add({ k: 'crescent', x: e.x2, y: e.y2, ang: Math.atan2(e.y2 - e.y, e.x2 - e.x) - 1.2, r: 16, life: 0.2, c: '#ffffff' }); return true;
+      case 'slash': add({ k: 'slashfx', x: e.x, y: e.y - 4, x2: e.x2, y2: e.y2 - 4, life: 0.22 }); add({ k: 'crescent', x: e.x2, y: e.y2, ang: Math.atan2(e.y2 - e.y, e.x2 - e.x) - 1.2, r: 24, life: 0.2, c: '#ffffff' }); return true;
       case 'beamfire': {
         const c = e.k === 'ice' ? '#bfeaff' : e.k === 'void' ? '#c080ff' : '#e8a0ff';
         add({ k: 'beamfx', x: e.x, y: e.y, x2: e.x2, y2: e.y2, life: 0.4, c, w: e.w, heavy: 1 });
@@ -398,14 +400,35 @@
         add({ k: 'ring', x: e.x, y: e.y, r0: 20, r1: 2, life: 0.25, c: '#b8a0ff', w: 2.4 }); add({ k: 'pillar', x: e.x, y: e.y, w: 10, h: 70, life: 0.25, c: '200,180,255' });
         for (let i = 0; i < 4; i++) add({ k: 'sparkle', x: e.x + (rnd() - 0.5) * 20, y: e.y + (rnd() - 0.5) * 20, vx: 0, vy: -20, life: 0.3 + rnd() * 0.2, c: '#d8c8ff', s: 3 });
         return true;
-      case 'poof': burst(5, e.x, e.y, 10, 40, function (vx, vy) { add({ k: 'smoke', x: e.x, y: e.y, vx, vy: vy - 10, life: 0.4 + rnd() * 0.3, r: 5 + rnd() * 4, c: '210,220,205', a: 0.5 }); }); return true;
+      case 'poof': { const er = e.r || 14; burst(5, e.x, e.y, er * 0.6, er * 2.4, function (vx, vy) { add({ k: 'smoke', x: e.x, y: e.y, vx, vy: vy - 10, life: 0.4 + rnd() * 0.3, r: er * 0.3 + rnd() * er * 0.25, c: '210,220,205', a: 0.5 }); }); } return true;
       case 'charge':
-        burst(5, e.x, e.y, 20, 70, function (vx, vy) { add({ k: 'smoke', x: e.x, y: e.y + 4, vx, vy: vy * 0.5, life: 0.4 + rnd() * 0.3, r: 5 + rnd() * 4, c: '190,170,140', a: 0.45 }); });
-        add({ k: 'shock', x: e.x, y: e.y, r0: 6, r1: 26, life: 0.3, c: '#e8d8b0', w: 2 });
+        burst(5, e.x, e.y, 30, 100, function (vx, vy) { add({ k: 'smoke', x: e.x, y: e.y + 4, vx, vy: vy * 0.5, life: 0.4 + rnd() * 0.3, r: 7 + rnd() * 6, c: '190,170,140', a: 0.45 }); });
+        add({ k: 'shock', x: e.x, y: e.y, r0: (e.r || 20) * 0.3, r1: (e.r || 20) + 16, life: 0.3, c: '#e8d8b0', w: 2.5 });
         return true;
       case 'cone': {
         add({ k: 'conefx', x: e.x, y: e.y, ang: e.ang, len: e.len, arc: e.arc, life: 0.45 });
-        for (let i = 0; i < 14; i++) { const a = e.ang + (rnd() * 2 - 1) * e.arc, s = e.len * (1.6 + rnd() * 1.4); add({ k: 'flame', x: e.x + Math.cos(a) * 10, y: e.y + Math.sin(a) * 10, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.35 + rnd() * 0.25, r: 6 + rnd() * 8, delay: rnd() * 0.12 }); }
+        for (let i = 0; i < 14; i++) { const a = e.ang + (rnd() * 2 - 1) * e.arc, s = e.len * (1.6 + rnd() * 1.4); add({ k: 'flame', x: e.x + Math.cos(a) * (e.r || 12) * 0.8, y: e.y + Math.sin(a) * (e.r || 12) * 0.8, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.35 + rnd() * 0.25, r: 6 + rnd() * 8, delay: rnd() * 0.12 }); }
+        return true;
+      }
+      case 'call': {        // a summons called up: its rune on the ground, a column of its rarity's light, and it takes shape inside
+        const c = G.TIERS[e.tier || 1].color, rgb = hexRgb(c), r = e.r || 24, t = e.tier || 1;
+        add({ k: 'glyph', g: 1, x: e.x, y: e.y, r: r * 1.8, life: 1.4, c });
+        add({ k: 'shock', g: 1, x: e.x, y: e.y, r0: r * 2.6, r1: r * 0.5, life: 0.45, c, w: 3 });
+        add({ k: 'pillar', x: e.x, y: e.y, w: r * 1.7, h: 260 + r * 2, life: 0.95, c: rgb });
+        add({ k: 'flash', x: e.x, y: e.y - r * 0.4, r: r * 1.15, life: 0.4, delay: 0.22, c: '#ffffff', grow: 0.9 });
+        add({ k: 'shock', x: e.x, y: e.y, r0: r * 0.6, r1: r * 2.8, life: 0.6, delay: 0.26, c, w: 3, fill: 0.14 });
+        if (t >= 4) add({ k: 'rays', x: e.x, y: e.y - r * 0.4, r: r * 2.2, n: 10, life: 0.7, delay: 0.24, c, spin: 1.2 });
+        for (let i = 0; i < 14 + t * 2; i++) { const a = rnd() * TAU, d = r * (0.5 + rnd() * 1.5); add({ k: 'sparkle', x: e.x + Math.cos(a) * d, y: e.y + Math.sin(a) * d * 0.8, vx: -Math.cos(a) * d * 1.3, vy: -Math.sin(a) * d * 1.1 - 40, life: 0.55 + rnd() * 0.45, delay: rnd() * 0.25, c: i % 3 ? c : '#ffffff', s: 3 + rnd() * 3 }); }
+        R.shake = Math.max(R.shake, 2 + t);
+        return true;
+      }
+      case 'depart': {      // a summons goes back where it came from: it pales and rises in motes of its rarity's light (quickly, with a flash, when it fell)
+        const c = G.TIERS[e.tier || 1].color, rgb = hexRgb(c), r = e.r || 24, fell = !!e.fell;
+        if (e.u) add({ k: 'ghostfig', u: e.u, x: e.x, y: e.y, life: fell ? 0.45 : 1.0, rise: fell ? 8 : 52 });
+        add({ k: 'pillar', x: e.x, y: e.y, w: r * (fell ? 1.1 : 1.4), h: 170 + r * 2, life: fell ? 0.5 : 1.0, delay: fell ? 0 : 0.25, c: rgb });
+        if (fell) add({ k: 'flash', x: e.x, y: e.y - r * 0.3, r: r, life: 0.25, c: '#ffffff', grow: 0.6 });
+        add({ k: 'glyph', g: 1, x: e.x, y: e.y, r: r * 1.5, life: fell ? 0.5 : 0.9, c });
+        for (let i = 0; i < (fell ? 12 : 20); i++) add({ k: 'sparkle', x: e.x + (rnd() - 0.5) * r * 1.7, y: e.y + (rnd() - 0.5) * r * 1.3, vx: (rnd() - 0.5) * (fell ? 120 : 30), vy: -50 - rnd() * 90, life: 0.6 + rnd() * 0.6, delay: rnd() * (fell ? 0.08 : 0.6), c: i % 3 ? c : '#ffffff', s: 2.5 + rnd() * 3 });
         return true;
       }
       case 'enrage':
@@ -514,6 +537,14 @@
         for (let i = 0; i < 3; i++) { ctx.globalAlpha = (0.3 + i * 0.1) * f; ctx.fillStyle = cols[i]; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.arc(p.x, p.y, L * (1 - i * 0.22), p.ang - p.arc * (1 - i * 0.25), p.ang + p.arc * (1 - i * 0.25)); ctx.closePath(); ctx.fill(); }
         ctx.globalAlpha = 1; break;
       }
+      case 'ghostfig': {      // a summons as it leaves: its figure, paling and rising
+        const u = p.u;
+        if (!LR || !u || !G.Fig.has(u)) break;
+        ctx.save(); ctx.globalAlpha = f * f * 0.95;
+        const s = 1 + q * 0.12; ctx.translate(p.x, p.y); ctx.scale(s, s); ctx.translate(-p.x, -p.y);
+        G.Fig.draw(ctx, u, LR, null, p.x, p.y - (u.flying ? 18 : 0) - p.rise * q, false, true);
+        ctx.restore(); break;
+      }
       case 'glyph': {
         ctx.globalAlpha = Math.min(1, f * 2.5) * 0.8; ctx.strokeStyle = p.c; ctx.lineWidth = 1.6; const r = p.r * (0.7 + 0.3 * Math.min(1, q * 4));
         ctx.setLineDash([5, 4]); ctx.lineDashOffset = q * 30; ctx.beginPath(); ctx.ellipse(p.x, p.y, r, r * 0.8, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
@@ -612,12 +643,12 @@
     for (let i = 0; i < ps.length; i++) {
       const p = ps[i], c = PROJ_COL[p.kind] || '#fff', k = p.kind;
       if (!R.all && (p.y < R.camY - 60 || p.y > R.camY + R.viewH + 80)) continue;
-      let h = 10, vx = p.vx, vy = p.vy;
+      let h = 15, vx = p.vx, vy = p.vy;      // shot from the height of the bigger bodies
       if (p.lob) { const f = p.tt / p.T; h = p.h + 4; vx = (p.tx - p.sx) / p.T; vy = (p.ty - p.sy) / p.T - Math.PI * Math.cos(Math.PI * f) * p.arcH / p.T; }
       const s = Math.sqrt(vx * vx + vy * vy) || 1, nx = vx / s, ny = vy / s, x = p.x, y = p.y - h, ang = Math.atan2(ny, nx);
       const big = k === 'boulder' ? 9 : k === 'shell' || k === 'bomb' ? 6 : k === 'fireball' ? 7 : 4;
       ctx.fillStyle = 'rgba(0,0,0,' + Math.max(0.08, 0.26 - h * 0.0016).toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, big * (1 + h * 0.004), big * 0.5 * (1 + h * 0.004), 0, 0, TAU); ctx.fill();
-      ctx.save(); ctx.translate(x, y); ctx.scale(1.35, 1.35); ctx.translate(-x, -y);      // missiles are drawn to the scale of the bigger bodies
+      ctx.save(); ctx.translate(x, y); ctx.scale(1.8, 1.8); ctx.translate(-x, -y);      // missiles are drawn to the scale of the bigger bodies
       switch (k) {
         case 'arrow': case 'bolt': case 'javelin': case 'ballista': case 'thorn': {
           const len = k === 'ballista' ? 30 : k === 'javelin' ? 20 : k === 'bolt' ? 11 : k === 'thorn' ? 10 : 15, w = k === 'ballista' ? 3 : 1.7;

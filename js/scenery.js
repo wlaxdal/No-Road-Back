@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   const G = root.G, CFG = G.CFG, U = G.util, TAU = Math.PI * 2;
-  const ROAD = 246;                                   // half the road's width: the whole formation grid fits on it
+  const ROAD = 285;                                   // half the road's width: the whole formation grid fits on it, giants on the outer posts too
   const OUT = 'rgba(14,16,14,0.6)';
 
   function shade(hex, f) {

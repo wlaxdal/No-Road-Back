@@ -12,7 +12,7 @@
     MIN_CALM: 5,          // after the field is cleared, nothing new is sprung for at least this long
     SATCHEL: 12,            // cells in the backpack: each holds one kind of item
     STACK: Infinity,        // how many of one item fit in a cell: no limit, only the cells are counted
-    START_CAP: 8, MAX_CAP: 24, ITEM_COST: 0.07,
+    START_CAP: 8, MAX_CAP: 18, ITEM_COST: 0.07,
     B0: 22, B1: 0.9, B2: 0.07, BG: 1.045, HPG: 1.02, DMGG: 1.012, G0: 60, G1: 11,
     budget: function (n) { return (BAL.B0 + BAL.B1 * n + BAL.B2 * n * n) * Math.pow(BAL.BG, n); },   // enemy threat budget of stage n (more bodies)
     hpMul: function (n) { return Math.pow(BAL.HPG, n); },                 // ...and every body gets a little tougher
@@ -26,7 +26,7 @@
     BOSS_HP: 2.1,          // ...skewed towards toughness, so the fight lasts
     BOSS_ESCORT: 0.1, BOSS_LEAD: [0.14, 0.18],
     CHAMP_COST: 2.1,
-    LORD_PLACE: 1,          // squad places gained for every lord slain: the only way the squad grows (see arrive)
+    LORD_PLACE: [1, 1, 1, 2, 2, 2],      // squad places gained for the first, second... lord slain, then one for each after: the only way the squad grows (see arrive)
     LORD_PICK: 3, LORD_CHEAP: 0.4,      // ...with a soldier to fill it, one of three from the cheapest 40% of the lord's rarity (see lordOffers)
     START_VALUE: 160,                                    // worth of every starting company (soldiers + gold)
   };
@@ -169,7 +169,7 @@
       this.run = {
         seed, rng: new U.RNG(seed), lands: (function () { const r = new U.RNG(seed ^ 0x51ed27); return G.BIOMES.map(function () { return r.next() < 0.5 ? 1 : 0; }); })(), landLock: G.devLands ? G.devLands() : null, gold: wb.gold, cap: BAL.START_CAP, relics: [], cons: Object.assign({}, wb.kit || {}), stage: {},
         roster: [], fallen: [], legsDone: 0, biome: 0, cycle: 0, dist: 0, time: 0, kills: 0, goldEarned: 0, lost: 0, bosses: 0, recruited: 0, capBought: 0,
-        debt: null, invest: null, mods: {}, bless: { dmg: 0, hp: 0, as: 0, acd: 0, crit: 0 }, warband: wb.id, lastPoi: [], trail: [], usedEvents: [], phoenixUsed: false, champs: 0,
+        debt: null, invest: null, calls: [], mods: {}, bless: { dmg: 0, hp: 0, as: 0, acd: 0, crit: 0 }, warband: wb.id, lastPoi: [], trail: [], usedEvents: [], phoenixUsed: false, champs: 0,
       };
       this.sim = new G.Sim(this); this.leg = null; this.prevSite = null;
       this.panels = []; this.muster = null; this.roads = null; this.fight = null; this.waveId = 0; this.obsChunk = null;
@@ -179,11 +179,10 @@
       this.formUp();
       this.snapToSlots();
       this.startLeg({ danger: 1, mod: null, poi: 'merchant', known: true });
-      // the opening: the view starts close on the squad as it steps off and eases out to the march view (sim.intro);
-      // the first warband waits until a few seconds after that (introHold)
-      const sim = this.sim; let sy = 0;
-      for (const u of this.run.roster) sy += u.y;
-      sim.intro = { t: 0, hold: 1.2, dur: 2.6, z0: 2.1, p0: this.run.roster.length ? sy / this.run.roster.length - (sim.anchor.y - CFG.ANCHOR_SY + CFG.H / 2) : 0 };
+      // the opening: the view starts close on the squad as it steps off - as close as shows all of it, up to 2.1 - and
+      // eases out to the march view (sim.intro); the first warband waits until a few seconds after that (introHold)
+      const sim = this.sim, shot = sim.frameSquad(2.1);
+      sim.intro = { t: 0, hold: 1.2, dur: 2.6, z0: shot.z, p0: shot.pan };
       this.introHold = sim.intro.hold + sim.intro.dur + 3;
       this.fire('start');
     }
@@ -241,7 +240,7 @@
       const f = u.hp / u.maxHp;
       u.forge = Math.min(3, (u.forge || 0) + (n || 1));
       this.sim.recalc(u); u.hp = u.maxHp * f;
-      this.sim.emit({ t: 'levelup', x: u.x, y: u.y });
+      this.sim.emit({ t: 'levelup', x: u.x, y: u.y, r: u.r });
     }
     transform(u, type) {
       const d = G.UNITS[type], f = u.hp / u.maxHp;
@@ -478,10 +477,10 @@
           const sp = Math.max(22, d.r * 2.3);
           let x, y;
           if (g.side === 'top') {
-            x = U.clamp(cx + (k - (m - 1) / 2) * sp + rng.range(-6, 6), 40, CFG.W - 40);
-            y = sim.spawnTop() - 130 - r * 46 - rng.range(0, 20) - Math.floor(k / 18) * 30;
+            x = U.clamp(cx + (k - (m - 1) / 2) * sp + rng.range(-6, 6), 20 + d.r, CFG.W - 20 - d.r);
+            y = sim.spawnTop() - 130 - r * 69 - rng.range(0, 20) - Math.floor(k / 18) * 45;      // rows as far apart as the bodies are big
           } else {
-            const off = 50 + r * 44 + rng.range(0, 18);
+            const off = 30 + d.r + r * 66 + rng.range(0, 18);      // wholly off the field, however big
             x = g.side === 'left' ? -off : CFG.W + off;
             y = cy + (k - (m - 1) / 2) * sp + rng.range(-6, 6);
           }
@@ -504,7 +503,7 @@
         const type = types[i % types.length];
         let x, y;
         if (side === 'top') { x = rng.range(160, CFG.W - 160); y = sim.spawnTop() - 110 - rng.range(0, 60); }
-        else { x = side === 'left' ? -40 - rng.range(0, 50) : CFG.W + 40 + rng.range(0, 50); y = an.y + rng.range(-260, 40); }
+        else { const off = ((G.ENEMIES[type] || { r: 30 }).r) + 20 + rng.range(0, 50); x = side === 'left' ? -off : CFG.W + off; y = an.y + rng.range(-260, 40); }
         const u = sim.spawnEnemy(type, x, y, { hpMul: leg.hpMul, dmgMul: leg.dmgMul, wave: src.wave, grp, summon: true });
         u.goldVal = 0;
       }
@@ -541,7 +540,7 @@
     onAfflict(u, id) { this.toast(u.name + ': ' + G.AFFLICTIONS[id].name, 'bad'); }
     onKill(src, t) {
       const kh = this.g('killHaste');
-      if (kh && src && src.team === 0 && !src.summon && !src.dead) this.sim.haste(src, 1 + kh, 4);
+      if (kh && src && src.team === 0 && (!src.summon || src.called) && !src.dead) this.sim.haste(src, 1 + kh, 4);
     }
     onEnemyKilled(e, killer) {
       const run = this.run, rng = G.rng, d = e.def;
@@ -643,9 +642,11 @@
         leg.hazT -= dt;
         if (leg.hazT <= 0) { const e = leg.biome.hazard.every; leg.hazT = run.rng.range(e[0], e[1]) / (leg.road.danger === 2 ? 1.3 : 1); this.spawnHazard(); }
       }
-      // the squad is wiped out
+      // the squad is wiped out - unless a summons still stands for it: the battle is not lost while one fights on, and if it
+      // wins, the fallen get up (it stands over them until they do, sim.js)
       let alive = 0;
       for (const u of run.roster) if (!u.dead) alive++;
+      if (alive === 0) for (const u of sim.units) if (u.called && !u.dead) { alive = 1; break; }
       if (alive === 0) { for (const u of run.roster) if (u.down) { u.down = false; run.lost++; } this.gameOver(); return; }
       // end of the leg
       if (leg.dist >= leg.length) {
@@ -668,13 +669,13 @@
       for (let i = 0; i < n; i++) {
         const h1 = U.hash(seed + i * 7 + 1), h2 = U.hash(seed + i * 13 + 2), h3 = U.hash(seed + i * 17 + 3), h4 = U.hash(seed + i * 23 + 4);
         const leftSide = h1 < 0.5, r = 13 + h4 * 16;
-        const span = CFG.W / 2 - 262 - r;                       // the road itself (and the column on it) is always clear
+        const span = CFG.W / 2 - 320 - r;                       // the road itself (and the column on it, giants on the outer posts too) is always clear
         const x = leftSide ? 30 + h2 * span : CFG.W - 30 - h2 * span;
         const wy = ci * 400 + 70 + h3 * 260;
         const o = { x, wy, y: wy + this.sim.scroll, r, tree: h4 > 0.45 };
         // keep clear lanes between obstacles so nothing gets pocketed
         let ok = true;
-        for (const p of out) { const dx = p.x - o.x, dy = p.wy - o.wy, gap = p.r + o.r + 70; if (dx * dx + dy * dy < gap * gap) { ok = false; break; } }
+        for (const p of out) { const dx = p.x - o.x, dy = p.wy - o.wy, gap = p.r + o.r + 105; if (dx * dx + dy * dy < gap * gap) { ok = false; break; } }
         if (ok) out.push(o);
       }
       return out;

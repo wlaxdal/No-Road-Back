@@ -13,7 +13,11 @@
   const itemCard = function (c) { return '<h4>' + c.name + G.icon(c.ico, 'ii hi', G.ICON_TINT[c.ico]) + '</h4><div class="ifx">' + c.fx + '</div>'; };
   const dot = function (c) { return '<span class="dot" style="background:' + c + '"></span>'; };
   // a unit's portrait where it has a drawn figure, else its colour
-  const face = function (id, px) { return (G.Portrait && G.Portrait.icon(id, px)) || (G.Fig ? G.Fig.icon(id, px) : ''); };      // the portrait; failing that, the figure seen from above
+  const face = function (id, px) {      // the portrait; failing that, the figure seen from above (a summons: the token that calls it)
+    const d = G.UNITS && G.UNITS[id];
+    if (d && d.called) return G.SumArt ? G.SumArt.icon(id, px) : '';
+    return (G.Portrait && G.Portrait.icon(id, px)) || (G.Fig ? G.Fig.icon(id, px) : '');
+  };
   const ic = function (d, px) { const src = d && d.id ? face(d.id, px || 22) : ''; return src ? '<img class="uic" alt="" style="width:' + (px || 22) + 'px;height:' + (px || 22) + 'px" src="' + src + '">' : dot(d && d.color ? d.color : '#888'); };
   // a figure on the squad screen: its picture (the name shows on hover), then its value
   const kv = function (p, v, t) { return '<div title="' + t + '"><b>' + G.icon(p) + '</b>' + v + '</div>'; };
@@ -66,6 +70,15 @@
     for (const a of d.abils) { const k = G.ABIL_USES[a.id]; if (k) p.push(G.abilInfo(a).name + ' ' + usesIcon(k)); }
     return p.length ? '<div class="s">' + p.join(', ') + '</div>' : '';
   }
+  // a summons: what it is (its rarity, and which of the six kinds), its figures and its skills, and what it does
+  function callSub(d) { return G.TIERS[d.tier].name + ' &middot; Summons &middot; ' + G.SUM_ROLE[d.sum].name; }
+  function callCard(d) { return '<h4>' + d.name + '</h4><div class="k" style="color:' + TC(d.tier) + '">' + callSub(d) + '</div><div class="s">' + defStats(d, 1) + '</div>' + abilTags(d) + '<p>' + (d.adesc || d.desc) + '</p>'; }
+  function callTip(d) { return '<h4>' + ic(d, 34) + d.name + '</h4><div class="tsub" style="color:' + TC(d.tier) + '">' + callSub(d) + '</div><div class="cstat">' + defStats(d, 1) + '</div>' + abilTags(d) + '<div class="ta">' + (d.adesc || d.desc) + '</div>'; }
+  // a spear, a halberd or another long arm strikes from behind the first rank: said on the soldier's card in the field and
+  // on its card at a stop, in the same words
+  const REACH_T = ['Long reach', 'strikes from behind the first rank'];
+  function longReach(d) { return d.range <= 60 && d.reach > 18; }
+  function reachLine(d) { return longReach(d) ? '<div class="trl"><b>' + REACH_T[0] + '</b>: ' + REACH_T[1] + '</div>' : ''; }
   // a recruit's figures on its card at a stop, as pictures: health, attack damage, attack every, armor, range or melee
   function defStats(d, lvl) {
     const m = 1 + 0.2 * ((lvl || 1) - 1), s = function (k, v) { return '<span class="ds">' + G.icon(k, 'ii') + v + '</span>'; };
@@ -122,7 +135,7 @@
     if (d.cleave) t.push(['Cleave', 'blows also hit those beside the target']);
     if (d.proj && d.proj.aoe) t.push(['Explosive shot', 'bursts over an area' + (d.proj.knock ? ', knocking back' : '')]);
     if (d.proj && d.proj.pierce) t.push(['Piercing shot', 'passes through several foes' + (d.proj.apierce ? ', ignores ' + pct(d.proj.apierce) + ' armor' : '')]);
-    if (d.range <= 60 && d.reach > 12) t.push(['Long reach', 'strikes from behind the first rank']);
+    if (longReach(d)) t.push(REACH_T.slice());
     if (d.antiLarge) t.push(['Giant-killer', '+' + pct(d.antiLarge - 1) + ' damage to large foes and riders']);
     if (d.brace) t.push(['Brace', 'stops charges dead']);
     if (d.vsTag) t.push(['Bane', Object.keys(d.vsTag).map(function (k) { return '+' + pct(d.vsTag[k] - 1) + ' vs ' + (k === 'summon' ? 'summoned' : k); }).join(', ')]);
@@ -222,6 +235,9 @@
       const tags = d.tags.filter(function (t) { return t !== 'caster'; }).map(cap);
       sub = (d.boss ? 'Lord' : u.champ ? 'Champion' : u.summon ? 'Summoned' : 'Enemy') + (tags.length ? ' &middot; ' + tags.join(' &middot; ') : '');
       col = d.boss ? '#ff6a5a' : u.champ ? '#ffd040' : '#ff9a8a';
+    } else if (u.called) {
+      title = d.name; sub = callSub(d);
+      col = TC(d.tier);
     } else if (u.summon) {
       title = d.name; sub = 'Summoned' + (u.life > 0 ? ' &middot; ' + Math.ceil(u.life) + 's left' : '');
       col = '#8fd0a0';
@@ -259,7 +275,7 @@
       this.g = game; this.R = R;
       this.speed = 1; this.maxSpeed = 3; this.paused = false; this.modalOpen = false; this.form = false; this.auto = false; this.leaving = false;
       this.el = { left: $('left'), right: $('right'), overlay: $('overlay'), modal: $('modal'), menu: $('menu'), formhint: $('formhint'), fade: $('fade'), toasts: $('toasts'), meter: $('meter'),
-        tip: $('tip'), bag: $('bag'), roster: $('roster'), info: $('unitinfo'), effects: $('effects'), stage: $('stage'), cv: $('cv') };
+        tip: $('tip'), bag: $('bag'), roster: $('roster'), sums: $('sums'), info: $('unitinfo'), effects: $('effects'), stage: $('stage'), cv: $('cv') };
       this.cache = {};
       this.handlers = {}; this.mhandlers = {};
       this.panelKey = '';
@@ -274,7 +290,8 @@
     // ------------------------------------------------------------------ wiring
     bind() {
       const self = this, st = this.el.stage;
-      $('bpace').onclick = function () { self.cyclePace(); };
+      $('bslow').onclick = function () { self.cyclePace(-1); };
+      $('bpace').onclick = function () { self.cyclePace(1); };
       $('bpause').onclick = function () { self.togglePause(); };
       $('blog').onclick = function () { self.openLog(); };
       $('bmeter').onclick = function () { self.openMeters(); };
@@ -302,11 +319,11 @@
       // the sidebars
       this.logTab = 'log';
       this.el.bag.addEventListener('click', function (e) { const b = e.target.closest ? e.target.closest('[data-use]') : null; if (b) self.use(b.dataset.use); });
-      this.el.formhint.addEventListener('click', function (e) {
+      this.el.formhint.addEventListener('click', function (e) {      // the banner that asks who is to be sacrificed: its Cancel
         if (!(e.target.closest && e.target.closest('button'))) return;
-        if (self.sac) { self.sacEnd(); if (self.g.state === 'poi') self.stopView(); } else self.select(null);      // (it also asks who is to be sacrificed)
+        if (self.sac) { self.sacEnd(); if (self.g.state === 'poi') self.stopView(); }
       });
-      const sell = function (e) { const b = e.target.closest ? e.target.closest('[data-sell]') : null; if (b) { e.stopPropagation(); self.sellClick(+b.dataset.sell); } };
+      const sell = function (e) { const b = e.target.closest ? e.target.closest('[data-sell]') : null; if (b) { e.stopPropagation(); self.sellClick(+b.dataset.sell, b); } };
       this.el.info.addEventListener('click', sell); this.el.tip.addEventListener('click', sell);
       this.el.roster.addEventListener('click', function (e) {
         const b = e.target.closest ? e.target.closest('[data-u]') : null;
@@ -360,7 +377,8 @@
       if (this.modalOpen) return;
       if (g.state !== 'march') return;
       if (k === ' ' || k === 'p') { e.preventDefault(); this.togglePause(); }
-      else if (k === 'f') this.cycleSpeed();
+      else if (k === 'f') this.cyclePace(1);
+      else if (k === 's') this.cyclePace(-1);
     }
     fullscreen() {
       try {
@@ -370,7 +388,6 @@
         }).catch(function () { /* not allowed */ });
       } catch (e) { /* unsupported */ }
     }
-    cycleSpeed() { this.speed = this.speed >= this.maxSpeed ? 1 : this.speed + 1; }
     togglePause() { if (this.g.state === 'march') this.paused = !this.paused; }
     findUnit(id) {
       const g = this.g;
@@ -403,6 +420,8 @@
       for (let i = 0; i < fl.length; i++) { const f = fl[i]; if (f.mt && (key === 'r' || f.bn === (g.run.battleN || 0))) rows.push({ id: 'f' + i, u: null, f, o: f.mt[key] || G.Sim.mzero() }); }
       const x = g.sim.mx[key];
       if (x.atk + x.abil + x.dot + x.sum + x.oth + x.heal > 0.5) rows.push({ id: 'x', u: null, o: x });
+      const cm = g.sim.cm && g.sim.cm[key];      // the summons called up, together
+      if (cm && cm.atk + cm.abil + cm.dot + cm.oth + cm.heal + cm.taken > 0.5) rows.push({ id: 'c', u: null, o: cm, call: true });
       let max = 0.1;
       for (const r of rows) { r.tot = r.o.atk + r.o.abil + r.o.dot + r.o.sum + r.o.oth; if (r.tot > max) max = r.tot; }
       rows.sort(function (a, b) { return b.tot - a.tot; });
@@ -410,8 +429,8 @@
       for (const r of rows) {
         let bar = '';
         for (const k of MKEYS) if (r.o[k] > 0) bar += '<i style="width:' + (r.o[k] / max * 100).toFixed(1) + '%;background:' + MCOL[k] + '"></i>';
-        h += '<div class="mt" data-tk="meter:' + r.id + '"><div class="l1"><span>' + (r.u ? ic(r.u.def, 18) + r.u.name : r.f ? '<span class="gone">' + ic(G.UNITS[r.f.type], 18) + '&dagger; ' + r.f.name + '</span>' : 'Items and allies') + '</span><b>' + fmt(r.tot) + '</b></div><div class="bar">' + bar + '</div>' +
-          '<div class="l2"><span class="h">+' + fmt(r.o.heal) + '</span>' + (r.u || r.f ? '<span class="t">-' + fmt(r.o.taken) + '</span>' : '') + '</div></div>';
+        h += '<div class="mt" data-tk="meter:' + r.id + '"><div class="l1"><span>' + (r.u ? ic(r.u.def, 18) + r.u.name : r.f ? '<span class="gone">' + ic(G.UNITS[r.f.type], 18) + '&dagger; ' + r.f.name + '</span>' : r.call ? G.icon('egg', 'ii') + 'Summons' : 'Items and allies') + '</span><b>' + fmt(r.tot) + '</b></div><div class="bar">' + bar + '</div>' +
+          '<div class="l2"><span class="h">+' + fmt(r.o.heal) + '</span>' + (r.u || r.f || r.call ? '<span class="t">-' + fmt(r.o.taken) + '</span>' : '') + '</div></div>';
       }
       if (!rows.length) h = '<div class="empty">No one is left.</div>';
       const head = '<div class="mlegend">' + MKEYS.map(function (k) { return '<span><i style="background:' + MCOL[k] + '"></i>' + MSHORT[k] + '</span>'; }).join('') + '</div><div class="mhint">damage &middot; <span class="h">+healed</span> &middot; <span class="t">-taken</span></div>';
@@ -476,9 +495,7 @@
       if (u && (!g.run || g.state === 'over' || g.state === 'menu')) u = null;
       this.sel = u || null; ui.sel = this.sel; ui.hover = null; ui.drag = null; this.held = null; this.selH = null; this.sellAsk = null;
       const form = !!u && !noPause && !this.auto && this.canForm() && (g.state === 'march' || this.movable(u));
-      this.form = form; ui.form = form && this.movable(u);
-      this.el.formhint.classList.toggle('hidden', !form);
-      if (form) this.el.formhint.innerHTML = '<span>' + (ui.form ? 'Drag to a post. Drop on a soldier to swap.' : 'Cannot be moved.') + '</span><button class="btn small primary">Done</button>';
+      this.form = form; ui.form = form && this.movable(u);      // no banner: the posts light up; a drop, Esc or a click anywhere else lets the soldier go
       if (g.state === 'poi') {
         if (form) this.el.overlay.classList.add('ghost');            // the stop stays in view, out of the way, while the ranks are set
         else if (was) { g.save(); this.el.overlay.classList.remove('ghost'); this.refreshOverlay(); }
@@ -501,13 +518,15 @@
       const ask = this.sellAsk === u.id;
       return '<button class="btn small sellb' + (ask ? ' danger' : '') + '" data-sell="' + u.id + '" title="' + (ask ? 'Click again to sell' : 'Sell this soldier') + '">' + (ask ? 'Sure?' : 'Sell') + coin(g.sellPrice(u)) + '</button>';
     }
-    sellClick(id) {
+    sellClick(id, el) {
       const g = this.g, u = this.findUnit(id);
       if (!u || !this.sellHtml(u)) return;
       if (this.sellAsk !== id) { this.sellAsk = id; A.play('ui_pick', 0); this.renderSel(); if (this.pinKey) this.showTip(this.pinKey); return; }
       this.sellAsk = null;
+      const rc = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null, got = g.sellPrice(u);      // taken before the card goes
       if (!g.dismiss(u)) return;
       A.play('coin', 0);
+      if (rc && got > 0 && this.coinFly) this.coinFly(rc, this.purseEl(), this.coinsFor(got));      // the price, out of the button and into the purse
       this.select(null); this.showTip(null);
       g.save(); this.refreshOverlay();
     }
@@ -515,7 +534,7 @@
       const g = this.g, ui = this.R.ui;
       let u = this.sel;
       if (u && ((u.dead && !u.down) || (u.team === 0 && !u.summon && g.run.roster.indexOf(u) < 0))) { this.select(null); return; }
-      if (this.form && !this.canForm()) { this.form = false; ui.form = false; this.el.formhint.classList.add('hidden'); }
+      if (this.form && !this.canForm()) { this.form = false; ui.form = false; }
       // under a finger one of your own shows its card beside the squad list, where a tap on its portrait shows it; only a foe has the card at the foot of the field
       const pin = u && G.touch && u.team === 0 && !u.summon ? 'unit:' + u.id : null;
       if (pin !== this.pinKey) { const old = this.pinKey; this.pinKey = pin; if (pin || this.tipKey === old) this.showTip(null); }
@@ -588,11 +607,18 @@
         this.R.ui.hoverU = u;
         return u ? unitTip(g, u, pinned ? this.sellHtml(u) : '') : '';
       }
+      if (kind === 'call') {        // a summons slot: the token in it, or why it is empty or shut
+        if (id.charAt(0) === 'L') return '<h4>Summons slot</h4><div class="ta">Opens when the ' + (id === 'L3' ? 'third' : 'sixth') + ' lord falls.</div>';
+        if (id === 'E') return '<h4>Summons slot</h4><div class="ta">Empty. Shrines, the altar and the moneylender sell summons.</div>';
+        const cid = g.run.calls && g.run.calls[+id], d = cid && G.UNITS[cid];
+        if (!d) return '';
+        return callTip(d) + '<div class="ta"><em>' + (g.callBlock() ? 'Called up in battle. Departs when it ends.' : 'Click to call it up, or drag it onto the field.') + '</em></div>';
+      }
       if (kind === 'meter') {
         const f = id.charAt(0) === 'f' ? (g.run.fallen || [])[+id.slice(1)] : null;
         let m;
-        const u = f ? { name: f.name, def: G.UNITS[f.type] || { name: 'soldier' } } : id === 'x' ? null : this.findUnit(+id);
-        m = f ? f.mt : u ? u.mt : g.sim.mx;
+        const u = f ? { name: f.name, def: G.UNITS[f.type] || { name: 'soldier' } } : id === 'x' || id === 'c' ? null : this.findUnit(+id);
+        m = f ? f.mt : u ? u.mt : id === 'c' ? g.sim.cm : g.sim.mx;
         if (!m) return '';
         if (f && f.bn !== (g.run.battleN || 0)) m = { b: G.Sim.mzero(), r: m.r };
         const part = function (t, o) {
@@ -601,9 +627,9 @@
           return '<div class="tsub">' + t + (u ? ' &middot; ' + Math.round(o.t) + 's fighting' : '') + '</div>' +
             '<div class="mrow tot"><span>Damage dealt</span><b>' + fmt(tot) + '</b><em></em></div>' + line('atk') + line('abil') + line('dot') + line('oth') +
             '<div class="mrow"><span><i style="background:#58d068"></i>Healing done</span><b>' + fmt(o.heal) + '</b><em></em></div>' +
-            (u ? '<div class="mrow"><span><i style="background:#e85040"></i>Damage taken</span><b>' + fmt(o.taken) + '</b><em></em></div>' : '');
+            (u || id === 'c' ? '<div class="mrow"><span><i style="background:#e85040"></i>Damage taken</span><b>' + fmt(o.taken) + '</b><em></em></div>' : '');
         };
-        return '<h4>' + (u ? u.name + ' <span class="dim">the ' + u.def.name + (f ? ' &middot; fell on road ' + (f.leg + 1) : '') + '</span>' : 'Items and allies') + '</h4>' + part('This battle', m.b) + part('Whole march', m.r);
+        return '<h4>' + (u ? u.name + ' <span class="dim">the ' + u.def.name + (f ? ' &middot; fell on road ' + (f.leg + 1) : '') + '</span>' : id === 'c' ? 'Summons' : 'Items and allies') + '</h4>' + part('This battle', m.b) + part('Whole march', m.r);
       }
       if (kind === 'cons' || kind === 'boon') {
         const c = G.CONSUMABLES[id];
@@ -702,6 +728,7 @@
         }
       }
       this.renderRoster();
+      this.renderCalls();
       this.renderRail();
       if (this.panelKey === 'stop') this.placeStop();
       this.bagT -= dt;
@@ -736,6 +763,7 @@
     // the next road, at the sanctuary too
     const boss = run && leg.isBoss && leg.bossUnit && !leg.bossUnit.dead && sim.units.indexOf(leg.bossUnit) >= 0, fell = run && leg.isBoss && leg.bossUnit && leg.bossUnit.dead;
     S.mood = g.state === 'over' ? 'over' : !run ? 'title' : g.state === 'poi' ? (leg.isBoss ? 'victory' : 'stop') : (boss || fell) && sim.combat ? 'lord' : sim.combat ? 'battle' : fell ? 'victory' : S.night ? 'night' : 'march';
+    S.pace = run && g.state === 'march' && this.speed < 1 ? this.speed : 1;      // half speed on the road: half tempo too
     A.music(dt, S);
     // what the band is playing, always in sight: in the right sidebar on the march, in the corner of the title screen
     const np = A.now, txt = !A.ctx ? 'Music starts with your first click' : !A.on || !(A.vols.music > 0) || !(A.vols.master > 0) ? 'Music off' : !np ? '' : np.fight ? np.fight + '  (battle)' : np.tune;
@@ -745,5 +773,5 @@
   };
 
   G.UI = UI;
-  G.uih = { abilTags: abilTags, usesSpell: usesSpell, $: $, TC: TC, pct: pct, coin: coin, itemCard: itemCard, dot: dot, ic: ic, kv: kv, hpBar: hpBar, unitName: unitName, woes: woes, defStats: defStats, traits: traits, traitLine: traitLine, abilityLines: abilityLines, conditions: conditions, statIcons: statIcons, WHY: WHY };
+  G.uih = { callCard: callCard, callTip: callTip, face: face, abilTags: abilTags, usesSpell: usesSpell, $: $, TC: TC, pct: pct, coin: coin, itemCard: itemCard, dot: dot, ic: ic, kv: kv, hpBar: hpBar, unitName: unitName, woes: woes, defStats: defStats, reachLine: reachLine, traits: traits, traitLine: traitLine, abilityLines: abilityLines, conditions: conditions, statIcons: statIcons, WHY: WHY };
 })(typeof window !== 'undefined' ? window : globalThis);

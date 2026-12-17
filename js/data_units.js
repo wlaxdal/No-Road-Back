@@ -1,4 +1,4 @@
-// NO ROAD BACK - player unit roster. Nobody on your side summons anything: every body in the column is a soldier you hired.
+// NO ROAD BACK - player unit roster: the soldiers you hire, and the summons you call up for a battle (bought as tokens, see the end).
 (function (root) {
   'use strict';
   const G = root.G || (root.G = {});
@@ -273,6 +273,181 @@
     abil: { id: 'mark', cd: 7, range: 360, vuln: 1.5, dur: 7, name: 'Bounty', text: 'Puts a price on the strongest enemy in reach: it takes 50% more damage from every source for 7s.' },
     desc: 'He does not fight wars. He buys them, and keeps the change.', adesc: 'Earns 20 gold after every battle. Bounty: the strongest enemy in reach takes 50% more damage for 7s.' });
 
+  // ================================================================ Summons
+  // Called up from a token for one battle. Tokens are bought at the War Shrine, the Holy Shrine, the Altar of Pacts and the
+  // moneylender's (G.SUMMON_SHOPS, js/poi.js) and kept in the summons slots until used. A summons fights as one of the
+  // squad - every boost the soldiers have, it has - and is gone when the battle ends. It is no soldier: it takes no place in
+  // the squad and no scars or afflictions, and its death costs the squad nothing.
+  // Strength comes from the soldiers of the same rarity: a little over two soldiers' worth in one body, shaped by its kind.
+  const SUM_HP = [0, 172, 333, 644, 1242, 2392, 4600], SUM_DPS = [0, 18, 28, 43, 66, 101, 154];
+  const HP_OF = [0, 75, 145, 280, 540, 1040, 2000];                  // a soldier's health at each rarity: what a summons' heal is weighed against
+  const D = function (t, k) { return Math.round(SUM_DPS[t] * k); }, H = function (t, k) { return Math.round(HP_OF[t] * k); };
+  const SUM_ROLE = G.SUM_ROLE = {
+    striker: { role: 'melee', name: 'Striker', hp: 1, dps: 1, cd: 1, speed: 92, armor: [12, 16, 22, 30, 38, 46], mass: 1.6 },
+    marksman: { role: 'ranged', name: 'Marksman', hp: 0.5, dps: 0.95, cd: 1.25, speed: 64, armor: [0, 4, 8, 12, 16, 20], mass: 1.1, range: 280 },
+    caster: { role: 'caster', name: 'Caster', hp: 0.45, dps: 0.55, cd: 1.5, speed: 58, armor: [0, 2, 5, 8, 12, 16], mass: 1, range: 250, dtype: 'magic' },
+    guardian: { role: 'tank', name: 'Guardian', hp: 2, dps: 0.42, cd: 1.3, speed: 54, armor: [30, 38, 46, 54, 62, 70], mass: 3 },
+    support: { role: 'support', name: 'Support', hp: 0.6, dps: 0.3, cd: 1.4, speed: 62, armor: [0, 5, 10, 15, 20, 25], mass: 1, range: 200, dtype: 'magic' },
+    beast: { role: 'skirm', name: 'Beast', hp: 1.1, dps: 0.9, cd: 0.9, speed: 118, armor: [8, 12, 18, 25, 32, 40], mass: 1.8, tags: ['beast'] },
+  };
+  function summon(id, o) {
+    const R = SUM_ROLE[o.sum], t = o.tier;
+    o.called = true; o.cost = 0;
+    o.role = o.role || R.role; o.cd = o.cd || R.cd;
+    o.hp = Math.round(SUM_HP[t] * R.hp * (o.hpk || 1));
+    o.dmg = Math.round(SUM_DPS[t] * R.dps * (o.dpk || 1) * o.cd * 10) / 10;
+    o.speed = o.speed || R.speed; o.armor = o.armor != null ? o.armor : R.armor[t - 1];
+    o.mass = o.mass || Math.round(R.mass * (1 + (t - 1) * 0.15) * 10) / 10;
+    if (R.range && !o.range) o.range = R.range;
+    if (R.dtype && !o.dtype) o.dtype = R.dtype;
+    if (R.tags) o.tags = (o.tags || []).concat(R.tags);
+    o.shape = o.shape || 'beast';
+    return def(id, o);
+  }
+  // ---------------- Common ----------------
+  summon('salamander', { name: 'Ember Salamander', tier: 1, sum: 'striker', cd: 0.9, r: 12, color: '#e0662a', onHit: { burn: [3, 3] },
+    abil: { id: 'breath', cd: 7, dmg: D(1, 2), len: 110, arc: 0.6, burn: [3, 3], name: 'Fire Spit' },
+    desc: 'A hearth-fire given legs and a temper.', adesc: 'Its bite burns. Fire Spit: a cone of flame that sets foes burning.' });
+  summon('quillowl', { name: 'Quill Owl', tier: 1, sum: 'marksman', cd: 1.2, range: 270, r: 11, flying: true, color: '#b98a52', proj: { kind: 'thorn', speed: 600 },
+    abil: { id: 'volley', cd: 7, n: 3, name: 'Quill Volley' },
+    desc: 'It hunts by night and does not miss by day.', adesc: 'Quill Volley: 3 extra quills at enemies in range.' });
+  summon('glimwisp', { name: 'Glimmer Wisp', tier: 1, sum: 'caster', cd: 1.4, range: 240, r: 10, flying: true, color: '#9fd8ff', proj: { kind: 'spark', speed: 460 },
+    abil: { id: 'chain', cd: 5.5, dmg: D(1, 1.6), n: 3, jump: 120, fall: 0.85, range: 260, name: 'Arc' },
+    desc: 'A spark that never came down.', adesc: 'Arc: lightning leaps between 3 enemies.' });
+  summon('tortoise', { name: 'Mossback Tortoise', tier: 1, sum: 'guardian', r: 15, speed: 44, color: '#6f7a3a', immune: ['knock'],
+    abil: { id: 'shieldwall', cd: 10, dur: 4, r: 110, taunt: 3, name: 'Withdraw' },
+    desc: 'Older than the road, and slower.', adesc: 'Cannot be knocked back. Withdraw: taunts nearby enemies and takes 60% less damage for 4s.' });
+  summon('jelly', { name: 'Lantern Jelly', tier: 1, sum: 'support', cd: 1.5, range: 190, r: 11, flying: true, color: '#5fe0d0', proj: { kind: 'orb', speed: 380 },
+    abil: { id: 'healpulse', cd: 6, amt: H(1, 0.4), r: 140, name: 'Soothing Glow' },
+    desc: 'It drifts as if the air were water.', adesc: 'Soothing Glow: heals every ally around it.' });
+  summon('moonfox', { name: 'Moon Fox', tier: 1, sum: 'beast', cd: 0.8, r: 11, speed: 128, dodge: 0.15, prefer: 'back', color: '#c8d4e8',
+    abil: { id: 'backstab', cd: 6, crit: 2.5, flank: 1.6, name: 'Ambush' },
+    desc: 'Two tails, and both of them lie.', adesc: 'Dodges 15% of attacks. Ambush: 250% attack damage, more against a foe fighting someone else.' });
+  // ---------------- Uncommon ----------------
+  summon('basilisk', { name: 'Crested Basilisk', tier: 2, sum: 'striker', cd: 1, r: 13, color: '#7fae3a', onHit: { stun: [0.15, 0.8] },
+    abil: { id: 'palm', cd: 6, mul: 2.2, knock: 300, stun: 1, name: 'Tail Lash' },
+    desc: 'Do not meet its eyes.', adesc: 'Its glare may stun for 0.8s. Tail Lash: 220% attack damage that stuns and knocks back.' });
+  summon('cobra', { name: 'Spitting Cobra', tier: 2, sum: 'marksman', cd: 1.3, range: 260, r: 12, color: '#3a3428', proj: { kind: 'acid', speed: 460 }, onHit: { poison: [D(2, 0.2), 4] },
+    abil: { id: 'acid', cd: 8, aoe: 70, dur: 5, vuln: 1.25, dmg: D(2, 0.8), poison: [D(2, 0.2), 5], range: 260, name: 'Spit Venom' },
+    desc: 'It aims for the eyes.', adesc: 'Its spit poisons. Spit Venom: poisons an area; those hit take 25% more damage for 5s.' });
+  summon('undine', { name: 'Riptide Undine', tier: 2, sum: 'caster', cd: 1.5, range: 250, r: 12, flying: true, color: '#4aa8e8', proj: { kind: 'ice', speed: 420 },
+    abil: { id: 'frost', cd: 7, dmg: D(2, 1.4), aoe: 85, slow: [0.5, 3], range: 260, name: 'Undertow' },
+    desc: 'The river, in a shape it borrowed.', adesc: 'Undertow: a wave that slows everything it hits.' });
+  summon('scarab', { name: 'Bronze Scarab', tier: 2, sum: 'guardian', r: 15, color: '#b07a3a', thorns: 0.3,
+    abil: { id: 'shieldwall', cd: 10, dur: 4.5, r: 120, taunt: 3.5, name: 'Carapace' },
+    desc: 'It once rolled the sun across the sky.', adesc: 'Returns 30% of melee damage taken. Carapace: taunts nearby enemies and takes 60% less damage for 4.5s.' });
+  summon('lark', { name: 'Dawn Lark', tier: 2, sum: 'support', cd: 1.4, range: 200, r: 11, flying: true, color: '#f0c060', proj: { kind: 'note', speed: 400 },
+    abils: [{ id: 'warsong', cd: 12, r: 200, haste: 1.3, dur: 5, name: 'Dawnsong' }, { id: 'heal', cd: 4, amt: H(2, 0.3), range: 220, name: 'Mend' }],
+    desc: 'Its song is the first light.', adesc: 'Dawnsong: nearby allies attack 30% faster for 5s. Mend: heals the most hurt ally in range.' });
+  summon('bramblestag', { name: 'Bramble Stag', tier: 2, sum: 'beast', role: 'cav', cd: 1, r: 14, speed: 120, color: '#8a6a3a',
+    abil: { id: 'charge', cd: 9, speed: 420, dist: 300, mul: 2.2, knock: 200, min: 90, max: 380, name: 'Antler Charge' },
+    desc: 'The wood sends it when the wood is angry.', adesc: 'Antler Charge: 220% attack damage through a line of enemies.' });
+  // ---------------- Rare ----------------
+  summon('mantis', { name: 'Jade Mantis', tier: 3, sum: 'striker', cd: 0.75, r: 13, color: '#5ec07a', cleave: 16,
+    abil: { id: 'bladedance', cd: 8, hits: 5, mul: 1.3, range: 150, name: 'Scything Flurry' },
+    desc: 'Patient as jade, quick as a cut.', adesc: 'Its scythes sweep neighbours too. Scything Flurry: 5 cuts among the enemies around it.' });
+  summon('stormhawk', { name: 'Storm Hawk', tier: 3, sum: 'marksman', cd: 1.2, range: 300, r: 12, flying: true, color: '#6a84b0', proj: { kind: 'spark', speed: 700 }, onHit: { stun: [0.12, 0.5] },
+    abil: { id: 'aimed', cd: 6, mul: 3.5, range: 420, name: 'Thunderbolt' },
+    desc: 'It rides the front of the storm.', adesc: 'Its bolts may stun. Thunderbolt: 350% attack damage on the most valuable target.' });
+  summon('duskmoth', { name: 'Dusk Moth', tier: 3, sum: 'caster', cd: 1.5, range: 250, r: 12, flying: true, color: '#8a6aa8', proj: { kind: 'arcane', speed: 400 },
+    abil: { id: 'roots', cd: 8, dmg: D(3, 1.2), aoe: 90, dur: 2.5, range: 260, name: 'Sleep Dust' },
+    desc: 'Lamps go out where it has flown.', adesc: 'Sleep Dust: holds every enemy in an area fast for 2.5s.' });
+  summon('crystalgolem', { name: 'Crystal Golem', tier: 3, sum: 'guardian', r: 16, speed: 48, color: '#b8a0f0', immune: ['knock'],
+    abils: [{ id: 'shieldwall', cd: 10, dur: 4, r: 130, taunt: 3.5, name: 'Crystal Wall' }, { id: 'bulwark', cd: 12, r: 160, cut: 0.25, dur: 4.5, name: 'Prism Ward' }],
+    desc: 'Grown, not built, in a cave no one finds twice.', adesc: 'Crystal Wall: taunts and takes 60% less damage for 4s. Prism Ward: allies nearby take 25% less damage for 4.5s.' });
+  summon('unicorn', { name: 'Silver Unicorn', tier: 3, sum: 'support', cd: 1.4, range: 210, r: 13, speed: 96, color: '#f0f0ff', proj: { kind: 'holy', speed: 420 },
+    abil: { id: 'chainheal', cd: 4, amt: H(3, 0.3), n: 3, range: 240, name: 'Horn Light' },
+    desc: 'It came because it was needed. It will not stay.', adesc: 'Horn Light: a heal that leaps between 3 hurt allies.' });
+  summon('thunderram', { name: 'Thunder Ram', tier: 3, sum: 'beast', role: 'cav', cd: 1, r: 14, speed: 116, color: '#8a94a8', onHit: { stun: [0.12, 0.6] },
+    abil: { id: 'charge', cd: 8, speed: 440, dist: 320, mul: 2.6, knock: 260, min: 90, max: 400, name: 'Thunder Charge' },
+    desc: 'Each step is a drum. The last is thunder.', adesc: 'Its blows may stun. Thunder Charge: 260% attack damage through a line.' });
+  // ---------------- Epic ----------------
+  summon('panther', { name: 'Umbral Panther', tier: 4, sum: 'striker', cd: 0.85, r: 14, speed: 110, dodge: 0.2, prefer: 'back', color: '#2a2438',
+    abil: { id: 'backstab', cd: 5, crit: 3, flank: 1.7, name: 'Shadow Pounce' },
+    desc: 'You see its eyes. Then you see nothing.', adesc: 'Dodges 20% of attacks. Shadow Pounce: 300% attack damage, more against a foe fighting someone else.' });
+  summon('manticore', { name: 'Manticore', tier: 4, sum: 'marksman', cd: 1.3, range: 290, r: 15, color: '#b0482e', proj: { kind: 'thorn', speed: 620 }, onHit: { poison: [D(4, 0.12), 4] },
+    abil: { id: 'volley', cd: 6, n: 4, name: 'Tail Spikes' },
+    desc: "A lion's hunger and a scorpion's spite.", adesc: 'Its spikes poison. Tail Spikes: 4 extra spikes at enemies in range.' });
+  summon('medusa', { name: 'Abyssal Medusa', tier: 4, sum: 'caster', cd: 1.5, range: 260, r: 14, flying: true, color: '#6a3aa8', proj: { kind: 'shadow', speed: 380 },
+    abil: { id: 'vortex', cd: 10, range: 300, r: 115, dmg: D(4, 2.2), pull: 240, delay: 0.9, name: 'Abyssal Pull' },
+    desc: 'It rose from water no light has touched.', adesc: 'Abyssal Pull: after a short warning, everything in a wide area is wrenched to its centre and hurt.' });
+  summon('ironhorn', { name: 'Ironhorn Beetle', tier: 4, sum: 'guardian', r: 16, speed: 50, color: '#3a4a52', immune: ['knock'],
+    abils: [{ id: 'shieldwall', cd: 10, dur: 4.5, r: 130, taunt: 4, name: 'Brace' }, { id: 'slam', cd: 9, r: 90, mul: 1.4, stun: 1.2, knock: 80, name: 'Horn Toss' }],
+    desc: 'Iron is a soft metal, to it.', adesc: 'Brace: taunts and takes 60% less damage for 4.5s. Horn Toss: 140% attack damage around it, stunning.' });
+  summon('kirin', { name: 'Golden Kirin', tier: 4, sum: 'support', cd: 1.4, range: 220, r: 14, speed: 100, color: '#e8c060', proj: { kind: 'holy', speed: 420 },
+    abils: [{ id: 'heal', cd: 3, amt: H(4, 0.3), range: 230, name: 'Blessing' }, { id: 'purify', cd: 9, r: 170, amt: H(4, 0.15), name: 'Cleansing Light' }],
+    desc: 'It walks on grass without bending it.', adesc: 'Blessing: heals the most hurt ally. Cleansing Light: allies nearby shake off burning, poison, slows, stuns and fear.' });
+  summon('ninetail', { name: 'Nine-Tail Fox', tier: 4, sum: 'beast', cd: 0.8, r: 13, speed: 135, dodge: 0.2, prefer: 'back', color: '#f0d8a0', onHit: { burn: [D(4, 0.12), 3] },
+    abil: { id: 'dive', cd: 7, mul: 2.2, aoe: 60, stun: 0.5, range: 380, knock: 100, name: 'Foxfire Leap' },
+    desc: 'Each tail is a hundred years. It has all nine.', adesc: 'Dodges 20% of attacks; its bite burns. Foxfire Leap: pounces on a distant foe for 220% attack damage.' });
+  // ---------------- Legendary ----------------
+  summon('naga', { name: 'Naga Dervish', tier: 5, sum: 'striker', cd: 0.9, r: 16, color: '#3aa8a0', cleave: 22,
+    abil: { id: 'bladedance', cd: 7, hits: 7, mul: 1.5, range: 160, name: 'Four-Blade Dance' },
+    desc: 'Four arms, four blades, and not one of them idle.', adesc: 'Its blades sweep neighbours too. Four-Blade Dance: 7 cuts among the enemies around it.' });
+  summon('gorgon', { name: 'Gorgon', tier: 5, sum: 'marksman', cd: 1.3, range: 320, r: 15, color: '#5a8a4a', proj: { kind: 'arrow', speed: 720 }, onHit: { slow: [0.3, 2] },
+    abil: { id: 'silence', cd: 7, mul: 3, dur: 3, range: 360, name: 'Stone Gaze' },
+    desc: 'Her arrows are the kind part.', adesc: 'Her arrows slow. Stone Gaze: 300% attack damage on a caster, who is silenced for 3s.' });
+  summon('stormdjinn', { name: 'Storm Djinn', tier: 5, sum: 'caster', cd: 1.4, range: 280, r: 15, flying: true, color: '#5a8ae8', proj: { kind: 'spark', speed: 520 },
+    abil: { id: 'chain', cd: 5, dmg: D(5, 1.6), n: 6, jump: 140, fall: 0.85, range: 300, name: 'Tempest' },
+    desc: 'Bound to a lamp for an age. Free for an hour.', adesc: 'Tempest: lightning leaps between 6 enemies.' });
+  summon('lunamoth', { name: 'Luna Moth', tier: 5, sum: 'support', cd: 1.4, range: 220, r: 14, flying: true, color: '#b8f0c8', proj: { kind: 'orb', speed: 400 },
+    abils: [{ id: 'healpulse', cd: 6, amt: H(5, 0.25), r: 170, name: 'Moonlight' }, { id: 'warsong', cd: 13, r: 220, haste: 1.25, might: 1.15, dur: 5, name: 'Night Hymn' }],
+    desc: 'It flies only under a full moon. Tonight there is one.', adesc: 'Moonlight: heals every ally around it. Night Hymn: nearby allies attack 25% faster and hit 15% harder for 5s.' });
+  summon('chimera', { name: 'Chimera', tier: 5, sum: 'beast', role: 'cav', cd: 1, r: 18, speed: 112, color: '#c08a3a',
+    abils: [{ id: 'breath', cd: 7, dmg: D(5, 1.6), len: 160, arc: 0.6, burn: [D(5, 0.1), 3], name: 'Fire Breath' }, { id: 'charge', cd: 10, speed: 440, dist: 300, mul: 2.5, knock: 240, min: 90, max: 380, name: 'Rampage' }],
+    desc: 'Lion, goat and serpent, and all three angry.', adesc: 'Fire Breath: a cone of flame that sets foes burning. Rampage: 250% attack damage through a line.' });
+  summon('dragonturtle', { name: 'Dragon Turtle', tier: 5, sum: 'guardian', r: 19, speed: 46, color: '#3a7a5a', immune: ['knock'],
+    abils: [{ id: 'shieldwall', cd: 10, dur: 5, r: 150, taunt: 4, name: 'Shell Wall' }, { id: 'breath', cd: 9, dmg: D(5, 1.2), len: 140, arc: 0.7, burn: [D(5, 0.08), 3], name: 'Steam Breath' }],
+    desc: 'It carries its fortress, and the fortress breathes.', adesc: 'Cannot be knocked back. Shell Wall: taunts and takes 60% less damage for 5s. Steam Breath: a scalding cone.' });
+  // ---------------- Ancient ----------------
+  summon('ifrit', { name: 'Ifrit', tier: 6, sum: 'striker', cd: 1, r: 18, flying: true, color: '#e8481e', cleave: 24, onHit: { burn: [D(6, 0.1), 3] },
+    abils: [{ id: 'bladedance', cd: 7, hits: 6, mul: 1.6, range: 170, name: 'Cinder Whirl' }, { id: 'nova', cd: 9, r: 120, dmg: D(6, 1.5), burn: [D(6, 0.1), 3], name: 'Firestorm', text: 'A burst of flame around it that sets foes burning.' }],
+    desc: 'Fire that learned to hate.', adesc: 'Its blades sweep and burn. Cinder Whirl: 6 cuts around it. Firestorm: a burst of flame around it.' });
+  summon('sunsphinx', { name: 'Sun Sphinx', tier: 6, sum: 'marksman', cd: 1.3, range: 320, r: 19, color: '#e8c070', proj: { kind: 'holy', speed: 700 },
+    abil: { id: 'beam', cd: 7, dmg: D(6, 3), len: 520, width: 50, delay: 1, name: 'Sun Gaze' },
+    desc: 'It asked its riddle. No one answered.', adesc: 'Sun Gaze: charges for 1s, then burns everything along a line.' });
+  summon('starserpent', { name: 'Star Serpent', tier: 6, sum: 'caster', cd: 1.4, range: 290, r: 18, flying: true, color: '#2a2a6a', proj: { kind: 'arcane', speed: 480 },
+    abils: [{ id: 'meteor', cd: 8, dmg: D(6, 2.4), aoe: 120, delay: 1.2, range: 340, name: 'Falling Star' }, { id: 'timewarp', cd: 13, r: 130, dur: 4.5, slow: 0.5, haste: 1.3, range: 280, name: 'Night Sky' }],
+    desc: 'It swallowed a sky once, and remembers the taste.', adesc: 'Falling Star: after a warning, a star strikes an area. Night Sky: enemies in it slowed 50%, allies hastened 30%.' });
+  summon('worldturtle', { name: 'World Turtle', tier: 6, sum: 'guardian', r: 24, speed: 40, color: '#5a7a4a', immune: ['knock', 'stun'],
+    abils: [{ id: 'shieldwall', cd: 10, dur: 5, r: 180, taunt: 5, name: 'Bedrock' }, { id: 'bulwark', cd: 12, r: 220, cut: 0.3, dur: 5, name: 'Shelter' }],
+    desc: 'A grove grows on its back, and a shrine in the grove.', adesc: 'Cannot be knocked back or stunned. Bedrock: taunts and takes 60% less damage. Shelter: allies nearby take 30% less damage for 5s.' });
+  summon('simurgh', { name: 'Simurgh', tier: 6, sum: 'support', cd: 1.3, range: 240, r: 18, flying: true, color: '#2aa8a0', proj: { kind: 'holy', speed: 460 },
+    abils: [{ id: 'divine', cd: 11, heal: 0.25, dmg: D(6, 2), r: 250, name: 'Healing Plumes' }, { id: 'warsong', cd: 12, r: 240, haste: 1.35, might: 1.2, dur: 6, name: 'Song of Ages' }],
+    desc: 'One of its feathers heals any wound. It has many.', adesc: 'Healing Plumes: heals nearby allies 25% and burns the enemies among them. Song of Ages: allies attack 35% faster and hit 20% harder for 6s.' });
+  summon('hydra', { name: 'Elder Hydra', tier: 6, sum: 'beast', role: 'melee', cd: 0.7, r: 22, speed: 76, color: '#3a8a3a', cleave: 30, regen: 0.012,
+    abil: { id: 'nova', cd: 8, r: 150, dmg: D(6, 1.6), dtype: 'phys', poison: [D(6, 0.12), 5], name: 'Five-Headed Spray', text: 'Five heads spit venom at every enemy around it: heavy damage and a strong poison.' },
+    desc: 'Cut off a head and two grow back. It began with five.', adesc: 'Bites with five heads and heals 1.2% of its health a second in battle. Five-Headed Spray: venom on every enemy around it.' });
+  G.SUMMONS = Object.keys(T).filter(function (id) { return T[id].called; });
+
+  // Every body is half as big again as when these numbers were written (G.BODY 2.25, it was 1.5). So what reaches for a
+  // body grows with it: an area that catches foes, a sweep, a reach weapon, the room a charge needs. What covers the
+  // squad's own posts grows as the posts did, by a third (a foe's, which covers foes, by half), and a shove by a quarter.
+  // Ranges are measured on the field and stay. Applied once, as the data loads (js/data_enemies.js uses it too).
+  const GROW = G.GROW = { foe: 1.5, post: 4 / 3, shove: 1.25 };
+  const FOE_AREA = { fireball: ['aoe'], frost: ['aoe'], roots: ['aoe'], acid: ['aoe'], meteor: ['aoe'], firerain: ['aoe'], lobshot: ['aoe'], webshot: ['aoe'], dive: ['aoe'],
+    slam: ['r'], nova: ['r'], scream: ['r'], vortex: ['r'], shieldwall: ['r'], bladedance: ['range'], breath: ['len'], beam: ['width'], chain: ['jump'], charge: ['min'] };
+  const OWN_AREA = { healpulse: ['r'], purify: ['r'], bulwark: ['r'], warsong: ['r'], warcry: ['r'], consecrate: ['r'], divine: ['r'], timewarp: ['r'], heal: ['range'], chainheal: ['range'], runeshield: ['range'] };
+  const grow = function (o, k, f) { if (o && typeof o[k] === 'number') o[k] = Math.round(o[k] * f); };
+  G.growGeom = function (d, foe) {
+    const own = foe ? GROW.foe : GROW.post;
+    for (const a of d.abils) {
+      if (a.grown) continue;
+      a.grown = true;
+      for (const k of FOE_AREA[a.id] || []) grow(a, k, GROW.foe);
+      for (const k of OWN_AREA[a.id] || []) grow(a, k, own);
+      grow(a, 'knock', GROW.shove); grow(a, 'pull', GROW.shove);
+    }
+    if (d.onHit && !d.onHit.grown) { d.onHit.grown = true; grow(d.onHit, 'knock', GROW.shove); }
+    if (d.aura && !d.aura.grown) { d.aura.grown = true; grow(d.aura, 'r', own); }
+    if (d.proj && !d.proj.grown) { d.proj.grown = true; grow(d.proj, 'aoe', GROW.foe); grow(d.proj, 'splash', GROW.foe); grow(d.proj, 'knock', GROW.shove); }
+    if (d.rebirth && !d.rebirth.grown) { d.rebirth.grown = true; grow(d.rebirth, 'r', GROW.foe); }
+    const od = d.onDeath;
+    if (od && !od.grown) { od.grown = true; if (od.explode) grow(od.explode, 'r', GROW.foe); if (od.buff) grow(od.buff, 'r', GROW.foe); }
+    if (d.minRange) d.minRange = Math.round(d.minRange * 1.25);       // too close to shoot: a quarter farther, as the bodies grew
+    if (d.cleave) d.cleave = Math.round(d.cleave * 2);                // a sweep reaches the neighbours of a body half as big again (and that body was already bigger)
+    d.reach = d.reach ? Math.round(d.reach * GROW.foe) : 8;           // a spear strikes past a comrade half as wide again
+  };
   for (const id in T) {
     const d = T[id];
     d.abils = d.abils || (d.abil ? [d.abil] : []);
@@ -280,15 +455,15 @@
     if (d.role === 'caster' && d.tags.indexOf('caster') < 0) d.tags.push('caster');
     if (d.r >= 18 && d.tags.indexOf('large') < 0) d.tags.push('large');
     d.r = Math.round(d.r * G.BODY * 10) / 10;                       // bodies are drawn and collide at this size
-    d.wide = !!d.wide || d.r >= 36;                                                 // the giants stand across two posts
-    if (d.cleave) d.cleave = Math.round(d.cleave * 1.35);               // a sweep reaches the neighbours of a bigger body
+    if (d.r > 50 && !d.called) d.r = Math.round((50 + (d.r - 50) * 0.5) * 10) / 10;      // the very biggest grow less, so one fits a rank (121 across)
+    d.wide = !!d.wide || d.r >= 50;                                                 // the giants stand across two posts
+    G.growGeom(d, false);
     d.dtype = d.dtype || 'phys';
     d.range = d.range || 0;
-    d.reach = d.reach || 5;
     d.armor = d.armor || 0;
   }
 
-  G.RECRUITABLE = Object.keys(T).filter(id => T[id].tier > 0);
+  G.RECRUITABLE = Object.keys(T).filter(id => T[id].tier > 0 && !T[id].called);
 
   G.NAMES = ['Aldric', 'Bryn', 'Cedric', 'Dara', 'Edda', 'Finn', 'Gwen', 'Hale', 'Isolde', 'Jory', 'Kara', 'Lorn', 'Mira', 'Ned', 'Osric', 'Perrin', 'Quill', 'Rhea', 'Soren', 'Tamsin',
     'Ulric', 'Vera', 'Wystan', 'Yara', 'Zane', 'Alys', 'Bram', 'Corin', 'Delia', 'Emeric', 'Freya', 'Garrick', 'Hilde', 'Ivo', 'Jessa', 'Kell', 'Lyra', 'Maddox', 'Nell', 'Orla',

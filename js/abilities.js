@@ -17,7 +17,7 @@
   A.volley = function (S, u, a) {
     const pd = u.def.proj;
     if (!pd) return false;
-    const list = S.enemiesNear(u.side, u.x, u.y, u.range);
+    const list = S.enemiesNear(u.side, u.x, u.y, u.range + u.r);      // as far as its own shots reach: from its edge
     if (!list.length) return false;
     for (let i = 0; i < a.n; i++) S.fire(u, list[Math.floor(rand() * list.length)], pd, u.dmg * 0.8, null);
     return true;
@@ -88,7 +88,7 @@
     if (!t) {
       let bs = 1e9;
       for (const v of S.teams[u.side]) {
-        if (v.dead || v.guardT > 0.5 || v.summon || !v.target) continue;
+        if (v.dead || v.guardT > 0.5 || (v.summon && !v.called) || !v.target) continue;
         if (dist(u, v) > a.range) continue;
         const s = v.y * (u.team === 0 ? 1 : -1);
         if (s < bs) { bs = s; t = v; }
@@ -236,7 +236,7 @@
     for (const v of S.units) if (v.owner === u && !v.dead) c++;
     if (c >= a.max) return false;
     for (let i = 0; i < a.n && c < a.max; i++, c++) {
-      const ang = rand() * 6.283, rr = u.r + 14 + rand() * 16;
+      const sd = G.UNITS[a.type] || G.ENEMIES[a.type], ang = rand() * 6.283, rr = u.r + (sd ? sd.r : 20) + 8 + rand() * 20;      // beside its maker, not inside it
       S.spawnSummon(u, a.type, u.x + Math.cos(ang) * rr, u.y + Math.sin(ang) * rr, a.life);
     }
     return true;
@@ -299,9 +299,9 @@
     if (!t || t.dead || u.root > 0) return false;
     const dx = t.x - u.x, dy = t.y - u.y, d = Math.sqrt(dx * dx + dy * dy);
     if (d < a.min + t.r || d > a.max) return false;
-    u.charge = { vx: dx / d * a.speed, vy: dy / d * a.speed, t: Math.min(a.dist, d + 110) / a.speed, dmg: u.dmg * a.mul, knock: a.knock, hit: [] };
+    u.charge = { vx: dx / d * a.speed, vy: dy / d * a.speed, t: Math.min(a.dist, d + 165) / a.speed, dmg: u.dmg * a.mul, knock: a.knock, hit: [] };
     u.face = Math.atan2(dy, dx);
-    S.emit({ t: 'charge', x: u.x, y: u.y, team: u.team });
+    S.emit({ t: 'charge', x: u.x, y: u.y, r: u.r, team: u.team });
     return true;
   };
   A.dive = function (S, u, a) {
@@ -310,13 +310,14 @@
     for (const e of foesOf(S, u)) {
       if (!valid(u, e)) continue;
       const d = dist(u, e);
-      if (d < 100 || d > a.range) continue;
+      if (d < 150 || d > a.range) continue;
       const s = d - (isBack(e) ? 260 : 0) + rand() * 30;
       if (s < bs) { bs = s; t = e; }
     }
     if (!t) return false;
-    const d = dist(u, t);
-    u.leap = { sx: u.x, sy: u.y, tx: t.x, ty: t.y, t: 0, T: Math.max(0.3, d / 560), H: 40 + d * 0.12, land: { aoe: a.aoe * am(u), dmg: u.dmg * a.mul, stun: a.stun, knock: a.knock } };
+    const d = dist(u, t), gap = Math.min(d * 0.9, (u.r + t.r) * 0.9);      // it lands against its prey, not on top of it
+    const tx = t.x - (t.x - u.x) / (d || 1) * gap, ty = t.y - (t.y - u.y) / (d || 1) * gap;
+    u.leap = { sx: u.x, sy: u.y, tx: tx, ty: ty, t: 0, T: Math.max(0.3, d / 560), H: 40 + d * 0.12, land: { aoe: a.aoe * am(u), dmg: u.dmg * a.mul, stun: a.stun, knock: a.knock } };
     u.target = t;
     return true;
   };
@@ -326,7 +327,7 @@
     const t = u.target;
     if (!t || !valid(u, t)) return false;
     const dx = t.x - u.x, dy = t.y - u.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
-    if (d > u.r + t.r + u.def.reach + 8) return false;
+    if (d > u.r + t.r + u.def.reach + 12) return false;
     let mul = a.crit;
     if (a.flank && t.target && t.target !== u && !t.target.dead) mul *= a.flank;
     if (a.exec && t.hp < t.maxHp * a.exec) mul *= 2;
@@ -354,7 +355,7 @@
     const t = u.target;
     if (!t || t.dead) return false;
     const dx = t.x - u.x, dy = t.y - u.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
-    if (d > u.r + t.r + u.def.reach + 6) return false;
+    if (d > u.r + t.r + u.def.reach + 9) return false;
     u.anim = 0.25;
     S.damage(u, t, u.dmg * a.mul, 'phys', { melee: true });
     if (!t.dead) { S.stun(t, a.stun, u); S.knock(t, dx / d, dy / d, a.knock, u); }
@@ -382,10 +383,10 @@
   };
   A.bloodrage = function (S, u, a) {
     const t = u.target;
-    if (!t || u.hp < u.maxHp * 0.3 || dist(u, t) > u.r + t.r + 40) return false;
+    if (!t || u.hp < u.maxHp * 0.3 || dist(u, t) > u.r + t.r + 60) return false;
     u.hp -= u.maxHp * a.cost;
     S.haste(u, a.haste, a.dur); S.might(u, a.might, a.dur);
-    S.emit({ t: 'ring', x: u.x, y: u.y, r: 40, c: '#f33' });
+    S.emit({ t: 'ring', x: u.x, y: u.y, r: u.r + 20, c: '#f33' });
     return true;
   };
   A.breath = function (S, u, a) {
@@ -395,13 +396,13 @@
     for (const e of S.enemiesNear(u.side, u.x, u.y, a.len)) {
       let da = Math.atan2(e.y - u.y, e.x - u.x) - ang;
       while (da > Math.PI) da -= 6.2832; while (da < -Math.PI) da += 6.2832;
-      if (Math.abs(da) < a.arc || dist(u, e) < u.r + e.r + 12) {
+      if (Math.abs(da) < a.arc || dist(u, e) < u.r + e.r + 18) {
         S.damage(u, e, a.dmg * u.ap, 'magic', null);
         if (!e.dead && a.burn) S.burn(e, a.burn[0] * u.ap, a.burn[1], u);
         if (!e.dead && a.poison) S.poison(e, a.poison[0] * u.ap, a.poison[1], u);
       }
     }
-    S.emit({ t: 'cone', x: u.x, y: u.y, ang, len: a.len, arc: a.arc });
+    S.emit({ t: 'cone', x: u.x, y: u.y, r: u.r, ang, len: a.len, arc: a.arc });
     return true;
   };
 
@@ -411,7 +412,7 @@
     if (!t || t.dead || t.flying || dist(u, t) > a.range) return false;
     S.root(t, a.dur, u);
     S.emit({ t: 'beam', x: u.x, y: u.y, x2: t.x, y2: t.y, c: '#cc9' });
-    S.emit({ t: 'status', x: t.x, y: t.y, k: 'net' });
+    S.emit({ t: 'status', x: t.x, y: t.y, r: t.r, k: 'net' });
     return true;
   };
   A.webshot = function (S, u, a) {
@@ -434,7 +435,7 @@
     for (const e of foesOf(S, u)) {
       if (!valid(u, e) || e.mass > 4 || S.isImmune(e, 'knock')) continue;
       const d = dist(u, e);
-      if (d < 90 || d > a.range) continue;
+      if (d < 135 || d > a.range) continue;
       const s = d - (isBack(e) ? 200 : 0);
       if (s < bs) { bs = s; t = e; }
     }
@@ -482,7 +483,7 @@
     return true;
   };
   A.beam = function (S, u, a) {
-    const t = S.pickCluster(u, a.len * 0.9, 70) || u.target;
+    const t = S.pickCluster(u, a.len * 0.9, 105) || u.target;
     if (!t || t.dead) return false;
     const ang = Math.atan2(t.y - u.y, t.x - u.x);
     S.addBeam({ x: u.x, y: u.y, ang, len: a.len, width: a.width, delay: a.delay, dmg: a.dmg * u.ap, side: u.side, src: u, slow: a.slow, burn: a.burn, kind: a.kind || 'death' });
@@ -502,12 +503,12 @@
       const k = Math.floor(rand() * c.length), e = c[k];
       c.splice(k, 1);
       S.root(e, a.dur, u); S.silence(e, a.dur * 0.6);
-      S.emit({ t: 'status', x: e.x, y: e.y, k: 'prison' });
+      S.emit({ t: 'status', x: e.x, y: e.y, r: e.r, k: 'prison' });
     }
     return true;
   };
   A.lobshot = function (S, u, a) {
-    const t = S.pickCluster(u, a.range, a.aoe, 110) || S.pickCluster(u, a.range, a.aoe);
+    const t = S.pickCluster(u, a.range, a.aoe, 138) || S.pickCluster(u, a.range, a.aoe);
     if (!t) return false;
     u.anim = 0.3;
     S.lob(u, t.x, t.y, { kind: 'boulder', speed: 300, aoe: a.aoe, dmg: a.dmg * u.ap, dtype: 'phys', knock: a.knock });

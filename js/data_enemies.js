@@ -325,10 +325,9 @@
     d.tags = d.tags || [];
     if (d.r >= 18 && d.tags.indexOf('large') < 0) d.tags.push('large');
     d.r = Math.round(d.r * G.BODY * 10) / 10;                       // bodies are drawn and collide at this size
-    if (d.cleave) d.cleave = Math.round(d.cleave * 1.35);               // a sweep reaches the neighbours of a bigger body
+    G.growGeom(d, true);                                                // areas, sweeps, reach and shoves grow with the bodies (js/data_units.js)
     d.dtype = d.dtype || 'phys';
     d.range = d.range || 0;
-    d.reach = d.reach || 5;
     d.armor = d.armor || 0;
     d.role = d.range > 60 ? (d.tags.indexOf('caster') >= 0 ? 'caster' : 'ranged') : (d.grp === 'flank' ? 'skirm' : 'melee');
     d.cost = Math.max(0.8, Math.round(G.powerOf(d) * 0.128 * (d.boss ? 1 : Math.sqrt(FOE.hp * FOE.dmg)) * 10) / 10);
@@ -416,6 +415,9 @@
   G.BIOMES_ALT.forEach((b, i) => { b.idx = G.BIOMES.length + i; b.slot = i; b.alt = true; b.enemies.forEach(id => { E[id].biome = b.idx; }); E[b.boss].biome = b.idx; });
   G.BIOMES.forEach((b, i) => { b.slot = i; });
   G.LANDS = G.BIOMES.concat(G.BIOMES_ALT);
+  // the bodies grew by half: a land's hazards cover a third more ground (the posts grew that much) and pull a quarter harder
+  for (const b of G.LANDS) { const h = b.hazard; if (h && !h.grown) { h.grown = true; h.r = Math.round(h.r * G.GROW.post); if (h.pull) h.pull = Math.round(h.pull * G.GROW.shove); } }
+  for (const a of G.AFFIXES) { if (a.knock) a.knock = Math.round(a.knock * G.GROW.shove); if (a.aura && a.aura.r) a.aura.r = Math.round(a.aura.r * G.GROW.foe); }
   // which land a march is in: step is run.biome (it counts lords slain), lands the run's own choice of each pair
   // lock (a testing aid, set from the dev menu): 'old' or 'new' keeps a whole march, every cycle of it, to one set of lands
   G.landAt = function (step, lands, lock) {

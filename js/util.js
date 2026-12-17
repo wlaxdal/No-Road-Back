@@ -92,7 +92,7 @@
 
   // the game was once called Evermarch: carry a save, the best march and the sound settings over to the new names
   try { if (typeof document !== 'undefined') for (const k of ['save', 'best', 'sound', 'audio']) { const v = localStorage.getItem('evermarch_' + k); if (v !== null) { if (localStorage.getItem('noroadback_' + k) === null) localStorage.setItem('noroadback_' + k, v); localStorage.removeItem('evermarch_' + k); } } } catch (e) { /* storage blocked */ }
-  G.BODY = 1.5;   // every unit's size, as a multiple of the radius written in its data (applied once, when the data loads)
+  G.BODY = 2.25;  // every unit's size, as a multiple of the radius written in its data (applied once, when the data loads): half as big again since the 7-across grid
 
   G.util = util;
   G.rng = new RNG(12345);        // combat / moment-to-moment randomness

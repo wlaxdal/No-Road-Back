@@ -93,6 +93,9 @@ b { font-weight: 700; }
 #roadv { flex: none; height: 26px; margin-bottom: -7px; display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--band); border: 1px solid var(--edge); border-bottom: var(--bandln);
   font: 700 15px/1 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .16em; color: var(--dim); text-shadow: 0 1px 0 #000; font-variant-numeric: lining-nums tabular-nums; }
 #roadv b { font-size: 20px; font-variant-caps: normal; letter-spacing: .02em; color: #fbefd2; }      /* full-size figures: this font's small caps shrink them too */
+/* ---- the title bands over the summons and the backpack: the same black band, smaller, sitting on the box below */
+.sband { flex: none; height: 21px; margin-bottom: -7px; display: flex; align-items: center; justify-content: center; background: var(--band); border: 1px solid var(--edge); border-bottom: var(--bandln);
+  font: 700 13px/1 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .2em; color: var(--dim); text-shadow: 0 1px 0 #000; user-select: none; }
 /* ---- in the gold box, on the right: how many march, of how many places */
 #capv { flex: none; display: flex; align-items: center; gap: 4px; font: 700 13px/1 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .06em; color: var(--dim); white-space: nowrap; font-variant-numeric: lining-nums; }
 #capv b { color: var(--text); font-size: 15px; letter-spacing: .02em; }
@@ -121,7 +124,35 @@ b { font-weight: 700; }
 .sc.temp { border-style: dashed; border-color: var(--brass3); }
 .sc.sel { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 0 10px rgba(244, 200, 83, .55), inset 0 1px 0 rgba(255, 230, 180, .2); filter: brightness(1.15); }
 .sc.drop { border-color: #7dfa8a; box-shadow: 0 0 0 1px #7dfa8a, 0 0 10px rgba(125, 250, 138, .55); filter: brightness(1.2); }     /* an item from the backpack is held over it */
-.sc.got, #chipRelics.got, .cell.got, .fxi.got, #fxbox.got, .purse.got { animation: got .45s ease-out; }
+.sc.got, .cs.got, #chipRelics.got, .cell.got, .fxi.got, #fxbox.got, .purse.got { animation: got .45s ease-out; }
+/* ---- the summons: three tall slots under the squad, half as tall again as a soldier's cell, a token in each floating over its
+   calling circle (the second and third shut until the third and sixth lords fall) */
+#sumbox { padding: 6px; }
+#sums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; height: 87px; }
+.cs { position: relative; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 3px; user-select: none; touch-action: none; border: 1px solid var(--edge);
+  background: radial-gradient(ellipse at 50% 42%, rgba(160, 210, 255, .07), transparent 70%), linear-gradient(180deg, #2a2622, #18140f); box-shadow: inset 0 1px 0 rgba(255, 230, 186, .1), 0 1px 2px rgba(0, 0, 0, .6); }
+.cs.full { cursor: pointer; border-color: var(--tc); box-shadow: inset 0 0 12px rgba(0, 0, 0, .55), 0 0 0 1px rgba(0, 0, 0, .6), 0 0 7px color-mix(in srgb, var(--tc) 40%, transparent); }
+.cs.full:hover { filter: brightness(1.22); }
+.cs.full.live { animation: callready 1.4s ease-in-out infinite alternate; }      /* in battle: ready to be called up */
+@keyframes callready { from { box-shadow: inset 0 0 12px rgba(0, 0, 0, .55), 0 0 0 1px rgba(0, 0, 0, .6), 0 0 5px color-mix(in srgb, var(--tc) 35%, transparent); }
+  to { box-shadow: inset 0 0 8px rgba(0, 0, 0, .35), 0 0 0 1px var(--tc), 0 0 15px color-mix(in srgb, var(--tc) 80%, transparent); } }
+.cs img { position: relative; z-index: 1; width: 92%; height: auto; aspect-ratio: 1; object-fit: contain; margin-bottom: 20px; pointer-events: none; filter: drop-shadow(0 5px 3px rgba(0, 0, 0, .6)); }
+.cs i { position: relative; z-index: 1; width: 14px; height: 14px; margin-bottom: 20px; border-radius: 50%; border: 1.5px solid #f2eee0; }
+/* the calling circle at its foot (a ring of the token's rarity, lit from within), and the light rising from it */
+.cs.full::before, .cs.none::before { content: ''; position: absolute; left: 13%; right: 13%; bottom: 8px; height: 13px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--tc) 55%, transparent), color-mix(in srgb, var(--tc) 16%, transparent) 72%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--tc) 60%, transparent), 0 0 9px color-mix(in srgb, var(--tc) 45%, transparent); }
+.cs.full::after { content: ''; position: absolute; left: 24%; right: 24%; bottom: 14px; height: 58%; pointer-events: none; background: linear-gradient(0deg, color-mix(in srgb, var(--tc) 24%, transparent), transparent); }
+.cs.none::before { background: none; box-shadow: none; border: 1px dashed rgba(201, 160, 88, .26); }      /* an empty circle */
+.cs.full.live img { animation: callbob 1.4s ease-in-out infinite alternate; }      /* in battle the token hovers over its circle... */
+.cs.full.live::before { animation: callring 1.4s ease-in-out infinite alternate; }      /* ...which brightens with it */
+@keyframes callbob { from { transform: translateY(1px); } to { transform: translateY(-3px); } }
+@keyframes callring { from { opacity: .6; transform: scale(.9); } to { opacity: 1; transform: scale(1.06); } }
+.cs.none { background: rgba(0, 0, 0, .22); border: 1px dashed rgba(201, 160, 88, .22); box-shadow: inset 0 2px 5px rgba(0, 0, 0, .5); }
+.cs.lock { background: rgba(0, 0, 0, .3); border: 1px solid rgba(0, 0, 0, .5); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .45); color: var(--mute); }
+.cs.lock .cico { width: 14px; height: 14px; opacity: .5; } .cs.lock b { font: 700 14px/1 var(--serif); opacity: .6; }      /* shut: the lords to slay first */
+.cs.lift { opacity: .3; }
+#tip .cstat .ds { display: inline-flex; align-items: center; margin-right: 9px; white-space: nowrap; } #tip .cstat .ds .ii { color: #ecd08e; margin-right: 3px; }
 .sc.sac { border-color: #e0402e; box-shadow: 0 0 0 1px #e0402e, 0 0 12px rgba(224, 64, 46, .75); animation: sacglow .9s ease-in-out infinite alternate; cursor: pointer; }     /* who could be given at the shrine */
 @keyframes sacglow { from { filter: brightness(1); } to { filter: brightness(1.4) saturate(1.3); } }
 @keyframes got { 0% { transform: scale(1); } 40% { transform: scale(1.16); filter: brightness(1.7); } 100% { transform: scale(1); } }
@@ -180,6 +211,7 @@ b { font-weight: 700; }
 /* ---- the right board: speed, pause, the backpack, the menu and the meters */
 .ctrl2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: none; padding: 0 7px; }
 .ctrl2.low { margin-top: auto; }
+.ctrl2.trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }      /* slower, faster and pause: three alike */
 .ibtn { appearance: none; position: relative; height: 80px; border-radius: 0; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #e4cc98;
   background: radial-gradient(ellipse at 50% 0%, rgba(255, 220, 160, .12), transparent 70%), var(--ironv); border: 1px solid var(--edge);
   box-shadow: inset 0 1px 0 rgba(255, 230, 186, .16), inset 0 0 0 1px rgba(201, 160, 88, .18), inset 0 -3px 0 rgba(0, 0, 0, .35), 0 3px 5px rgba(0, 0, 0, .5); transition: filter .1s, transform .06s, color .1s; }
@@ -187,7 +219,7 @@ b { font-weight: 700; }
 .ibtn:active { transform: translateY(2px); }
 .ibtn svg { width: 34px; height: 34px; fill: currentColor; pointer-events: none; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .55)); }
 .ibtn .spd { position: absolute; left: 0; right: 0; bottom: 9px; text-align: center; font: 700 12.5px/1 var(--serif); letter-spacing: .04em; opacity: .75; pointer-events: none; }
-#bpace svg { margin-top: -10px; }
+.ibtn.lab svg { margin-top: -10px; }      /* the speed in force is written under the button that set it */
 .ibtn.on { color: #2a1806; background: var(--brassg); box-shadow: inset 0 1px 0 rgba(255, 250, 225, .6), 0 0 14px rgba(236, 200, 120, .45), 0 3px 5px rgba(0, 0, 0, .5); }
 .ibtn.on svg { filter: drop-shadow(0 1px 0 rgba(255, 240, 200, .5)); }
 .ibtn.new::after { content: ''; position: absolute; right: 11px; top: 10px; width: 9px; height: 9px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 1.5px #000, 0 0 8px var(--gold); animation: blink 1.4s ease-in-out infinite; }
@@ -210,6 +242,10 @@ b { font-weight: 700; }
 .cell.lift { opacity: .3; }
 .cell.dropt { outline: 2px solid var(--brass2); outline-offset: -2px; }
 .bagghost, .flyer { position: fixed; pointer-events: none; z-index: 99; border-radius: 0; }
+/* something that now lasts, on its way into the box of everything in effect: its glyph on a medallion, as on the choice's card */
+.flyer.flyico { display: flex; align-items: center; justify-content: center; border-radius: 50%; font-style: normal; background: radial-gradient(circle at 40% 30%, #4a3a2a, #1c150f 75%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .7), 0 0 0 2px #1c1208, 0 0 0 3.5px var(--brass3), 0 0 16px rgba(255, 214, 130, .5); }
+.flyer.flyico .ico { width: 58%; height: 58%; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .7)); }
 .flycoin { position: fixed; pointer-events: none; z-index: 99; width: 14px; height: 14px; margin: -7px 0 0 -7px; }      /* gold on its way somewhere */
 .flycoin.owed { filter: saturate(1.3) hue-rotate(-18deg) brightness(.92); box-shadow: 0 0 0 1px #4a1006, 0 0 6px rgba(255, 80, 60, .75); }
 .bagghost { transform: translate(-50%, -50%) rotate(-4deg); filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .6)); }
@@ -246,7 +282,7 @@ b { font-weight: 700; }
 #unitinfo > h4:first-child:has(+ .tsub) { margin-bottom: 0; padding-bottom: 2px; border-bottom: 0; }
 #unitinfo > h4:first-child + .tsub { margin: 0 -9px 6px; padding: 0 9px 5px; background: var(--band); border-bottom: var(--bandln); }
 
-/* sending a soldier to another post: a banner at the top of the field */
+/* choosing who is to be sacrificed: a banner at the top of the field */
 #formhint { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 2; width: max-content; max-width: 660px; display: flex; align-items: center; gap: 14px;
   padding: 6px 7px 6px 16px; border-radius: 0; font: 600 13px var(--sans); color: var(--text);
   background: linear-gradient(180deg, rgba(36, 28, 20, .95), rgba(20, 15, 11, .95)); border: 1px solid var(--edge); box-shadow: inset 0 0 0 1px rgba(201, 160, 88, .35), 0 6px 16px rgba(0, 0, 0, .5); }
@@ -288,6 +324,7 @@ b { font-weight: 700; }
 .swares::before { content: ''; position: absolute; left: -7px; right: -7px; top: -5px; height: 7px; border-radius: 4px; background: var(--brassg); box-shadow: 0 0 0 1px #2a1806, 0 2px 3px rgba(0, 0, 0, .5); }
 .swares::after { content: ''; position: absolute; left: 3px; right: 3px; bottom: -6px; height: 6px; background: repeating-linear-gradient(90deg, var(--c2) 0 2px, transparent 2px 4px); opacity: .9; }
 .swares.hire { --c1: #2e4466; --c2: #22324e; --c3: #162036; }
+.swares.call { --c1: #24505a; --c2: #1a3c44; --c3: #10262c; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35), 0 0 16px rgba(120, 210, 255, .22), 0 8px 16px rgba(0, 0, 0, .45); }      /* the summoner's cloth */
 .swares.relic.inv { --c1: #2c5a40; --c2: #1f4430; --c3: #132c1f; }      /* the moneylender's counting cloth */
 .swares.relic { --c1: #4e3470; --c2: #3a2656; --c3: #261838; margin-top: 8px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35), 0 0 16px rgba(236, 200, 120, .3), 0 8px 16px rgba(0, 0, 0, .45); }
 
@@ -297,6 +334,9 @@ b { font-weight: 700; }
   box-shadow: inset 0 1px 0 rgba(255, 230, 186, .14), inset 0 -3px 0 var(--k, transparent), 0 4px 8px rgba(0, 0, 0, .5); transition: transform .1s, box-shadow .1s, filter .1s; }
 .fb.ware.k-now { --k: var(--now); }
 .fb.ware.rel { box-shadow: inset 0 1px 0 rgba(255, 230, 186, .14), 0 0 0 1px rgba(236, 200, 120, .6), 0 0 12px rgba(236, 200, 120, .45), 0 4px 8px rgba(0, 0, 0, .5); }
+.fb.ware.call img { border-radius: 0; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--tc) 70%, transparent)) drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); }      /* a token, glowing its rarity */
+.fb.ware.call { box-shadow: inset 0 1px 0 rgba(255, 230, 186, .14), 0 0 0 1px rgba(140, 214, 255, .4), 0 0 10px rgba(120, 200, 255, .3), 0 4px 8px rgba(0, 0, 0, .5); }
+.fb.ware.call.shut { opacity: .5; box-shadow: inset 0 1px 0 rgba(255, 230, 186, .1), 0 4px 8px rgba(0, 0, 0, .5); }      /* the summons left once this visit's one is bought */
 .fb.ware.rel.shut { opacity: .5; box-shadow: inset 0 1px 0 rgba(255, 230, 186, .1), 0 4px 8px rgba(0, 0, 0, .5); }      /* the relics left once this visit's one is bought */
 .fb.ware:hover, .fb.ware.on { transform: translateX(3px); filter: brightness(1.15); box-shadow: inset 0 1px 0 rgba(255, 230, 186, .2), inset 0 -3px 0 var(--k, transparent), 0 0 0 1px var(--brass2), 0 6px 12px rgba(0, 0, 0, .55); }
 .scol.right .fb.ware:hover, .scol.right .fb.ware.on { transform: translateX(-3px); }
@@ -334,7 +374,7 @@ b { font-weight: 700; }
 .sign .dg { display: flex; gap: 4px; height: 10px; }
 .sign .dg i { width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 10%, var(--dc) 45%); box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .7), 0 0 6px var(--dc); }
 /* badges in the corners of a sign: what the place sells, who it hires, what it does, what the road holds */
-.sign .sell, .sign .hire, .sign .does, .sign .relic, .sign .invest { position: absolute; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #1c1208; display: flex; align-items: center; justify-content: center; color: #fff;
+.sign .sell, .sign .hire, .sign .does, .sign .relic, .sign .invest, .sign .call { position: absolute; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #1c1208; display: flex; align-items: center; justify-content: center; color: #fff;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 2px 3px rgba(0, 0, 0, .55); }
 .sign .sell { right: -9px; top: -9px; background: radial-gradient(circle at 40% 30%, #e8b060, #9a6624); }
 .sign .sell.def { background: radial-gradient(circle at 40% 30%, #a6d8fa, #3a82c4); }      /* defensive items for sale: the healer's */
@@ -342,8 +382,9 @@ b { font-weight: 700; }
 .sign .hire { left: -9px; top: -9px; background: radial-gradient(circle at 40% 30%, #6c94d0, #2f5288); }
 .sign .relic { right: -9px; top: -9px; background: radial-gradient(circle at 40% 30%, #cfa8fa, #7444c0); }      /* relics for sale: the altar's */
 .sign .invest { right: -9px; top: -9px; background: radial-gradient(circle at 40% 30%, #9ef0c8, #1f8a5e); }      /* investments for sale: the moneylender's */
-.sign .does.tr { right: -9px; top: -9px; } .sign .does.tl { left: -9px; top: -9px; } .sign .does.br { right: -9px; bottom: -9px; }
-.sign .sell .ico, .sign .hire .ico, .sign .does .ico, .sign .relic .ico, .sign .invest .ico { width: 13px; height: 13px; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .45)); }
+.sign .call { left: -9px; top: -9px; background: radial-gradient(circle at 40% 30%, #9fe2ff, #2c7a9c); }      /* summons for sale */
+.sign .does { right: -9px; top: -9px; }      /* what waits down a lord's road, or an unknown one */
+.sign .sell .ico, .sign .hire .ico, .sign .does .ico, .sign .relic .ico, .sign .invest .ico, .sign .call .ico { width: 13px; height: 13px; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .45)); }
 
 /* ---- the middle of a stop: its choices */
 .smid { position: absolute; left: 50%; top: 128px; transform: translateX(-50%); width: 600px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
@@ -353,8 +394,9 @@ b { font-weight: 700; }
 .sopts { display: flex; gap: 10px; justify-content: center; align-items: stretch; }
 .spills { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 520px; }
 .sacts { display: flex; flex-direction: column; gap: 7px; align-items: stretch; }
-/* a choice: a card with a medallion; it says everything it does */
-.fb.act { width: 184px; display: flex; align-items: flex-start; gap: 9px; text-align: left; padding: 9px 11px 10px 9px; border-radius: 0;
+/* a choice: a card with a medallion and its name across the top, and under them, from edge to edge, everything it does */
+.smid.beside .fb.act { width: 152px; }      /* beside the summons (or the recruits): narrower, and taller where they need it */
+.fb.act { width: 184px; display: flex; flex-direction: column; align-items: stretch; gap: 7px; text-align: left; padding: 9px 10px 10px; border-radius: 0;
   background: var(--grain), linear-gradient(180deg, rgba(44, 34, 25, .97), rgba(24, 18, 13, .97)); background-blend-mode: overlay, normal; border: 1px solid var(--edge);
   box-shadow: inset 0 0 0 1px rgba(201, 160, 88, .32), inset 0 1px 0 rgba(255, 230, 186, .14), 0 6px 14px rgba(0, 0, 0, .55); transition: transform .12s, box-shadow .12s, filter .12s; }
 .fb.act:hover, .fb.act.on { transform: translateY(-3px); filter: brightness(1.1); box-shadow: inset 0 0 0 1px var(--brass2), inset 0 1px 0 rgba(255, 230, 186, .2), 0 0 14px rgba(236, 200, 120, .3), 0 10px 18px rgba(0, 0, 0, .55); }
@@ -364,10 +406,10 @@ b { font-weight: 700; }
   background: radial-gradient(circle at 40% 30%, #4a3a2a, #1c150f 75%); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .7), 0 0 0 2px #1c1208, 0 0 0 3.5px var(--brass3), 0 3px 5px rgba(0, 0, 0, .5); }
 .fb.act .gl .ico { width: 21px; height: 21px; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .7)); }
 .fb.act .gl.gold { color: var(--gold); }
-.fb.act .at { display: flex; flex-direction: column; min-width: 0; gap: 2px; line-height: 1.28; padding-top: 1px; }
-.fb.act .at b { font: 700 14.5px/1.15 var(--serif); color: #f8ecd0; text-shadow: 0 1px 0 #000; margin-bottom: 2px; }
-.fb.act .at i { font-style: normal; font-size: 12px; color: var(--dim); }
-.fb.act .at .pos, .fb.act .at .neg { display: block; font-size: 12px; }
+.fb.act .ah { display: flex; align-items: center; gap: 9px; }
+.fb.act .ah b { min-width: 0; font: 700 14.5px/1.15 var(--serif); color: #f8ecd0; text-shadow: 0 1px 0 #000; }
+.fb.act .at { display: flex; flex-direction: column; gap: 2px; font-size: 12px; line-height: 1.28; color: var(--dim); }
+.fb.act .at .pos, .fb.act .at .neg { display: block; }
 .fb.act .at .pos { color: #b4e69a; } .fb.act .at .neg { color: #ff9e8a; }
 .fb.act .at .neg .g { display: inline-flex; align-items: center; gap: 1px; color: var(--gold); }
 .fb.act .at .neg .g.no { color: var(--bad); }
@@ -449,7 +491,7 @@ b { font-weight: 700; }
   100% { opacity: 1; transform: none; filter: none; } }
 /* after a lord's fall, soldiers sworn to your banner: they stride up out of the ground one by one, in a flare of gold */
 .sopts.o-sworn { --an: o-muster; --ad: 1.15s; --ae: cubic-bezier(.2, .8, .3, 1); --a0: .5s; --as: .2s; --amp: 5px; --bt: 4.2s; --oc: rgba(255, 196, 92, .9); --gt: 2.4s; }
-.sopts.o-sworn .fb.act .gl, .sopts.o-sworn .fb.act > .iic { filter: drop-shadow(0 0 6px rgba(255, 200, 100, .45)); }
+.sopts.o-sworn .fb.act .gl, .sopts.o-sworn .fb.act .ah > .iic { filter: drop-shadow(0 0 6px rgba(255, 200, 100, .45)); }
 @keyframes o-muster {
   0% { opacity: 0; transform: translateY(64px) scale(.86); filter: brightness(2.4) saturate(.3) blur(2px); }
   34% { opacity: 1; transform: translateY(-10px) scale(1.04); filter: brightness(1.5) saturate(.8) blur(0); }
@@ -481,6 +523,7 @@ b { font-weight: 700; }
 .pop .k { font: 700 12.5px/1.3 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .07em; color: var(--dim); margin-top: 2px; }
 .pop p { margin: 6px 0 0; color: #e0d4ba; }
 .pop .s { color: var(--dim); font-size: 11.5px; margin-top: 5px; }
+.pop .trl { margin-top: 5px; color: #e0d4ba; } .pop .trl b { color: #ffe39a; }      /* a long arm's reach, in the words and colours of its card in the field */
 .pop .ds { display: inline-flex; align-items: center; margin-right: 9px; white-space: nowrap; }   /* a recruit's figures */
 .pop .ds .ii { color: #ecd08e; margin-right: 3px; }
 .pop .dimt { color: var(--dim); }
@@ -493,7 +536,7 @@ b { font-weight: 700; }
 .tipc .ilft { margin-top: 5px; display: flex; align-items: center; font: 700 12.5px var(--serif); color: var(--dim); }
 .pop .go::before { content: ''; width: 0; height: 0; border-left: 6px solid currentColor; border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
 .pop .go .g { margin-left: auto; }
-.pop .doesl { font-weight: 700; } .pop .selll { color: #f0c070; font-weight: 700; } .pop .hirel { color: #9cc4f5; font-weight: 700; }
+.pop .doesl, .pop .calll { font-weight: 700; } .pop .selll { color: #f0c070; font-weight: 700; } .pop .hirel { color: #9cc4f5; font-weight: 700; }
 /* a road's foes: one, two or three dots in its danger colour */
 .pop .foes { display: inline-flex; gap: 4px; padding: 3px 1px 1px; }
 .pop .foes i { width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 10%, currentColor 45%); box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .7), 0 0 6px currentColor; }
@@ -515,6 +558,18 @@ b { font-weight: 700; }
 .panel::before { content: ''; position: absolute; inset: 8px; border: 1px solid rgba(201, 160, 88, .2); border-radius: 0; pointer-events: none; }
 .panel.narrow { width: 700px; }
 .panel.wide { width: 1180px; }
+/* marching past an offer still waiting at a stop: a red word first (the corner brackets, rule and glow go red with it) */
+.panel.ask { --brass: #e88a70; width: 440px; border-color: #a33c2a;
+  background: linear-gradient(var(--brass), var(--brass)) 4px 4px / 16px 2px no-repeat, linear-gradient(var(--brass), var(--brass)) 4px 4px / 2px 16px no-repeat,
+    linear-gradient(var(--brass), var(--brass)) calc(100% - 4px) 4px / 16px 2px no-repeat, linear-gradient(var(--brass), var(--brass)) calc(100% - 4px) 4px / 2px 16px no-repeat,
+    linear-gradient(var(--brass), var(--brass)) 4px calc(100% - 4px) / 16px 2px no-repeat, linear-gradient(var(--brass), var(--brass)) 4px calc(100% - 4px) / 2px 16px no-repeat,
+    linear-gradient(var(--brass), var(--brass)) calc(100% - 4px) calc(100% - 4px) / 16px 2px no-repeat, linear-gradient(var(--brass), var(--brass)) calc(100% - 4px) calc(100% - 4px) / 2px 16px no-repeat,
+    var(--grain), radial-gradient(ellipse at 50% 0%, #6a2216, transparent 75%), linear-gradient(180deg, #34160f, #1c0b07);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .6), 0 0 0 1px rgba(232, 110, 88, .3), 0 0 50px rgba(200, 50, 30, .4), 0 30px 80px rgba(0, 0, 0, .7); }
+.panel.ask::before { border-color: rgba(240, 130, 105, .28); }
+.askq { padding: 30px 30px 22px; font: 700 20px/1.3 var(--serif); text-align: center; color: #ffdcd0; text-shadow: 0 2px 0 #000, 0 0 16px rgba(230, 80, 60, .35); }
+.panel.ask .pfoot { justify-content: center; gap: 14px; padding-bottom: 24px; }
+.panel.ask .pfoot::before { background: linear-gradient(90deg, transparent, rgba(240, 130, 105, .35) 18%, rgba(240, 130, 105, .35) 82%, transparent); }
 #overlay .panel { zoom: var(--zo); width: 840px; max-width: calc(864px / var(--zo)); max-height: calc(min(696px, 708px / var(--zo))); }
 #overlay .panel.narrow { width: 640px; }
 #overlay .panel.wide { width: 864px; }
@@ -780,10 +835,11 @@ h3.ih { display: flex; align-items: center; gap: 9px; }
 body.big #unitinfo { transform: scale(var(--zf)); transform-origin: 0 100%; max-height: calc(690px / var(--zf)); }
 body.big #stoplabel { top: 68%; transform: translate(-50%, -50%) scale(1.35); }      /* the signs and the choices have the upper field: the banner unfurls below them, at every stop */
 /* a row of choices beside a column of wares cannot grow as far as the rest, so its words are set larger to begin with */
-body.big .fb.act { padding: 8px 9px 9px 8px; gap: 7px; }
+body.big .fb.act { padding: 8px 9px 9px; gap: 6px; }
+body.big .fb.act .ah { gap: 8px; }
 body.big .fb.act img, body.big .fb.act .gl { width: 32px !important; height: 32px !important; }
-body.big .fb.act .at b { font-size: 16px; }
-body.big .fb.act .at i, body.big .fb.act .at .pos, body.big .fb.act .at .neg { font-size: 14px; line-height: 1.22; }
+body.big .fb.act .ah b { font-size: 16px; }
+body.big .fb.act .at { font-size: 14px; line-height: 1.22; }
 body.big .scap { font-size: 15px; } body.big .fb.pill { font-size: 16px; padding: 9px 20px 10px; }
 /* the sidebars: the squad count, as easy to read as the purse */
 body.big #capv { font-size: 19px; gap: 6px; } body.big #capv b { font-size: 21px; } body.big #capv .cico { width: 20px; height: 20px; }      /* as large as the gold beside it */

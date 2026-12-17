@@ -267,6 +267,12 @@
     down: { label: 'A soldier goes down', grp: 'Soldiers', pv: 0.06, max: 2, fn: function (A) { A.tone(110, 0.18, 'sine', 0.3, 45); A.noise(0.14, 0.2, 400, 'lowpass'); A.tone(294, 0.5, 'triangle', 0.1, 147, 0.08); A.tone(220, 0.6, 'triangle', 0.07, 110, 0.14); } },
     lost: { label: 'A soldier is lost', grp: 'Soldiers', pv: 0, max: 2, flat: 1, fn: function (A) { A.tone(220, 0.7, 'triangle', 0.16, 70); A.tone(165, 0.9, 'sine', 0.12, 60, 0.1); } },
     levelup: { label: 'Level up', grp: 'Soldiers', pv: 0, max: 2, flat: 1, fn: function (A) { [523, 659, 784, 1047].forEach((f, i) => A.tone(f, 0.14, 'triangle', 0.09, 0, i * 0.06)); } },
+    // a summons called up: the rush of it coming, the weight of it landing, a bright chord as it takes shape
+    call: { label: 'A summons called up', grp: 'Soldiers', pv: 0, max: 2, flat: 1, fn: function (A) { A.sweep(0.5, 0.06, 260, 4400, 'bandpass', 0, 2.5); A.tone(98, 0.55, 'sine', 0.13, 49, 0.24); A.noise(0.3, 0.05, 900, 'lowpass', 0.24); [523, 659, 784, 1047, 1319].forEach(function (f, i) { A.tone(f, 0.55, 'triangle', 0.045, 0, 0.22 + i * 0.04); }); A.metal(1047, 1.5, 0.05, 0.24, 1); } },
+    // and when it goes: a falling shimmer and a breath of air
+    depart: { label: 'A summons departs', grp: 'Soldiers', pv: 0, max: 3, flat: 1, fn: function (A) { [1568, 1319, 1047, 784].forEach(function (f, i) { A.tone(f, 0.4, 'sine', 0.035, f * 1.25, i * 0.08); }); A.sweep(0.7, 0.03, 2400, 9000, 'highpass', 0.05); } },
+    // a summons token bought: two bell notes and a glint
+    calltoken: { label: 'A summons bought', grp: 'Interface', pv: 0, max: 1, flat: 1, fn: function (A) { A.metal(659, 0.9, 0.06, 0, 1); A.metal(988, 1.1, 0.05, 0.12, 1); A.tone(1319, 0.3, 'triangle', 0.04, 0, 0.16); A.sweep(0.5, 0.03, 3000, 9000, 'highpass', 0.1); } },
     revive: { label: 'Revive', grp: 'Soldiers', pv: 0, max: 2, flat: 1, fn: function (A) { [392, 523, 659, 784, 1047].forEach(function (f, i) { A.tone(f, 0.16, 'triangle', 0.09, 0, i * 0.06); }); A.sweep(0.5, 0.04, 2000, 7000, 'highpass'); } },
     warn: { label: 'Warning', grp: 'Tunes', pv: 0, max: 2, flat: 1, fn: function (A) { A.tone(196, 0.55, 'sawtooth', 0.1, 185); A.tone(294, 0.55, 'sawtooth', 0.06, 280); } },
     boss: { label: 'The lord arrives', grp: 'Tunes', bus: 'music', pv: 0, max: 1, flat: 1, fn: function (A) { A.hit('timp', 0, 0.34); A.hit('timp', 0.35, 0.26); A.hit('timp', 0.7, 0.36); A.note('brass', 73.42, 0, 1.5, 0.16); A.note('brass', 110, 0, 1.5, 0.12); A.note('brass', 146.83, 0.7, 1.1, 0.1); A.note('brass', 155.56, 0.7, 1.1, 0.08); A.note('choir', 220, 0.7, 1.3, 0.07); A.note('choir', 261.63, 0.7, 1.3, 0.05); } },
@@ -593,7 +599,7 @@
         case 'swing': this.play('swing', 0.15, P); break;
         case 'shoot': this.play(MISSILE[e.k] || 'sarcane', 0.06, P); break;
         case 'cast': { const n = (e.by && CAST_BY[e.by]) || ABIL[e.k]; if (n !== null) this.play(n || 'cast', 0.08, P); break; }
-        case 'boom': { const n = BLAST[e.k] || 'boom'; if (e.r > 100) { P.vol = 1.25; this.play(n, 0.1, P); P.vol = 1; this.play('rumble', 0.25, P); } else { P.vol = e.r < 45 ? 0.7 : 1; this.play(n, 0.1, P); } break; }
+        case 'boom': { const n = BLAST[e.k] || 'boom'; if (e.r > 150) { P.vol = 1.25; this.play(n, 0.1, P); P.vol = 1; this.play('rumble', 0.25, P); } else { P.vol = e.r < 68 ? 0.7 : 1; this.play(n, 0.1, P); } break; }
         case 'zone': if (e.n && SOUNDS['hz_' + e.k]) { P.d = e.w; this.play('hz_' + e.k, 0.2, P); P.d = 0; } break;
         case 'charge': this.play('acharge', 0.15, P); break;
         case 'bolt': this.play('sspark', 0.06, P); break;
@@ -615,6 +621,8 @@
         case 'down': this.play('down', 0.15, P); break;
         case 'levelup': this.play('levelup', 0.4, P); break;
         case 'revive': this.play('revive', 0.2, P); break;
+        case 'call': this.play('call', 0, P); break;
+        case 'depart': this.play('depart', 0.15, P); break;
         case 'item': { const n = 'i_' + (e.k === 'kit' ? 'bandage' : e.k); P.vol = 0.75; this.play(SOUNDS[n] ? n : 'regroup', 0, P); break; }
         case 'enrage': this.play('enrage', 0.5, P); break;
         case 'beamfire': this.play('beam', 0.2, P); break;

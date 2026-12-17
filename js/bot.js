@@ -22,6 +22,15 @@
       return true;
     }
     any(ids) { for (const id of ids) if (this.use(id)) return true; return false; }
+    // a summons from its slot: the rarest one carried
+    call() {
+      const g = this.g, c = g.run.calls || [];
+      if (!c.length || g.callBlock()) return false;
+      let bi = 0; for (let i = 1; i < c.length; i++) if (G.UNITS[c[i]].tier > G.UNITS[c[bi]].tier) bi = i;
+      if (g.callUp(bi) !== true) return false;
+      this.cool = 1.5; this.used.call = (this.used.call || 0) + 1;
+      return true;
+    }
 
     // ---- on the march (called about four times a second): battle items in a fight, camp supplies in a lull
     tick() {
@@ -43,7 +52,7 @@
         if (e.def.tags.indexOf('undead') >= 0 || e.def.tags.indexOf('demon') >= 0) unholy++;
       }
       if (sk === 0) {                                   // careless: only reaches for the satchel in a panic, and grabs anything
-        if (f < 0.35) this.any(G.CONS_BATTLE);
+        if (f < 0.35 && !this.call()) this.any(G.CONS_BATTLE);
         return;
       }
       const threat = ehp / Math.max(1, hp);             // above 1: there is more of them on the field than of us
@@ -55,6 +64,8 @@
       if (f < 0.6 && this.use('sip')) return;
       if (f < 0.7 && this.use('tonic')) return;
       if (f < 0.5 && hard && this.any(['aegis', 'ironbark'])) return;
+      // a summons: against a lord once the fight is joined, in a hard fight that is going badly, or when all else fails
+      if ((run.calls || []).length && ((g.leg && g.leg.isBoss && s.combatT > 2) || (hard && s.joined && (f < 0.7 || threat > 1.3)) || f < 0.4) && this.call()) return;
       if (!hard || !s.joined || s.combatT < 1.5) return;
       // a hard fight: break their charge, then pour it on
       if (fc >= 5 && this.any(['thunder', 'frostbomb'])) return;
@@ -94,6 +105,7 @@
         if (g.panels.length) {
           this.pois++;
           this.panel(g.panels[0]);
+          this.buyCall(g.panels[0]);
           { const sh = g.panels[0].relicShelf; if (sh && !g.relicBought(g.panels[0])) for (let i = 0; i < sh.length; i++) if (g.run.gold > g.relicPrice(sh[i]) + 60) { g.buyRelic(g.panels[0], i); break; } }      // a relic at the altar or the moneylender's: one per visit
           this.housekeeping();
           if (g.closePanel() === 'fight') return;
@@ -106,6 +118,16 @@
           return;
         } else return;
       }
+    }
+    // a summons, while there is a free slot and gold to spare: the rarest that can be had (after a relic, where there is one)
+    buyCall(p) {
+      const g = this.g, run = g.run, sh = p && p.callShelf;
+      if (!sh || g.callBought(p) || (run.calls || []).length >= g.callSlots()) return;
+      const rel = p.relicShelf && !g.relicBought(p) ? Math.min.apply(null, p.relicShelf.map(o => o.sold ? 1e9 : g.relicPrice(o))) : 0;      // the relic comes first
+      const keep = (this.skill ? 90 : 0) + (rel < 1e8 ? rel : 0);
+      let bi = -1, bt = 0;
+      for (let i = 0; i < sh.length; i++) { const o = sh[i], t = G.UNITS[o.id].tier; if (!o.sold && run.gold >= o.price + keep && t > bt) { bt = t; bi = i; } }
+      if (bi >= 0) g.buyCall(p, bi);
     }
     housekeeping() {
       const g = this.g, run = g.run;

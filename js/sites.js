@@ -261,28 +261,31 @@
       rack(-410, 130, 1.57, 5); rack(-392, 130, 1.57, 5); for (let i = 0; i < 8; i++) ell(-414 + (i % 2) * 18, 104 + i * 7, 3, 5, i % 3 ? '#6a8a4a' : '#a88a4a');
       atent(-394, 222, 60, 40, 0, '#ece6d6'); lamp(-290, 0, '#ffe08a'); lamp(-290, 190, '#ffe08a'); person(-304, 96, 0.2, '#f0ece0', { hood: 1 }); barrel(-300, 236); sack(-314, 244, '#e8e0c8');
     },
-    // a defensible hollow: a great fire ringed with logs, bedrolls, lean-tos under a rock wall, sharpened stakes
+    // a defensible hollow: a great fire ringed with logs, bedrolls, lean-tos under a rock wall, sharpened stakes. The fire
+    // burns bottom right, in sight: those for hire stand down the left, and the right is kept clear above it for wares
     camp: function (Y) {
       court(sh(Y, -0.1));
       for (let i = 0; i < 5; i++) ell((rnd() - 0.5) * 380, (rnd() - 0.5) * 360, 22 + rnd() * 16, 16 + rnd() * 10, 'rgba(30,26,24,0.3)', rnd() * 3);
       for (let i = 0; i < 36; i++) { c.fillStyle = 'rgba(0,0,0,0.12)'; c.beginPath(); c.ellipse((rnd() - 0.5) * 460, (rnd() - 0.5) * 420, 2.2, 3.6, rnd() * 0.6 - 0.3, 0, TAU); c.fill(); }
       for (const sd of [-1, 1]) for (let i = 0; i < 5; i++) at(sd * (250 - i * 22), -226, sd > 0 ? 2.2 : 0.9, function () { line([[-11, 0], [11, 0]], '#5a4630', 3); poly([[11, -2.5], [18, 0], [11, 2.5]], '#d8c8a0', 0); line([[-2, -8], [2, 8]], '#4a3a28', 2.4); });
       yards(Y);
-      for (let i = 0; i < 9; i++) stone(430 - rnd() * 22, -250 + i * 60 + rnd() * 14, 26 + rnd() * 16, B.rock);
+      for (let i = 0; i < 9; i++) stone(430 - rnd() * 22 + (i > 6 ? 36 : 0), -250 + i * 60 + rnd() * 14, 26 + rnd() * 16, B.rock);      // (the wall bends away behind the fire)
       for (let i = 0; i < 5; i++) stone(384 - rnd() * 16, -236 + i * 44 + rnd() * 10, 14 + rnd() * 10, B.rock);
-      for (const yy of [-10, 60, 130]) at(352, yy, 0, function () { c.filter = 'blur(4px)'; c.fillStyle = 'rgba(0,0,0,0.36)'; c.fillRect(-28, -22, 64, 52); c.filter = 'none'; box(-34, -26, 64, 48, '#6a5236'); c.fillStyle = '#7a6244'; c.fillRect(-33, -25, 62, 22); c.strokeStyle = 'rgba(0,0,0,0.25)'; c.lineWidth = 1; c.beginPath(); for (let i = 1; i < 8; i++) { c.moveTo(-34 + i * 8, -26); c.lineTo(-34 + i * 8, 22); } c.stroke(); snowOn(0, 0, 56, 40); for (let i = 0; i < 2; i++) box(-50, -18 + i * 22, 22, 11, i ? '#7a4a3a' : '#4a5a7a', 'rgba(0,0,0,0.4)'); });
-      firepit(306, -110, 0.8); logSeat(306, -86, 0, 13); person(304, -90, -1.57, '#5a4a3a'); crate(296, 200, 12); barrel(310, 206); barrel(300, 218); sack(322, 216);
+      for (const yy of [-60, 10, 80]) at(352, yy, 0, function () { c.filter = 'blur(4px)'; c.fillStyle = 'rgba(0,0,0,0.36)'; c.fillRect(-28, -22, 64, 52); c.filter = 'none'; box(-34, -26, 64, 48, '#6a5236'); c.fillStyle = '#7a6244'; c.fillRect(-33, -25, 62, 22); c.strokeStyle = 'rgba(0,0,0,0.25)'; c.lineWidth = 1; c.beginPath(); for (let i = 1; i < 8; i++) { c.moveTo(-34 + i * 8, -26); c.lineTo(-34 + i * 8, 22); } c.stroke(); snowOn(0, 0, 56, 40); for (let i = 0; i < 2; i++) box(-50, -18 + i * 22, 22, 11, i ? '#7a4a3a' : '#4a5a7a', 'rgba(0,0,0,0.4)'); });
       for (let i = 0; i < 7; i++) at(274, -250 + i * 22, 0.5, function () { line([[-9, 0], [9, 0]], '#5a4630', 2.6); poly([[9, -2], [15, 0], [9, 2]], '#d8c8a0', 0); });
       for (let i = 0; i < 7; i++) at(-274, -250 + i * 22, Math.PI - 0.5, function () { line([[-9, 0], [9, 0]], '#5a4630', 2.6); poly([[9, -2], [15, 0], [9, 2]], '#d8c8a0', 0); });
-      // the fire and the sleepers
-      firepit(-350, 20, 1.7); A.push({ k: 'glow', x: -350, y: 20, r: 96, col: '#ff9a40', a: 0.16, rate: 3 });
-      for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + 0.3; logSeat(-350 + Math.cos(a) * 48, 20 + Math.sin(a) * 46, a + 1.57, 15); }
-      for (const a of [0.4, 1.5, 2.6, 4.0, 5.2]) person(-350 + Math.cos(a) * 40, 20 + Math.sin(a) * 38, a + Math.PI, ['#6a4a3a', '#4a5a6a', '#5a6a4a', '#7a5a5a', '#5a5a5a'][(rnd() * 5) | 0]);
-      at(-350, -52, 0, function () { line([[-16, 0], [16, 0]], '#3a2a1c', 2); disc(-16, 0, 2.4, '#5a4630'); disc(16, 0, 2.4, '#5a4630'); ell(0, 0, 8, 4, '#8a4a2a'); });
+      // the fire and the sleepers, bottom right
+      const fx = 352, fy = 236;      // (below where a shelf down the right, reroll and all, would end)
+      firepit(fx, fy, 1.7); A.push({ k: 'glow', x: fx, y: fy, r: 96, col: '#ff9a40', a: 0.16, rate: 3 });
+      for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + 0.3; logSeat(fx + Math.cos(a) * 48, fy + Math.sin(a) * 46, a + 1.57, 15); }
+      for (const a of [0.4, 1.5, 2.6, 4.0, 5.2]) person(fx + Math.cos(a) * 40, fy + Math.sin(a) * 38, a + Math.PI, ['#6a4a3a', '#4a5a6a', '#5a6a4a', '#7a5a5a', '#5a5a5a'][(rnd() * 5) | 0]);
+      at(fx, fy - 62, 0, function () { line([[-16, 0], [16, 0]], '#3a2a1c', 2); disc(-16, 0, 2.4, '#5a4630'); disc(16, 0, 2.4, '#5a4630'); ell(0, 0, 8, 4, '#8a4a2a'); });
+      // the left yard, behind those for hire: the cook fire, the stores, tents, bedrolls, the horse
+      firepit(-352, 4, 0.8); logSeat(-352, 28, 0, 13); person(-354, 24, -1.57, '#5a4a3a'); crate(-318, 50, 12); barrel(-304, 56); barrel(-314, 68); sack(-294, 64);
       atent(-392, -150, 60, 38, 0.2, '#b8a888'); atent(-330, -196, 60, 38, -0.3, '#a89878'); atent(-396, 170, 60, 38, -0.2, '#b8a888'); atent(-322, 214, 60, 38, 0.3, '#a89878');
       for (let i = 0; i < 5; i++) box(-430 + i * 20, 96 + (i % 2) * 6, 11, 24, ['#7a4a3a', '#4a5a7a', '#5a6a4a'][i % 3], 'rgba(0,0,0,0.4)');
       for (let i = 0; i < 6; i++) logSeat(-420 + (i % 3) * 4, -70 - i * 7, 0, 16); stone(-432, 40, 20, B.rock); stone(-300, -120, 12, B.rock);
-      person(-290, -230, -0.6, '#5a6a7a', { spear: 1, helm: '#9aa0a8' }); person(290, 250, 0.4, '#5a6a7a', { spear: 1, helm: '#9aa0a8' });
+      person(-290, -230, -0.6, '#5a6a7a', { spear: 1, helm: '#9aa0a8' }); person(-292, 250, 0.4, '#5a6a7a', { spear: 1, helm: '#9aa0a8' });
       horse(-306, 130, 1.2, '#6a4a30'); disc(-296, 150, 2.4, '#4a3a28');
     },
     // an open forge under a timber roof, a glowing hearth, anvils, a coal heap, racks of arms

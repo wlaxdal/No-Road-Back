@@ -19,6 +19,23 @@
   function grad(x0, y0, x1, y1, a, b) { const g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; }
   function glow(x, y, r, col) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
   function star(x, y, r, col) { poly([x, y - r, x + r * 0.28, y - r * 0.28, x + r, y, x + r * 0.28, y + r * 0.28, x, y + r, x - r * 0.28, y + r * 0.28, x - r, y, x - r * 0.28, y - r * 0.28], col, null); }
+  // one of the interface's glyphs (G.ICONS: a path on a 24-unit square), s across and centred on (x, y), edged in a line w wide
+  function glyph(name, x, y, s, fill, w, edge) {
+    const m = G.ICONS && /d="([^"]+)"/.exec(G.ICONS[name] || '');
+    if (!m || typeof Path2D === 'undefined') return;
+    const p = new Path2D(m[1]), k = s / 24;
+    c.save(); c.translate(x - s / 2, y - s / 2); c.scale(k, k);
+    if (w) { c.lineJoin = 'round'; c.strokeStyle = edge || INK; c.lineWidth = w / k; c.stroke(p); }
+    c.fillStyle = fill; c.fill(p);
+    c.restore();
+  }
+  // a badge from a road sign, set into the picture itself: a disc of its colour, lit from the top left, and its glyph in white
+  function badge(x, y, r, a, b, name) {
+    const g = c.createRadialGradient(x - r * 0.25, y - r * 0.4, 0, x, y, r);
+    g.addColorStop(0, a); g.addColorStop(1, b);
+    circ(x, y, r, g, INK, 1.5);
+    glyph(name, x, y, r * 1.55, '#fffaf0', 0.9, 'rgba(20,18,26,0.6)');
+  }
   function flame(x, y, s, a, b) {
     path(function () { c.moveTo(x, y - 13 * s); c.bezierCurveTo(x + 8 * s, y - 5 * s, x + 8 * s, y + 4 * s, x, y + 6 * s); c.bezierCurveTo(x - 9 * s, y + 4 * s, x - 6 * s, y - 3 * s, x - 3 * s, y - 6 * s); c.bezierCurveTo(x - 2 * s, y - 3 * s, x, y - 4 * s, x, y - 13 * s); }, a, INK, 1.6);
     path(function () { c.moveTo(x + 0.5 * s, y - 5 * s); c.bezierCurveTo(x + 4 * s, y, x + 3 * s, y + 4 * s, x, y + 4.5 * s); c.bezierCurveTo(x - 4 * s, y + 3 * s, x - 2 * s, y - 1 * s, x + 0.5 * s, y - 5 * s); }, b, null);
@@ -1101,41 +1118,70 @@
     for (let i = 0; i < n; i += 2) path(function () { c.moveTo(top(i), y0); c.lineTo(top(i + 1), y0); c.lineTo(bot(i + 1), y1); hem(i); c.closePath(); }, a, null);
     path(all, null, INK, 2.2);
   }
+  // a rolled bandage lying on the stall's counter, one end towards us: pale linen, the turns of the cloth on its end
+  function bandRoll(x, y, r, L) {
+    rr(x, y - r, L, 2 * r, r * 0.6, grad(0, y - r, 0, y + r, '#ece4d0', '#b9ac8e'), INK, 1.3);
+    oval(x, y, r * 0.5, r, '#f3ecdc', INK, 1.3);
+    oval(x, y, r * 0.3, r * 0.6, null, '#ada07f', 0.8);
+    oval(x, y, r * 0.12, r * 0.24, '#9d9073', null);
+  }
+  // a war horn lying on the stall's counter: an ivory crescent from a gold mouthpiece (left), flaring into its bell
+  // (right), a brass ring about its middle
+  function stallHorn() {
+    const T = [36.6, 29.6], C = [41.2, 45.5], B = [48.6, 29.4], N = 24;
+    const at = function (t) { const u = 1 - t; return [u * u * T[0] + 2 * u * t * C[0] + t * t * B[0], u * u * T[1] + 2 * u * t * C[1] + t * t * B[1]]; };
+    const nrm = function (t) { const dx = 2 * (1 - t) * (C[0] - T[0]) + 2 * t * (B[0] - C[0]), dy = 2 * (1 - t) * (C[1] - T[1]) + 2 * t * (B[1] - C[1]), l = Math.hypot(dx, dy); return [-dy / l, dx / l]; };
+    const w = function (t) { return 0.65 + 1.25 * t + 2.3 * Math.pow(t, 5); };      // half its girth: slim most of the way, then the bell flares
+    const lo = [], hi = [];
+    for (let i = 0; i <= N; i++) { const t = i / N, p = at(t), n = nrm(t), k = w(t); lo.push(p[0] + n[0] * k, p[1] + n[1] * k); hi.push(p[0] - n[0] * k, p[1] - n[1] * k); }
+    const body = function () { c.moveTo(lo[0], lo[1]); for (let i = 2; i < lo.length; i += 2) c.lineTo(lo[i], lo[i + 1]); for (let i = hi.length - 2; i >= 0; i -= 2) c.lineTo(hi[i], hi[i + 1]); c.closePath(); };
+    path(body, grad(36, 28, 50, 41, '#f6ecd0', '#a8895c'), null);
+    path(function () { for (let i = 5; i <= 18; i++) { const t = i / N, p = at(t), n = nrm(t), k = w(t) * 0.42; if (i === 5) c.moveTo(p[0] - n[0] * k, p[1] - n[1] * k); else c.lineTo(p[0] - n[0] * k, p[1] - n[1] * k); } }, null, 'rgba(255,255,255,0.5)', 0.7);
+    c.save(); c.beginPath(); body(); c.clip();      // the ring, held within the horn
+    { const p = at(0.62), n = nrm(0.62), k = w(0.62) + 1, b = [p[0] - n[0] * k, p[1] - n[1] * k, p[0] + n[0] * k, p[1] + n[1] * k]; line(b, INK, 2.9); line(b, '#e0a83a', 1.5); }
+    c.restore();
+    path(body, null, INK, 1.3);
+    circ(T[0], T[1], 1.15, '#e0a83a', INK, 1);
+    const n1 = nrm(1), ang = Math.atan2(n1[1], n1[0]);
+    oval(B[0], B[1], w(1) + 0.35, 1.5, '#e0a83a', INK, 1.2, ang);
+    oval(B[0], B[1], w(1) - 0.75, 0.72, '#1c130d', null, 0, ang);
+  }
   const SART = {
     merchant: function () {                           // a market stall: a red and cream awning over a counter of wares
       rr(10, 17, 44, 25, 1, '#2a1a12', INK, 1.6);
       both2(function (s) { const x = s > 0 ? 7 : 52; rr(x, 15, 5, 43, 1.2, grad(x, 0, x + 5, 0, '#c08a50', '#6a4022'), INK, 1.8); });
-      [[15.5, 37.6], [22.5, 37.6], [19, 32]].forEach(function (p) { circ(p[0], p[1], 3.7, grad(p[0] - 3, p[1] - 3, p[0] + 3, p[1] + 3, '#ff7a5a', '#a8241c'), INK, 1.4); circ(p[0] - 1.2, p[1] - 1.3, 0.9, 'rgba(255,255,255,0.7)', null); });
-      poly([19, 28.5, 21.5, 26.5, 20.5, 29.2], '#5ab04a', INK, 0.9);
+      bandRoll(15.5, 37, 3.9, 8.6); bandRoll(17.6, 30.6, 3.2, 6.8);      // what it sells: bandages, a draught, a war horn
       bottle(32, 26.5, 35.4, 5.6, 2.1, '#4aa8e8', 0.68); cork(32, 23.6, 4.2, 3.4);
-      for (let k = 0; k < 3; k++) oval(43.5, 39 - k * 2.7, 5.4, 2.3, grad(38, 0, 49, 0, '#ffe08a', '#c98a14'), INK, 1.3);
-      coin(47.5, 32.5, 3.4);
+      stallHorn();
       rr(4, 40.5, 56, 5, 1.5, grad(0, 40, 0, 46, '#e8b474', '#9a6430'), INK, 2);
       rr(7, 45.5, 50, 11.5, 1, grad(0, 45, 0, 57, '#94603a', '#5a361a'), INK, 2);
       [19.5, 32, 44.5].forEach(function (x) { line([x, 46.5, x, 56], '#3a2210', 1.2); });
+      path(function () { c.moveTo(20.6, 40); c.lineTo(23.4, 40); c.quadraticCurveTo(24.4, 44.5, 23, 49.6); c.lineTo(20.4, 49.2); c.quadraticCurveTo(21.6, 44.6, 20.6, 40); c.closePath(); }, grad(20, 40, 24, 50, '#efe7d4', '#c3b698'), INK, 1.1);      // a bandage's loose end, over the counter's edge
       awning(13, 51, 3, 61, 7, 19, 7, grad(0, 6, 0, 24, '#f2604c', '#a8241c'), grad(0, 6, 0, 24, '#fcf3dc', '#d4c096'), 3.6);
       rr(11, 4.5, 42, 4, 1.5, grad(0, 4, 0, 8.5, '#c08a50', '#6a4022'), INK, 1.8);
     },
     apothecary: function () { ART.sip(); },
-    healer: function () {                             // the Holy Shrine: pale stone under a blue dome, the Sisters' Lamp burning in its niche
+    healer: function () {                             // the Holy Shrine: pale stone under a blue dome bearing its cross, the Sisters' Lamp burning in its niche
       glow(32, 32, 30, 'rgba(255,244,200,0.4)');
       rr(7, 53, 50, 6, 1.5, grad(7, 53, 7, 59, '#e4dccb', '#9a8e76'), INK, 2); rr(12, 47, 40, 7, 1.5, grad(12, 47, 12, 54, '#f2ecdf', '#b0a48a'), INK, 2);
       rr(16, 29, 32, 19, 1, grad(16, 29, 48, 48, '#f8f4ea', '#bdb39c'), INK, 2);
       const niche = function () { c.moveTo(25.5, 47); c.lineTo(25.5, 39); c.arc(32, 39, 6.5, Math.PI, 0); c.lineTo(38.5, 47); c.closePath(); };
       path(niche, '#16263c', null); c.save(); c.beginPath(); niche(); c.clip(); glow(32, 43, 11, 'rgba(255,210,110,0.9)'); c.restore();
       flame(32, 43.5, 0.58, '#ffc040', '#fff8dc'); path(niche, null, INK, 1.6);
-      path(function () { c.moveTo(15, 28); c.arc(32, 28, 17, Math.PI, 0); c.closePath(); }, grad(15, 11, 49, 28, '#8cc4f4', '#2f6aa8'), INK, 2.4);
+      // no finial: the dome itself rises to where it stood, and its cross sits in the middle of the blue
+      path(function () { c.moveTo(15, 28); c.ellipse(32, 28, 17, 26, 0, Math.PI, 0); c.closePath(); }, grad(15, 2, 49, 28, '#8cc4f4', '#2f6aa8'), INK, 2.4);
+      badge(32, 14.8, 7.2, '#f47a6c', '#a3262a', 'cross');      // what it does, where its sign's badge said it
       rr(12, 26, 40, 5, 1.2, grad(12, 26, 12, 31, '#f0c040', '#a87a18'), INK, 1.8);
-      line([32, 11, 32, 4.5], INK, 3.2); line([32, 11, 32, 4.5], '#f0c040', 1.6); circ(32, 4.4, 2.6, '#ffe680', INK, 1.3);
     },
     camp: function () {
       glow(32, 36, 28, 'rgba(255,150,50,0.6)');
       line([12, 54, 50, 44], INK, 8); line([12, 54, 50, 44], '#7a4a28', 5); line([52, 54, 14, 44], INK, 8); line([52, 54, 14, 44], '#8a5a30', 5);
       flame(32, 46, 2.6, '#ff7a2a', '#ffe08a');
     },
-    shrine: function () {                             // a red roadside shrine: stone steps, two pillars, a peaked roof
+    shrine: function () {                             // a red roadside shrine: stone steps, two pillars, a peaked roof, and its star alight within
       rr(6, 52, 52, 7, 1.5, grad(6, 52, 6, 59, '#9aa0aa', '#565c66'), INK, 2); rr(12, 46, 40, 7, 1.5, grad(12, 46, 12, 53, '#b3bac5', '#6a707c'), INK, 2);
       rr(18, 24, 28, 23, 1, '#2a1614', INK, 1.6);
+      glow(32, 35.6, 14, 'rgba(110,235,220,0.5)'); badge(32, 35.6, 8, '#5cd0c4', '#1c6a64', 'star');
       rr(14, 22, 7, 25, 1.2, grad(14, 22, 21, 22, '#e0463c', '#8a1c1a'), INK, 2); rr(43, 22, 7, 25, 1.2, grad(43, 22, 50, 22, '#e0463c', '#8a1c1a'), INK, 2);
       poly([32, 3, 60, 21, 56, 26, 8, 26, 4, 21], grad(4, 3, 4, 26, '#f0564a', '#8a1c1a'), INK, 2.4); line([10, 22.5, 54, 22.5], '#f0c040', 2);
       oval(32, 14.5, 3.6, 3.6, '#f0c040', INK, 1.4);
@@ -1169,7 +1215,19 @@
     (SART[type] || SART.unknown)(); c = null;
     return (scache[key] = cv.toDataURL());
   }
-  G.ItemArt = { poiIcon: poiIcon, poiImg: function (type, px) { return '<img class="iic" alt="" style="width:' + px + 'px;height:' + px + 'px" src="' + poiIcon(type, px) + '">'; }, has: function (id) { return !!ART[id]; }, draw: draw, icon: icon, hasRelic: function (id) { return !!RART[id]; }, drawRelic: drawRelic, relicIcon: relicIcon,
+  // a picture drawn by someone else's hand (the summons' calling tokens, js/sumart.js) with these same brushes, baked once
+  const bcache = {};
+  function bake(key, px, fn) {
+    const k = key + ':' + px;
+    if (bcache[k]) return bcache[k];
+    if (typeof document === 'undefined') return '';
+    const cv = document.createElement('canvas'), q = 2; cv.width = cv.height = px * q;
+    c = cv.getContext('2d'); c.scale(px * q / 64, px * q / 64); c.lineJoin = 'round'; c.lineCap = 'round';
+    try { fn(c); } finally { c = null; }
+    return (bcache[k] = cv.toDataURL());
+  }
+  G.ItemArt = { bake: bake, lib: { TAU: TAU, INK: INK, path: path, poly: poly, circ: circ, oval: oval, rr: rr, line: line, grad: grad, glow: glow, star: star, flame: flame, ctx: function () { return c; } },
+    poiIcon: poiIcon, poiImg: function (type, px) { return '<img class="iic" alt="" style="width:' + px + 'px;height:' + px + 'px" src="' + poiIcon(type, px) + '">'; }, has: function (id) { return !!ART[id]; }, draw: draw, icon: icon, hasRelic: function (id) { return !!RART[id]; }, drawRelic: drawRelic, relicIcon: relicIcon,
     relicImg: function (id, px, cls, done) { const s = relicIcon(id, px, done); return s ? '<img class="' + (cls || 'iic') + '" alt="" style="width:' + px + 'px;height:' + px + 'px" src="' + s + '">' : ''; },
     img: function (id, px, cls) { const s = icon(id, px); return s ? '<img class="' + (cls || 'iic') + '" alt="" style="width:' + px + 'px;height:' + px + 'px" src="' + s + '">' : ''; } };
 })(typeof window !== 'undefined' ? window : globalThis);

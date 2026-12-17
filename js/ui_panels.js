@@ -25,7 +25,7 @@
   P.did = function (res, snd) {
     if (res === true) { A.play(snd || 'ui_buy', 0); this.g.save(); return true; }
     const msg = { gold: 'Not enough gold.', full: 'Squad full.', sold: 'Already taken.', max: 'At the maximum.', none: 'Nothing to mend.',
-      used: 'Already rested.', bag: 'Backpack full.', one: 'One per visit.' }[res];
+      used: 'Already rested.', bag: 'Backpack full.', slots: 'Summons slots full.' }[res];
     if (msg) this.toast(msg, 'bad');
     A.play('deny', 0);
     return false;
@@ -35,9 +35,31 @@
     const r = this.g.closePanel();
     if (r === 'fight') { this.hideOverlay(); A.play('warn', 0); }
   };
-  P.takeRoad = function (i) {
+  // An offer still waiting at this stop that could still be taken: the camp's meal, drill or rest; a shrine's gift, a pact,
+  // the moneylender's terms; the sanctuary's relic, then the soldier who would join. (Not wares, recruits or summons.)
+  P.offerLeft = function () {
+    const g = this.g, p = g.state === 'poi' ? g.panels[0] : null;
+    if (!p) return false;
+    if (p.type === 'camp') return !p.used;
+    if (p.type === 'event') return !p.done && G.freeEvent(p.ev) && g.eventInfo(p).choices.some(function (c) { return !c.dis; });
+    if (p.type === 'sanctuary') return !p.taken ? !!(p.relics && p.relics.length) : !!(p.sworn && p.sworn.length && !p.swornTaken && g.headcount() < g.cap);
+    return false;
+  };
+  // marching past one: a red word first, and the way back to it
+  P.askMarch = function (i) {
+    const self = this;
+    this.openModal(); A.play('ui_open', 0);
+    this.el.modal.innerHTML = '<div class="panel ask"><p class="askq">Offer not yet taken, march anyways?</p>' +
+      '<div class="pfoot"><button class="btn primary" data-a="stay">Take an offer</button><button class="btn danger" data-a="march">March anyways</button></div></div>';
+    this.mhandlers = {
+      stay: function () { self.stopSel = null; self.closeModal(); },
+      march: function () { self.closeModal(true); self.takeRoad(i, true); },
+    };
+  };
+  P.takeRoad = function (i, sure) {
     const g = this.g, self = this, road = g.roads && g.roads[i];
     if (!road || this.leaving) return;
+    if (!sure && this.offerLeft()) { this.askMarch(i); return; }
     A.play('ui_road', 0);
     if (road.fresh) {
       this.leaving = true; this.el.fade.classList.add('on');
@@ -130,12 +152,13 @@
     this.el.modal.innerHTML = '<div class="panel"><div class="phead"><h2>How to Play</h2></div><div class="pbody"><div class="help">' +
       sect('arrow', 'The march', ['The column marches north on its own, and <b>halts to fight</b>.', 'Foes come from ahead and both flanks, unannounced.', 'Each road ends at a guardian or a lord. Then a stop.', 'Foes grow stronger every road, whether you do or not.']) +
       sect('flask', 'Backpack', ['<b>Any item, any time</b>: click it, or drag it onto the field or the squad.', 'Drag a healing item onto a soldier or its portrait to treat that one.', 'Glowing: in effect. Dim: not now. Up to 5 per pocket.', 'Sold at stops only, never found.']) +
+      sect('egg', 'Summons', ['Sold at shrines, the altar and the moneylender.', 'In battle, click a token to call up its summons, or drag it onto the field.', 'It fights with your relics and boons, and <b>departs when the battle ends</b>.', 'If every soldier falls, the march goes on <b>while a summons stands</b>.', 'One slot at first, a second after the third lord, a third after the sixth.']) +
       sect('person', 'Posts', ['Out of battle, drag a soldier to a post. Drop on a soldier to swap.', 'In battle the ranks are locked.']) +
-      sect('heart', 'Wounds', ['Health returns after a battle. ' + ii('drop') + '<b>Scars</b> cut max health until mended.', 'Struck down: rises after the battle, badly scarred.', 'Struck down at 60% scars (red edge): <b>dies</b>.', 'Mend at healers, camps and sanctuaries, or with items.']) +
+      sect('heart', 'Wounds', ['Health returns after a battle. ' + ii('drop') + '<b>Scars</b> cut max health until mended.', 'Struck down: rises after the battle, badly scarred.', 'Struck down at 60% scars (red edge): <b>dies</b>.', 'Mend at Holy Shrines, camps and sanctuaries, or with items.']) +
       sect('coin', 'Stops', ['Wares and recruits hang at the sides; roads are the signs.', 'Click once to look, again to buy, hire or go.', 'Dots on a sign: danger. More danger, more gold.', 'Sell a soldier from its card.']) +
-      sect('star', 'Growing', ['No levels: hire, and gather relics.', 'Every <b>lord</b> slain: +1 squad place, and a soldier to fill it.', 'Each land\'s lord sends a rarer soldier.', 'Pacts and wagers: pay now, gain later.']) +
+      sect('star', 'Growing', ['No levels: hire, and gather relics.', 'Every <b>lord</b> slain: +1 squad place (+2 for the 4th to 6th), and a soldier to fill one.', 'Each land\'s lord sends a rarer soldier.', 'Pacts and wagers: pay now, gain later.']) +
       sect('swords', 'Boosts', [ii('swords') + '<b>Attack damage</b>: attacks and weapon abilities.', ii('spark') + '<b>Spell power</b>: spells and heals. Plain <b>damage</b>: everything.', ii('bolt') + '<b>Attack speed</b>: attacks only, not abilities.', 'Crits and life steal: never spells. Ranged hits steal half.', 'Cards tag each ability ' + ii('swords') + 'or ' + ii('spark') + 'by what it uses.']) +
-      sect('scroll', 'Controls', ['<kbd>Space</kbd> pause &middot; <kbd>F</kbd> speed &middot; <kbd>Tab</kbd> in effect', '<kbd>D</kbd> damage &middot; <kbd>M</kbd> mute &middot; <kbd>Esc</kbd> menu', 'Click any unit to see all about it.', 'Its card: ' + key + '.']) +
+      sect('scroll', 'Controls', ['<kbd>Space</kbd> pause &middot; <kbd>S</kbd> slower &middot; <kbd>F</kbd> faster', '<kbd>Tab</kbd> in effect &middot; <kbd>D</kbd> damage &middot; <kbd>M</kbd> mute &middot; <kbd>Esc</kbd> menu', 'Click any unit to see all about it.', 'Its card: ' + key + '.']) +
       '</div></div><div class="pfoot"><span class="sp"></span><button class="btn primary" data-a="close">Onward</button></div></div>';
     this.mhandlers = { close: function () { self.closeModal(); } };
   };

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>No Road Back - summons</title>
+<style>
+  html, body { margin: 0; background: #17181c; color: #e8e4d8; font: 14px system-ui, sans-serif; }
+  header { padding: 10px 16px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; position: sticky; top: 0; background: #17181c; z-index: 2; border-bottom: 1px solid #2c2a26; }
+  header b { font-size: 16px; }
+  label { opacity: 0.85; }
+  h2 { font: 600 15px system-ui, sans-serif; margin: 14px 16px 6px; color: #d8c8a0; }
+  #tokens { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; padding: 0 16px 10px; }
+  .tk { background: #221f1a; border: 1px solid #3a342a; padding: 8px 6px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .tk .row { display: flex; align-items: flex-end; gap: 8px; }
+  .tk .row div { background: #120f0c; display: flex; align-items: center; justify-content: center; }
+  .tk b { font-size: 12.5px; }
+  .tk i { font-style: normal; font-size: 11px; opacity: .75; }
+  canvas { display: block; margin: 0 auto; max-width: 100%; }
+</style>
+</head>
+<body>
+<header>
+  <b>Summons</b>
+  <label>Tokens on <select id="tbg"><option value="#120f0c">dark</option><option value="#2e2a24">card</option><option value="#4f7a3c">grass</option></select></label>
+  <label>Field zoom <input id="zoom" type="range" min="0.5" max="3" step="0.25" value="1"></label>
+  <label>Ground <select id="bg"><option value="#4f7a3c">grass</option><option value="#7a6344">road</option><option value="#c9d2d8">snow</option><option value="#3a3340">dark</option></select></label>
+  <label>Pose <select id="pose"><option value="cycle">cycle</option><option value="idle">idle</option><option value="walk">walk</option><option value="attack">attack</option><option value="cast">cast</option><option value="down">down</option></select></label>
+  <label><input id="spin" type="checkbox"> turn slowly</label>
+  <label><input id="cmp" type="checkbox" checked> soldiers and foes for scale</label>
+  <span style="opacity:.6">Tokens at 64, 46 and 34 px; figures at their size on the field, drawn by the game's own code.</span>
+</header>
+<h2>Calling tokens (shop, slots)</h2>
+<div id="tokens"></div>
+<h2>On the field</h2>
+<canvas id="cv" width="1400" height="900"></canvas>
+<script src="js/util.js"></script>
+<script src="js/data_units.js"></script>
+<script src="js/data_enemies.js"></script>
+<script src="js/abilities.js"></script>
+<script src="js/figures.js"></script>
+<script src="js/itemart.js"></script>
+<script src="js/sumart.js"></script>
+<script src="js/sumfig.js"></script>
+<script src="js/sumfig2.js"></script>
+<script>
+(function () {
+  'use strict';
+  const ROLES = ['striker', 'marksman', 'caster', 'guardian', 'support', 'beast'];
+  const ids = G.SUMMONS.slice().sort(function (a, b) { const A = G.UNITS[a], B = G.UNITS[b]; return A.tier - B.tier || ROLES.indexOf(A.sum) - ROLES.indexOf(B.sum); });
+  const $ = function (id) { return document.getElementById(id); };
+  // ---- the tokens
+  function tokens() {
+    const bg = $('tbg').value;
+    let h = '';
+    for (const id of ids) {
+      const d = G.UNITS[id], t = G.TIERS[d.tier];
+      const pic = function (px) { return '<div style="width:' + (px + 8) + 'px;height:' + (px + 8) + 'px;background:' + bg + '">' + (G.SumArt ? G.SumArt.img(id, px) : '<span style="opacity:.4">no art</span>') + '</div>'; };
+      h += '<div class="tk"><div class="row">' + pic(64) + pic(46) + pic(34) + '</div><b style="color:' + t.color + '">' + d.name + '</b><i>' + t.name + ' &middot; ' + G.SUM_ROLE[d.sum].name + '</i></div>';
+    }
+    $('tokens').innerHTML = h;
+  }
+  tokens(); $('tbg').onchange = tokens;
+  // ---- the figures, posed by the same drawing code the game uses
+  const cv = $('cv'), ctx = cv.getContext('2d');
+  const cmpIds = ['militia', 'archer', 'knight', 'giant', 'wolf', 'orc_raider', 'ogre'];
+  const units = ids.map(function (id, i) { return { id: i + 3, def: G.UNITS[id], team: 0, r: G.UNITS[id].r, flying: !!G.UNITS[id].flying, face: -Math.PI / 2, anim: 0, atkT: 9, flash: 0, castA: 0, moving: false, target: null, forge: 0, x: 0, y: 0 }; });
+  const cmp = cmpIds.filter(function (id) { return G.UNITS[id]; }).map(function (id, i) { return { id: 90 + i, def: G.UNITS[id], team: G.ENEMIES[id] ? 1 : 0, r: G.UNITS[id].r, flying: !!G.UNITS[id].flying, face: -Math.PI / 2, anim: 0, atkT: 9, flash: 0, castA: 0, moving: false, target: null, forge: 0, x: 0, y: 0 }; });
+  const fakeSim = { combat: true, vel: 0, marchSpeed: 40 };
+  const R = { time: 0 };
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; R.time += dt;
+    const z = +$('zoom').value, pose0 = $('pose').value;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = $('bg').value; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.scale(z, z);
+    const W = cv.width / z, cols = 6, cw = W / cols, rowH = 150;
+    const cyc = ['idle', 'walk', 'attack', 'cast'], pose = pose0 === 'cycle' ? cyc[Math.floor(R.time / 2.2) % 4] : pose0;
+    ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.font = '12px system-ui'; ctx.fillText('pose: ' + pose, 8, 14);
+    const put = function (u, x, y, label, col) {
+      u.x = x; u.y = y;
+      u.face = $('spin').checked ? -Math.PI / 2 + Math.sin(R.time * 0.6) * 1.6 : -Math.PI / 2;
+      u.moving = pose === 'walk';
+      const ph = (R.time * 1.4 + u.id * 0.37) % 1;
+      u.anim = pose === 'attack' ? Math.max(0, 0.34 - ph * 0.6) : 0; u.atkT = pose === 'attack' ? 0.2 : 9;
+      u.target = pose === 'attack' ? { dead: false } : null;
+      u.castA = pose === 'cast' ? Math.max(0, 0.45 * (1 - ph)) : 0;
+      const lift = u.flying ? 12 + Math.sin(R.time * 3 + u.id) * 2 : 0;
+      try {
+        if (pose === 'down') G.Fig.drawDown(ctx, u, R);
+        else if (G.Fig.has(u)) G.Fig.draw(ctx, u, R, fakeSim, x, y - lift);
+        else { ctx.fillStyle = u.def.color; ctx.beginPath(); ctx.arc(x, y, u.r, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText('no kit', x - 16, y + 4); }
+      } catch (e) { ctx.fillStyle = '#f44'; ctx.fillText(String(e.message).slice(0, 40), x - 60, y); }
+      ctx.fillStyle = col || '#fff'; ctx.textAlign = 'center'; ctx.font = '11px system-ui'; ctx.fillText(label, x, y + Math.max(46, u.r + 30)); ctx.textAlign = 'left';
+    };
+    units.forEach(function (u, i) {
+      const row = Math.floor(i / cols), col = i % cols;
+      put(u, col * cw + cw / 2, 70 + row * rowH, u.def.name, G.TIERS[u.def.tier].color);
+    });
+    if ($('cmp').checked) cmp.forEach(function (u, i) { put(u, (i + 0.5) * (W / cmp.length), 70 + 6 * rowH, u.def.name + (u.team ? ' (foe)' : ''), '#ccc'); });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

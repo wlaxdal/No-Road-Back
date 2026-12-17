@@ -20,20 +20,28 @@
     box.addEventListener('click', function (e) { const t = e.target.closest ? e.target.closest('[data-tk]') : null; self.openEffects(t && t !== box ? t.dataset.tk : null); });
     const full = function () { document.removeEventListener('click', full, true); try { if (!document.fullscreenElement) self.fullscreen(); } catch (e) { /* not allowed here */ } };
     document.addEventListener('click', full, true);
-    this.g.on('start', function () { self.fxSig = null; self.log = []; $('blog').classList.remove('new'); self.paceKey = null; self.railKey = null; });
+    this.g.on('start', function () { self.fxSig = null; self.callSig = null; self.log = []; $('blog').classList.remove('new'); self.paceKey = null; self.railKey = null; });
   };
   // set a sidebar element's markup, only when it changes
   P.html = function (id, v) { if (this.cache[id] !== v) { this.cache[id] = v; $(id).innerHTML = v; } };
 
-  // ================================================================ speed and pause: one button each
-  // 1x, 2x, 3x; at a stop nothing moves, so there it only picks the speed
-  P.cyclePace = function () { if (this.g.run && !this.modalOpen) this.speed = this.speed >= this.maxSpeed ? 1 : this.speed + 1; };
+  // ================================================================ speed and pause: slower, faster, pause
+  // faster: 1x, 2x, 3x and round to 1x again; slower (dir -1): a step down to half speed, and round to 1x again. Half
+  // speed slows the music with it. At a stop nothing moves, so there they only pick the speed.
+  P.cyclePace = function (dir) {
+    if (!this.g.run || this.modalOpen) return;
+    const s = this.speed;
+    this.speed = dir < 0 ? (s > 1 ? s - 1 : s === 1 ? 0.5 : 1) : (s < 1 || s >= this.maxSpeed ? 1 : s + 1);
+  };
   const PACE = ['sp1', 'sp2', 'sp3'];
   P.paceIcon = function () {
-    const halt = (this.paused || this.halt) && this.g.state === 'march', sp = Math.max(1, Math.min(3, this.speed)), k = 'p' + sp + (halt ? 'h' : '');
+    const halt = (this.paused || this.halt) && this.g.state === 'march', s = this.speed, slow = s < 1, k = 'p' + s + (halt ? 'h' : '');
     if (k === this.paceKey) return;
     this.paceKey = k;
-    const bp = $('bpace'); bp.innerHTML = ic(PACE[sp - 1]) + '<b class="spd">' + sp + '&times;</b>'; bp.title = 'Speed ' + sp + 'x (F)';
+    // the speed in force is written under the button that set it: half under the slower, the rest under the faster
+    const lab = '<b class="spd">' + (slow ? '&frac12;' : s) + '&times;</b>';
+    const bs = $('bslow'); bs.innerHTML = ic('slow') + (slow ? lab : ''); bs.classList.toggle('lab', slow);
+    const bp = $('bpace'); bp.innerHTML = ic(PACE[Math.max(1, Math.min(3, Math.round(s))) - 1]) + (slow ? '' : lab); bp.classList.toggle('lab', !slow);
     const b = $('bpause'); b.innerHTML = halt ? ic('play') : ic('pause'); b.classList.toggle('on', halt); b.title = halt ? 'Resume (Space)' : 'Pause (Space)';
   };
 
@@ -96,7 +104,7 @@
     return '<h4>' + s.land.name + ' <span class="dim">road ' + (s.n + 1) + '</span></h4><div>Lord: ' + away + '</div>';
   };
 
-  // ================================================================ the squad: thirty cells, three wide
+  // ================================================================ the squad: eighteen cells, three wide (more while sellswords march with it)
   P.renderRoster = function () {
     const g = this.g, ro = g.run.roster, cap = g.cap;
     let hired = 0, sig = cap + ':';
@@ -130,6 +138,76 @@
       const bar = el.lastChild;
       bar.firstChild.style.width = hp * 5 + '%'; bar.lastChild.style.width = sc * 5 + '%';
     }
+  };
+
+  // ================================================================ the summons: three slots under the squad
+  // One is open from the start, the second once the third lord has fallen, the third after the sixth. A token in a slot
+  // waits for a battle: a click calls its summons up in the middle of the field, dragging it calls it up where it is let go.
+  P.renderCalls = function () {
+    const g = this.g, run = g.run, box = this.el.sums;
+    if (!run || !box) return;
+    const calls = run.calls || [], open = g.callSlots(), live = !g.callBlock();
+    const sig = open + ':' + (live ? 1 : 0) + ':' + calls.join(',');
+    if (sig === this.callSig) return;
+    this.callSig = sig;
+    let h = '';
+    for (let i = 0; i < 3; i++) {
+      const id = calls[i], d = id && G.UNITS[id];
+      if (i >= open) { const n = i === 1 ? 3 : 6; h += '<div class="cs lock" data-tk="call:L' + n + '">' + G.icon('crown', 'cico') + '<b>' + n + '</b></div>'; continue; }
+      if (!d) { h += '<div class="cs none" data-tk="call:E"></div>'; continue; }
+      const f = H.face(id, 52);
+      h += '<div class="cs full' + (live ? ' live' : '') + '" data-slot="' + i + '" data-tk="call:' + i + '" style="--tc:' + H.TC(d.tier) + '">' + (f ? '<img alt="" src="' + f + '">' : '<i style="background:' + d.color + '"></i>') + '</div>';
+    }
+    box.innerHTML = h;
+    if (!this.callBound) this.bindCalls();
+  };
+  P.bindCalls = function () {
+    const self = this, box = this.el.sums;
+    this.callBound = true;
+    let d = null;
+    const drop = function () { if (d && d.ghost) d.ghost.remove(); const c = box.querySelector('.cs.lift'); if (c) c.classList.remove('lift'); d = null; self.R.ui.callAt = null; };
+    // where on the field the pointer is, if it is over the field at all: in the field's own coordinates, for in a battle
+    // the view slides up the road and draws back (as the renderer's slotAt and unitAt read it)
+    const onField = function (e) {
+      const rc = self.el.cv.getBoundingClientRect();
+      if (e.clientX < rc.left || e.clientX > rc.right || e.clientY < rc.top || e.clientY > rc.bottom) return null;
+      const q = self.fieldXY(e), R = self.R;
+      return { x: (q.x - CFG.W / 2) / R.zoom + CFG.W / 2, y: q.y / R.zoom + R.camY };
+    };
+    box.addEventListener('pointerdown', function (e) {
+      const c = e.target.closest ? e.target.closest('.cs[data-slot]') : null;
+      if (!c || e.button > 0) return;
+      d = { slot: +c.dataset.slot, x: e.clientX, y: e.clientY, moved: false, ghost: null };
+      try { box.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ }
+    });
+    box.addEventListener('pointermove', function (e) {
+      if (!d) return;
+      if (!d.moved && Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 8) {
+        d.moved = true; self.showTip(null);
+        const src = box.querySelector('.cs[data-slot="' + d.slot + '"]'), im = src && src.querySelector('img');
+        if (src) src.classList.add('lift');
+        if (im) { d.ghost = im.cloneNode(); d.ghost.className = 'bagghost'; const r = im.getBoundingClientRect(); d.ghost.style.width = r.width + 'px'; d.ghost.style.height = r.height + 'px'; document.body.appendChild(d.ghost); }
+      }
+      if (d.ghost) { d.ghost.style.left = e.clientX + 'px'; d.ghost.style.top = e.clientY + 'px'; }
+      if (d.moved) {      // where it would arrive, drawn on the field under the pointer
+        const p = onField(e), id = self.g.run.calls && self.g.run.calls[d.slot], u = id && G.UNITS[id];
+        self.R.ui.callAt = p && u ? { x: p.x, y: p.y, r: u.r, c: H.TC(u.tier), ok: !self.g.callBlock() } : null;
+      }
+    });
+    box.addEventListener('pointerup', function (e) {
+      if (!d) return;
+      const was = d, p = was.moved ? onField(e) : null;
+      drop();
+      if (!was.moved) self.callUp(was.slot);
+      else if (p) self.callUp(was.slot, p.x, p.y);
+    });
+    box.addEventListener('pointercancel', drop);
+  };
+  P.callUp = function (i, x, y) {
+    const r = this.g.callUp(i, x, y);
+    if (r === true) { this.callSig = null; this.renderCalls(); this.showTip(null); return true; }      // its sound and light come with it onto the field
+    this.toast(r === 'calm' ? 'Only in battle.' : 'Nothing to call up.', 'bad'); A.play('deny', 0);
+    return false;
   };
 
   // how many march, of how many places (one more for every lord slain)

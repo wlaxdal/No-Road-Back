@@ -32,6 +32,8 @@
     return 'rgb(' + (r | 0) + ',' + (g | 0) + ',' + (b | 0) + ')';
   }
   const shadeCache = {};
+  // a rarity's colour as 'r,g,b' (for the light under a summons)
+  const trgb = function (t) { const c = (G.TIERS[t] || G.TIERS[1]).color, n = parseInt(c.slice(1), 16); return ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255); };
   function sh(hex, f) { const k = hex + f; return shadeCache[k] || (shadeCache[k] = shade(hex, f)); }
 
   class Renderer {
@@ -140,12 +142,12 @@
             if (e.boss) { this.shake = Math.max(this.shake, 14); P.push({ k: 'ring', x: e.x, y: e.y, r0: 10, r1: 260, life: 0.9, max: 0.9, c: '#fff', w: 5 }); }
             break;
           case 'down': P.push({ k: 'ring', x: e.x, y: e.y, r0: e.r, r1: e.r + 22, life: 0.5, max: 0.5, c: '#ff5a4a', w: 3 }); P.push({ k: 'text', x: e.x, y: e.y - e.r - 6, vy: -18, life: 1.2, max: 1.2, s: 'DOWN', c: '#ff5a4a', size: 12 }); break;
-          case 'revive': P.push({ k: 'ring', x: e.x, y: e.y, r0: 30, r1: 6, life: 0.6, max: 0.6, c: '#fff6c0', w: 3 }); break;
-          case 'levelup': P.push({ k: 'ring', x: e.x, y: e.y, r0: 6, r1: 30, life: 0.7, max: 0.7, c: '#ffe45a', w: 2.5 }); P.push({ k: 'text', x: e.x, y: e.y - 16, vy: -22, life: 1.0, max: 1.0, s: 'LEVEL UP', c: '#ffe45a', size: 11 }); break;
+          case 'revive': P.push({ k: 'ring', x: e.x, y: e.y, r0: (e.r || 20) + 24, r1: (e.r || 20) * 0.3, life: 0.6, max: 0.6, c: '#fff6c0', w: 3 }); break;
+          case 'levelup': P.push({ k: 'ring', x: e.x, y: e.y, r0: (e.r || 20) * 0.4, r1: (e.r || 20) + 14, life: 0.7, max: 0.7, c: '#ffe45a', w: 2.5 }); P.push({ k: 'text', x: e.x, y: e.y - (e.r || 10) - 8, vy: -22, life: 1.0, max: 1.0, s: 'LEVEL UP', c: '#ffe45a', size: 11 }); break;
           case 'boom': {
             const c = BOOM_COL[e.k] || '#ffd080';
             P.push({ k: 'boom', x: e.x, y: e.y, r: e.r, life: 0.38, max: 0.38, c });
-            if (e.r > 80) this.shake = Math.max(this.shake, Math.min(10, e.r / 14));
+            if (e.r > 120) this.shake = Math.max(this.shake, Math.min(10, e.r / 21));
             break;
           }
           case 'ring': P.push({ k: 'ring', x: e.x, y: e.y, r0: 8, r1: e.r, life: 0.45, max: 0.45, c: e.c, w: e.q ? 2 : 3 }); break;
@@ -166,7 +168,7 @@
           }
           case 'status': {
             const s = { brace: 'BRACED', prison: 'BOUND', afflict: 'AFFLICTED', charm: 'CHARMED', net: 'NETTED', peril: '!' }[e.k];
-            if (s) P.push({ k: 'text', x: e.x, y: e.y - 16, vy: -18, life: 0.9, max: 0.9, s, c: e.k === 'afflict' || e.k === 'peril' ? '#ff6a5a' : '#e0c0ff', size: e.k === 'peril' ? 16 : 10 });
+            if (s) P.push({ k: 'text', x: e.x, y: e.y - (e.r || 10) - 8, vy: -18, life: 0.9, max: 0.9, s, c: e.k === 'afflict' || e.k === 'peril' ? '#ff6a5a' : '#e0c0ff', size: e.k === 'peril' ? 16 : 10 });
             break;
           }
           default: break;
@@ -248,11 +250,17 @@
       this.drawParts(ctx, dt, true);
       G.Vfx.zones(ctx, sim, this);
       if (this.ui.form) this.drawSlots(ctx, g);
+      const ca = this.ui.callAt;
+      if (ca) {        // a summons token held over the field: where it would arrive (red when there is no battle to call it into)
+        const c = ca.ok ? ca.c : '#ff5a4a', rr = ca.r * 1.45;
+        ctx.save(); ctx.globalAlpha = 0.16; ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(ca.x, ca.y, rr, rr * 0.8, 0, 0, TAU); ctx.fill();
+        ctx.globalAlpha = 0.85; ctx.strokeStyle = c; ctx.lineWidth = 2.5; ctx.setLineDash([8, 6]); ctx.lineDashOffset = -this.time * 24; ctx.beginPath(); ctx.ellipse(ca.x, ca.y, rr, rr * 0.8, 0, 0, TAU); ctx.stroke(); ctx.restore();
+      }
 
       // y-sorted bodies: units, downed, obstacles
       const L = this.list; L.length = 0;
-      const top = camY - 60, bot = camY + vh + 60;
-      for (const u of sim.units) if (!u.dead && u.y > top && u.y < bot && u.x > vl - 70 && u.x < CFG.W - vl + 70) L.push(u);
+      const mg = CFG.MAXR + 20, top = camY - mg, bot = camY + vh + mg;      // a body half off the view is still drawn, however big
+      for (const u of sim.units) if (!u.dead && u.y > top && u.y < bot && u.x > vl - mg && u.x < CFG.W - vl + mg) L.push(u);
       for (const u of sim.downed) if (u.down) L.push(u);
       if (g.syncObstacles) g.syncObstacles();
       const obs = sim.obstacles;
@@ -437,13 +445,13 @@
     drawDowned(ctx, u) {
       if (G.Fig.has(u)) {
         G.Fig.drawDown(ctx, u, this);
-        ctx.strokeStyle = '#ff5a4a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(u.x - 4, u.y - u.r - 8); ctx.lineTo(u.x + 4, u.y - u.r - 8); ctx.moveTo(u.x, u.y - u.r - 12); ctx.lineTo(u.x, u.y - u.r - 4); ctx.stroke();
+        ctx.strokeStyle = '#ff5a4a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(u.x - 6, u.y - u.r - 12); ctx.lineTo(u.x + 6, u.y - u.r - 12); ctx.moveTo(u.x, u.y - u.r - 18); ctx.lineTo(u.x, u.y - u.r - 6); ctx.stroke();
         return;
       }
       ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(u.x, u.y + 2, u.r * 1.2, u.r * 0.6, 0, 0, TAU); ctx.fill();
       ctx.fillStyle = sh(u.def.color, -0.45); ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.ellipse(u.x, u.y, u.r * 1.15, u.r * 0.6, 0.3, 0, TAU); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = '#ff5a4a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(u.x - 4, u.y - u.r - 8); ctx.lineTo(u.x + 4, u.y - u.r - 8); ctx.moveTo(u.x, u.y - u.r - 12); ctx.lineTo(u.x, u.y - u.r - 4); ctx.stroke();
+      ctx.strokeStyle = '#ff5a4a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(u.x - 6, u.y - u.r - 12); ctx.lineTo(u.x + 6, u.y - u.r - 12); ctx.moveTo(u.x, u.y - u.r - 18); ctx.lineTo(u.x, u.y - u.r - 6); ctx.stroke();
     }
 
     drawUnit(ctx, u, sim) {
@@ -453,7 +461,12 @@
         ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(u.x, cy, r, 0, TAU); ctx.fill();
       }
       if (this.ui.dropU === u || (this.ui.dropAll && u.team === 0 && !u.summon && !u.dead)) { ctx.strokeStyle = '#7dfa8a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(u.x, u.y, u.r * 1.5, 0, TAU); ctx.stroke(); ctx.fillStyle = 'rgba(125,250,138,0.18)'; ctx.fill(); }      // an item is held over this soldier
-      const d = u.def, r = u.r, x = u.x, lift = u.flying ? 12 + Math.sin(this.time * 3 + u.id) * 2 : 0, y = u.y - (u.h || 0) - lift;
+      if (u.called) {        // a summons: a soft light of its rarity on the ground under it
+        const k = 0.5 + 0.5 * Math.sin(this.time * 2.2 + u.id), rg = u.r * (1.55 + 0.12 * k), c = trgb(u.def.tier), gr = ctx.createRadialGradient(u.x, u.y, u.r * 0.2, u.x, u.y, rg);
+        gr.addColorStop(0, 'rgba(' + c + ',' + (0.34 + 0.12 * k).toFixed(3) + ')'); gr.addColorStop(0.6, 'rgba(' + c + ',' + (0.12 + 0.05 * k).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(' + c + ',0)');
+        ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(u.x, u.y, rg, rg * 0.78, 0, 0, TAU); ctx.fill();
+      }
+      const d = u.def, r = u.r, x = u.x, lift = u.flying ? 18 + Math.sin(this.time * 3 + u.id) * 3 : 0, y = u.y - (u.h || 0) - lift;
       const fig = G.Fig.has(u);
       // shadow
       if (!fig) {
@@ -473,7 +486,12 @@
       const shape = d.shape;
 
       // ---- body
-      if (fig) { G.Fig.draw(ctx, u, this, sim, x, y); if (charmed) { ctx.strokeStyle = '#ff60c0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(u.x, u.y, r * 1.16, 0, TAU); ctx.stroke(); } }
+      if (fig) {
+        const ar = u.called && u.born < 0.55 ? Math.max(0, u.born / 0.55) : 1;      // a summons takes shape in the light it came in
+        if (ar < 1) { ctx.save(); ctx.globalAlpha *= ar * ar; const s = 0.45 + 0.55 * ar; ctx.translate(u.x, u.y); ctx.scale(s, s); ctx.translate(-u.x, -u.y); }
+        G.Fig.draw(ctx, u, this, sim, x, y);
+        if (ar < 1) ctx.restore();
+        if (charmed) { ctx.strokeStyle = '#ff60c0'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(u.x, u.y, r * 1.16, 0, TAU); ctx.stroke(); } }
       else if (shape === 'beast') {
         ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, by, r * 1.25, r * 0.82, face, 0, TAU); ctx.fill(); ctx.stroke();
         ctx.fillStyle = sh(d.color, -0.25); ctx.beginPath(); ctx.arc(x + fx * r * (0.95 + atk * 0.3), by + fy * r * (0.95 + atk * 0.3), r * 0.5, 0, TAU); ctx.fill(); ctx.stroke();
@@ -535,13 +553,13 @@
       }
 
       // ---- status rings
-      if (u.guardT > 0) { ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, by, r + 2, face - 1.2, face + 1.2); ctx.stroke(); }
-      if (u.burnT > 0) { ctx.fillStyle = '#ff8a30'; const a = this.time * 9 + u.id; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * 0.6, by - r * 0.6 - Math.abs(Math.sin(a)) * 4, 2.4, 0, TAU); ctx.arc(x - Math.cos(a * 0.7) * r * 0.5, by - r * 0.3 - Math.abs(Math.cos(a)) * 5, 2, 0, TAU); ctx.fill(); }
-      if (u.poisT > 0) { ctx.fillStyle = '#8fe040'; const a = this.time * 5 + u.id; ctx.beginPath(); ctx.arc(x + Math.sin(a) * r * 0.5, by - r - 2 - ((this.time * 12 + u.id) % 6), 2, 0, TAU); ctx.fill(); }
-      if (u.stun > 0) { ctx.fillStyle = '#ffe45a'; for (let k = 0; k < 3; k++) { const a = this.time * 6 + k * 2.1; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * 0.8, by - r - 5 + Math.sin(a) * 2.5, 2, 0, TAU); ctx.fill(); } }
-      if (u.mightT > 0 || u.hasteT > 0 || u.enraged) { ctx.strokeStyle = u.enraged ? 'rgba(255,60,40,0.9)' : u.mightT > 0 ? 'rgba(255,170,60,0.85)' : 'rgba(255,240,140,0.8)'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(x, by, r + 5.5, this.time * 3, this.time * 3 + TAU); ctx.stroke(); ctx.setLineDash([]); }
-      if (u.silT > 0) { ctx.strokeStyle = '#d0d0d0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 4, by - r - 8); ctx.lineTo(x + 4, by - r - 3); ctx.moveTo(x + 4, by - r - 8); ctx.lineTo(x - 4, by - r - 3); ctx.stroke(); }
-      if (u.charge) { ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - fx * r, by - fy * r); ctx.lineTo(x - fx * (r + 22), by - fy * (r + 22)); ctx.stroke(); }
+      if (u.guardT > 0) { ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, by, r + 3, face - 1.2, face + 1.2); ctx.stroke(); }
+      if (u.burnT > 0) { ctx.fillStyle = '#ff8a30'; const a = this.time * 9 + u.id; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * 0.6, by - r * 0.6 - Math.abs(Math.sin(a)) * 6, 3.4, 0, TAU); ctx.arc(x - Math.cos(a * 0.7) * r * 0.5, by - r * 0.3 - Math.abs(Math.cos(a)) * 7, 3, 0, TAU); ctx.fill(); }
+      if (u.poisT > 0) { ctx.fillStyle = '#8fe040'; const a = this.time * 5 + u.id; ctx.beginPath(); ctx.arc(x + Math.sin(a) * r * 0.5, by - r - 3 - ((this.time * 18 + u.id) % 9), 3, 0, TAU); ctx.fill(); }
+      if (u.stun > 0) { ctx.fillStyle = '#ffe45a'; for (let k = 0; k < 3; k++) { const a = this.time * 6 + k * 2.1; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * 0.8, by - r - 7 + Math.sin(a) * 3.5, 3, 0, TAU); ctx.fill(); } }
+      if (u.mightT > 0 || u.hasteT > 0 || u.enraged) { ctx.strokeStyle = u.enraged ? 'rgba(255,60,40,0.9)' : u.mightT > 0 ? 'rgba(255,170,60,0.85)' : 'rgba(255,240,140,0.8)'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(x, by, r + 8, this.time * 3, this.time * 3 + TAU); ctx.stroke(); ctx.setLineDash([]); }
+      if (u.silT > 0) { ctx.strokeStyle = '#d0d0d0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 6, by - r - 12); ctx.lineTo(x + 6, by - r - 4); ctx.moveTo(x + 6, by - r - 12); ctx.lineTo(x - 6, by - r - 4); ctx.stroke(); }
+      if (u.charge) { ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - fx * r, by - fy * r); ctx.lineTo(x - fx * (r + 33), by - fy * (r + 33)); ctx.stroke(); }
     }
 
     drawWeapon(ctx, u, x, y, r, face, fx, fy, atk, shape) {
@@ -621,29 +639,29 @@
         const d = u.def;
         if (u === hov) {                         // what the tooltip is talking about (and how far it can reach)
           ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(u.x, u.y, u.r + 5, 0, TAU); ctx.stroke();
-          if (u.range > 60 && !u.down) { ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.setLineDash([6, 8]); ctx.beginPath(); ctx.arc(u.x, u.y, u.range, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
+          if (u.range > 60 && !u.down) { ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.setLineDash([6, 8]); ctx.beginPath(); ctx.arc(u.x, u.y, u.range + u.r, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
         }
         if (u === sel) {                         // the selected unit, and how far it can reach
           ctx.strokeStyle = '#ffe45a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(u.x, u.y, u.r + 6, 0, TAU); ctx.stroke();
-          if (u.range > 60 && !u.down) { ctx.strokeStyle = 'rgba(255,228,90,0.25)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 8]); ctx.beginPath(); ctx.arc(u.x, u.y, u.range, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
+          if (u.range > 60 && !u.down) { ctx.strokeStyle = 'rgba(255,228,90,0.25)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 8]); ctx.beginPath(); ctx.arc(u.x, u.y, u.range + u.r, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
         }
         if (u.down) continue;
         const player = u.team === 0;
-        G.Vfx.status(ctx, u, u.x, u.y - (u.h || 0) - (u.flying ? 12 : 0) - u.r - (d.boss ? 38 : player ? 17 : u.champ ? 26 : 15), this.time);   // just over the health bar, or over the name a lord or champion wears
+        G.Vfx.status(ctx, u, u.x, u.y - (u.h || 0) - (u.flying ? 18 : 0) - u.r - (d.boss ? 40 : player ? 20 : u.champ ? 28 : 17), this.time);   // just over the health bar, or over the name a lord or champion wears
         if (d.boss) {                            // the lord of the land wears its health where everyone can see it
-          const w = 104, x = u.x - w / 2, y = u.y - (u.flying ? 12 : 0) - u.r - 18;
-          ctx.fillStyle = 'rgba(10,10,12,0.8)'; ctx.fillRect(x - 1, y - 1, w + 2, 8);
-          ctx.fillStyle = u.enraged ? '#ff7a30' : '#e0402e'; ctx.fillRect(x, y, w * Math.max(0, u.hp / u.maxHp), 6);
-          ctx.font = '700 12px ' + SERIF; ctx.textAlign = 'center';
+          const w = Math.max(104, Math.round(u.r * 1.8)), x = u.x - w / 2, y = u.y - (u.h || 0) - (u.flying ? 18 : 0) - u.r - 20;
+          ctx.fillStyle = 'rgba(10,10,12,0.8)'; ctx.fillRect(x - 1, y - 1, w + 2, 9);
+          ctx.fillStyle = u.enraged ? '#ff7a30' : '#e0402e'; ctx.fillRect(x, y, w * Math.max(0, u.hp / u.maxHp), 7);
+          ctx.font = '700 13px ' + SERIF; ctx.textAlign = 'center';
           ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.strokeText(d.name, u.x, y - 5);
           ctx.fillStyle = '#ffb4a0'; ctx.fillText(d.name, u.x, y - 5);
           continue;
         }
         if (!player && u.hp >= u.maxHp && !u.champ) continue;
-        const w = Math.min(56, Math.max(18, u.r * 1.4)), h = 4;
-        const x = u.x - w / 2, y = u.y - (u.h || 0) - (u.flying ? 12 : 0) - u.r - (player ? 10 : 8);
+        const w = Math.round(Math.min(84, Math.max(26, u.r * 1.4))), h = 5;      // half as big again, as the bodies are
+        const x = u.x - w / 2, y = u.y - (u.h || 0) - (u.flying ? 18 : 0) - u.r - (player ? 12 : 9);
         ctx.fillStyle = 'rgba(10,10,12,0.75)'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
-        if (player && !u.summon) {
+        if (player && (!u.summon || u.called)) {
           const base = u.baseMaxHp || u.maxHp, sw = w * Math.min(1, u.scar);
           const f = Math.max(0, u.hp / base);
           ctx.fillStyle = f / (1 - u.scar + 1e-6) > 0.5 ? '#58d068' : f / (1 - u.scar + 1e-6) > 0.25 ? '#e8c040' : '#e85040';
@@ -653,13 +671,14 @@
           if (u.abT && u.abT.length) {                    // ability cooldown: fills as it recharges, bright when ready
             const ab = d.abils[0], full = ab.cd * (u.acd || 1);
             const f2 = u.abW ? 1 : 1 - Math.max(0, Math.min(1, u.abT[0] / full));
-            ctx.fillStyle = 'rgba(10,10,12,0.75)'; ctx.fillRect(x - 1, y + h + 1, w + 2, 3);
-            ctx.fillStyle = f2 >= 1 ? '#8fe6ff' : '#3f8fd0'; ctx.fillRect(x, y + h + 1, w * f2, 2);
-            ly = y + h + 5;
+            ctx.fillStyle = 'rgba(10,10,12,0.75)'; ctx.fillRect(x - 1, y + h + 1, w + 2, 4);
+            ctx.fillStyle = f2 >= 1 ? '#8fe6ff' : '#3f8fd0'; ctx.fillRect(x, y + h + 1, w * f2, 3);
+            ly = y + h + 6;
           }
-          if (u.forge > 0) { ctx.fillStyle = '#ffb45a'; for (let k = 0; k < u.forge; k++) ctx.fillRect(x + k * 4, ly, 3, 2); }
-          if (u.affl.length) { ctx.fillStyle = '#c060ff'; ctx.beginPath(); ctx.arc(x + w + 4, y + 2, 2.2, 0, TAU); ctx.fill(); }
-          if (u.scar >= CFG.DOWN_SCAR) { ctx.fillStyle = '#ff5040'; ctx.beginPath(); ctx.arc(x - 4, y + 2, 2.4, 0, TAU); ctx.fill(); }
+          if (u.called) { ctx.strokeStyle = G.TIERS[d.tier].color; ctx.lineWidth = 1.2; ctx.strokeRect(x - 2, y - 2, w + 4, ly - y + 2); }      // a summons' bars are framed in its rarity
+          if (u.forge > 0) { ctx.fillStyle = '#ffb45a'; for (let k = 0; k < u.forge; k++) ctx.fillRect(x + k * 5, ly, 4, 3); }
+          if (u.affl.length) { ctx.fillStyle = '#c060ff'; ctx.beginPath(); ctx.arc(x + w + 5, y + 2.5, 3, 0, TAU); ctx.fill(); }
+          if (u.scar >= CFG.DOWN_SCAR) { ctx.fillStyle = '#ff5040'; ctx.beginPath(); ctx.arc(x - 5, y + 2.5, 3.2, 0, TAU); ctx.fill(); }
         } else {
           ctx.fillStyle = player ? '#8fd0a0' : u.champ ? '#ffb030' : '#e05a4a';
           ctx.fillRect(x, y, w * Math.max(0, u.hp / u.maxHp), h);
@@ -714,7 +733,7 @@
           const hov = !!ui.hover && ui.hover.r === r && (c === hc || (wide && c === hc + 1));
           if ((hov ? 2 : r >= 0 && r < 2 ? 1 : 0) !== pass) continue;
           const x = sim.anchor.x + (c - (CFG.COLS - 1) / 2) * spx, y = sim.anchor.y + (r - CFG.ROW_MID) * sp;
-          ctx.moveTo(x + 18, y); ctx.arc(x, y, 18, 0, TAU);
+          ctx.moveTo(x + 24, y); ctx.arc(x, y, 24, 0, TAU);     // the posts grew apart with the soldiers (x4/3), and so did their rings
         }
         ctx.strokeStyle = pass === 2 ? 'rgba(255,228,90,0.95)' : pass === 1 ? 'rgba(255,255,255,0.42)' : 'rgba(255,255,255,0.24)';
         ctx.lineWidth = pass === 2 ? 2.5 : 1.2; ctx.stroke();
@@ -797,7 +816,7 @@
       sx = (sx - CFG.W / 2) / this.zoom + CFG.W / 2;
       let best = null, bd = pad === undefined ? 4 : pad;
       const test = function (u) {
-        const dx = u.x - sx, dy = u.y - (u.h || 0) - (u.flying && !u.down ? 12 : 0) - wy, d = Math.sqrt(dx * dx + dy * dy) - u.r;
+        const dx = u.x - sx, dy = u.y - (u.h || 0) - (u.flying && !u.down ? 18 : 0) - wy, d = Math.sqrt(dx * dx + dy * dy) - u.r;
         if (d < bd) { bd = d; best = u; }
       };
       for (const u of sim.units) { if (u.dead) continue; if (mine && (u.team !== 0 || u.summon)) continue; test(u); }

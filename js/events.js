@@ -374,14 +374,14 @@
       const an = m ? m.a.map(id => G.AFFLICTIONS[id]) : null;
       const pct = Math.round(SHRINE_SCARS * 100) + '%';
       return [
-        { label: 'Offer blood', pic: 'drop', col: '#ff8a80', fx: 'blood', tint: G.BLESS_OF[k[0]].tint, sub: sub(0), bad: 'All scarred: +' + pct + ' scars', hint: 'All +' + pct + ' scars. ' + card(0),
+        { label: 'Offer blood', pic: 'drop', col: '#ff8a80', fx: 'blood', gift: k[0], tint: G.BLESS_OF[k[0]].tint, sub: sub(0), bad: 'All scarred: +' + pct + ' scars', hint: 'All +' + pct + ' scars. ' + card(0),
           go: function (g) { scarAll(g, SHRINE_SCARS); give(g, 0); return 'One by one they open their palms over the stone. It drinks, and gives.'; } },
-        { label: 'Bear the marks', pic: 'broken', col: '#c890ff', fx: 'afflict', tint: G.BLESS_OF[k[1]].tint, us: m ? m.us : null, sub: sub(1),
+        { label: 'Bear the marks', pic: 'broken', col: '#c890ff', fx: 'afflict', gift: k[1], tint: G.BLESS_OF[k[1]].tint, us: m ? m.us : null, sub: sub(1),
           bad: m ? 'Afflicted: ' + m.us.map(u => u.name).join(', ') + ': ' + an.map(a => a.name).join(', ') : 'Afflicted: two soldiers, two afflictions each',
           hint: (m ? both(m.us) + ' each take ' + an.map(a => a.name + ' (' + a.desc.charAt(0).toLowerCase() + a.desc.slice(1) + ')').join(' and ') + ', until cured. ' : 'Two soldiers each take two afflictions, until cured. ') + card(1),
           dis: m ? null : 'Too few to bear it',
           go: function (g, poi) { const n = marks(g, poi); if (!n) return 'No one can bear it.'; for (const u of n.us) for (const a of n.a) g.sim.afflict(u, a); give(g, 1); return both(n.us) + ' step into the ring of swords, and come out marked.'; } },
-        { label: 'Offer a life', pic: 'skull', col: '#e8e0d0', pick: 1, tint: G.BLESS_OF[k[2]].tint, sub: sub(2), bad: dies(g), hint: 'Choose a soldier to die. ' + card(2), dis: g.headcount() < 3 ? 'Too few to spare' : null,
+        { label: 'Offer a life', pic: 'skull', col: '#e8e0d0', pick: 1, gift: k[2], tint: G.BLESS_OF[k[2]].tint, sub: sub(2), bad: dies(g), hint: 'Choose a soldier to die. ' + card(2), dis: g.headcount() < 3 ? 'Too few to spare' : null,
           go: function (g, poi, u) { if (!sacOk(g, u)) u = weakest(g); const nm = u.name + ' the ' + u.def.name; killUnit(g, u); give(g, 2); return nm + ' kneels among the swords. The rest of you will remember what you learned today.'; } },
       ];
     },
@@ -398,7 +398,9 @@
       const out = poi.d.pacts.map(function (id) {
         const d = G.RELICS[id];
         const m = /^Burden \((\d+) roads\): (.*?)\. Then: (.*?)\.?$/.exec(d.desc);
-        return { label: d.name, relic: id, fx: 'pact', sub: m ? m[3].charAt(0).toUpperCase() + m[3].slice(1) : 'Pact', bad: m ? m[2] + ' for ' + m[1] + ' roads' : '', hint: d.desc, go: function (g) { g.addRelic(id, true); return 'The stone drinks your oath. ' + d.desc; } };
+        // its card says it in the order it comes: the burden, for so many roads, and then what it is borne for
+        // (the reward read first looked as if it came at once)
+        return { label: d.name, relic: id, fx: 'pact', later: 1, sub: m ? 'Then ' + m[3] : 'Pact', bad: m ? m[2] + ' for ' + m[1] + ' roads' : '', hint: d.desc, go: function (g) { g.addRelic(id, true); return 'The stone drinks your oath. ' + d.desc; } };
       });
       return out;
     },

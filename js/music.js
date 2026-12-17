@@ -1163,7 +1163,7 @@
   }
 
   // ---------------- what the game asks for ----------------
-  // st: { mood: 'title' | 'march' | 'night' | 'stop' | 'battle' | 'lord' | 'victory' | 'over' | 'off', biome, paused, at,
+  // st: { mood: 'title' | 'march' | 'night' | 'stop' | 'battle' | 'lord' | 'victory' | 'over' | 'off', biome, paused, at, pace (tempo, 1 or less),
   //       track (one track held on repeat, as music.html asks), from (the bar to start it at), ahead (seconds to write ahead) }
   const WAR = { battle: 1, lord: 1 }, ENTRY = { defeat: 4, victory: 3.2 }, RESUME = { title: 1, night: 1, stop: 1 };
   const SCN = { title: 'title', night: 'night', stop: 'stop', battle: 'battle', lord: 'lord', victory: 'victory', over: 'defeat' };
@@ -1201,6 +1201,9 @@
       M.cur = P; M.want = want;
     }
     const P = M.cur;
+    // the game at half speed: the band at half tempo, the same notes at the same pitch (from the next eighth on)
+    const pace = st.pace > 0 && st.pace < 1 ? st.pace : 1;
+    if (P.pace !== pace) { P.pace = pace; P.sd = 30 / (P.bpm * pace); }
     const dim = st.paused ? 0.45 : 1; if (P.dim !== dim) { P.dim = dim; fade(P.deck, dim, Math.max(now, P.t - 0.02), 0.3); }
     this.now = nowOf(P);
     if (st.paused) { if (P.t < now) P.t = now + 0.05; return; }
