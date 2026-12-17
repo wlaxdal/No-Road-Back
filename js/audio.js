@@ -9,8 +9,10 @@
   //   max  - how many of this sound may be heard at once; more than that and the new one is dropped
   //   flat - not placed left or right in the field (interface sounds, fanfares)
   // To use a recorded file for a sound in place of its recipe: G.Audio.useFile('hit', 'audio/hit.ogg').
-  // how loud each bus is at a given slider setting: music and ambience sit well under the effects
-  const BASE = { music: 0.55, amb: 0.6 };
+  // how loud each bus is at a given slider setting: music and ambience sit well under the effects (all three at full is
+  // the mix the game is set for; before 2026-12-17 these were twice as loud)
+  const BASE = { music: 0.275, amb: 0.3 };
+  const PREF_V = 2;      // the volumes kept in storage are for these levels (unmarked: for the old ones, twice as loud)
   const SOUNDS = {
 // ---- arriving at a place on the road: a few notes that say what kind of place it is
     s_recruit: { label: 'Arrive: muster post', grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { for (let i = 0; i < 4; i++) A.noise(0.03, 0.1, 2400, 'bandpass', i * 0.07, 1.5); A.tone(294, 0.22, 'sawtooth', 0.06, 296, 0.3); A.tone(392, 0.5, 'sawtooth', 0.06, 394, 0.5); A.tone(196, 0.6, 'triangle', 0.08, 0, 0.5); } },
@@ -388,7 +390,7 @@
   const AMB_LEAD = 0.05;
 
   const A = G.Audio = {
-    ctx: null, master: null, bus: null, limiter: null, meter: null, on: true, vol: 0.5, vols: { master: 0.5, sfx: 1, amb: 0.55, music: 0.45 },
+    ctx: null, master: null, bus: null, limiter: null, meter: null, on: true, vol: 0.5, vols: { master: 0.5, sfx: 1, amb: 1, music: 1 },
     last: {}, vq: [], voices: 0, recent: {}, drumT: 0, beat: 0, noiseBuf: null, bedBuf: null, revBuf: null, out: null, pitch: 1, soft: 0, t0: 0, files: {}, dropped: 0,
     SOUNDS: SOUNDS, BUSES: BUSES,
 
@@ -428,13 +430,18 @@
       v = Math.max(0, Math.min(1, +v || 0)); this.vols[which] = v; if (which === 'master') this.vol = v;
       const node = which === 'master' ? this.master : this.bus && this.bus[which];
       if (node && this.ctx) { const g = which === 'master' && !this.on ? 0 : v * (BASE[which] || 1); if (node.gain.setTargetAtTime) node.gain.setTargetAtTime(g, this.ctx.currentTime, 0.02); else node.gain.value = g; }
-      try { localStorage.setItem('noroadback_audio', JSON.stringify(this.vols)); } catch (e) { /* ignore */ }
+      this.savePref();
     },
+    savePref() { try { localStorage.setItem('noroadback_audio', JSON.stringify(Object.assign({ v: PREF_V }, this.vols))); } catch (e) { /* ignore */ } },
     loadPref() {
       try {
         const s = localStorage.getItem('noroadback_sound'); if (s === '0') this.on = false;
         const v = JSON.parse(localStorage.getItem('noroadback_audio') || 'null');
-        if (v) for (const k in this.vols) if (typeof v[k] === 'number') this.vols[k] = Math.max(0, Math.min(1, v[k]));
+        if (v) {
+          for (const k in this.vols) if (typeof v[k] === 'number') this.vols[k] = Math.max(0, Math.min(1, v[k]));
+          // kept from when music and ambience were twice as loud for the same setting: doubled, so they sound as they did
+          if (!(v.v >= PREF_V)) { this.vols.music = Math.min(1, this.vols.music * 2); this.vols.amb = Math.min(1, this.vols.amb * 2); this.savePref(); }
+        }
         this.vol = this.vols.master;
       } catch (e) { /* ignore */ }
     },

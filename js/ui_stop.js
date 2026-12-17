@@ -560,8 +560,8 @@
           const full = g.headcount() >= g.cap;
           p.sworn.forEach(function (id, i) {
             const d = G.UNITS[id], tc = TC(d.tier), pf = face(id, 92) || standing(id);
-            opts += fb('sw' + i, 'act', act('<img class="iic" alt="" style="width:46px;height:46px;--tc:' + tc + '" src="' + pf + '">', d.name, fx(G.TIERS[d.tier].name + ' ' + G.ROLE_NAMES[d.role].toLowerCase(), full ? 'Squad full' : '')), {
-              pop: '<h4>' + d.name + '</h4><div class="k" style="color:' + tc + '">' + G.TIERS[d.tier].name + ' &middot; ' + G.ROLE_NAMES[d.role] + '</div><div class="s">' + defStats(d, 1) + '</div>' + H.abilTags(d) + '<p>' + (d.adesc || d.desc) + '</p>' + H.reachLine(d),
+            opts += fb('sw' + i, 'act', act('<img class="iic" alt="" style="width:46px;height:46px;--tc:' + tc + '" src="' + pf + '">', d.name, fx(G.ROLE_NAMES[d.role], full ? 'Squad full' : '')), {
+              pop: '<h4>' + d.name + '</h4><div class="k" style="color:' + tc + '">' + G.ROLE_NAMES[d.role] + '</div><div class="s">' + defStats(d, 1) + '</div>' + H.abilTags(d) + '<p>' + (d.adesc || d.desc) + '</p>' + H.reachLine(d),
               go: 'take', why: full ? 'Squad full.' : '', dim: full,
               act: function (el) { const r = el ? el.getBoundingClientRect() : null; if (self.did(g.takeSworn(p, i), 'ui_recruit')) self.flyHire(r, pf); },
             });
@@ -580,7 +580,7 @@
         if (o.sold) { row += '<div class="fb ware sold"></div>'; return; }
         const d = G.UNITS[o.unit], tc = TC(d.tier), can = run.gold >= o.price && !full, pf = face(o.unit, 92) || standing(o.unit);
         row += fb('u' + i, 'ware unit', tile('<img class="iic" alt="" style="width:46px;height:46px;--tc:' + tc + '" src="' + pf + '">', price(o.price, can)), {
-          pop: '<h4>' + d.name + '</h4><div class="k" style="color:' + tc + '">' + G.TIERS[d.tier].name + ' &middot; ' + G.ROLE_NAMES[d.role] + '</div><div class="s">' + defStats(d, o.level) + '</div>' + H.abilTags(d) + '<p>' + (d.adesc || d.desc) + '</p>' + H.reachLine(d),
+          pop: '<h4>' + d.name + '</h4><div class="k" style="color:' + tc + '">' + G.ROLE_NAMES[d.role] + '</div><div class="s">' + defStats(d, o.level) + '</div>' + H.abilTags(d) + '<p>' + (d.adesc || d.desc) + '</p>' + H.reachLine(d),
           go: 'hire', cost: o.price, why: full ? 'Squad full.' : run.gold < o.price ? 'Not enough gold.' : '', dim: !can,
           act: function (el) { const r = el ? el.getBoundingClientRect() : null; if (self.did(g.buyUnit(m, i), 'ui_recruit')) { self.flyHire(r, pf); self.payFx(r, o.price); } },
         });

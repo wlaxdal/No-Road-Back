@@ -632,12 +632,101 @@
       Object.assign({ k: 'p', t: 'pad', i: r.p || 'strings', vc: r.pvc || 'tri', v: r.pv || 0.015, oo: r.po || 0 }, r.p === 'tremstr' ? { on: 'all', rate: 2, len: 0.45 } : {}),
       { k: 'x', t: 'acc', kind: 'cym', v: 0.18 },
       { k: 'L', t: 'lead', i: r.L || 'cello', v: r.Lv || 0.09, oo: r.Lo || 0 },
-      { k: 'C', t: 'ctr', mode: r.Cm || 'dup', iv: r.Civ !== undefined ? r.Civ : -2, ko: r.Cko, i: r.C || 'strings', v: r.Cv || 0.045 }] }; }
+      { k: 'C', t: 'ctr', mode: r.Cm || 'dup', iv: r.Civ !== undefined ? r.Civ : -2, ko: r.Cko, i: r.C || 'strings', v: r.Cv || 0.045 }] }; },
+    // ---- the styles first written for the fresh tracks (js/music_fresh.js); some of the game's own use them now ----
+    // a wayfarer's song: a bass walking from chord to chord, a lute picking, a soft frame drum and a shaker, a fiddle with
+    // the tune and a whistle a third under it, a bell each verse (Civ, Cko: the second line's steps from the tune, octave)
+    wayfarer: function (r) { return { label: 'wayfaring', m: 8, gr: GR[8], dens: 'm', dens2: 'm', intro: 1, im: 'ab', pm: ['abdL', 'abdpL', 'abdpLC', 'abdpLCB'], parts: [
+      { k: 'a', t: 'arp', i: r.a || 'lute', pat: 'pick', len: 1.6, v: 0.025 },
+      { k: 'b', t: 'bass', i: r.b || 'upright', pat: ['R . T . F . A .', 'R . F . O . A .'], v: 0.13 },
+      { k: 'd', t: 'perc', lines: { frame: [['X...x...', 'X...x.x.'], 0.12], shaker: ['.o.o.o.o', 0.045] } },
+      { k: 'p', t: 'pad', i: r.p || 'strings', vc: 'tri', v: 0.01 },
+      { k: 'L', t: 'lead', i: r.L || 'fiddle', v: 0.088, orn: 0.15 },
+      { k: 'C', t: 'ctr', mode: 'dup', iv: r.Civ !== undefined ? r.Civ : -2, ko: r.Cko, i: r.C || 'whistle', v: 0.032 },
+      { k: 'B', t: 'bell', i: r.B || 'bell', every: 4, v: 0.024 }] }; },
+    // a toccata: an organ running in sixteenths through each chord over its pedal, kettle drums, a horn with the theme and
+    // cellos an octave under it, strings behind, a gong at each round (low strings may run in place of the organ, a bass
+    // under them)
+    toccata: function (r) { const og = !r.a || r.a === 'organ', ob = !r.b || r.b === 'organ'; return { label: 'toccata', m: 8, gr: GR[8], dens: 's', dens2: 'm', intro: 1, im: 'ab', pm: ['abL', 'abdL', 'abdpLCx', 'abdpLCx'], parts: [
+      { k: 'a', t: 'arp', i: r.a || 'organ', pat: r.ap || 'wave', rate: 2, len: og ? 0.5 : 0.45, v: og ? 0.016 : 0.03, oo: og || r.a === 'strings' ? 0 : -1 },
+      { k: 'b', t: 'bass', i: r.b || 'organ', pat: ['R - - - R - - -'], v: ob ? 0.05 : 0.14 },
+      { k: 'd', t: 'perc', lines: { timp: [['X.......', 'X...X...'], 0.24] }, fill: { timp: ['X...rrrr', 0.22] }, fb: [3, 7] },
+      { k: 'p', t: 'pad', i: r.p || 'strings', vc: 'tri', v: 0.012 },
+      { k: 'L', t: 'lead', i: r.L || 'horn', v: 0.095 },
+      { k: 'C', t: 'ctr', mode: 'dup', iv: 0, ko: r.Cko !== undefined ? r.Cko : -1, i: r.C || 'cello', v: 0.045 },
+      { k: 'x', t: 'acc', kind: 'gong', v: 0.14 }] }; },
+    // a slow air on the pipes: two drones, a chanter thick with grace notes, a second chanter under it; a bass drum and a
+    // soft snare take it up the third time round, a lament turned to a march
+    pibroch: function (r) { return { label: 'slow air', m: 8, gr: GR[8], dens: 's', dens2: 'm', intro: 1, im: 'r', pm: ['rL', 'rbL', 'rbdLC', 'rbdLC'], parts: [
+      { k: 'r', t: 'drone', i: r.r || 'drone', d: [0, 7], v: 0.03 },
+      { k: 'b', t: 'bass', i: r.b || 'sub', pat: ['R - - - - - - -'], v: 0.09 },
+      { k: 'd', t: 'perc', lines: { kick: ['X.......', 0.17], snare: [['....x...', '....x.o.'], 0.06] }, fill: { snare: ['....xrrr', 0.07] }, fb: [7] },
+      { k: 'L', t: 'lead', i: r.L || 'gurdy', v: 0.09, orn: 0.6 },
+      { k: 'C', t: 'ctr', mode: 'dup', iv: -2, i: r.C || 'reed', v: 0.035 }] }; },
+    // a skirmish, for fights: great drums and toms in threes, threes and twos, trembling strings driving the chord, low horns
+    // striking it, cellos with the theme and strings a third under them, a crash at each round
+    skirmish: function (r) { return { label: 'skirmish', m: 8, gr: [3, 3, 2], dens: 's', dens2: 'm', intro: 1, im: 'ad', pm: ['adbL', 'adbsL', 'adbspLCx', 'adbspLCx'], parts: [
+      { k: 'a', t: 'arp', i: r.a || 'tremstr', pat: r.ap || 'drive', rate: 2, len: 0.45, v: 0.024, oo: -1 },
+      { k: 'd', t: 'perc', lines: { taiko: [['X..X..X.', 'X..X..XX'], 0.28], tom: [['......x.', '.....xx.'], 0.13], snare: ['...x...x', 0.08], hat: ['x.x.x.x.x.x.x.x.', 0.04] }, fill: { tom: ['X.XX.XXXXXXXXXXX', 0.15] }, fb: [7] },
+      { k: 'b', t: 'bass', i: r.b || 'bass', pat: ['R . . R . . R .'], v: 0.14 },
+      { k: 's', t: 'pad', i: r.s || 'horn', on: [0, 3, 6], len: 1.2, vc: 'pow', v: 0.016, oo: -1, ch: 'arp' },
+      { k: 'p', t: 'pad', i: r.p || 'strings', vc: 'tri', v: 0.011, oo: -1 },
+      { k: 'L', t: 'lead', i: r.L || 'cello', v: 0.095 },
+      { k: 'C', t: 'ctr', mode: 'dup', iv: -2, ko: 0, i: r.C || 'strings', v: 0.04 },
+      { k: 'x', t: 'acc', kind: 'cym', v: 0.16 }] }; },
+    // the hunt: kettle drums at a gallop in six, horns calling the tune and a fiddle answering it an octave up, a lute plucked
+    // under them, strings later
+    hunt: function (r) { return { label: 'the hunt', m: 6, gr: GR[6], dens: 'm', dens2: 'm', intro: 1, im: 'd', pm: ['dbaLC', 'dbaLC', 'dbapLC', 'dbapLC'], parts: [
+      { k: 'd', t: 'perc', lines: { timp: [['X..x..', 'X..x.x'], 0.18], frame: ['..x..x', 0.08] }, fill: { timp: ['X.xX.x', 0.2] }, fb: [3, 7] },
+      { k: 'b', t: 'bass', i: r.b || 'upright', pat: ['R . . F . .', 'R . . O . .'], v: 0.13 },
+      { k: 'a', t: 'arp', i: r.a || 'lute', pat: 'pick6', len: 1.4, v: 0.024 },
+      { k: 'p', t: 'pad', i: r.p || 'strings', vc: 'tri', v: 0.011 },
+      { k: 'L', t: 'lead', i: r.L || 'horn', v: 0.1, bars: [0, 1, 4, 5] },
+      { k: 'C', t: 'ctr', mode: 'dup', ko: r.Cko !== undefined ? r.Cko : 1, i: r.C || 'fiddle', v: 0.075, bars: [2, 3, 6, 7] }] }; },
+    // a ritual dance: a frame drum, claps and a goblet drum's tek in fives, sevens or nines, a drone, a reed flute with the
+    // tune and a voice humming it an octave under, a gong at each round
+    trance: function (r) { const m = r.m || 7, D = { 5: ['X.x..', '..X.x', '.x.xx'], 7: ['X..x.x.', '...X..x', '.x...xx'], 9: ['X.x.x..x.', '....X...x', '.x.x...xx'] }[m]; return { label: 'ritual dance', m: m, gr: GR[m], dens: 'm', dens2: 'm', intro: 1, im: 'dr', pm: ['drbL', 'drbLC', 'drbLCx', 'drbLCx'], parts: [
+      { k: 'd', t: 'perc', lines: { frame: [D[0], 0.2], clap: [D[1], 0.09], tek: [D[2], 0.08] }, fill: { frame: [D[0].replace(/\./g, 'x'), 0.2] }, fb: [7] },
+      { k: 'r', t: 'drone', i: r.r || 'drone', d: [0, 4], v: 0.024 },
+      { k: 'b', t: 'bass', i: r.b || 'sub', pat: [{ 5: 'R . . . .', 7: 'R . . . R . .', 9: 'R . . . R . . . .' }[m]], v: 0.11 },
+      { k: 'L', t: 'lead', i: r.L || 'ney', v: 0.09, orn: 0.3 },
+      { k: 'C', t: 'ctr', mode: 'dup', ko: -1, i: r.C || 'voice', v: 0.035 },
+      { k: 'x', t: 'acc', kind: 'gong', v: 0.14 }] }; },
+    // a carillon: tower bells pealing down through each chord, an organ holding it, kettle drums, brass with the tune and a
+    // horn a third under it, a crash at each round
+    carillon: function (r) { return { label: 'carillon', m: 8, gr: GR[8], dens: 's', dens2: 'm', intro: 1, im: 'a', pm: ['abL', 'abpdL', 'abpdLC', 'abpdLCx'], parts: [
+      { k: 'a', t: 'arp', i: r.a || 'bell', pat: 'peal', len: 2.5, v: 0.026, oo: -1 },
+      { k: 'b', t: 'bass', i: r.b || 'bass', pat: ['R - - - F - - -'], v: 0.12 },
+      { k: 'p', t: 'pad', i: r.p || 'organ', on: [0, 4], vc: 'tri', v: 0.016 },
+      { k: 'd', t: 'perc', lines: { timp: [['X.......', 'X...X...'], 0.2] }, fill: { timp: ['X...rrrr', 0.2] }, fb: [7] },
+      { k: 'L', t: 'lead', i: r.L || 'brass', v: 0.088 },
+      { k: 'C', t: 'ctr', mode: 'dup', iv: -2, i: r.C || 'horn', v: 0.042 },
+      { k: 'x', t: 'acc', kind: 'cym', v: 0.16 }] }; },
+    // a polska: a dance in three leaning on its first and last beats, stamping on them, a lute struck, a fiddle with the tune
+    // ringing with grace notes and a hurdy-gurdy a third under it, strings later
+    polska: function (r) { return { label: 'polska', m: 6, gr: [2, 2, 2], dens: 'm', dens2: 'b', intro: 1, im: 'bd', pm: ['bdL', 'bdsLC', 'bdspLC', 'bdspLC'], parts: [
+      { k: 'b', t: 'bass', i: r.b || 'upright', pat: ['R - . . F .', 'R - . . O .'], v: 0.13 },
+      { k: 'd', t: 'perc', lines: { stomp: [['X...x.', 'X...xx'], 0.16], frame: ['..o...', 0.06] } },
+      { k: 's', t: 'pad', i: r.s || 'lute', on: [0, 4], len: 1.6, vc: 'tri', v: 0.02, ch: 'arp' },
+      { k: 'p', t: 'pad', i: r.p || 'strings', vc: 'tri', v: 0.01 },
+      { k: 'L', t: 'lead', i: r.L || 'fiddle', v: 0.09, orn: 0.3, vars: { 3: 'e' } },
+      { k: 'C', t: 'ctr', mode: 'dup', iv: -2, i: r.C || 'gurdy', v: 0.038 }] }; },
+    // an onslaught, for fights: great drums in six, trembling strings rolling through the chord, low horns holding it, cellos
+    // with the theme and strings a third under them, a crash at each round
+    onslaught: function (r) { return { label: 'onslaught', m: 6, gr: GR[6], dens: 'm', dens2: 'm', intro: 1, im: 'ad', pm: ['adbL', 'adbpL', 'adbpLCx', 'adbpLCx'], parts: [
+      { k: 'a', t: 'arp', i: r.a || 'tremstr', pat: 'roll6', rate: 2, len: 0.45, v: 0.022, oo: -1 },
+      { k: 'd', t: 'perc', lines: { taiko: [['X..X..', 'X..X.x'], 0.27], snare: ['...X..', 0.09], tom: [['......', '....xx'], 0.12] }, fill: { taiko: ['X.XX.X', 0.27], tom: ['xxxxxx', 0.14] }, fb: [3, 7] },
+      { k: 'b', t: 'bass', i: r.b || 'bass', pat: ['R . . R . .', 'R . . F . .'], v: 0.14 },
+      { k: 'p', t: 'pad', i: r.p || 'horn', vc: 'pow', v: 0.013, oo: -1 },
+      { k: 'L', t: 'lead', i: r.L || 'cello', v: 0.095 },
+      { k: 'C', t: 'ctr', mode: 'dup', iv: -2, ko: 0, i: r.C || 'strings', v: 0.04 },
+      { k: 'x', t: 'acc', kind: 'cym', v: 0.16 }] }; }
   };
 
   const LEAP = { fanfare: 0.8, epic: 0.5, taiko: 0.5, march: 0.4, ostinato: 0.4, forge: 0.4, clock: 0.4, doom: 0.3, gallop: 0.3, jig: 0.3, reel: 0.25, waltz: 0.3, tavern: 0.3, mbox: 0.3, odd: 0.3,
     shanty: 0.2, pastoral: 0.2, ambient: 0.2, heart: 0.2, court: 0.15, nocturne: 0.15, ballad: 0.1, trem: 0.1, caravan: 0.1,
-    charge: 0.7, horde: 0.5, chase: 0.4, macabre: 0.4, salt: 0.35, pipes: 0.3, steel: 0.4 }, SHAPE = { dirge: 'fall' };
+    charge: 0.7, horde: 0.5, chase: 0.4, macabre: 0.4, salt: 0.35, pipes: 0.3, steel: 0.4,
+    wayfarer: 0.25, toccata: 0.4, pibroch: 0.2, skirmish: 0.4, hunt: 0.6, trance: 0.2, carillon: 0.5, polska: 0.3, onslaught: 0.4 }, SHAPE = { dirge: 'fall' };
   // ---------------- the new tracks ----------------
   // [scenario, name, style, key, scale, tempo, chords (one a bar, or two a bar in brackets), seed, other choices]
   // Other choices name an instrument for a part (L the tune, L2 the tune's second voice in a march, C the second line,
@@ -794,7 +883,24 @@
     ['defeat', 'Carrion Wind', 'ambient', 'A', 'phry', 56, [0, 1, 0, 5, 0, 1, 6, 0], 1202],
     ['defeat', 'Lament for the Company', 'ballad', 'E', 'aeol', 60, [0, 3, 5, 4, 0, 3, 4, 0], 1203, { m: 6, L: 'cello', C: 'flute', shape: 'fall' }],
     ['defeat', 'Requiem', 'hymn', 'C', 'aeol', 56, [0, [5, 3], [6, 0], 4, 0, [3, 5], 4, 0], 1204, { p: 'aah', shape: 'fall' }],
-    ['defeat', 'Last Light', 'mbox', 'G', 'aeol', 60, [0, 5, 3, 4, 0, 5, 4, 0], 1205, { wob: 10 }]
+    ['defeat', 'Last Light', 'mbox', 'G', 'aeol', 60, [0, 5, 3, 4, 0, 5, 4, 0], 1205, { wob: 10 }],
+
+    // the fresh tracks kept on music.html (2026-12-17), each with the level (g) and the opening raised (lift) measured there
+    ['greenwood', 'Bramble Reel', 'reel', 'A', 'mixo', 180, [0, 6, 0, 3, 0, 6, 4, 0], 2014, { L: 'whistle', C: 'fiddle', g: 0.489, lift: [3.5] }],
+    ['gloomweald', 'Web of Hours', 'clock', 'E', 'phry', 100, [0, 1, 0, 6, 0, 1, 5, 0], 2021, { a: 'harp', L: 'celesta', B: 'glass', C: 'pizz', g: 1.183, lift: [6.5] }],
+    ['mire', 'Frogsong', 'odd', 'G', 'mixo', 160, [0, 6, 0, 3, 0, 6, 4, 0], 2034, { m: 9, a: 'marimba', L: 'kalimba', C: 'ocarina', g: 0.998, lift: [4.5] }],
+    ['barrow', 'Mound-Mist', 'ambient', 'Eb', 'aeol', 60, [0, 0, 5, 5, 3, 3, 4, 0], 2045, { r: 'lowchoir', B: 'bell', L: 'whistle', g: 0.639, lift: [8, 8] }],
+    ['frostpeak', 'Rime', 'hymn', 'G', 'dor', 60, [0, 6, [3, 0], 4, 0, 6, [3, 4], 0], 2055, { p: 'strings', L: 'glass', C: 'cello', B: 'celesta', g: 0.802, lift: [9] }],
+    ['ashen', 'The Furnace Breathes', 'heart', 'C', 'pdom', 70, [0, 1, 0, 1, 0, 6, 1, 0], 2063, { fast: 1, L: 'ney', B: 'kalimba', g: 0.767 }],
+    ['blight', 'Seven Wrong Steps', 'trance', 'F#', 'locr', 130, [0, 1, 0, 4, 0, 1, 4, 0], 2073, { m: 7, L: 'glass', C: 'aah', g: 1.044, lift: [7] }],
+    ['coast', 'Amber Tide', 'wayfarer', 'D', 'mixo', 108, [0, 6, 0, 4, 5, 6, 3, 0], 2082, { L: 'whistle', C: 'fiddle', a: 'harp', g: 0.561, lift: [3.5] }],
+    ['sporewood', 'Mycelial Clock', 'clock', 'F', 'dor', 104, [0, 6, 0, 3, 2, 6, 4, 0], 2095, { a: 'marimba', L: 'ocarina', B: 'glass', C: 'kalimba', g: 0.823, lift: [9, 0.5] }],
+    ['steppe', 'Red Grass Rising', 'hunt', 'A', 'dor', 132, [0, 6, 0, 3, 0, 6, 3, 0], 2101, { C: 'gurdy', Cko: 0, g: 1.021, lift: [4.5] }],
+    ['ruins', 'Gears Under Moss', 'clock', 'D', 'dor', 112, [0, 6, 3, 0, 0, 6, 4, 0], 2112, { a: 'dulcimer', L: 'cello', B: 'bell', C: 'glass', g: 1.427, lift: [1] }],
+    ['dunes', 'Salt Road', 'caravan', 'A', 'phry', 104, [0, 1, 6, 1, 0, 1, 5, 0], 2123, { L: 'reed', C: 'dulcimer', g: 0.523, lift: [9] }],
+    ['peaks', 'Lightning Steps', 'taiko', 'D', 'phry', 120, [0, 0, 1, 1, 6, 6, 1, 0], 2133, { C: 'cello', g: 1.083, lift: [0.5] }],
+    ['garden', 'Glamour-Spun', 'waltz', 'A', 'lyd', 140, [0, 2, 1, 4, 0, 2, 1, 0], 2145, { L: 'glass', p: 'aah', B: 'celesta', g: 1.429 }],
+    ['lord', 'Last of the Line', 'steel', 'Bb', 'harm', 148, [0, 0, 5, 5, 3, 3, 4, 4], 2184, { L: 'strings', Lv: 0.085, C: 'cello', Civ: 0, Cko: -1, kit: 'timp', ap: 'ost', pvc: 'pow', po: -1, g: 1.748 }]
   ];
 
   // ---------------- building the list ----------------
@@ -902,32 +1008,37 @@
   // (alone: only the parts in its mix play, from the first bar to the last)
   add({ id: 'defeat_asnow', name: 'The title tune, quietly', scn: 'defeat', cur: 1, follow: 'title', mix: { p: 0.45 }, alone: 1, tempo: 0.8, g: TRIM.defeat_asnow, note: 'The title screen\'s track, its chords alone and slower, as after a defeat now' });
   // and the new ones, each brought to its scenario's loudness (TRIM, above), a quiet opening raised (LIFT)
-  NEW.forEach(function (r) {
-    const o = r[8] || {}, s = ST[r[2]](o), root = typeof r[3] === 'number' ? r[3] : KEY[r[3]];
-    const t = { id: r[0] + '_' + r[7], name: r[1], scn: r[0], label: s.label, root: root, scale: r[4], bpm: r[5], prog: r[6], seed: r[7],
-      m: s.m, gr: s.gr, sw: o.sw || 0, intro: o.intro !== undefined ? o.intro : (s.intro || 0), im: s.im || '', pm: o.pm || s.pm, parts: s.parts, g: (o.g || 1) * (TRIM[r[0] + '_' + r[7]] || 1),
-      lift: LIFT[r[0] + '_' + r[7]] || null };
+  // (a recipe's g and lift, among its other choices, do as TRIM and LIFT do: measured on music.html for the fresh tracks,
+  // those tried out there and those kept from them)
+  function build(r) {
+    const o = r[8] || {}, s = ST[r[2]](o), root = typeof r[3] === 'number' ? r[3] : KEY[r[3]], id = r[0] + '_' + r[7];
+    const t = { id: id, name: r[1], scn: r[0], label: s.label, root: root, scale: r[4], bpm: r[5], prog: r[6], seed: r[7],
+      m: s.m, gr: s.gr, sw: o.sw || 0, intro: o.intro !== undefined ? o.intro : (s.intro || 0), im: s.im || '', pm: o.pm || s.pm, parts: s.parts, g: (o.g || 1) * (TRIM[id] || 1),
+      lift: o.lift || LIFT[id] || null };
     const tu = o.tune ? [bars(o.tune.a), bars(o.tune.b)] : writeTune({ prog: t.prog, m: t.m, gr: t.gr, seed: o.ts || t.seed, dens: o.dens || s.dens || 'm', dens2: o.dens2 || s.dens2, lo: s.lo !== undefined ? s.lo : -3, hi: s.hi || 9, free: s.free || 0,
       pent: o.pent ? PENT(t.scale) : null, leap: o.leap !== undefined ? o.leap : LEAP[r[2]] || 0, shape: o.shape || SHAPE[r[2]] });
     t.A = tu[0]; t.B = tu[1];
-    add(finish(t));
-  });
+    return finish(t);
+  }
+  NEW.forEach(function (r) { add(build(r)); });
   // the scenarios, in the order music.html lists them
   const LANDS = ['greenwood', 'gloomweald', 'mire', 'barrow', 'frostpeak', 'ashen', 'blight', 'coast', 'sporewood', 'steppe', 'ruins', 'dunes', 'peaks', 'garden'];
   const SCENES = [{ id: 'title', name: 'Title screen', note: 'the title screen and choosing a company' }]
     .concat(LANDS.map(function (l, i) { return { id: l, name: NAMES[l], note: 'land ' + (i + 1) + ', on the march', land: 1 }; }))
     .concat([{ id: 'night', name: 'Night roads', note: 'marching on each land\'s night road' }, { id: 'stop', name: 'Stops', note: 'at any stop' },
-      { id: 'battle', name: 'Fights', note: 'a fight on the road' }, { id: 'lord', name: 'Lord fights', note: 'a land\'s lord' },
+      { id: 'battle', name: 'Fights', note: 'a fight on the road; once a champion is in it, To Arms, for strings' }, { id: 'lord', name: 'Lord fights', note: 'a land\'s lord' },
       { id: 'victory', name: 'A lord falls', note: 'from a lord\'s fall to the next road, the sanctuary too' }, { id: 'defeat', name: 'Defeat', note: 'when the march ends' }]);
   const ISLAND = {}; LANDS.forEach(function (l) { ISLAND[l] = 1; });
 
   // ---------------- which tracks the game plays ----------------
   // the game's own picks, chosen on music.html. A browser can play its own instead (ticked there, saved under
   // noroadback_music); a scenario with nothing picked plays all of its tracks
-  const CHOSEN = ['title_1001', 'greenwood_22', 'greenwood_1013', 'gloomweald_31', 'gloomweald_1022', 'mire_42', 'mire_1035', 'barrow_54', 'barrow_1044',
-    'frostpeak_1052', 'frostpeak_1054', 'ashen_1062', 'ashen_1064', 'blight_1071', 'blight_1074', 'coast_102', 'coast_1085', 'sporewood', 'sporewood_1093',
-    'steppe', 'steppe_1103', 'ruins_1111', 'ruins_1113', 'dunes_142', 'dunes_1124', 'peaks_1131', 'peaks_1134', 'garden_1145',
-    'night_1152', 'night_1153', 'stop_asnow', 'battle', 'battle_1226', 'lord_1185', 'victory_1194', 'defeat_asnow'];
+  const CHOSEN = ['title_1001', 'greenwood_22', 'greenwood_1013', 'greenwood_2014', 'gloomweald_31', 'gloomweald_1022', 'gloomweald_2021',
+    'mire_42', 'mire_1035', 'mire_2034', 'barrow_54', 'barrow_1044', 'barrow_2045', 'frostpeak_1052', 'frostpeak_1054', 'frostpeak_2055',
+    'ashen_1062', 'ashen_1064', 'ashen_2063', 'blight_1071', 'blight_1074', 'blight_2073', 'coast_102', 'coast_1085', 'coast_2082',
+    'sporewood', 'sporewood_1093', 'sporewood_2095', 'steppe', 'steppe_1103', 'steppe_2101', 'ruins_1111', 'ruins_1113', 'ruins_2112',
+    'dunes_142', 'dunes_1124', 'dunes_2123', 'peaks_1131', 'peaks_1134', 'peaks_2133', 'garden_1145', 'garden_2145',
+    'night_1152', 'night_1153', 'stop_asnow', 'battle', 'battle_1226', 'lord_1185', 'lord_2184', 'victory_1194', 'defeat_asnow'];
   const PICKS = 'noroadback_music', same = function (a, b) { return a.every(function (id) { return b.indexOf(id) >= 0; }) && b.every(function (id) { return a.indexOf(id) >= 0; }); };
   // this browser's own picks, or null. Picks saved before the game had its own, or the same as the game's, are let go,
   // so that later changes to the game's picks come through
@@ -940,8 +1051,16 @@
   const usePicks = function () { const o = readPicks(); A.picks = o || CHOSEN.slice(); A.ownPicks = !!o; };
   usePicks();
   if (root.addEventListener) root.addEventListener('storage', function (e) { if (e.key === PICKS) usePicks(); });
-  function pool(scn) { const all = ALL[scn] || ALL.title, p = all.filter(function (t) { return A.picks.indexOf(t.id) >= 0; }); return p.length ? p : all; }
-  function pickTrack(scn, not) { const p = pool(scn); if (p.length < 2) return p[0]; let t; do { t = p[Math.floor(Math.random() * p.length)]; } while (t === not); return t; }
+  // A fight with a champion in it (champ) plays the champions' fight, CHAMP_FIGHT, while it is picked, and any other fight
+  // the other fights picked: To Arms for a fight, To Arms, for strings once a champion is in it (the user's choice, 2026-12-17)
+  const CHAMP_FIGHT = 'battle_1226';
+  function pool(scn, champ) {
+    const all = ALL[scn] || ALL.title, p = all.filter(function (t) { return A.picks.indexOf(t.id) >= 0; }), q = p.length ? p : all;
+    if (scn !== 'battle') return q;
+    const c = q.filter(function (t) { return t.id === CHAMP_FIGHT; }), o = q.filter(function (t) { return t.id !== CHAMP_FIGHT; });
+    return champ ? (c.length ? c : q) : (o.length ? o : q);
+  }
+  function pickTrack(scn, not, champ) { const p = pool(scn, champ); if (p.length < 2) return p[0]; let t; do { t = p[Math.floor(Math.random() * p.length)]; } while (t === not); return t; }
 
   // ---------------- the band itself ----------------
   // two decks, so one track can fade while the next begins; each has a channel per kind of part, placed left or right and
@@ -1164,7 +1283,8 @@
 
   // ---------------- what the game asks for ----------------
   // st: { mood: 'title' | 'march' | 'night' | 'stop' | 'battle' | 'lord' | 'victory' | 'over' | 'off', biome, paused, at, pace (tempo, 1 or less),
-  //       track (one track held on repeat, as music.html asks), from (the bar to start it at), ahead (seconds to write ahead) }
+  //       champ (a champion is in this fight), track (one track held on repeat, as music.html asks), from (the bar to start it
+  //       at), ahead (seconds to write ahead) }
   const WAR = { battle: 1, lord: 1 }, ENTRY = { defeat: 4, victory: 3.2 }, RESUME = { title: 1, night: 1, stop: 1 };
   const SCN = { title: 'title', night: 'night', stop: 'stop', battle: 'battle', lord: 'lord', victory: 'victory', over: 'defeat' };
   function stinger(A, M, P, at) {   // a fight breaks out: say so at once
@@ -1181,12 +1301,14 @@
     if (st.biome) M.biome = st.biome;
     if (!on) { if (M.cur) { park(M, M.cur, now); fade(M.cur.deck, 0, now, 0.4); M.cur = null; } M.want = ''; this.now = null; return; }
     const scn = held ? held.scn : st.mood === 'march' ? (ISLAND[st.biome] ? st.biome : 'greenwood') : SCN[st.mood] || 'title';
-    const want = held ? 'held:' + held.id + ':' + (st.from || 0) : scn;
+    const champ = !held && scn === 'battle' && !!st.champ;      // and a champion joining a fight brings in the champions' fight
+    const want = held ? 'held:' + held.id + ':' + (st.from || 0) : scn + (champ ? '+champ' : '');
     if (M.want !== want || (M.cur && M.cur.done)) {
       const old = M.cur, war = !!WAR[scn], wasWar = !!(old && WAR[old.scn]), deck = M.decks[old && old.deck === M.decks[0] ? 1 : 0];
       let at = now + 0.08;
       if (old && old.done) at = Math.max(now + 0.05, old.t + 0.4);                 // played through: the next after a breath
       else if (old && held) { fade(old.deck, 0, now, 0.06); at = now + 0.15; }       // music.html: from one track to the next at once
+      else if (old && war && old.scn === scn) { park(M, old, now); fade(old.deck, 0, now, 0.45); at = now + 0.25; }      // a champion joins the fight: its music over the last
       else if (old) { park(M, old, now); fade(old.deck, 0, now, war ? 0.1 : wasWar ? 0.5 : 0.8); at = now + (war ? 0.3 : wasWar ? 0.9 : 0.7); }
       if (!held && ENTRY[scn] && !(old && old.scn === scn)) at = now + ENTRY[scn];  // let the fanfare or the lament of the moment sound first
       let P;
@@ -1194,7 +1316,8 @@
       else {
         const sv = M.saved[scn], fresh = old && old.done && old.scn === scn;
         if (sv && !fresh && (RESUME[scn] || ISLAND[scn]) && pool(scn).indexOf(sv.src) >= 0 && now - sv.left < 300 && sv.bar < sv.tr.len) P = start(M, sv.src, scn, deck, at, { bar: sv.bar }, now);
-        else P = start(M, pickTrack(scn, fresh ? old.src : sv && sv.src), scn, deck, at, {}, now);
+        else P = start(M, pickTrack(scn, fresh ? old.src : sv && sv.src, champ), scn, deck, at, {}, now);
+        P.champ = champ;
       }
       if (war && !wasWar && !held) stinger(this, M, P, now);
       if (ISLAND[scn]) M.land = P.tr;
@@ -1214,10 +1337,10 @@
   // the next (or the last) track of what is being played
   A.skip = function (dir) {
     const M = this.mus, P = M && M.cur; if (!P || P.held) return false;
-    const p = pool(P.scn); if (p.length < 2) return false;
+    const p = pool(P.scn, P.champ); if (p.length < 2) return false;
     const t = p[(p.indexOf(P.src) + (dir < 0 ? -1 : 1) + p.length) % p.length], now = M.c.currentTime;
     fade(P.deck, 0, now, 0.12);
-    M.cur = start(M, t, P.scn, M.decks[P.deck === M.decks[0] ? 1 : 0], now + 0.25, {}, now);
+    M.cur = start(M, t, P.scn, M.decks[P.deck === M.decks[0] ? 1 : 0], now + 0.25, {}, now); M.cur.champ = P.champ;
     if (ISLAND[P.scn]) M.land = M.cur.tr;
     this.now = nowOf(M.cur); return true;
   };
@@ -1246,5 +1369,12 @@
     const key = t.key === 'land' ? 'in the land\'s key' : keyName(t.root) + ' ' + MODE[t.scale];
     return [t.label, meter(t), key, t.bpm + ' bpm'].filter(Boolean).join(' · ') + ' · ' + ins.join(', ');
   };
-  Object.assign(A, { TRACKS: TRACKS, BYID: BYID, ALL: ALL, SCENES: SCENES, LANDS: LANDS, CHOSEN: CHOSEN, pool: pool, pickTrack: pickTrack, SCALE: SCALE, now: null, mus: null });
+  // music.html tries out tracks the game does not play (js/music_fresh.js, which the game never loads): built as the new
+  // ones are, to be heard and measured there, and kept out of every scenario's list (TRIAL holds them, by scenario)
+  const TRIAL = {};
+  A.trial = function (list) {
+    for (const r of list) { const t = build(r); if (BYID[t.id]) continue; t.trial = 1; TRACKS.push(t); BYID[t.id] = t; (TRIAL[t.scn] || (TRIAL[t.scn] = [])).push(t); }
+    return TRIAL;
+  };
+  Object.assign(A, { TRACKS: TRACKS, BYID: BYID, ALL: ALL, TRIAL: TRIAL, SCENES: SCENES, LANDS: LANDS, CHOSEN: CHOSEN, pool: pool, pickTrack: pickTrack, SCALE: SCALE, now: null, mus: null });
 })(typeof window !== 'undefined' ? window : globalThis);

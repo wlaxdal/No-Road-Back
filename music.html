@@ -18,6 +18,8 @@
   #meter { width: 140px; height: 10px; background: #0c0d10; border: 1px solid #2c303a; overflow: hidden; } #bar { height: 100%; width: 0; background: #58d068; }
   #copied { white-space: pre-wrap; font: 12px ui-monospace, Consolas, monospace; background: #101216; border: 1px solid #2c303a; padding: 10px; margin-top: 10px; display: none; }
   #out { white-space: pre; font: 12px ui-monospace, Consolas, monospace; background: #101216; border: 1px solid #2c303a; padding: 10px; margin-top: 10px; display: none; }
+  h2 { margin: 18px 0 4px; font-size: 16px; display: flex; gap: 12px; align-items: baseline; } h2 small { font-weight: 400; font-size: 13px; opacity: .6; }
+  #freshsec { border: 1px solid #3a3f4c; background: #1b1d25; padding: 2px 14px 14px; margin: 12px 0 8px; }
 </style></head><body>
 <header><b>No Road Back - music</b> <a href="sounds.html">Sounds</a>
   <span id="np">Nothing playing</span>
@@ -28,45 +30,75 @@
   <span id="whose"></span> <button id="copy">Copy picks</button> <button id="clear" title="Forget this browser's picks and play the game's own">Reset picks</button>
 </header>
 <main>
+  <div id="copied"></div>
+  <section id="freshsec">
+    <h2>Fresh tracks <small>not in the game</small></h2>
+    <p>Five new tracks for each scenario, only to hear here. Tick <b>Keep</b> on those to build in, then send them with "Copy picks".</p>
+    <div id="fresh"></div>
+  </section>
+  <h2>The game's tracks</h2>
   <p>Every track the band can play, by when it plays. The game plays the tracks with <b>Keep</b> ticked, or all of a list while none of it is. Ticks start as the game's own picks, marked <i style="font-style:normal;border:1px solid #8a7a52;padding:0 4px;color:#e3c98a">in game</i>; changing them changes what the game plays in this browser, at this same address. "Copy picks" puts them on the clipboard, to send and have built in; "Reset picks" goes back to the game's own.</p>
   <p>Each track goes round four times or more (about a minute or two), changing what plays each time round; ▶ holds one on repeat.</p>
-  <div id="copied"></div>
   <div id="list"></div>
   <div id="out"></div>
 </main>
-<script>window.G = {};</script><script src="js/audio.js"></script><script src="js/music.js"></script>
+<script>window.G = {};</script><script src="js/audio.js"></script><script src="js/music.js"></script><script src="js/music_fresh.js"></script>
 <script>
 (function () {
   const A = G.Audio, root = window, $ = function (id) { return document.getElementById(id); };
   A.loadPref(); A.on = true;
-  if (!(A.vols.music > 0)) A.vols.music = 0.45;
+  if (!(A.vols.music > 0)) A.vols.music = 1;
   const esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   const st = { track: null, biome: 'greenwood', from: 0 };
   let order = [], tour = false, tourT = 0;
   for (const l of A.LANDS) $('land').add(new Option(A.SCENES.find(function (s) { return s.id === l; }).name, l));
-  // the list
+  // the fresh tracks (js/music_fresh.js), which the game does not play: their Keep ticks are kept apart from the game's picks
+  const FRESH = 'noroadback_music_fresh';
+  let fresh = [];
+  try { const v = JSON.parse(localStorage.getItem(FRESH) || '[]'); if (Array.isArray(v)) fresh = v.filter(function (x) { return typeof x === 'string'; }); } catch (e) { fresh = []; }
+  const saveFresh = function () { try { if (fresh.length) localStorage.setItem(FRESH, JSON.stringify(fresh)); else localStorage.removeItem(FRESH); } catch (e) { /* storage shut: the ticks last while the page is open */ } };
+  // a tick for a fresh track since built into the game is let go: its tick there is the game's pick now
+  { const n = fresh.length; fresh = fresh.filter(function (id) { const t = A.BYID[id]; return !(t && !t.trial); }); if (fresh.length !== n) saveFresh(); }
+  const freshKept = function (scn) { return (A.TRIAL[scn] || []).filter(function (t) { return fresh.indexOf(t.id) >= 0; }); };
+  const freshCount = function (scn) { const k = freshKept(scn).length; return k ? k + ' kept' : ''; };
+  // the lists: the fresh tracks, then the game's
+  const row = function (t, kept, tag) {
+    return '<div class="t' + (kept ? ' kept' : '') + '" data-id="' + t.id + '"><button class="pl" title="Play on repeat">&#9654;</button>'
+      + '<span><b>' + esc(t.name) + '</b>' + tag + '</span><span class="ds">' + esc(A.describe(t)) + '</span>'
+      + '<label><input type="checkbox"' + (kept ? ' checked' : '') + '> Keep</label></div>';
+  };
   function draw() {
-    let h = ''; order = [];
+    let h = '', f = ''; order = [];
+    for (const sc of A.SCENES) {
+      const list = A.TRIAL[sc.id] || []; if (!list.length) continue;
+      f += '<h3>' + esc(sc.name) + ' <small>' + esc(sc.note) + '</small> <em data-fresh="' + sc.id + '">' + freshCount(sc.id) + '</em></h3>';
+      for (const t of list) { order.push(t.id); f += row(t, fresh.indexOf(t.id) >= 0, ''); }
+    }
     for (const sc of A.SCENES) {
       const list = A.ALL[sc.id] || [], kept = list.filter(function (t) { return A.picks.indexOf(t.id) >= 0; }).length;
       h += '<h3>' + esc(sc.name) + ' <small>' + esc(sc.note) + '</small> <em data-count="' + sc.id + '">' + (kept ? 'plays the ' + kept + ' kept' : 'plays all ' + list.length) + '</em></h3>';
-      for (const t of list) {
-        order.push(t.id);
-        h += '<div class="t' + (A.picks.indexOf(t.id) >= 0 ? ' kept' : '') + '" data-id="' + t.id + '"><button class="pl" title="Play on repeat">&#9654;</button>'
-          + '<span><b>' + esc(t.name) + '</b>' + (A.CHOSEN.indexOf(t.id) >= 0 ? '<i class="now">in game</i>' : '') + '</span><span class="ds">' + esc(A.describe(t)) + '</span>'
-          + '<label><input type="checkbox"' + (A.picks.indexOf(t.id) >= 0 ? ' checked' : '') + '> Keep</label></div>';
-      }
+      for (const t of list) { order.push(t.id); h += row(t, A.picks.indexOf(t.id) >= 0, A.CHOSEN.indexOf(t.id) >= 0 ? '<i class="now">in game</i>' : ''); }
     }
-    $('list').innerHTML = h; whose();
+    $('freshsec').style.display = f ? '' : 'none';
+    $('fresh').innerHTML = f; $('list').innerHTML = h; whose();
   }
   // whose picks this browser plays
   function whose() { $('whose').textContent = A.ownPicks ? 'Playing this browser\'s picks' : 'Playing the game\'s picks'; $('clear').disabled = !A.ownPicks; }
   draw();
   const play = function (id) { A.init(); st.track = id; st.from = 0; tourT = 0; if (A.mus) A.mus.want = ''; };
   const stop = function () { st.track = null; tour = false; $('tour').classList.remove('act'); };
-  $('list').addEventListener('click', function (e) {
+  const onPlay = function (e) {
     const row = e.target.closest('.t'); if (!row) return;
     if (e.target.closest('button.pl')) { if (st.track === row.dataset.id) stop(); else play(row.dataset.id); }
+  };
+  $('list').addEventListener('click', onPlay); $('fresh').addEventListener('click', onPlay);
+  $('fresh').addEventListener('change', function (e) {
+    if (!e.target.matches('input[type=checkbox]')) return;
+    const shown = {}, ids = [];
+    for (const c of document.querySelectorAll('#fresh .t')) { const k = c.querySelector('input').checked; shown[c.dataset.id] = 1; c.classList.toggle('kept', k); if (k) ids.push(c.dataset.id); }
+    fresh = ids.concat(fresh.filter(function (id) { return !shown[id]; }));   // a tick for a track no longer listed stays
+    saveFresh();
+    for (const el of document.querySelectorAll('[data-fresh]')) el.textContent = freshCount(el.dataset.fresh);
   });
   $('list').addEventListener('change', function (e) {
     if (!e.target.matches('input[type=checkbox]')) return;
@@ -80,7 +112,14 @@
   $('land').onchange = function () { st.biome = this.value; if (A.mus) { A.mus.land = null; A.mus.want = ''; } };
   // the picks, as text to paste back
   $('copy').onclick = function () {
-    const lines = ['Music picks:'];
+    const lines = [];
+    const fk = []; for (const sc of A.SCENES) { const k = freshKept(sc.id); if (k.length) fk.push([sc.name, k]); }
+    if (fk.length) {
+      lines.push('Fresh tracks kept:');
+      for (const x of fk) lines.push(x[0] + ': ' + x[1].map(function (t) { return t.name; }).join(', '));
+      lines.push('fresh ids: ' + fk.map(function (x) { return x[1].map(function (t) { return t.id; }).join(' '); }).join(' '), '');
+    }
+    lines.push('Music picks:');
     for (const sc of A.SCENES) { const k = (A.ALL[sc.id] || []).filter(function (t) { return A.picks.indexOf(t.id) >= 0; }); if (k.length) lines.push(sc.name + ': ' + k.map(function (t) { return t.name; }).join(', ')); }
     lines.push('ids: ' + (A.picks.join(' ') || '(none)'));
     const txt = lines.join('\n'), box = $('copied'); box.style.display = 'block'; box.textContent = txt;
@@ -101,7 +140,7 @@
     const txt = !t ? 'Nothing playing' : '&#9834; <b>' + esc(t.name) + '</b>' + (n.tune !== t.name ? ' (' + esc(n.tune) + ')' : '') + ' <span>' + (w ? w.intro ? 'starting' : 'round ' + w.round + ' of ' + w.of + ', bar ' + w.bar : '') + (tour ? ' &middot; next in ' + Math.max(0, Math.ceil(30 - tourT)) + ' s' : '') + '</span>';
     if (txt !== shown) {
       shown = txt; $('np').innerHTML = txt;
-      for (const r of document.querySelectorAll('#list .t')) { const on = r.dataset.id === st.track; if (r.classList.contains('on') !== on) { r.classList.toggle('on', on); r.querySelector('.pl').innerHTML = on ? '&#9632;' : '&#9654;'; if (on && tour) r.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
+      for (const r of document.querySelectorAll('#fresh .t, #list .t')) { const on = r.dataset.id === st.track; if (r.classList.contains('on') !== on) { r.classList.toggle('on', on); r.querySelector('.pl').innerHTML = on ? '&#9632;' : '&#9654;'; if (on && tour) r.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
     }
   }
   (function loop(now) { tick(now); requestAnimationFrame(loop); })(0);
@@ -149,6 +188,7 @@
       if (via) A.picks = [via];   // so that the choice plays that one
       const oc = new OfflineAudioContext(6, Math.ceil(SR * (dur + 0.6)), SR);
       A.ctx = null; A.init(oc); oc.destination.channelInterpretation = 'discrete';
+      A.bus.music.gain.value = 0.2475;      // one level whatever the sliders say (the music slider's old default), so the numbers compare from day to day
       const mg = oc.createChannelMerger(6), taps = [A.limiter, weigh(oc, A.bus.music, 'K'), weigh(oc, A.bus.music, 'A')];
       A.limiter.disconnect();
       taps.forEach(function (n, i) { const sp = oc.createChannelSplitter(2); n.connect(sp); sp.connect(mg, 0, 2 * i); sp.connect(mg, 1, 2 * i + 1); });

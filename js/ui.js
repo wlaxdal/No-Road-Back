@@ -70,8 +70,8 @@
     for (const a of d.abils) { const k = G.ABIL_USES[a.id]; if (k) p.push(G.abilInfo(a).name + ' ' + usesIcon(k)); }
     return p.length ? '<div class="s">' + p.join(', ') + '</div>' : '';
   }
-  // a summons: what it is (its rarity, and which of the six kinds), its figures and its skills, and what it does
-  function callSub(d) { return G.TIERS[d.tier].name + ' &middot; Summons &middot; ' + G.SUM_ROLE[d.sum].name; }
+  // a summons: what it is (which of the six kinds; its rarity is only its colour), its figures and its skills, and what it does
+  function callSub(d) { return 'Summons &middot; ' + G.SUM_ROLE[d.sum].name; }
   function callCard(d) { return '<h4>' + d.name + '</h4><div class="k" style="color:' + TC(d.tier) + '">' + callSub(d) + '</div><div class="s">' + defStats(d, 1) + '</div>' + abilTags(d) + '<p>' + (d.adesc || d.desc) + '</p>'; }
   function callTip(d) { return '<h4>' + ic(d, 34) + d.name + '</h4><div class="tsub" style="color:' + TC(d.tier) + '">' + callSub(d) + '</div><div class="cstat">' + defStats(d, 1) + '</div>' + abilTags(d) + '<div class="ta">' + (d.adesc || d.desc) + '</div>'; }
   // a spear, a halberd or another long arm strikes from behind the first rank: said on the soldier's card in the field and
@@ -243,7 +243,7 @@
       col = '#8fd0a0';
     } else {
       title = u.name + ' <small>the ' + d.name + '</small>';
-      sub = G.TIERS[d.tier || 1].name + ' &middot; ' + G.ROLE_NAMES[d.role] + (u.temp ? ' &middot; Sellsword' : '');
+      sub = G.ROLE_NAMES[d.role] + (u.temp ? ' &middot; Sellsword' : '');      // its rarity is only its colour
       col = TC(d.tier);
     }
     let h = '<h4>' + ic(d, 34) + title + '</h4><div class="tsub" style="color:' + col + '">' + sub + '</div>' + (extra ? '<div class="trow">' + hpBar(u) + extra + '</div>' : hpBar(u)) + statGrid(g, u);
@@ -607,12 +607,10 @@
         this.R.ui.hoverU = u;
         return u ? unitTip(g, u, pinned ? this.sellHtml(u) : '') : '';
       }
-      if (kind === 'call') {        // a summons slot: the token in it, or why it is empty or shut
-        if (id.charAt(0) === 'L') return '<h4>Summons slot</h4><div class="ta">Opens when the ' + (id === 'L3' ? 'third' : 'sixth') + ' lord falls.</div>';
-        if (id === 'E') return '<h4>Summons slot</h4><div class="ta">Empty. Shrines, the altar and the moneylender sell summons.</div>';
+      if (kind === 'call') {        // the token in a summons slot, on its card in everything in effect (the slots themselves have no tooltip)
         const cid = g.run.calls && g.run.calls[+id], d = cid && G.UNITS[cid];
         if (!d) return '';
-        return callTip(d) + '<div class="ta"><em>' + (g.callBlock() ? 'Called up in battle. Departs when it ends.' : 'Click to call it up, or drag it onto the field.') + '</em></div>';
+        return callTip(d) + '<div class="ta"><em>In battle, click its slot or drag it onto the field. Departs when the battle ends.</em></div>';
       }
       if (kind === 'meter') {
         const f = id.charAt(0) === 'f' ? (g.run.fallen || [])[+id.slice(1)] : null;
@@ -649,7 +647,7 @@
       if (kind === 'bless') {                     // every blessing, one to a line: its picture, then what it gives
         const b = g.run.bless || {}, p = [];
         for (const x of G.BLESS) if (b[x.k]) p.push(G.icon(x.ico, 'ii', G.ICON_TINT[x.ico]) + G.blessText(x.k, b[x.k]));
-        return '<h4>Blessings</h4><div>All soldiers:</div><div>' + p.join('<br>') + '</div>';
+        return '<h4>Blessings/Trainings</h4><div>All soldiers:</div><div>' + p.join('<br>') + '</div>';
       }
       if (kind === 'gold') {
         const o = g.run[id]; if (!o) return '';
@@ -763,6 +761,9 @@
     // the next road, at the sanctuary too
     const boss = run && leg.isBoss && leg.bossUnit && !leg.bossUnit.dead && sim.units.indexOf(leg.bossUnit) >= 0, fell = run && leg.isBoss && leg.bossUnit && leg.bossUnit.dead;
     S.mood = g.state === 'over' ? 'over' : !run ? 'title' : g.state === 'poi' ? (leg.isBoss ? 'victory' : 'stop') : (boss || fell) && sim.combat ? 'lord' : sim.combat ? 'battle' : fell ? 'victory' : S.night ? 'night' : 'march';
+    // a fight with a champion in it, from the moment one is seen in it to its end: the band plays the champions' fight
+    if (S.mood !== 'battle') S.champ = false;
+    else if (!S.champ) for (const x of sim.units) if (x.team === 1 && x.champ && !x.dead) { S.champ = true; break; }
     S.pace = run && g.state === 'march' && this.speed < 1 ? this.speed : 1;      // half speed on the road: half tempo too
     A.music(dt, S);
     // what the band is playing, always in sight: in the right sidebar on the march, in the corner of the title screen

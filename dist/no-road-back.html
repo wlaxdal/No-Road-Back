@@ -660,6 +660,8 @@ h3.ih { display: flex; align-items: center; gap: 9px; }
 .eftl i { width: 8px; height: 8px; transform: rotate(45deg); background: var(--efc); box-shadow: 0 0 6px var(--efc); }
 .eftl b { color: var(--text); font-size: 14px; font-variant-numeric: lining-nums; }
 .efgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.efsq { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; }     /* the squad, cell for cell as in the left sidebar */
+.efsq .sc { height: 62px; cursor: default; }
 .efc { position: relative; display: flex; align-items: center; gap: 11px; min-height: 60px; padding: 8px 11px 9px 14px; border-radius: 0; overflow: hidden;
   background: linear-gradient(180deg, rgba(255, 236, 200, .045), rgba(0, 0, 0, .14)), rgba(0, 0, 0, .24); border: 1px solid rgba(0, 0, 0, .55); box-shadow: inset 0 1px 0 rgba(255, 230, 186, .06); }
 .efc::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--efc); box-shadow: 0 0 9px var(--efc); opacity: .9; }
@@ -900,7 +902,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     <div class="sbox" id="bagbox">
       <div id="bag"></div>
     </div>
-    <div class="ctrl2 low"><button class="ibtn" id="bmeter" title="Damage dealt (D)"></button><button class="ibtn" id="blog" title="Menu (Esc)"></button></div>
+    <div class="ctrl2 low"><button class="ibtn" id="bmeter" title="Metrics (D)"></button><button class="ibtn" id="blog" title="Menu (Esc)"></button></div>
     <span id="npv" class="hidden"></span>
   </aside>
 
@@ -1696,7 +1698,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   def('spore_tyrant', { name: 'Old Rot, the Spore Tyrant', boss: true, bm: 1.1, hp: 2500, dmg: 32, cd: 1.5, speed: 52, armor: 25, r: 30, mass: 13, shape: 'tree', color: '#8a2a5a', cleave: 44, tags: ['fungus', 'large'], immune: ['charm', 'fear', 'poison'],
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'roots', name: 'Mycelium', cd: 12, dmg: 12, aoe: 90, dur: 1.5, range: 400 },
-      { id: 'summon', cd: 9, type: 'sporeling', n: 2, max: 2, life: 60 },      // two at a time, never more than two about him
+      { id: 'summon', cd: 9, type: 'sporeling', n: 6, max: 18, life: 60 },
       { id: 'nova', name: 'Spore Cloud', text: 'A choking cloud that poisons everything around it.', cd: 12, r: 125, dmg: 24, dtype: 'magic', poison: [6, 4], knock: 160 }] });
 
   // ============ The Red Steppe (jackal-men & horse-lords) - for the Sunken Mire ============
@@ -5134,7 +5136,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     }));
   };
 
-  // how often each rarity (1-6) comes up n roads north: soldiers for hire, and summons
+  // how often each rarity (1-6) comes up n roads north, for soldiers for hire (summons go by land: CALL_TIERS)
   P.tierWeights = function (n) {
     return [0, Math.max(8, 70 - 3 * n), Math.min(40, 24 + n * 0.8), Math.min(36, 1 + n * 1.7), n < 8 ? 0 : Math.min(24, (n - 7) * 1.5), n < 15 ? 0 : Math.min(11, (n - 14) * 0.6), this.run.cycle >= 1 ? 5 + 3 * this.run.cycle : 0];
   };
@@ -5193,19 +5195,24 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
 
   // ================================================================ summons: called up for one battle
   // Four stops lay out summons (G.CALL_SHOPS): four tokens, each the thing that calls one up (an egg, a feather, a
-  // shell...), as rare as soldiers for hire are that far north, and no second look. One may be bought each visit, for
-  // about what a relic costs there (a little more for a rare one, a little less for a common one). A token waits in a
-  // summons slot - one at first, a second once three lords have fallen, a third after six - until it is used in a
-  // battle: the summons fights beside the squad, with the squad's relics and boons, and departs when the battle is over.
+  // shell...), and no second look. Their rarity goes by the land (CALL_TIERS): only Common in the first, then two
+  // rarities, a step up each land, either one at even odds for each token, and only Ancient from the seventh on. One
+  // may be bought each visit, for about what a relic costs there (a little more for the rarer of the land's two, a
+  // little less for the commoner). A token waits in a summons slot - one at first, a second once three lords have
+  // fallen, a third after six - until it is used in a battle: the summons fights beside the squad, with the squad's
+  // relics and boons, and departs when the battle is over.
   G.CALL_SHOPS = { shrine: 1, healer: 1, altar: 1, moneylender: 1 };
+  // the rarities of the summons for sale in each land, the first land first; from the seventh land on, the last of them
+  G.CALL_TIERS = [[1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6]];
+  P.callTiers = function () { const T = G.CALL_TIERS; return T[Math.max(0, Math.min(T.length - 1, this.run.biome || 0))]; };
   P.callSlots = function () { const b = this.run.bosses || 0; return 1 + (b >= 3 ? 1 : 0) + (b >= 6 ? 1 : 0); };
   P.callOffers = function (k) {
-    const run = this.run, rng = run.rng, n = run.legsDone, tw = this.tierWeights(n);
-    let sw = 0, st = 0;
-    for (let t = 1; t <= 6; t++) { sw += tw[t]; st += t * tw[t]; }
-    const mid = st / sw, base = this.relicBase(n), out = [];
+    const run = this.run, rng = run.rng, n = run.legsDone, tiers = this.callTiers();      // the land the column is in (run.biome: lords slain)
+    let st = 0;
+    for (const t of tiers) st += t;
+    const mid = st / tiers.length, base = this.relicBase(n), out = [];
     for (let i = 0; i < k; i++) {
-      const tier = rng.weighted([1, 2, 3, 4, 5, 6], t => tw[t]);
+      const tier = rng.pick(tiers);      // either of the land's two, even odds
       const all = G.SUMMONS.filter(id => G.UNITS[id].tier === tier && !out.some(o => o.id === id));
       const fresh = all.filter(id => !out.some(o => G.UNITS[o.id].sum === G.UNITS[id].sum));      // four different kinds, where it can
       const id = rng.pick(fresh.length ? fresh : all.length ? all : G.SUMMONS.filter(x => G.UNITS[x].tier === tier));
@@ -6502,8 +6509,10 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   //   max  - how many of this sound may be heard at once; more than that and the new one is dropped
   //   flat - not placed left or right in the field (interface sounds, fanfares)
   // To use a recorded file for a sound in place of its recipe: G.Audio.useFile('hit', 'audio/hit.ogg').
-  // how loud each bus is at a given slider setting: music and ambience sit well under the effects
-  const BASE = { music: 0.55, amb: 0.6 };
+  // how loud each bus is at a given slider setting: music and ambience sit well under the effects (all three at full is
+  // the mix the game is set for; before 2026-12-17 these were twice as loud)
+  const BASE = { music: 0.275, amb: 0.3 };
+  const PREF_V = 2;      // the volumes kept in storage are for these levels (unmarked: for the old ones, twice as loud)
   const SOUNDS = {
 // ---- arriving at a place on the road: a few notes that say what kind of place it is
     s_recruit: { label: 'Arrive: muster post', grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { for (let i = 0; i < 4; i++) A.noise(0.03, 0.1, 2400, 'bandpass', i * 0.07, 1.5); A.tone(294, 0.22, 'sawtooth', 0.06, 296, 0.3); A.tone(392, 0.5, 'sawtooth', 0.06, 394, 0.5); A.tone(196, 0.6, 'triangle', 0.08, 0, 0.5); } },
@@ -6881,7 +6890,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   const AMB_LEAD = 0.05;
 
   const A = G.Audio = {
-    ctx: null, master: null, bus: null, limiter: null, meter: null, on: true, vol: 0.5, vols: { master: 0.5, sfx: 1, amb: 0.55, music: 0.45 },
+    ctx: null, master: null, bus: null, limiter: null, meter: null, on: true, vol: 0.5, vols: { master: 0.5, sfx: 1, amb: 1, music: 1 },
     last: {}, vq: [], voices: 0, recent: {}, drumT: 0, beat: 0, noiseBuf: null, bedBuf: null, revBuf: null, out: null, pitch: 1, soft: 0, t0: 0, files: {}, dropped: 0,
     SOUNDS: SOUNDS, BUSES: BUSES,
 
@@ -6921,13 +6930,18 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       v = Math.max(0, Math.min(1, +v || 0)); this.vols[which] = v; if (which === 'master') this.vol = v;
       const node = which === 'master' ? this.master : this.bus && this.bus[which];
       if (node && this.ctx) { const g = which === 'master' && !this.on ? 0 : v * (BASE[which] || 1); if (node.gain.setTargetAtTime) node.gain.setTargetAtTime(g, this.ctx.currentTime, 0.02); else node.gain.value = g; }
-      try { localStorage.setItem('noroadback_audio', JSON.stringify(this.vols)); } catch (e) { /* ignore */ }
+      this.savePref();
     },
+    savePref() { try { localStorage.setItem('noroadback_audio', JSON.stringify(Object.assign({ v: PREF_V }, this.vols))); } catch (e) { /* ignore */ } },
     loadPref() {
       try {
         const s = localStorage.getItem('noroadback_sound'); if (s === '0') this.on = false;
         const v = JSON.parse(localStorage.getItem('noroadback_audio') || 'null');
-        if (v) for (const k in this.vols) if (typeof v[k] === 'number') this.vols[k] = Math.max(0, Math.min(1, v[k]));
+        if (v) {
+          for (const k in this.vols) if (typeof v[k] === 'number') this.vols[k] = Math.max(0, Math.min(1, v[k]));
+          // kept from when music and ambience were twice as loud for the same setting: doubled, so they sound as they did
+          if (!(v.v >= PREF_V)) { this.vols.music = Math.min(1, this.vols.music * 2); this.vols.amb = Math.min(1, this.vols.amb * 2); this.savePref(); }
+        }
         this.vol = this.vols.master;
       } catch (e) { /* ignore */ }
     },
@@ -7838,12 +7852,101 @@ drum() { /* the drum is part of the music now */ },
       Object.assign({ k: 'p', t: 'pad', i: r.p || 'strings', vc: r.pvc || 'tri', v: r.pv || 0.015, oo: r.po || 0 }, r.p === 'tremstr' ? { on: 'all', rate: 2, len: 0.45 } : {}),
       { k: 'x', t: 'acc', kind: 'cym', v: 0.18 },
       { k: 'L', t: 'lead', i: r.L || 'cello', v: r.Lv || 0.09, oo: r.Lo || 0 },
-      { k: 'C', t: 'ctr', mode: r.Cm || 'dup', iv: r.Civ !== undefined ? r.Civ : -2, ko: r.Cko, i: r.C || 'strings', v: r.Cv || 0.045 }] }; }
+      { k: 'C', t: 'ctr', mode: r.Cm || 'dup', iv: r.Civ !== undefined ? r.Civ : -2, ko: r.Cko, i: r.C || 'strings', v: r.Cv || 0.045 }] }; },
+    // ---- the styles first written for the fresh tracks (js/music_fresh.js); some of the game's own use them now ----
+    // a wayfarer's song: a bass walking from chord to chord, a lute picking, a soft frame drum and a shaker, a fiddle with
+    // the tune and a whistle a third under it, a bell each verse (Civ, Cko: the second line's steps from the tune, octave)
+    wayfarer: function (r) { return { label: 'wayfaring', m: 8, gr: GR[8], dens: 'm', dens2: 'm', intro: 1, im: 'ab', pm: ['abdL', 'abdpL', 'abdpLC', 'abdpLCB'], parts: [
+      { k: 'a', t: 'arp', i: r.a || 'lute', pat: 'pick', len: 1.6, v: 0.025 },
+      { k: 'b', t: 'bass', i: r.b || 'upright', pat: ['R . T . F . A .', 'R . F . O . A .'], v: 0.13 },
+      { k: 'd', t: 'perc', lines: { frame: [['X...x...', 'X...x.x.'], 0.12], shaker: ['.o.o.o.o', 0.045] } },
+      { k: 'p', t: 'pad', i: r.p || 'strings', vc: 'tri', v: 0.01 },
+      { k: 'L', t: 'lead', i: r.L || 'fiddle', v: 0.088, orn: 0.15 },
+      { k: 'C', t: 'ctr', mode: 'dup', iv: r.Civ !== undefined ? r.Civ : -2, ko: r.Cko, i: r.C || 'whistle', v: 0.032 },
+      { k: 'B', t: 'bell', i: r.B || 'bell', every: 4, v: 0.024 }] }; },
+    // a toccata: an organ running in sixteenths through each chord over its pedal, kettle drums, a horn with the theme and
+    // cellos an octave under it, strings behind, a gong at each round (low strings may run in place of the organ, a bass
+    // under them)
+    toccata: function (r) { const og = !r.a || r.a === 'organ', ob = !r.b || r.b === 'organ'; return { label: 'toccata', m: 8, gr: GR[8], dens: 's', dens2: 'm', intro: 1, im: 'ab', pm: ['abL', 'abdL', 'abdpLCx', 'abdpLCx'], parts: [
+      { k: 'a', t: 'arp', i: r.a || 'organ', pat: r.ap || 'wave', rate: 2, len: og ? 0.5 : 0.45, v: og ? 0.016 : 0.03, oo: og || r.a === 'strings' ? 0 : -1 },
+      { k: 'b', t: 'bass', i: r.b || 'organ', pat: ['R - - - R - - -'], v: ob ? 0.05 : 0.14 },
+      { k: 'd', t: 'perc', lines: { timp: [['X.......', 'X...X...'], 0.24] }, fill: { timp: ['X...rrrr', 0.22] }, fb: [3, 7] },
+      { k: 'p', t: 'pad', i: r.p || 'strings', vc: 'tri', v: 0.012 },
+      { k: 'L', t: 'lead', i: r.L || 'horn', v: 0.095 },
+      { k: 'C', t: 'ctr', mode: 'dup', iv: 0, ko: r.Cko !== undefined ? r.Cko : -1, i: r.C || 'cello', v: 0.045 },
+      { k: 'x', t: 'acc', kind: 'gong', v: 0.14 }] }; },
+    // a slow air on the pipes: two drones, a chanter thick with grace notes, a second chanter under it; a bass drum and a
+    // soft snare take it up the third time round, a lament turned to a march
+    pibroch: function (r) { return { label: 'slow air', m: 8, gr: GR[8], dens: 's', dens2: 'm', intro: 1, im: 'r', pm: ['rL', 'rbL', 'rbdLC', 'rbdLC'], parts: [
+      { k: 'r', t: 'drone', i: r.r || 'drone', d: [0, 7], v: 0.03 },
+      { k: 'b', t: 'bass', i: r.b || 'sub', pat: ['R - - - - - - -'], v: 0.09 },
+      { k: 'd', t: 'perc', lines: { kick: ['X.......', 0.17], snare: [['....x...', '....x.o.'], 0.06] }, fill: { snare: ['....xrrr', 0.07] }, fb: [7] },
+      { k: 'L', t: 'lead', i: r.L || 'gurdy', v: 0.09, orn: 0.6 },
+      { k: 'C', t: 'ctr', mode: 'dup', iv: -2, i: r.C || 'reed', v: 0.035 }] }; },
+    // a skirmish, for fights: great drums and toms in threes, threes and twos, trembling strings driving the chord, low horns
+    // striking it, cellos with the theme and strings a third under them, a crash at each round
+    skirmish: function (r) { return { label: 'skirmish', m: 8, gr: [3, 3, 2], dens: 's', dens2: 'm', intro: 1, im: 'ad', pm: ['adbL', 'adbsL', 'adbspLCx', 'adbspLCx'], parts: [
+      { k: 'a', t: 'arp', i: r.a || 'tremstr', pat: r.ap || 'drive', rate: 2, len: 0.45, v: 0.024, oo: -1 },
+      { k: 'd', t: 'perc', lines: { taiko: [['X..X..X.', 'X..X..XX'], 0.28], tom: [['......x.', '.....xx.'], 0.13], snare: ['...x...x', 0.08], hat: ['x.x.x.x.x.x.x.x.', 0.04] }, fill: { tom: ['X.XX.XXXXXXXXXXX', 0.15] }, fb: [7] },
+      { k: 'b', t: 'bass', i: r.b || 'bass', pat: ['R . . R . . R .'], v: 0.14 },
+      { k: 's', t: 'pad', i: r.s || 'horn', on: [0, 3, 6], len: 1.2, vc: 'pow', v: 0.016, oo: -1, ch: 'arp' },
+      { k: 'p', t: 'pad', i: r.p || 'strings', vc: 'tri', v: 0.011, oo: -1 },
+      { k: 'L', t: 'lead', i: r.L || 'cello', v: 0.095 },
+      { k: 'C', t: 'ctr', mode: 'dup', iv: -2, ko: 0, i: r.C || 'strings', v: 0.04 },
+      { k: 'x', t: 'acc', kind: 'cym', v: 0.16 }] }; },
+    // the hunt: kettle drums at a gallop in six, horns calling the tune and a fiddle answering it an octave up, a lute plucked
+    // under them, strings later
+    hunt: function (r) { return { label: 'the hunt', m: 6, gr: GR[6], dens: 'm', dens2: 'm', intro: 1, im: 'd', pm: ['dbaLC', 'dbaLC', 'dbapLC', 'dbapLC'], parts: [
+      { k: 'd', t: 'perc', lines: { timp: [['X..x..', 'X..x.x'], 0.18], frame: ['..x..x', 0.08] }, fill: { timp: ['X.xX.x', 0.2] }, fb: [3, 7] },
+      { k: 'b', t: 'bass', i: r.b || 'upright', pat: ['R . . F . .', 'R . . O . .'], v: 0.13 },
+      { k: 'a', t: 'arp', i: r.a || 'lute', pat: 'pick6', len: 1.4, v: 0.024 },
+      { k: 'p', t: 'pad', i: r.p || 'strings', vc: 'tri', v: 0.011 },
+      { k: 'L', t: 'lead', i: r.L || 'horn', v: 0.1, bars: [0, 1, 4, 5] },
+      { k: 'C', t: 'ctr', mode: 'dup', ko: r.Cko !== undefined ? r.Cko : 1, i: r.C || 'fiddle', v: 0.075, bars: [2, 3, 6, 7] }] }; },
+    // a ritual dance: a frame drum, claps and a goblet drum's tek in fives, sevens or nines, a drone, a reed flute with the
+    // tune and a voice humming it an octave under, a gong at each round
+    trance: function (r) { const m = r.m || 7, D = { 5: ['X.x..', '..X.x', '.x.xx'], 7: ['X..x.x.', '...X..x', '.x...xx'], 9: ['X.x.x..x.', '....X...x', '.x.x...xx'] }[m]; return { label: 'ritual dance', m: m, gr: GR[m], dens: 'm', dens2: 'm', intro: 1, im: 'dr', pm: ['drbL', 'drbLC', 'drbLCx', 'drbLCx'], parts: [
+      { k: 'd', t: 'perc', lines: { frame: [D[0], 0.2], clap: [D[1], 0.09], tek: [D[2], 0.08] }, fill: { frame: [D[0].replace(/\./g, 'x'), 0.2] }, fb: [7] },
+      { k: 'r', t: 'drone', i: r.r || 'drone', d: [0, 4], v: 0.024 },
+      { k: 'b', t: 'bass', i: r.b || 'sub', pat: [{ 5: 'R . . . .', 7: 'R . . . R . .', 9: 'R . . . R . . . .' }[m]], v: 0.11 },
+      { k: 'L', t: 'lead', i: r.L || 'ney', v: 0.09, orn: 0.3 },
+      { k: 'C', t: 'ctr', mode: 'dup', ko: -1, i: r.C || 'voice', v: 0.035 },
+      { k: 'x', t: 'acc', kind: 'gong', v: 0.14 }] }; },
+    // a carillon: tower bells pealing down through each chord, an organ holding it, kettle drums, brass with the tune and a
+    // horn a third under it, a crash at each round
+    carillon: function (r) { return { label: 'carillon', m: 8, gr: GR[8], dens: 's', dens2: 'm', intro: 1, im: 'a', pm: ['abL', 'abpdL', 'abpdLC', 'abpdLCx'], parts: [
+      { k: 'a', t: 'arp', i: r.a || 'bell', pat: 'peal', len: 2.5, v: 0.026, oo: -1 },
+      { k: 'b', t: 'bass', i: r.b || 'bass', pat: ['R - - - F - - -'], v: 0.12 },
+      { k: 'p', t: 'pad', i: r.p || 'organ', on: [0, 4], vc: 'tri', v: 0.016 },
+      { k: 'd', t: 'perc', lines: { timp: [['X.......', 'X...X...'], 0.2] }, fill: { timp: ['X...rrrr', 0.2] }, fb: [7] },
+      { k: 'L', t: 'lead', i: r.L || 'brass', v: 0.088 },
+      { k: 'C', t: 'ctr', mode: 'dup', iv: -2, i: r.C || 'horn', v: 0.042 },
+      { k: 'x', t: 'acc', kind: 'cym', v: 0.16 }] }; },
+    // a polska: a dance in three leaning on its first and last beats, stamping on them, a lute struck, a fiddle with the tune
+    // ringing with grace notes and a hurdy-gurdy a third under it, strings later
+    polska: function (r) { return { label: 'polska', m: 6, gr: [2, 2, 2], dens: 'm', dens2: 'b', intro: 1, im: 'bd', pm: ['bdL', 'bdsLC', 'bdspLC', 'bdspLC'], parts: [
+      { k: 'b', t: 'bass', i: r.b || 'upright', pat: ['R - . . F .', 'R - . . O .'], v: 0.13 },
+      { k: 'd', t: 'perc', lines: { stomp: [['X...x.', 'X...xx'], 0.16], frame: ['..o...', 0.06] } },
+      { k: 's', t: 'pad', i: r.s || 'lute', on: [0, 4], len: 1.6, vc: 'tri', v: 0.02, ch: 'arp' },
+      { k: 'p', t: 'pad', i: r.p || 'strings', vc: 'tri', v: 0.01 },
+      { k: 'L', t: 'lead', i: r.L || 'fiddle', v: 0.09, orn: 0.3, vars: { 3: 'e' } },
+      { k: 'C', t: 'ctr', mode: 'dup', iv: -2, i: r.C || 'gurdy', v: 0.038 }] }; },
+    // an onslaught, for fights: great drums in six, trembling strings rolling through the chord, low horns holding it, cellos
+    // with the theme and strings a third under them, a crash at each round
+    onslaught: function (r) { return { label: 'onslaught', m: 6, gr: GR[6], dens: 'm', dens2: 'm', intro: 1, im: 'ad', pm: ['adbL', 'adbpL', 'adbpLCx', 'adbpLCx'], parts: [
+      { k: 'a', t: 'arp', i: r.a || 'tremstr', pat: 'roll6', rate: 2, len: 0.45, v: 0.022, oo: -1 },
+      { k: 'd', t: 'perc', lines: { taiko: [['X..X..', 'X..X.x'], 0.27], snare: ['...X..', 0.09], tom: [['......', '....xx'], 0.12] }, fill: { taiko: ['X.XX.X', 0.27], tom: ['xxxxxx', 0.14] }, fb: [3, 7] },
+      { k: 'b', t: 'bass', i: r.b || 'bass', pat: ['R . . R . .', 'R . . F . .'], v: 0.14 },
+      { k: 'p', t: 'pad', i: r.p || 'horn', vc: 'pow', v: 0.013, oo: -1 },
+      { k: 'L', t: 'lead', i: r.L || 'cello', v: 0.095 },
+      { k: 'C', t: 'ctr', mode: 'dup', iv: -2, ko: 0, i: r.C || 'strings', v: 0.04 },
+      { k: 'x', t: 'acc', kind: 'cym', v: 0.16 }] }; }
   };
 
   const LEAP = { fanfare: 0.8, epic: 0.5, taiko: 0.5, march: 0.4, ostinato: 0.4, forge: 0.4, clock: 0.4, doom: 0.3, gallop: 0.3, jig: 0.3, reel: 0.25, waltz: 0.3, tavern: 0.3, mbox: 0.3, odd: 0.3,
     shanty: 0.2, pastoral: 0.2, ambient: 0.2, heart: 0.2, court: 0.15, nocturne: 0.15, ballad: 0.1, trem: 0.1, caravan: 0.1,
-    charge: 0.7, horde: 0.5, chase: 0.4, macabre: 0.4, salt: 0.35, pipes: 0.3, steel: 0.4 }, SHAPE = { dirge: 'fall' };
+    charge: 0.7, horde: 0.5, chase: 0.4, macabre: 0.4, salt: 0.35, pipes: 0.3, steel: 0.4,
+    wayfarer: 0.25, toccata: 0.4, pibroch: 0.2, skirmish: 0.4, hunt: 0.6, trance: 0.2, carillon: 0.5, polska: 0.3, onslaught: 0.4 }, SHAPE = { dirge: 'fall' };
   // ---------------- the new tracks ----------------
   // [scenario, name, style, key, scale, tempo, chords (one a bar, or two a bar in brackets), seed, other choices]
   // Other choices name an instrument for a part (L the tune, L2 the tune's second voice in a march, C the second line,
@@ -8000,7 +8103,24 @@ drum() { /* the drum is part of the music now */ },
     ['defeat', 'Carrion Wind', 'ambient', 'A', 'phry', 56, [0, 1, 0, 5, 0, 1, 6, 0], 1202],
     ['defeat', 'Lament for the Company', 'ballad', 'E', 'aeol', 60, [0, 3, 5, 4, 0, 3, 4, 0], 1203, { m: 6, L: 'cello', C: 'flute', shape: 'fall' }],
     ['defeat', 'Requiem', 'hymn', 'C', 'aeol', 56, [0, [5, 3], [6, 0], 4, 0, [3, 5], 4, 0], 1204, { p: 'aah', shape: 'fall' }],
-    ['defeat', 'Last Light', 'mbox', 'G', 'aeol', 60, [0, 5, 3, 4, 0, 5, 4, 0], 1205, { wob: 10 }]
+    ['defeat', 'Last Light', 'mbox', 'G', 'aeol', 60, [0, 5, 3, 4, 0, 5, 4, 0], 1205, { wob: 10 }],
+
+    // the fresh tracks kept on music.html (2026-12-17), each with the level (g) and the opening raised (lift) measured there
+    ['greenwood', 'Bramble Reel', 'reel', 'A', 'mixo', 180, [0, 6, 0, 3, 0, 6, 4, 0], 2014, { L: 'whistle', C: 'fiddle', g: 0.489, lift: [3.5] }],
+    ['gloomweald', 'Web of Hours', 'clock', 'E', 'phry', 100, [0, 1, 0, 6, 0, 1, 5, 0], 2021, { a: 'harp', L: 'celesta', B: 'glass', C: 'pizz', g: 1.183, lift: [6.5] }],
+    ['mire', 'Frogsong', 'odd', 'G', 'mixo', 160, [0, 6, 0, 3, 0, 6, 4, 0], 2034, { m: 9, a: 'marimba', L: 'kalimba', C: 'ocarina', g: 0.998, lift: [4.5] }],
+    ['barrow', 'Mound-Mist', 'ambient', 'Eb', 'aeol', 60, [0, 0, 5, 5, 3, 3, 4, 0], 2045, { r: 'lowchoir', B: 'bell', L: 'whistle', g: 0.639, lift: [8, 8] }],
+    ['frostpeak', 'Rime', 'hymn', 'G', 'dor', 60, [0, 6, [3, 0], 4, 0, 6, [3, 4], 0], 2055, { p: 'strings', L: 'glass', C: 'cello', B: 'celesta', g: 0.802, lift: [9] }],
+    ['ashen', 'The Furnace Breathes', 'heart', 'C', 'pdom', 70, [0, 1, 0, 1, 0, 6, 1, 0], 2063, { fast: 1, L: 'ney', B: 'kalimba', g: 0.767 }],
+    ['blight', 'Seven Wrong Steps', 'trance', 'F#', 'locr', 130, [0, 1, 0, 4, 0, 1, 4, 0], 2073, { m: 7, L: 'glass', C: 'aah', g: 1.044, lift: [7] }],
+    ['coast', 'Amber Tide', 'wayfarer', 'D', 'mixo', 108, [0, 6, 0, 4, 5, 6, 3, 0], 2082, { L: 'whistle', C: 'fiddle', a: 'harp', g: 0.561, lift: [3.5] }],
+    ['sporewood', 'Mycelial Clock', 'clock', 'F', 'dor', 104, [0, 6, 0, 3, 2, 6, 4, 0], 2095, { a: 'marimba', L: 'ocarina', B: 'glass', C: 'kalimba', g: 0.823, lift: [9, 0.5] }],
+    ['steppe', 'Red Grass Rising', 'hunt', 'A', 'dor', 132, [0, 6, 0, 3, 0, 6, 3, 0], 2101, { C: 'gurdy', Cko: 0, g: 1.021, lift: [4.5] }],
+    ['ruins', 'Gears Under Moss', 'clock', 'D', 'dor', 112, [0, 6, 3, 0, 0, 6, 4, 0], 2112, { a: 'dulcimer', L: 'cello', B: 'bell', C: 'glass', g: 1.427, lift: [1] }],
+    ['dunes', 'Salt Road', 'caravan', 'A', 'phry', 104, [0, 1, 6, 1, 0, 1, 5, 0], 2123, { L: 'reed', C: 'dulcimer', g: 0.523, lift: [9] }],
+    ['peaks', 'Lightning Steps', 'taiko', 'D', 'phry', 120, [0, 0, 1, 1, 6, 6, 1, 0], 2133, { C: 'cello', g: 1.083, lift: [0.5] }],
+    ['garden', 'Glamour-Spun', 'waltz', 'A', 'lyd', 140, [0, 2, 1, 4, 0, 2, 1, 0], 2145, { L: 'glass', p: 'aah', B: 'celesta', g: 1.429 }],
+    ['lord', 'Last of the Line', 'steel', 'Bb', 'harm', 148, [0, 0, 5, 5, 3, 3, 4, 4], 2184, { L: 'strings', Lv: 0.085, C: 'cello', Civ: 0, Cko: -1, kit: 'timp', ap: 'ost', pvc: 'pow', po: -1, g: 1.748 }]
   ];
 
   // ---------------- building the list ----------------
@@ -8108,32 +8228,37 @@ drum() { /* the drum is part of the music now */ },
   // (alone: only the parts in its mix play, from the first bar to the last)
   add({ id: 'defeat_asnow', name: 'The title tune, quietly', scn: 'defeat', cur: 1, follow: 'title', mix: { p: 0.45 }, alone: 1, tempo: 0.8, g: TRIM.defeat_asnow, note: 'The title screen\'s track, its chords alone and slower, as after a defeat now' });
   // and the new ones, each brought to its scenario's loudness (TRIM, above), a quiet opening raised (LIFT)
-  NEW.forEach(function (r) {
-    const o = r[8] || {}, s = ST[r[2]](o), root = typeof r[3] === 'number' ? r[3] : KEY[r[3]];
-    const t = { id: r[0] + '_' + r[7], name: r[1], scn: r[0], label: s.label, root: root, scale: r[4], bpm: r[5], prog: r[6], seed: r[7],
-      m: s.m, gr: s.gr, sw: o.sw || 0, intro: o.intro !== undefined ? o.intro : (s.intro || 0), im: s.im || '', pm: o.pm || s.pm, parts: s.parts, g: (o.g || 1) * (TRIM[r[0] + '_' + r[7]] || 1),
-      lift: LIFT[r[0] + '_' + r[7]] || null };
+  // (a recipe's g and lift, among its other choices, do as TRIM and LIFT do: measured on music.html for the fresh tracks,
+  // those tried out there and those kept from them)
+  function build(r) {
+    const o = r[8] || {}, s = ST[r[2]](o), root = typeof r[3] === 'number' ? r[3] : KEY[r[3]], id = r[0] + '_' + r[7];
+    const t = { id: id, name: r[1], scn: r[0], label: s.label, root: root, scale: r[4], bpm: r[5], prog: r[6], seed: r[7],
+      m: s.m, gr: s.gr, sw: o.sw || 0, intro: o.intro !== undefined ? o.intro : (s.intro || 0), im: s.im || '', pm: o.pm || s.pm, parts: s.parts, g: (o.g || 1) * (TRIM[id] || 1),
+      lift: o.lift || LIFT[id] || null };
     const tu = o.tune ? [bars(o.tune.a), bars(o.tune.b)] : writeTune({ prog: t.prog, m: t.m, gr: t.gr, seed: o.ts || t.seed, dens: o.dens || s.dens || 'm', dens2: o.dens2 || s.dens2, lo: s.lo !== undefined ? s.lo : -3, hi: s.hi || 9, free: s.free || 0,
       pent: o.pent ? PENT(t.scale) : null, leap: o.leap !== undefined ? o.leap : LEAP[r[2]] || 0, shape: o.shape || SHAPE[r[2]] });
     t.A = tu[0]; t.B = tu[1];
-    add(finish(t));
-  });
+    return finish(t);
+  }
+  NEW.forEach(function (r) { add(build(r)); });
   // the scenarios, in the order music.html lists them
   const LANDS = ['greenwood', 'gloomweald', 'mire', 'barrow', 'frostpeak', 'ashen', 'blight', 'coast', 'sporewood', 'steppe', 'ruins', 'dunes', 'peaks', 'garden'];
   const SCENES = [{ id: 'title', name: 'Title screen', note: 'the title screen and choosing a company' }]
     .concat(LANDS.map(function (l, i) { return { id: l, name: NAMES[l], note: 'land ' + (i + 1) + ', on the march', land: 1 }; }))
     .concat([{ id: 'night', name: 'Night roads', note: 'marching on each land\'s night road' }, { id: 'stop', name: 'Stops', note: 'at any stop' },
-      { id: 'battle', name: 'Fights', note: 'a fight on the road' }, { id: 'lord', name: 'Lord fights', note: 'a land\'s lord' },
+      { id: 'battle', name: 'Fights', note: 'a fight on the road; once a champion is in it, To Arms, for strings' }, { id: 'lord', name: 'Lord fights', note: 'a land\'s lord' },
       { id: 'victory', name: 'A lord falls', note: 'from a lord\'s fall to the next road, the sanctuary too' }, { id: 'defeat', name: 'Defeat', note: 'when the march ends' }]);
   const ISLAND = {}; LANDS.forEach(function (l) { ISLAND[l] = 1; });
 
   // ---------------- which tracks the game plays ----------------
   // the game's own picks, chosen on music.html. A browser can play its own instead (ticked there, saved under
   // noroadback_music); a scenario with nothing picked plays all of its tracks
-  const CHOSEN = ['title_1001', 'greenwood_22', 'greenwood_1013', 'gloomweald_31', 'gloomweald_1022', 'mire_42', 'mire_1035', 'barrow_54', 'barrow_1044',
-    'frostpeak_1052', 'frostpeak_1054', 'ashen_1062', 'ashen_1064', 'blight_1071', 'blight_1074', 'coast_102', 'coast_1085', 'sporewood', 'sporewood_1093',
-    'steppe', 'steppe_1103', 'ruins_1111', 'ruins_1113', 'dunes_142', 'dunes_1124', 'peaks_1131', 'peaks_1134', 'garden_1145',
-    'night_1152', 'night_1153', 'stop_asnow', 'battle', 'battle_1226', 'lord_1185', 'victory_1194', 'defeat_asnow'];
+  const CHOSEN = ['title_1001', 'greenwood_22', 'greenwood_1013', 'greenwood_2014', 'gloomweald_31', 'gloomweald_1022', 'gloomweald_2021',
+    'mire_42', 'mire_1035', 'mire_2034', 'barrow_54', 'barrow_1044', 'barrow_2045', 'frostpeak_1052', 'frostpeak_1054', 'frostpeak_2055',
+    'ashen_1062', 'ashen_1064', 'ashen_2063', 'blight_1071', 'blight_1074', 'blight_2073', 'coast_102', 'coast_1085', 'coast_2082',
+    'sporewood', 'sporewood_1093', 'sporewood_2095', 'steppe', 'steppe_1103', 'steppe_2101', 'ruins_1111', 'ruins_1113', 'ruins_2112',
+    'dunes_142', 'dunes_1124', 'dunes_2123', 'peaks_1131', 'peaks_1134', 'peaks_2133', 'garden_1145', 'garden_2145',
+    'night_1152', 'night_1153', 'stop_asnow', 'battle', 'battle_1226', 'lord_1185', 'lord_2184', 'victory_1194', 'defeat_asnow'];
   const PICKS = 'noroadback_music', same = function (a, b) { return a.every(function (id) { return b.indexOf(id) >= 0; }) && b.every(function (id) { return a.indexOf(id) >= 0; }); };
   // this browser's own picks, or null. Picks saved before the game had its own, or the same as the game's, are let go,
   // so that later changes to the game's picks come through
@@ -8146,8 +8271,16 @@ drum() { /* the drum is part of the music now */ },
   const usePicks = function () { const o = readPicks(); A.picks = o || CHOSEN.slice(); A.ownPicks = !!o; };
   usePicks();
   if (root.addEventListener) root.addEventListener('storage', function (e) { if (e.key === PICKS) usePicks(); });
-  function pool(scn) { const all = ALL[scn] || ALL.title, p = all.filter(function (t) { return A.picks.indexOf(t.id) >= 0; }); return p.length ? p : all; }
-  function pickTrack(scn, not) { const p = pool(scn); if (p.length < 2) return p[0]; let t; do { t = p[Math.floor(Math.random() * p.length)]; } while (t === not); return t; }
+  // A fight with a champion in it (champ) plays the champions' fight, CHAMP_FIGHT, while it is picked, and any other fight
+  // the other fights picked: To Arms for a fight, To Arms, for strings once a champion is in it (the user's choice, 2026-12-17)
+  const CHAMP_FIGHT = 'battle_1226';
+  function pool(scn, champ) {
+    const all = ALL[scn] || ALL.title, p = all.filter(function (t) { return A.picks.indexOf(t.id) >= 0; }), q = p.length ? p : all;
+    if (scn !== 'battle') return q;
+    const c = q.filter(function (t) { return t.id === CHAMP_FIGHT; }), o = q.filter(function (t) { return t.id !== CHAMP_FIGHT; });
+    return champ ? (c.length ? c : q) : (o.length ? o : q);
+  }
+  function pickTrack(scn, not, champ) { const p = pool(scn, champ); if (p.length < 2) return p[0]; let t; do { t = p[Math.floor(Math.random() * p.length)]; } while (t === not); return t; }
 
   // ---------------- the band itself ----------------
   // two decks, so one track can fade while the next begins; each has a channel per kind of part, placed left or right and
@@ -8370,7 +8503,8 @@ drum() { /* the drum is part of the music now */ },
 
   // ---------------- what the game asks for ----------------
   // st: { mood: 'title' | 'march' | 'night' | 'stop' | 'battle' | 'lord' | 'victory' | 'over' | 'off', biome, paused, at, pace (tempo, 1 or less),
-  //       track (one track held on repeat, as music.html asks), from (the bar to start it at), ahead (seconds to write ahead) }
+  //       champ (a champion is in this fight), track (one track held on repeat, as music.html asks), from (the bar to start it
+  //       at), ahead (seconds to write ahead) }
   const WAR = { battle: 1, lord: 1 }, ENTRY = { defeat: 4, victory: 3.2 }, RESUME = { title: 1, night: 1, stop: 1 };
   const SCN = { title: 'title', night: 'night', stop: 'stop', battle: 'battle', lord: 'lord', victory: 'victory', over: 'defeat' };
   function stinger(A, M, P, at) {   // a fight breaks out: say so at once
@@ -8387,12 +8521,14 @@ drum() { /* the drum is part of the music now */ },
     if (st.biome) M.biome = st.biome;
     if (!on) { if (M.cur) { park(M, M.cur, now); fade(M.cur.deck, 0, now, 0.4); M.cur = null; } M.want = ''; this.now = null; return; }
     const scn = held ? held.scn : st.mood === 'march' ? (ISLAND[st.biome] ? st.biome : 'greenwood') : SCN[st.mood] || 'title';
-    const want = held ? 'held:' + held.id + ':' + (st.from || 0) : scn;
+    const champ = !held && scn === 'battle' && !!st.champ;      // and a champion joining a fight brings in the champions' fight
+    const want = held ? 'held:' + held.id + ':' + (st.from || 0) : scn + (champ ? '+champ' : '');
     if (M.want !== want || (M.cur && M.cur.done)) {
       const old = M.cur, war = !!WAR[scn], wasWar = !!(old && WAR[old.scn]), deck = M.decks[old && old.deck === M.decks[0] ? 1 : 0];
       let at = now + 0.08;
       if (old && old.done) at = Math.max(now + 0.05, old.t + 0.4);                 // played through: the next after a breath
       else if (old && held) { fade(old.deck, 0, now, 0.06); at = now + 0.15; }       // music.html: from one track to the next at once
+      else if (old && war && old.scn === scn) { park(M, old, now); fade(old.deck, 0, now, 0.45); at = now + 0.25; }      // a champion joins the fight: its music over the last
       else if (old) { park(M, old, now); fade(old.deck, 0, now, war ? 0.1 : wasWar ? 0.5 : 0.8); at = now + (war ? 0.3 : wasWar ? 0.9 : 0.7); }
       if (!held && ENTRY[scn] && !(old && old.scn === scn)) at = now + ENTRY[scn];  // let the fanfare or the lament of the moment sound first
       let P;
@@ -8400,7 +8536,8 @@ drum() { /* the drum is part of the music now */ },
       else {
         const sv = M.saved[scn], fresh = old && old.done && old.scn === scn;
         if (sv && !fresh && (RESUME[scn] || ISLAND[scn]) && pool(scn).indexOf(sv.src) >= 0 && now - sv.left < 300 && sv.bar < sv.tr.len) P = start(M, sv.src, scn, deck, at, { bar: sv.bar }, now);
-        else P = start(M, pickTrack(scn, fresh ? old.src : sv && sv.src), scn, deck, at, {}, now);
+        else P = start(M, pickTrack(scn, fresh ? old.src : sv && sv.src, champ), scn, deck, at, {}, now);
+        P.champ = champ;
       }
       if (war && !wasWar && !held) stinger(this, M, P, now);
       if (ISLAND[scn]) M.land = P.tr;
@@ -8420,10 +8557,10 @@ drum() { /* the drum is part of the music now */ },
   // the next (or the last) track of what is being played
   A.skip = function (dir) {
     const M = this.mus, P = M && M.cur; if (!P || P.held) return false;
-    const p = pool(P.scn); if (p.length < 2) return false;
+    const p = pool(P.scn, P.champ); if (p.length < 2) return false;
     const t = p[(p.indexOf(P.src) + (dir < 0 ? -1 : 1) + p.length) % p.length], now = M.c.currentTime;
     fade(P.deck, 0, now, 0.12);
-    M.cur = start(M, t, P.scn, M.decks[P.deck === M.decks[0] ? 1 : 0], now + 0.25, {}, now);
+    M.cur = start(M, t, P.scn, M.decks[P.deck === M.decks[0] ? 1 : 0], now + 0.25, {}, now); M.cur.champ = P.champ;
     if (ISLAND[P.scn]) M.land = M.cur.tr;
     this.now = nowOf(M.cur); return true;
   };
@@ -8452,7 +8589,14 @@ drum() { /* the drum is part of the music now */ },
     const key = t.key === 'land' ? 'in the land\'s key' : keyName(t.root) + ' ' + MODE[t.scale];
     return [t.label, meter(t), key, t.bpm + ' bpm'].filter(Boolean).join(' · ') + ' · ' + ins.join(', ');
   };
-  Object.assign(A, { TRACKS: TRACKS, BYID: BYID, ALL: ALL, SCENES: SCENES, LANDS: LANDS, CHOSEN: CHOSEN, pool: pool, pickTrack: pickTrack, SCALE: SCALE, now: null, mus: null });
+  // music.html tries out tracks the game does not play (js/music_fresh.js, which the game never loads): built as the new
+  // ones are, to be heard and measured there, and kept out of every scenario's list (TRIAL holds them, by scenario)
+  const TRIAL = {};
+  A.trial = function (list) {
+    for (const r of list) { const t = build(r); if (BYID[t.id]) continue; t.trial = 1; TRACKS.push(t); BYID[t.id] = t; (TRIAL[t.scn] || (TRIAL[t.scn] = [])).push(t); }
+    return TRIAL;
+  };
+  Object.assign(A, { TRACKS: TRACKS, BYID: BYID, ALL: ALL, TRIAL: TRIAL, SCENES: SCENES, LANDS: LANDS, CHOSEN: CHOSEN, pool: pool, pickTrack: pickTrack, SCALE: SCALE, now: null, mus: null });
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -10916,6 +11060,7 @@ drum() { /* the drum is part of the music now */ },
       rr(10, 17, 44, 25, 1, '#2a1a12', INK, 1.6);
       both2(function (s) { const x = s > 0 ? 7 : 52; rr(x, 15, 5, 43, 1.2, grad(x, 0, x + 5, 0, '#c08a50', '#6a4022'), INK, 1.8); });
       bandRoll(15.5, 37, 3.9, 8.6); bandRoll(17.6, 30.6, 3.2, 6.8);      // what it sells: bandages, a draught, a war horn
+      { const x = 20.6, y = 37.3, h = 2.3, t = 0.85; poly([x - t, y - h, x + t, y - h, x + t, y - t, x + h, y - t, x + h, y + t, x + t, y + t, x + t, y + h, x - t, y + h, x - t, y + t, x - h, y + t, x - h, y - t, x - t, y - t], '#d8302a', '#6a1410', 0.6); }      // the lower roll bears a medic's cross
       bottle(32, 26.5, 35.4, 5.6, 2.1, '#4aa8e8', 0.68); cork(32, 23.6, 4.2, 3.4);
       stallHorn();
       rr(4, 40.5, 56, 5, 1.5, grad(0, 40, 0, 46, '#e8b474', '#9a6430'), INK, 2);
@@ -10933,8 +11078,9 @@ drum() { /* the drum is part of the music now */ },
       const niche = function () { c.moveTo(25.5, 47); c.lineTo(25.5, 39); c.arc(32, 39, 6.5, Math.PI, 0); c.lineTo(38.5, 47); c.closePath(); };
       path(niche, '#16263c', null); c.save(); c.beginPath(); niche(); c.clip(); glow(32, 43, 11, 'rgba(255,210,110,0.9)'); c.restore();
       flame(32, 43.5, 0.58, '#ffc040', '#fff8dc'); path(niche, null, INK, 1.6);
-      // no finial: the dome itself rises to where it stood, and its cross sits in the middle of the blue
-      path(function () { c.moveTo(15, 28); c.ellipse(32, 28, 17, 26, 0, Math.PI, 0); c.closePath(); }, grad(15, 2, 49, 28, '#8cc4f4', '#2f6aa8'), INK, 2.4);
+      // no finial: the dome itself rises to where it stood, and its cross sits in the middle of the blue. The dome is the
+      // round of one circle standing on its drum, a little wider than the drum at its shoulders (a tall half-ellipse read as an egg)
+      { const a = Math.atan2(6, 17); path(function () { c.moveTo(15, 28); c.arc(32, 22, Math.hypot(17, 6), Math.PI - a, 2 * Math.PI + a); c.closePath(); }, grad(14, 4, 50, 28, '#8cc4f4', '#2f6aa8'), INK, 2.4); }
       badge(32, 14.8, 7.2, '#f47a6c', '#a3262a', 'cross');      // what it does, where its sign's badge said it
       rr(12, 26, 40, 5, 1.2, grad(12, 26, 12, 31, '#f0c040', '#a87a18'), INK, 1.8);
     },
@@ -17141,8 +17287,8 @@ drum() { /* the drum is part of the music now */ },
     for (const a of d.abils) { const k = G.ABIL_USES[a.id]; if (k) p.push(G.abilInfo(a).name + ' ' + usesIcon(k)); }
     return p.length ? '<div class="s">' + p.join(', ') + '</div>' : '';
   }
-  // a summons: what it is (its rarity, and which of the six kinds), its figures and its skills, and what it does
-  function callSub(d) { return G.TIERS[d.tier].name + ' &middot; Summons &middot; ' + G.SUM_ROLE[d.sum].name; }
+  // a summons: what it is (which of the six kinds; its rarity is only its colour), its figures and its skills, and what it does
+  function callSub(d) { return 'Summons &middot; ' + G.SUM_ROLE[d.sum].name; }
   function callCard(d) { return '<h4>' + d.name + '</h4><div class="k" style="color:' + TC(d.tier) + '">' + callSub(d) + '</div><div class="s">' + defStats(d, 1) + '</div>' + abilTags(d) + '<p>' + (d.adesc || d.desc) + '</p>'; }
   function callTip(d) { return '<h4>' + ic(d, 34) + d.name + '</h4><div class="tsub" style="color:' + TC(d.tier) + '">' + callSub(d) + '</div><div class="cstat">' + defStats(d, 1) + '</div>' + abilTags(d) + '<div class="ta">' + (d.adesc || d.desc) + '</div>'; }
   // a spear, a halberd or another long arm strikes from behind the first rank: said on the soldier's card in the field and
@@ -17314,7 +17460,7 @@ drum() { /* the drum is part of the music now */ },
       col = '#8fd0a0';
     } else {
       title = u.name + ' <small>the ' + d.name + '</small>';
-      sub = G.TIERS[d.tier || 1].name + ' &middot; ' + G.ROLE_NAMES[d.role] + (u.temp ? ' &middot; Sellsword' : '');
+      sub = G.ROLE_NAMES[d.role] + (u.temp ? ' &middot; Sellsword' : '');      // its rarity is only its colour
       col = TC(d.tier);
     }
     let h = '<h4>' + ic(d, 34) + title + '</h4><div class="tsub" style="color:' + col + '">' + sub + '</div>' + (extra ? '<div class="trow">' + hpBar(u) + extra + '</div>' : hpBar(u)) + statGrid(g, u);
@@ -17678,12 +17824,10 @@ drum() { /* the drum is part of the music now */ },
         this.R.ui.hoverU = u;
         return u ? unitTip(g, u, pinned ? this.sellHtml(u) : '') : '';
       }
-      if (kind === 'call') {        // a summons slot: the token in it, or why it is empty or shut
-        if (id.charAt(0) === 'L') return '<h4>Summons slot</h4><div class="ta">Opens when the ' + (id === 'L3' ? 'third' : 'sixth') + ' lord falls.</div>';
-        if (id === 'E') return '<h4>Summons slot</h4><div class="ta">Empty. Shrines, the altar and the moneylender sell summons.</div>';
+      if (kind === 'call') {        // the token in a summons slot, on its card in everything in effect (the slots themselves have no tooltip)
         const cid = g.run.calls && g.run.calls[+id], d = cid && G.UNITS[cid];
         if (!d) return '';
-        return callTip(d) + '<div class="ta"><em>' + (g.callBlock() ? 'Called up in battle. Departs when it ends.' : 'Click to call it up, or drag it onto the field.') + '</em></div>';
+        return callTip(d) + '<div class="ta"><em>In battle, click its slot or drag it onto the field. Departs when the battle ends.</em></div>';
       }
       if (kind === 'meter') {
         const f = id.charAt(0) === 'f' ? (g.run.fallen || [])[+id.slice(1)] : null;
@@ -17720,7 +17864,7 @@ drum() { /* the drum is part of the music now */ },
       if (kind === 'bless') {                     // every blessing, one to a line: its picture, then what it gives
         const b = g.run.bless || {}, p = [];
         for (const x of G.BLESS) if (b[x.k]) p.push(G.icon(x.ico, 'ii', G.ICON_TINT[x.ico]) + G.blessText(x.k, b[x.k]));
-        return '<h4>Blessings</h4><div>All soldiers:</div><div>' + p.join('<br>') + '</div>';
+        return '<h4>Blessings/Trainings</h4><div>All soldiers:</div><div>' + p.join('<br>') + '</div>';
       }
       if (kind === 'gold') {
         const o = g.run[id]; if (!o) return '';
@@ -17834,6 +17978,9 @@ drum() { /* the drum is part of the music now */ },
     // the next road, at the sanctuary too
     const boss = run && leg.isBoss && leg.bossUnit && !leg.bossUnit.dead && sim.units.indexOf(leg.bossUnit) >= 0, fell = run && leg.isBoss && leg.bossUnit && leg.bossUnit.dead;
     S.mood = g.state === 'over' ? 'over' : !run ? 'title' : g.state === 'poi' ? (leg.isBoss ? 'victory' : 'stop') : (boss || fell) && sim.combat ? 'lord' : sim.combat ? 'battle' : fell ? 'victory' : S.night ? 'night' : 'march';
+    // a fight with a champion in it, from the moment one is seen in it to its end: the band plays the champions' fight
+    if (S.mood !== 'battle') S.champ = false;
+    else if (!S.champ) for (const x of sim.units) if (x.team === 1 && x.champ && !x.dead) { S.champ = true; break; }
     S.pace = run && g.state === 'march' && this.speed < 1 ? this.speed : 1;      // half speed on the road: half tempo too
     A.music(dt, S);
     // what the band is playing, always in sight: in the right sidebar on the march, in the corner of the title screen
@@ -17887,12 +18034,13 @@ drum() { /* the drum is part of the music now */ },
     if (r === 'fight') { this.hideOverlay(); A.play('warn', 0); }
   };
   // An offer still waiting at this stop that could still be taken: the camp's meal, drill or rest; a shrine's gift, a pact,
-  // the moneylender's terms; the sanctuary's relic, then the soldier who would join. (Not wares, recruits or summons.)
+  // an investment with the moneylender; the sanctuary's relic, then the soldier who would join. (Not wares, recruits or summons, and not
+  // a loan: one who cannot invest and would not borrow marches on unasked.)
   P.offerLeft = function () {
     const g = this.g, p = g.state === 'poi' ? g.panels[0] : null;
     if (!p) return false;
     if (p.type === 'camp') return !p.used;
-    if (p.type === 'event') return !p.done && G.freeEvent(p.ev) && g.eventInfo(p).choices.some(function (c) { return !c.dis; });
+    if (p.type === 'event') return !p.done && G.freeEvent(p.ev) && g.eventInfo(p).choices.some(function (c) { return !c.dis && c.fx !== 'borrow'; });
     if (p.type === 'sanctuary') return !p.taken ? !!(p.relics && p.relics.length) : !!(p.sworn && p.sworn.length && !p.swornTaken && g.headcount() < g.cap);
     return false;
   };
@@ -18009,7 +18157,7 @@ drum() { /* the drum is part of the music now */ },
       sect('coin', 'Stops', ['Wares and recruits hang at the sides; roads are the signs.', 'Click once to look, again to buy, hire or go.', 'Dots on a sign: danger. More danger, more gold.', 'Sell a soldier from its card.']) +
       sect('star', 'Growing', ['No levels: hire, and gather relics.', 'Every <b>lord</b> slain: +1 squad place (+2 for the 4th to 6th), and a soldier to fill one.', 'Each land\'s lord sends a rarer soldier.', 'Pacts and wagers: pay now, gain later.']) +
       sect('swords', 'Boosts', [ii('swords') + '<b>Attack damage</b>: attacks and weapon abilities.', ii('spark') + '<b>Spell power</b>: spells and heals. Plain <b>damage</b>: everything.', ii('bolt') + '<b>Attack speed</b>: attacks only, not abilities.', 'Crits and life steal: never spells. Ranged hits steal half.', 'Cards tag each ability ' + ii('swords') + 'or ' + ii('spark') + 'by what it uses.']) +
-      sect('scroll', 'Controls', ['<kbd>Space</kbd> pause &middot; <kbd>S</kbd> slower &middot; <kbd>F</kbd> faster', '<kbd>Tab</kbd> in effect &middot; <kbd>D</kbd> damage &middot; <kbd>M</kbd> mute &middot; <kbd>Esc</kbd> menu', 'Click any unit to see all about it.', 'Its card: ' + key + '.']) +
+      sect('scroll', 'Controls', ['<kbd>Space</kbd> pause &middot; <kbd>S</kbd> slower &middot; <kbd>F</kbd> faster', '<kbd>Tab</kbd> in effect &middot; <kbd>D</kbd> metrics &middot; <kbd>M</kbd> mute &middot; <kbd>Esc</kbd> menu', 'Click any unit to see all about it.', 'Its card: ' + key + '.']) +
       '</div></div><div class="pfoot"><span class="sp"></span><button class="btn primary" data-a="close">Onward</button></div></div>';
     this.mhandlers = { close: function () { self.closeModal(); } };
   };
@@ -18045,7 +18193,7 @@ drum() { /* the drum is part of the music now */ },
     list.forEach(function (w, i) {
       let us = '';
       for (const id of w.units) us += '<div class="wbu"><img alt="" src="' + pic(id) + '"><b>' + G.UNITS[id].name + '</b></div>';
-      h += '<div class="wbx" data-a="wb" data-i="' + i + '"><div class="wb">' + us + '<div class="wbg"><span class="g">+<i class="coin"></i>' + w.gold + '</span></div></div></div>';
+      h += '<div class="wbx" data-a="wb" data-i="' + i + '"><div class="wb">' + us + '<div class="wbg"><span class="g"><i class="coin"></i>' + w.gold + '</span></div></div></div>';
     });
     h += '</div></div><div class="pfoot"><button class="btn" data-a="back">Back</button><span class="sp"></span></div></div>';
     this.el.menu.innerHTML = h;
@@ -18660,8 +18808,8 @@ drum() { /* the drum is part of the music now */ },
           const full = g.headcount() >= g.cap;
           p.sworn.forEach(function (id, i) {
             const d = G.UNITS[id], tc = TC(d.tier), pf = face(id, 92) || standing(id);
-            opts += fb('sw' + i, 'act', act('<img class="iic" alt="" style="width:46px;height:46px;--tc:' + tc + '" src="' + pf + '">', d.name, fx(G.TIERS[d.tier].name + ' ' + G.ROLE_NAMES[d.role].toLowerCase(), full ? 'Squad full' : '')), {
-              pop: '<h4>' + d.name + '</h4><div class="k" style="color:' + tc + '">' + G.TIERS[d.tier].name + ' &middot; ' + G.ROLE_NAMES[d.role] + '</div><div class="s">' + defStats(d, 1) + '</div>' + H.abilTags(d) + '<p>' + (d.adesc || d.desc) + '</p>' + H.reachLine(d),
+            opts += fb('sw' + i, 'act', act('<img class="iic" alt="" style="width:46px;height:46px;--tc:' + tc + '" src="' + pf + '">', d.name, fx(G.ROLE_NAMES[d.role], full ? 'Squad full' : '')), {
+              pop: '<h4>' + d.name + '</h4><div class="k" style="color:' + tc + '">' + G.ROLE_NAMES[d.role] + '</div><div class="s">' + defStats(d, 1) + '</div>' + H.abilTags(d) + '<p>' + (d.adesc || d.desc) + '</p>' + H.reachLine(d),
               go: 'take', why: full ? 'Squad full.' : '', dim: full,
               act: function (el) { const r = el ? el.getBoundingClientRect() : null; if (self.did(g.takeSworn(p, i), 'ui_recruit')) self.flyHire(r, pf); },
             });
@@ -18680,7 +18828,7 @@ drum() { /* the drum is part of the music now */ },
         if (o.sold) { row += '<div class="fb ware sold"></div>'; return; }
         const d = G.UNITS[o.unit], tc = TC(d.tier), can = run.gold >= o.price && !full, pf = face(o.unit, 92) || standing(o.unit);
         row += fb('u' + i, 'ware unit', tile('<img class="iic" alt="" style="width:46px;height:46px;--tc:' + tc + '" src="' + pf + '">', price(o.price, can)), {
-          pop: '<h4>' + d.name + '</h4><div class="k" style="color:' + tc + '">' + G.TIERS[d.tier].name + ' &middot; ' + G.ROLE_NAMES[d.role] + '</div><div class="s">' + defStats(d, o.level) + '</div>' + H.abilTags(d) + '<p>' + (d.adesc || d.desc) + '</p>' + H.reachLine(d),
+          pop: '<h4>' + d.name + '</h4><div class="k" style="color:' + tc + '">' + G.ROLE_NAMES[d.role] + '</div><div class="s">' + defStats(d, o.level) + '</div>' + H.abilTags(d) + '<p>' + (d.adesc || d.desc) + '</p>' + H.reachLine(d),
           go: 'hire', cost: o.price, why: full ? 'Squad full.' : run.gold < o.price ? 'Not enough gold.' : '', dim: !can,
           act: function (el) { const r = el ? el.getBoundingClientRect() : null; if (self.did(g.buyUnit(m, i), 'ui_recruit')) { self.flyHire(r, pf); self.payFx(r, o.price); } },
         });
@@ -18922,7 +19070,7 @@ drum() { /* the drum is part of the music now */ },
 // Down the left board's inner edge runs the road north: where the column is in this land, and where its lord waits.
 (function (root) {
   'use strict';
-  const G = root.G, CFG = G.CFG, BAL = G.BAL, A = G.Audio, H = G.uih, $ = H.$, pct = H.pct;
+  const G = root.G, CFG = G.CFG, BAL = G.BAL, A = G.Audio, H = G.uih, $ = H.$;
   const P = G.UI.prototype;
   const ic = function (k) { return G.icon(k); };
   const face = function (id, px) { return (G.Portrait && G.Portrait.icon(id, px)) || (G.Fig ? G.Fig.icon(id, px) : ''); };
@@ -19071,10 +19219,10 @@ drum() { /* the drum is part of the music now */ },
     let h = '';
     for (let i = 0; i < 3; i++) {
       const id = calls[i], d = id && G.UNITS[id];
-      if (i >= open) { const n = i === 1 ? 3 : 6; h += '<div class="cs lock" data-tk="call:L' + n + '">' + G.icon('crown', 'cico') + '<b>' + n + '</b></div>'; continue; }
-      if (!d) { h += '<div class="cs none" data-tk="call:E"></div>'; continue; }
+      if (i >= open) { const n = i === 1 ? 3 : 6; h += '<div class="cs lock">' + G.icon('crown', 'cico') + '<b>' + n + '</b></div>'; continue; }
+      if (!d) { h += '<div class="cs none"></div>'; continue; }
       const f = H.face(id, 52);
-      h += '<div class="cs full' + (live ? ' live' : '') + '" data-slot="' + i + '" data-tk="call:' + i + '" style="--tc:' + H.TC(d.tier) + '">' + (f ? '<img alt="" src="' + f + '">' : '<i style="background:' + d.color + '"></i>') + '</div>';
+      h += '<div class="cs full' + (live ? ' live' : '') + '" data-slot="' + i + '" style="--tc:' + H.TC(d.tier) + '">' + (f ? '<img alt="" src="' + f + '">' : '<i style="background:' + d.color + '"></i>') + '</div>';
     }
     box.innerHTML = h;
     if (!this.callBound) this.bindCalls();
@@ -19181,13 +19329,13 @@ drum() { /* the drum is part of the music now */ },
     const box = col.querySelector('.loglist'); box.scrollTop = box.scrollHeight;
   };
 
-  // ================================================================ the damage meters: this battle and the whole march, side by side
+  // ================================================================ the damage meters ("Metrics"): this battle and the whole march, side by side
   P.openMeters = function () {
     const g = this.g, self = this;
     if (!g.run || g.state === 'menu' || g.state === 'over') return;
     this.openModal();
     const b = this.meterRows('b'), r = this.meterRows('r');
-    this.el.modal.innerHTML = '<div class="panel" style="width:680px"><div class="phead"><h2>Damage</h2></div><div class="pbody"><div class="mkey">' + b.head + '</div><div class="meters">' +
+    this.el.modal.innerHTML = '<div class="panel" style="width:680px"><div class="phead"><h2>Metrics</h2></div><div class="pbody"><div class="mkey">' + b.head + '</div><div class="meters">' +
       '<div><div class="sec">' + (g.sim.combat ? 'This battle' : 'Last battle') + '</div><div class="mcol">' + b.rows + '</div></div>' +
       '<div><div class="sec">Whole march</div><div class="mcol">' + r.rows + '</div></div>' +
       '</div></div><div class="pfoot"><span class="sp"></span><button class="btn primary" data-a="close">Close</button></div></div>';
@@ -19222,24 +19370,25 @@ drum() { /* the drum is part of the music now */ },
   };
 
   // ================================================================ everything in effect, in one panel: a click on that box opens it
-  // Grouped by how long it lasts (seconds, to the next stop, a few stages, for good), then wounds. The edge of each card says
-  // whom it serves: green for you, red against you, amber both ways.
+  // Grouped by how long it lasts (seconds, to the next stop, a few stages, for good), then the summons in their slots, the
+  // squad as the left sidebar shows it, and the fallen. The edge of each card says whom it serves: green for you, red against
+  // you, amber both ways. A summons or a soldier shows its card under the pointer (tk: its tooltip's key).
   const stg = function (n) { return n + (n === 1 ? ' road' : ' roads'); };
   const bare = function (s) { return String(s).replace(/ for [\d.]+s$/, ''); };     // an item's line, less how long: the badge says that
   const glyph = function (k, col) { return G.icon(k, '', col || G.ICON_TINT[k]); };
-  const efCard = function (k, cls, pic, name, text, left, bar, note) {
-    return '<div class="efc ' + cls + '" data-k="' + k + '"><div class="efp">' + pic + '</div><div class="eft"><h4>' + name + '</h4>' + (text ? '<p>' + text + '</p>' : '') + (note ? '<div class="efn">' + note + '</div>' : '') + '</div>' +
+  const efCard = function (k, cls, pic, name, text, left, bar, note, tk) {
+    return '<div class="efc ' + cls + '" data-k="' + k + '"' + (tk ? ' data-tk="' + tk + '"' : '') + '><div class="efp">' + pic + '</div><div class="eft"><h4>' + name + '</h4>' + (text ? '<p>' + text + '</p>' : '') + (note ? '<div class="efn">' + note + '</div>' : '') + '</div>' +
       (left ? '<b class="efd">' + left + '</b>' : '') + (bar != null ? '<i class="efb" style="width:' + (Math.max(0, Math.min(1, bar)) * 100).toFixed(0) + '%"></i>' : '') + '</div>';
   };
-  const EFSEC = { now: 'Right now', stop: 'Until the next stop', soon: 'Next few roads', bless: 'Blessings', relic: 'Relics', wound: 'Wounds', fallen: 'Fallen' };
+  const EFSEC = { now: 'Right now', stop: 'Until the next stop', soon: 'Next few roads', bless: 'Blessings/Trainings', relic: 'Relics', sum: 'Summons', squad: 'Squad', fallen: 'Fallen' };
   P.openEffects = function (focus) {
     const g = this.g, self = this;
     if (!g.run || g.state === 'menu' || g.state === 'over') return;
     const run = g.run, sim = g.sim, ia = G.ItemArt, m = run.mods || {}, b = run.bless || {};
     const item = function (id) { return ia ? ia.img(id, 40, 'efi') : glyph('flask'); };
     const who = function (u) { const s = face(u.def.id, 40); return s ? '<img class="efi" alt="" src="' + s + '">' : glyph('person'); };
-    const sec = { now: [], stop: [], soon: [], bless: [], relic: [], wound: [], fallen: [] }, tally = { good: 0, bad: 0, ev: 0 };
-    const add = function (s, k, cls, pic, name, text, left, bar, note) { tally[cls]++; sec[s].push(efCard(k, cls, pic, name, text, left, bar, note)); };
+    const sec = { now: [], stop: [], soon: [], bless: [], relic: [], sum: [], squad: [], fallen: [] }, tally = { good: 0, bad: 0, ev: 0 };
+    const add = function (s, k, cls, pic, name, text, left, bar, note, tk) { tally[cls]++; sec[s].push(efCard(k, cls, pic, name, text, left, bar, note, tk)); };
     // items at work, for seconds
     for (const id in sim.boons) { const c = G.CONSUMABLES[id]; add('now', 'boon:' + id, id === 'berserk' ? 'ev' : 'good', item(id), c.name, bare(c.fx), Math.ceil(sim.boons[id]) + 's', sim.boons[id] / (c.dur || 1)); }
     for (const u of sim.units) if (u.team === 0 && !u.dead && u.tonicT > 0) { const c = G.CONSUMABLES.tonic; add('now', 'tonic:' + u.id, 'good', item('tonic'), c.name, bare(c.fx).replace(/^One /, u.name + ' '), Math.ceil(u.tonicT) + 's', u.tonicT / c.dur); }
@@ -19261,12 +19410,20 @@ drum() { /* the drum is part of the music now */ },
       else if (live.neg) cls = 'ev';
       add('relic', 'relic:' + r.id, cls, ia ? ia.relicImg(r.id, 40, 'efi', G.pactDone(r)) : glyph('relic'), d.name, d.desc, wait ? stg(d.timer - c) : '', wait ? c / d.timer : null, note);
     }
-    // wounds that stay until treated
+    // the summons waiting in their slots, each with its card under the pointer
+    (run.calls || []).forEach(function (id, i) {
+      const d = id && G.UNITS[id]; if (!d) return;
+      const s = H.face(d.id, 40);      // its token, as in the slot
+      add('sum', 'call:' + i, 'good', s ? '<img class="efi" alt="" src="' + s + '">' : glyph('person'), d.name, '<span style="color:' + H.TC(d.tier) + '">Summons &middot; ' + G.SUM_ROLE[d.sum].name + '</span>', '', null, '', 'call:' + i);
+    });
+    // the squad, as the left sidebar shows it: a portrait, health over scars, a mark for afflictions; its card under the pointer
+    // (one with wounds that stay until treated counts against you)
     for (const u of run.roster) {
-      const w = [];
-      for (const a of u.affl || []) { const f = G.AFFLICTIONS[a]; if (f) w.push(f.name + ': ' + H.statIcons(f.desc)); }
-      if (u.scar > 0.005) w.push(G.icon('drop', 'ii') + '-' + pct(u.scar));
-      if (w.length) add('wound', 'unit:' + u.id, 'bad', who(u), u.name + ' <small>' + u.def.name + '</small>', w.join('<br>'));
+      const base = u.baseMaxHp || u.maxHp || 1, hp = u.down ? 0 : Math.max(0, Math.min(1, u.hp / base)), sc = Math.min(1, u.scar), s = face(u.def.id, 48);
+      const cls = 'sc' + (u.down ? ' down' : '') + (u.scar >= CFG.DOWN_SCAR ? ' grave' : '') + (u.affl.length ? ' affl' : '') + (u.temp ? ' temp' : '');
+      sec.squad.push('<div class="' + cls + '" data-tk="unit:' + u.id + '">' + (s ? '<img alt="" src="' + s + '">' : '<i style="background:' + u.def.color + '"></i>') +
+        '<em><b style="width:' + (hp * 100).toFixed(1) + '%"></b><s style="width:' + (sc * 100).toFixed(1) + '%"></s></em></div>');
+      if (u.affl.length || u.scar > 0.005) tally.bad++;
     }
     // and those who are gone, the latest first (not counted for or against: it is too late for that)
     for (let i = run.fallen.length - 1; i >= 0; i--) {
@@ -19274,8 +19431,8 @@ drum() { /* the drum is part of the music now */ },
       sec.fallen.push(efCard('fallen:' + i, 'gone', s ? '<img class="efi" alt="" src="' + s + '">' : glyph('skull'), f.name + ' <small>' + (d ? d.name : f.type) + '</small>', '', 'Road ' + (f.leg + 1)));
     }
     let h = '';
-    for (const k in EFSEC) if (sec[k].length) h += '<div class="sec" data-s="' + k + '">' + EFSEC[k] + '</div><div class="efgrid">' + sec[k].join('') + '</div>';
-    if (!h) h = '<div class="efnone">' + G.icon('hourglass') + '<h4>Nothing in effect.</h4><p>Items at work, blessings, relics and wounds show here.</p></div>';
+    for (const k in EFSEC) if (sec[k].length) h += '<div class="sec" data-s="' + k + '">' + EFSEC[k] + '</div><div class="' + (k === 'squad' ? 'efsq' : 'efgrid') + '">' + sec[k].join('') + '</div>';
+    if (!h) h = '<div class="efnone">' + G.icon('hourglass') + '<h4>Nothing in effect.</h4><p>Items at work, blessings, relics and summons show here.</p></div>';
     const tl = function (cls, n, t) { return n ? '<span class="eftl ' + cls + '"><i></i><b>' + n + '</b>' + t + '</span>' : ''; };
     this.openModal();
     this.el.modal.innerHTML = '<div class="panel fxp"><div class="phead"><h2>In effect</h2><div class="sub">' + tl('good', tally.good, 'for you') + tl('bad', tally.bad, 'against you') + tl('ev', tally.ev, 'mixed') + '</div></div>' +

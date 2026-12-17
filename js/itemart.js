@@ -1151,6 +1151,7 @@
       rr(10, 17, 44, 25, 1, '#2a1a12', INK, 1.6);
       both2(function (s) { const x = s > 0 ? 7 : 52; rr(x, 15, 5, 43, 1.2, grad(x, 0, x + 5, 0, '#c08a50', '#6a4022'), INK, 1.8); });
       bandRoll(15.5, 37, 3.9, 8.6); bandRoll(17.6, 30.6, 3.2, 6.8);      // what it sells: bandages, a draught, a war horn
+      { const x = 20.6, y = 37.3, h = 2.3, t = 0.85; poly([x - t, y - h, x + t, y - h, x + t, y - t, x + h, y - t, x + h, y + t, x + t, y + t, x + t, y + h, x - t, y + h, x - t, y + t, x - h, y + t, x - h, y - t, x - t, y - t], '#d8302a', '#6a1410', 0.6); }      // the lower roll bears a medic's cross
       bottle(32, 26.5, 35.4, 5.6, 2.1, '#4aa8e8', 0.68); cork(32, 23.6, 4.2, 3.4);
       stallHorn();
       rr(4, 40.5, 56, 5, 1.5, grad(0, 40, 0, 46, '#e8b474', '#9a6430'), INK, 2);
@@ -1168,8 +1169,9 @@
       const niche = function () { c.moveTo(25.5, 47); c.lineTo(25.5, 39); c.arc(32, 39, 6.5, Math.PI, 0); c.lineTo(38.5, 47); c.closePath(); };
       path(niche, '#16263c', null); c.save(); c.beginPath(); niche(); c.clip(); glow(32, 43, 11, 'rgba(255,210,110,0.9)'); c.restore();
       flame(32, 43.5, 0.58, '#ffc040', '#fff8dc'); path(niche, null, INK, 1.6);
-      // no finial: the dome itself rises to where it stood, and its cross sits in the middle of the blue
-      path(function () { c.moveTo(15, 28); c.ellipse(32, 28, 17, 26, 0, Math.PI, 0); c.closePath(); }, grad(15, 2, 49, 28, '#8cc4f4', '#2f6aa8'), INK, 2.4);
+      // no finial: the dome itself rises to where it stood, and its cross sits in the middle of the blue. The dome is the
+      // round of one circle standing on its drum, a little wider than the drum at its shoulders (a tall half-ellipse read as an egg)
+      { const a = Math.atan2(6, 17); path(function () { c.moveTo(15, 28); c.arc(32, 22, Math.hypot(17, 6), Math.PI - a, 2 * Math.PI + a); c.closePath(); }, grad(14, 4, 50, 28, '#8cc4f4', '#2f6aa8'), INK, 2.4); }
       badge(32, 14.8, 7.2, '#f47a6c', '#a3262a', 'cross');      // what it does, where its sign's badge said it
       rr(12, 26, 40, 5, 1.2, grad(12, 26, 12, 31, '#f0c040', '#a87a18'), INK, 1.8);
     },

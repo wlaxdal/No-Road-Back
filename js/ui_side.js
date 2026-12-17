@@ -4,7 +4,7 @@
 // Down the left board's inner edge runs the road north: where the column is in this land, and where its lord waits.
 (function (root) {
   'use strict';
-  const G = root.G, CFG = G.CFG, BAL = G.BAL, A = G.Audio, H = G.uih, $ = H.$, pct = H.pct;
+  const G = root.G, CFG = G.CFG, BAL = G.BAL, A = G.Audio, H = G.uih, $ = H.$;
   const P = G.UI.prototype;
   const ic = function (k) { return G.icon(k); };
   const face = function (id, px) { return (G.Portrait && G.Portrait.icon(id, px)) || (G.Fig ? G.Fig.icon(id, px) : ''); };
@@ -153,10 +153,10 @@
     let h = '';
     for (let i = 0; i < 3; i++) {
       const id = calls[i], d = id && G.UNITS[id];
-      if (i >= open) { const n = i === 1 ? 3 : 6; h += '<div class="cs lock" data-tk="call:L' + n + '">' + G.icon('crown', 'cico') + '<b>' + n + '</b></div>'; continue; }
-      if (!d) { h += '<div class="cs none" data-tk="call:E"></div>'; continue; }
+      if (i >= open) { const n = i === 1 ? 3 : 6; h += '<div class="cs lock">' + G.icon('crown', 'cico') + '<b>' + n + '</b></div>'; continue; }
+      if (!d) { h += '<div class="cs none"></div>'; continue; }
       const f = H.face(id, 52);
-      h += '<div class="cs full' + (live ? ' live' : '') + '" data-slot="' + i + '" data-tk="call:' + i + '" style="--tc:' + H.TC(d.tier) + '">' + (f ? '<img alt="" src="' + f + '">' : '<i style="background:' + d.color + '"></i>') + '</div>';
+      h += '<div class="cs full' + (live ? ' live' : '') + '" data-slot="' + i + '" style="--tc:' + H.TC(d.tier) + '">' + (f ? '<img alt="" src="' + f + '">' : '<i style="background:' + d.color + '"></i>') + '</div>';
     }
     box.innerHTML = h;
     if (!this.callBound) this.bindCalls();
@@ -263,13 +263,13 @@
     const box = col.querySelector('.loglist'); box.scrollTop = box.scrollHeight;
   };
 
-  // ================================================================ the damage meters: this battle and the whole march, side by side
+  // ================================================================ the damage meters ("Metrics"): this battle and the whole march, side by side
   P.openMeters = function () {
     const g = this.g, self = this;
     if (!g.run || g.state === 'menu' || g.state === 'over') return;
     this.openModal();
     const b = this.meterRows('b'), r = this.meterRows('r');
-    this.el.modal.innerHTML = '<div class="panel" style="width:680px"><div class="phead"><h2>Damage</h2></div><div class="pbody"><div class="mkey">' + b.head + '</div><div class="meters">' +
+    this.el.modal.innerHTML = '<div class="panel" style="width:680px"><div class="phead"><h2>Metrics</h2></div><div class="pbody"><div class="mkey">' + b.head + '</div><div class="meters">' +
       '<div><div class="sec">' + (g.sim.combat ? 'This battle' : 'Last battle') + '</div><div class="mcol">' + b.rows + '</div></div>' +
       '<div><div class="sec">Whole march</div><div class="mcol">' + r.rows + '</div></div>' +
       '</div></div><div class="pfoot"><span class="sp"></span><button class="btn primary" data-a="close">Close</button></div></div>';
@@ -304,24 +304,25 @@
   };
 
   // ================================================================ everything in effect, in one panel: a click on that box opens it
-  // Grouped by how long it lasts (seconds, to the next stop, a few stages, for good), then wounds. The edge of each card says
-  // whom it serves: green for you, red against you, amber both ways.
+  // Grouped by how long it lasts (seconds, to the next stop, a few stages, for good), then the summons in their slots, the
+  // squad as the left sidebar shows it, and the fallen. The edge of each card says whom it serves: green for you, red against
+  // you, amber both ways. A summons or a soldier shows its card under the pointer (tk: its tooltip's key).
   const stg = function (n) { return n + (n === 1 ? ' road' : ' roads'); };
   const bare = function (s) { return String(s).replace(/ for [\d.]+s$/, ''); };     // an item's line, less how long: the badge says that
   const glyph = function (k, col) { return G.icon(k, '', col || G.ICON_TINT[k]); };
-  const efCard = function (k, cls, pic, name, text, left, bar, note) {
-    return '<div class="efc ' + cls + '" data-k="' + k + '"><div class="efp">' + pic + '</div><div class="eft"><h4>' + name + '</h4>' + (text ? '<p>' + text + '</p>' : '') + (note ? '<div class="efn">' + note + '</div>' : '') + '</div>' +
+  const efCard = function (k, cls, pic, name, text, left, bar, note, tk) {
+    return '<div class="efc ' + cls + '" data-k="' + k + '"' + (tk ? ' data-tk="' + tk + '"' : '') + '><div class="efp">' + pic + '</div><div class="eft"><h4>' + name + '</h4>' + (text ? '<p>' + text + '</p>' : '') + (note ? '<div class="efn">' + note + '</div>' : '') + '</div>' +
       (left ? '<b class="efd">' + left + '</b>' : '') + (bar != null ? '<i class="efb" style="width:' + (Math.max(0, Math.min(1, bar)) * 100).toFixed(0) + '%"></i>' : '') + '</div>';
   };
-  const EFSEC = { now: 'Right now', stop: 'Until the next stop', soon: 'Next few roads', bless: 'Blessings', relic: 'Relics', wound: 'Wounds', fallen: 'Fallen' };
+  const EFSEC = { now: 'Right now', stop: 'Until the next stop', soon: 'Next few roads', bless: 'Blessings/Trainings', relic: 'Relics', sum: 'Summons', squad: 'Squad', fallen: 'Fallen' };
   P.openEffects = function (focus) {
     const g = this.g, self = this;
     if (!g.run || g.state === 'menu' || g.state === 'over') return;
     const run = g.run, sim = g.sim, ia = G.ItemArt, m = run.mods || {}, b = run.bless || {};
     const item = function (id) { return ia ? ia.img(id, 40, 'efi') : glyph('flask'); };
     const who = function (u) { const s = face(u.def.id, 40); return s ? '<img class="efi" alt="" src="' + s + '">' : glyph('person'); };
-    const sec = { now: [], stop: [], soon: [], bless: [], relic: [], wound: [], fallen: [] }, tally = { good: 0, bad: 0, ev: 0 };
-    const add = function (s, k, cls, pic, name, text, left, bar, note) { tally[cls]++; sec[s].push(efCard(k, cls, pic, name, text, left, bar, note)); };
+    const sec = { now: [], stop: [], soon: [], bless: [], relic: [], sum: [], squad: [], fallen: [] }, tally = { good: 0, bad: 0, ev: 0 };
+    const add = function (s, k, cls, pic, name, text, left, bar, note, tk) { tally[cls]++; sec[s].push(efCard(k, cls, pic, name, text, left, bar, note, tk)); };
     // items at work, for seconds
     for (const id in sim.boons) { const c = G.CONSUMABLES[id]; add('now', 'boon:' + id, id === 'berserk' ? 'ev' : 'good', item(id), c.name, bare(c.fx), Math.ceil(sim.boons[id]) + 's', sim.boons[id] / (c.dur || 1)); }
     for (const u of sim.units) if (u.team === 0 && !u.dead && u.tonicT > 0) { const c = G.CONSUMABLES.tonic; add('now', 'tonic:' + u.id, 'good', item('tonic'), c.name, bare(c.fx).replace(/^One /, u.name + ' '), Math.ceil(u.tonicT) + 's', u.tonicT / c.dur); }
@@ -343,12 +344,20 @@
       else if (live.neg) cls = 'ev';
       add('relic', 'relic:' + r.id, cls, ia ? ia.relicImg(r.id, 40, 'efi', G.pactDone(r)) : glyph('relic'), d.name, d.desc, wait ? stg(d.timer - c) : '', wait ? c / d.timer : null, note);
     }
-    // wounds that stay until treated
+    // the summons waiting in their slots, each with its card under the pointer
+    (run.calls || []).forEach(function (id, i) {
+      const d = id && G.UNITS[id]; if (!d) return;
+      const s = H.face(d.id, 40);      // its token, as in the slot
+      add('sum', 'call:' + i, 'good', s ? '<img class="efi" alt="" src="' + s + '">' : glyph('person'), d.name, '<span style="color:' + H.TC(d.tier) + '">Summons &middot; ' + G.SUM_ROLE[d.sum].name + '</span>', '', null, '', 'call:' + i);
+    });
+    // the squad, as the left sidebar shows it: a portrait, health over scars, a mark for afflictions; its card under the pointer
+    // (one with wounds that stay until treated counts against you)
     for (const u of run.roster) {
-      const w = [];
-      for (const a of u.affl || []) { const f = G.AFFLICTIONS[a]; if (f) w.push(f.name + ': ' + H.statIcons(f.desc)); }
-      if (u.scar > 0.005) w.push(G.icon('drop', 'ii') + '-' + pct(u.scar));
-      if (w.length) add('wound', 'unit:' + u.id, 'bad', who(u), u.name + ' <small>' + u.def.name + '</small>', w.join('<br>'));
+      const base = u.baseMaxHp || u.maxHp || 1, hp = u.down ? 0 : Math.max(0, Math.min(1, u.hp / base)), sc = Math.min(1, u.scar), s = face(u.def.id, 48);
+      const cls = 'sc' + (u.down ? ' down' : '') + (u.scar >= CFG.DOWN_SCAR ? ' grave' : '') + (u.affl.length ? ' affl' : '') + (u.temp ? ' temp' : '');
+      sec.squad.push('<div class="' + cls + '" data-tk="unit:' + u.id + '">' + (s ? '<img alt="" src="' + s + '">' : '<i style="background:' + u.def.color + '"></i>') +
+        '<em><b style="width:' + (hp * 100).toFixed(1) + '%"></b><s style="width:' + (sc * 100).toFixed(1) + '%"></s></em></div>');
+      if (u.affl.length || u.scar > 0.005) tally.bad++;
     }
     // and those who are gone, the latest first (not counted for or against: it is too late for that)
     for (let i = run.fallen.length - 1; i >= 0; i--) {
@@ -356,8 +365,8 @@
       sec.fallen.push(efCard('fallen:' + i, 'gone', s ? '<img class="efi" alt="" src="' + s + '">' : glyph('skull'), f.name + ' <small>' + (d ? d.name : f.type) + '</small>', '', 'Road ' + (f.leg + 1)));
     }
     let h = '';
-    for (const k in EFSEC) if (sec[k].length) h += '<div class="sec" data-s="' + k + '">' + EFSEC[k] + '</div><div class="efgrid">' + sec[k].join('') + '</div>';
-    if (!h) h = '<div class="efnone">' + G.icon('hourglass') + '<h4>Nothing in effect.</h4><p>Items at work, blessings, relics and wounds show here.</p></div>';
+    for (const k in EFSEC) if (sec[k].length) h += '<div class="sec" data-s="' + k + '">' + EFSEC[k] + '</div><div class="' + (k === 'squad' ? 'efsq' : 'efgrid') + '">' + sec[k].join('') + '</div>';
+    if (!h) h = '<div class="efnone">' + G.icon('hourglass') + '<h4>Nothing in effect.</h4><p>Items at work, blessings, relics and summons show here.</p></div>';
     const tl = function (cls, n, t) { return n ? '<span class="eftl ' + cls + '"><i></i><b>' + n + '</b>' + t + '</span>' : ''; };
     this.openModal();
     this.el.modal.innerHTML = '<div class="panel fxp"><div class="phead"><h2>In effect</h2><div class="sub">' + tl('good', tally.good, 'for you') + tl('bad', tally.bad, 'against you') + tl('ev', tally.ev, 'mixed') + '</div></div>' +

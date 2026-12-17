@@ -163,7 +163,7 @@
     }));
   };
 
-  // how often each rarity (1-6) comes up n roads north: soldiers for hire, and summons
+  // how often each rarity (1-6) comes up n roads north, for soldiers for hire (summons go by land: CALL_TIERS)
   P.tierWeights = function (n) {
     return [0, Math.max(8, 70 - 3 * n), Math.min(40, 24 + n * 0.8), Math.min(36, 1 + n * 1.7), n < 8 ? 0 : Math.min(24, (n - 7) * 1.5), n < 15 ? 0 : Math.min(11, (n - 14) * 0.6), this.run.cycle >= 1 ? 5 + 3 * this.run.cycle : 0];
   };
@@ -222,19 +222,24 @@
 
   // ================================================================ summons: called up for one battle
   // Four stops lay out summons (G.CALL_SHOPS): four tokens, each the thing that calls one up (an egg, a feather, a
-  // shell...), as rare as soldiers for hire are that far north, and no second look. One may be bought each visit, for
-  // about what a relic costs there (a little more for a rare one, a little less for a common one). A token waits in a
-  // summons slot - one at first, a second once three lords have fallen, a third after six - until it is used in a
-  // battle: the summons fights beside the squad, with the squad's relics and boons, and departs when the battle is over.
+  // shell...), and no second look. Their rarity goes by the land (CALL_TIERS): only Common in the first, then two
+  // rarities, a step up each land, either one at even odds for each token, and only Ancient from the seventh on. One
+  // may be bought each visit, for about what a relic costs there (a little more for the rarer of the land's two, a
+  // little less for the commoner). A token waits in a summons slot - one at first, a second once three lords have
+  // fallen, a third after six - until it is used in a battle: the summons fights beside the squad, with the squad's
+  // relics and boons, and departs when the battle is over.
   G.CALL_SHOPS = { shrine: 1, healer: 1, altar: 1, moneylender: 1 };
+  // the rarities of the summons for sale in each land, the first land first; from the seventh land on, the last of them
+  G.CALL_TIERS = [[1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6]];
+  P.callTiers = function () { const T = G.CALL_TIERS; return T[Math.max(0, Math.min(T.length - 1, this.run.biome || 0))]; };
   P.callSlots = function () { const b = this.run.bosses || 0; return 1 + (b >= 3 ? 1 : 0) + (b >= 6 ? 1 : 0); };
   P.callOffers = function (k) {
-    const run = this.run, rng = run.rng, n = run.legsDone, tw = this.tierWeights(n);
-    let sw = 0, st = 0;
-    for (let t = 1; t <= 6; t++) { sw += tw[t]; st += t * tw[t]; }
-    const mid = st / sw, base = this.relicBase(n), out = [];
+    const run = this.run, rng = run.rng, n = run.legsDone, tiers = this.callTiers();      // the land the column is in (run.biome: lords slain)
+    let st = 0;
+    for (const t of tiers) st += t;
+    const mid = st / tiers.length, base = this.relicBase(n), out = [];
     for (let i = 0; i < k; i++) {
-      const tier = rng.weighted([1, 2, 3, 4, 5, 6], t => tw[t]);
+      const tier = rng.pick(tiers);      // either of the land's two, even odds
       const all = G.SUMMONS.filter(id => G.UNITS[id].tier === tier && !out.some(o => o.id === id));
       const fresh = all.filter(id => !out.some(o => G.UNITS[o.id].sum === G.UNITS[id].sum));      // four different kinds, where it can
       const id = rng.pick(fresh.length ? fresh : all.length ? all : G.SUMMONS.filter(x => G.UNITS[x].tier === tier));
