@@ -125,7 +125,7 @@
   // gold: the moneylender sells these, and no other stop does
   relic('highway_map', { name: 'Highwayman\'s Map', desc: '+40% gold on Perilous Roads.', g: { perilGold: 0.4 }, coin: 1 });
   relic('miser_chest', { name: 'Miser\'s Strongbox', desc: '+1% damage per 25 gold carried (to +20%).', g: { miser: 0.01 }, coin: 1, grows: 1 });
-  // investments: weak now, strong later. Only the moneylender sells them. All but the vault grow with every road
+  // investments, called wagers wherever the player reads it (the gold put in with the moneylender stays an Investment): weak now, strong later. Only the moneylender sells them. All but the vault grow with every road
   // carried, as INVEST_GROW (below) says.
   relic('world_seed', { name: 'Seed of the World Tree', kind: 'invest', desc: '-10% max health now. Grows +2.5% max health every road (to +50%).', grows: 1 });
   relic('dwarven_vault', { name: 'Dwarven Vault', kind: 'invest', desc: 'Sealed for 6 roads. Then it opens: 2.5 times its price in gold.', timer: 6, coin: 1 });

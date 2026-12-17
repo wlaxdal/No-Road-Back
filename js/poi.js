@@ -588,6 +588,7 @@
   P.depart = function (i) {
     const road = this.roads && this.roads[i];
     if (!road) return false;
+    this.fire('depart', i);                // (while the stop still stands: the dev build keeps it, ui_panels.js devKeep)
     this.roads = null; this.panels = [];
     this.startLeg(road);
     if (road.fresh) this.fire('biome', this.biome);
@@ -595,11 +596,12 @@
   };
 
   // ================================================================ save / load
+  G.SAVE_V = 12;
   function packUnit(u) { return { type: u.def.id, name: u.name, level: u.level, xp: u.xp, scar: u.scar, affl: u.affl, slot: u.slot, forge: u.forge, grown: u.grown, legs: u.legs || 0, kills: u.kills, mt: u.mt ? u.mt.r : null, temp: !!u.temp }; }
   P.serialize = function () {
     const run = this.run, o = {};
     for (const k in run) if (k !== 'rng' && k !== 'roster') o[k] = run[k];
-    return { v: 12, run: o, rs: run.rng.s, cs: G.rng.s, roster: run.roster.map(packUnit), panels: this.panels, muster: this.muster || null, roads: this.roads, fight: this.fight, scroll: this.sim.scroll, spread: this.sim.spread, wid: this.waveId, grid: 8 };
+    return { v: G.SAVE_V, run: o, rs: run.rng.s, cs: G.rng.s, roster: run.roster.map(packUnit), panels: this.panels, muster: this.muster || null, roads: this.roads, fight: this.fight, scroll: this.sim.scroll, spread: this.sim.spread, wid: this.waveId, grid: 8 };
   };
   // storage may be missing (headless) or blocked (private mode, sandboxed frames): never let it throw
   function store() { try { return typeof localStorage !== 'undefined' && localStorage ? localStorage : null; } catch (e) { return null; } }
@@ -658,7 +660,7 @@
   G.loadSave = function () {
     const st = store();
     if (!st) return null;
-    try { const s = st.getItem('noroadback_save'); const o = s ? JSON.parse(s) : null; return o && o.v === 12 ? o : null; } catch (e) { return null; }
+    try { const s = st.getItem('noroadback_save'); const o = s ? JSON.parse(s) : null; return o && o.v === G.SAVE_V ? o : null; } catch (e) { return null; }
   };
   G.clearSave = function () { const st = store(); if (st) try { st.removeItem('noroadback_save'); } catch (e) { /* ignore */ } };
   G.loadBest = function () {

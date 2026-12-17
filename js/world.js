@@ -72,7 +72,7 @@
       const d = G.RELICS[id], inst = { id, c: 0 };
       this.run.relics.push(inst);
       this.refreshRelics();
-      if (!quiet) this.toast((d.kind === 'invest' ? 'Investment: ' : 'Relic: ') + d.name, 'gold');
+      if (!quiet) this.toast((d.kind === 'invest' ? 'Wager: ' : 'Relic: ') + d.name, 'gold');
       this.fire('relic', id);
       return inst;
     }

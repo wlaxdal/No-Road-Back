@@ -5,7 +5,7 @@
   const G = root.G, CFG = G.CFG, BAL = G.BAL, A = G.Audio, H = G.uih;
   const P = G.UI.prototype;
   const TC = H.TC, pct = H.pct, coin = H.coin, dot = H.dot, ic = H.ic, unitName = H.unitName, woes = H.woes, defStats = H.defStats;
-  const KIND = { boon: 'Relic', order: 'Relic', invest: 'Investment', pact: 'Pact' };
+  const KIND = { boon: 'Relic', order: 'Relic', invest: 'Wager', pact: 'Pact' };
   const I = function (k) { return G.icon(k); };
 
   // ------------------------------------------------------------------ overlay plumbing
@@ -93,18 +93,31 @@
   // which lands the next march crosses: the usual random mix, only the first seven, or only the seven newer ones
   const LANDS_KEY = 'noroadback_devlands', LANDS_OPTS = [['', 'Default', 'random mix'], ['old', 'Original', 'first seven'], ['new', 'New', 'newer seven']];
   G.devLands = function () { if (!DEV) return null; try { const v = localStorage.getItem(LANDS_KEY); return v === 'old' || v === 'new' ? v : null; } catch (e) { return null; } };
+  // Back to the start of a road: each time the column sets off, the stop it leaves is kept as it was (the end of the road
+  // before), and "Back to road N" puts the march there again, signs up, and saves it. A new march forgets it.
+  const BACK_KEY = 'noroadback_devback';
+  const devBack = function () { if (!DEV) return null; try { const v = localStorage.getItem(BACK_KEY), o = v ? JSON.parse(v) : null; return o && o.save && o.save.v === G.SAVE_V ? o : null; } catch (e) { return null; } };
+  P.devKeep = function () { const g = this.g; if (!DEV || !g.run) return; try { localStorage.setItem(BACK_KEY, JSON.stringify({ road: g.run.legsDone + 1, save: g.serialize() })); } catch (e) { /* storage full or blocked */ } };
+  P.devGoBack = function () {
+    const k = devBack();
+    if (!k) return;
+    try { this.g.restore(k.save); } catch (e) { this.toast('Could not go back.', 'bad'); return; }
+    this.g.save();
+  };
   P.openDev = function () {
-    const self = this, g = this.g, inRun = !!g.run && g.state !== 'menu' && g.state !== 'over';
+    const self = this, g = this.g, inRun = !!g.run && g.state !== 'menu' && g.state !== 'over', back = devBack();
     this.openModal();
     this.el.modal.innerHTML = '<div class="panel narrow" style="width:460px"><div class="phead"><h2>Dev menu</h2><div class="sub">Opens in a new tab.</div></div><div class="pbody"><div class="mstack">' +
       DEV_PAGES.map(function (p, i) { return '<button class="btn' + (i ? '' : ' primary') + '" data-a="page" data-i="' + i + '">' + p[1] + '<small>' + p[2] + '</small></button>'; }).join('') +
       '</div><div class="sec" style="margin-top:16px">Lands, next march</div><div style="display:flex;gap:7px">' +
       LANDS_OPTS.map(function (o, i) { return '<button class="btn' + ((G.devLands() || '') === o[0] ? ' primary' : '') + '" style="flex:1" data-a="lands" data-i="' + i + '">' + o[1] + '<small>' + o[2] + '</small></button>'; }).join('') +
       '</div><p class="dim" style="font-size:12px;margin-top:7px">A march under way keeps its lands.</p>' +
+      '<div class="sec" style="margin-top:16px">Roads</div><div class="mstack"><button class="btn" data-a="goback"' + (back ? '>Back to road ' + back.road + '<small>Start it again, from the stop before it.</small>' : ' disabled>Back to a road<small>From road 2 on.</small>') + '</button></div>' +
       '</div><div class="pfoot"><span class="sp"></span><button class="btn" data-a="close">Back</button></div></div>';
     this.mhandlers = {
       lands: function (i) { const o = LANDS_OPTS[i]; try { if (o && o[0]) localStorage.setItem(LANDS_KEY, o[0]); else localStorage.removeItem(LANDS_KEY); } catch (e) { /* no storage: stays on default */ } self.openDev(); },
       page: function (i) { const p = DEV_PAGES[i]; if (p) window.open(p[0], '_blank'); },
+      goback: function () { self.devGoBack(); },
       close: function () { if (inRun) self.openPause(); else self.closeModal(); },
     };
   };
@@ -121,7 +134,7 @@
       sect('person', 'Posts', ['Out of battle, drag a soldier to a post. Drop on a soldier to swap.', 'In battle the ranks are locked.']) +
       sect('heart', 'Wounds', ['Health returns after a battle. ' + ii('drop') + '<b>Scars</b> cut max health until mended.', 'Struck down: rises after the battle, badly scarred.', 'Struck down at 60% scars (red edge): <b>dies</b>.', 'Mend at healers, camps and sanctuaries, or with items.']) +
       sect('coin', 'Stops', ['Wares and recruits hang at the sides; roads are the signs.', 'Click once to look, again to buy, hire or go.', 'Dots on a sign: danger. More danger, more gold.', 'Sell a soldier from its card.']) +
-      sect('star', 'Growing', ['No levels: hire, and gather relics.', 'Every <b>lord</b> slain: +1 squad place, and a soldier to fill it.', 'Each land\'s lord sends a rarer soldier.', 'Pacts and investments: pay now, gain later.']) +
+      sect('star', 'Growing', ['No levels: hire, and gather relics.', 'Every <b>lord</b> slain: +1 squad place, and a soldier to fill it.', 'Each land\'s lord sends a rarer soldier.', 'Pacts and wagers: pay now, gain later.']) +
       sect('swords', 'Boosts', [ii('swords') + '<b>Attack damage</b>: attacks and weapon abilities.', ii('spark') + '<b>Spell power</b>: spells and heals. Plain <b>damage</b>: everything.', ii('bolt') + '<b>Attack speed</b>: attacks only, not abilities.', 'Crits and life steal: never spells. Ranged hits steal half.', 'Cards tag each ability ' + ii('swords') + 'or ' + ii('spark') + 'by what it uses.']) +
       sect('scroll', 'Controls', ['<kbd>Space</kbd> pause &middot; <kbd>F</kbd> speed &middot; <kbd>Tab</kbd> in effect', '<kbd>D</kbd> damage &middot; <kbd>M</kbd> mute &middot; <kbd>Esc</kbd> menu', 'Click any unit to see all about it.', 'Its card: ' + key + '.']) +
       '</div></div><div class="pfoot"><span class="sp"></span><button class="btn primary" data-a="close">Onward</button></div></div>';
@@ -180,6 +193,7 @@
   };
   P.startRun = function (wb) {
     G.clearSave();
+    if (DEV) try { localStorage.removeItem(BACK_KEY); } catch (e) { /* no storage */ }      // a new march: nothing to go back to
     this.g.newRun(this.seed || undefined, wb);
     this.seed = 0;
     A.play('begin', 0);
@@ -194,14 +208,15 @@
       if (self.g.state !== 'over') return;
       const mins = Math.max(1, Math.round(sum.time / 60));
       const ep = sum.legs < 5 ? 'The road took them early.' : sum.legs < 15 ? 'They marched farther than most.' : sum.legs < 25 ? 'Bards will sing of this warband.' : 'A legend to outlive kingdoms.';
-      const st = function (v, l) { return '<div><b>' + v + '</b><span>' + l + '</span></div>'; };
+      const st = function (v, l) { return '<div><b>' + v + '</b><span>' + l + '</span></div>'; }, back = devBack();
       const h = '<div class="phead"><h2>The March Ends</h2><div class="sub">' + sum.biome + (sum.cycle ? ' &middot; cycle ' + (sum.cycle + 1) : '') + '</div></div><div class="pbody"><p class="story">' + ep + '</p><div class="stats">' +
         st(sum.leagues, 'Leagues') + st(sum.legs, 'Roads') + st(sum.bosses, 'Lords slain') + st(mins + ' min', 'Time') +
         st(sum.kills, 'Kills') + st(sum.champs || 0, 'Champions') + st(sum.recruited, 'Enlisted') + st(sum.lost, 'Buried') + '</div>' +
         '<p class="overrec ' + (isBest ? 'g' : 'dim') + '">' + (isBest ? 'New record!' : prev ? 'Best: ' + prev.leagues + ' leagues' : '') + '</p></div>' +
-        '<div class="pfoot"><span class="sp"></span><button class="btn" data-a="menu">Title</button><button class="btn primary" data-a="again">March again</button></div>';
+        '<div class="pfoot">' + (back ? '<button class="btn" data-a="goback">Back to road ' + back.road + '</button>' : '') + '<span class="sp"></span><button class="btn" data-a="menu">Title</button><button class="btn primary" data-a="again">March again</button></div>';
       self.render('over', h, {
         menu: function () { self.g.state = 'menu'; self.showMenu(); },
+        goback: function () { self.devGoBack(); },
         again: function () { self.g.state = 'menu'; self.showMenu(); self.showWarbands(); },
       }, 'narrow');
     }, 1600);

@@ -47,7 +47,7 @@
       el.appendChild(cv); el.appendChild(tx); grid.appendChild(el);
     });
   });
-  const KIND = { boon: ['Relics', '#e3a94a'], cursed: ['Cursed relics', '#c05a5a'], invest: ['Investments', '#62c46e'], pact: ['Pacts', '#b672ea'] };
+  const KIND = { boon: ['Relics', '#e3a94a'], cursed: ['Cursed relics', '#c05a5a'], invest: ['Wagers', '#62c46e'], pact: ['Pacts', '#b672ea'] };
   Object.keys(KIND).forEach(function (kind) {
     const h = document.createElement('h2'); h.textContent = KIND[kind][0]; h.style.color = KIND[kind][1]; out.appendChild(h);
     const grid = document.createElement('div'); grid.className = 'grid'; out.appendChild(grid);

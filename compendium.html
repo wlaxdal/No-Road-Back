@@ -145,7 +145,7 @@
 
   // ---------------- relics
   (function () {
-    const KIND = { boon: ['Relics', '#e3a94a'], cursed: ['Cursed relics', '#c05a5a'], pact: ['Pacts', '#b672ea'], invest: ['Investments', '#62c46e'] };
+    const KIND = { boon: ['Relics', '#e3a94a'], cursed: ['Cursed relics', '#c05a5a'], pact: ['Pacts', '#b672ea'], invest: ['Wagers', '#62c46e'] };
     const groups = Object.keys(KIND).map(function (k) {
       const list = Object.keys(G.RELICS).map(function (id) { return G.RELICS[id]; }).filter(function (r) { return (r.kind || 'boon') === k; });
       return [KIND[k][0], list.map(function (r) { return card(KIND[k][1], (G.ItemArt ? G.ItemArt.relicImg(r.id, 34) + ' ' : '') + esc(r.name), r.id, r.timer ? r.timer + ' roads' : '', '<div class="tx">' + esc(r.desc) + '</div>'); })];

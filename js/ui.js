@@ -341,6 +341,7 @@
       g.on('pactdone', function (r) { self.pactFx(r); });
       g.on('debt', function () { self.debtFx(); });
       g.on('roads', function () { self.showRoads(); });
+      g.on('depart', function () { self.devKeep(); });
       g.on('biome', function (b) { R.biomeCard(b); A.play('biome', 0); });
       g.on('over', function (sum) { self.showOver(sum); });
     }
