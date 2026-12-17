@@ -643,7 +643,7 @@
       }
       if (kind === 'relic') { const r = G.RELICS[id], own = g.run.relics.find(x => x.id === id); return r ? '<h4>' + r.name + '</h4><div>' + r.desc + '</div>' + (own && G.pactDone(own) ? '<div class="tdone">Fulfilled</div>' : '') : ''; }
       if (kind === 'rail' || kind === 'stop' || kind === 'lord') return this.railTip(kind, id);
-      if (kind === 'fx') return '<h4>In effect</h4><div>Click to see everything.</div>';
+      if (kind === 'fx') return '<h4>Status</h4><div>Click to see everything.</div>';
       if (kind === 'bless') {                     // every blessing, one to a line: its picture, then what it gives
         const b = g.run.bless || {}, p = [];
         for (const x of G.BLESS) if (b[x.k]) p.push(G.icon(x.ico, 'ii', G.ICON_TINT[x.ico]) + G.blessText(x.k, b[x.k]));
