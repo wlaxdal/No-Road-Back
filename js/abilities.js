@@ -476,6 +476,22 @@
     S.emit({ t: 'beam', x: u.x, y: u.y, x2: t.x, y2: t.y, c: '#f6b' });
     return true;
   };
+  // the Siren's song: the most dangerous enemy in reach is dragged under, hurt and held stunned
+  A.drown = function (S, u, a) {
+    let t = null, bs = -1;
+    for (const e of foesOf(S, u)) {
+      if (!valid(u, e) || e.stun > 0.5 || e.team === u.team || S.isImmune(e, 'stun')) continue;
+      if (dist(u, e) > a.range + e.r) continue;
+      const s = e.dmg / e.def.cd + rand() * 4;
+      if (s > bs) { bs = s; t = e; }
+    }
+    if (!t) return false;
+    S.emit({ t: 'beam', x: u.x, y: u.y, x2: t.x, y2: t.y, c: '#5ad0c0' });
+    S.emit({ t: 'ring', x: t.x, y: t.y, r: t.r + 18, c: '#5ad0c0' });
+    S.damage(u, t, a.dmg * u.ap, 'magic', {});
+    S.stun(t, a.dur, u);
+    return true;
+  };
   A.vortex = function (S, u, a) {
     const t = S.pickCluster(u, a.range, a.r);
     if (!t) return false;
@@ -559,6 +575,7 @@
     hex: ['Hex', a => 'A curse that wounds, and may leave a lasting affliction.'],
     scream: ['Scream', a => 'Terrifies nearby soldiers for ' + sec(a.fear) + ' and silences them for ' + sec(a.silence) + '.'],
     charm: ['Charm', a => 'Turns a soldier against their own side for ' + sec(a.dur) + '.'],
+    drown: ['Drowning Song', a => 'Drags the most dangerous enemy in reach under: it is hurt and stunned for ' + sec(a.dur) + '.'],
     vortex: ['Implosion', a => 'After a short warning, space folds: everything in a wide area is wrenched to its centre and hurt.'],
     beam: ['Death Ray', a => 'Charges for ' + sec(a.delay) + ', then burns everything along a line.'],
     callhelp: ['Call to Arms', a => 'Summons ' + a.n + ' reinforcements from beyond the field.'],
@@ -570,7 +587,7 @@
   G.ABIL_USES = {};
   ['volley', 'aimed', 'silence', 'slam', 'charge', 'dive', 'backstab', 'bladedance', 'palm'].forEach(function (k) { G.ABIL_USES[k] = 'attack damage'; });
   ['nova', 'consecrate', 'heal', 'healpulse', 'chainheal', 'divine', 'fireball', 'frost', 'chain', 'roots', 'acid', 'meteor', 'firerain', 'purify', 'drain',
-    'breath', 'tongue', 'hex', 'vortex', 'beam', 'lobshot'].forEach(function (k) { G.ABIL_USES[k] = 'spell power'; });
+    'breath', 'tongue', 'hex', 'vortex', 'beam', 'lobshot', 'drown'].forEach(function (k) { G.ABIL_USES[k] = 'spell power'; });
   G.abilInfo = function (a) {
     const e = G.ABIL_INFO[a.id];
     if (!e) return { name: a.id, text: '' };

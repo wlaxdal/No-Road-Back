@@ -261,17 +261,17 @@
     abils: [{ id: 'frost', cd: 6, dmg: 110, aoe: 140, slow: [0.7, 4], range: 320, name: 'Blizzard', text: 'A storm of ice on a wide area: heavy damage, and everything in it is slowed 70% for 4s.' }, { id: 'prison', cd: 10, n: 4, dur: 3.5, name: 'Ice Tomb', text: 'Freezes 4 enemies solid: held fast for 3.5s, and silenced.' }],
     desc: 'She did not conquer the north. It simply stopped moving when she arrived.', adesc: 'Flying. Her bolts slow. Blizzard: a wide storm that slows by 70%. Ice Tomb: freezes 4 enemies in place.' });
   def('siren', { tier: 6, name: 'Siren', cost: 1200, role: 'support', hp: 650, dmg: 34, cd: 1.2, range: 280, speed: 60, armor: 10, r: 10.5, mass: 1, dtype: 'magic', shape: 'holy', color: '#5ad0c0', proj: { kind: 'arcane', speed: 540 }, immune: ['charm', 'fear'],
-    abils: [{ id: 'charm', cd: 7, dur: 6, range: 320, name: 'Beguile', text: 'Turns the most dangerous enemy in reach against its own side for 6s. Lords cannot be turned.' }, { id: 'warsong', cd: 10, r: 200, haste: 1.4, might: 1.25, dur: 5, name: 'Siren Song' }],
-    desc: 'Sailors drowned to hear her. Soldiers are easier.', adesc: 'Beguile: the most dangerous enemy in reach fights for you for 6s. Siren Song: nearby allies attack 40% faster and hit 25% harder.' });
+    abils: [{ id: 'drown', cd: 7, dmg: 90, dur: 3, range: 320, name: 'Drowning Song' }, { id: 'warsong', cd: 10, r: 200, haste: 1.4, might: 1.25, dur: 5, name: 'Siren Song' }],
+    desc: 'Sailors drowned to hear her. Soldiers are easier.', adesc: 'Drowning Song: the most dangerous enemy in reach is dragged under, hurt and stunned for 3s. Siren Song: nearby allies attack 40% faster and hit 25% harder.' });
   def('palerider', { tier: 6, name: 'Pale Rider', cost: 1250, role: 'cav', hp: 1400, dmg: 80, cd: 1.1, speed: 112, armor: 50, r: 15, mass: 6, lifesteal: 0.15, shape: 'lance', color: '#e8e8dc', immune: ['knock', 'fear'], tags: ['cav'],
     abils: [{ id: 'charge', cd: 6, speed: 460, dist: 380, mul: 3.2, knock: 360, min: 90, max: 460 }, { id: 'warcry', cd: 10, r: 170, fear: 2.5, might: 1.2, dur: 5, name: 'Dread' }],
     desc: 'The fourth horseman. The other three sent their regrets.', adesc: 'Heals for 15% of the damage dealt. Charge: 320% attack damage through a whole line. Dread: terrifies nearby enemies; allies hit harder.' });
   def('lastguard', { tier: 6, name: 'The Last Guard', cost: 1150, role: 'tank', hp: 1800, dmg: 64, cd: 1.1, speed: 56, armor: 70, r: 12.5, mass: 5, shape: 'shield', color: '#8a8a98', cleave: 24, avenge: { dmg: 0.2, as: 0.12, max: 8 }, immune: ['knock', 'stun', 'fear'],
     abil: { id: 'shieldwall', cd: 9, dur: 5, r: 160, taunt: 4 },
     desc: 'Has outlived every banner he ever served. He is tired of it.', adesc: 'Each time one of your soldiers falls in a battle he gains +20% attack damage and +12% attack speed (up to 8 times). Taunts nearby enemies.' });
-  def('goldking', { tier: 6, name: 'The Gilded King', cost: 1300, role: 'ranged', hp: 900, dmg: 44, cd: 1.0, range: 250, speed: 56, armor: 30, r: 11, mass: 1.6, shape: 'holy', color: '#f0c040', proj: { kind: 'shot', speed: 760 }, income: 20, pierce: 1,
+  def('goldking', { tier: 6, name: 'The Gilded King', cost: 1300, role: 'ranged', hp: 900, dmg: 44, cd: 1.0, range: 250, speed: 56, armor: 30, r: 11, mass: 1.6, shape: 'holy', color: '#f0c040', proj: { kind: 'shot', speed: 760 }, burst: { r: 70, mul: 0.6 }, pierce: 1,
     abil: { id: 'mark', cd: 7, range: 360, vuln: 1.5, dur: 7, name: 'Bounty', text: 'Puts a price on the strongest enemy in reach: it takes 50% more damage from every source for 7s.' },
-    desc: 'He does not fight wars. He buys them, and keeps the change.', adesc: 'Earns 20 gold after every battle. Bounty: the strongest enemy in reach takes 50% more damage for 7s.' });
+    desc: 'He does not fight wars. He buys them, and keeps the change.', adesc: 'Midas Touch: an enemy he slays bursts into gold, hurting those around it. Bounty: the strongest enemy in reach takes 50% more damage for 7s.' });
 
   // ================================================================ Summons
   // Called up from a token for one battle. Tokens are bought at the War Shrine, the Holy Shrine, the Altar of Pacts and the

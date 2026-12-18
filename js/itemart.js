@@ -379,9 +379,22 @@
       for (let i = 0; i < 6; i++) { const y = 14 + i * 6; line([19, y, 22, y + 2.4, 26, y - 2], '#3f8a4a', 1.6); line([29, y, 43 - (i % 3) * 3, y], '#7a6a4a', 1.4); }
       line([50, 30, 60, 6], INK, 3); line([50, 30, 60, 6], '#f1ead6', 1.4); poly([49, 33, 50, 28, 53, 30], '#2a2440', INK, 0.9);
     },
-    tax_ledger: function () {
-      book('#2f6a3c', '#d9b04a'); rr(24, 18, 22, 12, 1.5, '#eadcb4', INK, 1.4); line([27, 22, 43, 22], '#6a5a3c', 1.2); line([27, 26, 39, 26], '#6a5a3c', 1.2);
-      coin(42, 56, 6); coin(42, 52, 6); coin(42, 48, 6); coin(54, 56, 5); coin(54, 52.5, 5);
+
+    tax_ledger: function () {          // Blood Tithe: an offering bowl brimming with blood, the knife laid across it
+      glow(32, 38, 27, 'rgba(220,40,50,0.35)');
+      path(function () { c.moveTo(24, 50); c.lineTo(40, 50); c.lineTo(44, 58); c.lineTo(20, 58); c.closePath(); }, grad(20, 50, 44, 58, '#d29a42', '#6a4214'), INK, 2);
+      path(function () { c.moveTo(6, 31); c.quadraticCurveTo(8, 53, 32, 53); c.quadraticCurveTo(56, 53, 58, 31); c.closePath(); }, grad(6, 31, 58, 53, '#e6b050', '#74460f'), INK, 2.2);
+      for (let i = 0; i < 5; i++) { const x = 15 + i * 8.5; poly([x, 39.5, x + 2.6, 43, x, 46.5, x - 2.6, 43], '#f6d070', INK, 0.9); }
+      oval(32, 31, 26, 6.5, grad(6, 25, 58, 37, '#d42030', '#5a0610'), INK, 2);
+      path(function () { c.ellipse(27, 30, 15, 2.6, 0, Math.PI * 1.08, Math.PI * 1.72); }, null, 'rgba(255,180,180,0.6)', 1.3);
+      c.save(); c.translate(31, 22); c.rotate(-0.32);
+      path(function () { c.moveTo(-3, -2.4); c.quadraticCurveTo(15, -7.5, 26, 1); c.quadraticCurveTo(13, 0.6, -3, 2.4); c.closePath(); }, grad(0, -7, 0, 2.4, '#f4f7fa', '#87919f'), INK, 1.6);
+      rr(-17, -2.7, 13, 5.4, 2, grad(0, -2.7, 0, 2.7, '#8a4220', '#3a1608'), INK, 1.5);
+      rr(-5, -4.6, 2.8, 9.2, 1, '#e0b84e', INK, 1.2);
+      path(function () { c.moveTo(18, -0.5); c.quadraticCurveTo(22, 0, 25, 0.9); }, null, '#c81a28', 1.4);
+      c.restore();
+      path(function () { c.moveTo(50, 9); c.quadraticCurveTo(53.8, 15, 50, 16.6); c.quadraticCurveTo(46.2, 15, 50, 9); }, '#d81e2c', INK, 1.2);
+      path(function () { c.moveTo(55, 18); c.quadraticCurveTo(57.6, 22, 55, 23.2); c.quadraticCurveTo(52.4, 22, 55, 18); }, '#d81e2c', INK, 1.1);
     },
     banner_valor: function () {
       glow(34, 28, 24, 'rgba(220,40,50,0.45)');
@@ -623,13 +636,24 @@
       both2(function (s) { poly([32 - s * 10, 20, 32 - s * 3.6, 24, 32 - s * 8.5, 26], '#ff5a3a', INK, 1.1); line([32 - s * 11.5, 17.6, 32 - s * 2.6, 21.4], '#2a2a30', 2); poly([32 - s * 3.6, 43, 32 - s * 2.4, 48, 32 - s * 0.8, 43.6], '#ffffff', INK, 0.8); });
       oval(32, 40.5, 2.8, 1.9, '#17141c', null);
     },
-    drill_whistle: function () {
-      path(function () { c.moveTo(20, 22); c.quadraticCurveTo(20, 6, 32, 6); c.quadraticCurveTo(44, 6, 44, 22); }, null, INK, 5.4); path(function () { c.moveTo(20, 22); c.quadraticCurveTo(20, 6, 32, 6); c.quadraticCurveTo(44, 6, 44, 22); }, null, '#7a4a28', 2.6);
-      path(function () { c.moveTo(10, 24); c.quadraticCurveTo(6, 58, 16, 58); c.lineTo(48, 58); c.quadraticCurveTo(58, 58, 54, 24); c.closePath(); }, grad(8, 22, 56, 58, '#b07a44', '#6a3c1e'), INK, 2.2);
-      path(function () { c.moveTo(9, 22); c.lineTo(55, 22); c.lineTo(54, 34); c.quadraticCurveTo(32, 42, 10, 34); c.closePath(); }, grad(9, 22, 55, 38, '#c48a50', '#7a4a28'), INK, 2);
-      rr(28.5, 32, 7, 8, 1.5, '#d9b04a', INK, 1.5);
-      rr(13, 42, 14, 12, 2, '#8a5226', INK, 1.6); rr(37, 42, 14, 12, 2, '#8a5226', INK, 1.6); line([13, 46, 27, 46], '#3a2010', 1.2); line([37, 46, 51, 46], '#3a2010', 1.2);
-      coin(42, 42, 3.6); coin(47, 41.5, 3.2);
+
+    drill_whistle: function () {       // Drill Whistle: a brass whistle on its cord
+      glow(36, 36, 26, 'rgba(255,214,120,0.32)');
+      const cord = function () { c.moveTo(13, 36); c.bezierCurveTo(-1, 24, 5, 4, 22, 6); c.bezierCurveTo(37, 8, 33, 24, 19, 32); };
+      path(cord, null, INK, 4.6); path(cord, null, '#b8323a', 2.6);
+      c.save(); c.translate(35, 38); c.rotate(-0.42);
+      // the round chamber, and the flat mouthpiece running off its top
+      const a1 = Math.atan2(-5, -Math.sqrt(144 - 25)) + Math.PI * 2;
+      const body = function () { c.moveTo(-24, -9); c.lineTo(6, -9); c.arc(6, 3, 12, -Math.PI / 2, a1); c.lineTo(-24, -2); c.closePath(); };
+      path(body, grad(0, -9, 0, 15, '#ffeaa8', '#94640e'), INK, 2.2);
+      c.save(); c.beginPath(); body(); c.clip();
+      c.fillStyle = 'rgba(255,255,255,0.4)'; c.fillRect(-24, -8, 36, 2.4);
+      c.fillStyle = 'rgba(90,50,0,0.28)'; c.beginPath(); c.arc(6, 3, 12, 0.2, 2.6); c.lineTo(6, 3); c.fill();
+      c.restore();
+      rr(-3, -9.6, 6.5, 4.2, 1, '#2a1a08', INK, 1.2);
+      circ(6, 3, 4.4, null, 'rgba(120,70,0,0.45)', 1.3);
+      circ(-21, -12.5, 3.6, null, INK, 3.4); circ(-21, -12.5, 3.6, null, '#e8c060', 1.6);
+      c.restore();
     },
     world_seed: function () {
       glow(32, 40, 28, 'rgba(130,240,120,0.6)');
@@ -640,12 +664,28 @@
       glow(32, 48, 8, 'rgba(255,240,150,0.8)'); line([32, 40, 30, 48, 33, 56], '#fff2a0', 1.8);
       star(50, 40, 2.6, '#e8ffd0'); star(12, 42, 2.2, '#e8ffd0');
     },
-    dwarven_vault: function () {
-      path(function () { c.moveTo(7, 26); c.quadraticCurveTo(7, 8, 32, 8); c.quadraticCurveTo(57, 8, 57, 26); c.closePath(); }, grad(7, 8, 57, 26, '#8a94a2', '#4a505c'), INK, 2.2);
-      rr(7, 24, 50, 34, 4, grad(7, 24, 57, 58, '#6c7684', '#2e333c'), INK, 2.2);
-      rr(14, 9, 5, 49, 1, '#d9b04a', INK, 1.4); rr(45, 9, 5, 49, 1, '#d9b04a', INK, 1.4); rr(5, 24, 54, 6, 1.5, grad(5, 24, 59, 30, '#d9b04a', '#8a6410'), INK, 1.8);
-      c.save(); c.translate(32, 42); for (let i = 0; i < 8; i++) { c.rotate(TAU / 8); rr(-1.3, -12.4, 2.6, 3.6, 0.6, '#d9b04a', INK, 1); } c.restore();
-      circ(32, 42, 9, grad(23, 33, 41, 51, '#ffe680', '#a8760e'), INK, 2); circ(32, 40, 2.6, '#14121a', null); poly([30.4, 41, 33.6, 41, 34.6, 48, 29.4, 48], '#14121a', null);
+
+    dwarven_vault: function () {       // the Twin-Headed Flail: one haft, two spiked heads on their chains, both swung at once
+      glow(32, 20, 28, 'rgba(255,214,150,0.35)');
+      const iron = function (x, y, r) { return grad(x - r, y - r, x + r, y + r, '#eef1f5', '#454b57'); };
+      const chain = function (x0, y0, x1, y1, n) {
+        const a = Math.atan2(y1 - y0, x1 - x0);
+        for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t; oval(x, y, 2.9, i % 2 ? 0.9 : 1.9, i % 2 ? '#8e939c' : null, INK, i % 2 ? 1.2 : 2.4, a); if (!(i % 2)) oval(x, y, 2.9, 1.9, null, '#c4c8d0', 1, a); }
+      };
+      const ball = function (x, y, r) {
+        for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.3, ca = Math.cos(a), sa = Math.sin(a); poly([x + ca * (r - 1) - sa * 2.6, y + sa * (r - 1) + ca * 2.6, x + ca * (r + 5.2), y + sa * (r + 5.2), x + ca * (r - 1) + sa * 2.6, y + sa * (r - 1) - ca * 2.6], '#cfd3da', INK, 1.3); }
+        circ(x, y, r, iron(x, y, r), INK, 2.1);
+        circ(x - r * 0.36, y - r * 0.36, r * 0.26, 'rgba(255,255,255,0.7)', null);
+      };
+      line([8.5, 58, 27, 35.5], INK, 7.4); line([8.5, 58, 27, 35.5], grad(8, 58, 27, 35, '#6a3e1c', '#c48c52'), 4.6);      // the haft, its grip bound in cord
+      for (let i = 0; i < 4; i++) { const t = 0.1 + i * 0.11, x = 8.5 + 18.5 * t, y = 58 - 22.5 * t; line([x - 2.8, y - 2.3, x + 2.8, y + 2.3], '#2e1808', 1.7); }
+      circ(8, 58.6, 2.9, grad(5, 56, 11, 62, '#e8c890', '#8a5a26'), INK, 1.5);
+      chain(27.5, 34, 19.6, 22.4, 4); chain(28.5, 34, 41.6, 24.6, 4);
+      circ(27.8, 34.6, 3.7, iron(27.8, 34.6, 3.7), INK, 1.7);
+      ball(16.5, 16.5, 7.4); ball(46, 20, 7.4);
+      path(function () { c.moveTo(5, 24); c.quadraticCurveTo(4, 9, 15, 4); }, null, 'rgba(255,255,255,0.75)', 1.8);      // both heads swinging
+      path(function () { c.moveTo(57, 31); c.quadraticCurveTo(61, 17, 52, 8); }, null, 'rgba(255,255,255,0.75)', 1.8);
+      star(58, 42, 4.6, '#fff6c0'); star(45, 50, 3.2, '#ffffff');
     },
     grimoire: function () {
       glow(32, 32, 30, 'rgba(200,150,255,0.5)');
@@ -917,53 +957,38 @@
       circ(18, 38, 1.3, '#2e333c', null); circ(32, 40.5, 1.3, '#2e333c', null); circ(46, 38, 1.3, '#2e333c', null);
       circ(19, 9, 1.4, '#b8ff8a', null); circ(28, 4, 1, '#b8ff8a', null); star(48, 7, 2, '#ffd27a'); star(54, 14, 1.6, '#ffd27a');
     },
-    quartermaster_keys: function () {
-      glow(32, 32, 28, 'rgba(255,210,100,0.35)');
-      const brass = function (y) { return grad(0, y - 3, 0, y + 3, '#ffe08a', '#a8700e'); }, iron = function (y) { return grad(0, y - 3, 0, y + 3, '#d8dee6', '#5a626e'); };
-      const key = function (x, y, a, fn) { c.save(); c.translate(x, y); c.rotate(a); fn(); c.restore(); };
-      key(39, 26, 0.75, function () { rr(3, -1.8, 21, 3.6, 1, iron(0), INK, 1.4); poly([17, 1.8, 17, 7.5, 20, 7.5, 20, 5, 23, 5, 23, 7.5, 24, 7.5, 24, 1.8], iron(4), INK, 1.3); rr(-4.5, -4.5, 9, 9, 2, iron(0), INK, 1.6); rr(-1.8, -1.8, 3.6, 3.6, 0.8, '#1a1213', null); });
-      key(34, 29, 1.25, function () { rr(3, -1.8, 18, 3.6, 1, brass(0), INK, 1.4); rr(14, 1.8, 6, 5.5, 1, brass(4), INK, 1.3); poly([-6, 0, 0, -5, 6, 0, 0, 5], brass(0), INK, 1.6); circ(0, 0, 1.8, '#1a1213', null); });
-      key(28, 30, 1.75, function () { rr(3, -1.8, 25, 3.6, 1, iron(0), INK, 1.4); poly([18, 1.8, 18, 8, 21, 8, 21, 5.5, 23, 5.5, 23, 8, 26, 8, 26, 1.8], iron(4), INK, 1.3); circ(-3, 0, 2.8, iron(0), INK, 1.4); circ(0, -3, 2.8, iron(0), INK, 1.4); circ(0, 3, 2.8, iron(0), INK, 1.4); circ(-0.6, 0, 1.4, '#1a1213', null); });
-      key(22, 27, 2.2, function () { rr(3, -1.9, 25, 3.8, 1, brass(0), INK, 1.4); poly([18, -1.9, 18, -8, 22, -8, 22, -5, 25, -5, 25, -1.9], brass(-4), INK, 1.3); circ(0, 0, 5.2, brass(0), INK, 1.8); circ(0, 0, 2.4, '#1a1213', INK, 1.2); });
-      circ(30, 17, 12, null, INK, 5.6); circ(30, 17, 12, null, '#9aa3ae', 3.2);
-      path(function () { c.arc(30, 17, 12, 3.6, 4.6); }, null, 'rgba(255,255,255,0.6)', 1.2);
-    },
-    recruiter_tankard: function () {
-      glow(28, 34, 27, 'rgba(255,200,90,0.35)');
-      // the handle, then the pewter body with two hoops and the king's coin on its face
-      path(function () { c.moveTo(41, 25); c.bezierCurveTo(56, 24, 57, 47, 41.5, 48); }, null, INK, 7.6);
-      path(function () { c.moveTo(41, 25); c.bezierCurveTo(56, 24, 57, 47, 41.5, 48); }, null, '#a9b1bd', 4.6);
-      path(function () { c.moveTo(13, 21); c.lineTo(11.5, 53); c.ellipse(28, 53, 16.5, 4.8, 0, Math.PI, 0, true); c.lineTo(43, 21); c.closePath(); }, grad(11, 0, 45, 0, '#eef1f5', '#5a6270'), INK, 2.2);
-      const hoop = function (y) { const rx = 15 + 1.5 * (y - 21) / 32; path(function () { c.ellipse(28, y, rx, 4.6, 0, 0, Math.PI); c.ellipse(28, y + 3, rx + 0.15, 4.6, 0, Math.PI, 0, true); c.closePath(); }, grad(12, 0, 45, 0, '#c4cad3', '#4a515d'), INK, 1.4); };
-      hoop(26.5); hoop(45);
-      circ(28, 37.5, 5.2, grad(23, 32, 33, 43, '#ffe680', '#a8760e'), INK, 1.4); circ(28, 37.5, 3.3, null, 'rgba(120,80,10,0.55)', 1);
-      star(35.5, 33, 2.6, '#fff6c8');
-      // the head of foam spilling over the rim
-      oval(28, 21, 15, 4.5, '#d89a32', INK, 2);
-      const foam = [[16.5, 19.5, 4.4], [22.5, 16.5, 5.2], [29.5, 15.5, 5.5], [36.5, 16.5, 5], [41.5, 19.8, 4], [14.5, 24.5, 2.4]];
-      for (const f of foam) circ(f[0], f[1], f[2] + 1.2, INK, null);
-      for (const f of foam) circ(f[0], f[1], f[2], '#fbf3dc', null);
-      circ(25, 15, 1.6, 'rgba(255,255,255,0.9)', null); circ(33, 17.5, 1.2, 'rgba(210,180,120,0.6)', null);
-    },    chronicler_quill: function () {
-      glow(32, 26, 26, 'rgba(255,220,120,0.4)');
-      const branch = function () {
-        path(function () { c.arc(30, 25, 16, 1.95, 4.35); }, null, '#a87a14', 1.6);
-        for (let i = 0; i < 6; i++) {
-          const a = 2.05 + i * 0.42, x = 30 + Math.cos(a) * 16, y = 25 + Math.sin(a) * 16;
-          oval(x + Math.cos(a) * 2.2, y + Math.sin(a) * 2.2, 3.4, 1.6, grad(x - 3, y - 3, x + 3, y + 3, '#ffe680', '#b07a14'), INK, 1.1, a + Math.PI / 2 - 0.5);
-          oval(x - Math.cos(a) * 2.2, y - Math.sin(a) * 2.2, 3.4, 1.6, grad(x - 3, y - 3, x + 3, y + 3, '#ffe680', '#b07a14'), INK, 1.1, a + Math.PI / 2 + 0.5);
-        }
-      };
-      branch(); c.save(); c.translate(60, 0); c.scale(-1, 1); branch(); c.restore();
-      path(function () { c.moveTo(14, 46); c.quadraticCurveTo(14, 58, 26, 58); c.lineTo(38, 58); c.quadraticCurveTo(50, 58, 50, 46); c.quadraticCurveTo(50, 40, 42, 39); c.lineTo(22, 39); c.quadraticCurveTo(14, 40, 14, 46); }, grad(14, 39, 50, 58, '#3e3e5a', '#101018'), INK, 2.2);
-      rr(23, 34, 18, 6, 2, grad(0, 34, 0, 40, '#4a4a66', '#1a1a26'), INK, 1.8);
-      oval(32, 34, 8, 2.2, '#05050a', INK, 1.4);
-      c.save(); c.translate(32, 34); c.rotate(-0.98);
-      path(function () { c.moveTo(8, 0); c.bezierCurveTo(13, -7.5, 26, -8.5, 35, -3); c.lineTo(35, 0); c.bezierCurveTo(26, 4.2, 16, 4.8, 10, 2); c.closePath(); }, grad(0, -8, 0, 5, '#ffffff', '#c8ccd8'), INK, 1.8);
-      path(function () { c.moveTo(-1, 0); c.quadraticCurveTo(18, 0.5, 36, -2); }, null, '#a89c88', 1.3);
-      line([17, -6.4, 20, -2], INK, 1.1); line([26, -6.2, 28, -2.2], INK, 1.1);
+
+    quartermaster_keys: function () {  // Avenger's Dagger: a long knife with a red ribbon bound at its hilt
+      glow(34, 34, 27, 'rgba(230,60,60,0.3)');
+      const tail = function (pts, w) { path(function () { c.moveTo(pts[0], pts[1]); c.bezierCurveTo(pts[2], pts[3], pts[4], pts[5], pts[6], pts[7]); }, null, INK, w + 2.2); path(function () { c.moveTo(pts[0], pts[1]); c.bezierCurveTo(pts[2], pts[3], pts[4], pts[5], pts[6], pts[7]); }, null, '#c8202c', w); };
+      tail([27, 30, 18, 34, 22, 44, 10, 52], 3.6); tail([27, 30, 26, 40, 32, 46, 24, 58], 3.2);
+      c.save(); c.translate(32, 32); c.rotate(0.785);
+      path(function () { c.moveTo(-3, -4.4); c.lineTo(20, -3); c.lineTo(28, 0); c.lineTo(20, 3); c.lineTo(-3, 4.4); c.closePath(); }, grad(0, -4.4, 0, 4.4, '#f6f9fc', '#7e8896'), INK, 1.7);
+      line([-1, 0, 19, 0], 'rgba(60,70,84,0.55)', 1.2);
+      rr(-22, -3.1, 16, 6.2, 2, grad(0, -3.1, 0, 3.1, '#5a3218', '#2a1208'), INK, 1.5);
+      for (let i = 0; i < 4; i++) line([-19 + i * 3.6, -3, -17.4 + i * 3.6, 3], 'rgba(0,0,0,0.5)', 1);
+      rr(-6.5, -9.5, 4.2, 19, 1.6, grad(-6.5, 0, -2.3, 0, '#f0d070', '#8a6010'), INK, 1.4);
+      circ(-24, 0, 3.8, grad(-28, -4, -20, 4, '#f0d070', '#8a6010'), INK, 1.4);
       c.restore();
-      line([17, 44, 17, 52], 'rgba(255,255,255,0.35)', 1.6);
+      oval(26.5, 29.5, 4, 2.6, '#c8202c', INK, 1.3, -0.6);
+      path(function () { c.moveTo(51.5, 52); c.quadraticCurveTo(54.4, 56.4, 51.5, 57.6); c.quadraticCurveTo(48.6, 56.4, 51.5, 52); }, '#d81e2c', INK, 1.1);
+    },
+
+    recruiter_tankard: function () {   // Berserker's Horn: a drinking horn bound in iron, brimming red
+      glow(34, 30, 27, 'rgba(220,60,50,0.32)');
+      c.save(); c.translate(31, 36); c.rotate(-0.55);
+      const horn = function () { c.moveTo(-27, 2); c.quadraticCurveTo(-6, -14, 21, -12); c.lineTo(21, 11); c.quadraticCurveTo(-2, 8, -27, 2); c.closePath(); };
+      path(horn, grad(0, -14, 0, 11, '#f4e8c8', '#9a7a48'), INK, 2.2);
+      c.save(); c.beginPath(); horn(); c.clip();
+      c.fillStyle = 'rgba(255,255,255,0.3)'; c.fillRect(-27, -12, 48, 3);
+      for (const x of [-12, 4]) { c.fillStyle = grad(x, 0, x + 4.4, 0, '#c8ced8', '#4a515d'); c.fillRect(x, -20, 4.4, 40); c.strokeStyle = INK; c.lineWidth = 1.2; c.strokeRect(x, -20, 4.4, 40); }
+      c.restore();
+      path(horn, null, INK, 2.2);
+      oval(21, -0.5, 4.2, 11.5, grad(17, -12, 25, 11, '#d42030', '#5a0610'), INK, 2);
+      path(function () { c.ellipse(21, -0.5, 4.2, 11.5, 0, Math.PI * 0.55, Math.PI * 1.45); }, null, '#c8ced8', 2.4);
+      circ(-27, 2, 2.4, '#c8ced8', INK, 1.3);
+      c.restore();
+      path(function () { c.moveTo(46, 12); c.quadraticCurveTo(49.6, 17.6, 46, 19); c.quadraticCurveTo(42.4, 17.6, 46, 12); }, '#d81e2c', INK, 1.1);
     },
     long_road_banner: function () {
       glow(36, 20, 26, 'rgba(255,180,100,0.35)');
@@ -1025,18 +1050,17 @@
       stone(27, 31, 9, 6.2, -0.12);
       stone(29.5, 22.5, 6.2, 4.6, 0.12);
     },
-    usurer_abacus: function () {
-      rr(7, 9, 50, 45, 3, grad(7, 9, 57, 54, '#a8763c', '#5a381c'), INK, 2.2);
-      rr(12, 14, 40, 35, 1.5, '#2a1d14', INK, 1.4);
-      for (let i = 0; i < 4; i++) {
-        const y = 19.5 + i * 8.6, k = [3, 1, 4, 2][i];
-        line([12, y, 52, y], '#c9ced6', 1.2);
-        for (let j = 0; j < 5; j++) {
-          const x = j < k ? 16 + j * 5 : 48 - (4 - j) * 5, gold = j < k;
-          oval(x, y, 2.5, 3.2, gold ? grad(x - 2, y - 3, x + 2, y + 3, '#ffe680', '#b07a10') : grad(x - 2, y - 3, x + 2, y + 3, '#b06a44', '#5a2a16'), INK, 1);
-        }
-      }
-      coin(50, 55, 6); coin(41, 58, 4.8);
+
+    usurer_abacus: function () {       // Stalker's Cloak: a hooded cloak, and the eyes in the dark of the hood
+      const cloak = function () { c.moveTo(32, 5); c.bezierCurveTo(45, 5, 49, 16, 46, 26); c.bezierCurveTo(52, 36, 56, 48, 59, 59); c.lineTo(5, 59); c.bezierCurveTo(8, 48, 12, 36, 18, 26); c.bezierCurveTo(15, 16, 19, 5, 32, 5); c.closePath(); };
+      path(cloak, grad(5, 5, 59, 59, '#56664e', '#182016'), INK, 2.2);
+      c.save(); c.beginPath(); cloak(); c.clip();
+      for (const f of [[23, 35, 15, 59], [32, 37, 31, 59], [41, 35, 49, 59]]) { line(f, 'rgba(0,0,0,0.42)', 2.4); line([f[0] + 1.6, f[1] + 1, f[2] + 1.6, f[3]], 'rgba(160,180,150,0.18)', 1.2); }
+      c.restore();
+      path(function () { c.moveTo(32, 10.5); c.bezierCurveTo(42, 10.5, 44, 20, 42, 28); c.quadraticCurveTo(32, 33.5, 22, 28); c.bezierCurveTo(20, 20, 22, 10.5, 32, 10.5); c.closePath(); }, '#0a0c08', INK, 1.4);
+      glow(27.2, 21.5, 5.5, 'rgba(255,214,110,0.75)'); glow(36.8, 21.5, 5.5, 'rgba(255,214,110,0.75)');
+      oval(27.2, 21.5, 2.2, 1.05, '#fff0b0', null); oval(36.8, 21.5, 2.2, 1.05, '#fff0b0', null);
+      circ(32, 34.5, 3.4, grad(29, 31, 35, 38, '#eef0f4', '#5a606c'), INK, 1.4);
     },
     pact_iron: function () { pact(function () { poly([22, 27, 42, 27, 39, 32, 36, 32, 36, 36, 41, 39, 23, 39, 28, 36, 28, 32, 25, 32], grad(22, 27, 42, 39, '#e8edf3', '#6c7684'), INK, 1.6); }); },
     pact_flesh: function () { pact(function () { path(function () { c.moveTo(32, 42); c.bezierCurveTo(17, 32, 22, 21, 32, 28); c.bezierCurveTo(42, 21, 47, 32, 32, 42); }, grad(20, 22, 44, 42, '#ff8a8a', '#a0141e'), INK, 1.6); line([28, 28.5, 26, 32], '#ffffff', 1.2); }); },

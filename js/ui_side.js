@@ -142,7 +142,8 @@
 
   // ================================================================ the summons: three slots under the squad
   // One is open from the start, the second once the third lord has fallen, the third after the sixth. A token in a slot
-  // waits for a battle: a click calls its summons up in the middle of the field, dragging it calls it up where it is let go.
+  // waits for a battle: dragged onto the field, its summons comes up where it is let go. A click only picks it, on the
+  // road or at a stop, to show its card (user, 2026-12-18: no calling up with a click).
   P.renderCalls = function () {
     const g = this.g, run = g.run, box = this.el.sums;
     if (!run || !box) return;
@@ -198,12 +199,13 @@
       if (!d) return;
       const was = d, p = was.moved ? onField(e) : null;
       drop();
-      if (!was.moved) { if (self.g.state === 'poi') self.pickCall(was.slot); else self.callUp(was.slot); }      // at a stop: picked, to be looked at or sold
+      if (!was.moved) self.pickCall(was.slot);      // picked, to be looked at (or sold, at a stop)
       else if (p) self.callUp(was.slot, p.x, p.y);
     });
     box.addEventListener('pointercancel', drop);
   };
-  // at a stop a click on a token picks it: its card, with Sell, shows where a picked soldier's does; a second click lets it go
+  // a click on a token picks it, on the road or at a stop: its card (with Sell at a stop) shows where a picked soldier's
+  // does; a second click lets it go
   P.pickCall = function (i) {
     const was = this.callSel;
     this.select(null);                // whoever was picked is let go, a soldier or a token
@@ -214,7 +216,11 @@
   };
   P.callUp = function (i, x, y) {
     const r = this.g.callUp(i, x, y);
-    if (r === true) { this.callSig = null; this.renderCalls(); this.showTip(null); return true; }      // its sound and light come with it onto the field
+    if (r === true) {      // its sound and light come with it onto the field
+      const cs = this.callSel;      // a picked token goes with its summons, or moves up a slot with the rest
+      if (cs != null) { this.callSel = cs === i ? null : cs > i ? cs - 1 : cs; this.selH = null; this.renderSel(); }
+      this.callSig = null; this.renderCalls(); this.showTip(null); return true;
+    }
     this.toast(r === 'calm' ? 'Only in battle.' : 'Nothing to call up.', 'bad'); A.play('deny', 0);
     return false;
   };

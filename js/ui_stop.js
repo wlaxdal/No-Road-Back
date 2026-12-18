@@ -316,7 +316,7 @@
   // also: a second line on the sign's card, with no badge of its own (the camp mends a fifth of every soldier's scars on arrival)
   const DOES = {
     healer: { c: '#b8383a', t: '#ff9a94', s: 'Mends scars and afflictions', p: 'cross' },
-    shrine: { c: '#2a8a84', t: '#7fe0d8', s: 'Blessing', p: 'star' },
+    shrine: { c: '#2a8a84', t: '#7fe0d8', s: 'Blessing for a sacrifice', p: 'star' },
     camp: { c: '#cc561c', t: '#ffb07a', s: 'Train', p: 'flame', also: { t: '#ff9a94', s: 'Mends some scars', p: 'drop' } },
     altar: { c: '#5a3a94', t: '#c0a0f4', s: 'Pacts', p: 'drop' },
     moneylender: { c: '#3d8a48', t: '#9ce0a4', s: 'Invest or borrow', p: 'coin' },
@@ -605,7 +605,7 @@
           const pic = !ia ? '' : o.kind === 'relic' ? ia.relicImg(o.id, 46) : o.kind === 'cons' ? ia.img(o.id, 46) : o.kind === 'unit' ? '<img class="iic" alt="" style="width:46px;height:46px" src="' + G.Fig.icon(o.id, 46) + '">' :
             (o.kind === 'gold' ? gl('coin', '', 'gold') : gl('cross', 'var(--good)'));
           const full = o.kind === 'unit' && g.headcount() >= g.cap;
-          const eff = o.kind === 'gold' ? '+' + Math.round(o.amt * (1 + g.g('gold'))) + ' gold' : o.kind === 'unit' ? 'Joins the squad' : l.desc;
+          const eff = o.kind === 'gold' ? '+' + o.amt + ' gold' : o.kind === 'unit' ? 'Joins the squad' : l.desc;
           opts += fb('rw' + i, 'act', act(pic || gl('star'), o.kind === 'gold' ? 'Gold' : l.title, fx(eff, full ? 'Squad full' : '')), {
             pop: '<h4>' + l.title + '</h4><div class="k">' + (o.kind === 'relic' ? KIND[G.RELICS[o.id].kind] : l.sub) + '</div><p>' + l.desc + '</p>' + (o.kind === 'unit' ? '<div class="s">' + defStats(G.UNITS[o.id], o.level || 1) + '</div>' + H.reachLine(G.UNITS[o.id]) : ''),
             go: 'take', why: full ? 'Squad full.' : '', dim: full, one: o.kind !== 'unit', act: function (el) {

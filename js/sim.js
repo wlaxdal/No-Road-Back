@@ -12,6 +12,7 @@
     STAGE_W: 1280, STAGE_MAX: 1640, SIDE: 200,
     ANCHOR_SY: 510,        // screen y of the squad anchor (the middle rank): the column marches low on the screen, a giant on the rear rank still whole
     ZOOM_MIN: 0.64, SLOT: 121.3, SLOT_X: 78, COLS: 7, ROWS: 3,   // posts are 78 apart across and 121.3 apart down the column; columns run 0..COLS-1
+    ZOOM_SQUAD: 0.85, ZOOM_N: [8, 18],     // the march view draws back as the squad grows: as close as ever up to 8 soldiers, to 0.85 at 18 (Sim.squadZoom)
     ROW_MIN: 0, ROW_MAX: 3, ROW_MID: 1.875,   // presets fill ranks 0-2; the rear rank (3) takes the overflow. Seven posts across and four ranks
                                              // cover the ground the eight by five grid did: rank 0 stands where its forward rank stood
     WIDE: 50,              // a soldier this big (radius) stands across two posts side by side: slot.c is the left one (set as the data loads: d.wide)
@@ -50,6 +51,7 @@
       this.combat = false; this.calmT = 99; this.combatT = 0; this.joined = false;
       this.marchOn = false; this.marchSpeed = CFG.MARCH; this.moved = 0; this.vel = 0; this.scroll = 0;
       this.cam = 0; this.camT = 0; this.zoom = 1; this.zoomWant = 1; this.zoomHold = 0; this.pan = 0; this.panWant = 0; this.panHold = 0;
+      this.zoomBase = 1;               // the march view's zoom (squadZoom), or 1 at a stop: what the view comes back to after a fight
       this.intro = null;               // the opening of a march: the view starts close on the squad and eases out (world newRun)
       this.kind = 'atk'; this.mx = { b: Sim.mzero(), r: Sim.mzero() };   // damage meter: what is dealing damage right now; items + unowned allies
       this.cm = { b: Sim.mzero(), r: Sim.mzero() };                    // ...and the summons called up, all together
@@ -74,7 +76,7 @@
       const u = {
         id: this.nextId++, def, team, side: team, x, y, kx: 0, ky: 0, face: team === 0 ? -Math.PI / 2 : Math.PI / 2,
         r: def.r, mass: def.mass, flying: !!def.flying,
-        level: 1, xp: 0, scar: 0, affl: [], slot: null, forge: 0, grown: 0, legs: 0, kills: 0, name: '', inF: team === 0, leashL: 1e9,
+        level: 1, xp: 0, scar: 0, affl: [], slot: null, forge: 0, grown: 0, legs: 0, kills: 0, paid: 0, name: '', inF: team === 0, leashL: 1e9,
         hp: 1, maxHp: 1, baseMaxHp: 1, dmg: 0, asMul: 1, armor: 0, speed: def.speed, range: def.range, ap: 1, acd: 1, crit: 0, ls: 0, thorns: 0, regen: 0,
         scarRate: 1, dodge: 0, ward: 0, taken: 1, ten: 1, rot: 1, holy: 0,
         m: {}, onHit: null, immune: null, auras: null,
@@ -89,6 +91,7 @@
         hpMul: 1, dmgMul: 1, champ: null, wave: null, grp: null, enraged: false,
         dead: false, flash: 0, anim: 0, moving: false, lx: x, ly: y, sideT: 0, sideDir: 1, farT: 0, stuckN: 0, ghostT: 0, down: false,
         nearDeath: false, rebirthUsed: false, resUsed: false, shT: 4, sx: x, sy: y, h: 0,
+        grudge: null, wind: false, windUsed: false, again: false, abAgain: 0, focusE: null, focusN: 0, atkN: 0, wanted: false,      // the enemy that last struck it, a second wind (and its first breath seen), a second blow due (and, by bit, an ability to be used again), the enemy struck in a row (and how often), attacks counted, a price on its head
       };
       for (let i = 0; i < n; i++) u.abT[i] = def.abils[i].cd * (0.35 + 0.5 * rand());
       return u;
@@ -101,7 +104,7 @@
       u.level = 1; u.xp = 0;
       u.scar = o.scar || 0; u.affl = o.affl ? o.affl.filter(a => G.AFFLICTIONS[a]) : []; u.forge = o.forge || 0; u.grown = o.grown || 0; u.legs = o.legs || 0;     // afflictions retired since a save was made (Seared) are gone
       if (o.mt) u.mt = { b: Sim.mzero(), r: Object.assign(Sim.mzero(), o.mt) };
-      u.kills = o.kills || 0; u.name = o.name || ''; u.slot = o.slot || null; u.temp = !!o.temp;
+      u.kills = o.kills || 0; u.paid = o.paid > 0 ? o.paid : 0; u.name = o.name || ''; u.slot = o.slot || null; u.temp = !!o.temp;      // paid: what it was hired for (0: it came free, or from before that was kept)
       this.recalc(u); u.hp = u.maxHp;
       this.units.push(u);
       return u;
@@ -221,29 +224,47 @@
         side = Math.max(side, Math.abs(u.x - CFG.W / 2) + u.r);
       }
       if (bot <= top) return { z: zMax, pan: 0 };
-      const z = Math.max(1, Math.min(zMax, CFG.H / (bot - top + 2 * SHOT_M), CFG.W / (2 * (side + SHOT_M))));
+      const z = Math.max(this.squadZoom(), Math.min(zMax, CFG.H / (bot - top + 2 * SHOT_M), CFG.W / (2 * (side + SHOT_M))));
       return { z, pan: (top + bot) / 2 - (this.anchor.y - CFG.ANCHOR_SY + CFG.H / 2) };
     }
-    // The view follows the squad. On the march it keeps the column low on the screen, the road ahead above it. In a
-    // fight it slides up the road to keep your soldiers in the middle (pan: how far its middle has moved from the
-    // march's), and draws back, as far as ZOOM_MIN, when they spread too wide or too deep to fit. It shows no empty
-    // ground below the field that nobody stands on. Only your own move it, never the enemy, and once the fight is
-    // over it settles back to the march view.
-    updateCam(dt) {
+    // The march view's zoom: drawn back as the squad grows, as close as ever up to ZOOM_N[0] soldiers and ZOOM_SQUAD at
+    // ZOOM_N[1] (user, 2026-12-18). Soldiers count, the downed too; summons do not.
+    squadZoom() {
+      let n = 0;
+      for (const u of this.units) if (u.team === 0 && !u.summon && (!u.dead || u.down)) n++;
+      const a = CFG.ZOOM_N[0], b = CFG.ZOOM_N[1], f = Math.max(0, Math.min(1, (n - a) / (b - a)));
+      return Math.round((1 - (1 - CFG.ZOOM_SQUAD) * f) * 100) / 100;
+    }
+    // where the march view's middle sits, drawn back to zoom z, from the closest march view's: its lower edge stays the
+    // field's, so what it gains is road ahead and a strip of land either side
+    marchPan(z) { return CFG.H / 2 * (1 - 1 / z); }
+    // how far past the field's side edges the view reaches (now, or once it settles): foes coming in from a side start
+    // out beyond it, unseen, as those from the top start out above it (spawnTop)
+    spawnSide() { const z = Math.min(this.zoom, this.zoomWant); return Math.max(0, CFG.W / (2 * z) - CFG.W / 2); }
+    // The view follows the squad. On the march it keeps the column low on the screen, the road ahead above it, drawn
+    // back for a big squad (squadZoom; at a stop, stop: true, it comes in close again). In a fight it slides up the
+    // road to keep your soldiers in the middle (pan: how far its middle has moved from the closest march view's), and
+    // draws back further, as far as ZOOM_MIN, when they spread too wide or too deep to fit. It shows no empty ground
+    // below the field that nobody stands on. Only your own move it, never the enemy, and once the fight is over it
+    // settles back to the march view. How far the march view is drawn back is only reconsidered out of a fight, so a
+    // soldier falling never pulls the view in mid-battle.
+    updateCam(dt, stop) {
       // the opening shot: close on the squad as it steps off, held a moment, then easing out to the march view
       const it = this.intro;
       if (it) {
         it.t += dt;
         const f = Math.max(0, Math.min(1, (it.t - it.hold) / it.dur)), e = f * f * f * (f * (f * 6 - 15) + 10);
-        this.zoom = this.zoomWant = it.z0 + (1 - it.z0) * e; this.pan = this.panWant = it.p0 * (1 - e); this.zoomV = 0; this.panV = 0;
+        const zb = this.zoomBase = this.squadZoom(), pb = this.marchPan(zb);
+        this.zoom = this.zoomWant = it.z0 + (zb - it.z0) * e; this.pan = this.panWant = it.p0 + (pb - it.p0) * e; this.zoomV = 0; this.panV = 0;
         if (f >= 1) this.intro = null;
         return;
       }
       this.camT -= dt;
       if (this.camT <= 0) {
         this.camT = 0.2;
-        const mid = this.anchor.y - CFG.ANCHOR_SY + CFG.H / 2, bot0 = mid + CFG.H / 2, M = SHOT_M;
-        let z = 1, top = 1e9, bot = -1e9, side = 0;
+        if (!this.combat) this.zoomBase = stop ? 1 : this.squadZoom();
+        const zb = this.zoomBase, mid = this.anchor.y - CFG.ANCHOR_SY + CFG.H / 2, bot0 = mid + CFG.H / 2, M = SHOT_M;
+        let z = zb, top = 1e9, bot = -1e9, side = 0;
         if (this.combat) {
           const us = this.units;
           for (let i = 0; i < us.length; i++) {
@@ -256,12 +277,12 @@
             if (l > side) side = l;
             if (r > side) side = r;
           }
-          if (bot > top) z = Math.max(CFG.ZOOM_MIN, Math.min(1, CFG.H / (bot - top + 2 * M), CFG.W / (CFG.W + 2 * side)));
-          z = Math.floor(z * 50 + 1e-6) / 50;
+          const fit = bot > top ? Math.min(CFG.H / (bot - top + 2 * M), CFG.W / (CFG.W + 2 * side)) : zb;
+          if (fit < zb) z = Math.max(CFG.ZOOM_MIN, Math.floor(fit * 50 + 1e-6) / 50);
         }
         if (z > this.zoomWant) {                 // coming back in: only after the edges have been clear for a moment
           this.zoomHold += 0.2;
-          if (this.zoomHold < 1.4 || z - this.zoomWant < 0.04 && z < 1) z = this.zoomWant;
+          if (this.zoomHold < 1.4 || z - this.zoomWant < 0.04 && z < zb) z = this.zoomWant;
           else this.zoomHold = 1;
         } else this.zoomHold = 0;
         this.zoomWant = z;
@@ -270,7 +291,7 @@
           const c = Math.min((top + bot) / 2, Math.max(bot0, bot + M) - CFG.H / (2 * z)) - mid;
           this.panHold = 0;
           if (Math.abs(c - this.panWant) > 6) this.panWant = c;        // not after every shuffle of a foot
-        } else if ((this.panHold += 0.2) >= 1.2) this.panWant = 0;      // the fight is over: back to the march view
+        } else if ((this.panHold += 0.2) >= 1.2) this.panWant = this.marchPan(this.zoomWant);      // the fight is over: back to the march view
       }
       // The view glides: it eases into a move and out of it again (a damped spring carrying its own speed), so a
       // target that shifts in steps never shows as a jerk.
@@ -353,6 +374,7 @@
       u.baseMaxHp = d.hp * lvl * Math.max(0.2, 1 + m.hp) * hpMul;
       u.maxHp = u.baseMaxHp * (1 - u.scar);
       u.dmg = d.dmg * lvl * Math.max(0.2, 1 + m.dmg) * dmgMul;
+      if (u.team === 0 && host && (!u.summon || u.called)) { const bt = host.g('tithe'); if (bt) u.dmg += bt * u.maxHp; }      // a Blood Tithe: the more blood in a soldier, the harder its blows
       u.asMul = Math.max(0.3, 1 + m.as) * as2;
       u.armor = d.armor + m.armor;
       u.speed = d.speed * Math.max(0.3, 1 + m.speed) * spd2 * (u.spdBonus || 1);
@@ -441,7 +463,6 @@
     knock(t, nx, ny, force, src) {
       if (t.dead || t.leap || this.isImmune(t, 'knock')) return;
       if (src && src.m.knock) force *= 1 + src.m.knock;
-      if (t.team === 0) { force *= Math.max(0.2, 1 - this.host.g('knockRes')); }
       if (t.def.boss) force *= 0.25;
       const f = force / Math.pow(t.mass, 0.75);
       t.kx += nx * f; t.ky += ny * f;
@@ -579,14 +600,22 @@
           const H = this.host; let k;
           if ((k = H.g('preyDmg')) && (t.stun > 0 || t.root > 0 || t.slowT > 0 || t.fearT > 0)) mul *= 1 + k;
           if ((k = H.g('dotDmg')) && (t.burnT > 0 || t.poisT > 0)) mul *= 1 + k;      // a Witchfire Brand, an Ember Maul: on what already burns or festers
-          if ((k = H.g('few')) && this.fieldCount > this.ownCount) mul *= 1 + k;          // a Charm of the Few: outnumbered on the field
-          if ((k = H.g('freshDmg')) && t.hp >= t.maxHp) mul *= 1 + k;      // a Herald's Tabard: the first blow on a fresh enemy
-          if ((k = H.g('grudge')) && src.scar > 0) mul *= 1 + k * src.scar;
+          if ((k = H.g('freshDmg')) && t.hp >= t.maxHp) mul *= 1 + k;      // an Ambusher's Harpoon: the first blow on a fresh enemy
           if ((k = H.g('cornered')) && src.hp < src.maxHp * 0.5) mul *= 1 + k;
-          if ((k = H.g('miser'))) mul *= 1 + Math.min(0.2, k * Math.floor(H.run.gold / 25));       // a Miser's Strongbox: the fuller the purse, the harder they hit
+          if ((k = H.g('wanted')) && t.wanted) mul *= 1 + k;                // a Bounty Board, an Avenger's Dagger: whoever struck a soldier down
+          if ((k = H.g('grudge')) && src.grudge === t) mul *= 1 + k;       // a Grudge-Keeper's Tally: the last enemy that struck this soldier
+          if ((k = H.g('ambush')) && t.target && t.target !== src && t.target.team === 0 && !t.target.dead) mul *= 1 + k;      // a Highwayman's Map, a Stalker's Cloak: an enemy busy with another soldier
+          if ((k = H.g('pack'))) { const n = this.onTarget(src, t); if (n) mul *= 1 + k * Math.min(4, n); }      // Totem of the Pack: the others on the same enemy
+          if ((k = H.g('ramp')) && this.combat) mul *= 1 + k * Math.min(8, Math.floor(this.combatT / 4));      // a Miser's Strongbox: the longer the battle, the harder
+          if ((k = H.g('focus')) && o && (o.melee || o.proj)) {             // a Mercenary Contract: blow after blow on the same enemy
+            if (src.focusE === t) { if (src.focusN < 5) src.focusN++; } else { src.focusE = t; src.focusN = 0; }
+            mul *= 1 + k * src.focusN;
+          }
         }
+        let beat = false;
+        if (src.team === 0 && o && (o.melee || o.proj) && !o.crit && this.host.g('cadence')) { src.atkN++; if (src.atkN >= 4) { src.atkN = 0; beat = true; } }      // a Drill Whistle: every 4th attack
         if (o && o.crit) crit = true;
-        else if (src.crit > 0 && o && (o.melee || o.proj) && rand() < src.crit) { crit = true; mul *= 2 + (src.team === 0 ? this.host.g('critDmg') : 0); }
+        else if (o && (o.melee || o.proj) && (beat || (src.crit > 0 && rand() < src.crit))) { crit = true; mul *= 2 + (src.team === 0 ? this.host.g('critDmg') : 0); }
         amt *= mul;
       }
       let taken = 1;
@@ -602,7 +631,7 @@
           if (ar > 0) taken *= 100 / (100 + ar); else if (ar < 0) taken *= 1 - ar / 100;
         } else if (dtype !== 'pure' && t.ward > 0) taken *= 100 / (100 + t.ward);
       }
-      if (t.team === 0 && src && src.team === 1 && !this.joined) this.joined = true;
+      if (t.team === 0 && src && src.team === 1) { if (!this.joined) this.joined = true; if (this.kind !== 'dot') t.grudge = src; }
       amt *= taken;
       if (amt < 0.5) amt = 0.5;
       const dealt = amt, room = t.hp;
@@ -621,6 +650,7 @@
         if (o.melee || o.proj) {
           let ls = src.ls + (src.team === 0 ? this.bLs : 0);
           if (src.team === 0 && this.lastStand) ls += 0.15;
+          if (src.team === 0 && src.hp < src.maxHp * 0.5) ls += this.host.g('bloodlust');
           const cls = crit && src.team === 0 ? this.host.g('critLs') : 0;        // a Bloodletter's Chalice: a critical hit heals a share of itself, ranged or not
           if ((ls > 0 || cls > 0) && amt > 0 && !src.def.noHeal) { const h0 = src.hp; src.hp = Math.min(src.maxHp, src.hp + amt * (ls * (o.melee ? 1 : 0.5) + cls) * this.healMul(src)); if (src.team === 0 && src.hp > h0) this.mHeal(src, src.hp - h0); }
           if (o.melee && t.thorns > 0) this.damage(t, src, dealt * t.thorns, 'phys', { thorn: true });
@@ -642,6 +672,7 @@
         this.kill(t, src);
       } else if (t.team === 0) {
         if (!t.summon && !t.nearDeath && t.hp < t.maxHp * 0.15) { t.nearDeath = true; this.emit({ t: 'status', x: t.x, y: t.y, r: t.r, k: 'peril' }); }
+        if (!t.windUsed && t.hp < t.maxHp / 3 && (!t.summon || t.called) && this.host.g('secondWind')) { t.windUsed = true; this.emit({ t: 'cast', x: t.x, y: t.y, r: t.r, k: 'warcry', team: 0 }); }      // a Charm of Second Wind: its first breath in a battle (the speed itself: asEff)
       } else if (t.def.enrage && !t.enraged && t.hp < t.maxHp * t.def.enrage.at) {
         t.enraged = true; this.emit({ t: 'enrage', x: t.x, y: t.y, r: t.r });
       }
@@ -701,15 +732,20 @@
         }
         if (t.wave) t.wave.alive--;
         if (!t.summon) this.host.onEnemyKilled(t, src);
-      } else if (!t.summon) { this.fell(); this.host.onUnitLost(t, src); }
+      } else if (!t.summon) { this.fell(); this.markWanted(src); this.host.onUnitLost(t, src); }
       if (src && src.team === 0 && !src.dead && t.team === 1) { src.kills++; this.host.onKill(src, t); }
+      if (src && src.def.burst && !src.dead && src.team !== t.team && !this.bursting) {      // Midas Touch: what it slays bursts into gold (what that kills does not)
+        const b = src.def.burst; this.bursting = true;
+        this.blast(src, src.side, t.x, t.y, b.r, src.dmg * b.mul, 'phys', { kind: 'gold' });
+        this.bursting = false;
+      }
       this.emit({ t: 'death', x: t.x, y: t.y, r: t.r, team: t.team, c: d.color, boss: !!d.boss, tags: d.tags, s: d.shape, u: t, kb: t.kb || null });
     }
 
     // Struck down but not killed: out of this battle, back on their feet (scarred and injured) once it is won.
     knockDown(t, src) {
       t.dead = true; t.down = true; t.hp = 0; t.charge = null; t.leap = null; t.target = null; t.h = 0;
-      if (t.team === 0 && !t.summon) this.fell();
+      if (t.team === 0 && !t.summon) { this.fell(); this.markWanted(src); }
       t.kx = 0; t.ky = 0; t.guardT = 0;
       this.cleanse(t);
       t.scar = Math.min(CFG.SCAR_CAP, t.scar + CFG.DOWN_ADD * t.scarRate);
@@ -768,6 +804,8 @@
     attack(u, t) {
       const d = u.def;
       u.atkT = d.cd; u.anim = 0.34;
+      if (u.again) u.again = false;
+      else if (u.team === 0) { const k = this.host.g('twice'); if (k && rand() < k) { u.atkT = Math.min(d.cd, 0.14); u.again = true; } }      // a Jackal's Grin, a Twin-Headed Flail: strikes twice
       u.face = Math.atan2(t.y - u.y, t.x - u.x);
       if (d.proj) this.fire(u, t, d.proj, u.dmg, null);
       else this.melee(u, t, 1, null);
@@ -1007,16 +1045,28 @@
         if (u.dead) continue;
         u.idleT = 0;
         if (u.team !== 0) continue;
-        u.resUsed = false; u.rebirthUsed = false; u.nearDeath = false;
+        u.resUsed = false; u.rebirthUsed = false; u.nearDeath = false; u.grudge = null; u.windUsed = false; u.again = false; u.abAgain = 0;
         if (u.avN) { u.avN = 0; this.recalc(u); }
       }
+    }
+    // an enemy that has struck a soldier down: a Bounty Board (or an Avenger's Dagger) puts a price on its head
+    markWanted(src) {
+      if (!src || src.team !== 1 || src.dead || src.wanted || !this.host.g('wanted')) return;
+      src.wanted = true;
+      if (this.fxOn) this.emit({ t: 'ring', x: src.x, y: src.y, r: src.r + 16, c: '#ff4a3a', q: 1 });
+    }
+    // how many other soldiers are attacking the same enemy (Totem of the Pack)
+    onTarget(src, t) {
+      const al = this.teams[0]; let n = 0;
+      for (let i = 0; i < al.length; i++) { const v = al[i]; if (v !== src && v.target === t && v.team === 0 && !v.dead) n++; }
+      return n;
     }
 
     asEff(u) {
       let a = u.asMul * (1 + u.aAs);
       if (u.hasteT > 0) a *= u.hasteF;
       if (u.def.frenzy) a *= 1 + u.def.frenzy * (1 - u.hp / u.maxHp);
-      if (u.team === 0) { a *= 1 + this.bAs; if (this.lastStand) a *= 1.25; }
+      if (u.team === 0) { a *= 1 + this.bAs; if (this.lastStand) a *= 1.25; if (u.wind) a *= 1 + this.host.g('secondWind'); }      // a Charm of Second Wind
       if (u.enraged) a *= u.def.enrage.as;
       return a;
     }
@@ -1240,6 +1290,7 @@
       if (u.fearT > 0) u.fearT -= dt;
       if (u.silT > 0) u.silT -= dt;
       if (u.hasteT > 0) u.hasteT -= dt;
+      u.wind = this.combat && u.team === 0 && !u.down && u.hp < u.maxHp / 3 && (!u.summon || u.called) && this.host.g('secondWind') > 0;      // a Charm of Second Wind, while below a third
       if (u.mightT > 0) u.mightT -= dt;
       if (u.vulnT > 0) u.vulnT -= dt;
       if (u.tauntT > 0) u.tauntT -= dt;
@@ -1309,6 +1360,12 @@
           if (res) {
             u.abT[i] = res === 'reset' ? 0.7 : a.cd * u.acd * (0.9 + 0.2 * rand()); if (i === 0) u.abW = false;
             u.castA = 0.45;
+            if (u.team === 0 && (!u.summon || u.called)) {
+              const k = this.host.g('rally'); if (k) for (const v of this.units) if (v.team === 0 && !v.dead && (!v.summon || v.called)) this.haste(v, 1 + k, 3);      // a Herald's Tabard
+              const bit = 1 << i;      // a Royal Charter: now and then an ability comes round again at once (and that second use never brings a third)
+              if (u.abAgain & bit) u.abAgain &= ~bit;
+              else if (res !== 'reset') { const e = this.host.g('echo'); if (e && rand() < e) { u.abT[i] = Math.min(u.abT[i], 0.5); u.abAgain |= bit; } }
+            }
             if (this.fxOn && !a.quiet) this.emit({ t: 'cast', x: u.x, y: u.y, r: u.r, k: a.id, team: u.team, by: u.def.id });
             if (u.dead || u.charge || u.leap || u.chanT > 0) return;
           } else { u.abT[i] = 0.3 + rand() * 0.25; if (i === 0) u.abW = true; }      // ready, with nothing to use it on yet: looks again shortly (abW keeps its bar full meanwhile)

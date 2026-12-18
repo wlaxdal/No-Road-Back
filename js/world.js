@@ -10,6 +10,11 @@
     END_LEAD: 260,          // the last fight of a stage is sprung this far before its end
     GUARD_SHARE: 0.24,      // share of a stage's threat that waits at its end, led by a champion
     MIN_CALM: 5,          // after the field is cleared, nothing new is sprung for at least this long
+    // from the eighth land on (the second time round the lands) a battle's reserve comes in bigger lots, closer together,
+    // so a strong squad is not left waiting on one small lot after another (user, 2026-12-18; see reserve): how many
+    // foes a lot holds, when the first is due and how long after it the next (seconds), and the least time between two
+    // lots when the field is all but clear (1.6 before). frac, if set, is the share held back for the reserve instead.
+    RES_LATE: { frac: null, size: [3, 5], first: [2.5, 4.5], gap: [1.5, 3.5], next: 1 },
     SATCHEL: 12,            // cells in the backpack: each holds one kind of item
     STACK: Infinity,        // how many of one item fit in a cell: no limit, only the cells are counted
     START_CAP: 8, MAX_CAP: 18, ITEM_COST: 0.07,
@@ -113,9 +118,7 @@
     }
     canCarry(id) { const have = this.run.cons[id] || 0; return have > 0 ? have < BAL.STACK : this.bagCount() < this.bagCap; }
     addGold(n, x, y) {
-      // gold picked up on the field of a Perilous Road: a Highwayman's Map adds to it
-      const peril = x !== undefined && this.state === 'march' && this.leg && this.leg.road && this.leg.road.danger === 2 ? this.g('perilGold') : 0;
-      n = Math.round(n * (1 + this.g('gold') + peril));
+      n = Math.round(n);        // nothing adds to gold any more: what is found is what there is
       if (n <= 0) return 0;
       this.run.gold += n; this.run.goldEarned += n;
       if (x !== undefined) this.sim.emit({ t: 'coin', x, y, n });
@@ -128,7 +131,7 @@
       const room = have > 0 || this.bagCount() < this.bagCap ? Math.max(0, BAL.STACK - have) : 0, take = Math.min(n, room);
       if (take > 0) { this.run.cons[id] = have + take; this.syncSlots(); }
       if (take < n) {
-        const gold = this.addGold(Math.round(G.CONSUMABLES[id].price * 0.35 * (n - take) / (1 + this.g('gold'))));
+        const gold = this.addGold(Math.round(G.CONSUMABLES[id].price * 0.35 * (n - take)));
         if (!quiet) this.toast('Backpack full: ' + G.CONSUMABLES[id].name + ' sold, +' + gold + ' gold', 'gold');
       }
       return take;
@@ -219,8 +222,9 @@
       if (i >= 0) ro.splice(i, 1);
       this.updateFrontRow();
     }
-    // a soldier sold at a stop fetches a quarter of what it cost to hire (a sellsword, who leaves anyway, nothing)
-    sellPrice(u) { return u.temp ? 0 : Math.round((u.def.cost || 20) * 0.25); }
+    // a soldier sold at a stop fetches half of what it was hired for; one who came without pay (the first company, a lord's gift, a
+    // prize, or one hired before pay was kept), half of its kind's price. A sellsword, who leaves anyway, fetches nothing.
+    sellPrice(u) { return u.temp ? 0 : Math.round((u.paid > 0 ? u.paid : (u.def.cost || 20)) * 0.5); }
     dismiss(u) {
       if (this.run.roster.length <= 1) return false;
       const p = this.sellPrice(u);
@@ -380,13 +384,14 @@
     // that comes on in ones, twos and threes from the top and the sides. The reserve is paced by the fight itself
     // (see update): the next lot is due after a few seconds, waits if the field is still as full as it was at the
     // start, and comes at once when few foes are left - so someone is always on the way until the reserve is spent.
+    // From the eighth land on its lots are bigger and closer together (BAL.RES_LATE).
     reserve(leg, w) {
-      const rng = this.run.rng, pend = [];
+      const rng = this.run.rng, pend = [], late = this.run.cycle > 0 ? BAL.RES_LATE : null;
       const from = () => rng.pick(['left', 'right', 'top', 'top']);
       for (const g of w.groups) {
         if (g.delay > 4.5) { for (const s of g.units) pend.push(s); g.units = []; continue; }      // latecomers and flankers
         const can = g.units.filter(s => !s.boss && !s.champ);
-        const frac = leg.n < 1 ? rng.range(0.1, 0.3) : rng.chance(0.1) ? 0.15 : rng.range(0.32, 0.52);
+        const frac = leg.n < 1 ? rng.range(0.1, 0.3) : late && late.frac ? rng.range(late.frac[0], late.frac[1]) : rng.chance(0.1) ? 0.15 : rng.range(0.32, 0.52);
         const k = Math.min(Math.round(can.length * frac), Math.max(0, g.units.length - 3));
         for (let i = 0; i < k; i++) { const s = can.splice(rng.int(0, can.length - 1), 1)[0]; g.units.splice(g.units.indexOf(s), 1); pend.push(s); }
       }
@@ -395,6 +400,16 @@
       for (const g of w.groups) w.open += g.units.length;
       if (!w.open && pend.length) { w.groups.push({ delay: 0, side: from(), units: pend.splice(0, Math.min(pend.length, 3)) }); w.open = w.groups[0].units.length; }
       for (let i = pend.length - 1; i > 0; i--) { const j = rng.int(0, i), t = pend[i]; pend[i] = pend[j]; pend[j] = t; }
+      if (late) {
+        let t = rng.range(late.first[0], late.first[1]);
+        while (pend.length) {
+          let size = Math.min(pend.length, rng.int(late.size[0], late.size[1]));
+          if (pend.length - size > 0 && pend.length - size < late.size[0]) size = pend.length;      // no lot of one or two left trailing behind
+          w.groups.push({ delay: t, side: from(), units: pend.splice(0, size), strag: true });
+          t += rng.range(late.gap[0], late.gap[1]);
+        }
+        return;
+      }
       let t = rng.range(4, 8);
       while (pend.length) {
         const r = rng.next(), size = Math.min(pend.length, r < 0.45 ? 1 : r < 0.8 ? 2 : 3);
@@ -469,7 +484,7 @@
             x = U.clamp(cx + (k - (m - 1) / 2) * sp + rng.range(-6, 6), 20 + d.r, CFG.W - 20 - d.r);
             y = sim.spawnTop() - 130 - r * 69 - rng.range(0, 20) - Math.floor(k / 18) * 45;      // rows as far apart as the bodies are big
           } else {
-            const off = 30 + d.r + r * 66 + rng.range(0, 18);      // wholly off the field, however big
+            const off = Math.max(30 + d.r + r * 66 + rng.range(0, 18), sim.spawnSide() + d.r + 14 + r * 66);      // wholly off the field and out of sight, however big
             x = g.side === 'left' ? -off : CFG.W + off;
             y = cy + (k - (m - 1) / 2) * sp + rng.range(-6, 6);
           }
@@ -492,7 +507,7 @@
         const type = types[i % types.length];
         let x, y;
         if (side === 'top') { x = rng.range(160, CFG.W - 160); y = sim.spawnTop() - 110 - rng.range(0, 60); }
-        else { const off = ((G.ENEMIES[type] || { r: 30 }).r) + 20 + rng.range(0, 50); x = side === 'left' ? -off : CFG.W + off; y = an.y + rng.range(-260, 40); }
+        else { const r = (G.ENEMIES[type] || { r: 30 }).r, off = Math.max(r + 20 + rng.range(0, 50), sim.spawnSide() + r + 14); x = side === 'left' ? -off : CFG.W + off; y = an.y + rng.range(-260, 40); }
         const u = sim.spawnEnemy(type, x, y, { hpMul: leg.hpMul, dmgMul: leg.dmgMul, wave: src.wave, grp, summon: true });
         u.goldVal = 0;
       }
@@ -527,14 +542,10 @@
       return false;                        // nothing cheats death any more
     }
     onAfflict(u, id) { this.toast(u.name + ': ' + G.AFFLICTIONS[id].name, 'bad'); }
-    onKill(src, t) {
-      const kh = this.g('killHaste');
-      if (kh && src && src.team === 0 && (!src.summon || src.called) && !src.dead) this.sim.haste(src, 1 + kh, 4);
-    }
+    onKill(src, t) { }                     // a soldier's kill: nothing acts on it now (the sim still calls it)
     onEnemyKilled(e, killer) {
       const run = this.run, rng = G.rng, d = e.def;
       run.kills++;
-      const bounty = this.g('bounty') ? 2 : 1;
       if (d.boss || e.champ) {
         // a Chronicler's Quill writes down every champion and lord slain while it is carried
         let quill = false;
@@ -542,10 +553,10 @@
         if (quill) this.refreshRelics();
       }
       if (d.boss) {
-        this.addGold((80 + 30 * run.biome) * bounty, e.x, e.y);
+        this.addGold(80 + 30 * run.biome, e.x, e.y);
       } else if (e.champ) {
         run.champs++;
-        this.addGold(((e.goldVal || 0) + 14 + 2 * this.leg.n) * bounty, e.x, e.y);
+        this.addGold((e.goldVal || 0) + 14 + 2 * this.leg.n, e.x, e.y);
         if (e.wave && e.wave.bounty) this.addGold(40 + 8 * this.leg.n, e.x, e.y);
       } else {
         if (e.goldVal > 0 && rng.next() < 0.55) this.addGold(e.goldVal / 0.55, e.x, e.y);
@@ -574,13 +585,6 @@
     }
     onWaveCleared(w) {
       if (w.ambient) return;
-      const run = this.run;
-      let inc = 0, qm = 0;
-      for (const u of run.roster) {
-        if (u.dead) continue;
-        if (u.def.income && qm < 3) { inc += u.def.income; qm++; }
-      }
-      if (inc) this.addGold(inc, this.sim.anchor.x, this.sim.anchor.y + 40);
       this.fire('wavecleared', w);
     }
 
@@ -620,7 +624,7 @@
             if (g.spawned) continue;
             let go = g.delay <= 0 || !g.strag ? w.t >= g.delay : false;
             if (!go && g.strag && w.t >= w.next) go = ec === 0 ? w.t > 1 : ec <= low ? w.t > 1.5 : w.t >= g.delay && ec < full;
-            if (go) { if (g.strag) w.next = w.t + 1.6; this.spawnGroup(w, g); } else all = false;
+            if (go) { if (g.strag) w.next = w.t + (run.cycle > 0 && BAL.RES_LATE ? BAL.RES_LATE.next : 1.6); this.spawnGroup(w, g); } else all = false;
           }
           if (all) { w.spawned = true; if (w.alive <= 0) { w.cleared = true; } }
           else { allSpawned = false; pending = true; }

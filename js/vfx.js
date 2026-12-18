@@ -19,7 +19,7 @@
   const BOOM = {
     fire: ['fire', '#ffd060', '#ff8a30', '40,32,30', '#1e1612'], blast: ['fire', '#fff0b0', '#ffc060', '70,64,60', '#221c18'], meteor: ['fire', '#ffe080', '#ff5a1e', '40,30,28', '#160e0a'], vent: ['fire', '#ffd060', '#ff6a1e', '50,36,30', '#1a100c'],
     slam: ['slam', '#e8dcc0', '#d8c8a0', '150,134,110', '#3a3024'], frost: ['frost', '#ffffff', '#a8e4ff', '220,238,250', '#cfeaf8'], blizzard: ['frost', '#ffffff', '#c8ecff', '225,240,252', '#d8eefa'],
-    roots: ['roots', '#b8e080', '#7fbf50', '90,120,60', '#34481e'], holy: ['holy', '#ffffff', '#fff0a0', '255,246,200', null], grave: ['grave', '#c8c8d8', '#9a9ab0', '60,60,72', '#1e1e26'],
+    roots: ['roots', '#b8e080', '#7fbf50', '90,120,60', '#34481e'], holy: ['holy', '#ffffff', '#fff0a0', '255,246,200', null], gold: ['holy', '#fff6c8', '#ffc83c', '255,214,110', null], grave: ['grave', '#c8c8d8', '#9a9ab0', '60,60,72', '#1e1e26'],
     vortex: ['void', '#e0c0ff', '#a060e0', '70,30,110', '#1c0c2c'], rift: ['void', '#e0c0ff', '#8a40d0', '60,20,100', '#180828'], acid: ['splash', '#e8ff90', '#b8e040', '150,200,60', '#4a5a14'],
     gas: ['splash', '#d8f080', '#a8c850', '150,185,60', null], web: ['web', '#ffffff', '#e8e8f0', '230,230,240', null], time: ['time', '#d8fffa', '#7fe6dc', '120,230,220', null],
     // the six lands that strike with their own things: spores, grass fire, old wards, sinkholes, lightning, glamours
@@ -255,13 +255,15 @@
     fear: ['#c890ff', function (c) { c.fillStyle = '#d8b0ff'; c.fillRect(-0.9, -4.2, 1.8, 5.2); c.beginPath(); c.arc(0, 3.2, 1.2, 0, TAU); c.fill(); }],
     sil: ['#d0d0d0', function (c) { c.strokeStyle = '#e0e0e0'; c.lineWidth = 1.3; c.beginPath(); c.arc(0, 0, 3, 0.5, Math.PI - 0.5); c.moveTo(-3.4, -3.4); c.lineTo(3.4, 3.4); c.stroke(); }],
     vuln: ['#ff6a5a', function (c) { c.fillStyle = '#ff6a5a'; c.beginPath(); c.moveTo(-3.4, -3.6); c.lineTo(3.4, -3.6); c.lineTo(3.4, 0.4); c.quadraticCurveTo(2.6, 3.4, 0, 4.4); c.quadraticCurveTo(-2.6, 3.4, -3.4, 0.4); c.closePath(); c.fill(); c.strokeStyle = '#2a0a08'; c.lineWidth = 1.1; c.beginPath(); c.moveTo(0.8, -3.6); c.lineTo(-0.9, -0.6); c.lineTo(0.9, 0.6); c.lineTo(-0.5, 4); c.stroke(); }],
-    charm: ['#ff8ac0', function (c) { c.fillStyle = '#ff8ac0'; c.beginPath(); c.moveTo(0, 4); c.bezierCurveTo(-6, -0.5, -3, -5, 0, -1.6); c.bezierCurveTo(3, -5, 6, -0.5, 0, 4); c.fill(); }]
+    charm: ['#ff8ac0', function (c) { c.fillStyle = '#ff8ac0'; c.beginPath(); c.moveTo(0, 4); c.bezierCurveTo(-6, -0.5, -3, -5, 0, -1.6); c.bezierCurveTo(3, -5, 6, -0.5, 0, 4); c.fill(); }],
+    // a price on its head (a Bounty Board): crosshairs
+    wanted: ['#ff4a3a', function (c) { c.strokeStyle = '#ff5a48'; c.lineWidth = 1.3; c.beginPath(); c.arc(0, 0, 3, 0, TAU); c.moveTo(0, -4.6); c.lineTo(0, -1.6); c.moveTo(0, 1.6); c.lineTo(0, 4.6); c.moveTo(-4.6, 0); c.lineTo(-1.6, 0); c.moveTo(1.6, 0); c.lineTo(4.6, 0); c.stroke(); }]
   };
   const ST = [];
   function status(ctx, u, x, y, t) {
     ST.length = 0;
     if (u.stun > 0) ST.push('stun'); if (u.root > 0) ST.push('root'); if (u.burnT > 0) ST.push('burn'); if (u.poisT > 0) ST.push('pois');
-    if (u.slowT > 0) ST.push('slow'); if (u.fearT > 0) ST.push('fear'); if (u.silT > 0) ST.push('sil'); if (u.vulnT > 0) ST.push('vuln'); if (u.charmT > 0) ST.push('charm');
+    if (u.slowT > 0) ST.push('slow'); if (u.fearT > 0) ST.push('fear'); if (u.silT > 0) ST.push('sil'); if (u.vulnT > 0) ST.push('vuln'); if (u.charmT > 0) ST.push('charm'); if (u.wanted) ST.push('wanted');
     const n = Math.min(ST.length, 5); if (!n) return;
     const sp = 9, x0 = x - (n - 1) * sp / 2;
     for (let i = 0; i < n; i++) {

@@ -93,7 +93,7 @@
   // while paused at a stop: units drift to their places so formation edits are visible
   P.settle = function (dt) {
     const sim = this.sim, p = {};
-    sim.updateCam(dt);           // the view keeps easing back to the stop (it may have followed a fight far up the road)
+    sim.updateCam(dt, true);     // the view keeps easing back to the stop (it may have followed a fight far up the road, or been drawn back for a big squad)
     for (const u of sim.units) {
       if (u.dead || u.team !== 0) continue;
       let gx, gy;
@@ -168,22 +168,23 @@
     }));
   };
 
-  // how often each rarity (1-6) comes up n roads north, for soldiers for hire (summons go by land: CALL_TIERS)
-  P.tierWeights = function (n) {
-    return [0, Math.max(8, 70 - 3 * n), Math.min(40, 24 + n * 0.8), Math.min(36, 1 + n * 1.7), n < 8 ? 0 : Math.min(24, (n - 7) * 1.5), n < 15 ? 0 : Math.min(11, (n - 14) * 0.6), this.run.cycle >= 1 ? 5 + 3 * this.run.cycle : 0];
-  };
-  // soldiers for hire: rarer the farther north (with a Royal Charter, as if six roads farther still)
+  // the rarities (1-6) of the soldiers for hire in each land, the first land first, any of them at even odds (as the user
+  // set them out, 2026-12-18): Common and Uncommon, then a Rare among them, then Uncommon and Rare, Rare and Epic, a
+  // Legendary among those, Epic and Legendary, Legendary alone, and from the eighth land (the second cycle) on, Legendary
+  // and Ancient. Summons go by land too (CALL_TIERS).
+  G.HIRE_TIERS = [[1, 2], [1, 2, 3], [2, 3], [3, 4], [3, 4, 5], [4, 5], [5], [5, 6]];
+  P.hireTiers = function () { const T = G.HIRE_TIERS; return T[Math.max(0, Math.min(T.length - 1, this.run.biome || 0))]; };
+  // soldiers for hire, at the trading post and the campsite: of the land's rarities (run.biome: lords slain)
   P.rollOffers = function (k) {
-    const rng = this.run.rng, n = this.run.legsDone + (this.hasRelic('royal_charter') ? 6 : 0);
-    const tw = this.tierWeights(n);      // the Ancients answer only from the second cycle of lands
+    const rng = this.run.rng, tiers = this.hireTiers();
     const out = [];
     for (let i = 0; i < k; i++) {
-      const tier = rng.weighted([1, 2, 3, 4, 5, 6], t => tw[t]);
+      const tier = rng.pick(tiers);
       let ids = G.RECRUITABLE.filter(id => G.UNITS[id].tier === tier && !out.some(o => o.unit === id));
       if (!ids.length) ids = G.RECRUITABLE.filter(id => G.UNITS[id].tier === tier);
       const id = rng.pick(ids);
       const level = 1;
-      const price = Math.round(G.UNITS[id].cost * rng.range(0.9, 1.1) * Math.max(0.4, 1 + this.g('recruitCost')));
+      const price = Math.round(G.UNITS[id].cost * rng.range(0.9, 1.1));
       out.push({ unit: id, level, price, sold: false });
     }
     return out;
@@ -191,7 +192,7 @@
   // a shelf of items for sale: one per entry of kinds ('battle' | 'camp' | null), never the same thing twice
   P.rollCons = function (kinds, mul, stock, pool, cat) {
     const rng = this.run.rng, out = [];
-    const disc = Math.max(0.5, 1 + this.g('consCost')) * G.BAL.itemCost(this.run.legsDone);    // dearer the farther north
+    const disc = G.BAL.itemCost(this.run.legsDone);    // dearer the farther north
     for (let i = 0; i < kinds.length; i++) {
       let id, guard = 0;
       do { id = pool ? rng.pick(pool) : this.randomCons(rng, kinds[i], cat); } while (out.some(o => o.id === id) && guard++ < 30);
@@ -302,14 +303,14 @@
     calls.push(o.id); paid.push(o.price);
     return true;
   };
-  // At a stop a token can be sold for a quarter of what it cost, as a soldier fetches a quarter of its price (one from
-  // before prices were kept: a quarter of its rarity's price)
+  // At a stop a token can be sold for half of what it cost, as a soldier fetches half of what it was hired for (one from
+  // before prices were kept: half of its rarity's price)
   P.callSellPrice = function (i) {
     const run = this.run, id = run.calls && run.calls[i], d = id && G.UNITS[id];
     if (!d) return 0;
     let paid = (run.callPaid || [])[i];
     if (!(paid > 0)) paid = G.CALL_PRICE[d.tier] || 0;
-    return Math.round(paid * 0.25);
+    return Math.round(paid * 0.5);
   };
   P.sellCall = function (i) {
     const run = this.run;
@@ -360,7 +361,7 @@
     if (this.headcount() >= this.cap) return 'full';
     if (run.gold < o.price) return 'gold';
     run.gold -= o.price; o.sold = true;
-    this.addRecruit(o.unit, 1, false, null);
+    this.addRecruit(o.unit, 1, false, { paid: o.price });
     return true;
   };
   // the few who wait at every stop: hiring on the road costs more than it did at a mustering post
@@ -559,7 +560,7 @@
   };
   // the kit's price on a shop's rug (see rollCons and shopCons), without the haggling, and 15% off that
   P.restoreCost = function () {
-    return Math.max(5, Math.round(G.CONSUMABLES.kit.price * 0.85 * 0.85 * Math.max(0.5, 1 + this.g('consCost')) * G.BAL.itemCost(this.run.legsDone)));
+    return Math.max(5, Math.round(G.CONSUMABLES.kit.price * 0.85 * 0.85 * G.BAL.itemCost(this.run.legsDone)));
   };
   // whether one can be taken: true, or why not
   P.holyCan = function (poi, k) {
@@ -635,13 +636,6 @@
   };
   P.relicMatured = function (r) {
     const d = G.RELICS[r.id];
-    if (r.id === 'dwarven_vault') {        // it opens: 2.5 times what was paid for it (or what it would have cost), and then it is empty
-      const run = this.run, amt = Math.round(2.5 * (r.paid || this.relicBase(Math.max(0, run.legsDone - d.timer))));
-      run.gold += amt; run.goldEarned += amt; r.spent = true;
-      this.toast('Dwarven Vault opens: +' + amt + ' gold', 'gold');
-      this.fire('payout', { amt: amt, from: 'relic:dwarven_vault' });
-      return;
-    }
     this.toast(d.name + ': fulfilled', 'gold');
     if (d.kind === 'pact') this.fire('pactdone', r);
     if (r.id === 'pact_hunted') this.panels.push(this.makeReward('The Chains Fall', 'You have carried the weight long enough. Claim your prize.', this.randomRelic(null, 3).map(id => ({ kind: 'relic', id }))));
@@ -650,7 +644,7 @@
     const run = this.run, leg = this.leg, sim = this.sim, rng = run.rng;
     sim.marchOn = false; sim.zones.length = 0; sim.projs.length = 0; sim.beams.length = 0;
     sim.clearBoons(); sim.combat = false; sim.reserves = false; sim.joined = false; sim.vel = 0;
-    sim.panWant = 0; sim.zoomWant = 1; sim.panHold = 0; sim.zoomHold = 0;      // the stop is framed at once, wherever the last fight drew the view
+    sim.panWant = 0; sim.zoomWant = 1; sim.zoomBase = 1; sim.panHold = 0; sim.zoomHold = 0;      // the stop is framed close at once, wherever the last fight drew the view
     sim.reviveDowned();
     // would-be soldiers wait at the trading post and the campsite (G.HIRES)
     const shop = !leg.skirmish && !leg.isBoss && !!leg.road && !!G.HIRES[leg.road.poi];
@@ -672,7 +666,6 @@
     sim.units = sim.units.filter(u => !u.dead);
     for (const u of run.roster) if (!u.temp) u.legs = (u.legs || 0) + 1;        // another stage marched under the banner
     for (const r of run.relics) { r.c = (r.c || 0) + 1; const d = G.RELICS[r.id]; if (d.timer && r.c === d.timer) this.relicMatured(r); }
-    if (run.relics.some(r => r.spent)) run.relics = run.relics.filter(r => !r.spent);       // an opened vault is gone
     for (const k in run.mods) if (run.mods[k] > 0) run.mods[k]--;
     if (run.mods.escortPay && !(run.mods.escort > 0)) { const got = this.addGold(run.mods.escortPay); this.toast('Escort paid: +' + got + ' gold', 'gold'); run.mods.escortPay = 0; }
     for (const u of run.roster.slice()) {
@@ -764,7 +757,7 @@
 
   // ================================================================ save / load
   G.SAVE_V = 12;
-  function packUnit(u) { return { type: u.def.id, name: u.name, level: u.level, xp: u.xp, scar: u.scar, affl: u.affl, slot: u.slot, forge: u.forge, grown: u.grown, legs: u.legs || 0, kills: u.kills, mt: u.mt ? u.mt.r : null, temp: !!u.temp }; }
+  function packUnit(u) { return { type: u.def.id, name: u.name, level: u.level, xp: u.xp, scar: u.scar, affl: u.affl, slot: u.slot, forge: u.forge, grown: u.grown, legs: u.legs || 0, kills: u.kills, paid: u.paid || 0, mt: u.mt ? u.mt.r : null, temp: !!u.temp }; }
   P.serialize = function () {
     const run = this.run, o = {};
     for (const k in run) if (k !== 'rng' && k !== 'roster') o[k] = run[k];
@@ -781,7 +774,6 @@
   P.restore = function (s) {
     const run = this.run = Object.assign({}, s.run);
     run.relics = (run.relics || []).filter(r => G.RELICS[r.id]);          // relics retired since the save was made...
-    for (const r of run.relics) if (r.id === 'dwarven_vault' && r.c >= G.RELICS[r.id].timer) r.c = G.RELICS[r.id].timer - 1;   // a vault from when it paid interest opens at the next stop
     run.rng = new U.RNG(1); run.rng.s = s.rs;
     G.rng = new U.RNG(1); G.rng.s = s.cs;
     run.roster = [];

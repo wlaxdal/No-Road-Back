@@ -249,7 +249,6 @@
             if (ff < 0.4 && isFront) s *= 1.7;
             if (ff > 0.6 && !isFront) s *= 1.5;
             if (d.role === 'support' && heal < 1 + ro.length / 8) s *= 1.5;
-            if (d.income && run.legsDone > 8) s *= 0.4;
           }
           if (s > bs) { bs = s; bi = i; }
         });

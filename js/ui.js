@@ -72,7 +72,7 @@
   // a summons: what it is (which of the six kinds; its rarity is only its colour), its figures and its skills, and what it does
   function callSub(d) { return 'Summons &middot; ' + G.SUM_ROLE[d.sum].name; }
   function callCard(d) { return '<h4>' + d.name + '</h4><div class="k" style="color:' + TC(d.tier) + '">' + callSub(d) + '</div><div class="s">' + defStats(d, 1) + '</div>' + abilTags(d) + '<p>' + (d.adesc || d.desc) + '</p>'; }
-  const CALL_USE = '<div class="ta"><em>In battle, click its slot or drag it onto the field. Departs when the battle ends.</em></div>';
+  const CALL_USE = '<div class="ta"><em>In battle, drag it onto the field. Departs when the battle ends.</em></div>';
   // extra: the Sell button, when the token is picked at a stop
   function callTip(d, extra) { return '<h4>' + ic(d, 34) + d.name + '</h4><div class="tsub" style="color:' + TC(d.tier) + '">' + callSub(d) + '</div>' + (extra ? '<div class="trow end">' + extra + '</div>' : '') + '<div class="cstat">' + defStats(d, 1) + '</div>' + abilTags(d) + '<div class="ta">' + (d.adesc || d.desc) + '</div>'; }
   // a spear, a halberd or another long arm strikes from behind the first rank: said on the soldier's card in the field and
@@ -144,7 +144,7 @@
     if (d.frenzy) t.push(['Frenzy', 'faster the more it is hurt (up to +' + pct(d.frenzy) + ')']);
     if (d.pack) t.push(['Shoulder to shoulder', '+' + pct(d.pack.per) + ' attack damage per other soldier (max +' + pct(d.pack.max) + ')']);
     if (d.avenge) t.push(['Take up the sword', '+' + pct(d.avenge.dmg) + ' attack damage, +' + pct(d.avenge.as) + ' attack speed per ally fallen this battle' + (u.avN ? ' (now ' + u.avN + '/' + d.avenge.max + ')' : ' (max ' + d.avenge.max + ')')]);
-    if (d.income) t.push(['Requisition', '+' + d.income + ' gold after each battle']);
+    if (d.burst) t.push(['Midas Touch', 'what it slays bursts, hurting those around it for ' + pct(d.burst.mul) + ' of its attack damage']);
     if (d.grow) t.push(['Promising', 'becomes a ' + G.UNITS[d.grow.into].name + ' after ' + d.grow.legs + ' roads' + (u.team === 0 && !u.summon ? ' (' + Math.max(0, d.grow.legs - u.grown) + ' left)' : '')]);
     if (d.resurrect) t.push(['Intercession', 'once a battle, saves a dying ally']);
     if (d.rebirth) t.push(['Rebirth', 'once a battle, rises again in flame']);
@@ -501,7 +501,7 @@
       const g = this.g, ui = this.R.ui, was = this.form;
       if (u && (!g.run || g.state === 'over' || g.state === 'menu')) u = null;
       this.sel = u || null; ui.sel = this.sel; ui.hover = null; ui.drag = null; this.held = null; this.selH = null; this.sellAsk = null;
-      if (this.callSel != null) { this.callSel = null; this.callSig = null; }      // and a summons token picked at a stop is let go
+      if (this.callSel != null) { this.callSel = null; this.callSig = null; }      // and a picked summons token is let go
       const form = !!u && !noPause && !this.auto && this.canForm() && (g.state === 'march' || this.movable(u));
       this.form = form; ui.form = form && this.movable(u);      // no banner: the posts light up; a drop, Esc or a click anywhere else lets the soldier go
       if (g.state === 'poi') {
@@ -545,7 +545,7 @@
       this.select(null); this.showTip(null);
       g.save(); this.refreshOverlay();
     }
-    // the card of a token picked at a stop, as its card shows anywhere, with Sell
+    // the card of a picked token, as its card shows anywhere, with Sell at a stop
     callCard(i) { const id = (this.g.run.calls || [])[i], d = id && G.UNITS[id]; return d ? callTip(d, this.sellCallHtml(i)) + CALL_USE : ''; }
     sellClick(id, el) {
       const g = this.g, u = this.findUnit(id);
@@ -564,9 +564,9 @@
       let u = this.sel;
       if (u && ((u.dead && !u.down) || (u.team === 0 && !u.summon && g.run.roster.indexOf(u) < 0))) { this.select(null); return; }
       if (this.form && !this.canForm()) { this.form = false; ui.form = false; }
-      // a summons token picked at a stop (callSel: its slot), while it is still there and the column still stopped
+      // a picked summons token (callSel: its slot), on the road or at a stop, while it is still there
       let cs = this.callSel;
-      if (cs != null && (g.state !== 'poi' || !g.run || !(g.run.calls || [])[cs])) { cs = this.callSel = null; this.callSig = null; }
+      if (cs != null && (!g.run || g.state === 'over' || g.state === 'menu' || !(g.run.calls || [])[cs])) { cs = this.callSel = null; this.callSig = null; }
       // under a finger one of your own shows its card beside the squad list, where a tap on its portrait shows it (a token
       // picked, its card the same way); only a foe has the card at the foot of the field
       const pin = u && G.touch && u.team === 0 && !u.summon ? 'unit:' + u.id : cs != null && G.touch ? 'call:' + cs : null;
