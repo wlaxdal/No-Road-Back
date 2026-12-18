@@ -21,7 +21,8 @@
     gold: function (n) { return BAL.G0 + BAL.G1 * n; },                   // expected gold dropped over stage n
     maxUnits: function (n) { return Math.min(130, 36 + n * 3); },         // body-count cap per leg (excess budget makes each enemy tougher)
     QUICK_MARCH: 2.6, MUSTER: 4, MUSTER_COST: 1.3,              // soldiers offered for hire at every stop
-    DANGER: [0.8, 1.0, 1.3], DANGER_GOLD: [0.85, 1.0, 1.25],
+    DANGER: [0.6, 1.0, 1.3], DANGER_GOLD: [0.85, 1.0, 1.25],      // a road's strength and gold by its danger (quiet, average, perilous)...
+    DANGER_CAP: [0.85, 1, 1],       // ...and its share of the most enemies a road holds (maxUnits): a quiet road holds fewer
     BOSS_SHARE: 0.42,       // a boss is worth this share of its leg's whole threat budget...
     BOSS_HP: 2.1,          // ...skewed towards toughness, so the fight lasts
     BOSS_ESCORT: 0.1, BOSS_LEAD: [0.14, 0.18],
@@ -37,7 +38,6 @@
     night: { name: 'Night March', desc: 'The road is marched in the dark.' },
     fog: { name: 'Fogbound', desc: 'The road is marched in fog.' },
     horde: { name: 'Teeming', desc: 'Swarms of lesser foes.' },
-    giants: { name: 'Big Game', desc: 'Fewer enemies, but every warband is led by a champion.' },
   };
   const DANGER_NAME = ['Quiet Road', 'Average Road', 'Perilous Road'];
 
@@ -285,7 +285,7 @@
       let avg = 0, ws = 0;
       for (const d of pool) { const wt = Math.pow(d.cost, -0.85); avg += d.cost * wt; ws += wt; }
       avg /= ws;
-      const r = Math.max(1, B / (BAL.maxUnits(leg.n) * avg));
+      const r = Math.max(1, B / (BAL.maxUnits(leg.n) * (BAL.DANGER_CAP[leg.road.danger] || 1) * avg));
       const cyc = 1 + 0.35 * this.run.cycle;
       leg.hpMul = BAL.hpMul(leg.n) * Math.pow(r, 1.1) * cyc;
       leg.dmgMul = BAL.dmgMul(leg.n) * Math.pow(r, 0.9) * (1 + 0.15 * this.run.cycle);
@@ -319,11 +319,11 @@
         bw.boss = true; bw.last = true;
         leg.waves.push(bw);
       } else {
-        const giants = road.mod === 'giants';
-        // the guardian of the stage: a champion and their following
-        const gw = this.makeWave(leg, 'elite', Bu * BAL.GUARD_SHARE, endAt);
-        gw.last = true; gw.guard = true;
-        let left = Bu * (1 - BAL.GUARD_SHARE) * (giants ? 0.8 : 1);
+        // the guardian of the stage: a champion and their following. A quiet road has none: its last fight is a plain warband
+        const quiet = road.danger === 0;
+        const gw = this.makeWave(leg, quiet ? 'warband' : 'elite', Bu * BAL.GUARD_SHARE, endAt);
+        gw.last = true; gw.guard = !quiet;
+        let left = Bu * (1 - BAL.GUARD_SHARE);
         let count = 2 + (n >= 4 && rng.chance(0.45) ? 1 : 0);      // fewer, longer battles: what a third warband would have been is in their reserves
         const shares = [];
         let tot = 0;
@@ -341,7 +341,6 @@
           let type;
           if (road.mod === 'ambush') type = rng.chance(0.5) && n >= 1 ? 'pincer' : 'pack';
           else if (road.mod === 'horde') type = rng.chance(0.7) ? 'horde' : 'warband';
-          else if (giants) type = 'elite';
           else {
             const opts = [['warband', 36], ['pack', road.mod === 'narrow' ? 0 : 18], ['pincer', road.mod === 'narrow' || n < 2 ? 0 : 12], ['horde', 12], ['heavies', has('heavy') ? 9 : 0], ['artillery', has('ranged') && n >= 1 ? 8 : 0]];
             type = rng.weighted(opts, o => o[1])[0];
@@ -350,7 +349,7 @@
           if (type === 'warband') gotWarband = true;
           const at = ats[i];
           const b = left * shares[i] / tot;
-          const late = n < 1 || giants ? 0 : rng.int(0, 2);
+          const late = n < 1 ? 0 : rng.int(0, 2);
           const w = this.makeWave(leg, type, b * (1 - 0.14 * late), at);
           for (let k = 0; k < late; k++) {
             const us = this.pickUnits(pool, ['flank', 'swarm', 'line'], b * 0.14, []);
@@ -358,7 +357,7 @@
           }
           leg.waves.push(w);
         }
-        if (wantElite && !giants) leg.waves.push(this.makeWave(leg, 'elite', Bu * 0.26, rng.range(L * 0.1, Math.max(L * 0.11, endAt - 250))));
+        if (wantElite) leg.waves.push(this.makeWave(leg, 'elite', Bu * 0.26, rng.range(L * 0.1, Math.max(L * 0.11, endAt - 250))));
         leg.waves.push(gw);
       }
       if (road.mod === 'ambush') for (const w of leg.waves) for (const g of w.groups) if (g.side === 'top' && !g.units.some(x => x.boss)) g.side = rng.pick(['left', 'right']);
