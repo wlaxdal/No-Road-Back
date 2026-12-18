@@ -189,21 +189,60 @@
   }
 
   // ---------------- trees and boulders (these block the way; drawn among the soldiers) ----------------
+  // A tree is a few rigid parts (a clump of leaves, a crown, a ring of branches) that only slide a little as it sways, and
+  // some of them glow or pulse. Each part has one painter here, and it is used two ways: straight onto whatever asks for
+  // the tree, or once into a picture that the field then sets down every frame (the kept pictures, further down).
+  const LEAFINK = 'rgba(10,18,10,0.55)';
+  let TIPX = 0, TIPY = 0;                               // where the last bough ended (a charred tree's ember glows there)
+  function clump(c, x, y, rad, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, rad, 0, TAU); c.fill(); c.stroke(); }      // (outlined with whatever pen the caller has set)
+  function spot(c, x, y, rad, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, rad, 0, TAU); c.fill(); }
+  function crown(c, x, y, s, r, T, seed) {              // s: how far it has swayed sideways
+    c.fillStyle = T; c.beginPath(); c.arc(x + s, y, r * 0.68, 0, TAU); c.fill();
+    for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + seed * 2; c.fillStyle = sh(T, 0.14); c.beginPath(); c.arc(x - r * 0.16 + Math.cos(a) * r * 0.3 + s, y - r * 0.2 + Math.sin(a) * r * 0.3, r * 0.3, 0, TAU); c.fill(); }
+    c.fillStyle = sh(T, 0.3); c.beginPath(); c.arc(x - r * 0.26 + s, y - r * 0.32, r * 0.2, 0, TAU); c.fill();
+  }
+  function web(c, x, y, r, seed) {
+    c.strokeStyle = 'rgba(225,230,235,0.38)'; c.lineWidth = 0.8; c.beginPath();
+    for (let i = 0; i < 3; i++) { const a = seed + i * 2.2; c.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); c.quadraticCurveTo(x, y + r * 0.2, x + Math.cos(a + 2.4) * r, y + Math.sin(a + 2.4) * r); }
+    c.stroke();
+  }
+  function bough(c, x, y, r, seed, i) {                 // one branch of a bare tree and its two twigs
+    const a = i * TAU / 6 + seed + Math.sin(seed * 7 + i) * 0.3, L = r * (0.75 + U.hash((seed * 100 | 0) + i) * 0.35), ex = x + Math.cos(a) * L, ey = y + Math.sin(a) * L, mx = x + Math.cos(a) * L * 0.55, my = y + Math.sin(a) * L * 0.55;
+    c.lineWidth = r * 0.16; c.beginPath(); c.moveTo(x, y); c.lineTo(mx, my); c.stroke();
+    c.lineWidth = r * 0.09; c.beginPath(); c.moveTo(mx, my); c.lineTo(ex, ey); c.moveTo(mx, my); c.lineTo(mx + Math.cos(a + 0.8) * L * 0.36, my + Math.sin(a + 0.8) * L * 0.36); c.moveTo(mx, my); c.lineTo(mx + Math.cos(a - 0.7) * L * 0.3, my + Math.sin(a - 0.7) * L * 0.3); c.stroke();
+    TIPX = ex; TIPY = ey;
+  }
+  function trunk(c, x, y, r, bark, heart) {
+    c.lineCap = 'butt'; c.fillStyle = bark; c.strokeStyle = OUT; c.lineWidth = 1.2; c.beginPath(); c.arc(x, y, r * 0.3, 0, TAU); c.fill(); c.stroke();
+    c.fillStyle = heart; c.beginPath(); c.arc(x - r * 0.06, y - r * 0.06, r * 0.17, 0, TAU); c.fill();
+  }
+  function star(c, x, y, s, rad, rot, col, edge) {      // a pine's ring of boughs, seen from above
+    c.beginPath(); for (let i = 0; i < 18; i++) { const a = i * TAU / 18 + rot, rr = i % 2 ? rad * 0.66 : rad; if (i) c.lineTo(x + Math.cos(a) * rr + s, y + Math.sin(a) * rr); else c.moveTo(x + Math.cos(a) * rr + s, y + Math.sin(a) * rr); } c.closePath(); c.fillStyle = col; c.fill();
+    if (edge) { c.strokeStyle = 'rgba(10,18,14,0.55)'; c.lineWidth = 1.2; c.stroke(); }
+  }
+  function snow(c, x, y, r, seed) {
+    for (let i = 0; i < 9; i++) { const a = i * TAU / 9 + seed, rr = r * (i % 2 ? 0.78 : 0.5); c.fillStyle = '#f4f9fc'; c.beginPath(); c.ellipse(x + Math.cos(a) * rr - r * 0.04, y + Math.sin(a) * rr - r * 0.05, r * 0.15, r * 0.1, a, 0, TAU); c.fill(); }
+    c.beginPath(); c.arc(x - r * 0.05, y - r * 0.06, r * 0.2, 0, TAU); c.fill();
+  }
+  function shards(c, x, y, r, seed) {
+    for (let i = 0; i < 6; i++) {
+      const a = i * TAU / 6 + seed, L = r * (0.7 + U.hash((seed * 100 | 0) + i) * 0.45), w = r * 0.2, tx = x + Math.cos(a) * L, ty = y + Math.sin(a) * L, nx = -Math.sin(a) * w, ny = Math.cos(a) * w;
+      c.fillStyle = '#6a3aa8'; c.strokeStyle = OUT; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x - nx, y - ny); c.lineTo(tx, ty); c.lineTo(x + nx, y + ny); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#b88af0'; c.beginPath(); c.moveTo(x - nx, y - ny); c.lineTo(tx, ty); c.lineTo(x, y); c.closePath(); c.fill();
+    }
+    c.fillStyle = '#e0c8ff'; c.beginPath(); c.arc(x, y, r * 0.2, 0, TAU); c.fill();
+  }
   function tree(ctx, kind, b, x, y, r, t, seed) {
     const sway = Math.sin(t * 0.9 + seed) * r * 0.035, T = b.tree;
     if (kind === 'oak' || kind === 'dark') {
-      ctx.lineWidth = 1.3; ctx.strokeStyle = 'rgba(10,18,10,0.55)';
-      for (let i = 0; i < 7; i++) { const a = i * TAU / 7 + seed, lx = x + Math.cos(a) * r * 0.5 + sway * (i % 2 ? 1 : 0.6), ly = y + Math.sin(a) * r * 0.5; ctx.fillStyle = sh(T, i % 2 ? -0.26 : -0.12); ctx.beginPath(); ctx.arc(lx, ly, r * 0.54, 0, TAU); ctx.fill(); ctx.stroke(); }
-      ctx.fillStyle = T; ctx.beginPath(); ctx.arc(x + sway, y, r * 0.68, 0, TAU); ctx.fill();
-      for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + seed * 2; ctx.fillStyle = sh(T, 0.14); ctx.beginPath(); ctx.arc(x - r * 0.16 + Math.cos(a) * r * 0.3 + sway, y - r * 0.2 + Math.sin(a) * r * 0.3, r * 0.3, 0, TAU); ctx.fill(); }
-      ctx.fillStyle = sh(T, 0.3); ctx.beginPath(); ctx.arc(x - r * 0.26 + sway, y - r * 0.32, r * 0.2, 0, TAU); ctx.fill();
+      ctx.lineWidth = 1.3; ctx.strokeStyle = LEAFINK;
+      for (let i = 0; i < 7; i++) { const a = i * TAU / 7 + seed; clump(ctx, x + Math.cos(a) * r * 0.5 + sway * (i % 2 ? 1 : 0.6), y + Math.sin(a) * r * 0.5, r * 0.54, sh(T, i % 2 ? -0.26 : -0.12)); }
+      crown(ctx, x, y, sway, r, T, seed);
       if (kind === 'dark') {
-        ctx.strokeStyle = 'rgba(225,230,235,0.38)'; ctx.lineWidth = 0.8; ctx.beginPath();
-        for (let i = 0; i < 3; i++) { const a = seed + i * 2.2; ctx.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); ctx.quadraticCurveTo(x, y + r * 0.2, x + Math.cos(a + 2.4) * r, y + Math.sin(a + 2.4) * r); }
-        ctx.stroke();
-        for (let i = 0; i < 2; i++) { const a = seed * 3 + i * 2.8; ctx.globalAlpha = 0.5 + 0.4 * Math.sin(t * 1.6 + seed + i); ctx.fillStyle = '#8af0c0'; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * 0.5, y + Math.sin(a) * r * 0.5, 1.8, 0, TAU); ctx.fill(); } ctx.globalAlpha = 1;
+        web(ctx, x, y, r, seed);
+        for (let i = 0; i < 2; i++) { const a = seed * 3 + i * 2.8; ctx.globalAlpha = 0.5 + 0.4 * Math.sin(t * 1.6 + seed + i); spot(ctx, x + Math.cos(a) * r * 0.5, y + Math.sin(a) * r * 0.5, 1.8, '#8af0c0'); } ctx.globalAlpha = 1;
       }
-    } else if (kind === 'willow') {
+    } else if (kind === 'willow') {                    // (its strands bend as they sway, so a willow is always painted)
       ctx.fillStyle = sh(T, -0.2); ctx.strokeStyle = 'rgba(10,18,10,0.5)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, r * 0.94, 0, TAU); ctx.fill(); ctx.stroke();
       ctx.lineWidth = 2.6; ctx.lineCap = 'round';
       for (let i = 0; i < 16; i++) { const a = i * TAU / 16 + seed, sw = Math.sin(t * 1.1 + i + seed) * r * 0.05; ctx.strokeStyle = sh(T, i % 2 ? 0.2 : 0.06); ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r * 0.2, y + Math.sin(a) * r * 0.2); ctx.quadraticCurveTo(x + Math.cos(a + 0.25) * r * 0.7 + sw, y + Math.sin(a + 0.25) * r * 0.7, x + Math.cos(a + 0.1) * r * 1.04 + sw, y + Math.sin(a + 0.1) * r * 1.04); ctx.stroke(); }
@@ -212,42 +251,177 @@
       const bark = kind === 'char' ? '#161210' : '#2c2824';
       ctx.lineCap = 'round'; ctx.strokeStyle = bark;
       for (let i = 0; i < 6; i++) {
-        const a = i * TAU / 6 + seed + Math.sin(seed * 7 + i) * 0.3, L = r * (0.75 + U.hash((seed * 100 | 0) + i) * 0.35), ex = x + Math.cos(a) * L, ey = y + Math.sin(a) * L, mx = x + Math.cos(a) * L * 0.55, my = y + Math.sin(a) * L * 0.55;
-        ctx.lineWidth = r * 0.16; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(mx, my); ctx.stroke();
-        ctx.lineWidth = r * 0.09; ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(ex, ey); ctx.moveTo(mx, my); ctx.lineTo(mx + Math.cos(a + 0.8) * L * 0.36, my + Math.sin(a + 0.8) * L * 0.36); ctx.moveTo(mx, my); ctx.lineTo(mx + Math.cos(a - 0.7) * L * 0.3, my + Math.sin(a - 0.7) * L * 0.3); ctx.stroke();
-        if (kind === 'char') { ctx.globalAlpha = 0.5 + 0.5 * Math.sin(t * 3 + i * 1.7 + seed); ctx.fillStyle = '#ff7a20'; ctx.beginPath(); ctx.arc(ex, ey, 1.6, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; }
+        bough(ctx, x, y, r, seed, i);
+        if (kind === 'char') { ctx.globalAlpha = 0.5 + 0.5 * Math.sin(t * 3 + i * 1.7 + seed); spot(ctx, TIPX, TIPY, 1.6, '#ff7a20'); ctx.globalAlpha = 1; }
       }
-      ctx.lineCap = 'butt'; ctx.fillStyle = bark; ctx.strokeStyle = OUT; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, r * 0.3, 0, TAU); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = kind === 'char' ? '#3a2a24' : '#5a524a'; ctx.beginPath(); ctx.arc(x - r * 0.06, y - r * 0.06, r * 0.17, 0, TAU); ctx.fill();
+      trunk(ctx, x, y, r, bark, kind === 'char' ? '#3a2a24' : '#5a524a');
     } else if (kind === 'pine') {
-      const star = function (rad, rot, col, stroke) { ctx.beginPath(); for (let i = 0; i < 18; i++) { const a = i * TAU / 18 + rot, rr = i % 2 ? rad * 0.66 : rad; if (i) ctx.lineTo(x + Math.cos(a) * rr + sway * (rad / r), y + Math.sin(a) * rr); else ctx.moveTo(x + Math.cos(a) * rr + sway * (rad / r), y + Math.sin(a) * rr); } ctx.closePath(); ctx.fillStyle = col; ctx.fill(); if (stroke) { ctx.strokeStyle = 'rgba(10,18,14,0.55)'; ctx.lineWidth = 1.2; ctx.stroke(); } };
-      star(r, seed, sh(T, -0.25), true); star(r * 0.74, seed + 0.3, T); star(r * 0.48, seed + 0.6, sh(T, 0.14));
-      ctx.globalAlpha = 0.92; star(r * 0.86, seed + 0.17, 'rgba(0,0,0,0)');
-      for (let i = 0; i < 9; i++) { const a = i * TAU / 9 + seed, rr = r * (i % 2 ? 0.78 : 0.5); ctx.fillStyle = '#f4f9fc'; ctx.beginPath(); ctx.ellipse(x + Math.cos(a) * rr - r * 0.04, y + Math.sin(a) * rr - r * 0.05, r * 0.15, r * 0.1, a, 0, TAU); ctx.fill(); }
-      ctx.beginPath(); ctx.arc(x - r * 0.05, y - r * 0.06, r * 0.2, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+      star(ctx, x, y, sway * (r / r), r, seed, sh(T, -0.25), true); star(ctx, x, y, sway * (r * 0.74 / r), r * 0.74, seed + 0.3, T); star(ctx, x, y, sway * (r * 0.48 / r), r * 0.48, seed + 0.6, sh(T, 0.14));
+      ctx.globalAlpha = 0.92; snow(ctx, x, y, r, seed); ctx.globalAlpha = 1;
     } else {                                           // crystal growth
-      ctx.globalAlpha = 0.16 + 0.08 * Math.sin(t * 1.4 + seed); ctx.fillStyle = '#b070ff'; ctx.beginPath(); ctx.arc(x, y, r * 1.25, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
-      for (let i = 0; i < 6; i++) {
-        const a = i * TAU / 6 + seed, L = r * (0.7 + U.hash((seed * 100 | 0) + i) * 0.45), w = r * 0.2, tx = x + Math.cos(a) * L, ty = y + Math.sin(a) * L, nx = -Math.sin(a) * w, ny = Math.cos(a) * w;
-        ctx.fillStyle = '#6a3aa8'; ctx.strokeStyle = OUT; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x - nx, y - ny); ctx.lineTo(tx, ty); ctx.lineTo(x + nx, y + ny); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#b88af0'; ctx.beginPath(); ctx.moveTo(x - nx, y - ny); ctx.lineTo(tx, ty); ctx.lineTo(x, y); ctx.closePath(); ctx.fill();
-      }
-      ctx.fillStyle = '#e0c8ff'; ctx.beginPath(); ctx.arc(x, y, r * 0.2, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 0.16 + 0.08 * Math.sin(t * 1.4 + seed); spot(ctx, x, y, r * 1.25, '#b070ff'); ctx.globalAlpha = 1;
+      shards(ctx, x, y, r, seed);
     }
+  }
+  function stone(c, o, b, x, y) {                       // a boulder and whatever lies still on it
+    const r = o.r, id = b.kin || b.id;
+    rock(c, x, y, r, b.rock, ((o.x * 13 + (o.wy || 0)) | 0), id === 'frostpeak' ? '#f0f6fa' : null);
+    if (id === 'greenwood' || id === 'gloomweald' || id === 'mire') { c.globalAlpha = 0.75; blob(c, x + r * 0.3, y + r * 0.3, r * 0.42, r * 0.26, id === 'greenwood' ? '#5a8a3c' : '#3a5a3c', 0.5); c.globalAlpha = 1; }
+    else if (id === 'barrow') { c.strokeStyle = 'rgba(0,0,0,0.35)'; c.lineWidth = 1.2; c.beginPath(); c.arc(x - r * 0.12, y - r * 0.16, r * 0.26, 0.4, 5); c.moveTo(x - r * 0.12, y - r * 0.42); c.lineTo(x - r * 0.12, y + r * 0.1); c.stroke(); }
+  }
+  const SEAM = { ashen: ['#ff6a20', '#ffc23a'], blight: ['#a050f0', '#e0c0ff'] };      // the glowing seam in a boulder of the burnt and the blighted lands
+  function seam(c, x, y, r) { c.beginPath(); c.moveTo(x - r * 0.5, y + r * 0.1); c.lineTo(x - r * 0.1, y - r * 0.1); c.lineTo(x + r * 0.1, y + r * 0.3); c.lineTo(x + r * 0.5, y + r * 0.1); }
+  function boulder(c, o, b, x, y, t, seed) {
+    stone(c, o, b, x, y);
+    const gl = SEAM[b.kin || b.id]; if (!gl) return;
+    c.lineCap = 'round'; seam(c, x, y, o.r);
+    c.strokeStyle = gl[0]; c.lineWidth = 2.4; c.globalAlpha = 0.6 + 0.4 * Math.sin(t * 1.5 + seed); c.stroke(); c.strokeStyle = gl[1]; c.lineWidth = 0.9; c.stroke(); c.globalAlpha = 1; c.lineCap = 'butt';
   }
   function obstacle(ctx, o, b, y, t) {
     const x = o.x, r = o.r, L = LOOK[b.id] || LOOK.greenwood, seed = (o.x * 0.37 + (o.wy || 0) * 0.011) % 6.283;
     softSh(ctx, x + r * 0.34, y + r * 0.42, r * 1.08, r * 0.94, 0.4);
+    if (ctx === PK.ctx) { const p = pic(o, b, L, seed); if (p && p.cv) { setDown(ctx, p, x, y, t); return; } }
     if (o.tree) { tree(ctx, L.tree, b, x, y, r * 1.12, t, seed); return; }
-    const id = b.kin || b.id, hs = ((o.x * 13 + (o.wy || 0)) | 0);
-    rock(ctx, x, y, r, b.rock, hs, id === 'frostpeak' ? '#f0f6fa' : null);
-    if (id === 'greenwood' || id === 'gloomweald' || id === 'mire') { ctx.globalAlpha = 0.75; blob(ctx, x + r * 0.3, y + r * 0.3, r * 0.42, r * 0.26, id === 'greenwood' ? '#5a8a3c' : '#3a5a3c', 0.5); ctx.globalAlpha = 1; }
-    else if (id === 'ashen' || id === 'blight') {
-      const c1 = id === 'ashen' ? '#ff6a20' : '#a050f0', c2 = id === 'ashen' ? '#ffc23a' : '#e0c0ff';
-      ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - r * 0.5, y + r * 0.1); ctx.lineTo(x - r * 0.1, y - r * 0.1); ctx.lineTo(x + r * 0.1, y + r * 0.3); ctx.lineTo(x + r * 0.5, y + r * 0.1);
-      ctx.strokeStyle = c1; ctx.lineWidth = 2.4; ctx.globalAlpha = 0.6 + 0.4 * Math.sin(t * 1.5 + seed); ctx.stroke(); ctx.strokeStyle = c2; ctx.lineWidth = 0.9; ctx.stroke(); ctx.globalAlpha = 1; ctx.lineCap = 'butt';
-    } else if (id === 'barrow') { ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x - r * 0.12, y - r * 0.16, r * 0.26, 0.4, 5); ctx.moveTo(x - r * 0.12, y - r * 0.42); ctx.lineTo(x - r * 0.12, y + r * 0.1); ctx.stroke(); }
+    boulder(ctx, o, b, x, y, t, seed);
   }
+
+  // ---------------- kept pictures of trees and boulders ----------------
+  // Twenty shapes painted for every tree in view, every frame, is slow work for a phone; setting a picture down is not.
+  // So on the field each tree or boulder is painted once, part by part, into a small picture of its own, and after that
+  // its parts are only set down: each slid by its own share of the sway, each faded by its own glow, in the order they
+  // were always painted. Nothing is approximated, so the look is the same; a willow, whose strands bend, is still painted.
+  // A picture is made when its tree first comes into view (a few a frame; the rest are painted meanwhile) and dropped a
+  // second or two after it was last seen. Only the renderer's own frame does this (G.Scene.frame and frameEnd around it):
+  // a stop's scene, a close-up or anything else that asks for a tree gets it painted.
+  const PK = { on: true, ctx: null, open: false, broke: false, px: 0, per: 3, left: 0, n: 0, map: new Map(), seen: new WeakMap(), made: 0, miss: 0, area: 0 };
+  const LIVE = { cv: null };                             // (for a tree that is to be painted after all)
+  const PAD = 3;                                        // clear pixels round every part in its picture: nothing of its neighbour is ever picked up, and a soft edge has room
+  function Box() { this.x0 = 1e9; this.y0 = 1e9; this.x1 = -1e9; this.y1 = -1e9; }
+  Box.prototype.c = function (x, y, r) { if (x - r < this.x0) this.x0 = x - r; if (y - r < this.y0) this.y0 = y - r; if (x + r > this.x1) this.x1 = x + r; if (y + r > this.y1) this.y1 = y + r; };
+  // a stand-in for a canvas that only notes where a painter reaches (to size a part's picture) and how it leaves the pen
+  const GEO = {
+    box: null, segs: null, path: [], k: 1,
+    beginPath: function () { this.path.length = 0; }, closePath: function () {},
+    moveTo: function (x, y) { this.path.push(x, y, 0, 1); }, lineTo: function (x, y) { this.path.push(x, y, 0, 0); },
+    quadraticCurveTo: function (a, b, x, y) { this.path.push(a, b, 0, 0, x, y, 0, 0); },
+    arc: function (x, y, r) { this.path.push(x, y, r, 1); }, ellipse: function (x, y, rx, ry) { this.path.push(x, y, Math.max(rx, ry), 1); },
+    fill: function () { this.take(0); }, stroke: function () { this.take((this.lineWidth || 1) / 2 * this.k); },      // k: how far a pointed corner of the outline may reach past the line's own half-width
+    take: function (e) {
+      const p = this.path, b = this.box; if (!b) return;
+      for (let i = 0; i < p.length; i += 4) { b.c(p[i], p[i + 1], p[i + 2] + e); if (e && this.segs && i && !p[i + 3]) this.segs.push(p[i - 4], p[i - 3], p[i], p[i + 1], e); }
+    },
+    drawImage: function () {}, save: function () {}, restore: function () {}, translate: function () {}, rotate: function () {},
+  };
+  function reach(paint, k) { const b = GEO.box = new Box(); GEO.k = k || 1; GEO.lineWidth = 1; paint(GEO); GEO.box = null; return b; }
+  function dseg(px, py, x0, y0, x1, y1) { const dx = x1 - x0, dy = y1 - y0, l = dx * dx + dy * dy, u = l ? Math.max(0, Math.min(1, ((px - x0) * dx + (py - y0) * dy) / l)) : 0; return Math.hypot(px - x0 - dx * u, py - y0 - dy * u); }
+
+  // paints one tree's or boulder's parts into a picture, and lists what is to be set down each frame, in order:
+  // thirteen numbers apiece: where it is in the picture (x, y, w, h), where it goes relative to the tree (x, y, w, h),
+  // its share of the sway, and its glow as a + b * sin(time * w + f) (a below 0: no glow of its own)
+  function build(o, b, L, seed) {
+    const kind = o.tree ? L.tree : 'rock', px = PK.px, R = o.r * 1.12, T = b.tree, parts = [], S = [];
+    const part = function (paint, k) { const bx = reach(paint, k), ox = Math.ceil(-bx.x0 * px) + PAD, oy = Math.ceil(-bx.y0 * px) + PAD; parts.push({ paint: paint, ox: ox, oy: oy, w: ox + Math.ceil(bx.x1 * px) + PAD, h: oy + Math.ceil(bx.y1 * px) + PAD, x: 0, y: 0 }); return parts.length - 1; };
+    const put = function (pi, dx, dy, mx, A, B, W, F) { S.push(pi, 0, 0, 0, dx, dy, 0, 0, mx, A === undefined ? -1 : A, B || 0, W || 0, F || 0); };
+    if (kind === 'oak' || kind === 'dark') {
+      const leaf = function (col) { return part(function (g) { g.lineWidth = 1.3; g.strokeStyle = LEAFINK; clump(g, 0, 0, R * 0.54, col); }); };
+      const pa = leaf(sh(T, -0.12)), pb = leaf(sh(T, -0.26));
+      for (let i = 0; i < 7; i++) { const a = i * TAU / 7 + seed; put(i % 2 ? pb : pa, Math.cos(a) * R * 0.5, Math.sin(a) * R * 0.5, i % 2 ? 1 : 0.6); }
+      put(part(function (g) { crown(g, 0, 0, 0, R, T, seed); }), 0, 0, 1);
+      if (kind === 'dark') {
+        put(part(function (g) { web(g, 0, 0, R, seed); }), 0, 0, 0);
+        const dp = part(function (g) { spot(g, 0, 0, 1.8, '#8af0c0'); });
+        for (let i = 0; i < 2; i++) { const a = seed * 3 + i * 2.8; put(dp, Math.cos(a) * R * 0.5, Math.sin(a) * R * 0.5, 0, 0.5, 0.4, 1.6, seed + i); }
+      }
+    } else if (kind === 'dead' || kind === 'char') {
+      const char = kind === 'char', bark = char ? '#161210' : '#2c2824', heart = char ? '#3a2a24' : '#5a524a', segs = [], tips = [];
+      for (let i = 0; i < 6; i++) { GEO.segs = segs[i] = []; reach(function (g) { bough(g, 0, 0, R, seed, i); }); tips.push(TIPX, TIPY); }
+      GEO.segs = null;
+      // An ember glows at the tip of each branch, and is painted before the next branch. The branches stand too far apart
+      // for anything painted later to lie over it, so the embers can be set down once the whole tree is. That is made
+      // sure of here: a tree where it were not so gets no picture, and is painted.
+      if (char) for (let i = 0; i < 6; i++) {
+        const tx = tips[i * 2], ty = tips[i * 2 + 1]; if (Math.hypot(tx, ty) < R * 0.3 + 3.4) return LIVE;
+        for (let j = i + 1; j < 6; j++) { const sg = segs[j]; for (let k = 0; k < sg.length; k += 5) if (dseg(tx, ty, sg[k], sg[k + 1], sg[k + 2], sg[k + 3]) < sg[k + 4] + 2.8) return LIVE; }
+      }
+      put(part(function (g) { g.lineCap = 'round'; g.strokeStyle = bark; for (let i = 0; i < 6; i++) bough(g, 0, 0, R, seed, i); trunk(g, 0, 0, R, bark, heart); }), 0, 0, 0);
+      if (char) { const ember = part(function (g) { spot(g, 0, 0, 1.6, '#ff7a20'); }); for (let i = 0; i < 6; i++) put(ember, tips[i * 2], tips[i * 2 + 1], 0, 0.5, 0.5, 3, i * 1.7 + seed); }
+    } else if (kind === 'pine') {
+      put(part(function (g) { star(g, 0, 0, 0, R, seed, sh(T, -0.25), true); }, 2.4), 0, 0, R / R);
+      put(part(function (g) { star(g, 0, 0, 0, R * 0.74, seed + 0.3, T); }), 0, 0, R * 0.74 / R);
+      put(part(function (g) { star(g, 0, 0, 0, R * 0.48, seed + 0.6, sh(T, 0.14)); }), 0, 0, R * 0.48 / R);
+      put(part(function (g) { g.globalAlpha = 0.92; snow(g, 0, 0, R, seed); }), 0, 0, 0, 1);
+    } else if (kind === 'rock') {
+      put(part(function (g) { stone(g, o, b, 0, 0); }, 2.5), 0, 0, 0);
+      const gl = SEAM[b.kin || b.id];              // the seam's two lines fade together, but each over what is under it: one picture apiece
+      if (gl) for (let i = 0; i < 2; i++) put(part(function (g) { g.lineCap = 'round'; seam(g, 0, 0, o.r); g.strokeStyle = gl[i]; g.lineWidth = i ? 0.9 : 2.4; g.stroke(); }, 1.5), 0, 0, 0, 0.6, 0.4, 1.5, seed);
+    } else {                                           // crystal growth
+      put(part(function (g) { spot(g, 0, 0, R * 1.25, '#b070ff'); }), 0, 0, 0, 0.16, 0.08, 1.4, seed);
+      put(part(function (g) { shards(g, 0, 0, R, seed); }, 7.5), 0, 0, 0);      // (a shard's outline runs out to a long point)
+    }
+    // the parts side by side in rows, tallest first
+    const order = parts.slice().sort(function (a, c) { return c.h - a.h; });
+    let area = 0, wide = 0; for (let i = 0; i < parts.length; i++) { area += parts[i].w * parts[i].h; if (parts[i].w > wide) wide = parts[i].w; }
+    const W0 = Math.max(wide, Math.ceil(Math.sqrt(area) * 1.2));
+    let cx = 0, cy = 0, rowH = 0, W = 0;
+    for (let i = 0; i < order.length; i++) { const q = order[i]; if (cx && cx + q.w > W0) { cx = 0; cy += rowH; rowH = 0; } q.x = cx; q.y = cy; cx += q.w; if (cx > W) W = cx; if (q.h > rowH) rowH = q.h; }
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = cy + rowH;
+    const g = cv.getContext('2d'); if (!g) return null;
+    for (let i = 0; i < parts.length; i++) { const q = parts[i]; g.save(); g.beginPath(); g.rect(q.x, q.y, q.w, q.h); g.clip(); g.setTransform(px, 0, 0, px, q.x + q.ox, q.y + q.oy); q.paint(g); g.restore(); }
+    for (let i = 0; i < S.length; i += 13) { const q = parts[S[i]]; S[i] = q.x; S[i + 1] = q.y; S[i + 2] = q.w; S[i + 3] = q.h; S[i + 4] -= q.ox / px; S[i + 5] -= q.oy / px; S[i + 6] = q.w / px; S[i + 7] = q.h / px; }
+    const p = { cv: cv, S: S, r: o.tree ? R : 0, seed: seed, land: b.id, used: PK.n, dead: false, eF: undefined, eS: undefined, eW: undefined, eC: undefined };
+    // how painting it would have left the pen: whatever is drawn after it finds the pen as it always did
+    GEO.fillStyle = GEO.strokeStyle = GEO.lineWidth = GEO.lineCap = undefined;
+    if (o.tree) tree(GEO, L.tree, b, 0, 0, R, 0, seed); else boulder(GEO, o, b, 0, 0, 0, seed);
+    p.eF = GEO.fillStyle; p.eS = GEO.strokeStyle; p.eW = GEO.lineWidth; p.eC = GEO.lineCap;
+    cv.addEventListener('contextlost', flush); cv.addEventListener('contextrestored', flush);      // a browser may take a picture's memory back: then all are made afresh
+    PK.area += cv.width * cv.height; PK.made++;
+    return p;
+  }
+  function pic(o, b, L, seed) {
+    if (o.tree && L.tree === 'willow') return null;
+    let p = PK.seen.get(o); if (p && !p.dead && p.land === b.id) return p;
+    const key = b.id + ':' + o.x + ':' + (o.wy || 0) + ':' + o.r + ':' + (o.tree ? 1 : 0);
+    p = PK.map.get(key);
+    if (!p) {
+      if (PK.left <= 0) { PK.miss++; return null; }                 // enough made for one frame: this one is painted, and gets its picture next frame
+      PK.left--; p = build(o, b, L, seed);
+      if (!p) { PK.broke = true; PK.ctx = null; return null; }     // no picture to be had: everything is painted until the next flush
+      if (p === LIVE) p = { cv: null, land: b.id, used: PK.n, dead: false };
+      PK.map.set(key, p);
+    }
+    if (!p.cv) p.used = PK.n;
+    PK.seen.set(o, p); return p;
+  }
+  function setDown(ctx, p, x, y, t) {
+    const S = p.S, cv = p.cv, sway = p.r ? Math.sin(t * 0.9 + p.seed) * p.r * 0.035 : 0;
+    for (let i = 0, n = S.length; i < n; i += 13) {
+      const A = S[i + 9];
+      if (A < 0) ctx.drawImage(cv, S[i], S[i + 1], S[i + 2], S[i + 3], x + S[i + 4] + sway * S[i + 8], y + S[i + 5], S[i + 6], S[i + 7]);
+      else { ctx.globalAlpha = A + S[i + 10] * Math.sin(t * S[i + 11] + S[i + 12]); ctx.drawImage(cv, S[i], S[i + 1], S[i + 2], S[i + 3], x + S[i + 4] + sway * S[i + 8], y + S[i + 5], S[i + 6], S[i + 7]); ctx.globalAlpha = 1; }
+    }
+    if (p.eF !== undefined) ctx.fillStyle = p.eF; if (p.eS !== undefined) ctx.strokeStyle = p.eS; if (p.eW !== undefined) ctx.lineWidth = p.eW; if (p.eC !== undefined) ctx.lineCap = p.eC;
+    p.used = PK.n;
+  }
+  function drop(p) { p.dead = true; if (p.cv) { PK.area -= p.cv.width * p.cv.height; p.cv.width = p.cv.height = 0; p.cv = null; } }
+  function flush() { PK.map.forEach(drop); PK.map.clear(); PK.broke = false; }
+  // the renderer calls frame(ctx, quality, zoom) before it draws the field and frameEnd() after it
+  function frame(ctx, q, zoom) {
+    const px = Math.min(q * (G.touch ? 1.3 : 1.6), Math.max(q, 2.6));      // pixels to a unit in the pictures: finer than the field, so a part set down between two pixels stays crisp
+    if (px !== PK.px) { flush(); PK.px = px; }
+    PK.open = true; PK.left = PK.per;
+    PK.ctx = PK.on && !PK.broke && !(zoom >= 1.02) && typeof document !== 'undefined' ? ctx : null;      // (a close-up is painted)
+  }
+  function frameEnd() {
+    if (!PK.open) return;
+    PK.open = false; PK.ctx = null;
+    if (++PK.n % 32 === 0) PK.map.forEach(function (p, k) { if (PK.n - p.used > 96) { drop(p); PK.map.delete(k); } });
+  }
+  function kept(on) {
+    if (on !== undefined) { PK.on = !!on; if (!PK.on) flush(); }
+    return { on: PK.on, pictures: PK.map.size, px: PK.px, mb: +(PK.area * 4 / 1048576).toFixed(2), made: PK.made, painted: PK.miss, map: PK.map };
+  }
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', function () { if (!document.hidden) flush(); });      // back from another tab or app: the pictures may not have been kept
+
   // the tree line (or cliff line) that frames the field on both sides: scenery only, nothing collides with it
   function border(ci, runSeed) {
     const out = [], seed = (runSeed ^ Math.imul(ci, 0x2C1B3C6D)) >>> 0;
@@ -438,5 +612,5 @@
     }
   }
 
-  G.Scene = { ROAD: ROAD, edge: edge, tile: tile, props: props, obstacle: obstacle, border: border, weather: weather, LOOK: LOOK };
+  G.Scene = { ROAD: ROAD, edge: edge, tile: tile, props: props, obstacle: obstacle, border: border, weather: weather, LOOK: LOOK, frame: frame, frameEnd: frameEnd, flush: flush, kept: kept };
 })(typeof window !== 'undefined' ? window : globalThis);

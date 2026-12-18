@@ -6,7 +6,7 @@
   const qs = new URLSearchParams(location.search);
 
   const game = new G.Game();
-  const R = new G.Renderer(cv, game);
+  const R = new G.Renderer(cv, game, qs.get('ground') === 'one' ? null : document.getElementById('cvg'));      // &ground=one: the ground on the field's own canvas, as it was
   G.Audio.loadPref();
   R.onFx = function (e) { G.Audio.fx(e); };
   const ui = new G.UI(game, R);
@@ -56,7 +56,9 @@
   fit();
 
   // ---- optional test switches: ?auto=1 (autopilot) &skill=0..2 &speed=N &seed=N &wb=id &figs=live (every figure painted whole each frame, as before their parts were kept as pictures)
+  // &trees=live (every tree and boulder painted each frame, likewise)
   G.figBake = qs.get('figs') !== 'live';
+  if (qs.get('trees') === 'live') G.Scene.kept(false);
   if (qs.get('seed')) ui.seed = +qs.get('seed') || 0;
   if (qs.get('speed')) { ui.maxSpeed = Math.max(3, Math.min(12, +qs.get('speed') || 3)); ui.speed = Math.min(ui.maxSpeed, +qs.get('speed') || 1); }
   if (qs.get('biome')) {                                   // &biome=0..13: start the run in that land (7-13: the other land of each pair)

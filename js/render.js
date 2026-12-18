@@ -37,8 +37,14 @@
   function sh(hex, f) { const k = hex + f; return shadeCache[k] || (shadeCache[k] = shade(hex, f)); }
 
   class Renderer {
-    constructor(canvas, game) {
-      this.cv = canvas; this.ctx = canvas.getContext('2d', { alpha: false });      // the field is painted edge to edge: nothing shows through it, so nothing need be blended under it
+    // The ground has a canvas of its own under the field's (gcv), and the field's is see-through where nothing stands. On a
+    // phone one outlined shape drawn on the same canvas as the full-screen ground made the whole frame cost half as much
+    // again; apart, neither costs more than itself. Without gcv everything is on one canvas, as it used to be.
+    constructor(canvas, game, gcv) {
+      this.cv = canvas; this.gcv = gcv || null;
+      this.ctx = canvas.getContext('2d', { alpha: !!gcv });
+      this.gctx = gcv ? gcv.getContext('2d', { alpha: false }) : null;
+      this.lay = false;               // this frame's ground went onto its own canvas
       this.game = game;
       this.q = 1;
       this.parts = [];
@@ -57,12 +63,13 @@
     setQuality(q) {
       this.q = q;
       this.cv.width = Math.round(CFG.W * q); this.cv.height = Math.round(CFG.H * q);
+      if (this.gcv) { this.gcv.width = this.cv.width; this.gcv.height = this.cv.height; }
       this.tiles = {}; this.tileOrder = [];
-      G.Fig.flush();                  // the figures' pictures were made for the old size
+      G.Fig.flush(); G.Scene.flush();      // the figures' pictures, and the trees', were made for the old size
     }
-    reset() { this.lord = null; this.hold = false; this.lastScroll = null; this.flashT = 0; this.ui.hoverU = null; this.parts.length = 0; this.warns.length = 0; this.tiles = {}; this.tileOrder = []; this.amb.length = 0; this.shake = 0; G.Fig.flush(); }
+    reset() { this.lord = null; this.hold = false; this.lastScroll = null; this.flashT = 0; this.ui.hoverU = null; this.parts.length = 0; this.warns.length = 0; this.tiles = {}; this.tileOrder = []; this.amb.length = 0; this.shake = 0; G.Fig.flush(); G.Scene.flush(); }
     warn(side) { for (const w of this.warns) if (w.side === side) { w.t = 2.6; return; } this.warns.push({ side, t: 2.6 }); }
-    biomeCard(b) { this.card = { name: b.name, t: 0 }; this.tiles = {}; this.tileOrder = []; this.amb.length = 0; this.wx = null; this.siteCache = {}; this.siteOrder = []; G.Fig.flush(); }      // (a new land: the last one's foes are forgotten)
+    biomeCard(b) { this.card = { name: b.name, t: 0 }; this.tiles = {}; this.tileOrder = []; this.amb.length = 0; this.wx = null; this.siteCache = {}; this.siteOrder = []; G.Fig.flush(); G.Scene.flush(); }      // (a new land: the last one's foes and trees are forgotten)
     titleCard(name, sub, low, delay) { this.card = { name, sub, t: -(delay || 0), low: !!low }; }      // delay: seconds before it shows
     // the lord of a land does not simply walk on: when it comes into sight the fight holds its breath for a moment
     lordEnter(u, sub, col, onRoar) { this.lord = { u, sub, col: col || '#ff7a50', onRoar, t: -1, wait: 0, roared: false }; }
@@ -218,20 +225,26 @@
       // (sim.zoom below 1) when the squad spreads too far to fit
       const z = this.zoom = sim.zoom || 1, vh = this.viewH = CFG.H / z, vl = this.viewL = CFG.W / 2 - CFG.W / (2 * z);
       if (G.figBake) G.Fig.frame(ctx, q, z);      // from here to frameEnd the figures' rigid parts are stamped from pictures of them
+      G.Scene.frame(ctx, q, z);                   // and so are trees and boulders
       let camY = sim.anchor.y - CFG.ANCHOR_SY + CFG.H / 2 + (sim.pan || 0) - vh / 2;
       camY = this.camY = camY - this.lordStep(dt, camY);
-      if (z !== 1) { ctx.translate(CFG.W / 2, 0); ctx.scale(z, z); ctx.translate(-CFG.W / 2, 0); }
-      ctx.translate(Math.round(sx), Math.round(sy) - camY);
+      // The ground goes onto its own canvas, and the field's is wiped clear. A night march keeps both on one canvas: its
+      // torchlight is added to what lies under it, which it could not be across two.
+      const lay = this.lay = !!this.gctx && !(leg && leg.road && leg.road.mod === 'night'), gx = lay ? this.gctx : ctx;
+      if (lay) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, this.cv.width, this.cv.height); ctx.setTransform(q, 0, 0, q, 0, 0); gx.setTransform(q, 0, 0, q, 0, 0); }
+      const tx = Math.round(sx), ty = Math.round(sy) - camY;
+      if (z !== 1) { ctx.translate(CFG.W / 2, 0); ctx.scale(z, z); ctx.translate(-CFG.W / 2, 0); if (lay) { gx.translate(CFG.W / 2, 0); gx.scale(z, z); gx.translate(-CFG.W / 2, 0); } }
+      ctx.translate(tx, ty); if (lay) gx.translate(tx, ty);
 
       // ground (a flat fill underneath hides the hairline between two tiles at fractional offsets)
-      ctx.fillStyle = biome.ground; ctx.fillRect(vl - 20, camY - 20, CFG.W / z + 40, vh + 40);
+      gx.fillStyle = biome.ground; gx.fillRect(vl - 20, camY - 20, CFG.W / z + 40, vh + 40);
       const c0 = Math.floor((camY - 20 - scroll) / 400), c1 = Math.floor((camY + vh + 20 - scroll) / 400);
-      for (let ci = c0; ci <= c1; ci++) ctx.drawImage(this.tile(ci), 0, ci * 400 + scroll, CFG.W, 400.6);
+      for (let ci = c0; ci <= c1; ci++) gx.drawImage(this.tile(ci), 0, ci * 400 + scroll, CFG.W, 400.6);
       if (z < 1) {                              // beyond the field's edges: the same land, mirrored and in shadow
         for (let k = 0; k < 2; k++) {
-          ctx.save(); ctx.translate(k ? 2 * CFG.W : 0, 0); ctx.scale(-1, 1);
-          for (let ci = c0; ci <= c1; ci++) ctx.drawImage(this.tile(ci), 0, ci * 400 + scroll, CFG.W, 400.6);
-          ctx.restore();
+          gx.save(); gx.translate(k ? 2 * CFG.W : 0, 0); gx.scale(-1, 1);
+          for (let ci = c0; ci <= c1; ci++) gx.drawImage(this.tile(ci), 0, ci * 400 + scroll, CFG.W, 400.6);
+          gx.restore();
         }
       }
       for (let ci = c0; ci <= c1; ci++) G.Scene.props(ctx, this.tile(ci).props, ci * 400 + scroll, this.time);
@@ -290,7 +303,7 @@
         ctx.globalAlpha = 1;
       }
 
-      G.Fig.frameEnd();
+      G.Fig.frameEnd(); G.Scene.frameEnd();
       ctx.setTransform(q, 0, 0, q, 0, 0);
       this.drawAmbience(ctx, dt, biome, leg);
       this.drawLord();

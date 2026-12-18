@@ -32,7 +32,8 @@ html, body { margin: 0; height: 100%; background: #050403; overflow: hidden; col
   font-family: var(--sans); font-size: 14px; user-select: none; -webkit-user-select: none; touch-action: none; -webkit-tap-highlight-color: transparent; }
 /* a 1280x720 stage: sidebar 200 | field 880 | sidebar 200 */
 #stage { --sw: 200px; --z: 1; --zs: 1; --zo: 1; position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: center center; overflow: hidden; background: var(--ink1); }
-#cv { position: absolute; left: var(--sw); top: 0; width: 880px; height: 720px; display: block; will-change: transform; }
+#cv, #cvg { position: absolute; left: var(--sw); top: 0; width: 880px; height: 720px; display: block; will-change: transform; }
+#cvg { pointer-events: none; }      /* the ground, on a canvas of its own under the field */
 .layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .hidden { display: none !important; }
 h1, h2, h3, h4 { margin: 0; font-family: var(--serif); font-weight: 700; letter-spacing: .01em; }
