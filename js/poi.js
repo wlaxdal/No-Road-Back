@@ -130,12 +130,15 @@
       shrine: 10, altar: n >= 1 ? 5 : 0, moneylender: n >= 1 ? 4 : 0,      // both from road 2 on
     };
   };
+  // the stops the roads from here lead to: k kinds, all different, and never the kind of stop the column stands at
+  // (user, 2026-12-17). There are always enough: four kinds from the start, six from road 2
   P.pickPoiTypes = function (k) {
-    const rng = this.run.rng, w = this.poiWeights(), last = this.run.lastPoi || [];
+    const rng = this.run.rng, w = this.poiWeights(), here = this.run.lastPoi || [];
     const out = [];
     for (let i = 0; i < k; i++) {
-      const keys = Object.keys(w).filter(t => out.indexOf(t) < 0 && w[t] > 0);
-      out.push(rng.weighted(keys, t => w[t] * (last.indexOf(t) >= 0 ? 0.25 : 1)));
+      let keys = Object.keys(w).filter(t => out.indexOf(t) < 0 && w[t] > 0 && here.indexOf(t) < 0);
+      if (!keys.length) keys = Object.keys(w).filter(t => out.indexOf(t) < 0 && w[t] > 0);
+      out.push(rng.weighted(keys, t => w[t]));
     }
     return out;
   };
@@ -157,9 +160,11 @@
     const land = Math.floor(n / BAL.LEGS_PER_BIOME), last = BAL.LEGS_PER_BIOME - 2;
     if (!run.night || run.night.land !== land) run.night = { land, li: rng.int(Math.min(last, Math.max(li, land === 0 ? 2 : 0)), last) };
     const night = li === run.night.li;
+    // From the third road, each other condition comes up on about one road in ten (only Fogbound is left: Big Game, the
+    // Narrow Pass, Teeming and Ambush Alley are gone, user 2026-12-17, and fog kept the share it had)
     const mods = Object.keys(G.ROAD_MODS).filter(k => k !== 'night');
     return types.map((t, i) => ({
-      danger: dangers[i], mod: night ? 'night' : n >= 2 && rng.chance(0.3) ? rng.pick(mods) : null, poi: t, known: !(n >= 2 && rng.chance(0.14)), fresh,
+      danger: dangers[i], mod: night ? 'night' : n >= 2 && rng.chance(0.1 * mods.length) ? rng.pick(mods) : null, poi: t, known: !(n >= 2 && rng.chance(0.14)), fresh,
     }));
   };
 
@@ -199,13 +204,15 @@
   P.headcount = function () { let c = 0; for (const u of this.run.roster) if (!u.temp) c++; return c; };
   P.makeReward = function (title, text, options) { return { type: 'reward', title, text, options, taken: false }; };
   // Two stops sell relics (G.RELIC_SHOPS): the altar where pacts are sworn lays out relics, the moneylender investments.
-  // Each lays out four, never one the company already carries, and there is no second look. One of the four may be
-  // bought; then the rest of the shelf is shut. A relic's price rises along the road on the same curve as the items do
+  // Each lays out four, never one the company already carries, and a fresh look costs what new wares do (rerollRelics).
+  // One of the four may be bought; then the rest of the shelf is shut. A relic's price rises along the road on the same curve as the items do
   // (about 104 at the first stop, 270 at the eighth, 415 at the twentieth)
   P.relicBase = function (legs) { return 173 * G.BAL.itemCost(legs); };
-  P.relicOffers = function (n, pool) {
-    const run = this.run, c = pool.filter(id => !this.hasRelic(id));
-    return run.rng.sample(c, Math.min(n, c.length)).map(id => ({ id: id, price: Math.round(this.relicBase(run.legsDone) * run.rng.range(0.93, 1.07)), sold: false }));
+  P.relicOffers = function (n, pool, avoid) {        // avoid: the ones just shown, not shown again while there are others
+    const run = this.run, c = pool.filter(id => !this.hasRelic(id)), fresh = avoid ? c.filter(id => avoid.indexOf(id) < 0) : c;
+    let ids = run.rng.sample(fresh, Math.min(n, fresh.length));
+    if (ids.length < n && c.length > ids.length) ids = ids.concat(run.rng.sample(c.filter(id => ids.indexOf(id) < 0), Math.min(n, c.length) - ids.length));
+    return ids.map(id => ({ id: id, price: Math.round(this.relicBase(run.legsDone) * run.rng.range(0.93, 1.07)), sold: false }));
   };
   // what a relic for sale costs
   P.relicPrice = function (o) { return o.price; };
@@ -222,33 +229,64 @@
 
   // ================================================================ summons: called up for one battle
   // Four stops lay out summons (G.CALL_SHOPS): four tokens, each the thing that calls one up (an egg, a feather, a
-  // shell...), and no second look. Their rarity goes by the land (CALL_TIERS): only Common in the first, a rarity
+  // shell...), and a fresh look costs what new wares do (rerollCalls). Their rarity goes by the land (CALL_TIERS): only Common in the first, a rarity
   // alone or two side by side in each land after (either of two at even odds for each token), climbing to only Ancient
-  // from the ninth on. One may be bought each visit, at its rarity's price (CALL_PRICE), the same all march long as a
-  // soldier's is, so they cost more farther north only by being rarer. A token waits in a summons slot - one at first, a second once three lords have
+  // from the ninth on. One may be bought each visit, at its rarity's price (CALL_PRICE) and 2% more of that for every road
+  // marched (callPrice), so the newest rarity costs about a road and a quarter of gold all march long. A token waits in a summons slot - one at first, a second once three lords have
   // fallen, a third after six - until it is used in a battle: the summons fights beside the squad, with the squad's
   // relics and boons, and departs when the battle is over.
   G.CALL_SHOPS = { shrine: 1, healer: 1, altar: 1, moneylender: 1 };
   // the rarities of the summons for sale in each land, the first land first; from the ninth land on, the last of them
   // (as the user set them out, 2026-12-17)
   G.CALL_TIERS = [[1], [1, 2], [2, 3], [3], [3, 4], [4, 5], [5], [5, 6], [6]];
-  // what a summons of each rarity (1-6) costs, the whole march: about what it cost in the land where its rarity first
-  // comes up, when summons cost what a relic did and rose with the roads
+  // what a summons of each rarity (1-6) costs at the start of the march; every road marched adds CALL_RISE of it (2%,
+  // user 2026-12-18), as gold comes in faster with every road: an Ancient one costs about 1,200 in the ninth land
   G.CALL_PRICE = [0, 150, 250, 340, 450, 540, 650];
+  G.CALL_RISE = 0.02;
+  P.callPrice = function (tier) { return Math.round((G.CALL_PRICE[tier] || 0) * (1 + G.CALL_RISE * (this.run.legsDone || 0))); };
   P.callTiers = function () { const T = G.CALL_TIERS; return T[Math.max(0, Math.min(T.length - 1, this.run.biome || 0))]; };
   P.callSlots = function () { const b = this.run.bosses || 0; return 1 + (b >= 3 ? 1 : 0) + (b >= 6 ? 1 : 0); };
-  P.callOffers = function (k) {
+  P.callOffers = function (k, avoid) {        // avoid: the tokens just shown, not shown again while there are others
     const run = this.run, rng = run.rng, tiers = this.callTiers(), out = [];      // the land the column is in (run.biome: lords slain)
     for (let i = 0; i < k; i++) {
       const tier = rng.pick(tiers);      // either of the land's two, even odds
-      const all = G.SUMMONS.filter(id => G.UNITS[id].tier === tier && !out.some(o => o.id === id));
+      const all0 = G.SUMMONS.filter(id => G.UNITS[id].tier === tier && !out.some(o => o.id === id)), unseen = avoid ? all0.filter(id => avoid.indexOf(id) < 0) : all0;
+      const all = unseen.length ? unseen : all0;
       const fresh = all.filter(id => !out.some(o => G.UNITS[o.id].sum === G.UNITS[id].sum));      // four different kinds, where it can
       const id = rng.pick(fresh.length ? fresh : all.length ? all : G.SUMMONS.filter(x => G.UNITS[x].tier === tier));
-      out.push({ id, price: G.CALL_PRICE[tier], sold: false });
+      out.push({ id, price: this.callPrice(tier), sold: false });
     }
     return out;
   };
   P.callBought = function (poi) { return !!(poi && poi.callShelf && poi.callShelf.some(o => o.sold)); };      // this visit's one summons
+  // A fresh look at a shelf of summons, or of relics (wagers at the moneylender's), for what new wares or recruits cost:
+  // more with every look at this shelf (user, 2026-12-17). None once one has been bought from it, its shelf being shut
+  P.callRerollCost = function (poi) { return this.rerollBase(poi.rrCall || 0); };
+  P.rerollCalls = function (poi) {
+    if (!poi || !poi.callShelf) return 'sold';
+    if (this.callBought(poi)) return 'one';
+    const c = this.callRerollCost(poi);
+    if (this.run.gold < c) return 'gold';
+    this.run.gold -= c; poi.rrCall = (poi.rrCall || 0) + 1;
+    poi.callShelf = this.callOffers(4, poi.callShelf.map(o => o.id));
+    return true;
+  };
+  P.relicPool = function (poi) { return poi ? G.RELIC_SHOPS[poi.ev] || G.RELIC_SHOPS[poi.type] || null : null; };
+  P.canRerollRelics = function (poi) {      // only while there is something else to show: more of its relics not carried than are laid out
+    const pool = this.relicPool(poi);
+    return !!pool && !!poi.relicShelf && !this.relicBought(poi) && pool.filter(id => !this.hasRelic(id)).length > poi.relicShelf.length;
+  };
+  P.relicRerollCost = function (poi) { return this.rerollBase(poi.rrRelic || 0); };
+  P.rerollRelics = function (poi) {
+    const pool = this.relicPool(poi);
+    if (!pool || !poi.relicShelf) return 'sold';
+    if (this.relicBought(poi)) return 'one';
+    const c = this.relicRerollCost(poi);
+    if (this.run.gold < c) return 'gold';
+    this.run.gold -= c; poi.rrRelic = (poi.rrRelic || 0) + 1;
+    poi.relicShelf = this.relicOffers(4, pool, poi.relicShelf.map(o => o.id));
+    return true;
+  };
   P.buyCall = function (poi, i) {
     const o = poi && poi.callShelf && poi.callShelf[i], run = this.run;
     if (!o || o.sold) return 'sold';
@@ -772,7 +810,7 @@
     this.roads = s.roads || null; this.muster = s.muster || null; this.fight = s.fight || null;
     if ((s.panels || []).some(p => p.type === 'event' && p.ev === 'lair')) { this.panels = this.panels.filter(p => p.title !== 'The Hoard'); this.fight = null; }   // stood at a Monster Lair: its fight and its hoard go with it
     const ahead = this.roads;
-    if (ahead) for (const r of ahead) { r.poi = noForge(r.poi); if (r.poi === 'event') r.poi = ['shrine', 'camp', 'merchant', 'healer'].find(t => !ahead.some(o => o.poi === t)); if (r.mod === 'giants') r.mod = null; }     // a road to one leads to a stop that stands, and Big Game (gone) is no condition
+    if (ahead) for (const r of ahead) { r.poi = noForge(r.poi); if (r.poi === 'event') r.poi = ['shrine', 'camp', 'merchant', 'healer'].find(t => !ahead.some(o => o.poi === t)); if (r.mod && !G.ROAD_MODS[r.mod]) r.mod = null; }     // a road to one leads to a stop that stands, and a condition since retired (Big Game, the Narrow Pass, Teeming, Ambush Alley) is none
     for (const p of this.panels) {                                         // ...and any still on offer
       if (p.type === 'smith') { p.type = 'merchant'; p.shop = 'mix'; }
       if (p.cons) p.cons = p.cons.filter(o => G.CONSUMABLES[o.id]);
@@ -780,7 +818,7 @@
       if (p.relicShelf) p.relicShelf = p.relicShelf.filter(o => G.RELICS[o.id]);
       if (p.callShelf) {
         p.callShelf = p.callShelf.filter(o => G.UNITS[o.id] && G.UNITS[o.id].called);
-        for (const o of p.callShelf) if (!o.sold) o.price = G.CALL_PRICE[G.UNITS[o.id].tier];      // a shelf laid out when they cost what a relic did
+        for (const o of p.callShelf) if (!o.sold) o.price = this.callPrice(G.UNITS[o.id].tier);      // a shelf laid out when they cost what a relic did, or one price all march
       }
       if (p.relics) p.relics = p.relics.filter(id => G.RELICS[id]);
       if (p.options) p.options = p.options.filter(o => o.kind !== 'relic' || G.RELICS[o.id]);

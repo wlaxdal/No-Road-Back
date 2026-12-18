@@ -36,9 +36,10 @@
     circ(x, y, r, g, INK, 1.5);
     glyph(name, x, y, r * 1.55, '#fffaf0', 0.9, 'rgba(20,18,26,0.6)');
   }
-  function flame(x, y, s, a, b) {
-    path(function () { c.moveTo(x, y - 13 * s); c.bezierCurveTo(x + 8 * s, y - 5 * s, x + 8 * s, y + 4 * s, x, y + 6 * s); c.bezierCurveTo(x - 9 * s, y + 4 * s, x - 6 * s, y - 3 * s, x - 3 * s, y - 6 * s); c.bezierCurveTo(x - 2 * s, y - 3 * s, x, y - 4 * s, x, y - 13 * s); }, a, INK, 1.6);
-    path(function () { c.moveTo(x + 0.5 * s, y - 5 * s); c.bezierCurveTo(x + 4 * s, y, x + 3 * s, y + 4 * s, x, y + 4.5 * s); c.bezierCurveTo(x - 4 * s, y + 3 * s, x - 2 * s, y - 1 * s, x + 0.5 * s, y - 5 * s); }, b, null);
+  function flame(x, y, s, a, b, sy) {            // sy: its size up and down, if not s (a taller flame)
+    const t = sy || s;
+    path(function () { c.moveTo(x, y - 13 * t); c.bezierCurveTo(x + 8 * s, y - 5 * t, x + 8 * s, y + 4 * t, x, y + 6 * t); c.bezierCurveTo(x - 9 * s, y + 4 * t, x - 6 * s, y - 3 * t, x - 3 * s, y - 6 * t); c.bezierCurveTo(x - 2 * s, y - 3 * t, x, y - 4 * t, x, y - 13 * t); }, a, INK, 1.6);
+    path(function () { c.moveTo(x + 0.5 * s, y - 5 * t); c.bezierCurveTo(x + 4 * s, y, x + 3 * s, y + 4 * t, x, y + 4.5 * t); c.bezierCurveTo(x - 4 * s, y + 3 * t, x - 2 * s, y - 1 * t, x + 0.5 * s, y - 5 * t); }, b, null);
   }
   function cork(x, y, w, h) { rr(x - w / 2, y, w, h, 1.5, '#b98a56', INK, 1.8); line([x - w / 2 + 1.5, y + h * 0.5, x + w / 2 - 1.5, y + h * 0.5], '#8a6238', 1); }
   // a glass bottle: neck at (x, top), round belly of radius r centred at (x, cy); liquid fills to `lv` (0..1 of the belly)
@@ -1161,7 +1162,7 @@
     camp: function () {
       glow(32, 36, 28, 'rgba(255,150,50,0.6)');
       line([12, 54, 50, 44], INK, 8); line([12, 54, 50, 44], '#7a4a28', 5); line([52, 54, 14, 44], INK, 8); line([52, 54, 14, 44], '#8a5a30', 5);
-      flame(32, 46, 2.6, '#ff7a2a', '#ffe08a');
+      flame(32, 43.25, 2.6, '#ff7a2a', '#ffe08a', 3.06);      // taller than it is wide, its foot where it was: its tip level with the tops of the other stops' pictures
     },
     shrine: function () {                             // a red roadside shrine: stone steps, two pillars, a peaked roof, and its star alight within
       rr(6, 52, 52, 7, 1.5, grad(6, 52, 6, 59, '#9aa0aa', '#565c66'), INK, 2); rr(12, 46, 40, 7, 1.5, grad(12, 46, 12, 53, '#b3bac5', '#6a707c'), INK, 2);

@@ -33,11 +33,8 @@
   };
 
   G.ROAD_MODS = {
-    ambush: { name: 'Ambush Alley', desc: 'Every attack comes from the flanks.' },
-    narrow: { name: 'Narrow Pass', desc: 'Enemies can only come from ahead.' },
     night: { name: 'Night March', desc: 'The road is marched in the dark.' },
     fog: { name: 'Fogbound', desc: 'The road is marched in fog.' },
-    horde: { name: 'Teeming', desc: 'Swarms of lesser foes.' },
   };
   const DANGER_NAME = ['Quiet Road', 'Average Road', 'Perilous Road'];
 
@@ -301,7 +298,7 @@
       leg.budgetU = Bu;
       const pool = leg.pool;
       const has = c => pool.some(d => d.grp === c);
-      const flank = () => (road.mod === 'narrow' ? 'top' : road.mod === 'ambush' ? rng.pick(['left', 'right']) : rng.pick(['left', 'right', 'top']));
+      const flank = () => rng.pick(['left', 'right', 'top']);
       // Every stage is a string of separate battles. Each warband is one battle with a fixed number of enemies: an
       // opening pack and a reserve that keeps coming until it is spent (see reserve and update). Nothing else turns
       // up between them, and the stage's last and largest fight waits at the end.
@@ -338,14 +335,9 @@
         for (let i = 1; i < count; i++) if (ats[i] - ats[i - 1] < gap) ats[i] = Math.min(a1, ats[i - 1] + gap);
         let gotWarband = false;
         for (let i = 0; i < count; i++) {
-          let type;
-          if (road.mod === 'ambush') type = rng.chance(0.5) && n >= 1 ? 'pincer' : 'pack';
-          else if (road.mod === 'horde') type = rng.chance(0.7) ? 'horde' : 'warband';
-          else {
-            const opts = [['warband', 36], ['pack', road.mod === 'narrow' ? 0 : 18], ['pincer', road.mod === 'narrow' || n < 2 ? 0 : 12], ['horde', 12], ['heavies', has('heavy') ? 9 : 0], ['artillery', has('ranged') && n >= 1 ? 8 : 0]];
-            type = rng.weighted(opts, o => o[1])[0];
-            if (i === count - 1 && !gotWarband) type = 'warband';
-          }
+          const opts = [['warband', 36], ['pack', 18], ['pincer', n < 2 ? 0 : 12], ['horde', 12], ['heavies', has('heavy') ? 9 : 0], ['artillery', has('ranged') && n >= 1 ? 8 : 0]];
+          let type = rng.weighted(opts, o => o[1])[0];
+          if (i === count - 1 && !gotWarband) type = 'warband';
           if (type === 'warband') gotWarband = true;
           const at = ats[i];
           const b = left * shares[i] / tot;
@@ -360,7 +352,6 @@
         if (wantElite) leg.waves.push(this.makeWave(leg, 'elite', Bu * 0.26, rng.range(L * 0.1, Math.max(L * 0.11, endAt - 250))));
         leg.waves.push(gw);
       }
-      if (road.mod === 'ambush') for (const w of leg.waves) for (const g of w.groups) if (g.side === 'top' && !g.units.some(x => x.boss)) g.side = rng.pick(['left', 'right']);
       for (const w of leg.waves) this.reserve(leg, w);
       leg.waves.sort((a, b) => a.at - b.at);
       // gold: spread the leg's purse over everything that was built
@@ -390,8 +381,8 @@
     // (see update): the next lot is due after a few seconds, waits if the field is still as full as it was at the
     // start, and comes at once when few foes are left - so someone is always on the way until the reserve is spent.
     reserve(leg, w) {
-      const rng = this.run.rng, mod = leg.road.mod, pend = [];
-      const from = () => (mod === 'narrow' ? 'top' : mod === 'ambush' ? rng.pick(['left', 'right']) : rng.pick(['left', 'right', 'top', 'top']));
+      const rng = this.run.rng, pend = [];
+      const from = () => rng.pick(['left', 'right', 'top', 'top']);
       for (const g of w.groups) {
         if (g.delay > 4.5) { for (const s of g.units) pend.push(s); g.units = []; continue; }      // latecomers and flankers
         const can = g.units.filter(s => !s.boss && !s.champ);
@@ -420,7 +411,6 @@
       }
       const w = { id: ++this.waveId, at, type, groups: [], triggered: false, spawned: false, cleared: false, alive: 0, t: 0, elite: false, boss: false };
       const side = () => (rng.chance(0.5) ? 'left' : 'right');
-      const narrow = leg.road.mod === 'narrow';
       switch (type) {
         case 'pack': w.groups.push({ delay: 0, side: side(), units: this.pickUnits(pool, ['flank', 'swarm', 'line'], budget, []) }); break;
         case 'pincer':
@@ -439,7 +429,7 @@
           const af = rng.pick(G.AFFIXES);
           const u = [{ type: ch.id, champ: af.id }];
           this.pickUnits(pool, ['line', 'swarm', 'ranged', 'flank'], Math.max(0, budget - ch.cost * BAL.CHAMP_COST), u);
-          w.groups.push({ delay: 0, side: narrow || rng.chance(0.6) ? 'top' : side(), units: u });
+          w.groups.push({ delay: 0, side: rng.chance(0.6) ? 'top' : side(), units: u });
           w.elite = true;
           break;
         }
@@ -447,7 +437,7 @@
           const u = this.pickUnits(pool, ['line', 'swarm'], budget * 0.55, []);
           this.pickUnits(pool, ['ranged'], budget * 0.27, u);
           this.pickUnits(pool, ['support', 'heavy'], budget * 0.18, u);
-          if (!narrow && leg.n >= 4 && rng.chance(0.3) && u.length > 5) {
+          if (leg.n >= 4 && rng.chance(0.3) && u.length > 5) {
             const k = Math.max(1, Math.floor(u.length * 0.25));
             w.groups.push({ delay: rng.range(4, 8), side: side(), units: u.splice(0, k) });
           }

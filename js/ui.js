@@ -210,8 +210,9 @@
     if (u.regen > 0) h += cell('Regen', (u.regen * 100).toFixed(1) + '%/s');
     return h + '</div>';
   }
-  // A unit's abilities, one a line. With icons (the game's cards): "Volley [swords] 8s ✓", what it draws on as a picture and
-  // its cooldown, then a tick when ready or how long until it is. Without (the compendium): "Volley · attack damage (every 8s, ready)".
+  // A unit's abilities, one a line. With icons (the game's cards): "Volley [swords] 7.76s ✓", what it draws on as a picture,
+  // its cooldown to the hundredth of a second as the attack time is shown, and a tick when it is ready: no countdown while it
+  // is not (user, 2026-12-17). Without (the compendium): "Volley · attack damage (every 8s, ready)", its cooldown as it is.
   function abilityLines(u, live, icons) {
     const d = u.def;
     let h = '';
@@ -219,9 +220,9 @@
       const a = d.abils[i], info = G.abilInfo(a);
       let when = '';
       if (a.cd) {
-        const every = Math.round(a.cd * (u.acd || 1)), wait = live && !u.down ? (u.abT[i] > 0.05 ? Math.ceil(u.abT[i]) : 0) : -1;
-        when = icons ? ' <em class="cd">' + every + 's' + (wait > 0 ? ' ' + G.icon('hourglass', 'ii') + wait + 's' : wait === 0 ? ' ' + G.icon('check', 'ii', '#9ad36f') : '') + '</em>' :
-          ' <em>(every ' + every + 's' + (wait > 0 ? ', ready in ' + wait + 's' : wait === 0 ? ', ready' : '') + ')</em>';
+        const cd = a.cd * (u.acd || 1), wait = live && !u.down ? (u.abT[i] > 0.05 ? Math.ceil(u.abT[i]) : 0) : -1;
+        when = icons ? ' <em class="cd">' + cd.toFixed(2) + 's' + (wait === 0 ? ' ' + G.icon('check', 'ii', '#9ad36f') : '') + '</em>' :
+          ' <em>(every ' + +cd.toFixed(2) + 's' + (wait > 0 ? ', ready in ' + wait + 's' : wait === 0 ? ', ready' : '') + ')</em>';
       }
       const tag = info.uses && u.team === 0 ? (icons ? ' ' + usesIcon(info.uses) : ' <span class="dim">&middot; ' + info.uses + '</span>') : '';
       h += '<div><b>' + info.name + '</b>' + tag + when + (info.text ? ': ' + info.text : '') + '</div>';

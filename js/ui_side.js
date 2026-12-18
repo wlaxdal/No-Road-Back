@@ -332,8 +332,8 @@
     const run = g.run, sim = g.sim, ia = G.ItemArt, m = run.mods || {}, b = run.bless || {};
     const item = function (id) { return ia ? ia.img(id, 40, 'efi') : glyph('flask'); };
     const who = function (u) { const s = face(u.def.id, 40); return s ? '<img class="efi" alt="" src="' + s + '">' : glyph('person'); };
-    const sec = { now: [], stop: [], soon: [], bless: [], relic: [], wager: [], sum: [], squad: [], fallen: [] }, tally = { good: 0, bad: 0, ev: 0 };
-    const add = function (s, k, cls, pic, name, text, left, bar, note, tk) { tally[cls]++; sec[s].push(efCard(k, cls, pic, name, text, left, bar, note, tk)); };
+    const sec = { now: [], stop: [], soon: [], bless: [], relic: [], wager: [], sum: [], squad: [], fallen: [] };
+    const add = function (s, k, cls, pic, name, text, left, bar, note, tk) { sec[s].push(efCard(k, cls, pic, name, text, left, bar, note, tk)); };
     // items at work, for seconds
     for (const id in sim.boons) { const c = G.CONSUMABLES[id]; add('now', 'boon:' + id, id === 'berserk' ? 'ev' : 'good', item(id), c.name, bare(c.fx), Math.ceil(sim.boons[id]) + 's', sim.boons[id] / (c.dur || 1)); }
     for (const u of sim.units) if (u.team === 0 && !u.dead && u.tonicT > 0) { const c = G.CONSUMABLES.tonic; add('now', 'tonic:' + u.id, 'good', item('tonic'), c.name, bare(c.fx).replace(/^One /, u.name + ' '), Math.ceil(u.tonicT) + 's', u.tonicT / c.dur); }
@@ -345,7 +345,7 @@
     if (m.comet > 0) add('soon', 'mod:comet', 'ev', glyph('star'), 'The Comet', '+20% enemies, +50% gold', stg(m.comet));
     if (run.debt) add('soon', 'gold:debt', 'bad', glyph('coin'), 'Debt', run.debt.amt + ' gold due. Unpaid: all gold taken, and hunters', stg(Math.max(0, run.debt.due - run.legsDone)));
     for (const o of run.invests) add('soon', 'gold:invest:' + o.id, 'good', glyph('coin'), 'Investment', 'Returns ' + o.amt + ' gold', stg(Math.max(0, o.due - run.legsDone)));
-    // for good: blessings, then every relic (a pact under its burden counts against you until it pays), the wagers apart
+    // for good: blessings, then every relic (a pact under its burden is red until it pays), the wagers apart
     for (const x of G.BLESS) if (b[x.k]) add('bless', 'bless:all', 'good', glyph(x.ico), G.blessText(x.k, b[x.k]), 'All soldiers');
     for (const r of run.relics) {
       const d = G.RELICS[r.id]; if (!d) continue;
@@ -362,15 +362,13 @@
       add('sum', 'call:' + i, 'good', s ? '<img class="efi" alt="" src="' + s + '">' : glyph('person'), d.name, '<span style="color:' + H.TC(d.tier) + '">Summons &middot; ' + G.SUM_ROLE[d.sum].name + '</span>', '', null, '', 'call:' + i);
     });
     // the squad, as the left sidebar shows it: a portrait, its name, health over scars, a mark for afflictions; its card under the pointer
-    // (one with wounds that stay until treated counts against you)
     for (const u of run.roster) {
       const base = u.baseMaxHp || u.maxHp || 1, hp = u.down ? 0 : Math.max(0, Math.min(1, u.hp / base)), sc = Math.min(1, u.scar), s = face(u.def.id, 48);
       const cls = 'sc' + (u.down ? ' down' : '') + (u.scar >= CFG.DOWN_SCAR ? ' grave' : '') + (u.affl.length ? ' affl' : '') + (u.temp ? ' temp' : '');
       sec.squad.push('<div class="' + cls + '" data-tk="unit:' + u.id + '">' + (s ? '<img alt="" src="' + s + '">' : '<i style="background:' + u.def.color + '"></i>') +
         '<b class="scn">' + esc(u.name) + '</b><em><b style="width:' + (hp * 100).toFixed(1) + '%"></b><s style="width:' + (sc * 100).toFixed(1) + '%"></s></em></div>');
-      if (u.affl.length || u.scar > 0.005) tally.bad++;
     }
-    // and those who are gone, the latest first (not counted for or against: it is too late for that)
+    // and those who are gone, the latest first, in grey
     for (let i = run.fallen.length - 1; i >= 0; i--) {
       const f = run.fallen[i], d = G.UNITS[f.type], s = d ? face(d.id, 40) : '';
       sec.fallen.push(efCard('fallen:' + i, 'gone', s ? '<img class="efi" alt="" src="' + s + '">' : glyph('skull'), f.name + ' <small>' + (d ? d.name : f.type) + '</small>', '', 'Road ' + (f.leg + 1)));
@@ -378,9 +376,8 @@
     let h = '';
     for (const k in EFSEC) if (sec[k].length) h += '<div class="sec" data-s="' + k + '">' + EFSEC[k] + '</div><div class="' + (k === 'squad' ? 'efsq' : 'efgrid') + '">' + sec[k].join('') + '</div>';
     if (!h) h = '<div class="efnone">' + G.icon('hourglass') + '<h4>Nothing in effect.</h4><p>Items at work, blessings, relics and summons show here.</p></div>';
-    const tl = function (cls, n, t) { return n ? '<span class="eftl ' + cls + '"><i></i><b>' + n + '</b>' + t + '</span>' : ''; };
     this.openModal();
-    this.el.modal.innerHTML = '<div class="panel fxp"><div class="phead"><h2>Status</h2><div class="sub">' + tl('good', tally.good, 'for you') + tl('bad', tally.bad, 'against you') + tl('ev', tally.ev, 'mixed') + '</div></div>' +
+    this.el.modal.innerHTML = '<div class="panel fxp"><div class="phead"><h2>Status</h2></div>' +      // the title alone: no count of what is for or against (user, 2026-12-17)
       '<div class="pbody">' + h + '</div><div class="pfoot"><span class="dim">' + G.icon('person', 'ii') + g.headcount() + '/' + g.cap + '</span><span class="sp"></span><button class="btn primary" data-a="close">Close</button></div></div>';
     this.mhandlers = { close: function () { self.closeModal(); } };
     if (focus) {

@@ -665,19 +665,15 @@ h3.ih { display: flex; align-items: center; gap: 9px; }
 .traits > div { margin-bottom: 3px; }
 .traits b { color: #ffe39a; }
 .traits em { font-style: normal; color: var(--dim); }
-.traits .cd, .tipc .ta .cd { white-space: nowrap; }   /* an ability's cooldown: "14s ⧗7s" or "14s ✓" */
+.traits .cd, .tipc .ta .cd { white-space: nowrap; }   /* an ability's cooldown: "13.58s", or "13.58s ✓" when ready */
 .cd .ii { margin: 0 .08em 0 .3em; }
 .ii.ut { margin: 0; color: var(--dim); }   /* what an ability draws on: swords or a spark */
 
 /* ---- everything in effect: a card for each, edged by whom it serves (green for you, red against, amber both ways) */
 .panel.fxp { width: 880px; }
-.fxp .phead .sub { display: flex; align-items: center; gap: 16px; font-style: normal; }
-.efc, .eftl { --efc: var(--brass); }
-.efc.good, .eftl.good { --efc: var(--good); } .efc.bad, .eftl.bad { --efc: var(--bad); } .efc.ev, .eftl.ev { --efc: #e3a94a; }
+.efc { --efc: var(--brass); }
+.efc.good { --efc: var(--good); } .efc.bad { --efc: var(--bad); } .efc.ev { --efc: #e3a94a; }
 .efc.gone { --efc: #6a645a; } .efc.gone .efp { filter: grayscale(1) brightness(.75); } .efc.gone h4 { color: var(--dim); }     /* the fallen */
-.eftl { display: inline-flex; align-items: center; gap: 6px; font: 700 13px var(--serif); color: var(--dim); }
-.eftl i { width: 8px; height: 8px; transform: rotate(45deg); background: var(--efc); box-shadow: 0 0 6px var(--efc); }
-.eftl b { color: var(--text); font-size: 14px; font-variant-numeric: lining-nums; }
 .efgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
 .efsq { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; }     /* the squad, cell for cell as in the left sidebar */
 .efsq .sc { height: 84px; cursor: default; }

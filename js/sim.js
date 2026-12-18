@@ -457,9 +457,14 @@
       if (this.host.onAfflict) this.host.onAfflict(t, id);
       return true;
     }
+    // The healing stat (Holy Symbol, Herbalist's Mortar, the War Shrine's gift: m.heal) scales every kind of health a
+    // soldier gets back, as the user wished (2026-12-17): healing abilities, regeneration, life steal, items from the
+    // backpack, a Martyr's Reliquary, getting up again and recovering on the march. It is read on the one healed (all
+    // three reach the whole squad and its summons, so it is the healer's as well); a foe has none
+    healMul(t) { const h = t.m && t.m.heal; return h ? Math.max(0, 1 + h) : 1; }
     heal(src, t, amt) {
       if (t.dead || t.def.noHeal) return 0;
-      if (src && src.m.heal) amt *= 1 + src.m.heal;
+      amt *= this.healMul(t);
       const b = t.hp;
       t.hp = Math.min(t.maxHp, t.hp + amt);
       const done = t.hp - b;
@@ -617,7 +622,7 @@
           let ls = src.ls + (src.team === 0 ? this.bLs : 0);
           if (src.team === 0 && this.lastStand) ls += 0.15;
           const cls = crit && src.team === 0 ? this.host.g('critLs') : 0;        // a Bloodletter's Chalice: a critical hit heals a share of itself, ranged or not
-          if ((ls > 0 || cls > 0) && amt > 0 && !src.def.noHeal) { const h0 = src.hp; src.hp = Math.min(src.maxHp, src.hp + amt * (ls * (o.melee ? 1 : 0.5) + cls)); if (src.team === 0 && src.hp > h0) this.mHeal(src, src.hp - h0); }
+          if ((ls > 0 || cls > 0) && amt > 0 && !src.def.noHeal) { const h0 = src.hp; src.hp = Math.min(src.maxHp, src.hp + amt * (ls * (o.melee ? 1 : 0.5) + cls) * this.healMul(src)); if (src.team === 0 && src.hp > h0) this.mHeal(src, src.hp - h0); }
           if (o.melee && t.thorns > 0) this.damage(t, src, dealt * t.thorns, 'phys', { thorn: true });
           const list = o.onHit || src.onHit;
           if (list && !t.dead) this.applyOnHit(src, t, list, o);
@@ -660,7 +665,7 @@
       if (t.dead) return;
       if (!expire) {
         if (t.def.rebirth && !t.rebirthUsed) {
-          t.rebirthUsed = true; t.hp = t.maxHp * 0.6; this.cleanse(t);
+          t.rebirthUsed = true; t.hp = Math.min(t.maxHp, t.maxHp * 0.6 * this.healMul(t)); this.cleanse(t);
           this.blast(t, t.side, t.x, t.y, t.def.rebirth.r, t.def.rebirth.dmg * t.ap, 'magic', { burn: [8, 3], knock: 275, kind: 'fire' });
           this.emit({ t: 'revive', x: t.x, y: t.y, r: t.r });
           return;
@@ -670,7 +675,7 @@
           for (let i = 0; i < al.length; i++) {
             const p = al[i];
             if (p.def.resurrect && !p.resUsed && !p.dead && p !== t && p.team === 0) {
-              p.resUsed = true; t.hp = t.maxHp * 0.4; this.cleanse(t); this.guard(t, 0.5, 5);
+              p.resUsed = true; t.hp = Math.min(t.maxHp, t.maxHp * 0.4 * this.healMul(t)); this.cleanse(t); this.guard(t, 0.5, 5);
               this.emit({ t: 'revive', x: t.x, y: t.y, r: t.r }); this.emit({ t: 'beam', x: p.x, y: p.y, x2: t.x, y2: t.y, c: '#fff6c0' });
               return;
             }
@@ -721,7 +726,7 @@
         if (!u.down) continue;
         u.dead = false; u.down = false; u.stun = 0; u.target = null; u.idleT = 0; u.riseT = 1.5;      // getting up: comrades standing on the spot are eased aside, not shoved
         this.recalc(u);
-        u.hp = hpFrac ? Math.max(1, Math.min(u.maxHp, u.baseMaxHp * hpFrac)) : Math.max(1, u.maxHp * CFG.DOWN_HP);      // Smelling Salts count health before scars
+        u.hp = Math.max(1, Math.min(u.maxHp, (hpFrac ? u.baseMaxHp * hpFrac : u.maxHp * CFG.DOWN_HP) * this.healMul(u)));      // Smelling Salts count health before scars
         if (this.units.indexOf(u) < 0) this.units.push(u);
         this.emit({ t: 'revive', x: u.x, y: u.y, r: u.r });
         if (this.host.onUnitUp) this.host.onUnitUp(u, clean);
@@ -1258,11 +1263,11 @@
         u.dotT += 0.5;
         if (u.burnT > 0) { u.burnT -= 0.5; this.kind = 'dot'; this.damage(u.burnSrc && u.burnSrc.team !== u.team ? u.burnSrc : null, u, u.burnD * 0.5, 'magic', u.burnFix ? FIXED : null); this.kind = 'atk'; if (u.dead) return; }
         if (u.poisT > 0) { u.poisT -= 0.5; this.kind = 'dot'; this.damage(u.poisSrc && u.poisSrc.team !== u.team ? u.poisSrc : null, u, u.poisD * 0.5, 'magic', null); this.kind = 'atk'; if (u.dead) return; }
-        if (u.team === 0 && this.bRegen > 0 && !u.def.noHeal && u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.baseMaxHp * this.bRegen * 0.5);   // Mending Scroll: in a fight or on the march
-        if (u.tonicT > 0) { u.tonicT -= 0.5; if (!u.def.noHeal && u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.baseMaxHp * u.tonicR * 0.5); }    // Mending Tonic: the same, for one
+        if (u.team === 0 && this.bRegen > 0 && !u.def.noHeal && u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.baseMaxHp * this.bRegen * 0.5 * this.healMul(u));   // Mending Scroll: in a fight or on the march
+        if (u.tonicT > 0) { u.tonicT -= 0.5; if (!u.def.noHeal && u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.baseMaxHp * u.tonicR * 0.5 * this.healMul(u)); }    // Mending Tonic: the same, for one
         if (this.combat) {
           const rg = u.regen + (u.def.noHeal ? 0 : u.aRegen);
-          if (rg > 0 && u.hp < u.maxHp) { const ir = Math.min(rg, u.iRegen || 0); u.hp = Math.min(u.maxHp, u.hp + (u.maxHp * (rg - ir) + u.baseMaxHp * ir) * 0.5); }
+          if (rg > 0 && u.hp < u.maxHp) { const ir = Math.min(rg, u.iRegen || 0); u.hp = Math.min(u.maxHp, u.hp + (u.maxHp * (rg - ir) + u.baseMaxHp * ir) * 0.5 * this.healMul(u)); }
         }
         if (u.champ && u.champ.guard) { u.shT -= 0.5; if (u.shT <= 0) { u.shT = 9; this.guard(u, 1 - u.champ.guard, 4); } }
       }
@@ -1428,7 +1433,7 @@
           const f = Math.exp(-5.5 * dt); u.kx *= f; u.ky *= f;
           if (u.kx * u.kx + u.ky * u.ky < 4) { u.kx = 0; u.ky = 0; }
         }
-        if (calm && u.team === 0 && u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * regenMul);
+        if (calm && u.team === 0 && u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * regenMul * this.healMul(u));
       }
       this.collide();
       // field bounds: the fight stays on the field. Enemies walk in from beyond its edges and cannot leave again.
