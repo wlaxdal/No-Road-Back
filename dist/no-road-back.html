@@ -8958,8 +8958,190 @@ drum() { /* the drum is part of the music now */ },
     }
   }
 
+  // ---------------- baked parts ----------------
+  // Most of a figure is rigid pieces (a torso, a helmet, a sword, a shield, a boot) that only move and turn. On the field
+  // each one is painted once into a picture of its own - per kit, colours and size - and stamped from that afterwards,
+  // which costs a fraction of painting it afresh. Whatever changes shape from moment to moment (arms, a cloak, a plume,
+  // a banner, flames, the arc of a cut) is still painted, every frame, exactly as it always was: nothing is approximated.
+  // Only the renderer's own frame does this (G.Fig.frame and frameEnd around it): icons, cards, the summons' bodies and
+  // anything see-through are painted whole.
+  const BK = { on: typeof document !== 'undefined', set: false, ctx: null, px: 1, over: 1.6, per: 24, left: 0, max: 10, pages: [], stage: null, pend: [], made: 0, wipes: 0, wipeT: 0, lean: false, hit: 0, miss: 0, area: 0 };
+  const SHEET = 1024, BIG = 480, NONE = { w: 0 };
+  const SPR = new Map(), COLS = new Map(), RES = [], KLIST = [null], KINFO = [null];
+  for (let i = 0; i < 32; i++) RES.push(Math.pow(2, i / 3));          // the sizes pictures are kept at, in pixels to one of the figure's own units
+  let ISO = false;                                                     // (a test: every part painted on its own, with a fresh pen, as its picture would be)
+  let BAKE = false, TIER = 0, TN = 0, PXU = 1;                         // for the figure being drawn: stamped or painted, its size, its tint (0 none, 1 struck white, 2 fallen)
+  // the kinds of part
+  const P_BOOT = 1, P_HAND = 2, P_TORSO = 3, P_WEAP = 4, P_SHLD = 5, P_HEAD = 6, P_HEADU = 7, P_HEADO = 8, P_FIST = 9, P_BOW = 10, P_ARROW = 11,
+    P_PAW = 12, P_QBODY = 13, P_QBACK = 14, P_QHEAD = 15, P_QHEADU = 16, P_QHEADO = 17, P_MEARS = 18, P_SLEG = 19, P_SBODY = 20, P_SEYES = 21;
+  const tierOf = function (px) { const t = Math.ceil(Math.log2(px * BK.over) * 3 - 0.01); return t < 0 ? 0 : t > 31 ? 31 : t; };      // the next size up: a picture is never stretched
+  // a kit's number (0 for one made up elsewhere, like the summons': those are painted), and a colour's
+  function kitN(k) { const n = k._n; return n && KLIST[n] === k ? n : 0; }
+  function colN(c) { let n = COLS.get(c); if (n === undefined) { n = COLS.size < 1900 ? 2048 + COLS.size : 0; COLS.set(c, n); } return n; }
+  // which of a soldier's own colours a part shows (1 skin, 2 hair, 4 tempered steel), as a number to tell its pictures apart
+  function pvOf(P, m) { return TN + (m & 1 ? 3 * P.sk : 0) + (m & 2 ? 18 * P.hr : 0) + (m & 4 ? 126 * P.fg : 0); }
+  const H_NAMED = { helm: 1, dwarf: 1, kettle: 1, coif: 1, great: 1, horned: 1, hood: 1, mask: 1, hat: 1, tricorn: 1, cap: 1, feather: 1, bald: 1, topknot: 1, tonsure: 1, wild: 1, antler: 1, goggles: 1, circlet: 1, skull: 1 };
+  const H_SKIN = { coif: 1, hood: 1, cap: 1, feather: 1, bald: 1, topknot: 1, tonsure: 1, wild: 1, antler: 1, goggles: 1, circlet: 1, skull: 1 };
+  const H_HAIR = { dwarf: 1, tonsure: 1, topknot: 1, goggles: 1 };      // (wild hair and the hair under a circlet are loose ends: painted, in no picture)
+  function kitInfo(k) {
+    const h = k.head, a = k.armor, plain = !H_NAMED[h];
+    return {
+      hm: (H_SKIN[h] || plain || k.ears ? 1 : 0) | (H_HAIR[h] || plain || k.beard ? 2 : 0) | (h === 'helm' || h === 'dwarf' || h === 'kettle' || h === 'great' ? 4 : 0),
+      // a head with a loose end (a plume, a hood's tail, a hat's tip, a feather, a topknot's tail, long or wild hair) is kept as what
+      // lies under it and what lies over it, the loose end painted between: hv 1 always, 4 for plain hair (long on one head in three)
+      hv: h === 'great' || h === 'hood' || h === 'mask' || h === 'hat' || h === 'feather' || h === 'topknot' || h === 'circlet' || h === 'wild' ? 1 : plain ? 4 : 0,
+      hu: !!k.beard || !(h === 'great' || h === 'hood' || h === 'mask'),      // whether anything lies under it,
+      ho: h === 'great' || h === 'hood' || h === 'mask' || h === 'circlet' || !!(k.ears || k.tusks || k.horns || k.crown || k.eyes),      // and over it
+      tm: (a === 'bare' || a === 'sash' || a === 'bone' ? 1 : 0) | (a === 'mail' || a === 'plate' ? 4 : 0),
+    };
+  }
+
+  // a brush that paints nothing and only notes how far the strokes reach: it sizes a part's picture
+  const MX = {
+    a: 1, b: 0, c: 0, d: 1, e: 0, f: 0, st: [], x0: 0, y0: 0, x1: 0, y1: 0, X0: 0, Y0: 0, X1: 0, Y1: 0,
+    lineWidth: 0.8, fillStyle: '', strokeStyle: '', globalAlpha: 1, lineCap: '', lineJoin: '',
+    begin: function () { this.a = 1; this.b = 0; this.c = 0; this.d = 1; this.e = 0; this.f = 0; this.st.length = 0; this.lineWidth = 0.8; this.X0 = this.Y0 = 1e9; this.X1 = this.Y1 = -1e9; this.beginPath(); },
+    save: function () { this.st.push(this.a, this.b, this.c, this.d, this.e, this.f, this.lineWidth); },
+    restore: function () { const s = this.st; if (s.length) { this.lineWidth = s.pop(); this.f = s.pop(); this.e = s.pop(); this.d = s.pop(); this.c = s.pop(); this.b = s.pop(); this.a = s.pop(); } },
+    translate: function (x, y) { this.e += this.a * x + this.c * y; this.f += this.b * x + this.d * y; },
+    rotate: function (r) { const co = Math.cos(r), si = Math.sin(r), a = this.a, b = this.b; this.a = a * co + this.c * si; this.b = b * co + this.d * si; this.c = this.c * co - a * si; this.d = this.d * co - b * si; },
+    scale: function (x, y) { this.a *= x; this.b *= x; this.c *= y; this.d *= y; },
+    beginPath: function () { this.x0 = this.y0 = 1e9; this.x1 = this.y1 = -1e9; },
+    p: function (x, y) { const X = this.a * x + this.c * y + this.e, Y = this.b * x + this.d * y + this.f; if (X < this.x0) this.x0 = X; if (X > this.x1) this.x1 = X; if (Y < this.y0) this.y0 = Y; if (Y > this.y1) this.y1 = Y; },
+    moveTo: function (x, y) { this.p(x, y); }, lineTo: function (x, y) { this.p(x, y); },
+    quadraticCurveTo: function (cx, cy, x, y) { this.p(cx, cy); this.p(x, y); },
+    bezierCurveTo: function (ax, ay, bx, by, x, y) { this.p(ax, ay); this.p(bx, by); this.p(x, y); },
+    arc: function (x, y, r) { this.p(x - r, y - r); this.p(x + r, y - r); this.p(x - r, y + r); this.p(x + r, y + r); },
+    ellipse: function (x, y, rx, ry) { this.arc(x, y, rx > ry ? rx : ry); },
+    rect: function (x, y, w, h) { this.p(x, y); this.p(x + w, y); this.p(x, y + h); this.p(x + w, y + h); },
+    closePath: function () {},
+    fill: function () { this.take(0); },
+    stroke: function () { this.take(this.lineWidth * 0.5 * Math.sqrt(Math.max(this.a * this.a + this.b * this.b, this.c * this.c + this.d * this.d))); },
+    take: function (g) { if (this.x1 < this.x0) return; if (this.x0 - g < this.X0) this.X0 = this.x0 - g; if (this.y0 - g < this.Y0) this.Y0 = this.y0 - g; if (this.x1 + g > this.X1) this.X1 = this.x1 + g; if (this.y1 + g > this.Y1) this.Y1 = this.y1 + g; },
+  };
+
+  // the sheets the pictures are kept on: shelves, each filled from the left with pictures of about its height
+  function sheet(w, h) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+    c.addEventListener('contextlost', flush); c.addEventListener('contextrestored', flush);      // a browser may take a hidden picture's memory back: then everything is baked afresh
+    return { c: c, g: g, rows: [], top: 0 };
+  }
+  function place(w, h) {
+    const P = BK.pages, hh = (h + 3) & ~3;
+    let br = null, bp = null, bd = 1e9;                    // the shelf it fits most snugly
+    for (let i = 0; i < P.length; i++) {
+      const rows = P[i].rows;
+      for (let j = 0; j < rows.length; j++) { const r = rows[j], d = r.h - h; if (d >= 0 && d < bd && r.x + w <= SHEET) { br = r; bp = P[i]; bd = d; } }
+    }
+    if (!br || bd > (h >> 3) + 4) {                        // none snug enough: a new shelf, where a sheet has room for one
+      for (let i = 0; i < P.length; i++) { const pg = P[i]; if (pg.top + hh <= SHEET) { const y = pg.top; pg.rows.push({ y: y, h: hh, x: w + 1 }); pg.top += hh + 1; return { pg: pg, x: 0, y: y }; } }
+      if (!br) {
+        if (P.length >= BK.max) return null;
+        const pg = sheet(SHEET, SHEET); P.push(pg);
+        pg.rows.push({ y: 0, h: hh, x: w + 1 }); pg.top = hh + 1;
+        return { pg: pg, x: 0, y: 0 };
+      }
+    }
+    const x = br.x; br.x += w + 1;
+    return { pg: bp, x: x, y: br.y };
+  }
+  function wipe() {
+    const now = Date.now(); if (now - BK.wipeT < 30000) BK.lean = true; BK.wipeT = now;      // filled twice in half a minute: from here to the next land only figures on their feet are kept (the struck and the fallen are painted)
+    SPR.clear(); BK.wipes++; BK.area = 0;
+    for (const pg of BK.pages) { pg.g.clearRect(0, 0, SHEET, SHEET); pg.rows.length = 0; pg.top = 0; }
+  }
+  function flush() {
+    wipe(); BK.wipes--; BK.wipeT = 0; BK.lean = false; BK.pend.length = 0;
+    const st = BK.stage; if (st) { st.g.setTransform(1, 0, 0, 1, 0, 0); st.g.clearRect(0, 0, st.c.width, st.c.height); st.x = st.y = st.h = 0; }
+  }
+  // New pictures are painted on a sheet of their own while a frame is drawn, and moved to their places once it is done:
+  // so no sheet is painted on in the middle of being stamped from.
+  function commit() {
+    const P = BK.pend, st = BK.stage;
+    for (let i = 0; i < P.length; i++) {
+      const p = P[i]; let at = place(p.sw, p.sh);
+      if (!at) { wipe(); at = place(p.sw, p.sh); if (!at) continue; }        // every sheet is full: they all start afresh (what waits here still goes in)
+      at.pg.g.drawImage(st.c, p.sx, p.sy, p.sw, p.sh, at.x, at.y, p.sw, p.sh); BK.area += p.sw * p.sh;
+      SPR.set(p.key, { c: at.pg.c, sx: at.x, sy: at.y, sw: p.sw, sh: p.sh, x: p.x, y: p.y, w: p.sw / p.res, h: p.sh / p.res });
+    }
+    P.length = 0;
+    st.g.setTransform(1, 0, 0, 1, 0, 0); st.g.clearRect(0, 0, st.c.width, st.c.height); st.x = st.y = st.h = 0;
+  }
+  // q: how many of the canvas's pixels make one unit of the field (the renderer's quality); zoom: how far the view is drawn back
+  // or in. Pictures are kept at one size for the march and a close fight and (on a computer) a smaller one for a view drawn
+  // far back, so a view that slides remakes nothing and none is ever stretched. A close-up (rare, and of few figures) is painted.
+  function frame(ctx, q, zoom) {
+    if (BK.pend.length) commit();
+    const z = zoom || 1, ph = !!G.touch;
+    if (!BK.set) {                                         // a phone keeps smaller pictures, one size of them, and fewer sheets
+      const o = ph ? 1.3 : 1.6; if (o !== BK.over) { BK.over = o; flush(); }
+      BK.max = ph ? 6 : 16;
+    }
+    BAKE = false; BK.ctx = BK.on && z < 1.02 ? ctx : null; BK.px = (q || 1) * (z > 0.8 || ph ? 1 : 0.8);
+    BK.left = ph && BK.per > 10 ? 10 : BK.per;             // so many new pictures a frame, fewer on a phone: the rest wait their turn, painted meanwhile
+  }
+  function frameEnd() { BK.ctx = null; BAKE = false; if (BK.pend.length) commit(); }
+
+  function bake(key, alt, fn, a, b, c, d, e, f) {
+    try {
+      MX.begin(); fn(MX, a, b, c, d, e, f);
+      if (MX.X1 < MX.X0) { SPR.set(key, NONE); return; }                     // nothing is painted: there is nothing to stamp
+      const res = RES[TIER], mg = 0.2 + 1 / res, x0 = MX.X0 - mg, y0 = MX.Y0 - mg;
+      const sw = Math.ceil((MX.X1 + mg - x0) * res), sh = Math.ceil((MX.Y1 + mg - y0) * res);
+      if (sw > BIG || sh > BIG) { SPR.set(key, null); return; }              // too big to be worth keeping: it stays painted
+      let st = BK.stage;
+      if (!st) { const s0 = sheet(SHEET, 512); st = BK.stage = { c: s0.c, g: s0.g, x: 0, y: 0, h: 0 }; }
+      if (st.x + sw > st.c.width) { st.x = 0; st.y += st.h + 1; st.h = 0; }
+      if (st.y + sh > st.c.height) { BK.left = 0; return; }                  // no room left to paint in during this frame
+      const sx = st.x, sy = st.y, g = st.g; st.x += sw + 1; if (sh > st.h) st.h = sh;
+      g.setTransform(res, 0, 0, res, sx - x0 * res, sy - y0 * res);
+      g.globalAlpha = 1; g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = OUT; g.lineWidth = 0.8;
+      fn(g, a, b, c, d, e, f);
+      BK.pend.push({ key: key, sx: sx, sy: sy, sw: sw, sh: sh, x: x0, y: y0, res: res });
+      SPR.set(key, alt); BK.left--; BK.made++;                               // until the frame is over the next size along stands in, or the part is painted
+    } catch (err) {
+      BK.on = false; BK.ctx = null; BAKE = false; SPR.clear(); BK.pend.length = 0;
+      if (typeof console !== 'undefined') console.warn('figures: parts are painted, not baked', err);
+    }
+  }
+  function want(key, fn, a, b, c, d, e, f) {
+    if (!BK.on) return null;
+    let alt = null;                                                          // the same picture at another size will do meanwhile
+    for (let i = 1; i < 4 && !alt; i++) { if (TIER + i < 32) alt = SPR.get(key + i) || null; if (!alt && TIER >= i) alt = SPR.get(key - i) || null; }
+    if (alt === NONE) { SPR.set(key, NONE); return NONE; }
+    if (BK.left > 0) bake(key, alt, fn, a, b, c, d, e, f);
+    return alt;
+  }
+  // the picture of a part, when there is one to stamp (asked for when there is not)
+  function spr(kn, pid, pv, lv, fn, a, b, c, d, e, f) {
+    const key = (((kn * 64 + pid) * 512 + pv) * 1024 + lv) * 32 + TIER, sp = SPR.get(key);
+    return sp === undefined ? want(key, fn, a, b, c, d, e, f) : sp;
+  }
+  // One part, at (x, y): stamped from its picture, or painted by fn. kn is the kit's number (or a colour's), 0 to paint;
+  // pv and lv tell apart the pictures of one part (its colours; which of its few forms).
+  function part(ctx, kn, pid, pv, lv, x, y, fn, a, b, c, d, e, f) {
+    if (kn && BASEA === 1) {
+      const sp = spr(kn, pid, pv, lv, fn, a, b, c, d, e, f);
+      if (sp) { BK.hit++; if (sp.w) ctx.drawImage(sp.c, sp.sx, sp.sy, sp.sw, sp.sh, sp.x + x, sp.y + y, sp.w, sp.h); return; }
+      BK.miss++;
+      if (ISO) {
+        const ss = ctx.strokeStyle, lw = ctx.lineWidth, fs = ctx.fillStyle, lc = ctx.lineCap;
+        ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; ctx.lineCap = 'round';
+        if (x || y) { ctx.translate(x, y); fn(ctx, a, b, c, d, e, f); ctx.translate(-x, -y); } else fn(ctx, a, b, c, d, e, f);
+        ctx.strokeStyle = ss; ctx.lineWidth = lw; ctx.fillStyle = fs; ctx.lineCap = lc;
+        return;
+      }
+    }
+    if (x || y) { ctx.translate(x, y); fn(ctx, a, b, c, d, e, f); ctx.translate(-x, -y); } else fn(ctx, a, b, c, d, e, f);
+  }
+  function boot(ctx, col) { ell(ctx, 0, 0, 3, 2, col); }
+  function handS(ctx, col) { ell(ctx, 0, 0, 1.75, 1.75, col); }
+  function handB(ctx, col) { ell(ctx, 0, 0, 2.3, 2.3, col); }
+  function paw(ctx, rx, ry, col) { ell(ctx, 0, 0, rx, ry, col); }
+
   // ---------------- weapons, drawn at the hand and pointing along +x ----------------
-  const REACH = { sword: 15.6, katana: 17, great: 20.5, axe: 12.5, axe2: 15.5, hammer: 12.5, mace: 11.5, halberd: 20.5, daggers: 8, club: 14.5 };
+  const REACH ={ sword: 15.6, katana: 17, great: 20.5, axe: 12.5, axe2: 15.5, hammer: 12.5, mace: 11.5, halberd: 20.5, daggers: 8, club: 14.5 };
   function blade(ctx, P, len, w, curve) {
     limb(ctx, -2.4, 0, 1, 0, 1.4, P.leatherD);
     ctx.beginPath(); ctx.moveTo(1.4, -w);
@@ -9017,7 +9199,7 @@ drum() { /* the drum is part of the music now */ },
       }
     }
   }
-  function weapon(ctx, S, k, name, power) {
+  function weapon(ctx, S, k, name) {
     const P = S.P;
     switch (name) {
       case 'sword': blade(ctx, P, 15.4, 1.15); break;
@@ -9061,7 +9243,6 @@ drum() { /* the drum is part of the music now */ },
       case 'staff':
         limb(ctx, -7.5, 0, 9.6, 0, 1.3, P.wood);
         ctx.beginPath(); ctx.arc(9.9, 0, 1.9, 0.9, TAU - 0.9); ctx.strokeStyle = P.trim; ctx.lineWidth = 1.1; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
-        if (!S.down) staffTop(ctx, S, k, 10, power || 0);
         break;
       case 'xbow': case 'gun':
         if (name === 'gun') {
@@ -9076,9 +9257,14 @@ drum() { /* the drum is part of the music now */ },
           if (cocked) { line(ctx, 1.6, 0, 9.6, 0, P.trim, 0.9); poly(ctx, [9.4, -1.1, 11.8, 0, 9.4, 1.1], P.steel, true); }
         }
         break;
-      case 'linstock': limb(ctx, -2, 0, 9, 0, 1, P.wood); if (!S.down) flame(ctx, 9.6, 0, 0.45, S.t, S.id); break;
+      case 'linstock': limb(ctx, -2, 0, 9, 0, 1, P.wood); break;
       default: break;
     }
+  }
+  // what burns or shines at the end of one: never still, so always painted
+  function weaponFx(ctx, S, k, name, power) {
+    if (name === 'staff') staffTop(ctx, S, k, 10, power || 0);
+    else if (name === 'linstock') flame(ctx, 9.6, 0, 0.45, S.t, S.id);
   }
 
   function shield(ctx, S, k, kind) {
@@ -9102,15 +9288,19 @@ drum() { /* the drum is part of the music now */ },
   }
 
   // ---------------- heads ----------------
-  function head(ctx, S, k) {
-    const P = S.P, hx = 1.3, walk = S.walk, t = S.t, id = S.id;
+  // Some heads have a loose end that never keeps its shape (a plume, a hood's tail, long hair). st picks what is painted, so
+  // that the rest can be kept as pictures: 0 all of it, 1 only what lies under the loose end, 2 the loose end, 3 what lies over it.
+  function head(ctx, S, k, walk, ph, wob, st) {
+    const P = S.P, hx = 1.3, id = S.id, h = k.head;
+    const U = st === 0 || st === 1, M = st === 0 || st === 2, O = st === 0 || st === 3;
     const hairCap = function (r, back) {                       // hair over the back of the head
       ctx.beginPath(); ctx.arc(hx, 0, r, 0.95, TAU - 0.95); if (back) ctx.quadraticCurveTo(hx - back, walk * 1.2, hx + r * Math.cos(0.95), r * Math.sin(0.95)); ctx.closePath(); ctx.fillStyle = P.hair; ctx.fill(); ctx.stroke();
     };
     const face = function () { ell(ctx, hx, 0, 4, 3.9, P.skin); };
-    if (k.beard || k.head === 'dwarf') { ctx.beginPath(); ctx.moveTo(hx + 2, -3.2); ctx.quadraticCurveTo(hx + 8.6, 0, hx + 2, 3.2); ctx.closePath(); ctx.fillStyle = P.hair; ctx.fill(); ctx.stroke(); }
-    switch (k.head) {
+    if (U && (k.beard || h === 'dwarf')) { ctx.beginPath(); ctx.moveTo(hx + 2, -3.2); ctx.quadraticCurveTo(hx + 8.6, 0, hx + 2, 3.2); ctx.closePath(); ctx.fillStyle = P.hair; ctx.fill(); ctx.stroke(); }
+    switch (h) {
       case 'helm': case 'dwarf':
+        if (!U) break;
         ell(ctx, hx, 0, 4.1, 4.0, P.steel);
         ctx.beginPath(); ctx.arc(hx, 0, 3.0, 0, TAU); ctx.strokeStyle = P.steelD; ctx.lineWidth = 0.6; ctx.stroke();
         ctx.beginPath(); ctx.moveTo(hx - 3.6, 0); ctx.lineTo(hx + 3.4, 0); ctx.strokeStyle = OUT; ctx.lineWidth = 2.3; ctx.stroke(); ctx.strokeStyle = P.trim; ctx.lineWidth = 1.3; ctx.stroke();
@@ -9118,71 +9308,105 @@ drum() { /* the drum is part of the music now */ },
         glow(ctx, hx - 1.2, -2.1, 0.9, '#ffffff', 0.5);
         break;
       case 'kettle':
+        if (!U) break;
         ell(ctx, hx, 0, 5.4, 5.3, P.steelD); ell(ctx, hx, 0, 3.5, 3.4, P.steel);
         glow(ctx, hx - 1, -1.6, 0.9, '#ffffff', 0.5);
         break;
       case 'coif':
+        if (!U) break;
         ell(ctx, hx, 0, 4.3, 4.2, P.steelD);
         ctx.beginPath(); ctx.ellipse(hx + 2.3, 0, 1.9, 2.7, 0, 0, TAU); ctx.fillStyle = P.skin; ctx.fill();
         break;
       case 'great': case 'horned':
-        if (k.head === 'horned') { for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(hx - 0.5, s * 3.4); ctx.quadraticCurveTo(hx + 1, s * 7.8, hx + 4.6, s * 7.2); ctx.quadraticCurveTo(hx + 2, s * 5.6, hx + 1.4, s * 3.2); ctx.closePath(); ctx.fillStyle = '#e8e0c8'; ctx.fill(); ctx.stroke(); } }
-        else { ctx.beginPath(); ctx.moveTo(hx - 2.6, -1.1); ctx.quadraticCurveTo(hx - 7, walk * 1.3 - 0.6, hx - 9.6, walk * 2); ctx.quadraticCurveTo(hx - 7, walk * 1.3 + 1.4, hx - 2.6, 1.1); ctx.closePath(); ctx.fillStyle = P.trim; ctx.fill(); ctx.stroke(); }
-        ctx.beginPath(); ctx.moveTo(hx - 3.6, -3.4); ctx.lineTo(hx + 2.6, -3.7); ctx.quadraticCurveTo(hx + 5.2, 0, hx + 2.6, 3.7); ctx.lineTo(hx - 3.6, 3.4); ctx.quadraticCurveTo(hx - 4.8, 0, hx - 3.6, -3.4); ctx.closePath();
-        ctx.fillStyle = k.head === 'horned' ? P.steelD : P.steel; ctx.fill(); ctx.stroke();
-        line(ctx, hx - 3, 0, hx + 4, 0, P.trim, 0.9); line(ctx, hx + 2.9, -2.3, hx + 2.9, 2.3, '#1a1a20', 1);
+        if (h === 'horned') { if (U) for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(hx - 0.5, s * 3.4); ctx.quadraticCurveTo(hx + 1, s * 7.8, hx + 4.6, s * 7.2); ctx.quadraticCurveTo(hx + 2, s * 5.6, hx + 1.4, s * 3.2); ctx.closePath(); ctx.fillStyle = '#e8e0c8'; ctx.fill(); ctx.stroke(); } }
+        else if (M) { ctx.beginPath(); ctx.moveTo(hx - 2.6, -1.1); ctx.quadraticCurveTo(hx - 7, walk * 1.3 - 0.6, hx - 9.6, walk * 2); ctx.quadraticCurveTo(hx - 7, walk * 1.3 + 1.4, hx - 2.6, 1.1); ctx.closePath(); ctx.fillStyle = P.trim; ctx.fill(); ctx.stroke(); }      // the plume
+        if (h === 'horned' ? U : O) {
+          ctx.beginPath(); ctx.moveTo(hx - 3.6, -3.4); ctx.lineTo(hx + 2.6, -3.7); ctx.quadraticCurveTo(hx + 5.2, 0, hx + 2.6, 3.7); ctx.lineTo(hx - 3.6, 3.4); ctx.quadraticCurveTo(hx - 4.8, 0, hx - 3.6, -3.4); ctx.closePath();
+          ctx.fillStyle = h === 'horned' ? P.steelD : P.steel; ctx.fill(); ctx.stroke();
+          line(ctx, hx - 3, 0, hx + 4, 0, P.trim, 0.9); line(ctx, hx + 2.9, -2.3, hx + 2.9, 2.3, '#1a1a20', 1);
+        }
         break;
       case 'hood': case 'mask':
-        ctx.beginPath(); ctx.arc(hx, 0, 4.4, -2.2, 2.2); ctx.quadraticCurveTo(hx - 5, 2.2, hx - 7.6, walk * 0.8); ctx.quadraticCurveTo(hx - 5, -2.2, hx + 4.4 * Math.cos(-2.2), 4.4 * Math.sin(-2.2)); ctx.closePath();
-        ctx.fillStyle = P.clothD; ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.ellipse(hx + 2.6, 0, 1.7, 2.6, 0, 0, TAU); ctx.fillStyle = k.head === 'mask' ? '#1c1a22' : P.skin; ctx.fill();
-        if (k.head === 'mask') { ctx.fillStyle = P.trim; ctx.beginPath(); ctx.arc(hx + 3.1, -1.1, 0.45, 0, TAU); ctx.arc(hx + 3.1, 1.1, 0.45, 0, TAU); ctx.fill(); }
-        ctx.beginPath(); ctx.arc(hx + 0.6, 0, 3.6, -0.85, 0.85); ctx.strokeStyle = mix(k.cloth, '#000000', 0.55); ctx.lineWidth = 1.1; ctx.stroke();
-        ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+        if (M) {                                               // the hood, and its tail
+          ctx.beginPath(); ctx.arc(hx, 0, 4.4, -2.2, 2.2); ctx.quadraticCurveTo(hx - 5, 2.2, hx - 7.6, walk * 0.8); ctx.quadraticCurveTo(hx - 5, -2.2, hx + 4.4 * Math.cos(-2.2), 4.4 * Math.sin(-2.2)); ctx.closePath();
+          ctx.fillStyle = P.clothD; ctx.fill(); ctx.stroke();
+        }
+        if (O) {
+          ctx.beginPath(); ctx.ellipse(hx + 2.6, 0, 1.7, 2.6, 0, 0, TAU); ctx.fillStyle = h === 'mask' ? '#1c1a22' : P.skin; ctx.fill();
+          if (h === 'mask') { ctx.fillStyle = P.trim; ctx.beginPath(); ctx.arc(hx + 3.1, -1.1, 0.45, 0, TAU); ctx.arc(hx + 3.1, 1.1, 0.45, 0, TAU); ctx.fill(); }
+          ctx.beginPath(); ctx.arc(hx + 0.6, 0, 3.6, -0.85, 0.85); ctx.strokeStyle = mix(k.cloth, '#000000', 0.55); ctx.lineWidth = 1.1; ctx.stroke();
+          ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+        }
         break;
-      case 'hat': {
-        ell(ctx, hx, 0, 6.3, 6.3, P.clothD); ell(ctx, hx - 0.4, 0, 3.6, 3.6, P.cloth);
-        ctx.beginPath(); ctx.arc(hx - 0.4, 0, 3.6, 0, TAU); ctx.strokeStyle = P.trim; ctx.lineWidth = 1; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
-        const wob = walk * 1.2 + S.breathe;
-        ctx.beginPath(); ctx.moveTo(hx + 1.4, -2.2); ctx.quadraticCurveTo(hx - 4, -1.4 + wob * 0.4, hx - 8.4, 2.4 + wob); ctx.quadraticCurveTo(hx - 3, 2.6 + wob * 0.4, hx + 1.4, 2.2); ctx.closePath();
-        ctx.fillStyle = P.cloth; ctx.fill(); ctx.stroke();
+      case 'hat':
+        if (U) {
+          ell(ctx, hx, 0, 6.3, 6.3, P.clothD); ell(ctx, hx - 0.4, 0, 3.6, 3.6, P.cloth);
+          ctx.beginPath(); ctx.arc(hx - 0.4, 0, 3.6, 0, TAU); ctx.strokeStyle = P.trim; ctx.lineWidth = 1; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+        }
+        if (M) {                                               // its tip flops
+          ctx.beginPath(); ctx.moveTo(hx + 1.4, -2.2); ctx.quadraticCurveTo(hx - 4, -1.4 + wob * 0.4, hx - 8.4, 2.4 + wob); ctx.quadraticCurveTo(hx - 3, 2.6 + wob * 0.4, hx + 1.4, 2.2); ctx.closePath();
+          ctx.fillStyle = P.cloth; ctx.fill(); ctx.stroke();
+        }
         break;
-      }
       case 'tricorn':
+        if (!U) break;
         poly(ctx, [hx + 6.6, 0, hx - 4.4, -6, hx - 3, 0, hx - 4.4, 6], P.clothD); ell(ctx, hx - 0.4, 0, 3.2, 3.2, P.cloth);
         line(ctx, hx - 2, -2.6, hx + 0.8, -2.6, P.trim, 0.8);
         break;
-      case 'cap': face(); ell(ctx, hx - 0.5, 0, 3.7, 3.7, P.clothD); line(ctx, hx - 0.5, -3.2, hx - 0.5, 3.2, P.trim, 0.8); break;
+      case 'cap': if (U) { face(); ell(ctx, hx - 0.5, 0, 3.7, 3.7, P.clothD); line(ctx, hx - 0.5, -3.2, hx - 0.5, 3.2, P.trim, 0.8); } break;
       case 'feather':
-        face(); ell(ctx, hx - 0.4, 0, 4.6, 4.2, P.clothD);
-        ctx.beginPath(); ctx.moveTo(hx, 2.6); ctx.quadraticCurveTo(hx - 5, 5.4 + walk, hx - 9, 3.6 + walk * 1.6); ctx.quadraticCurveTo(hx - 5, 3.2 + walk, hx, 1.6); ctx.closePath(); ctx.fillStyle = P.trim; ctx.fill(); ctx.stroke();
+        if (U) { face(); ell(ctx, hx - 0.4, 0, 4.6, 4.2, P.clothD); }
+        if (M) { ctx.beginPath(); ctx.moveTo(hx, 2.6); ctx.quadraticCurveTo(hx - 5, 5.4 + walk, hx - 9, 3.6 + walk * 1.6); ctx.quadraticCurveTo(hx - 5, 3.2 + walk, hx, 1.6); ctx.closePath(); ctx.fillStyle = P.trim; ctx.fill(); ctx.stroke(); }
         break;
       case 'bald': case 'topknot': case 'tonsure':
-        face();
-        for (const s of [-1, 1]) ell(ctx, hx - 0.2, s * 4, 0.9, 1.1, P.skin);
-        if (k.head === 'tonsure') { ctx.beginPath(); ctx.arc(hx - 0.3, 0, 3.2, 0, TAU); ctx.strokeStyle = P.hair; ctx.lineWidth = 1.5; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; }
-        if (k.head === 'topknot') { hairCap(4.1, 0); ell(ctx, hx - 2.6, 0, 1.6, 1.6, P.hair); line(ctx, hx - 3.8, 0, hx - 7.4, walk * 1.6, P.hair, 1.3); }
+        if (U) {
+          face();
+          for (const s of [-1, 1]) ell(ctx, hx - 0.2, s * 4, 0.9, 1.1, P.skin);
+          if (h === 'tonsure') { ctx.beginPath(); ctx.arc(hx - 0.3, 0, 3.2, 0, TAU); ctx.strokeStyle = P.hair; ctx.lineWidth = 1.5; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; }
+          if (h === 'topknot') { hairCap(4.1, 0); ell(ctx, hx - 2.6, 0, 1.6, 1.6, P.hair); }
+        }
+        if (M && h === 'topknot') line(ctx, hx - 3.8, 0, hx - 7.4, walk * 1.6, P.hair, 1.3);
         break;
       case 'wild':
-        face();
-        ctx.beginPath(); for (let i = 0; i <= 8; i++) { const a = 1.0 + i * (TAU - 2.0) / 8, rr = i % 2 ? 6.2 + Math.sin(t * 6 + i + id) * 0.3 : 4.2; ctx.lineTo(hx + Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fillStyle = P.hair; ctx.fill(); ctx.stroke();
+        if (U) face();
+        if (M) { ctx.beginPath(); for (let i = 0; i <= 8; i++) { const a = 1.0 + i * (TAU - 2.0) / 8, rr = i % 2 ? 6.2 + Math.sin(ph + i) * 0.3 : 4.2; ctx.lineTo(hx + Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fillStyle = P.hair; ctx.fill(); ctx.stroke(); }
         break;
       case 'antler':
+        if (!U) break;
         for (const s of [-1, 1]) { line(ctx, hx - 0.5, s * 3, hx + 2.5, s * 7.4, '#e0d4b0', 1.1); line(ctx, hx + 0.9, s * 5.2, hx - 1.8, s * 7.4, '#e0d4b0', 0.9); }
         ell(ctx, hx, 0, 4.3, 4.2, P.clothD); ctx.beginPath(); ctx.ellipse(hx + 2.5, 0, 1.7, 2.5, 0, 0, TAU); ctx.fillStyle = P.skin; ctx.fill();
         break;
-      case 'goggles': face(); hairCap(4.1, 0); line(ctx, hx + 2.4, -3.4, hx + 2.4, 3.4, P.leatherD, 1.4); ell(ctx, hx + 2.9, -1.5, 1.1, 1.1, '#bfe8ff'); ell(ctx, hx + 2.9, 1.5, 1.1, 1.1, '#bfe8ff'); break;
-      case 'circlet': face(); hairCap(4.2, 9); ctx.beginPath(); ctx.arc(hx, 0, 3.3, -2.3, 2.3); ctx.strokeStyle = P.trim; ctx.lineWidth = 0.9; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; break;
-      case 'skull': ell(ctx, hx, 0, 3.9, 3.7, P.skin); ctx.fillStyle = '#1e1e22'; ctx.beginPath(); ctx.arc(hx + 2.2, -1.4, 0.9, 0, TAU); ctx.arc(hx + 2.2, 1.4, 0.9, 0, TAU); ctx.fill(); break;
-      default: face(); hairCap(4.1, id % 3 === 0 ? 8 : 0);
+      case 'goggles': if (U) { face(); hairCap(4.1, 0); line(ctx, hx + 2.4, -3.4, hx + 2.4, 3.4, P.leatherD, 1.4); ell(ctx, hx + 2.9, -1.5, 1.1, 1.1, '#bfe8ff'); ell(ctx, hx + 2.9, 1.5, 1.1, 1.1, '#bfe8ff'); } break;
+      case 'circlet':
+        if (U) face();
+        if (M) hairCap(4.2, 9);
+        if (O) { ctx.beginPath(); ctx.arc(hx, 0, 3.3, -2.3, 2.3); ctx.strokeStyle = P.trim; ctx.lineWidth = 0.9; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; }
+        break;
+      case 'skull': if (U) { ell(ctx, hx, 0, 3.9, 3.7, P.skin); ctx.fillStyle = '#1e1e22'; ctx.beginPath(); ctx.arc(hx + 2.2, -1.4, 0.9, 0, TAU); ctx.arc(hx + 2.2, 1.4, 0.9, 0, TAU); ctx.fill(); } break;
+      default:
+        if (U) face();
+        if (id % 3 === 0 ? M : U) hairCap(4.1, id % 3 === 0 ? 8 : 0);
     }
+    if (!O) return;
     // ---- what marks a goblin, an orc, a demon, a king
     if (k.ears) for (const s of [-1, 1]) poly(ctx, [hx - 0.8, s * 3.3, hx - 2.6, s * 7.4, hx + 1.4, s * 3.7], P.skin);
     if (k.tusks) for (const s of [-1, 1]) poly(ctx, [hx + 2.9, s * 1.5, hx + 5.6, s * 2.3, hx + 3.1, s * 2.9], S.T('#f0ead0'));
     if (k.horns) for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(hx - 1, s * 3.2); ctx.quadraticCurveTo(hx - 0.5, s * (5.6 + k.horns * 2), hx + 2.6 + k.horns, s * (5.2 + k.horns * 2)); ctx.quadraticCurveTo(hx + 1.2, s * (4.4 + k.horns), hx + 0.8, s * 3); ctx.closePath(); ctx.fillStyle = S.T(k.hornCol || '#2a2020'); ctx.fill(); ctx.stroke(); }
     if (k.crown) { ctx.beginPath(); ctx.arc(hx - 0.2, 0, 3.3, 0, TAU); ctx.strokeStyle = S.T('#f0c040'); ctx.lineWidth = 1.5; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; for (let i = 0; i < 6; i++) { const a = i * TAU / 6; poly(ctx, [hx - 0.2 + Math.cos(a - 0.22) * 3.5, Math.sin(a - 0.22) * 3.5, hx - 0.2 + Math.cos(a) * 5.4, Math.sin(a) * 5.4, hx - 0.2 + Math.cos(a + 0.22) * 3.5, Math.sin(a + 0.22) * 3.5], S.T('#f0c040')); } }
     if (k.eyes && !S.down) { for (const s of [-1, 1]) { glow(ctx, hx + 2.9, s * 1.35, 1.5, k.eyes, 0.45); glow(ctx, hx + 2.9, s * 1.35, 0.6, k.eyes, 1); } }
-    if (k.halo && !S.down) { ctx.beginPath(); ctx.arc(hx, 0, 6.6 + Math.sin(t * 2 + id) * 0.3, 0, TAU); ctx.strokeStyle = 'rgba(255,240,170,0.75)'; ctx.lineWidth = 0.9; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; }
+  }
+  // a head, and the halo over it
+  function headPart(ctx, S, k, kn) {
+    const walk = S.walk, ph = S.t * 6 + S.id, wob = walk * 1.2 + S.breathe;
+    if (kn) {
+      const I = KINFO[kn], pv = pvOf(S.P, I.hm);
+      if (I.hv === 1 || (I.hv === 4 && S.id % 3 === 0)) {    // a loose end: painted between the pictures of what lies under it and over it
+        if (I.hu) part(ctx, kn, P_HEADU, pv, 0, 0, 0, head, S, k, 0, 0, 0, 1);
+        head(ctx, S, k, walk, ph, wob, 2);
+        if (I.ho) part(ctx, kn, P_HEADO, pv, 0, 0, 0, head, S, k, 0, 0, 0, 3);
+      } else part(ctx, kn, P_HEAD, pv, 0, 0, 0, head, S, k, 0, 0, 0, 0);
+    } else head(ctx, S, k, walk, ph, wob, 0);
+    if (k.halo && !S.down) { ctx.beginPath(); ctx.arc(1.3, 0, 6.6 + Math.sin(S.t * 2 + S.id) * 0.3, 0, TAU); ctx.strokeStyle = 'rgba(255,240,170,0.75)'; ctx.lineWidth = 0.9; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; }
   }
 
   // ---------------- torsos ----------------
@@ -9237,10 +9461,62 @@ drum() { /* the drum is part of the music now */ },
     } else if (k.back === 'pouch') { ell(ctx, -3, 5, 2.2, 2, P.leather); }
   }
 
+  // ---------------- the pieces a soldier is put together from ----------------
+  // a cloak and a robe's skirt trail behind: they sway with the stride and stir with the breath
+  function tail(ctx, S, k, walk, br) {
+    const P = S.P;
+    if (k.back === 'cloak' || k.back === 'cloakquiver') {
+      ctx.beginPath(); ctx.moveTo(1, -7.4); ctx.quadraticCurveTo(-5, -8.6, -11.5 - Math.abs(walk) * 1.5, -4.6 + walk * 1.6);
+      ctx.quadraticCurveTo(-9.5, br, -11.5 - Math.abs(walk) * 1.5, 4.6 + walk * 1.6); ctx.quadraticCurveTo(-5, 8.6, 1, 7.4); ctx.closePath();
+      ctx.fillStyle = k.dark ? '#1e1a2c' : P.clothD; ctx.fill(); ctx.stroke();
+    }
+    if (k.armor === 'robe') {
+      ctx.beginPath(); ctx.moveTo(2, -7.6); ctx.quadraticCurveTo(-3, -9.6, -8.2 - Math.abs(walk) * 1.2, -5.4 + walk * 1.2);
+      ctx.quadraticCurveTo(-10.4, br, -8.2 - Math.abs(walk) * 1.2, 5.4 + walk * 1.2); ctx.quadraticCurveTo(-3, 9.6, 2, 7.6); ctx.closePath();
+      ctx.fillStyle = P.clothD; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-8.6, -3.4); ctx.quadraticCurveTo(-9.6, 0, -8.6, 3.4); ctx.strokeStyle = P.trim; ctx.lineWidth = 1; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+    }
+  }
+  function fist(ctx, S, k) {
+    const P = S.P;
+    if (k.weapon === 'claw') { for (let i = -1; i <= 1; i++) line(ctx, 1.2, i * 1.1, 4.6, i * 1.7, S.T(k.clawCol || '#e8e0c8'), 0.9); ell(ctx, 0, 0, 2.2, 2.2, P.skin); }
+    else { ell(ctx, 0, 0, 2.4, 2.4, P.skin); line(ctx, -1.4, -1.6, -1.4, 1.6, P.cloth, 1.2); }
+  }
+  // a bow at the bow hand: bent by the pull, its string shivering after the shot
+  function bow(ctx, S, k, pull, quiv) {
+    const P = S.P, flex = 1 + pull * 0.45, tip = 8.2 * (k.long ? 1.22 : 1);
+    ctx.beginPath(); ctx.moveTo(-2.2 * flex, -tip); ctx.quadraticCurveTo(3.4, 0, -2.2 * flex, tip);
+    ctx.strokeStyle = OUT; ctx.lineWidth = 2.5; ctx.stroke(); ctx.strokeStyle = P.wood; ctx.lineWidth = 1.5; ctx.stroke();
+    const nx = -2.2 * flex - pull * 6.4 + quiv;
+    ctx.beginPath(); ctx.moveTo(-2.2 * flex, -tip); ctx.lineTo(nx, 0); ctx.lineTo(-2.2 * flex, tip); ctx.strokeStyle = 'rgba(240,236,220,0.9)'; ctx.lineWidth = 0.5; ctx.stroke();
+    ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+  }
+  // the arrow on its string, from the nock
+  function arrow(ctx, S) {
+    const P = S.P;
+    line(ctx, 0, 0, 12.5, 0, P.wood, 0.9);
+    poly(ctx, [14.6, 0, 12, -1.3, 12, 1.3], P.steel, true);
+    ctx.strokeStyle = P.trim; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(0.4, -1.1); ctx.lineTo(2.4, 0); ctx.lineTo(0.4, 1.1); ctx.stroke();
+    ctx.strokeStyle = OUT;
+  }
+  function bomb(ctx, S, k) { ell(ctx, 1, 0, 2.6, 2.6, '#2a2a30'); ell(ctx, 1, 0, 1.2, 1.2, k.cloth); line(ctx, 2.6, -1.4, 4, -2.6, S.P.leather, 0.8); }
+  function lute(ctx, S) {
+    limb(ctx, -1, 0, 8.4, 0, 1.2, S.P.leatherD);
+    ell(ctx, -3, 0, 3.6, 2.9, S.T('#c08a48')); ell(ctx, -3, 0, 1.1, 1.1, '#3a2414');
+    line(ctx, -5.6, -0.5, 8, -0.5, 'rgba(250,244,220,0.8)', 0.3); line(ctx, -5.6, 0.5, 8, 0.5, 'rgba(250,244,220,0.8)', 0.3);
+  }
+  function book(ctx, S) {
+    const P = S.P;
+    ctx.beginPath(); ctx.rect(-2, -2.6, 4, 5.2); ctx.fillStyle = P.leatherD; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.rect(-1.4, -2, 2.8, 4); ctx.fillStyle = S.T('#f4ecd0'); ctx.fill(); line(ctx, 0, -2, 0, 2, P.trim, 0.5);
+  }
+  function knob(ctx, S) { ell(ctx, 0, 0, 1.5, 1.5, S.P.wood); ell(ctx, 0, 0, 0.8, 0.8, S.P.trim); }      // the hand on a standard's pole
+
   // ---------------- a soldier on foot (also riders and crews) ----------------
   function human(ctx, S, k) {
     const P = S.P, t = S.t, id = S.id, down = S.down, walk = k.mounted ? 0 : S.walk, atk = S.atk, wind = S.wind, cast = S.cast, ready = S.ready;
     const w = k.weapon;
+    const kn = (BAKE || ISO) && BASEA === 1 ? kitN(k) : 0, gpv = kn ? pvOf(P, 4) : 0;      // the kit's number while its parts are stamped from their pictures (0: all painted), and its gear's colours
     let twist = walk * 0.13, lunge = 0;
     let rh = [3.2 + walk * 2.4, 8.4], lh = [2.6 - walk * 2.4, -8.4];
     let wAng = 0, swing = 0, burst = 0, lAng = 0, twoHand = false, power = wind * 0.9 + cast * 0.9, showItem = true;
@@ -9331,20 +9607,10 @@ drum() { /* the drum is part of the music now */ },
     const shR = [-7.7 * st, 7.7 * ct], shL = [7.7 * st, -7.7 * ct];
     const robe = k.armor === 'robe';
 
-    // ---- a cloak streams behind
-    if (k.back === 'cloak' || k.back === 'cloakquiver') {
-      ctx.beginPath(); ctx.moveTo(1, -7.4); ctx.quadraticCurveTo(-5, -8.6, -11.5 - Math.abs(walk) * 1.5, -4.6 + walk * 1.6);
-      ctx.quadraticCurveTo(-9.5, S.breathe, -11.5 - Math.abs(walk) * 1.5, 4.6 + walk * 1.6); ctx.quadraticCurveTo(-5, 8.6, 1, 7.4); ctx.closePath();
-      ctx.fillStyle = k.dark ? '#1e1a2c' : P.clothD; ctx.fill(); ctx.stroke();
-    }
+    // ---- a cloak streams behind, and a robe's skirt
+    if (robe || k.back === 'cloak' || k.back === 'cloakquiver') tail(ctx, S, k, walk, S.breathe);      // (never the same shape twice: painted)
     // ---- feet
-    if (!robe && !down && !k.mounted) { ell(ctx, 1.2 + walk * 5.6, -3.8, 3, 2, P.boot); ell(ctx, 1.2 - walk * 5.6, 3.8, 3, 2, P.boot); }
-    if (robe) {
-      ctx.beginPath(); ctx.moveTo(2, -7.6); ctx.quadraticCurveTo(-3, -9.6, -8.2 - Math.abs(walk) * 1.2, -5.4 + walk * 1.2);
-      ctx.quadraticCurveTo(-10.4, S.breathe, -8.2 - Math.abs(walk) * 1.2, 5.4 + walk * 1.2); ctx.quadraticCurveTo(-3, 9.6, 2, 7.6); ctx.closePath();
-      ctx.fillStyle = P.clothD; ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(-8.6, -3.4); ctx.quadraticCurveTo(-9.6, 0, -8.6, 3.4); ctx.strokeStyle = P.trim; ctx.lineWidth = 1; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
-    }
+    if (!robe && !down && !k.mounted) { const bn = kn ? colN(P.boot) : 0; part(ctx, bn, P_BOOT, 0, 0, 1.2 + walk * 5.6, -3.8, boot, P.boot); part(ctx, bn, P_BOOT, 0, 0, 1.2 - walk * 5.6, 3.8, boot, P.boot); }
     // ---- the standard flies from its pole behind the bearer
     if (offKind === 'banner' && !down) {
       const fx = lh[0], fy = lh[1];
@@ -9358,14 +9624,16 @@ drum() { /* the drum is part of the music now */ },
     // ---- arms
     const bareArm = k.armor === 'bare' || k.armor === 'sash' || k.armor === 'fur';
     const sleeve = bareArm ? P.skin : k.armor === 'mail' ? P.steelD : k.armor === 'plate' ? P.steel : k.armor === 'bone' ? P.skin : P.cloth;
-    limb(ctx, shL[0], shL[1], lh[0], lh[1], k.armor === 'bone' ? 1.6 : 3.1, sleeve);
-    if (w !== 'bow') limb(ctx, shR[0], shR[1], rh[0], rh[1], k.armor === 'bone' ? 1.6 : 3.1, sleeve);
+    const aw = k.armor === 'bone' ? 1.6 : 3.1;
+    limb(ctx, shL[0], shL[1], lh[0], lh[1], aw, sleeve);
+    if (w !== 'bow') limb(ctx, shR[0], shR[1], rh[0], rh[1], aw, sleeve);
 
     // ---- torso
-    ctx.save(); ctx.rotate(twist); torso(ctx, S, k); ctx.restore();
+    ctx.save(); ctx.rotate(twist); part(ctx, kn, P_TORSO, kn ? pvOf(P, KINFO[kn].tm) : 0, 0, 0, 0, torso, S, k); ctx.restore();
 
     // ---- what is held in the right hand
-    const hand = function (h, big) { if (!down) ell(ctx, h[0], h[1], big ? 2.3 : 1.75, big ? 2.3 : 1.75, k.armor === 'plate' ? P.steelD : P.skin); };
+    const hcol = k.armor === 'plate' ? P.steelD : P.skin, hn = kn && !down ? colN(hcol) : 0;
+    const hand = function (h, big) { if (!down) part(ctx, hn, P_HAND, big ? 1 : 0, 0, h[0], h[1], big ? handB : handS, hcol); };
     let leftDone = false;
     if (REACH[w]) {
       if (swing > 0) {                                  // a cut leaves a pale arc behind the blade
@@ -9377,49 +9645,40 @@ drum() { /* the drum is part of the music now */ },
       }
       ctx.save();
       if (down) { ctx.translate(7.5, 12.5); ctx.rotate(1.1); } else { ctx.translate(rh[0], rh[1]); ctx.rotate(wAng); }
-      if (!S.noGear) weapon(ctx, S, k, w, power);
+      if (!S.noGear) part(ctx, kn, P_WEAP, gpv, 0, 0, 0, weapon, S, k, w);
       if (k.flameBlade && !down) for (let i = 0; i < 4; i++) flame(ctx, 4.5 + i * 4.6, 0, 0.75, t, id + i * 3);
       ctx.restore();
-      if (w === 'daggers' && !down) { ctx.save(); ctx.translate(lh[0], lh[1]); ctx.rotate(lAng); weapon(ctx, S, k, w, power); ctx.restore(); hand(lh); leftDone = true; }
+      if (w === 'daggers' && !down) { ctx.save(); ctx.translate(lh[0], lh[1]); ctx.rotate(lAng); part(ctx, kn, P_WEAP, gpv, 0, 0, 0, weapon, S, k, w); ctx.restore(); hand(lh); leftDone = true; }
       hand(rh); if (twoHand) { hand(lh); leftDone = true; }
     } else if (w === 'spear' || w === 'lance' || w === 'short' || w === 'staff' || w === 'linstock') {
       ctx.save();
       if (down) { ctx.translate(6, 12); ctx.rotate(1.2); } else { ctx.translate(rh[0], rh[1]); ctx.rotate(wAng); }
-      if (!S.noGear) weapon(ctx, S, k, w, power);
+      if (!S.noGear) { part(ctx, kn, P_WEAP, gpv, 0, 0, 0, weapon, S, k, w); if (!down) weaponFx(ctx, S, k, w, power); }
       if (w === 'staff' && burst > 0) { ctx.beginPath(); ctx.arc(10.6, 0, 2 + (1 - burst) * 9, 0, TAU); ctx.strokeStyle = k.glow; ctx.globalAlpha = burst * 0.9; ctx.lineWidth = 1.2 * burst + 0.3; ctx.stroke(); ctx.globalAlpha = BASEA; ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; }
       ctx.restore();
       hand(rh); if (w === 'staff') { hand(lh); leftDone = true; }
     } else if (w === 'fist' || w === 'claw') {
-      for (const h of [lh, rh]) {
-        if (w === 'claw') { for (let i = -1; i <= 1; i++) line(ctx, h[0] + 1.2, h[1] + i * 1.1, h[0] + 4.6, h[1] + i * 1.7, S.T(k.clawCol || '#e8e0c8'), 0.9); ell(ctx, h[0], h[1], 2.2, 2.2, P.skin); }
-        else { ell(ctx, h[0], h[1], 2.4, 2.4, P.skin); line(ctx, h[0] - 1.4, h[1] - 1.6, h[0] - 1.4, h[1] + 1.6, P.cloth, 1.2); }
-      }
+      const fpv = kn ? pvOf(P, 1) : 0;
+      part(ctx, kn, P_FIST, fpv, 0, lh[0], lh[1], fist, S, k); part(ctx, kn, P_FIST, fpv, 0, rh[0], rh[1], fist, S, k);
       if (swing > 0) { const h = S.u.atkSide ? lh : rh; glow(ctx, h[0] + 2, h[1], 3.4, '#ffffff', 0.5 * swing); }
       leftDone = true;
     } else if (w === 'bow') {
-      const aim = ready || atk >= 0, big = k.long ? 1.22 : 1;
+      const aim = ready || atk >= 0;
       const pull = atk >= 0 ? Math.max(0, 1 - atk * 7) : aim ? wind : 0;
       const quiv = atk >= 0 ? Math.sin(atk * 46) * 1.5 * (1 - atk) : 0;
+      const nock = aim && atk < 0 && pull > 0.12;
       ctx.save(); ctx.translate(lh[0], lh[1]);
       if (!aim) ctx.rotate(down ? 0.4 : -1.05);
-      const flex = 1 + pull * 0.45, tip = 8.2 * big;
-      ctx.beginPath(); ctx.moveTo(-2.2 * flex, -tip); ctx.quadraticCurveTo(3.4, 0, -2.2 * flex, tip);
-      ctx.strokeStyle = OUT; ctx.lineWidth = 2.5; ctx.stroke(); ctx.strokeStyle = P.wood; ctx.lineWidth = 1.5; ctx.stroke();
-      const nx = -2.2 * flex - pull * 6.4 + quiv;
-      ctx.beginPath(); ctx.moveTo(-2.2 * flex, -tip); ctx.lineTo(nx, 0); ctx.lineTo(-2.2 * flex, tip); ctx.strokeStyle = 'rgba(240,236,220,0.9)'; ctx.lineWidth = 0.5; ctx.stroke();
-      ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
-      if (aim && atk < 0 && pull > 0.12) {
-        line(ctx, nx, 0, nx + 12.5, 0, P.wood, 0.9);
-        poly(ctx, [nx + 14.6, 0, nx + 12, -1.3, nx + 12, 1.3], P.steel, true);
-        ctx.strokeStyle = P.trim; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(nx + 0.4, -1.1); ctx.lineTo(nx + 2.4, 0); ctx.lineTo(nx + 0.4, 1.1); ctx.stroke();
-      }
+      if (kn && pull === 0 && quiv === 0) part(ctx, kn, P_BOW, gpv, 0, 0, 0, bow, S, k, 0, 0);      // carried: a picture. Drawn or shivering, it is painted
+      else bow(ctx, S, k, pull, quiv);
+      if (nock) part(ctx, kn, P_ARROW, gpv, 0, -2.2 * (1 + pull * 0.45) - pull * 6.4 + quiv, 0, arrow, S);
       ctx.restore(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
       if (aim) rh = [lh[0] - 2.2 - pull * 6.9 - (atk >= 0 ? (1 - atk) * 5.5 : 0), lh[1] + 0.9];
       limb(ctx, shR[0], shR[1], rh[0], rh[1], 3.1, sleeve);
       hand(rh); hand(lh); leftDone = true;
     } else if (w === 'xbow' || w === 'gun') {
       S.loaded = !down && (atk < 0 && (!ready || S.u.atkT < S.u.def.cd * 0.6));
-      ctx.save(); ctx.translate(rh[0], rh[1]); ctx.rotate(wAng); weapon(ctx, S, k, w, power);
+      ctx.save(); ctx.translate(rh[0], rh[1]); ctx.rotate(wAng); part(ctx, kn, P_WEAP, gpv, S.loaded ? 1 : 0, 0, 0, weapon, S, k, w);
       if (w === 'gun' && burst > 0.45) { const f = (burst - 0.45) / 0.55; poly(ctx, [13, -1, 13 + 6 * f, -2.6 * f, 13 + 3.4 * f, 0, 13 + 6 * f, 2.6 * f, 13, 1], '#ffe9a0', true); glow(ctx, 14, 0, 3.4 * f, '#ffb040', 0.6); }
       if (w === 'gun' && burst > 0 && burst <= 0.75) { glow(ctx, 14 + (1 - burst) * 5, -1, 2.2 + (1 - burst) * 3.4, '#d8d8d8', burst * 0.5); }
       ctx.restore();
@@ -9436,26 +9695,22 @@ drum() { /* the drum is part of the music now */ },
     } else if (w === 'bomb' || w === 'javelin' || w === 'boulder') {
       if (showItem) {
         ctx.save(); ctx.translate(rh[0], rh[1]);
-        if (w === 'bomb') { ell(ctx, 1, 0, 2.6, 2.6, '#2a2a30'); ell(ctx, 1, 0, 1.2, 1.2, k.cloth); line(ctx, 2.6, -1.4, 4, -2.6, P.leather, 0.8); if (!down) flame(ctx, 4.2, -2.8, 0.32 + wind * 0.3, t, id); }
-        else if (w === 'javelin') { ctx.rotate(wAng); weapon(ctx, S, k, 'javelin', 0); }
+        if (w === 'bomb') { part(ctx, kn, P_WEAP, TN, 0, 0, 0, bomb, S, k); if (!down) flame(ctx, 4.2, -2.8, 0.32 + wind * 0.3, t, id); }
+        else if (w === 'javelin') { ctx.rotate(wAng); part(ctx, kn, P_WEAP, gpv, 0, 0, 0, weapon, S, k, 'javelin'); }
         ctx.restore();
       }
       if (w !== 'boulder') hand(rh);
     } else if (w === 'lute') {
-      ctx.save(); ctx.translate(4.4, 0.6); ctx.rotate(-0.95);
-      limb(ctx, -1, 0, 8.4, 0, 1.2, P.leatherD);
-      ell(ctx, -3, 0, 3.6, 2.9, S.T('#c08a48')); ell(ctx, -3, 0, 1.1, 1.1, '#3a2414');
-      line(ctx, -5.6, -0.5, 8, -0.5, 'rgba(250,244,220,0.8)', 0.3); line(ctx, -5.6, 0.5, 8, 0.5, 'rgba(250,244,220,0.8)', 0.3);
-      ctx.restore();
+      ctx.save(); ctx.translate(4.4, 0.6); ctx.rotate(-0.95); part(ctx, kn, P_WEAP, TN, 0, 0, 0, lute, S); ctx.restore();
       hand(rh); hand(lh); leftDone = true;
       if (!down && (ready || atk >= 0)) { for (let i = 0; i < 2; i++) { const ph = (t * 0.9 + i * 0.5 + id * 0.3) % 1; glow(ctx, 9 + ph * 7, (i ? 5 : -5) + Math.sin(ph * 6 + i) * 2, 1.2, i ? P.trim : '#ffffff', (1 - ph) * 0.9); } }
     } else hand(rh);
 
     // ---- the left arm's burden
-    if (offKind === 'kite' || offKind === 'round') { ctx.save(); ctx.translate(lh[0] + 0.6, lh[1] + 0.4); ctx.rotate(down ? 0.9 : -0.42 + twist * 0.5); if (!S.noGear) shield(ctx, S, k, offKind); ctx.restore(); }
-    else if (offKind === 'tower') { ctx.save(); ctx.translate(lh[0] + 1.4, lh[1] + 1.8); ctx.rotate(down ? 0.9 : twist * 0.4); if (!S.noGear) shield(ctx, S, k, 'tower'); ctx.restore(); }
-    else if (offKind === 'book') { ctx.save(); ctx.translate(lh[0] + 0.8, lh[1]); ctx.rotate(-0.3); ctx.beginPath(); ctx.rect(-2, -2.6, 4, 5.2); ctx.fillStyle = P.leatherD; ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.rect(-1.4, -2, 2.8, 4); ctx.fillStyle = S.T('#f4ecd0'); ctx.fill(); line(ctx, 0, -2, 0, 2, P.trim, 0.5); ctx.restore(); if (power > 0.1) glow(ctx, lh[0] + 0.8, lh[1], 3 + power * 3, k.glow || '#fff0a0', 0.35 * Math.min(1, power)); }
-    else if (offKind === 'banner') { ell(ctx, lh[0], lh[1], 1.5, 1.5, P.wood); ell(ctx, lh[0], lh[1], 0.8, 0.8, P.trim); }
+    if (offKind === 'kite' || offKind === 'round') { ctx.save(); ctx.translate(lh[0] + 0.6, lh[1] + 0.4); ctx.rotate(down ? 0.9 : -0.42 + twist * 0.5); if (!S.noGear) part(ctx, kn, P_SHLD, gpv, 0, 0, 0, shield, S, k, offKind); ctx.restore(); }
+    else if (offKind === 'tower') { ctx.save(); ctx.translate(lh[0] + 1.4, lh[1] + 1.8); ctx.rotate(down ? 0.9 : twist * 0.4); if (!S.noGear) part(ctx, kn, P_SHLD, gpv, 0, 0, 0, shield, S, k, 'tower'); ctx.restore(); }
+    else if (offKind === 'book') { ctx.save(); ctx.translate(lh[0] + 0.8, lh[1]); ctx.rotate(-0.3); part(ctx, kn, P_SHLD, TN, 0, 0, 0, book, S); ctx.restore(); if (power > 0.1) glow(ctx, lh[0] + 0.8, lh[1], 3 + power * 3, k.glow || '#fff0a0', 0.35 * Math.min(1, power)); }
+    else if (offKind === 'banner') part(ctx, kn, P_SHLD, TN, 0, lh[0], lh[1], knob, S);
     else if (!leftDone) hand(lh);
 
     if (cast > 0 && k.glow) {                             // a working: motes circle the caster
@@ -9464,7 +9719,7 @@ drum() { /* the drum is part of the music now */ },
       ctx.globalAlpha = BASEA;
     }
     // ---- head
-    ctx.save(); ctx.rotate(S.look + twist * 0.35); head(ctx, S, k); ctx.restore();
+    ctx.save(); ctx.rotate(S.look + twist * 0.35); headPart(ctx, S, k, kn); ctx.restore();
     if (w === 'boulder') {                               // the rock: at the hip, then hoisted over the head
       if (showItem) {
         const bx = down ? 6 : rh[0] + 0.5, by = down ? 13 : lerp(rh[1] + 1.2, 0, wind), rs = down ? 0.8 : 0.72 + wind * 0.28;
@@ -9476,38 +9731,70 @@ drum() { /* the drum is part of the music now */ },
   function T8(S) { return S.T(S.k.rock || '#8a8a86'); }
 
   // ---------------- creatures, mounts and machines ----------------
+  function qtail(ctx, L, col, ph) {
+    ctx.beginPath(); ctx.moveTo(-L + 1, 0); ctx.quadraticCurveTo(-L - 3, Math.sin(ph) * 2, -L - 5.5, Math.sin(ph + 1) * 3.2);
+    ctx.strokeStyle = OUT; ctx.lineWidth = 2.6; ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+  }
+  function qbody(ctx, S, o) {
+    const P = S.P, L = o.len, W = o.wid;
+    ell(ctx, 0, 0, L, W, P.cloth);
+    ell(ctx, -L * 0.25, 0, L * 0.5, W * 0.62, P.clothL);
+    if (o.stripes) for (const fx of [-0.66, -0.4, -0.14, 0.12, 0.38]) {       // a tiger's coat: dark bars in from either flank
+      const sx = fx * L, hh = W * Math.sqrt(1 - fx * fx) * 0.92;
+      for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sx, s * hh); ctx.lineTo(sx - 0.7, s * hh * 0.3); ctx.strokeStyle = P.trim; ctx.lineWidth = 1.25; ctx.lineCap = 'round'; ctx.stroke(); ctx.lineCap = 'butt'; }
+    }
+  }
+  // what lies along the back and does not rise and fall with the body: a collar, a ridge of bristles
+  function qback(ctx, S, o) {
+    const P = S.P, L = o.len, W = o.wid;
+    if (o.collar) line(ctx, L * 0.55, -W * 0.8, L * 0.55, W * 0.8, P.trim, 1.3);
+    if (o.bristle) { for (let i = 0; i < 6; i++) poly(ctx, [-L * 0.7 + i * L * 0.24, -0.9, -L * 0.7 + i * L * 0.24 - 1.4, 0, -L * 0.7 + i * L * 0.24, 0.9], P.clothD, true); }
+  }
+  // A head about the middle of its skull. The muzzle gapes with the bite, so st picks what is painted: 0 all of it,
+  // 1 the ears and skull under the muzzle, 2 the muzzle, 3 what lies over it (nose, eyes, teeth once they show, tusks, horns)
+  function qhead(ctx, S, o, bite, st) {
+    const P = S.P, fur = P.cloth, dark = P.clothD, h = o.head;
+    const U = st === 0 || st === 1, M = st === 0 || st === 2, O = st === 0 || st === 3;
+    if (o.stripes) { ctx.strokeStyle = P.trim; ctx.lineWidth = 1.25; ctx.lineCap = 'butt'; }       // a tiger's head is inked with the pen its stripes were
+    if (U) {
+      for (const s of [-1, 1]) { if (o.round) ell(ctx, -1.6, s * 3.2, 1.6, 1.6, dark); else poly(ctx, [-2.6, s * 2, -3.4, s * 4.8, -0.4, s * 3.2], dark); }
+      ell(ctx, 0, 0, 3.9 * h, 3.5 * h, fur);
+    }
+    if (M) ell(ctx, 3.3 * h, 0, 2.2 * h, 1.8 * h + bite * 0.8, P.clothL);
+    if (O) {
+      ell(ctx, 4.9 * h, 0, 0.8, 0.9, '#1a1414');
+      ctx.fillStyle = '#1a1414'; ctx.beginPath(); ctx.arc(1, -1.7 * h, 0.55, 0, TAU); ctx.arc(1, 1.7 * h, 0.55, 0, TAU); ctx.fill();
+      if (bite > 0.3) { ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(4.4 * h, -1.5 * h, 0.5, 0, TAU); ctx.arc(4.4 * h, 1.5 * h, 0.5, 0, TAU); ctx.fill(); }
+      if (o.tusks) for (const s of [-1, 1]) poly(ctx, [2.4 * h, s * 1.7, 5.6 * h, s * 3.4, 3.6 * h, s * 1.2], S.T('#f0ead0'));
+      if (o.eye && !S.down) { glow(ctx, 1, -1.7 * h, 1.3, o.eye, 0.5); glow(ctx, 1, 1.7 * h, 1.3, o.eye, 0.5); glow(ctx, 1, -1.7 * h, 0.5, o.eye, 1); glow(ctx, 1, 1.7 * h, 0.5, o.eye, 1); }
+      if (o.horns) for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(-0.6, s * 3 * h); ctx.quadraticCurveTo(0.4, s * 7 * h, 4.6 * h, s * 6.2 * h); ctx.strokeStyle = OUT; ctx.lineWidth = 2.2; ctx.stroke(); ctx.strokeStyle = S.T('#f0ead0'); ctx.lineWidth = 1.2; ctx.stroke(); }
+      if (o.flap) for (const s of [-1, 1]) ell(ctx, -1.4, s * 4.4 * h, 2.4 * h, 3 * h, dark);
+    }
+    ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; ctx.lineCap = 'round';
+  }
   function quadruped(ctx, S, o) {
     const P = S.P, walk = S.walk, atk = S.atk, t = S.t, id = S.id;
     const bite = atk >= 0 ? Math.sin(Math.min(1, atk * 1.6) * Math.PI) : 0, crouch = S.wind;
     const L = o.len, W = o.wid, fur = P.cloth, dark = P.clothD;
+    const kn = (BAKE || ISO) && BASEA === 1 ? kitN(S.k) : 0;
     ctx.translate(bite * 3.4 - crouch * 1.4, 0);
     // legs: diagonal pairs move together
     for (const s of [-1, 1]) {
-      ell(ctx, L * 0.62 + walk * s * 2.8, s * (W + 0.6), 2.5 * o.paw, 1.7 * o.paw, dark);
-      ell(ctx, -L * 0.62 - walk * s * 2.8, s * (W + 0.4), 2.5 * o.paw, 1.7 * o.paw, dark);
+      part(ctx, kn, P_PAW, TN, 0, L * 0.62 + walk * s * 2.8, s * (W + 0.6), paw, 2.5 * o.paw, 1.7 * o.paw, dark);
+      part(ctx, kn, P_PAW, TN, 0, -L * 0.62 - walk * s * 2.8, s * (W + 0.4), paw, 2.5 * o.paw, 1.7 * o.paw, dark);
     }
-    if (o.tail) { ctx.beginPath(); ctx.moveTo(-L + 1, 0); ctx.quadraticCurveTo(-L - 3, Math.sin(t * 8 + id) * 2, -L - 5.5, Math.sin(t * 8 + id + 1) * 3.2); ctx.strokeStyle = OUT; ctx.lineWidth = 2.6; ctx.stroke(); ctx.strokeStyle = fur; ctx.lineWidth = 1.5; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; }
-    ell(ctx, 0, walk * 0.4, L, W, fur);
-    ell(ctx, -L * 0.25, walk * 0.4, L * 0.5, W * 0.62, P.clothL);
-    if (o.stripes) for (const fx of [-0.66, -0.4, -0.14, 0.12, 0.38]) {       // a tiger's coat: dark bars in from either flank
-      const sx = fx * L, hh = W * Math.sqrt(1 - fx * fx) * 0.92, y0 = walk * 0.4;
-      for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sx, y0 + s * hh); ctx.lineTo(sx - 0.7, y0 + s * hh * 0.3); ctx.strokeStyle = P.trim; ctx.lineWidth = 1.25; ctx.lineCap = 'round'; ctx.stroke(); ctx.lineCap = 'butt'; }
-    }
-    if (o.collar) line(ctx, L * 0.55, -W * 0.8, L * 0.55, W * 0.8, P.trim, 1.3);
+    if (o.tail) qtail(ctx, L, fur, t * 8 + id);             // (wagging: painted)
+    part(ctx, kn, P_QBODY, TN, 0, 0, walk * 0.4, qbody, S, o);
+    if (o.collar || o.bristle) part(ctx, kn, P_QBACK, TN, 0, 0, 0, qback, S, o);
     // head, ears, muzzle
     const hx = L + 2.2 + bite * 1.2;
-    for (const s of [-1, 1]) { if (o.round) ell(ctx, hx - 1.6, s * 3.2, 1.6, 1.6, dark); else poly(ctx, [hx - 2.6, s * 2, hx - 3.4, s * 4.8, hx - 0.4, s * 3.2], dark); }
-    ell(ctx, hx, 0, 3.9 * o.head, 3.5 * o.head, fur);
-    ell(ctx, hx + 3.3 * o.head, 0, 2.2 * o.head, 1.8 * o.head + bite * 0.8, P.clothL);
-    ell(ctx, hx + 4.9 * o.head, 0, 0.8, 0.9, '#1a1414');
-    ctx.fillStyle = '#1a1414'; ctx.beginPath(); ctx.arc(hx + 1, -1.7 * o.head, 0.55, 0, TAU); ctx.arc(hx + 1, 1.7 * o.head, 0.55, 0, TAU); ctx.fill();
-    if (bite > 0.3) { ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(hx + 4.4 * o.head, -1.5 * o.head, 0.5, 0, TAU); ctx.arc(hx + 4.4 * o.head, 1.5 * o.head, 0.5, 0, TAU); ctx.fill(); }
-    if (o.tusks) for (const s of [-1, 1]) poly(ctx, [hx + 2.4 * o.head, s * 1.7, hx + 5.6 * o.head, s * 3.4, hx + 3.6 * o.head, s * 1.2], S.T('#f0ead0'));
-    if (o.bristle) { for (let i = 0; i < 6; i++) poly(ctx, [-L * 0.7 + i * L * 0.24, -0.9, -L * 0.7 + i * L * 0.24 - 1.4, 0, -L * 0.7 + i * L * 0.24, 0.9], P.clothD, true); }
-    if (o.eye && !S.down) { glow(ctx, hx + 1, -1.7 * o.head, 1.3, o.eye, 0.5); glow(ctx, hx + 1, 1.7 * o.head, 1.3, o.eye, 0.5); glow(ctx, hx + 1, -1.7 * o.head, 0.5, o.eye, 1); glow(ctx, hx + 1, 1.7 * o.head, 0.5, o.eye, 1); }
+    if (kn && bite > 0) {                                   // the jaws gape: the muzzle is painted between the pictures of what lies under it and over it
+      const teeth = bite > 0.3 ? 1 : 0;
+      part(ctx, kn, P_QHEADU, TN, 0, hx, 0, qhead, S, o, 0, 1);
+      ctx.translate(hx, 0); qhead(ctx, S, o, bite, 2); ctx.translate(-hx, 0);
+      part(ctx, kn, P_QHEADO, TN, teeth, hx, 0, qhead, S, o, teeth, 3);
+    } else part(ctx, kn, P_QHEAD, TN, 0, hx, 0, qhead, S, o, bite, 0);
     if (o.flame && !S.down) { flame(ctx, -L * 0.2, 0, 0.9, t, id); flame(ctx, L * 0.4, 0, 0.6, t, id + 2); flame(ctx, -L - 3, 0, 0.7, t, id + 4); }
-    if (o.horns) for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(hx - 0.6, s * 3 * o.head); ctx.quadraticCurveTo(hx + 0.4, s * 7 * o.head, hx + 4.6 * o.head, s * 6.2 * o.head); ctx.strokeStyle = OUT; ctx.lineWidth = 2.2; ctx.stroke(); ctx.strokeStyle = S.T('#f0ead0'); ctx.lineWidth = 1.2; ctx.stroke(); }
-    if (o.flap) for (const s of [-1, 1]) ell(ctx, hx - 1.4, s * 4.4 * o.head, 2.4 * o.head, 3 * o.head, dark);
     if (o.trunk) { const sw = Math.sin(t * 3 + id) * 1.6 + bite * 2; limb(ctx, hx + 3.6 * o.head, 0, hx + 7.4 * o.head, sw * 0.5, 2.6 * o.head, fur); limb(ctx, hx + 7.4 * o.head, sw * 0.5, hx + 10.4 * o.head, sw, 1.9 * o.head, fur); }
     if (o.rider) rider(ctx, S, o.rider, -1, 0, o.rs || 0.62);
   }
@@ -9530,7 +9817,9 @@ drum() { /* the drum is part of the music now */ },
   }
   function rider(ctx, S, kit, x, y, sc) {
     ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
-    const P0 = S.P; S.P = palette(kit, S.T, S.id, S.u.forge); human(ctx, S, kit); S.P = P0;
+    const P0 = S.P, px = PXU, tr = TIER; S.P = palette(kit, S.T, S.id, S.u.forge);
+    if (BAKE) { PXU *= sc; TIER = tierOf(PXU); }           // a rider is drawn smaller than the mount: so are the pictures of their parts
+    human(ctx, S, kit); S.P = P0; PXU = px; TIER = tr;
     ctx.restore(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
   }
 
@@ -9764,22 +10053,36 @@ drum() { /* the drum is part of the music now */ },
   });
 
   // a horse (or what is left of one) and whoever sits on it
-  function mount(ctx, S, o) {
-    const P = S.P, T = S.T, walk = S.walk, t = S.t, id = S.id, charge = S.atk >= 0 ? Math.sin(S.atk * Math.PI) : 0;
-    const hide = T(o.hide), mane = T(o.mane);
-    ctx.translate(charge * 2.4, 0);
-    for (const s of [-1, 1]) { ell(ctx, 6.6 + walk * s * 3.4, s * 4.9, 2.4, 1.6, T('#2a2018')); ell(ctx, -6.6 - walk * s * 3.4, s * 4.9, 2.4, 1.6, T('#2a2018')); }
-    ctx.beginPath(); ctx.moveTo(-10.4, 0); ctx.quadraticCurveTo(-14, Math.sin(t * 7 + id) * 2.4, -16.5, Math.sin(t * 7 + id + 1) * 3.6); ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.stroke(); ctx.strokeStyle = mane; ctx.lineWidth = 1.9; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
-    ell(ctx, -0.5, 0, 10.6, 5, hide);
+  function mtail(ctx, col, ph) {
+    ctx.beginPath(); ctx.moveTo(-10.4, 0); ctx.quadraticCurveTo(-14, Math.sin(ph) * 2.4, -16.5, Math.sin(ph + 1) * 3.6);
+    ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = 1.9; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+  }
+  function mbody(ctx, S, o) {
+    const P = S.P, T = S.T;
+    ell(ctx, -0.5, 0, 10.6, 5, T(o.hide));
     if (o.bone) { for (let i = -3; i <= 3; i++) line(ctx, i * 2.4 - 0.5, -4, i * 2.4 - 0.5, 4, T('#3a3a40'), 1); line(ctx, -9, 0, 9, 0, T('#3a3a40'), 1.2); }
     if (o.capa) { ell(ctx, -1.6, 0, 8.4, 5.3, P.cloth); ctx.beginPath(); ctx.ellipse(-1.6, 0, 6.8, 4, 0, 0, TAU); ctx.strokeStyle = P.trim; ctx.lineWidth = 0.8; ctx.stroke(); ctx.strokeStyle = OUT; }
     else ell(ctx, -2, 0, 4.4, 4.6, T('#3a2a20'));                                   // saddle
-    limb(ctx, 8.6, 0, 13 + walk * 0.6, 0, 4.2, hide);
-    if (!o.bone) line(ctx, 8.4, 0, 13, 0, mane, 1.3);
-    ell(ctx, 15.2 + walk * 0.6, 0, 3.3, 2.2, T(mix(o.hide, '#ffffff', 0.12)));
-    if (o.chamfron) ell(ctx, 14.6 + walk * 0.6, 0, 2.2, 2.4, P.steel);
+  }
+  function mmane(ctx, col) { line(ctx, 8.4, 0, 13, 0, col, 1.3); }
+  function mhead(ctx, S, o) { ell(ctx, 15.2, 0, 3.3, 2.2, S.T(mix(o.hide, '#ffffff', 0.12))); if (o.chamfron) ell(ctx, 14.6, 0, 2.2, 2.4, S.P.steel); }
+  function mears(ctx, S, o) {
+    const hide = S.T(o.hide);
     for (const s of [-1, 1]) poly(ctx, [12.6, s * 1.4, 11.4, s * 3, 13.6, s * 2.2], hide);
     if (o.eye && !S.down) for (const s of [-1, 1]) { glow(ctx, 15.4, s * 1.5, 1.3, o.eye, 0.5); glow(ctx, 15.4, s * 1.5, 0.5, o.eye, 1); }
+  }
+  function mount(ctx, S, o) {
+    const P = S.P, T = S.T, walk = S.walk, t = S.t, id = S.id, charge = S.atk >= 0 ? Math.sin(S.atk * Math.PI) : 0;
+    const hide = T(o.hide), mane = T(o.mane), hoof = T('#2a2018');
+    const kn = (BAKE || ISO) && BASEA === 1 ? kitN(S.k) : 0;
+    ctx.translate(charge * 2.4, 0);
+    for (const s of [-1, 1]) { part(ctx, kn, P_PAW, TN, 0, 6.6 + walk * s * 3.4, s * 4.9, paw, 2.4, 1.6, hoof); part(ctx, kn, P_PAW, TN, 0, -6.6 - walk * s * 3.4, s * 4.9, paw, 2.4, 1.6, hoof); }
+    mtail(ctx, mane, t * 7 + id);                            // (swishing: painted)
+    part(ctx, kn, P_QBODY, TN, 0, 0, 0, mbody, S, o);
+    limb(ctx, 8.6, 0, 13 + walk * 0.6, 0, 4.2, hide);        // the neck reaches with the stride (painted)
+    if (!o.bone) part(ctx, kn, P_QBACK, TN, 0, 0, 0, mmane, mane);
+    part(ctx, kn, P_QHEAD, kn ? pvOf(P, 4) : 0, 0, walk * 0.6, 0, mhead, S, o);
+    part(ctx, kn, P_MEARS, TN, 0, 0, 0, mears, S, o);
     rider(ctx, S, SUB[o.rider], -1.6, 0, 0.74);
   }
   CUSTOM.knight = function (ctx, S) { mount(ctx, S, { hide: '#7a5a3c', mane: '#3a2a1c', capa: 1, chamfron: 1, rider: 'knightRider' }); };
@@ -9790,10 +10093,37 @@ drum() { /* the drum is part of the music now */ },
   CUSTOM.mammoth = function (ctx, S) { const k = S.k; quadruped(ctx, S, { len: 9.6, wid: 6.2, head: 1.2, paw: 1.35, round: 1, tusks: 1, trunk: 1, flap: 1, bristle: 1, rider: k.riderKit && SUB[k.riderKit], rs: 0.56 }); };
   CUSTOM.boar = function (ctx, S) { const k = S.k; quadruped(ctx, S, { len: 8.4, wid: 5, head: 1.05, paw: 0.9, tusks: 1, bristle: 1, round: 1, rider: k.riderKit && SUB[k.riderKit], rs: 0.6 }); };
 
+  // a spider's leg is one stiff bent piece, turned about the hip: here pointing along +x, on the right side
+  function sleg(ctx, L, col) {
+    const kx = Math.cos(-0.35) * L * 0.55, ky = Math.sin(-0.35) * L * 0.55;
+    limb(ctx, 0, 0, kx, ky, 1.5, col); limb(ctx, kx, ky, Math.cos(0.12) * L, Math.sin(0.12) * L, 1, col);
+  }
+  // abdomen and its markings, and the head; then (unless only is set) the fangs and the eyes over them
+  function sbody(ctx, S, o, bite, only) {
+    const P = S.P, a = o.abd;
+    ell(ctx, -5.4 * a, 0, 5.4 * a, 4.5 * a, P.cloth);
+    if (o.mark === 'stripe') { for (let i = -1; i <= 1; i++) line(ctx, -5.4 * a + i * 2.4 * a, -3 * a, -5.4 * a + i * 2.4 * a, 3 * a, P.trim, 1.1); }
+    else if (o.mark === 'web') ell(ctx, -5.4 * a, 0, 2.6 * a, 2.2 * a, P.clothL);
+    else if (o.mark === 'eggs') { for (let i = 0; i < 7; i++) { const q = i * TAU / 7; ell(ctx, -6 * a + Math.cos(q) * 2.6 * a, Math.sin(q) * 2.2 * a, 1.25, 1.25, P.trim); } ell(ctx, -6 * a, 0, 1.4, 1.4, P.trim); }
+    else if (o.mark === 'crown') { poly(ctx, [-2.4 * a, 0, -5 * a, -2.2 * a, -8.6 * a, 0, -5 * a, 2.2 * a], P.trim); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) poly(ctx, [-3 * a - i * 2.6 * a, s * 4 * a, -4 * a - i * 2.6 * a, s * 6.6 * a, -5 * a - i * 2.6 * a, s * 3.8 * a], P.trim); }
+    else poly(ctx, [-3.4 * a, -1.2, -5.4 * a, 0, -3.4 * a, 1.2, -7.4 * a, 1.6, -5.6 * a, 0, -7.4 * a, -1.6], P.trim);   // the red hourglass
+    glow(ctx, -6.4 * a, -1.6 * a, 1.6 * a, '#ffffff', 0.14);
+    ell(ctx, 1.8, 0, 3.6, 3.1, P.clothL);
+    if (only) return;
+    sfangs(ctx, S, o, bite); seyes(ctx, S);
+  }
+  function sfangs(ctx, S, o, bite) {
+    const f = (o.fang || 1) * (1 + bite * 0.5);
+    for (const s of [-1, 1]) poly(ctx, [4.4, s * 0.5, 4.8 + 2.6 * f, s * (1.5 - bite * 1), 4.2, s * 1.8], S.T('#1a1010'));
+  }
+  function seyes(ctx, S) {
+    if (!S.down) { ctx.fillStyle = S.T('#ff4030'); ctx.beginPath(); for (const q of [[4.2, 0.7], [4.2, -0.7], [3.5, 1.7], [3.5, -1.7]]) { ctx.moveTo(q[0] + 0.55, q[1]); ctx.arc(q[0], q[1], 0.55, 0, TAU); } ctx.fill(); }
+  }
   CUSTOM.spider = function (ctx, S) {
-    const P = S.P, T = S.T, o = S.k.sp, t = S.t, id = S.id, a = o.abd;
+    const P = S.P, o = S.k.sp, t = S.t, id = S.id, a = o.abd;
     const bite = S.atk >= 0 ? Math.sin(Math.min(1, S.atk * 1.6) * Math.PI) : 0, rear = S.wind, cast = S.cast;
     const scuttle = S.u.moving && !S.down ? t * 16 + id : 0;
+    const kn = (BAKE || ISO) && BASEA === 1 ? kitN(S.k) : 0;
     ctx.translate(bite * 3 - rear * 1.2, 0);
     const ANG = [0.5, 1.1, 1.85, 2.5];
     for (const s of [-1, 1]) for (let i = 0; i < 4; i++) {
@@ -9802,22 +10132,19 @@ drum() { /* the drum is part of the music now */ },
       if (i === 0) { ang -= rear * 0.3 + bite * 0.25; L += bite * 1.5; }
       if (S.down) { ang += 0.25; L *= 0.7; }
       const bx = 2.4 - i * 1.5, by = s * 2.4;
+      if (kn && !(i === 0 && bite > 0)) {                  // its picture, turned about the hip and mirrored for the left side (a foreleg reaching to bite is painted)
+        const sp = spr(kn, P_SLEG, TN, i === 1 || i === 2 ? 1 : 0, sleg, L, P.clothD);
+        if (sp) { BK.hit++; ctx.save(); ctx.translate(bx, by); if (s < 0) ctx.scale(1, -1); ctx.rotate(ang); ctx.drawImage(sp.c, sp.sx, sp.sy, sp.sw, sp.sh, sp.x, sp.y, sp.w, sp.h); ctx.restore(); continue; }
+        BK.miss++;
+      }
       const kx = bx + Math.cos(ang - 0.35) * L * 0.55, ky = by + s * Math.sin(ang - 0.35) * L * 0.55;
       const fx = bx + Math.cos(ang + 0.12) * L, fy = by + s * Math.sin(ang + 0.12) * L;
       limb(ctx, bx, by, kx, ky, 1.5, P.clothD); limb(ctx, kx, ky, fx, fy, 1, P.clothD);
     }
-    // abdomen and its markings
-    ell(ctx, -5.4 * a, 0, 5.4 * a, 4.5 * a, P.cloth);
-    if (o.mark === 'stripe') { for (let i = -1; i <= 1; i++) line(ctx, -5.4 * a + i * 2.4 * a, -3 * a, -5.4 * a + i * 2.4 * a, 3 * a, P.trim, 1.1); }
-    else if (o.mark === 'web') { ell(ctx, -5.4 * a, 0, 2.6 * a, 2.2 * a, P.clothL); glow(ctx, -10.6 * a, 0, 1.6 + cast * 3 + rear * 1.5, '#ffffff', 0.5); }
-    else if (o.mark === 'eggs') { for (let i = 0; i < 7; i++) { const q = i * TAU / 7; ell(ctx, -6 * a + Math.cos(q) * 2.6 * a, Math.sin(q) * 2.2 * a, 1.25, 1.25, P.trim); } ell(ctx, -6 * a, 0, 1.4, 1.4, P.trim); }
-    else if (o.mark === 'crown') { poly(ctx, [-2.4 * a, 0, -5 * a, -2.2 * a, -8.6 * a, 0, -5 * a, 2.2 * a], P.trim); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) poly(ctx, [-3 * a - i * 2.6 * a, s * 4 * a, -4 * a - i * 2.6 * a, s * 6.6 * a, -5 * a - i * 2.6 * a, s * 3.8 * a], P.trim); }
-    else poly(ctx, [-3.4 * a, -1.2, -5.4 * a, 0, -3.4 * a, 1.2, -7.4 * a, 1.6, -5.6 * a, 0, -7.4 * a, -1.6], P.trim);   // the red hourglass
-    glow(ctx, -6.4 * a, -1.6 * a, 1.6 * a, '#ffffff', 0.14);
-    ell(ctx, 1.8, 0, 3.6, 3.1, P.clothL);
-    const f = (o.fang || 1) * (1 + bite * 0.5);
-    for (const s of [-1, 1]) poly(ctx, [4.4, s * 0.5, 4.8 + 2.6 * f, s * (1.5 - bite * 1), 4.2, s * 1.8], T('#1a1010'));
-    if (!S.down) { ctx.fillStyle = T('#ff4030'); ctx.beginPath(); for (const q of [[4.2, 0.7], [4.2, -0.7], [3.5, 1.7], [3.5, -1.7]]) { ctx.moveTo(q[0] + 0.55, q[1]); ctx.arc(q[0], q[1], 0.55, 0, TAU); } ctx.fill(); }
+    // abdomen and its markings, head, fangs and eyes (fangs closing on a bite are painted, between the pictures under and over them)
+    if (kn && bite > 0) { part(ctx, kn, P_SBODY, TN, 1, 0, 0, sbody, S, o, 0, 1); sfangs(ctx, S, o, bite); part(ctx, kn, P_SEYES, TN, 0, 0, 0, seyes, S); }
+    else part(ctx, kn, P_SBODY, TN, 0, 0, 0, sbody, S, o, bite, 0);
+    if (o.mark === 'web') glow(ctx, -10.6 * a, 0, 1.6 + cast * 3 + rear * 1.5, '#ffffff', 0.5);      // silk gathers at the spinnerets as it works
   };
 
   CUSTOM.toad = function (ctx, S) {
@@ -9907,6 +10234,7 @@ drum() { /* the drum is part of the music now */ },
       skin: T(k.skin || SKIN[id % SKIN.length]), hair: T(k.hair || HAIR[(id * 7) % HAIR.length]),
       cloth: T(k.cloth), clothD: T(mix(k.cloth, '#000000', 0.3)), clothL: T(mix(k.cloth, '#ffffff', 0.22)), trim: T(k.trim),
       steel: T(f ? mix('#cdd6e0', '#ffe2a0', f * 0.2) : '#cdd6e0'), steelD: T('#8d98a6'), leather: T('#80593a'), leatherD: T('#553a22'), wood: T('#8a6238'), boot: T('#3a2c22'),
+      sk: k.skin ? 0 : 1 + id % SKIN.length, hr: k.hair ? 0 : 1 + (id * 7) % HAIR.length, fg: f,      // which of these are the soldier's own, for telling pictures apart
     };
   }
   const tDown = function (c) { return mix(c, '#22222c', 0.5); };
@@ -9936,7 +10264,7 @@ drum() { /* the drum is part of the music now */ },
     if (!going && !down && !ready && atk < 0 && cast <= 0) S.look = Math.sin(t * 0.8 + id * 2.3) * Math.sin(t * 0.31 + id) * 0.55;
 
     const face = down ? (u.cface != null ? u.cface : 0.6 + (id % 7) * 0.8) : u.face;
-    const rec = fl ? 3 : 0, s = r / 10 * (k.fit || 1) * (1 + (u.flying ? 0 : S.bounce * 0.035));
+    const rec = fl ? 3 : 0, s0 = r / 10 * (k.fit || 1), s = s0 * (1 + (u.flying ? 0 : S.bounce * 0.035));
 
     // ---- on the ground: shadow and the ring that marks a soldier of yours
     if (!plain) {
@@ -9954,10 +10282,14 @@ drum() { /* the drum is part of the music now */ },
     ctx.translate(x - Math.cos(face) * rec * s, y - Math.sin(face) * rec * s);
     ctx.rotate(face + (fl ? ((id & 1) ? 0.22 : -0.22) : 0)); ctx.scale(s, s);
     ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+    TN = down ? 2 : fl ? 1 : 0;
     if (k.ghostly && !down) { BASEA = k.ghostly; ctx.globalAlpha = BASEA; }
+    else if (ctx === BK.ctx && ctx.globalAlpha === 1 && !(TN && BK.lean)) {      // on the field, and solid: its parts are stamped from their pictures
+      PXU = BK.px * s0; TIER = tierOf(PXU); BAKE = true;
+    }
     if (k.custom) CUSTOM[k.custom](ctx, S); else human(ctx, S, k);
     ctx.restore();
-    ctx.lineCap = 'butt'; ctx.lineJoin = 'miter'; BASEA = 1; ctx.globalAlpha = 1;
+    ctx.lineCap = 'butt'; ctx.lineJoin = 'miter'; BASEA = 1; ctx.globalAlpha = 1; BAKE = false;
   }
 
   // ---------------- the later recruits ----------------
@@ -10113,7 +10445,16 @@ drum() { /* the drum is part of the music now */ },
     return (icons[key] = c.toDataURL());
   }
 
+  // every kit here has a number its parts' pictures are kept under (kits added later, like the summons', have none: those are painted)
+  for (const tab of [KITS, SUB]) for (const id in tab) { const k = tab[id]; k._n = KLIST.length; KLIST.push(k); KINFO.push(kitInfo(k)); }
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', function () { if (!document.hidden) flush(); });      // back from another tab or app: the pictures may not have been kept
+
   G.Fig = {
+    // baked parts: the renderer calls frame(ctx, quality, zoom) before it draws the field and frameEnd() after; flush() forgets every picture (a new land, a new size of field)
+    frame: frame, frameEnd: frameEnd, flush: flush,
+    baked: function (on) { if (on !== undefined) { BK.on = !!on && typeof document !== 'undefined'; flush(); } return BK.on; },
+    bakeInfo: function () { return { on: BK.on, pictures: SPR.size, sheets: BK.pages.length, used: +(BK.pages.reduce(function (a, pg) { return a + pg.top; }, 0) / SHEET).toFixed(2), area: +(BK.area / (SHEET * SHEET)).toFixed(2), made: BK.made, wipes: BK.wipes, lean: BK.lean, stamped: BK.hit, painted: BK.miss, waiting: BK.pend.length }; },
+    bakeSet: function (o) { if (o.per !== undefined) BK.per = o.per; if (o.max !== undefined) BK.max = o.max; if (o.over !== undefined) { BK.set = true; if (o.over !== BK.over) { BK.over = o.over; flush(); } } if (o.max !== undefined) BK.set = true; if (o.iso !== undefined) ISO = !!o.iso; },
     has: function (u) { return !!KITS[u.def.id]; },
     draw: function (ctx, u, R, sim, x, y) { draw(ctx, u, R, sim, x, y, false, false); },
     drawDown: function (ctx, u, R) { draw(ctx, u, R, null, u.x, u.y, true, false); },
@@ -16538,10 +16879,11 @@ drum() { /* the drum is part of the music now */ },
       this.q = q;
       this.cv.width = Math.round(CFG.W * q); this.cv.height = Math.round(CFG.H * q);
       this.tiles = {}; this.tileOrder = [];
+      G.Fig.flush();                  // the figures' pictures were made for the old size
     }
-    reset() { this.lord = null; this.hold = false; this.lastScroll = null; this.flashT = 0; this.ui.hoverU = null; this.parts.length = 0; this.warns.length = 0; this.tiles = {}; this.tileOrder = []; this.amb.length = 0; this.shake = 0; }
+    reset() { this.lord = null; this.hold = false; this.lastScroll = null; this.flashT = 0; this.ui.hoverU = null; this.parts.length = 0; this.warns.length = 0; this.tiles = {}; this.tileOrder = []; this.amb.length = 0; this.shake = 0; G.Fig.flush(); }
     warn(side) { for (const w of this.warns) if (w.side === side) { w.t = 2.6; return; } this.warns.push({ side, t: 2.6 }); }
-    biomeCard(b) { this.card = { name: b.name, t: 0 }; this.tiles = {}; this.tileOrder = []; this.amb.length = 0; this.wx = null; this.siteCache = {}; this.siteOrder = []; }
+    biomeCard(b) { this.card = { name: b.name, t: 0 }; this.tiles = {}; this.tileOrder = []; this.amb.length = 0; this.wx = null; this.siteCache = {}; this.siteOrder = []; G.Fig.flush(); }      // (a new land: the last one's foes are forgotten)
     titleCard(name, sub, low, delay) { this.card = { name, sub, t: -(delay || 0), low: !!low }; }      // delay: seconds before it shows
     // the lord of a land does not simply walk on: when it comes into sight the fight holds its breath for a moment
     lordEnter(u, sub, col, onRoar) { this.lord = { u, sub, col: col || '#ff7a50', onRoar, t: -1, wait: 0, roared: false }; }
@@ -16696,6 +17038,7 @@ drum() { /* the drum is part of the music now */ },
       // the view follows the squad (sim.updateCam): its middle slides up the road in a fight, and it draws back
       // (sim.zoom below 1) when the squad spreads too far to fit
       const z = this.zoom = sim.zoom || 1, vh = this.viewH = CFG.H / z, vl = this.viewL = CFG.W / 2 - CFG.W / (2 * z);
+      if (G.figBake) G.Fig.frame(ctx, q, z);      // from here to frameEnd the figures' rigid parts are stamped from pictures of them
       let camY = sim.anchor.y - CFG.ANCHOR_SY + CFG.H / 2 + (sim.pan || 0) - vh / 2;
       camY = this.camY = camY - this.lordStep(dt, camY);
       if (z !== 1) { ctx.translate(CFG.W / 2, 0); ctx.scale(z, z); ctx.translate(-CFG.W / 2, 0); }
@@ -16768,6 +17111,7 @@ drum() { /* the drum is part of the music now */ },
         ctx.globalAlpha = 1;
       }
 
+      G.Fig.frameEnd();
       ctx.setTransform(q, 0, 0, q, 0, 0);
       this.drawAmbience(ctx, dt, biome, leg);
       this.drawLord();
@@ -20147,7 +20491,8 @@ drum() { /* the drum is part of the music now */ },
   window.addEventListener('orientationchange', fit);
   fit();
 
-  // ---- optional test switches: ?auto=1 (autopilot) &skill=0..2 &speed=N &seed=N &wb=id
+  // ---- optional test switches: ?auto=1 (autopilot) &skill=0..2 &speed=N &seed=N &wb=id &figs=live (every figure painted whole each frame, as before their parts were kept as pictures)
+  G.figBake = qs.get('figs') !== 'live';
   if (qs.get('seed')) ui.seed = +qs.get('seed') || 0;
   if (qs.get('speed')) { ui.maxSpeed = Math.max(3, Math.min(12, +qs.get('speed') || 3)); ui.speed = Math.min(ui.maxSpeed, +qs.get('speed') || 1); }
   if (qs.get('biome')) {                                   // &biome=0..13: start the run in that land (7-13: the other land of each pair)

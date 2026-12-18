@@ -58,10 +58,11 @@
       this.q = q;
       this.cv.width = Math.round(CFG.W * q); this.cv.height = Math.round(CFG.H * q);
       this.tiles = {}; this.tileOrder = [];
+      G.Fig.flush();                  // the figures' pictures were made for the old size
     }
-    reset() { this.lord = null; this.hold = false; this.lastScroll = null; this.flashT = 0; this.ui.hoverU = null; this.parts.length = 0; this.warns.length = 0; this.tiles = {}; this.tileOrder = []; this.amb.length = 0; this.shake = 0; }
+    reset() { this.lord = null; this.hold = false; this.lastScroll = null; this.flashT = 0; this.ui.hoverU = null; this.parts.length = 0; this.warns.length = 0; this.tiles = {}; this.tileOrder = []; this.amb.length = 0; this.shake = 0; G.Fig.flush(); }
     warn(side) { for (const w of this.warns) if (w.side === side) { w.t = 2.6; return; } this.warns.push({ side, t: 2.6 }); }
-    biomeCard(b) { this.card = { name: b.name, t: 0 }; this.tiles = {}; this.tileOrder = []; this.amb.length = 0; this.wx = null; this.siteCache = {}; this.siteOrder = []; }
+    biomeCard(b) { this.card = { name: b.name, t: 0 }; this.tiles = {}; this.tileOrder = []; this.amb.length = 0; this.wx = null; this.siteCache = {}; this.siteOrder = []; G.Fig.flush(); }      // (a new land: the last one's foes are forgotten)
     titleCard(name, sub, low, delay) { this.card = { name, sub, t: -(delay || 0), low: !!low }; }      // delay: seconds before it shows
     // the lord of a land does not simply walk on: when it comes into sight the fight holds its breath for a moment
     lordEnter(u, sub, col, onRoar) { this.lord = { u, sub, col: col || '#ff7a50', onRoar, t: -1, wait: 0, roared: false }; }
@@ -216,6 +217,7 @@
       // the view follows the squad (sim.updateCam): its middle slides up the road in a fight, and it draws back
       // (sim.zoom below 1) when the squad spreads too far to fit
       const z = this.zoom = sim.zoom || 1, vh = this.viewH = CFG.H / z, vl = this.viewL = CFG.W / 2 - CFG.W / (2 * z);
+      if (G.figBake) G.Fig.frame(ctx, q, z);      // from here to frameEnd the figures' rigid parts are stamped from pictures of them
       let camY = sim.anchor.y - CFG.ANCHOR_SY + CFG.H / 2 + (sim.pan || 0) - vh / 2;
       camY = this.camY = camY - this.lordStep(dt, camY);
       if (z !== 1) { ctx.translate(CFG.W / 2, 0); ctx.scale(z, z); ctx.translate(-CFG.W / 2, 0); }
@@ -288,6 +290,7 @@
         ctx.globalAlpha = 1;
       }
 
+      G.Fig.frameEnd();
       ctx.setTransform(q, 0, 0, q, 0, 0);
       this.drawAmbience(ctx, dt, biome, leg);
       this.drawLord();

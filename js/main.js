@@ -55,7 +55,8 @@
   window.addEventListener('orientationchange', fit);
   fit();
 
-  // ---- optional test switches: ?auto=1 (autopilot) &skill=0..2 &speed=N &seed=N &wb=id
+  // ---- optional test switches: ?auto=1 (autopilot) &skill=0..2 &speed=N &seed=N &wb=id &figs=live (every figure painted whole each frame, as before their parts were kept as pictures)
+  G.figBake = qs.get('figs') !== 'live';
   if (qs.get('seed')) ui.seed = +qs.get('seed') || 0;
   if (qs.get('speed')) { ui.maxSpeed = Math.max(3, Math.min(12, +qs.get('speed') || 3)); ui.speed = Math.min(ui.maxSpeed, +qs.get('speed') || 1); }
   if (qs.get('biome')) {                                   // &biome=0..13: start the run in that land (7-13: the other land of each pair)
