@@ -207,6 +207,15 @@ b { font-weight: 700; }
 .fxi.live { border-color: #5fbf58; box-shadow: 0 0 0 1px rgba(122, 214, 110, .5), 0 0 8px rgba(122, 214, 110, .5); }
 .fxi.stage { border-color: #3f7a3a; }
 .fxi.bad { border-color: #8a3222; } .fxi.bad em { color: #ff9a80; }
+.fxi.hold { visibility: hidden; }      /* its picture is on its way here */
+/* a fulfilled pact's picture, large in the middle of the field in a crown of green light, before it flies to its place */
+.pactshow { position: fixed; z-index: 98; pointer-events: none; display: flex; }
+.pactshow img { position: relative; width: 100%; height: 100%; filter: drop-shadow(0 5px 12px rgba(0, 0, 0, .65)); }
+.pactshow .psr { position: absolute; inset: -48%; border-radius: 50%; opacity: 0;
+  background: radial-gradient(closest-side, rgba(150, 255, 160, .5), rgba(110, 230, 120, .16) 55%, transparent 74%),
+    repeating-conic-gradient(rgba(180, 255, 180, .42) 0 6deg, transparent 6deg 24deg);
+  -webkit-mask: radial-gradient(closest-side, #000 38%, transparent 100%); mask: radial-gradient(closest-side, #000 38%, transparent 100%);
+  animation: o-turn 16s linear infinite; }
 
 
 /* ---- the right board: speed, pause, the backpack, the menu and the meters */

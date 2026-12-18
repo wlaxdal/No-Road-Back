@@ -464,7 +464,7 @@
       t.hp = Math.min(t.maxHp, t.hp + amt);
       const done = t.hp - b;
       if (done > 0 && t.team === 0 && this.combat) this.mHeal(src, done);
-      if (done > 0.5 && this.fxOn) this.emit({ t: 'heal', x: t.x, y: t.y - t.r, n: done });
+      if (done > 0.5 && this.fxOn) this.emit({ t: 'heal', x: t.x, y: t.y - t.r, n: done, ab: this.kind === 'abil' ? 1 : 0 });      // ab: an ability's (its cast has the sound)
       return done;
     }
     mend(t, frac) { t.scar = Math.max(0, t.scar * (1 - frac)); if (t.scar < 0.005) t.scar = 0; t.maxHp = t.baseMaxHp * (1 - t.scar); }

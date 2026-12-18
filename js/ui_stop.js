@@ -209,12 +209,54 @@
     this.g.sim.emit({ t: 'stopfx', k: 'payout', amt: o && o.amt, delay: 0.3 });
     A.play('st_payout', 0, { at: 0.4 });
   };
-  // a pact that has paid: its mark breaks on every soldier in green light (stopfx.js), and its picture flashes
+  // a pact that has paid (user, 2026-12-17): its picture, green now, comes up large in the middle of the field while its
+  // mark breaks on every soldier in green light (stopfx.js), then flies down to its place in the box of everything in
+  // effect, which stays empty until it lands. Pacts that pay at the same arrival come up side by side.
   P.pactFx = function (r) {
-    const self = this;
+    const self = this, q = this.pactQ || (this.pactQ = []);
+    q.push(r.id);
+    if (q.length === 1) setTimeout(function () { const ids = self.pactQ; self.pactQ = []; self.pactShow(ids); }, 0);
+  };
+  P.pactShow = function (ids) {
+    const self = this, ia = G.ItemArt, cv = this.el.cv, hold = this.fxHold || (this.fxHold = {});
     this.g.sim.emit({ t: 'stopfx', k: 'pactdone', delay: 0.8 });
     A.play('st_pactdone', 0, { at: 0.8 });
-    setTimeout(function () { const el = self.fxEl('relic:' + r.id); if (el && el.classList) { el.classList.add('got'); setTimeout(function () { el.classList.remove('got'); }, 460); } }, 900);
+    const land = function (tk) {        // in its place at last: shown, with a flash
+      delete hold[tk];
+      const el = self.fxEl(tk);
+      if (el && el.classList) { el.classList.add('got'); setTimeout(function () { el.classList.remove('got'); }, 460); }
+    };
+    const b = cv && cv.getBoundingClientRect();
+    if (!document.body.animate || !ia || !b || !b.width || (root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      setTimeout(function () { ids.forEach(function (id) { land('relic:' + id); }); }, 900);
+      return;
+    }
+    const S = Math.round(Math.max(96, Math.min(150, b.width * 0.15))), T = 2300;
+    ids.forEach(function (id, i) {
+      const tk = 'relic:' + id;
+      hold[tk] = 1;
+      const t = self.fxEl(tk).getBoundingClientRect();
+      const x = b.left + b.width / 2 + (i - (ids.length - 1) / 2) * (S + 28) - S / 2, y = b.top + b.height * 0.4 - S / 2;
+      const box = document.createElement('div');
+      box.className = 'pactshow';
+      box.style.left = x + 'px'; box.style.top = y + 'px'; box.style.width = box.style.height = S + 'px';
+      box.innerHTML = '<i class="psr"></i><img alt="" src="' + ia.relicIcon(id, S, true) + '">';
+      document.body.appendChild(box);
+      const far = t.width > 0, dx = far ? t.left + t.width / 2 - (x + S / 2) : 0, dy = far ? t.top + t.height / 2 - (y + S / 2) : 0, s = far ? Math.max(0.1, t.width / S) : 0.3;
+      const go = function (k) { return 'translate(' + dx * k + 'px,' + (dy * k - (k > 0 && k < 1 ? 70 : 0)) + 'px)'; }, wait = i * 180;
+      const an = box.animate([
+        { offset: 0, transform: 'translate(0,0) scale(.3)', opacity: 0, filter: 'brightness(3)', easing: 'cubic-bezier(.2,.8,.3,1)' },
+        { offset: 0.1, transform: 'translate(0,0) scale(1.12)', opacity: 1, filter: 'brightness(1.6)' },
+        { offset: 0.18, transform: 'translate(0,0) scale(1)', opacity: 1, filter: 'brightness(1)' },
+        { offset: 0.6, transform: 'translate(0,0) scale(1)', opacity: 1, filter: 'brightness(1)', easing: 'cubic-bezier(.45,0,.6,1)' },
+        { offset: 0.8, transform: go(0.5) + ' scale(' + (1 + s) / 2 + ')', opacity: 1, filter: 'brightness(1.1)', easing: 'cubic-bezier(.3,0,.6,1)' },
+        { offset: 1, transform: go(1) + ' scale(' + s + ')', opacity: far ? 1 : 0, filter: 'brightness(1)' },
+      ], { duration: T, delay: wait, fill: 'backwards' });
+      box.firstChild.animate([{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.58 }, { opacity: 0, offset: 0.68 }, { opacity: 0 }], { duration: T, delay: wait, fill: 'both' });
+      let done = false;
+      const fin = function () { if (done) return; done = true; box.remove(); land(tk); };
+      an.onfinish = fin; setTimeout(fin, wait + T + 150);       // (and in time even where the page is not being drawn)
+    });
   };
   // and gold that a debt takes away: out of the purse and gone
   P.debtFx = function () {

@@ -221,7 +221,14 @@
     awhip: { label: 'Ability: roots, net or tongue lash out', grp: 'Abilities', pv: 0.1, max: 2, fn: function (A) { A.sweep(0.16, 0.12, 500, 4000, 'bandpass', 0, 2); A.noise(0.03, 0.16, 3500, 'highpass', 0.15); } },
     afire: { label: 'Ability: fire unleashed', grp: 'Abilities', pv: 0.08, max: 2, fn: function (A) { A.sweep(0.5, 0.16, 300, 2400, 'bandpass', 0, 0.7); A.tone(120, 0.4, 'sawtooth', 0.06, 70); A.noise(0.4, 0.14, 500, 'lowpass'); } },
     adash: { label: 'Ability: a sudden strike', grp: 'Abilities', pv: 0.1, max: 3, fn: function (A) { A.sweep(0.1, 0.13, 1500, 7000, 'bandpass', 0, 1.5); A.metal(2200, 0.1, 0.04, 0.06); } },
-    aheal: { label: 'Ability: healing magic', grp: 'Abilities', pv: 0.03, max: 2, fn: function (A) { A.metal(523, 0.5, 0.07, 0, 1); A.metal(784, 0.5, 0.06, 0.08, 1); A.sweep(0.4, 0.04, 3000, 8000, 'highpass'); } },
+    // the healing spells: plucked strings running up a scale, the low string under them, a glint where the run ends.
+    // "Harp Run", the user's pick of five (2026-12-17). It is the whole sound of a spell's heal: the ding of each soldier
+    // it mends (heal) keeps quiet under it, see fx
+    aheal: { label: 'Ability: healing magic', grp: 'Abilities', pv: 0.02, max: 2, fn: function (A) {
+      const F = [587, 659, 740, 880, 988, 1175];
+      for (let i = 0; i < F.length; i++) A.tone(F[i], 0.55 - i * 0.04, 'triangle', 0.046 + i * 0.004, 0, i * 0.034);
+      A.tone(294, 0.5, 'sine', 0.029);
+      A.tone(2350, 0.4, 'sine', 0.008, 0, 0.2); } },
     afrost: { label: 'Ability: frost magic', grp: 'Abilities', pv: 0.06, max: 2, fn: function (A) { A.sweep(0.3, 0.1, 8000, 1500, 'bandpass', 0, 3); A.metal(1900, 0.3, 0.05); A.tone(1400, 0.25, 'sine', 0.04, 700); } },
     adark: { label: 'Ability: hex, scream or warp', grp: 'Abilities', pv: 0.08, max: 2, fn: function (A) { A.tone(330, 0.5, 'sawtooth', 0.06, 160); A.tone(349, 0.5, 'sine', 0.06, 170); A.sweep(0.5, 0.07, 2500, 500, 'bandpass', 0, 5); } },
     ashield: { label: 'Ability: shields up', grp: 'Abilities', pv: 0.05, max: 2, fn: function (A) { A.metal(600, 0.3, 0.08); A.tone(150, 0.12, 'sine', 0.2, 80); A.noise(0.05, 0.14, 1200, 'lowpass'); } },
@@ -277,7 +284,9 @@
     cast: { label: 'Ability cast', grp: 'Spells', pv: 0.06, max: 3, fn: function (A) { A.tone(440, 0.16, 'triangle', 0.07, 880); A.sweep(0.2, 0.08, 1200, 4000, 'bandpass', 0, 2); } },
     boom: { label: 'Explosion', grp: 'Explosions', pv: 0.06, max: 3, fn: function (A) { A.noise(0.4, 0.42, 520, 'lowpass'); A.tone(90, 0.3, 'sine', 0.3, 38); } },
     bigboom: { label: 'Large explosion', grp: 'Explosions', pv: 0.06, max: 2, fn: function (A) { A.noise(0.8, 0.6, 380, 'lowpass'); A.tone(70, 0.6, 'sine', 0.45, 28); } },
-    heal: { label: 'Heal', grp: 'Soldiers', pv: 0, max: 2, flat: 1, fn: function (A) { A.tone(660, 0.09, 'sine', 0.06); A.tone(880, 0.12, 'sine', 0.05, 0, 0.07); } },
+    // a soldier mended by anything but a spell (a draught, a healing zone, a relic): the last two strings of the healing
+    // spells' harp run
+    heal: { label: 'Heal', grp: 'Soldiers', pv: 0, max: 2, flat: 1, fn: function (A) { A.tone(988, 0.34, 'triangle', 0.041); A.tone(1175, 0.3, 'triangle', 0.037, 0, 0.034); } },
     coin: { label: 'Gold picked up', grp: 'Interface', pv: 0, max: 3, flat: 1, fn: function (A) { A.metal(3200, 0.08, 0.035); A.metal(4100, 0.1, 0.03, 0.05); } },
     loot: { label: 'Loot found', grp: 'Interface', pv: 0, max: 2, flat: 1, fn: function (A) { A.noise(0.02, 0.12, 2000, 'bandpass'); A.tone(150, 0.2, 'sawtooth', 0.03, 190, 0.03); [784, 988, 1175, 1568].forEach(function (f, i) { A.tone(f, 0.14, 'triangle', 0.09, 0, 0.2 + i * 0.07); }); A.metal(1568, 0.8, 0.04, 0.45, 1); } },
     death: { label: 'A foe dies', grp: 'Deaths', pv: 0.06, max: 4, fn: function (A) { A.noise(0.14, 0.22, 300, 'lowpass'); } },
@@ -319,7 +328,7 @@
     spores: 'bspore', grassfire: 'bgrass', wards: 'bward', sinkhole: 'bsink', lightning: 'bbolt', glamour: 'bglamour' };
   const CAST_BY = { bard: 'abard' };      // a soldier whose ability has a sound of its own
   const ABIL = { charge: 'acharge', warsong: 'awar', warcry: 'awar', bloodrage: 'awar', summon: 'asummon', roots: 'awhip', webshot: 'awhip', net: 'awhip', tongue: 'awhip', firerain: 'afire', meteor: 'afire', fireball: 'afire', breath: 'afire',
-    dive: 'adash', backstab: 'adash', bladedance: 'adash', palm: 'adash', aimed: 'adash', volley: 'adash', heal: 'aheal', healpulse: 'aheal', chainheal: 'aheal', divine: 'aheal', consecrate: 'aheal', frost: 'afrost', nova: 'afrost', chain: 'sspark',
+    dive: 'adash', backstab: 'adash', bladedance: 'adash', palm: 'adash', aimed: 'adash', volley: 'adash', heal: 'aheal', healpulse: 'aheal', chainheal: 'aheal', divine: 'aheal', consecrate: 'aheal', purify: 'aheal', frost: 'afrost', nova: 'afrost', chain: 'sspark',
     vortex: 'adark', timewarp: 'adark', hex: 'adark', silence: 'adark', charm: 'adark', scream: 'adark', shieldwall: 'ashield', runeshield: 'ashield', acid: 'sacid', slam: null };
   // each land's bed (wind level and pitch, low air, hiss, drone) and the small sounds heard there by day and by night: name, seconds between
   const AMB = {
@@ -629,7 +638,7 @@
         case 'cone': this.play('afire', 0.2, P); break;
         case 'blink': case 'poof': this.play('apoof', 0.1, P); break;
         case 'beamwarn': P.x = e.b ? e.b.x : 440; this.play('beamup', 0.3, P); break;
-        case 'heal': if (e.n > 8) this.play('heal', 0.18, P); break;
+        case 'heal': if (e.n > 8 && !e.ab) this.play('heal', 0.18, P); break;      // (a spell's heal is heard in its cast: aheal)
         case 'coin': this.play('coin', 0.07, P); break;
         case 'loot': this.play('loot', 0.3, P); break;
         case 'death': {

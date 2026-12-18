@@ -306,8 +306,8 @@
       // opening pack and a reserve that keeps coming until it is spent (see reserve and update). Nothing else turns
       // up between them, and the stage's last and largest fight waits at the end.
       const endAt = Math.max(0, L - BAL.END_LEAD);
-      // extra champions: on perilous roads, when hunted, and now and then anywhere
-      const wantElite = road.danger === 2 || run.mods.ambush > 0 || (n >= 3 && rng.chance(0.15));
+      // extra champions: on perilous roads, when hunted, and now and then on an average road (never by chance on a quiet one)
+      const wantElite = road.danger === 2 || run.mods.ambush > 0 || (road.danger === 1 && n >= 3 && rng.chance(0.15));
       if (leg.isBoss) {
         const boss = G.ENEMIES[leg.biome.boss];
         const rb = Math.max(0.2, BAL.BOSS_SHARE * (boss.bm || 1) * Bu / boss.cost);
