@@ -161,7 +161,7 @@ b { font-weight: 700; }
 /* ---- what is in effect: little tiles under the squad */
 #fxbox { flex: 1 1 0; min-height: 0; overflow: hidden; padding: 6px; cursor: pointer; transition: box-shadow .15s, border-color .15s; }
 #fxbox:hover { border-color: var(--brass3); box-shadow: inset 0 2px 7px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(236, 208, 142, .4), inset 0 0 18px rgba(236, 200, 120, .1); }     /* a click opens everything in effect */
-#effects { display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; }
+#effects { --fs: 26px; --fg: 4px; display: flex; flex-wrap: wrap; gap: var(--fg); align-content: flex-start; }     /* --fs, --fg: the tiles' size and gap, smaller when many must fit (ui_side.js renderEffects) */
 
 /* the road north: a brass rail down the left board's inner edge, beside the field. This land's stops rise from the bottom,
    each its picture once known; the lord's crest waits at the top; the column's pennant climbs as it marches */
@@ -198,16 +198,17 @@ b { font-weight: 700; }
 
 #rail .rlord.beaten { color: var(--brass2); border-color: var(--brass); background: radial-gradient(circle at 50% 35%, #4d3c1e, #1a130a 75%); }
 
-.fxi { position: relative; flex: none; width: 26px; height: 26px; border-radius: 0; display: flex; align-items: center; justify-content: center;
+.fxi { position: relative; flex: none; width: var(--fs); height: var(--fs); border-radius: 0; display: flex; align-items: center; justify-content: center;
   background: linear-gradient(180deg, #30261c, #1d1712); border: 1px solid var(--edge); box-shadow: inset 0 1px 0 rgba(255, 230, 180, .1); }
 .fxi img { width: 100%; height: 100%; border-radius: 0; pointer-events: none; }
-.fxi em { font-style: normal; font: 700 14px/1 var(--serif); color: var(--text); pointer-events: none; display: flex; }
-.fxi em .ico { width: 15px; height: 15px; }
-.fxi b { position: absolute; right: -2px; bottom: -3px; min-width: 13px; padding: 0 3px; border-radius: 0; font: 700 10px/13px var(--sans); text-align: center; color: #fff; background: rgba(8, 6, 4, .85); box-shadow: 0 0 0 1px rgba(0, 0, 0, .7); pointer-events: none; }
+.fxi em { font-style: normal; font: 700 calc(var(--fs) * .54)/1 var(--serif); color: var(--text); pointer-events: none; display: flex; }
+.fxi em .ico { width: calc(var(--fs) * .58); height: calc(var(--fs) * .58); }
+.fxi b { position: absolute; right: -2px; bottom: -3px; min-width: max(10px, calc(var(--fs) * .5)); padding: 0 max(2px, calc(var(--fs) * .115)); border-radius: 0; font-weight: 700; font-family: var(--sans); font-size: max(8px, calc(var(--fs) * .385)); line-height: max(10px, calc(var(--fs) * .5)); text-align: center; color: #fff; background: rgba(8, 6, 4, .85); box-shadow: 0 0 0 1px rgba(0, 0, 0, .7); pointer-events: none; }
 .fxi.live { border-color: #5fbf58; box-shadow: 0 0 0 1px rgba(122, 214, 110, .5), 0 0 8px rgba(122, 214, 110, .5); }
 .fxi.stage { border-color: #3f7a3a; }
 .fxi.bad { border-color: #8a3222; } .fxi.bad em { color: #ff9a80; }
 .fxi.hold { visibility: hidden; }      /* its picture is on its way here */
+.fxi.more em { font-family: var(--sans); font-size: calc(var(--fs) * .5); color: var(--brass2); }      /* how many more than fit */
 /* a fulfilled pact's picture, large in the middle of the field in a crown of green light, before it flies to its place */
 .pactshow { position: fixed; z-index: 98; pointer-events: none; display: flex; }
 .pactshow img { position: relative; width: 100%; height: 100%; filter: drop-shadow(0 5px 12px rgba(0, 0, 0, .65)); }

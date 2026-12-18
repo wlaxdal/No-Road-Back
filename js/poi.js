@@ -205,14 +205,17 @@
   P.makeReward = function (title, text, options) { return { type: 'reward', title, text, options, taken: false }; };
   // Two stops sell relics (G.RELIC_SHOPS): the altar where pacts are sworn lays out relics, the moneylender investments.
   // Each lays out four, never one the company already carries, and a fresh look costs what new wares do (rerollRelics).
-  // One of the four may be bought; then the rest of the shelf is shut. A relic's price rises along the road on the same curve as the items do
-  // (about 104 at the first stop, 270 at the eighth, 415 at the twentieth)
-  P.relicBase = function (legs) { return 173 * G.BAL.itemCost(legs); };
+  // One of the four may be bought; then the rest of the shelf is shut. A relic's price rises along the road on the same curve as the items do,
+  // less a fifth through the first land, that discount shrinking over the second to none from the tenth road on (user,
+  // 2026-12-18: at the first land's altar a summons and a relic are both within reach). About 100 after the first road,
+  // 150 after the fourth, 248 after the eighth, 294 after the tenth and 415 after the twentieth; wagers cost the same
+  P.relicOff = function (legs) { const N = G.BAL.LEGS_PER_BIOME; return 0.2 * Math.max(0, Math.min(1, (2 * N - legs) / N)); };
+  P.relicBase = function (legs) { return 173 * G.BAL.itemCost(legs) * (1 - this.relicOff(legs)); };
   P.relicOffers = function (n, pool, avoid) {        // avoid: the ones just shown, not shown again while there are others
     const run = this.run, c = pool.filter(id => !this.hasRelic(id)), fresh = avoid ? c.filter(id => avoid.indexOf(id) < 0) : c;
     let ids = run.rng.sample(fresh, Math.min(n, fresh.length));
     if (ids.length < n && c.length > ids.length) ids = ids.concat(run.rng.sample(c.filter(id => ids.indexOf(id) < 0), Math.min(n, c.length) - ids.length));
-    return ids.map(id => ({ id: id, price: Math.round(this.relicBase(run.legsDone) * run.rng.range(0.93, 1.07)), sold: false }));
+    return ids.map(id => ({ id: id, price: Math.round(this.relicBase(run.legsDone) * run.rng.range(0.93, 1.07)), sold: false, rp: 1 }));      // rp: priced with the early discount
   };
   // what a relic for sale costs
   P.relicPrice = function (o) { return o.price; };
@@ -815,7 +818,10 @@
       if (p.type === 'smith') { p.type = 'merchant'; p.shop = 'mix'; }
       if (p.cons) p.cons = p.cons.filter(o => G.CONSUMABLES[o.id]);
       if (p.relic) { if (G.RELIC_SHOPS[p.ev] && !p.relicShelf && G.RELICS[p.relic.id]) p.relicShelf = [p.relic]; delete p.relic; }     // a save from when most stops sold a relic
-      if (p.relicShelf) p.relicShelf = p.relicShelf.filter(o => G.RELICS[o.id]);
+      if (p.relicShelf) {
+        p.relicShelf = p.relicShelf.filter(o => G.RELICS[o.id]);
+        for (const o of p.relicShelf) if (!o.rp) { if (!o.sold) o.price = Math.round(o.price * (1 - this.relicOff(this.run.legsDone))); o.rp = 1; }      // laid out before the early discount: it applies now
+      }
       if (p.callShelf) {
         p.callShelf = p.callShelf.filter(o => G.UNITS[o.id] && G.UNITS[o.id].called);
         for (const o of p.callShelf) if (!o.sold) o.price = this.callPrice(G.UNITS[o.id].tier);      // a shelf laid out when they cost what a relic did, or one price all march

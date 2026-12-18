@@ -286,7 +286,19 @@
   };
 
   // ================================================================ everything in effect (shown with the relics)
-  // under the squad: one small picture for everything in effect - items at work, burdens, road conditions, every relic
+  // under the squad: one small picture for everything in effect - items at work, burdens, road conditions, every relic.
+  // However many there are, the pictures shrink to fit the box (user, 2026-12-18): 26px while they fit, smaller as they
+  // grow in number, down to 16px; past that the last place says how many more (the Status panel shows them all)
+  const FX_MAX = 26, FX_MIN = 16;
+  const fxFit = function (n, w, h) {      // the largest tiles at which n fit in w x h, or as many as fit at the smallest
+    let best = null;
+    for (let s = FX_MAX; s >= FX_MIN; s--) {
+      const g = s > 20 ? 4 : 3, cap = Math.max(1, Math.floor((w + g) / (s + g))) * Math.max(1, Math.floor((h + g) / (s + g)));
+      if (!best || cap > best.n) best = { s: s, g: g, n: cap };
+      if (cap >= n) break;
+    }
+    return best;
+  };
   const bag0 = P.renderBag;
   P.renderBag = function () { bag0.call(this); this.renderEffects(); };
   P.renderEffects = function () {
@@ -304,13 +316,22 @@
     if (G.BLESS.some(function (x) { return b[x.k]; })) it.push(['bless:all', G.icon('star', '', G.ICON_TINT.star), '', '']);     // shrine blessings and camp drills, for good
     for (const r of run.relics) { const d = G.RELICS[r.id], left = d.timer > 0 && r.c < d.timer ? d.timer - r.c : 0; it.push(['relic:' + r.id, ia.relicIcon(r.id, 44, G.pactDone(r)), left || '', left ? 'bad' : '']); }
     const hold = this.fxHold || {};       // places kept empty while their picture is on its way (a fulfilled pact: ui_stop.js pactShow)
-    let sig = '';
+    // the room in the box (in its own pixels, as a long phone's zoomed sidebar measures them too): it changes with the
+    // window, and while a lord's bar stands above it
+    const box = this.el.fxbox || (this.el.fxbox = $('fxbox')), bw = box.clientWidth, bh = box.clientHeight;
+    let sig = bw + 'x' + bh + '|';
     for (const e of it) sig += e[0] + e[2] + e[3] + (hold[e[0]] ? '~' : '') + '|';
     if (sig === this.fxSig) return;
     this.fxSig = sig;
+    let fit = { s: FX_MAX, g: 4, n: Infinity };      // (not laid out yet: as they were)
+    if (bw > 0 && bh > 0) { const cs = getComputedStyle(box); fit = fxFit(it.length, bw - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), bh - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)); }
+    const shown = it.length > fit.n ? it.slice(0, fit.n - 1) : it;
     let h = '';
-    for (const e of it) h += '<div class="fxi ' + e[3] + (hold[e[0]] ? ' hold' : '') + '" data-tk="' + e[0] + '">' + (e[1].indexOf('data:') === 0 ? '<img alt="" src="' + e[1] + '">' : '<em>' + e[1] + '</em>') + (e[2] !== '' ? '<b>' + e[2] + '</b>' : '') + '</div>';
-    this.el.effects.innerHTML = h;
+    for (const e of shown) h += '<div class="fxi ' + e[3] + (hold[e[0]] ? ' hold' : '') + '" data-tk="' + e[0] + '">' + (e[1].indexOf('data:') === 0 ? '<img alt="" src="' + e[1] + '">' : '<em>' + e[1] + '</em>') + (e[2] !== '' ? '<b>' + e[2] + '</b>' : '') + '</div>';
+    if (shown.length < it.length) h += '<div class="fxi more"><em>+' + (it.length - shown.length) + '</em></div>';      // (a click on it opens them all, as on the box)
+    const el = this.el.effects;
+    el.style.setProperty('--fs', fit.s + 'px'); el.style.setProperty('--fg', fit.g + 'px');
+    el.innerHTML = h;
   };
 
   // ================================================================ everything in effect, in one panel titled Status: a click on that box opens it

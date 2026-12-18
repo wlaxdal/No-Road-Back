@@ -174,7 +174,7 @@ b { font-weight: 700; }
 /* ---- what is in effect: little tiles under the squad */
 #fxbox { flex: 1 1 0; min-height: 0; overflow: hidden; padding: 6px; cursor: pointer; transition: box-shadow .15s, border-color .15s; }
 #fxbox:hover { border-color: var(--brass3); box-shadow: inset 0 2px 7px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(236, 208, 142, .4), inset 0 0 18px rgba(236, 200, 120, .1); }     /* a click opens everything in effect */
-#effects { display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; }
+#effects { --fs: 26px; --fg: 4px; display: flex; flex-wrap: wrap; gap: var(--fg); align-content: flex-start; }     /* --fs, --fg: the tiles' size and gap, smaller when many must fit (ui_side.js renderEffects) */
 
 /* the road north: a brass rail down the left board's inner edge, beside the field. This land's stops rise from the bottom,
    each its picture once known; the lord's crest waits at the top; the column's pennant climbs as it marches */
@@ -211,16 +211,17 @@ b { font-weight: 700; }
 
 #rail .rlord.beaten { color: var(--brass2); border-color: var(--brass); background: radial-gradient(circle at 50% 35%, #4d3c1e, #1a130a 75%); }
 
-.fxi { position: relative; flex: none; width: 26px; height: 26px; border-radius: 0; display: flex; align-items: center; justify-content: center;
+.fxi { position: relative; flex: none; width: var(--fs); height: var(--fs); border-radius: 0; display: flex; align-items: center; justify-content: center;
   background: linear-gradient(180deg, #30261c, #1d1712); border: 1px solid var(--edge); box-shadow: inset 0 1px 0 rgba(255, 230, 180, .1); }
 .fxi img { width: 100%; height: 100%; border-radius: 0; pointer-events: none; }
-.fxi em { font-style: normal; font: 700 14px/1 var(--serif); color: var(--text); pointer-events: none; display: flex; }
-.fxi em .ico { width: 15px; height: 15px; }
-.fxi b { position: absolute; right: -2px; bottom: -3px; min-width: 13px; padding: 0 3px; border-radius: 0; font: 700 10px/13px var(--sans); text-align: center; color: #fff; background: rgba(8, 6, 4, .85); box-shadow: 0 0 0 1px rgba(0, 0, 0, .7); pointer-events: none; }
+.fxi em { font-style: normal; font: 700 calc(var(--fs) * .54)/1 var(--serif); color: var(--text); pointer-events: none; display: flex; }
+.fxi em .ico { width: calc(var(--fs) * .58); height: calc(var(--fs) * .58); }
+.fxi b { position: absolute; right: -2px; bottom: -3px; min-width: max(10px, calc(var(--fs) * .5)); padding: 0 max(2px, calc(var(--fs) * .115)); border-radius: 0; font-weight: 700; font-family: var(--sans); font-size: max(8px, calc(var(--fs) * .385)); line-height: max(10px, calc(var(--fs) * .5)); text-align: center; color: #fff; background: rgba(8, 6, 4, .85); box-shadow: 0 0 0 1px rgba(0, 0, 0, .7); pointer-events: none; }
 .fxi.live { border-color: #5fbf58; box-shadow: 0 0 0 1px rgba(122, 214, 110, .5), 0 0 8px rgba(122, 214, 110, .5); }
 .fxi.stage { border-color: #3f7a3a; }
 .fxi.bad { border-color: #8a3222; } .fxi.bad em { color: #ff9a80; }
 .fxi.hold { visibility: hidden; }      /* its picture is on its way here */
+.fxi.more em { font-family: var(--sans); font-size: calc(var(--fs) * .5); color: var(--brass2); }      /* how many more than fit */
 /* a fulfilled pact's picture, large in the middle of the field in a crown of green light, before it flies to its place */
 .pactshow { position: fixed; z-index: 98; pointer-events: none; display: flex; }
 .pactshow img { position: relative; width: 100%; height: 100%; filter: drop-shadow(0 5px 12px rgba(0, 0, 0, .65)); }
@@ -5202,14 +5203,17 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   P.makeReward = function (title, text, options) { return { type: 'reward', title, text, options, taken: false }; };
   // Two stops sell relics (G.RELIC_SHOPS): the altar where pacts are sworn lays out relics, the moneylender investments.
   // Each lays out four, never one the company already carries, and a fresh look costs what new wares do (rerollRelics).
-  // One of the four may be bought; then the rest of the shelf is shut. A relic's price rises along the road on the same curve as the items do
-  // (about 104 at the first stop, 270 at the eighth, 415 at the twentieth)
-  P.relicBase = function (legs) { return 173 * G.BAL.itemCost(legs); };
+  // One of the four may be bought; then the rest of the shelf is shut. A relic's price rises along the road on the same curve as the items do,
+  // less a fifth through the first land, that discount shrinking over the second to none from the tenth road on (user,
+  // 2026-12-18: at the first land's altar a summons and a relic are both within reach). About 100 after the first road,
+  // 150 after the fourth, 248 after the eighth, 294 after the tenth and 415 after the twentieth; wagers cost the same
+  P.relicOff = function (legs) { const N = G.BAL.LEGS_PER_BIOME; return 0.2 * Math.max(0, Math.min(1, (2 * N - legs) / N)); };
+  P.relicBase = function (legs) { return 173 * G.BAL.itemCost(legs) * (1 - this.relicOff(legs)); };
   P.relicOffers = function (n, pool, avoid) {        // avoid: the ones just shown, not shown again while there are others
     const run = this.run, c = pool.filter(id => !this.hasRelic(id)), fresh = avoid ? c.filter(id => avoid.indexOf(id) < 0) : c;
     let ids = run.rng.sample(fresh, Math.min(n, fresh.length));
     if (ids.length < n && c.length > ids.length) ids = ids.concat(run.rng.sample(c.filter(id => ids.indexOf(id) < 0), Math.min(n, c.length) - ids.length));
-    return ids.map(id => ({ id: id, price: Math.round(this.relicBase(run.legsDone) * run.rng.range(0.93, 1.07)), sold: false }));
+    return ids.map(id => ({ id: id, price: Math.round(this.relicBase(run.legsDone) * run.rng.range(0.93, 1.07)), sold: false, rp: 1 }));      // rp: priced with the early discount
   };
   // what a relic for sale costs
   P.relicPrice = function (o) { return o.price; };
@@ -5812,7 +5816,10 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       if (p.type === 'smith') { p.type = 'merchant'; p.shop = 'mix'; }
       if (p.cons) p.cons = p.cons.filter(o => G.CONSUMABLES[o.id]);
       if (p.relic) { if (G.RELIC_SHOPS[p.ev] && !p.relicShelf && G.RELICS[p.relic.id]) p.relicShelf = [p.relic]; delete p.relic; }     // a save from when most stops sold a relic
-      if (p.relicShelf) p.relicShelf = p.relicShelf.filter(o => G.RELICS[o.id]);
+      if (p.relicShelf) {
+        p.relicShelf = p.relicShelf.filter(o => G.RELICS[o.id]);
+        for (const o of p.relicShelf) if (!o.rp) { if (!o.sold) o.price = Math.round(o.price * (1 - this.relicOff(this.run.legsDone))); o.rp = 1; }      // laid out before the early discount: it applies now
+      }
       if (p.callShelf) {
         p.callShelf = p.callShelf.filter(o => G.UNITS[o.id] && G.UNITS[o.id].called);
         for (const o of p.callShelf) if (!o.sold) o.price = this.callPrice(G.UNITS[o.id].tier);      // a shelf laid out when they cost what a relic did, or one price all march
@@ -19855,7 +19862,19 @@ drum() { /* the drum is part of the music now */ },
   };
 
   // ================================================================ everything in effect (shown with the relics)
-  // under the squad: one small picture for everything in effect - items at work, burdens, road conditions, every relic
+  // under the squad: one small picture for everything in effect - items at work, burdens, road conditions, every relic.
+  // However many there are, the pictures shrink to fit the box (user, 2026-12-18): 26px while they fit, smaller as they
+  // grow in number, down to 16px; past that the last place says how many more (the Status panel shows them all)
+  const FX_MAX = 26, FX_MIN = 16;
+  const fxFit = function (n, w, h) {      // the largest tiles at which n fit in w x h, or as many as fit at the smallest
+    let best = null;
+    for (let s = FX_MAX; s >= FX_MIN; s--) {
+      const g = s > 20 ? 4 : 3, cap = Math.max(1, Math.floor((w + g) / (s + g))) * Math.max(1, Math.floor((h + g) / (s + g)));
+      if (!best || cap > best.n) best = { s: s, g: g, n: cap };
+      if (cap >= n) break;
+    }
+    return best;
+  };
   const bag0 = P.renderBag;
   P.renderBag = function () { bag0.call(this); this.renderEffects(); };
   P.renderEffects = function () {
@@ -19873,13 +19892,22 @@ drum() { /* the drum is part of the music now */ },
     if (G.BLESS.some(function (x) { return b[x.k]; })) it.push(['bless:all', G.icon('star', '', G.ICON_TINT.star), '', '']);     // shrine blessings and camp drills, for good
     for (const r of run.relics) { const d = G.RELICS[r.id], left = d.timer > 0 && r.c < d.timer ? d.timer - r.c : 0; it.push(['relic:' + r.id, ia.relicIcon(r.id, 44, G.pactDone(r)), left || '', left ? 'bad' : '']); }
     const hold = this.fxHold || {};       // places kept empty while their picture is on its way (a fulfilled pact: ui_stop.js pactShow)
-    let sig = '';
+    // the room in the box (in its own pixels, as a long phone's zoomed sidebar measures them too): it changes with the
+    // window, and while a lord's bar stands above it
+    const box = this.el.fxbox || (this.el.fxbox = $('fxbox')), bw = box.clientWidth, bh = box.clientHeight;
+    let sig = bw + 'x' + bh + '|';
     for (const e of it) sig += e[0] + e[2] + e[3] + (hold[e[0]] ? '~' : '') + '|';
     if (sig === this.fxSig) return;
     this.fxSig = sig;
+    let fit = { s: FX_MAX, g: 4, n: Infinity };      // (not laid out yet: as they were)
+    if (bw > 0 && bh > 0) { const cs = getComputedStyle(box); fit = fxFit(it.length, bw - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), bh - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)); }
+    const shown = it.length > fit.n ? it.slice(0, fit.n - 1) : it;
     let h = '';
-    for (const e of it) h += '<div class="fxi ' + e[3] + (hold[e[0]] ? ' hold' : '') + '" data-tk="' + e[0] + '">' + (e[1].indexOf('data:') === 0 ? '<img alt="" src="' + e[1] + '">' : '<em>' + e[1] + '</em>') + (e[2] !== '' ? '<b>' + e[2] + '</b>' : '') + '</div>';
-    this.el.effects.innerHTML = h;
+    for (const e of shown) h += '<div class="fxi ' + e[3] + (hold[e[0]] ? ' hold' : '') + '" data-tk="' + e[0] + '">' + (e[1].indexOf('data:') === 0 ? '<img alt="" src="' + e[1] + '">' : '<em>' + e[1] + '</em>') + (e[2] !== '' ? '<b>' + e[2] + '</b>' : '') + '</div>';
+    if (shown.length < it.length) h += '<div class="fxi more"><em>+' + (it.length - shown.length) + '</em></div>';      // (a click on it opens them all, as on the box)
+    const el = this.el.effects;
+    el.style.setProperty('--fs', fit.s + 'px'); el.style.setProperty('--fg', fit.g + 'px');
+    el.innerHTML = h;
   };
 
   // ================================================================ everything in effect, in one panel titled Status: a click on that box opens it
