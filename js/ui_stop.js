@@ -188,10 +188,19 @@
         sim.emit({ t: 'stopfx', k: 'bless', tint: c.tint, delay: 1.1 }); A.play('st_bless', 0, { at: 1.1 });
         break;
       case 'bless': sim.emit({ t: 'stopfx', k: 'bless', tint: c.tint }); A.play('st_bless', 0); break;
-      case 'invest': this.coinFly(purse, this.fxEl('gold:invest'), 9); this.flyFx(mr, 'gold:invest', 'coin', c.col); A.play('st_invest', 0); break;
+      case 'invest': {                                              // into the picture of the investment just made
+        const l = this.g.run.invests, k = l.length ? 'gold:invest:' + l[l.length - 1].id : null;
+        this.coinFly(purse, this.fxEl(k), 9); this.flyFx(mr, k, 'coin', c.col); A.play('st_invest', 0); break;
+      }
       case 'borrow': if (rc) this.coinFly(rc, purse, 9, true); this.flyFx(mr, 'gold:debt', 'coin', c.col); A.play('st_borrow', 0); break;
       default: A.play('ui_pick', 0);
     }
+  };
+  // one of the Holy Shrine's offers taken: the light comes down on every soldier it mends (stopfx.js), and the tithe for
+  // the full rite goes out of the purse into its card (its sound is played as it is taken: st_mend, st_cleanse, st_restore)
+  P.holyFx = function (k, ids, dark, rc, cost) {
+    if (k === 'restore') this.payFx(rc, cost);
+    this.g.sim.emit({ t: 'stopfx', k: 'holy_' + k, ids: ids, dark: dark });
   };
   // gold that comes home (an investment returns, the vault opens): coins out of its picture into the purse, and down on the squad
   P.payoutFx = function (o) {
@@ -412,8 +421,8 @@
     if (g.state !== 'poi' || !run) return;
     // everything an option does, on its button: what is gained, what it costs in blood, what it costs in gold
     // what a choice gives, then what it costs; or (later: a pact) the cost first, and what comes of it after
-    const fx = function (good, bad, cost, later) {
-      const gd = good ? '<span class="pos">' + line(good) + '</span>' : '', bd = bad ? '<span class="neg">' + line(bad) + '</span>' : '';
+    const fx = function (good, bad, cost, later) {      // (good: one line, or several)
+      const gd = good ? [].concat(good).map(function (t) { return '<span class="pos">' + line(t) + '</span>'; }).join('') : '', bd = bad ? '<span class="neg">' + line(bad) + '</span>' : '';
       return (later ? bd + gd : gd + bd) + (cost ? '<span class="neg">' + price(cost, run.gold >= cost) + '</span>' : '');
     };
     if (g.syncRoads()) g.save();
@@ -498,6 +507,27 @@
           camp('drill', 'bolt', 'Drill', 'Drill until the arms ache.', 'st_drill');
           camp('meditate', 'hourglass', 'Meditate', 'Still the mind by the embers.', 'st_meditate');
         }
+      } else if (p.type === 'healer') {
+        // the Holy Shrine: one of three kindnesses from the Sisters of the Lamp, two free and one for gold (poi.js holyAction),
+        // each picture in a ring of lamplight
+        if (!p.used) {
+          okind = 'holy';
+          const rc0 = g.restoreCost(), NONE = { mend: 'No scars to mend.', cleanse: 'No afflictions to lift.', restore: 'Nothing to mend.' };
+          const holy = function (k, name, text, good, cost) {
+            const r = g.holyCan(p, k), pic = G.OfferArt ? G.OfferArt.img('holy_' + k, 46) : gl('cross', '#ffd0c8');
+            opts += fb('holy' + k, 'act', act('<span class="hl">' + pic + '</span>', name, fx(good, '', cost)), {
+              pop: '<h4>' + name + '</h4><p>' + text + '</p>', go: k, cost: cost, why: r === 'none' ? NONE[k] : r === 'gold' ? 'Not enough gold.' : '', dim: r !== true, one: 1,
+              act: function (el) {
+                const rc = el ? el.getBoundingClientRect() : null, ids = function (l) { return l.map(function (u) { return u.id; }); };
+                const who = ids(g.holyWho(k)), dark = ids(g.holyWho('cleanse'));
+                if (self.did(g.holyAction(p, k), 'st_' + k)) { self.stopSel = null; self.holyFx(k, who, dark, rc, cost); }
+              },
+            });
+          };
+          holy('mend', 'Mend', 'The Sisters bind your wounds, and ask nothing.', G.icon('drop', 'ii') + 'All -' + Math.round(G.HOLY_MEND * 100) + '% scars');
+          holy('cleanse', 'Cleanse', 'Prayers by lamplight, until every mark fades.', G.icon('broken', 'ii') + 'All afflictions lifted');
+          holy('restore', 'Restore', 'The full rite, for a tithe to the shrine.', [G.icon('drop', 'ii') + 'All scars mended', G.icon('broken', 'ii') + 'All afflictions lifted'], rc0);
+        }
       } else if (p.type === 'event') {
         const info = g.eventInfo(p), free = G.freeEvent(p.ev);
         title = info.title; sub = '';
@@ -506,7 +536,7 @@
         if (!p.done && free) {
           okind = p.ev === 'altar' ? 'pact' : p.ev === 'moneylender' ? 'lender' : 'shrine';
           info.choices.forEach(function (c, i) {
-            const can = !c.dis, pic = c.relic && ia ? ia.relicImg(c.relic, 46) : gl(c.pic || 'star', c.col || '#e9d5ff');
+            const can = !c.dis, pic = c.relic && ia ? ia.relicImg(c.relic, 46) : c.art && G.OfferArt && G.OfferArt.has(c.art) ? G.OfferArt.img(c.art, 46) : gl(c.pic || 'star', c.col || '#e9d5ff');
             opts += fb('ev' + i, 'act', act(pic, esc(c.label), fx(c.sub, c.bad, c.cost, c.later)), {
               pop: '<h4>' + esc(c.label) + '</h4><p>' + c.hint + '</p>' + (c.pick ? '' : '<div class="s">Choose one.</div>'), go: c.pick ? 'choose a soldier' : 'choose', why: c.dis || '', dim: !can, one: 1,
               act: function (el) {
@@ -621,7 +651,7 @@
     }
     const notes = [];
     if (run.debt) notes.push('<span class="bad">Debt: ' + run.debt.amt + ' gold due in ' + Math.max(0, run.debt.due - run.legsDone) + ' roads</span>');
-    if (run.invest) notes.push('<span class="good">Investment: ' + run.invest.amt + ' gold in ' + Math.max(0, run.invest.due - run.legsDone) + ' roads</span>');
+    for (const o of run.invests) notes.push('<span class="good">Investment: ' + o.amt + ' gold in ' + Math.max(0, o.due - run.legsDone) + ' roads</span>');
 
     // who can be hired down the left side, what is for sale down the right, the roads and any choice at the top
     let h = muster ? '<div class="scol left">' + muster + '</div>' : callW ? '<div class="scol left"><div class="swares call">' + callW + '</div></div>' : '';
@@ -661,7 +691,7 @@
       },
       // a fresh look, paid for: the coins go into the button
       reroll: function (i, el) { const r = el ? el.getBoundingClientRect() : null, c = m ? g.rerollCost(m) : 0; if (self.did(g.reroll(m), 'ui_reroll')) { self.payFx(r, c); self.stopSel = null; self.stopView(); const q = self.el.overlay.querySelectorAll('.ware.unit'); for (let i = 0; i < q.length; i++) q[i].classList.add('in'); } },
-      rerollshop: function (i, el) { const r = el ? el.getBoundingClientRect() : null, c = p && p.cons ? g.shopRerollCost(p) : 0; if (self.did(g.rerollShop(p), 'ui_reroll')) { self.payFx(r, c); self.stopSel = null; self.stopView(); const q = self.el.overlay.querySelectorAll('.swares:not(.relic):not(.hire) .ware'); for (let i = 0; i < q.length; i++) q[i].classList.add('in'); } },
+      rerollshop: function (i, el) { const r = el ? el.getBoundingClientRect() : null, c = p && p.cons ? g.shopRerollCost(p) : 0; if (self.did(g.rerollShop(p), 'ui_reroll')) { self.payFx(r, c); self.stopSel = null; self.stopView(); const q = self.el.overlay.querySelectorAll('.swares:not(.relic):not(.hire):not(.call) .ware'); for (let i = 0; i < q.length; i++) q[i].classList.add('in'); } },      // only the new wares come in: not the relics, recruits or summons tokens, which stay as they were
       go: function () { self.stopSel = null; self.leave(); },
     };
     this.placeStop();

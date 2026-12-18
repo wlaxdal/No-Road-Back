@@ -10,6 +10,7 @@
   function add(o) { o.sf = 1; o.delay = (o.delay || 0) + D; o.max = o.life; P.push(o); return o; }
   function plain(o) { o.delay = (o.delay || 0) + D; o.max = o.life; P.push(o); return o; }       // one of the renderer's own kinds
   function squad(R) { return R.game.sim.units.filter(function (u) { return u.team === 0 && !u.dead && !u.down; }); }
+  function healed(R, e) { const ids = e.ids; return squad(R).filter(function (u) { return !ids || ids.indexOf(u.id) >= 0; }); }       // those it was for
   function centre(us, R) {
     if (!us.length) { const a = R.game.sim.anchor; return { x: a.x, y: a.y }; }
     let x = 0, y = 0;
@@ -127,6 +128,34 @@
         for (let k = 0; k < 4; k++) add({ k: 'sf_mote', x: u.x + (rnd() - 0.5) * u.r * 2.2, y: u.y - rnd() * u.r, vx: 0, vy: -12 - rnd() * 12, r: 1.4 + rnd(), c: '#bfe0ff', ph: rnd() * TAU, life: 1.8 + rnd(), delay: 0.3 + rnd() * 1.2 });
       });
     },
+    // the Holy Shrine (its three offers, poi.js holyAction), on each soldier it mends. Mend: rose light, and a cross of
+    // light rising over each as their wounds close
+    holy_mend: function (R, e) {
+      healed(R, e).forEach(function (u, i) {
+        const d = i * 0.07, top = u.y - (u.h || 0) - u.r;
+        add({ k: 'sf_glow', x: u.x, y: u.y - 8, r: u.r * 3, c: '255,160,140', a: 0.5, life: 1.3, delay: d });
+        add({ k: 'sf_wave', g: 1, x: u.x, y: u.y, r0: u.r * 0.6, r1: u.r * 2.6, c: '#ffb0a0', w: 2, life: 0.9, delay: d + 0.1 });
+        add({ k: 'sf_cross', x: u.x, y: top - 26, vy: -16, s: 7, c: '#ffe2d6', glow: '#ff7a6a', life: 1.4, delay: d + 0.15 });
+        for (let k = 0; k < 4; k++) add({ k: 'sf_mote', x: u.x + (rnd() - 0.5) * u.r * 2, y: u.y - rnd() * u.r, vx: (rnd() - 0.5) * 8, vy: -18 - rnd() * 24, r: 1.5 + rnd() * 1.2, c: '#ffc2b2', ph: rnd() * TAU, life: 1 + rnd() * 0.6, delay: d + 0.2 + rnd() * 0.4 });
+      });
+    },
+    // Cleanse: the dark is drawn up out of the afflicted as a violet smoke, and clear light washes down after it
+    holy_cleanse: function (R, e) {
+      healed(R, e).forEach(function (u, i) { dark(u, i * 0.1); clear(u, i * 0.1 + 0.35, '190,230,255', '#bfe6ff', '#e4f6ff'); });
+    },
+    // Restore, the full rite: the lamp's gold light fills the field, a halo comes down over every soldier it mends, the
+    // dark lifts out of the afflicted (e.dark), gold light washes down, and a cross of light rises from each
+    holy_restore: function (R, e) {
+      const us = healed(R, e), c = centre(us, R), dk = e.dark || [];
+      add({ k: 'sf_glow', x: c.x, y: c.y - 10, r: 330, c: '255,214,130', a: 0.3, life: 2.3, delay: 0.05 });
+      us.forEach(function (u, i) {
+        const d = 0.1 + i * 0.07, top = u.y - (u.h || 0) - u.r;       // (over the health bar, which is drawn 7 to 12 px over the head)
+        add({ k: 'sf_halo', x: u.x, y: top - 46, ty: top - 21, r: Math.max(7, u.r * 0.75), c: '#ffe6a0', life: 1.7, delay: d });
+        if (dk.indexOf(u.id) >= 0) dark(u, d + 0.1);
+        clear(u, d + 0.4, '255,226,150', '#ffd98a', '#fff0c0');
+        add({ k: 'sf_cross', x: u.x, y: top - 28, vy: -14, s: 7.5, c: '#fff4d8', glow: '#ffb03a', life: 1.4, delay: d + 0.75 });
+      });
+    },
     // gold comes home: a shower of coins over the squad, bouncing where they land
     payout: function (R, e) {
       const us = squad(R), c = centre(us, R), n = Math.max(10, Math.min(32, Math.round((e.amt || 60) / 12)));
@@ -134,6 +163,20 @@
       add({ k: 'sf_glow', x: c.x, y: c.y, r: 210, c: '255,210,90', a: 0.28, life: 1.5, delay: 0.35 });
     },
   };
+
+  // an affliction leaving a soldier: violet smoke drawn up and out of them
+  function dark(u, d) {
+    for (let k = 0; k < 7; k++) add({ k: 'sf_wisp', x: u.x + (rnd() - 0.5) * u.r * 1.4, y: u.y - rnd() * u.r, vx: (rnd() - 0.5) * 12, vy: -42 - rnd() * 30, r: 3.5 + rnd() * 3, grow: 1.8,
+      c: k % 3 ? '58,18,88' : '140,70,210', a: 0.5, life: 0.9 + rnd() * 0.5, delay: d + rnd() * 0.2 });
+    for (let k = 0; k < 2; k++) plain({ k: 'tendril', x: u.x + (rnd() - 0.5) * u.r, y: u.y + 2, ang: -Math.PI / 2 + (rnd() - 0.5) * 1.2, len: u.r * (1.4 + rnd()), curl: (rnd() - 0.5) * 2.4, c: '#8a44e0', life: 0.7, delay: d + k * 0.1 });
+  }
+  // clear light washing down on a soldier: a shaft from above, a ring over the ground, and motes rising in it
+  function clear(u, d, rgb, ring, mote) {
+    add({ k: 'sf_beam', x: u.x, y: u.y + 2, w: u.r * 2.5, h: 330, c: rgb, life: 1.35, delay: d });
+    add({ k: 'sf_wave', g: 1, x: u.x, y: u.y, r0: u.r * 0.6, r1: u.r * 2.9, c: ring, w: 2.2, life: 1, delay: d + 0.1 });
+    for (let k = 0; k < 5; k++) add({ k: 'sf_mote', x: u.x + (rnd() - 0.5) * u.r * 2, y: u.y - rnd() * u.r, vx: (rnd() - 0.5) * 8, vy: -20 - rnd() * 30, r: 1.6 + rnd() * 1.3, c: mote, ph: rnd() * TAU, life: 1 + rnd() * 0.7, delay: d + 0.15 + rnd() * 0.4 });
+    plain({ k: 'sparkle', x: u.x, y: u.y - u.r - 8, vx: 0, vy: -18, s: 7, c: mote, life: 0.9, delay: d + 0.25 });
+  }
 
   function spawn(R, e) {
     const f = FX[e.k];
@@ -243,6 +286,19 @@
           ctx.closePath(); ctx.fill();
         }
         ctx.globalAlpha = 1; break;
+      }
+      case 'sf_cross': {                   // a cross of light: it swells in over a soldier, rises slowly and fades
+        p.y += (p.vy || 0) * dt;
+        const env = Math.min(1, q / 0.18, f / 0.45), s = p.s * (0.6 + 0.4 * Math.min(1, q / 0.25)), w = s * 0.38;
+        ctx.save(); ctx.globalAlpha = env; ctx.globalCompositeOperation = 'lighter'; ctx.shadowColor = p.glow || p.c; ctx.shadowBlur = 12; ctx.fillStyle = p.c;
+        ctx.fillRect(p.x - w / 2, p.y - s, w, s * 2); ctx.fillRect(p.x - s * 0.7, p.y - s * 0.38 - w / 2, s * 1.4, w);
+        ctx.restore(); break;
+      }
+      case 'sf_halo': {                    // a ring of light that comes down over a soldier's head, shines and fades
+        const t = Math.min(1, q / 0.35), y = p.y + (p.ty - p.y) * (1 - (1 - t) * (1 - t)), env = Math.min(1, q * 5, f / 0.4);
+        ctx.save(); ctx.globalAlpha = env; ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = p.c; ctx.lineWidth = 2.4; ctx.shadowColor = p.c; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.ellipse(p.x, y, p.r, p.r * 0.32, 0, 0, TAU); ctx.stroke();
+        ctx.restore(); break;
       }
       case 'sf_spark': {                   // a bright chip of metal that flies and falls
         p.vy += 300 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.96;

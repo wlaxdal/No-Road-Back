@@ -43,7 +43,6 @@
     noneed: 'No one needs it.',
     noneed1: 'No scars to mend.',
     noneed2: 'Not hurt.',
-    noneed3: 'No afflictions.',
     noheal: 'Cannot be healed.',
     active: 'Already in effect.',
     march: 'Only early on the open road.',
@@ -73,7 +72,9 @@
   // a summons: what it is (which of the six kinds; its rarity is only its colour), its figures and its skills, and what it does
   function callSub(d) { return 'Summons &middot; ' + G.SUM_ROLE[d.sum].name; }
   function callCard(d) { return '<h4>' + d.name + '</h4><div class="k" style="color:' + TC(d.tier) + '">' + callSub(d) + '</div><div class="s">' + defStats(d, 1) + '</div>' + abilTags(d) + '<p>' + (d.adesc || d.desc) + '</p>'; }
-  function callTip(d) { return '<h4>' + ic(d, 34) + d.name + '</h4><div class="tsub" style="color:' + TC(d.tier) + '">' + callSub(d) + '</div><div class="cstat">' + defStats(d, 1) + '</div>' + abilTags(d) + '<div class="ta">' + (d.adesc || d.desc) + '</div>'; }
+  const CALL_USE = '<div class="ta"><em>In battle, click its slot or drag it onto the field. Departs when the battle ends.</em></div>';
+  // extra: the Sell button, when the token is picked at a stop
+  function callTip(d, extra) { return '<h4>' + ic(d, 34) + d.name + '</h4><div class="tsub" style="color:' + TC(d.tier) + '">' + callSub(d) + '</div>' + (extra ? '<div class="trow end">' + extra + '</div>' : '') + '<div class="cstat">' + defStats(d, 1) + '</div>' + abilTags(d) + '<div class="ta">' + (d.adesc || d.desc) + '</div>'; }
   // a spear, a halberd or another long arm strikes from behind the first rank: said on the soldier's card in the field and
   // on its card at a stop, in the same words
   const REACH_T = ['Long reach', 'strikes from behind the first rank'];
@@ -323,7 +324,11 @@
         if (!(e.target.closest && e.target.closest('button'))) return;
         if (self.sac) { self.sacEnd(); if (self.g.state === 'poi') self.stopView(); }
       });
-      const sell = function (e) { const b = e.target.closest ? e.target.closest('[data-sell]') : null; if (b) { e.stopPropagation(); self.sellClick(+b.dataset.sell, b); } };
+      const sell = function (e) {      // a soldier's Sell, or a summons token's
+        const b = e.target.closest ? e.target.closest('[data-sell], [data-sellcall]') : null; if (!b) return;
+        e.stopPropagation();
+        if (b.dataset.sellcall !== undefined) self.sellCallClick(+b.dataset.sellcall, b); else self.sellClick(+b.dataset.sell, b);
+      };
       this.el.info.addEventListener('click', sell); this.el.tip.addEventListener('click', sell);
       this.el.roster.addEventListener('click', function (e) {
         const b = e.target.closest ? e.target.closest('[data-u]') : null;
@@ -367,7 +372,7 @@
       const k = e.key.toLowerCase(), g = this.g;
       if (k === 'escape') {
         if (this.sac) { this.sacEnd(); if (g.state === 'poi') this.stopView(); return; }
-        if (this.modalOpen) this.closeModal(); else if (this.sel) this.select(null); else if (g.run && g.state !== 'menu' && g.state !== 'over') this.openPause();
+        if (this.modalOpen) this.closeModal(); else if (this.sel || this.callSel != null) this.select(null); else if (g.run && g.state !== 'menu' && g.state !== 'over') this.openPause();
         return;
       }
       if (!g.run || g.state === 'menu' || g.state === 'over') return;
@@ -494,6 +499,7 @@
       const g = this.g, ui = this.R.ui, was = this.form;
       if (u && (!g.run || g.state === 'over' || g.state === 'menu')) u = null;
       this.sel = u || null; ui.sel = this.sel; ui.hover = null; ui.drag = null; this.held = null; this.selH = null; this.sellAsk = null;
+      if (this.callSel != null) { this.callSel = null; this.callSig = null; }      // and a summons token picked at a stop is let go
       const form = !!u && !noPause && !this.auto && this.canForm() && (g.state === 'march' || this.movable(u));
       this.form = form; ui.form = form && this.movable(u);      // no banner: the posts light up; a drop, Esc or a click anywhere else lets the soldier go
       if (g.state === 'poi') {
@@ -518,6 +524,27 @@
       const ask = this.sellAsk === u.id;
       return '<button class="btn small sellb' + (ask ? ' danger' : '') + '" data-sell="' + u.id + '" title="' + (ask ? 'Click again to sell' : 'Sell this soldier') + '">' + (ask ? 'Sure?' : 'Sell') + coin(g.sellPrice(u)) + '</button>';
     }
+    // A summons token is sold the same way, at a stop, from its card (picked by a click on its slot): a click asks, a second sells
+    sellCallHtml(i) {
+      const g = this.g;
+      if (g.state !== 'poi' || this.auto || this.modalOpen || !g.run || !(g.run.calls || [])[i]) return '';
+      const ask = this.sellAsk === 'call:' + i;
+      return '<button class="btn small sellb' + (ask ? ' danger' : '') + '" data-sellcall="' + i + '" title="' + (ask ? 'Click again to sell' : 'Sell this summons') + '">' + (ask ? 'Sure?' : 'Sell') + coin(g.callSellPrice(i)) + '</button>';
+    }
+    sellCallClick(i, el) {
+      const g = this.g;
+      if (!this.sellCallHtml(i)) return;
+      if (this.sellAsk !== 'call:' + i) { this.sellAsk = 'call:' + i; A.play('ui_pick', 0); this.selH = null; this.renderSel(); if (this.pinKey) this.showTip(this.pinKey); return; }
+      this.sellAsk = null;
+      const rc = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null, got = g.callSellPrice(i);      // taken before the card goes
+      if (!g.sellCall(i)) return;
+      A.play('coin', 0);
+      if (rc && got > 0 && this.coinFly) this.coinFly(rc, this.purseEl(), this.coinsFor(got));      // the price, out of the button and into the purse
+      this.select(null); this.showTip(null);
+      g.save(); this.refreshOverlay();
+    }
+    // the card of a token picked at a stop, as its card shows anywhere, with Sell
+    callCard(i) { const id = (this.g.run.calls || [])[i], d = id && G.UNITS[id]; return d ? callTip(d, this.sellCallHtml(i)) + CALL_USE : ''; }
     sellClick(id, el) {
       const g = this.g, u = this.findUnit(id);
       if (!u || !this.sellHtml(u)) return;
@@ -535,10 +562,14 @@
       let u = this.sel;
       if (u && ((u.dead && !u.down) || (u.team === 0 && !u.summon && g.run.roster.indexOf(u) < 0))) { this.select(null); return; }
       if (this.form && !this.canForm()) { this.form = false; ui.form = false; }
-      // under a finger one of your own shows its card beside the squad list, where a tap on its portrait shows it; only a foe has the card at the foot of the field
-      const pin = u && G.touch && u.team === 0 && !u.summon ? 'unit:' + u.id : null;
+      // a summons token picked at a stop (callSel: its slot), while it is still there and the column still stopped
+      let cs = this.callSel;
+      if (cs != null && (g.state !== 'poi' || !g.run || !(g.run.calls || [])[cs])) { cs = this.callSel = null; this.callSig = null; }
+      // under a finger one of your own shows its card beside the squad list, where a tap on its portrait shows it (a token
+      // picked, its card the same way); only a foe has the card at the foot of the field
+      const pin = u && G.touch && u.team === 0 && !u.summon ? 'unit:' + u.id : cs != null && G.touch ? 'call:' + cs : null;
       if (pin !== this.pinKey) { const old = this.pinKey; this.pinKey = pin; if (pin || this.tipKey === old) this.showTip(null); }
-      const h = u && !pin && !ui.drag ? unitTip(g, u, this.sellHtml(u)) : '';      // none while it is being dragged
+      const h = u && !pin && !ui.drag ? unitTip(g, u, this.sellHtml(u)) : cs != null && !pin ? this.callCard(cs) : '';      // none while a soldier is being dragged
       if (h !== this.selH) { this.selH = h; this.el.info.innerHTML = h; this.el.info.classList.toggle('hidden', !h); }
     }
 
@@ -610,7 +641,7 @@
       if (kind === 'call') {        // the token in a summons slot, on its card in everything in effect (the slots themselves have no tooltip)
         const cid = g.run.calls && g.run.calls[+id], d = cid && G.UNITS[cid];
         if (!d) return '';
-        return callTip(d) + '<div class="ta"><em>In battle, click its slot or drag it onto the field. Departs when the battle ends.</em></div>';
+        return callTip(d, pinned ? this.sellCallHtml(+id) : '') + CALL_USE;
       }
       if (kind === 'meter') {
         const f = id.charAt(0) === 'f' ? (g.run.fallen || [])[+id.slice(1)] : null;
@@ -650,7 +681,7 @@
         return '<h4>Blessings/Trainings</h4><div>All soldiers:</div><div>' + p.join('<br>') + '</div>';
       }
       if (kind === 'gold') {
-        const o = g.run[id]; if (!o) return '';
+        const o = id === 'debt' ? g.run.debt : (g.run.invests || []).find(function (x) { return 'invest:' + x.id === id; }); if (!o) return '';      // 'invest:3': one investment of several
         const n = Math.max(0, o.due - g.run.legsDone), when = n + (n === 1 ? ' road' : ' roads');
         return id === 'debt' ? '<h4>Debt</h4><div>' + o.amt + ' gold due in ' + when + '. Unpaid: all gold taken, and hunters.</div>' : '<h4>Investment</h4><div>Returns ' + o.amt + ' gold in ' + when + '.</div>';
       }

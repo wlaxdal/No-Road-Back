@@ -83,9 +83,9 @@
     const groups = [];
     for (let t = 1; t < G.TIERS.length; t++) {
       const list = G.SUMMONS.map(function (id) { return G.UNITS[id]; }).filter(function (d) { return d.tier === t; });
-      groups.push([G.TIERS[t].name, list.map(function (d) { return card(G.TIERS[t].color, icon(d) + esc(d.name), d.id, G.SUM_ROLE[d.sum].name, unitBody(d)); })]);
+      groups.push([G.TIERS[t].name + ' \u00b7 ' + G.CALL_PRICE[t] + ' gold', list.map(function (d) { return card(G.TIERS[t].color, icon(d) + esc(d.name), d.id, G.SUM_ROLE[d.sum].name, unitBody(d)); })]);
     }
-    section('summons', 'Summons', 'Sold as tokens at the War Shrine, the Holy Shrine, the altar and the moneylender (about what a relic costs there, rarer farther north). Called up in battle, from one of up to three slots (the second opens after the third lord, the third after the sixth); a summons fights with the squad\'s relics and boons, and departs when the battle ends. If every soldier falls, the march goes on while a summons stands.', groups);
+    section('summons', 'Summons', 'Sold as tokens at the War Shrine, the Holy Shrine, the altar and the moneylender, each rarity at one price all march, rarer farther north. Called up in battle, from one of up to three slots (the second opens after the third lord, the third after the sixth); a summons fights with the squad\'s relics and boons, and departs when the battle ends. If every soldier falls, the march goes on while a summons stands.', groups);
   })();
 
   // ---------------- enemies

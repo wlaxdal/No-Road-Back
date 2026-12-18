@@ -1094,7 +1094,18 @@
     let src = t, tr = t;
     if (t.follow) {    // a choice that plays another track (as the first band did): the land's own, or the title screen's
       src = t;
-      if (t.follow === 'land') { const sv = M.saved[M.biome]; tr = sv ? sv.tr : M.land && M.land.scn === M.biome ? M.land : pickTrack(ISLAND[M.biome] ? M.biome : 'greenwood'); if (!o.bar && sv) o.bar = sv.bar; }
+      if (t.follow === 'land') {
+        const sv = M.saved[M.biome], land = ISLAND[M.biome] ? M.biome : 'greenwood';
+        // the land's tune played through here (at a stop, say): the land's next, from its start, as the march goes on to
+        // its next. (It went back to where the march had left the last one, so a stop made near a tune's end played its
+        // last few bars over and over; seen 2026-12-17 with Spinner's Round.)
+        const past = o.after || (sv && !o.held && sv.bar >= sv.tr.len ? sv.tr : null);      // (or the march had just reached its end)
+        if (past) { tr = pickTrack(land, past); delete M.saved[M.biome]; o.bar = 0; M.land = tr; }
+        else {
+          tr = sv ? sv.tr : M.land && M.land.scn === M.biome ? M.land : pickTrack(land);
+          if (sv && !o.held) o.bar = sv.bar;      // where the land's tune is now, not where this scene last left off with it
+        }
+      }
       else { const sv = M.saved.title; tr = sv ? sv.tr : pickTrack('title'); }
     }
     const key = tr.key === 'land' ? (M.land || BYID[M.biome] || BYID.greenwood) : tr;
@@ -1316,7 +1327,7 @@
       else {
         const sv = M.saved[scn], fresh = old && old.done && old.scn === scn;
         if (sv && !fresh && (RESUME[scn] || ISLAND[scn]) && pool(scn).indexOf(sv.src) >= 0 && now - sv.left < 300 && sv.bar < sv.tr.len) P = start(M, sv.src, scn, deck, at, { bar: sv.bar }, now);
-        else P = start(M, pickTrack(scn, fresh ? old.src : sv && sv.src, champ), scn, deck, at, {}, now);
+        else P = start(M, pickTrack(scn, fresh ? old.src : sv && sv.src, champ), scn, deck, at, fresh && old.src.follow === 'land' ? { after: old.tr } : {}, now);
         P.champ = champ;
       }
       if (war && !wasWar && !held) stinger(this, M, P, now);

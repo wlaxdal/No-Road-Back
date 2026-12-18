@@ -209,7 +209,6 @@
       // ---- camp supplies
       case 'bandage': case 'kit': if (!e.one) wave('#f4f0e4', 150); for (const u of S) {
         if (e.one && u.id !== e.one) continue; sparkles(u, 3, '#ffffff', 1); add({ k: 'hexfx', x: u.x, y: u.y, r0: u.r + 16, r1: u.r + 3, life: 0.4, delay: dl(u), c: '#f4f0e4', sides: 4 }); } break;
-      case 'elixir': case 'purity': if (!e.one) wave('#c8a0ff', 150); for (const u of S) { if (e.one && u.id !== e.one) continue; for (let i = 0; i < 4; i++) add({ k: 'shock', x: u.x + (rnd() - 0.5) * u.r * 2, y: u.y - rnd() * 10, r0: 1, r1: 4 + rnd() * 3, life: 0.6, delay: rnd() * 0.5, c: i % 2 ? '#e0c8ff' : '#ffffff', w: 1.2 }); sparkles(u, e.one ? 4 : 2, '#e0c8ff'); } break;
       case 'contract': wave('#ffd75a', 150); for (let i = 0; i < 10; i++) add({ k: 'debris', x, y, vx: (rnd() - 0.5) * 160, vy: (rnd() - 0.5) * 120, h: 6, vh: 140 + rnd() * 100, life: 0.9, c: '#ffd75a', s: 2.6 }); break;
       case 'bounty': wave('#ff5a4a', 200); add({ k: 'rays', x, y: y - 200, r: 90, n: 8, life: 0.9, c: '#ff5a4a', spin: 1 }); add({ k: 'shock', x, y: y - 200, r0: 90, r1: 10, life: 0.8, c: '#ff5a4a', w: 4 }); break;
       default: wave(e.battle ? '#ffd080' : '#a8f0a0', e.battle ? 260 : 150);

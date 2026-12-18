@@ -93,6 +93,23 @@
       A.rise = 1; A.sweep(0.6, 0.05, 1500, 6000, 'highpass', 0, 0.7); A.rise = 0;
       [392, 494, 587, 784].forEach(function (f, i) { A.note('choir', f, 0.05 + i * 0.06, 1.1 - i * 0.06, 0.035); });
       A.metal(1568, 1.4, 0.035, 0.3, 1); A.metal(2093, 1.2, 0.025, 0.42, 1); } },
+    // the Holy Shrine's three offers (poi.js holyAction). Mend: a warm harp rising over a soft chord
+    st_mend: { label: 'The Sisters mend', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, rev: 0.5, fn: function (A) {
+      [349, 440, 523, 698].forEach(function (f, i) { A.note('harp', f, i * 0.08, 1.3, 0.05); });
+      A.note('pad', 349, 0.02, 1.5, 0.022); A.note('pad', 523, 0.02, 1.5, 0.016);
+      A.metal(1397, 1.2, 0.024, 0.34, 1); } },
+    // Cleanse: the dark drawn out in a rush of air, then clear glass ringing
+    st_cleanse: { label: 'Afflictions lifted', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, rev: 0.55, fn: function (A) {
+      A.rise = 1; A.sweep(0.65, 0.05, 500, 2400, 'bandpass', 0, 1.4); A.rise = 0;
+      [784, 988, 1175, 1568].forEach(function (f, i) { A.note('glass', f, 0.28 + i * 0.08, 1.1, 0.038); });
+      A.metal(2349, 1.3, 0.023, 0.62, 1); } },
+    // Restore, the full rite: the shrine's bell, a held chord and a harp climbing into light
+    st_restore: { label: 'The full rite', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, rev: 0.6, fn: function (A) {
+      A.metal(523, 2.4, 0.045, 0, 1);
+      A.rise = 1; A.sweep(0.8, 0.035, 1200, 5200, 'highpass', 0.1, 0.7); A.rise = 0;
+      [262, 330, 392, 523].forEach(function (f, i) { A.note('choir', f, 0.15 + i * 0.05, 1.5 - i * 0.05, 0.028); });
+      [523, 659, 784, 1047, 1319].forEach(function (f, i) { A.note('harp', f, 0.3 + i * 0.07, 1.0, 0.04); });
+      A.metal(2093, 1.3, 0.022, 0.72, 1); } },
     st_coins: { label: 'Gold received', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, fn: function (A) {
       for (let i = 0; i < 8; i++) A.metal(2800 + ((i * 7) % 5) * 320, 0.1, 0.03, i * 0.045 + (i % 2) * 0.012);
       A.noise(0.12, 0.05, 500, 'lowpass', 0.42); A.tone(196, 0.16, 'triangle', 0.05, 150, 0.42); } },     // the purse swallows it
@@ -223,8 +240,6 @@
     i_thunder: { label: 'Thunder Rune', grp: 'Items: in battle', pv: 0.04, max: 2, flat: 1, fn: function (A) { A.noise(0.05, 0.4, 5000, 'highpass'); A.noise(0.6, 0.4, 500, 'lowpass', 0.02); A.tone(60, 0.7, 'sine', 0.4, 28, 0.02); for (let i = 0; i < 5; i++) A.noise(0.03, 0.14, 3000 + Math.random() * 3000, 'bandpass', 0.06 + i * 0.05, 4); A.noise(0.9, 0.16, 180, 'lowpass', 0.3); } },
     i_holywater: { label: 'Holy Water', grp: 'Items: in battle', pv: 0.02, max: 2, flat: 1, fn: function (A) { A.noise(0.2, 0.16, 2500, 'bandpass', 0, 1); A.sweep(0.25, 0.08, 1500, 5000, 'bandpass', 0.03, 2); A.metal(880, 0.9, 0.08, 0.25, 1); A.tone(1320, 0.6, 'sine', 0.05, 0, 0.25); } },
     i_bandage: { label: 'Bandages and field kits', grp: 'Items: in camp', pv: 0.05, max: 2, flat: 1, fn: function (A) { A.sweep(0.22, 0.1, 1500, 4000, 'bandpass', 0, 1.5); A.sweep(0.22, 0.09, 1800, 4500, 'bandpass', 0.2, 1.5); A.tone(523, 0.2, 'sine', 0.06, 0, 0.36); } },
-    i_elixir: { label: 'Elixir of Purity', grp: 'Items: in camp', pv: 0.03, max: 2, flat: 1, fn: function (A) { for (let i = 0; i < 5; i++) { const f = 400 + Math.random() * 500; A.tone(f, 0.05, 'sine', 0.07, f * 1.8, i * 0.06); } A.metal(1047, 0.6, 0.06, 0.32, 1); } },
-    i_purity: { label: 'Scroll of Purity', grp: 'Items: in camp', pv: 0.03, max: 2, flat: 1, fn: function (A) { A.sweep(0.25, 0.07, 1200, 3400, 'bandpass', 0, 1.4); for (let i = 0; i < 7; i++) { const f = 500 + Math.random() * 700; A.tone(f, 0.06, 'sine', 0.06, f * 1.8, 0.1 + i * 0.05); } A.metal(1319, 0.8, 0.06, 0.42, 1); A.metal(1760, 0.7, 0.04, 0.5, 1); } },
     // ---- melee, by what does the hitting
     slash: { label: 'Blade: sword or dagger slash', grp: 'Melee', pv: 0.09, max: 4, fn: function (A) { A.sweep(0.09, 0.12, 5200, 1800, 'bandpass', 0, 1.2); A.metal(1900, 0.12, 0.05); } },
     stab: { label: 'Point: spear or lance thrust', grp: 'Melee', pv: 0.09, max: 3, fn: function (A) { A.sweep(0.05, 0.1, 3000, 6000, 'bandpass', 0, 1.5); A.noise(0.045, 0.13, 900, 'lowpass', 0.02); } },

@@ -1,0 +1,188 @@
+// NO ROAD BACK - the pictures on the offers made at a stop: the Holy Shrine's three kindnesses and the War Shrine's three
+// prices, drawn in code on a 64 x 64 tile with the item art's own brushes (G.ItemArt.lib) and baked once per size. The
+// card's medallion clips each to a disc in a brass ring, so every picture keeps to the middle of its tile.
+(function (root) {
+  'use strict';
+  const G = root.G;
+  const TAU = Math.PI * 2, INK = '#14121a';
+  let X = null, path, poly, circ, oval, rr, line, glow, star, flame;     // the live context and the brushes, set while a picture is baked
+
+  function brushes() {
+    const L = G.ItemArt.lib;
+    path = L.path; poly = L.poly; circ = L.circ; oval = L.oval; rr = L.rr; line = L.line; glow = L.glow; star = L.star; flame = L.flame;
+    X = L.ctx();
+  }
+
+  // ---- helpers
+  function rgba(h, a) { h = h.replace('#', ''); return 'rgba(' + parseInt(h.substr(0, 2), 16) + ',' + parseInt(h.substr(2, 2), 16) + ',' + parseInt(h.substr(4, 2), 16) + ',' + a + ')'; }
+  function stops(g, cols) { cols.forEach(function (s, i) { if (Array.isArray(s)) g.addColorStop(s[0], s[1]); else g.addColorStop(i / (cols.length - 1), s); }); return g; }
+  function lin(x0, y0, x1, y1, cols) { return stops(X.createLinearGradient(x0, y0, x1, y1), cols); }
+  function rad(x, y, r, cols) { return stops(X.createRadialGradient(x, y, 0, x, y, r), cols); }
+  function at(x, y, a, fn) { X.save(); X.translate(x, y); if (a) X.rotate(a); fn(); X.restore(); }
+  // the medallion's dark ground, and the light of the offer behind its picture
+  function ground(tint, k) {
+    X.fillStyle = rad(32, 30, 46, [[0, '#3b2f27'], [0.6, '#1d1612'], [1, '#0e0b09']]); X.fillRect(0, 0, 64, 64);
+    glow(32, 32, 31, rgba(tint, k || 0.42));
+  }
+  // a crown of light: n rays out from (x, y), brightest a little way out
+  function rays(x, y, n, col, a, rot) {
+    at(x, y, rot || 0, function () {
+      X.beginPath();
+      for (let i = 0; i < n; i++) { const t = i * TAU / n, w = i % 2 ? 0.06 : 0.1; X.moveTo(0, 0); X.lineTo(Math.cos(t - w) * 33, Math.sin(t - w) * 33); X.lineTo(Math.cos(t + w) * 33, Math.sin(t + w) * 33); X.closePath(); }
+      X.fillStyle = rad(0, 0, 33, [[0, rgba(col, 0)], [0.3, rgba(col, a)], [1, rgba(col, 0)]]); X.fill();
+    });
+  }
+  // a drop of blood, round end down, (x, y) its middle
+  function drop(x, y, r, col) {
+    path(function () { X.moveTo(x, y - r * 2.1); X.quadraticCurveTo(x + r * 1.25, y - r * 0.3, x + r, y + r * 0.35); X.arc(x, y + r * 0.35, r, 0, Math.PI); X.quadraticCurveTo(x - r * 1.25, y - r * 0.3, x, y - r * 2.1); }, col || '#d01e2c', INK, 1.1);
+    circ(x - r * 0.35, y, r * 0.3, 'rgba(255,220,220,0.75)', null);
+  }
+  // a blade from its hilt (x0, y0) to its point (x1, y1), w half as wide; its grip runs back past the hilt
+  function blade(x0, y0, x1, y1, w, a, b, guard, grip) {
+    const L = Math.hypot(x1 - x0, y1 - y0);
+    at(x0, y0, Math.atan2(y1 - y0, x1 - x0), function () {
+      rr(-12, -1.9, 11, 3.8, 1.2, grip || '#5a3a20', INK, 1.4); circ(-13, 0, 2.5, guard || '#b08a3a', INK, 1.3);
+      poly([0, -w, L - w * 2.4, -w, L, 0, L - w * 2.4, w, 0, w], lin(0, -w, 0, w, [a || '#eef2f7', b || '#8d97a6']), INK, 1.7);
+      line([2, 0, L - w * 2.2, 0], 'rgba(30,24,20,0.4)', 1);
+      rr(-2.6, -w - 3.8, 3.6, w * 2 + 7.6, 1, guard || '#b08a3a', INK, 1.5);
+    });
+  }
+  // the heart of the interface's glyph (24 units across), k times as big, its middle at (x, y)
+  const HEART = 'M12 20.6c-.3 0-.6-.1-.8-.3C8 17.8 3.2 14 3.2 9.3c0-2.7 2.1-4.8 4.7-4.8 1.7 0 3.2.9 4.1 2.3.9-1.4 2.4-2.3 4.1-2.3 2.6 0 4.7 2.1 4.7 4.8 0 4.7-4.8 8.5-8 11-.2.2-.5.3-.8.3z';
+
+  const ART = {
+    // ---- the Holy Shrine
+    // Mend: a heart cut through and stitched whole again, the needle still trailing its thread
+    holy_mend: function () {
+      ground('#ffb4a0', 0.46);
+      const k = 2.05, ox = 32 - 12 * k, oy = 34 - 12.6 * k, P = function (x, y) { return [ox + x * k, oy + y * k]; };
+      if (typeof Path2D !== 'undefined') {
+        X.save(); X.translate(ox, oy); X.scale(k, k);
+        const h = new Path2D(HEART);
+        X.fillStyle = lin(4, 4, 20, 20, ['#ff9a90', '#d83444', '#8a1426']); X.fill(h);
+        X.lineJoin = 'round'; X.strokeStyle = INK; X.lineWidth = 2.2 / k; X.stroke(h);
+        X.restore();
+      }
+      oval(23, 23, 4.6, 3, 'rgba(255,230,225,0.55)', null, null, -0.6);      // a gleam
+      // the cut, closed: a seam down the middle, and five stitches across it
+      const seam = [P(12, 6.9), P(11, 9.6), P(13, 12.3), P(11, 15), P(12.6, 17.8), P(12, 20)];
+      line([].concat.apply([], seam), '#5a0a16', 2.2);
+      for (let i = 0; i < 5; i++) {
+        const a = seam[i], b = seam[i + 1], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+        line([mx - 4.2, my - 1.6, mx + 4.2, my + 1.6], INK, 3); line([mx - 4.2, my - 1.6, mx + 4.2, my + 1.6], '#fff6e8', 1.6);
+      }
+      // the thread from the last stitch to the needle, and the needle
+      const t0 = P(12.6, 17.8);
+      path(function () { X.moveTo(t0[0] + 4, t0[1]); X.bezierCurveTo(50, 47, 57, 27, 53.4, 9.6); }, null, '#fff0dc', 1.3);
+      at(50, 15, 0.55, function () {
+        poly([-1.6, -9, 1.6, -9, 0.9, 9, 0, 11.5, -0.9, 9], lin(-2, 0, 2, 0, ['#ffffff', '#9aa6b4']), INK, 1.2);
+        oval(0, -6.5, 0.7, 1.8, '#2a2a34', null);
+      });
+      star(16, 17, 2.4, '#fff4d8'); star(48, 48, 2, '#fff4d8');
+    },
+    // Cleanse: a silver chalice of holy water, light rising off it, and the last of a dark mark breaking up in the light
+    holy_cleanse: function () {
+      ground('#9fd4ff', 0.44);
+      X.fillStyle = lin(0, 4, 0, 31, [[0, 'rgba(225,242,255,0)'], [1, 'rgba(225,242,255,0.6)']]);
+      X.beginPath(); X.moveTo(20, 31); X.lineTo(25, 3); X.lineTo(39, 3); X.lineTo(44, 31); X.closePath(); X.fill();
+      glow(32, 26, 15, 'rgba(235,248,255,0.7)');
+      // the dark leaving: violet smoke above, thinning into sparks of light
+      circ(23, 13, 3.6, 'rgba(96,40,150,0.55)', null); circ(27.5, 9.5, 2.6, 'rgba(96,40,150,0.4)', null);
+      circ(41.5, 11, 3.1, 'rgba(96,40,150,0.5)', null); circ(37.5, 6.5, 2, 'rgba(96,40,150,0.32)', null);
+      star(32, 15, 4.4, '#ffffff'); star(24.5, 21, 2.4, '#e6f4ff'); star(40.5, 20, 2.2, '#e6f4ff'); star(35, 7, 1.6, '#ffffff');
+      // the chalice: bowl, knop, stem and foot
+      path(function () { X.moveTo(16.5, 30); X.lineTo(47.5, 30); X.bezierCurveTo(47.5, 40.5, 41, 45.5, 32, 45.5); X.bezierCurveTo(23, 45.5, 16.5, 40.5, 16.5, 30); X.closePath(); },
+        lin(16, 30, 48, 46, ['#f6f9fc', '#b4c0cc', '#6a7888']), INK, 2);
+      line([21, 34, 23.5, 40], 'rgba(255,255,255,0.85)', 1.8);
+      oval(32, 30, 15.5, 3.8, lin(17, 27, 47, 34, ['#e2f4ff', '#6ab8ec', '#3a88c8']), INK, 1.7);
+      oval(28, 29.4, 5, 1.1, 'rgba(255,255,255,0.75)', null);
+      rr(29.4, 45, 5.2, 8.5, 1, lin(29, 45, 35, 54, ['#e6ecf2', '#7a8898']), INK, 1.5);
+      oval(32, 48.6, 4.8, 2.2, '#c6d0da', INK, 1.3);
+      path(function () { X.moveTo(21.5, 58); X.quadraticCurveTo(22, 52.6, 32, 52.6); X.quadraticCurveTo(42, 52.6, 42.5, 58); X.closePath(); }, lin(22, 52, 42, 58, ['#eef2f6', '#8494a4']), INK, 1.7);
+    },
+    // Restore: the Sisters' own lamp, burning bright in a crown of light, their red cross on its belly
+    holy_restore: function () {
+      ground('#ffd88a', 0.5);
+      rays(37, 25, 14, '#ffe6a6', 0.55, 0.12);
+      glow(41, 22, 19, 'rgba(255,244,200,0.85)');
+      // the ring handle, behind
+      circ(15.5, 38.5, 5.2, null, INK, 4.6); circ(15.5, 38.5, 5.2, null, '#c8922e', 2.4);
+      // the body and the spout
+      path(function () {
+        X.moveTo(17, 41); X.bezierCurveTo(17, 33.5, 25, 31, 32, 31.5); X.lineTo(41, 32.6);
+        X.bezierCurveTo(45, 33, 49, 31.6, 51, 30.6); X.quadraticCurveTo(53.6, 30.2, 52.4, 33); X.bezierCurveTo(50, 36.5, 45, 39.5, 41, 42);
+        X.bezierCurveTo(36, 47, 23, 48.5, 17, 41); X.closePath();
+      }, lin(17, 30, 50, 48, ['#ffe9a8', '#e0a83a', '#8a5a14']), INK, 2);
+      line([21, 36.5, 30, 34], 'rgba(255,250,225,0.8)', 1.6);
+      oval(28, 33, 4.3, 1.5, '#4a2e0c', INK, 1.2);                        // where the oil goes in
+      rr(24.6, 37.2, 2.8, 8, 0.6, '#d8343c', '#6a1018', 1); rr(22, 39.8, 8, 2.8, 0.6, '#d8343c', '#6a1018', 1);
+      oval(30, 47.5, 8.5, 2.6, lin(22, 46, 38, 50, ['#f0c060', '#8a5a14']), INK, 1.6);      // its foot
+      flame(51.6, 26.4, 0.78, '#ffc23a', '#fff6d0');
+      star(14, 17, 2.2, '#fff4d0'); star(52, 50, 1.8, '#fff4d0');
+    },
+
+    // ---- the War Shrine
+    // Offer blood: a knife held point down over the stone bowl, bleeding into what has been given already
+    war_blood: function () {
+      ground('#ff4a3a', 0.4);
+      path(function () { X.moveTo(13.5, 41); X.lineTo(50.5, 41); X.bezierCurveTo(50.5, 51.5, 42, 57.5, 32, 57.5); X.bezierCurveTo(22, 57.5, 13.5, 51.5, 13.5, 41); X.closePath(); },
+        lin(14, 40, 50, 58, ['#7c7684', '#45404c', '#221e26']), INK, 2);
+      line([18, 46, 22, 52], 'rgba(255,255,255,0.18)', 1.6);
+      oval(32, 41, 18.5, 4.6, lin(14, 37, 50, 45, ['#8e8896', '#55505c']), INK, 1.8);
+      oval(32, 41.5, 15, 3.1, lin(17, 39, 47, 44, ['#e0303c', '#7a0a14']), null);
+      oval(27, 40.8, 4, 0.8, 'rgba(255,170,170,0.6)', null);
+      blade(44, 8, 31.5, 31, 2.7, '#f0f3f7', '#8d97a6', '#a08040', '#4a2a18');
+      // its last few inches bloodied
+      at(44, 8, Math.atan2(23, -12.5), function () { poly([17, -2.4, 21.4, -2.6, 26.2, 0, 21.4, 2.6, 15.5, 2.5], '#b8121e', null); });
+      drop(31.3, 34.6, 1.5, '#cc1a28');
+      circ(25, 42, 1.3, '#ff6a70', null); circ(39, 41.4, 1.1, '#ff6a70', null);
+    },
+    // Bear the marks: a branding iron, its sign glowing violet hot, the smoke still curling off it
+    war_marks: function () {
+      ground('#a868ff', 0.42);
+      circ(20, 18, 4.5, 'rgba(70,30,110,0.5)', null); circ(15.5, 13, 3.2, 'rgba(70,30,110,0.38)', null); circ(25, 11, 2.4, 'rgba(70,30,110,0.3)', null);
+      // the grip and the shaft, from the bottom left up to the brand
+      line([15, 56, 33.5, 32.5], INK, 6); line([15, 56, 33.5, 32.5], '#7c8490', 3.4); line([16, 54, 31, 35], 'rgba(255,255,255,0.35)', 1);
+      line([10.5, 61.5, 19.5, 50.5], INK, 9); line([10.5, 61.5, 19.5, 50.5], '#7a4a28', 6.2); line([12, 58, 17, 52], 'rgba(255,220,180,0.35)', 1.4);
+      // the brand: an iron disc, and the mark's sign on it, glowing
+      glow(40, 23, 20, 'rgba(196,110,255,0.7)');
+      circ(40, 23, 12, lin(28, 11, 52, 35, ['#4a3e56', '#18121e']), INK, 2.2);
+      X.save(); X.shadowColor = '#d49cff'; X.shadowBlur = 7; X.lineCap = 'round';
+      X.strokeStyle = '#f2dcff'; X.lineWidth = 2.4;
+      const s = 5.2, y = 23, x = 40;
+      X.beginPath(); X.arc(x, y, s, 0, TAU);
+      X.moveTo(x, y - s * 1.75); X.lineTo(x, y + s * 1.75);
+      X.moveTo(x - s * 0.95, y - s * 0.5); X.lineTo(x + s * 0.95, y - s * 0.5);
+      X.moveTo(x - s * 0.62, y + s * 0.62); X.lineTo(x + s * 0.62, y + s * 0.62);
+      X.stroke(); X.restore();
+      star(53, 12, 1.8, '#f0d8ff'); star(52, 36, 1.5, '#e0c0ff');
+    },
+    // Offer a life: a skull before two old swords crossed, in a red light
+    war_life: function () {
+      ground('#ff5a48', 0.38);
+      glow(32, 31, 24, 'rgba(255,70,50,0.45)');
+      blade(17, 51, 54, 9, 2.6, '#dfe4ea', '#6c7480', '#9a7a3a', '#4a2c18');
+      blade(47, 51, 10, 9, 2.6, '#dfe4ea', '#6c7480', '#9a7a3a', '#4a2c18');
+      circ(46, 17.5, 1.1, 'rgba(150,80,30,0.85)', null); circ(16.5, 16, 1.2, 'rgba(150,80,30,0.85)', null); circ(50.5, 13, 0.8, 'rgba(150,80,30,0.85)', null);      // rust
+      at(32, 31, 0, function () {
+        X.scale(1.1, 1.1);
+        path(function () { X.moveTo(-10, 0); X.quadraticCurveTo(-10, -12, 0, -12); X.quadraticCurveTo(10, -12, 10, 0); X.quadraticCurveTo(10, 6, 7, 8); X.lineTo(7, 13); X.lineTo(-7, 13); X.lineTo(-7, 8); X.quadraticCurveTo(-10, 6, -10, 0); },
+          lin(-10, -12, 10, 13, ['#fbf4e2', '#d8ccb0', '#a8987a']), INK, 1.6);
+        oval(-4.4, 0.6, 3, 3.4, '#17141c', null); oval(4.4, 0.6, 3, 3.4, '#17141c', null); poly([0, 4, 1.6, 7.6, -1.6, 7.6], '#17141c', null);
+        circ(-4.4, 0.8, 0.9, 'rgba(255,80,60,0.9)', null); circ(4.4, 0.8, 0.9, 'rgba(255,80,60,0.9)', null);      // a red light in its eyes
+        for (let i = -4; i <= 4; i += 2.7) line([i, 9.6, i, 13], INK, 0.8);
+        line([-6.5, -7, -3, -9.6], 'rgba(255,255,255,0.7)', 1.2);
+      });
+    },
+  };
+
+  function icon(id, px) {
+    if (!ART[id] || !G.ItemArt || !G.ItemArt.bake) return '';
+    return G.ItemArt.bake('offer:' + id, px, function () { brushes(); try { ART[id](); } finally { X = null; } });
+  }
+  G.OfferArt = {
+    has: function (id) { return !!ART[id]; },
+    icon: icon,
+    img: function (id, px, cls) { const s = icon(id, px); return s ? '<img class="' + (cls || 'iic') + '" alt="" style="width:' + px + 'px;height:' + px + 'px" src="' + s + '">' : ''; },
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

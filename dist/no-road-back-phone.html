@@ -166,6 +166,7 @@ b { font-weight: 700; }
 .cs.lock { background: rgba(0, 0, 0, .3); border: 1px solid rgba(0, 0, 0, .5); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .45); color: var(--mute); }
 .cs.lock .cico { width: 14px; height: 14px; opacity: .5; } .cs.lock b { font: 700 14px/1 var(--serif); opacity: .6; }      /* shut: the lords to slay first */
 .cs.lift { opacity: .3; }
+.cs.full.sel { border-color: var(--gold); box-shadow: inset 0 0 12px rgba(0, 0, 0, .55), 0 0 0 1px var(--gold), 0 0 10px rgba(244, 200, 83, .55); filter: brightness(1.15); }     /* picked at a stop, its card up */
 #tip .cstat .ds { display: inline-flex; align-items: center; margin-right: 9px; white-space: nowrap; } #tip .cstat .ds .ii { color: #ecd08e; margin-right: 3px; }
 .sc.sac { border-color: #e0402e; box-shadow: 0 0 0 1px #e0402e, 0 0 12px rgba(224, 64, 46, .75); animation: sacglow .9s ease-in-out infinite alternate; cursor: pointer; }     /* who could be given at the shrine */
 @keyframes sacglow { from { filter: brightness(1); } to { filter: brightness(1.4) saturate(1.3); } }
@@ -503,6 +504,28 @@ b { font-weight: 700; }
   0% { opacity: 0; transform: translateY(-76px) scale(.94); filter: brightness(2.6) saturate(0) blur(3px); }
   65% { opacity: 1; transform: translateY(3px); filter: brightness(1.3) saturate(.7) blur(0); }
   100% { opacity: 1; transform: none; filter: none; } }
+/* the Holy Shrine: lit one by one as if a lamp were carried past them, they breathe a slow warm light with a rose edge,
+   and each picture sits in a ring of lamplight with soft rays turning behind it */
+.sopts.o-holy { --an: o-lamp; --ad: 1.25s; --ae: cubic-bezier(.25, .7, .3, 1); --a0: .3s; --as: .3s; --amp: 4px; --bt: 5s; --oc: rgba(255, 236, 190, .85); --gn: o-breathe; --gt: 3.8s; --gf: ease-in-out; }
+.sopts.o-holy .fb.act::after { box-shadow: 0 0 0 1px rgba(255, 240, 205, .85), 0 0 18px 3px var(--oc), 0 0 6px 1px rgba(255, 128, 120, .5); }
+@keyframes o-lamp {
+  0% { opacity: 0; transform: translateY(14px) scale(.95); filter: brightness(.15) sepia(1) blur(2px); }
+  40% { opacity: 1; transform: translateY(-4px) scale(1.01); filter: brightness(2) sepia(.5) saturate(1.2) blur(0); }
+  70% { transform: translateY(1px); filter: brightness(1.15) sepia(.12); }
+  100% { opacity: 1; transform: none; filter: none; } }
+@keyframes o-breathe { 0%, 100% { opacity: .16; } 45% { opacity: .82; } 60% { opacity: .7; } }
+.fb.act .hl { position: relative; flex: none; display: flex; border-radius: 50%; }
+.fb.act .hl::before { content: ''; position: absolute; inset: -9px; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(rgba(255, 236, 180, .5) 0 5deg, transparent 5deg 30deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 62%, #000 70%, transparent 100%); mask: radial-gradient(closest-side, transparent 62%, #000 70%, transparent 100%);
+  animation: o-turn 24s linear infinite; }
+.fb.act .hl::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 232, 170, 0) 70%, rgba(255, 232, 170, .42) 84%, rgba(255, 232, 170, 0) 100%);
+  animation: o-halo 3.8s ease-in-out infinite; animation-delay: calc((var(--ph, 0) + var(--i, 0) * .3) * -1s); }
+.fb.act .hl img { position: relative; }
+.sopts:has(.fb.act.on) .fb.act:not(.on) .hl::before, .sopts:has(.fb.act.on) .fb.act:not(.on) .hl::after, .fb.act.dim .hl::before, .fb.act.dim .hl::after { animation: none; opacity: 0; }
+@keyframes o-turn { to { rotate: 1turn; } }
+@keyframes o-halo { 0%, 100% { opacity: .35; scale: .97; } 45% { opacity: 1; scale: 1.04; } }
 /* after a lord's fall, soldiers sworn to your banner: they stride up out of the ground one by one, in a flare of gold */
 .sopts.o-sworn { --an: o-muster; --ad: 1.15s; --ae: cubic-bezier(.2, .8, .3, 1); --a0: .5s; --as: .2s; --amp: 5px; --bt: 4.2s; --oc: rgba(255, 196, 92, .9); --gt: 2.4s; }
 .sopts.o-sworn .fb.act .gl, .sopts.o-sworn .fb.act .ah > .iic { filter: drop-shadow(0 0 6px rgba(255, 200, 100, .45)); }
@@ -513,7 +536,7 @@ b { font-weight: 700; }
   72% { transform: translateY(-4px); filter: brightness(1.12); }
   100% { opacity: 1; transform: none; filter: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .sopts .fb.act, .sopts .fb.act::before, .sopts .fb.act::after, .sopts .fb.act .gl::before, .sopts .fb.act .gl::after { animation: none !important; }
+  .sopts .fb.act, .sopts .fb.act::before, .sopts .fb.act::after, .sopts .fb.act .gl::before, .sopts .fb.act .gl::after, .fb.act .hl::before, .fb.act .hl::after { animation: none !important; }
   .sopts .fb.act::after { opacity: .4; }
 }
 /* a plain answer: a ribbon */
@@ -819,6 +842,7 @@ h3.ih { display: flex; align-items: center; gap: 9px; }
 /* at a stop, a soldier's card carries a button that sells it, at the end of its health bar (a click asks, a second sells) */
 .tipc .trow { display: flex; align-items: center; gap: 8px; margin: 3px 0 5px; }
 .tipc .trow .bar { flex: 1; margin: 0; }
+.tipc .trow.end { justify-content: flex-end; }      /* a summons token's Sell, alone on its row */
 .tipc .sellb { pointer-events: auto; flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 4px; font-size: 12px; }
 .tipc .sellb .g { display: inline-flex; align-items: center; color: var(--gold); }
 .tipc .sellb.danger .g { color: #ffe2d6; }
@@ -2002,8 +2026,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   cons('holywater', { name: 'Holy Water', use: 'battle', price: 40, w: 4, tag: 'Area', desc: 'Undead and demons on the field lose 28% health (lords 8%) and are stunned 2s.' });
   cons('bandage', { name: 'Bandages', use: 'camp', price: 26, w: 10, tag: 'Mend', target: true, desc: 'Fully mends one soldier\'s scars: the one you drop it on, or your most scarred.' });
   cons('kit', { name: 'Surgeon\'s Kit', use: 'camp', price: 120, w: 5, tag: 'Mend', desc: 'Fully mends every soldier\'s scars.' });
-  cons('elixir', { name: 'Elixir of Purity', use: 'camp', price: 26, w: 8, tag: 'Cure', target: true, desc: 'Lifts every affliction from one soldier: the one you drop it on, or your strongest afflicted soldier.' });
-  cons('purity', { name: 'Scroll of Purity', use: 'camp', price: 48, w: 6, tag: 'Cure', desc: 'Lifts every affliction from every soldier.' });
   // the same, said as briefly as it can be: the picture beside its name, then who it works on, what it does and for how
   // long. An item's card (in a shop, in the backpack) says only this, and its price where it is for sale.
   const FX = {
@@ -2014,7 +2036,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     salts: ['cross', 'All downed rise at 40% health'],
     fireflask: ['flame', 'All attacks burn 25%/s for 12s'], frostbomb: ['snow', 'All attacks slow 40% for 12s'],
     thunder: ['bolt', 'All foes stunned for 3s'], holywater: ['skull', 'Undead and demons -28% health, stunned for 2s'],
-    bandage: ['cross', 'One scars -100%'], kit: ['cross', 'All scars -100%'], elixir: ['cross', 'One cured of all afflictions'], purity: ['cross', 'All cured of all afflictions'],
+    bandage: ['cross', 'One scars -100%'], kit: ['cross', 'All scars -100%'],
   };
   for (const id in C) { const f = FX[id]; if (!f) throw new Error('item without a card line: ' + id); C[id].ico = f[0]; C[id].fx = f[1]; }
   // what an item is for - this is what its colour in the backpack and in shops says
@@ -2025,7 +2047,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   G.CAT_ORDER = ['off', 'def', 'other'];
   const CAT = {
     off: ['warhorn', 'quickoil', 'berserk', 'fireflask', 'frostbomb', 'thunder', 'holywater'],
-    def: ['draught', 'sip', 'ironbark', 'tonic', 'aegis', 'bloodwine', 'salts', 'bandage', 'kit', 'elixir', 'purity'],
+    def: ['draught', 'sip', 'ironbark', 'tonic', 'aegis', 'bloodwine', 'salts', 'bandage', 'kit'],
     sum: [], other: [],
   };
   for (const k in CAT) for (const id of CAT[k]) C[id].cat = k;
@@ -4435,7 +4457,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       this.run = {
         seed, rng: new U.RNG(seed), lands: (function () { const r = new U.RNG(seed ^ 0x51ed27); return G.BIOMES.map(function () { return r.next() < 0.5 ? 1 : 0; }); })(), landLock: G.devLands ? G.devLands() : null, gold: wb.gold, cap: BAL.START_CAP, relics: [], cons: Object.assign({}, wb.kit || {}), stage: {},
         roster: [], fallen: [], legsDone: 0, biome: 0, cycle: 0, dist: 0, time: 0, kills: 0, goldEarned: 0, lost: 0, bosses: 0, recruited: 0, capBought: 0,
-        debt: null, invest: null, calls: [], mods: {}, bless: { dmg: 0, hp: 0, as: 0, acd: 0, crit: 0 }, warband: wb.id, lastPoi: [], trail: [], usedEvents: [], phoenixUsed: false, champs: 0,
+        debt: null, invests: [], investN: 0, calls: [], callPaid: [], mods: {}, bless: { dmg: 0, hp: 0, as: 0, acd: 0, crit: 0 }, warband: wb.id, lastPoi: [], trail: [], usedEvents: [], phoenixUsed: false, champs: 0,
       };
       this.sim = new G.Sim(this); this.leg = null; this.prevSite = null;
       this.panels = []; this.muster = null; this.roads = null; this.fight = null; this.waveId = 0; this.obsChunk = null;
@@ -5199,29 +5221,29 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
 
   // ================================================================ summons: called up for one battle
   // Four stops lay out summons (G.CALL_SHOPS): four tokens, each the thing that calls one up (an egg, a feather, a
-  // shell...), and no second look. Their rarity goes by the land (CALL_TIERS): only Common in the first, then two
-  // rarities, a step up each land, either one at even odds for each token, and only Ancient from the seventh on. One
-  // may be bought each visit, for about what a relic costs there (a little more for the rarer of the land's two, a
-  // little less for the commoner). A token waits in a summons slot - one at first, a second once three lords have
+  // shell...), and no second look. Their rarity goes by the land (CALL_TIERS): only Common in the first, a rarity
+  // alone or two side by side in each land after (either of two at even odds for each token), climbing to only Ancient
+  // from the ninth on. One may be bought each visit, at its rarity's price (CALL_PRICE), the same all march long as a
+  // soldier's is, so they cost more farther north only by being rarer. A token waits in a summons slot - one at first, a second once three lords have
   // fallen, a third after six - until it is used in a battle: the summons fights beside the squad, with the squad's
   // relics and boons, and departs when the battle is over.
   G.CALL_SHOPS = { shrine: 1, healer: 1, altar: 1, moneylender: 1 };
-  // the rarities of the summons for sale in each land, the first land first; from the seventh land on, the last of them
-  G.CALL_TIERS = [[1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6]];
+  // the rarities of the summons for sale in each land, the first land first; from the ninth land on, the last of them
+  // (as the user set them out, 2026-12-17)
+  G.CALL_TIERS = [[1], [1, 2], [2, 3], [3], [3, 4], [4, 5], [5], [5, 6], [6]];
+  // what a summons of each rarity (1-6) costs, the whole march: about what it cost in the land where its rarity first
+  // comes up, when summons cost what a relic did and rose with the roads
+  G.CALL_PRICE = [0, 150, 250, 340, 450, 540, 650];
   P.callTiers = function () { const T = G.CALL_TIERS; return T[Math.max(0, Math.min(T.length - 1, this.run.biome || 0))]; };
   P.callSlots = function () { const b = this.run.bosses || 0; return 1 + (b >= 3 ? 1 : 0) + (b >= 6 ? 1 : 0); };
   P.callOffers = function (k) {
-    const run = this.run, rng = run.rng, n = run.legsDone, tiers = this.callTiers();      // the land the column is in (run.biome: lords slain)
-    let st = 0;
-    for (const t of tiers) st += t;
-    const mid = st / tiers.length, base = this.relicBase(n), out = [];
+    const run = this.run, rng = run.rng, tiers = this.callTiers(), out = [];      // the land the column is in (run.biome: lords slain)
     for (let i = 0; i < k; i++) {
       const tier = rng.pick(tiers);      // either of the land's two, even odds
       const all = G.SUMMONS.filter(id => G.UNITS[id].tier === tier && !out.some(o => o.id === id));
       const fresh = all.filter(id => !out.some(o => G.UNITS[o.id].sum === G.UNITS[id].sum));      // four different kinds, where it can
       const id = rng.pick(fresh.length ? fresh : all.length ? all : G.SUMMONS.filter(x => G.UNITS[x].tier === tier));
-      const rare = Math.max(0.85, Math.min(1.3, 1 + 0.1 * (tier - mid)));
-      out.push({ id, price: Math.round(base * rare * rng.range(0.93, 1.07)), sold: false });
+      out.push({ id, price: G.CALL_PRICE[tier], sold: false });
     }
     return out;
   };
@@ -5233,7 +5255,26 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     if ((run.calls || []).length >= this.callSlots()) return 'slots';
     if (run.gold < o.price) return 'gold';
     run.gold -= o.price; o.sold = true;
-    (run.calls || (run.calls = [])).push(o.id);
+    const calls = run.calls || (run.calls = []), paid = run.callPaid || (run.callPaid = []);
+    while (paid.length < calls.length) paid.push(0);      // tokens from before their prices were kept
+    calls.push(o.id); paid.push(o.price);
+    return true;
+  };
+  // At a stop a token can be sold for a quarter of what it cost, as a soldier fetches a quarter of its price (one from
+  // before prices were kept: a quarter of its rarity's price)
+  P.callSellPrice = function (i) {
+    const run = this.run, id = run.calls && run.calls[i], d = id && G.UNITS[id];
+    if (!d) return 0;
+    let paid = (run.callPaid || [])[i];
+    if (!(paid > 0)) paid = G.CALL_PRICE[d.tier] || 0;
+    return Math.round(paid * 0.25);
+  };
+  P.sellCall = function (i) {
+    const run = this.run;
+    if (this.state !== 'poi' || !run.calls || !G.UNITS[run.calls[i]]) return false;
+    const p = this.callSellPrice(i);
+    run.gold += p; run.goldEarned += p;
+    run.calls.splice(i, 1); if (run.callPaid) run.callPaid.splice(i, 1);
     return true;
   };
   // why a summons cannot be called up now ('' when it can): only in a battle
@@ -5246,7 +5287,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     if (b) return b;
     if (x === undefined || x === null) { const c = sim.viewMid(); x = c.x; y = c.y; }
     const p = sim.freeSpot(x, y, G.UNITS[id].r);
-    run.calls.splice(i, 1);
+    run.calls.splice(i, 1); if (run.callPaid) run.callPaid.splice(i, 1);
     run.callsUsed = (run.callsUsed || 0) + 1;
     const u = sim.addCalled(id, p.x, p.y);
     this.fire('call', u);
@@ -5349,7 +5390,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     if (c.march && (!march || !leg || leg.skirmish || leg.bountyUsed || leg.dist > leg.length - 650)) return 'march';
     const ro = run.roster;
     if (id === 'bandage' || id === 'kit') return ro.some(u => u.scar > 0.005) ? '' : 'noneed';
-    if (id === 'elixir' || id === 'purity') return ro.some(u => u.affl.length > 0) ? '' : 'noneed';
     return '';
   };
   // the strongest soldier: the dearest to hire, then the hardiest
@@ -5359,7 +5399,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     if (why) return why;
     if (target && (!G.CONSUMABLES[id].target || this.run.roster.indexOf(target) < 0)) target = null;
     if (target && id === 'bandage' && !(target.scar > 0.005)) return 'noneed1';
-    if (target && id === 'elixir' && !target.affl.length) return 'noneed3';
     if (target && (id === 'sip' || id === 'tonic') && target.def.noHeal) return 'noheal';
     if (target && (id === 'sip' || id === 'tonic') && (target.dead || target.down || target.hp >= target.maxHp * 0.98)) return 'noneed2';
     const run = this.run, sim = this.sim, c = G.CONSUMABLES[id], n = run.legsDone, an = sim.anchor;
@@ -5404,19 +5443,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         break;
       }
       case 'kit': for (const u of run.roster) { sim.mend(u, 1); if (this.state === 'poi') u.hp = u.maxHp; } this.toast('All scars mended', 'good'); break;
-      case 'elixir': {                                 // one soldier, every affliction: the one it was dropped on, or the strongest with any
-        let b = target || null;
-        if (!b) for (const u of run.roster) if (u.affl.length && (!b || stronger(u, b))) b = u;
-        const gone = b.affl.splice(0).map(function (a) { return (G.AFFLICTIONS[a] || {}).name; }).filter(Boolean);
-        sim.recalc(b); if (this.state === 'poi') b.hp = b.maxHp;
-        one = b;
-        this.toast(b.name + ': ' + (gone.length ? gone.join(', ') : 'afflictions') + ' lifted', 'good');
-        break;
-      }
-      case 'purity':                                   // every soldier, every affliction
-        for (const u of run.roster) if (u.affl.length) { u.affl.length = 0; sim.recalc(u); if (this.state === 'poi') u.hp = u.maxHp; }
-        this.toast('All afflictions lifted', 'good');
-        break;
     }
     run.cons[id]--; if (run.cons[id] <= 0) delete run.cons[id];
     this.syncSlots();
@@ -5476,6 +5502,41 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       this.sim.emit({ t: 'stopfx', k: 'meditate' });
     } else return false;
     poi.used = a;
+    return true;
+  };
+  // The Holy Shrine: the Sisters of the Lamp do one thing for the squad each visit (user, 2026-12-17; before, they
+  // mended scars and lifted afflictions on arrival). Mend, free: two fifths off every soldier's scars, twice what a
+  // campsite mends (user: "more than a campsite"; 40% is what the shrine mended on arrival before).
+  // Cleanse, free: every affliction lifted. Restore, for a little less than a Surgeon's Kit costs there, and dearer
+  // farther north as the kit is: every scar and every affliction, gone.
+  G.HOLY = ['mend', 'cleanse', 'restore'];
+  G.HOLY_MEND = 0.4;          // the share of each soldier's scars that Mend takes away (a campsite: 0.2)
+  // the soldiers one of them would help now (none: it would do nothing)
+  P.holyWho = function (k) {
+    return this.run.roster.filter(u => k === 'mend' ? u.scar > 0 : k === 'cleanse' ? u.affl.length > 0 : u.scar > 0 || u.affl.length > 0);
+  };
+  // the kit's price on a shop's rug (see rollCons and shopCons), without the haggling, and 15% off that
+  P.restoreCost = function () {
+    return Math.max(5, Math.round(G.CONSUMABLES.kit.price * 0.85 * 0.85 * Math.max(0.5, 1 + this.g('consCost')) * G.BAL.itemCost(this.run.legsDone)));
+  };
+  // whether one can be taken: true, or why not
+  P.holyCan = function (poi, k) {
+    if (poi.used) return 'used';
+    if (!this.holyWho(k).length) return 'none';
+    if (k === 'restore' && this.run.gold < this.restoreCost()) return 'gold';
+    return true;
+  };
+  P.holyAction = function (poi, k) {
+    const ok = this.holyCan(poi, k);
+    if (ok !== true) return ok;
+    if (k === 'restore') this.run.gold -= this.restoreCost();
+    for (const u of this.holyWho(k)) {
+      if (k === 'mend') this.sim.mend(u, G.HOLY_MEND);
+      else if (k === 'restore') u.scar = 0;
+      if (k !== 'mend') u.affl.length = 0;
+      this.sim.recalc(u); u.hp = u.maxHp;
+    }
+    poi.used = k;
     return true;
   };
   P.takeRelic = function (poi, i) {
@@ -5579,7 +5640,14 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       }
     }
     this.refreshRelics();
-    if (run.invest && run.legsDone >= run.invest.due) { run.gold += run.invest.amt; this.toast('Investment returns: +' + run.invest.amt + ' gold', 'gold'); this.fire('payout', { amt: run.invest.amt, from: 'gold:invest' }); run.invest = null; }
+    // every investment come due returns, those due together as one sum (its coins out of the first one's picture)
+    const due = run.invests.filter(o => run.legsDone >= o.due);
+    if (due.length) {
+      const amt = due.reduce((n, o) => n + o.amt, 0);
+      run.gold += amt; this.toast((due.length > 1 ? 'Investments return' : 'Investment returns') + ': +' + amt + ' gold', 'gold');
+      this.fire('payout', { amt, from: 'gold:invest:' + due[0].id });
+      run.invests = run.invests.filter(o => due.indexOf(o) < 0);
+    }
     if (run.debt && run.legsDone >= run.debt.due) {
       this.fire('debt');
       if (run.gold >= run.debt.amt) { run.gold -= run.debt.amt; this.toast('Debt repaid: -' + run.debt.amt + ' gold', ''); }
@@ -5595,12 +5663,12 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       const levy = run.relics.find(r => r.id === 'conq_levy');
       if (levy && (levy.k || 0) < 3) { levy.k = (levy.k || 0) + 1; this.refreshRelics(); this.toast('Conqueror\'s Levy: +8% attack speed', 'gold'); }
       this.panels.push(this.makePoi('sanctuary'));      // after a pact's prize, if one is due: nothing waits behind the sanctuary
-      sim.emit({ t: 'sitefx', c: '#fff0a0', s: '\u271A', big: 1 });      // and its healing is seen, as at the Holy Shrine
+      sim.emit({ t: 'sitefx', c: '#fff0a0', s: '\u271A', big: 1 });      // and its healing is seen: light over every soldier
       sim.recalcTeam();
     } else {
       this.panels.push(this.makePoi(leg.road.poi));
-      if (leg.road.poi === 'healer') { for (const u of run.roster) { sim.mend(u, 0.4); u.affl.length = 0; sim.recalc(u); u.hp = u.maxHp; } sim.emit({ t: 'sitefx', c: '#fff0a0', s: '\u271A', big: 1 }); }
-      else if (leg.road.poi === 'camp') { for (const u of run.roster) { sim.mend(u, 0.2); u.hp = u.maxHp; } sim.emit({ t: 'sitefx', c: '#7dfa8a', s: '\u271A' }); }
+      // (the Holy Shrine mends nothing by itself: its Sisters offer one of three kindnesses, see holyAction)
+      if (leg.road.poi === 'camp') { for (const u of run.roster) { sim.mend(u, 0.2); u.hp = u.maxHp; } sim.emit({ t: 'sitefx', c: '#7dfa8a', s: '\u271A' }); }
     }
     run.lastPoi = [leg.road.poi];
     this.fire('poi');
@@ -5678,7 +5746,11 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     this.sim = new G.Sim(this);
     this.sim.scroll = s.scroll || 0; this.sim.spread = 1;
     if (!run.cons) run.cons = {};
-    run.calls = (run.calls || []).filter(id => G.UNITS[id] && G.UNITS[id].called);      // the summons tokens carried (a save from before them has none)
+    { const paid = run.callPaid || [], keep = [];      // the summons tokens carried (a save from before them has none), and what each cost (0: from before that was kept)
+      run.calls = (run.calls || []).filter(function (id, i) { const ok = !!(G.UNITS[id] && G.UNITS[id].called); if (ok) keep.push(paid[i] > 0 ? paid[i] : 0); return ok; });
+      run.callPaid = keep; }
+    if (run.invest) { run.invests = [Object.assign({ id: 1 }, run.invest)]; run.investN = 1; }    // a save from when the moneylender took one investment at a time
+    delete run.invest; if (!run.invests) run.invests = [];
     for (const id in run.cons) if (!G.CONSUMABLES[id]) delete run.cons[id];             // items retired since the save was made (the forge's supplies)
     delete run.stage;
     // stops retired since the save was made: the forge became the trading post, and a Monster Lair passed is something on the road
@@ -5705,7 +5777,10 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       if (p.cons) p.cons = p.cons.filter(o => G.CONSUMABLES[o.id]);
       if (p.relic) { if (G.RELIC_SHOPS[p.ev] && !p.relicShelf && G.RELICS[p.relic.id]) p.relicShelf = [p.relic]; delete p.relic; }     // a save from when most stops sold a relic
       if (p.relicShelf) p.relicShelf = p.relicShelf.filter(o => G.RELICS[o.id]);
-      if (p.callShelf) p.callShelf = p.callShelf.filter(o => G.UNITS[o.id] && G.UNITS[o.id].called);
+      if (p.callShelf) {
+        p.callShelf = p.callShelf.filter(o => G.UNITS[o.id] && G.UNITS[o.id].called);
+        for (const o of p.callShelf) if (!o.sold) o.price = G.CALL_PRICE[G.UNITS[o.id].tier];      // a shelf laid out when they cost what a relic did
+      }
       if (p.relics) p.relics = p.relics.filter(id => G.RELICS[id]);
       if (p.options) p.options = p.options.filter(o => o.kind !== 'relic' || G.RELICS[o.id]);
     }
@@ -6001,7 +6076,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     text: 'His eyebrows are gone and his hut is on fire, a little. He seems delighted to have visitors.',
     choices: function (g) {
       return [
-        { label: 'Buy a field kit', hint: '-45 gold. 2 Bandages, an Elixir of Purity and a Healing Scroll.', dis: g.run.gold < 45 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 45; g.addCons('bandage', 2); g.addCons('elixir', 1); g.addCons('draught', 1); return 'He throws in a jar of something green "for luck". You bury it.'; } },
+        { label: 'Buy a field kit', hint: '-45 gold. 3 Bandages and a Healing Scroll.', dis: g.run.gold < 45 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 45; g.addCons('bandage', 3); g.addCons('draught', 1); return 'He throws in a jar of something green "for luck". You bury it.'; } },
         { label: 'Volunteer a test subject', hint: '50%: tempered twice (+20% attack damage, +20% max health, +12 armor). 50%: hexed and maimed.', go: function (g) {
           const u = randUnits(g, 1)[0];
           if (g.run.rng.chance(0.5)) { g.temper(u, 2); return u.name + ' drinks the blue one. For a moment their eyes glow. Then they smile.'; }
@@ -6116,14 +6191,14 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       const an = m ? m.a.map(id => G.AFFLICTIONS[id]) : null;
       const pct = Math.round(SHRINE_SCARS * 100) + '%';
       return [
-        { label: 'Offer blood', pic: 'drop', col: '#ff8a80', fx: 'blood', gift: k[0], tint: G.BLESS_OF[k[0]].tint, sub: sub(0), bad: 'All scarred: +' + pct + ' scars', hint: 'All +' + pct + ' scars. ' + card(0),
+        { label: 'Offer blood', pic: 'drop', col: '#ff8a80', art: 'war_blood', fx: 'blood', gift: k[0], tint: G.BLESS_OF[k[0]].tint, sub: sub(0), bad: 'All scarred: +' + pct + ' scars', hint: 'All +' + pct + ' scars. ' + card(0),
           go: function (g) { scarAll(g, SHRINE_SCARS); give(g, 0); return 'One by one they open their palms over the stone. It drinks, and gives.'; } },
-        { label: 'Bear the marks', pic: 'broken', col: '#c890ff', fx: 'afflict', gift: k[1], tint: G.BLESS_OF[k[1]].tint, us: m ? m.us : null, sub: sub(1),
+        { label: 'Bear the marks', pic: 'broken', col: '#c890ff', art: 'war_marks', fx: 'afflict', gift: k[1], tint: G.BLESS_OF[k[1]].tint, us: m ? m.us : null, sub: sub(1),
           bad: m ? 'Afflicted: ' + m.us.map(u => u.name).join(', ') + ': ' + an.map(a => a.name).join(', ') : 'Afflicted: two soldiers, two afflictions each',
           hint: (m ? both(m.us) + ' each take ' + an.map(a => a.name + ' (' + a.desc.charAt(0).toLowerCase() + a.desc.slice(1) + ')').join(' and ') + ', until cured. ' : 'Two soldiers each take two afflictions, until cured. ') + card(1),
           dis: m ? null : 'Too few to bear it',
           go: function (g, poi) { const n = marks(g, poi); if (!n) return 'No one can bear it.'; for (const u of n.us) for (const a of n.a) g.sim.afflict(u, a); give(g, 1); return both(n.us) + ' step into the ring of swords, and come out marked.'; } },
-        { label: 'Offer a life', pic: 'skull', col: '#e8e0d0', pick: 1, gift: k[2], tint: G.BLESS_OF[k[2]].tint, sub: sub(2), bad: dies(g), hint: 'Choose a soldier to die. ' + card(2), dis: g.headcount() < 3 ? 'Too few to spare' : null,
+        { label: 'Offer a life', pic: 'skull', col: '#e8e0d0', art: 'war_life', pick: 1, gift: k[2], tint: G.BLESS_OF[k[2]].tint, sub: sub(2), bad: dies(g), hint: 'Choose a soldier to die. ' + card(2), dis: g.headcount() < 3 ? 'Too few to spare' : null,
           go: function (g, poi, u) { if (!sacOk(g, u)) u = weakest(g); const nm = u.name + ' the ' + u.def.name; killUnit(g, u); give(g, 2); return nm + ' kneels among the swords. The rest of you will remember what you learned today.'; } },
       ];
     },
@@ -6151,12 +6226,13 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     title: 'The Moneylender', w: 0, icon: 'coin',
     text: 'A fat man under a parasol, flanked by four guards and a clerk. "Gold grows, commander, if you are patient. Or it can arrive early, if you are not."',
     choices: function (g) {
-      // the stakes grow with what a stage pays (as they stand at stage 2, where he first sets up); the rates never change
+      // the stakes grow with what a stage pays (as they stand at stage 2, where he first sets up); the rates never change.
+      // He takes any number of investments, each paid out on its own road (since 2026-12-17); one loan at a time.
       const s = Math.max(1, G.BAL.gold(N(g)) / G.BAL.gold(2)), r = v => v < 100 ? Math.round(v / 5) * 5 : Math.round(v / 10) * 10;
       const a = r(50 * s), ra = r(a * 2), b = r(120 * s), rb = r(b * 2.25), c = r(100 * s), rc = r(c * 1.5);
       return [
-        { label: 'Invest ' + a, pic: 'coin', col: '#9ce0a4', fx: 'invest', sub: ra + ' gold in 4 roads', cost: a, hint: 'Receive ' + ra + ' gold in 4 roads.', dis: g.run.invest ? 'Already invested' : g.run.gold < a ? 'Not enough gold' : null, go: function (g) { g.run.gold -= a; g.run.invest = { amt: ra, due: N(g) + 4 }; return 'The clerk writes. "A pleasure."'; } },
-        { label: 'Invest ' + b, pic: 'coin', col: '#9ce0a4', fx: 'invest', sub: rb + ' gold in 5 roads', cost: b, hint: 'Receive ' + rb + ' gold in 5 roads.', dis: g.run.invest ? 'Already invested' : g.run.gold < b ? 'Not enough gold' : null, go: function (g) { g.run.gold -= b; g.run.invest = { amt: rb, due: N(g) + 5 }; return 'The clerk writes. "A great pleasure."'; } },
+        { label: 'Invest ' + a, pic: 'coin', col: '#9ce0a4', fx: 'invest', sub: ra + ' gold in 4 roads', cost: a, hint: 'Receive ' + ra + ' gold in 4 roads.', dis: g.run.gold < a ? 'Not enough gold' : null, go: function (g) { g.run.gold -= a; g.run.invests.push({ amt: ra, due: N(g) + 4, id: g.run.investN = (g.run.investN || 0) + 1 }); return 'The clerk writes. "A pleasure."'; } },
+        { label: 'Invest ' + b, pic: 'coin', col: '#9ce0a4', fx: 'invest', sub: rb + ' gold in 5 roads', cost: b, hint: 'Receive ' + rb + ' gold in 5 roads.', dis: g.run.gold < b ? 'Not enough gold' : null, go: function (g) { g.run.gold -= b; g.run.invests.push({ amt: rb, due: N(g) + 5, id: g.run.investN = (g.run.investN || 0) + 1 }); return 'The clerk writes. "A great pleasure."'; } },
         { label: 'Borrow ' + c, pic: 'coin', col: '#ff9a94', fx: 'borrow', sub: '+' + c + ' gold now', bad: 'Owe ' + rc + ' in 4 roads', hint: 'Owe ' + rc + ' gold in 4 roads, or the collectors come.', dis: g.run.debt ? 'Already in debt' : null, go: function (g) { g.run.gold += c; g.run.debt = { amt: rc, due: N(g) + 4 }; return 'The gold is warm from his hand. His smile is not.'; } },
       ];
     },
@@ -6277,13 +6353,10 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     mendUp() {
       const ro = this.g.run.roster;
       if (!ro.length) return false;
-      let worst = 0, sum = 0, affl = 0, sick = 0;
-      for (const u of ro) { if (u.scar > worst) worst = u.scar; sum += u.scar; affl += u.affl.length; if (u.affl.length) sick++; }
+      let worst = 0, sum = 0;
+      for (const u of ro) { if (u.scar > worst) worst = u.scar; sum += u.scar; }
       if (sum / ro.length >= 0.14 && this.use('kit')) return true;     // the kit mends everyone fully: a bandage first would be wasted
       if (worst >= (this.skill >= 2 ? 0.22 : 0.28) && this.use('bandage')) return true;
-      if (sick >= 2 && this.use('purity')) return true;     // the scroll cures everyone of everything: worth it from two afflicted soldiers
-      if (affl >= 1 && this.use('elixir')) return true;
-      if (affl >= 2 && this.use('purity')) return true;     // one soldier with several, and no elixir to hand
       return false;
     }
     lull() {
@@ -6394,6 +6467,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         case 'recruit': this.recruit(p); break;
         case 'merchant': this.merchant(p); break;
         case 'healer': {
+          this.holy(p);
           this.shop(p);
           break;
         }
@@ -6406,6 +6480,17 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         }
         case 'event': this.event(p); this.shop(p); break;
       }
+    }
+    // the Holy Shrine's one kindness: the full rite when it is worth its tithe and gold allows, else lift the afflictions, else mend
+    holy(p) {
+      const g = this.g, run = g.run;
+      if (p.used) return;
+      const sc = this.avgScar(), affl = run.roster.some(u => u.affl.length > 0), keep = this.skill ? 60 : 0;
+      let k = null;
+      if ((affl && sc > 0.08 || sc > 0.2) && run.gold >= g.restoreCost() + keep && g.holyCan(p, 'restore') === true) k = 'restore';
+      else if (affl) k = 'cleanse';
+      else k = 'mend';
+      if (g.holyCan(p, k) === true) g.holyAction(p, k);
     }
     recruit(p) {
       const g = this.g, run = g.run;
@@ -6472,7 +6557,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         if (/collectors/.test(h)) s -= 0.6;
         if (/scarred|\+\d+% scars|hurt|maimed|hexed|fall ill/.test(h) && !healthy) s -= 0.8;
         if (p.ev === 'altar') s += healthy && run.legsDone < 22 ? 0.3 : -1;
-        if (/until cured/.test(h)) s -= run.cons.elixir || run.cons.purity ? 0.1 : healthy ? 0.4 : 0.9;     // the War Shrine's afflictions
+        if (/until cured/.test(h)) s -= healthy ? 0.4 : 0.9;     // the War Shrine's afflictions (the Holy Shrine lifts them, for free)
         if (s > bs) { bs = s; pick = i; }
       });
       if (pick >= 0) g.eventChoose(p, pick);
@@ -6483,7 +6568,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       const sc = this.avgScar(), full = g.headcount() / g.cap;
       const grave = run.roster.filter(u => u.scar >= 0.3).length;
       const shop = run.gold > 250 ? 1.2 : 0;        // gold to spare: the two stops that sell relics
-      const want = { recruit: full < 0.9 ? 3 : (run.gold > 150 ? 2 : 0.6), merchant: full < 0.9 ? 3 : run.gold > 110 ? 2 : 0.6, healer: (sc > 0.2 ? 3.5 : sc > 0.1 ? 1.5 : 0.2) + grave * 0.8, camp: (sc > 0.15 ? 3 : 1.6) + grave * 0.5, 
+      const want = { recruit: full < 0.9 ? 3 : (run.gold > 150 ? 2 : 0.6), merchant: full < 0.9 ? 3 : run.gold > 110 ? 2 : 0.6, healer: (sc > 0.2 ? 3.5 : sc > 0.1 ? 1.5 : 0.2) + grave * 0.8 + (run.roster.some(u => u.affl.length > 0) ? 1.5 : 0), camp: (sc > 0.15 ? 3 : 1.6) + grave * 0.5, 
         shrine: 1.6, event: 1.4, altar: 1.2 + shop, moneylender: 1 + shop };
       let bi = 0, bs = -1e9;
       roads.forEach((r, i) => {
@@ -6597,6 +6682,23 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       A.rise = 1; A.sweep(0.6, 0.05, 1500, 6000, 'highpass', 0, 0.7); A.rise = 0;
       [392, 494, 587, 784].forEach(function (f, i) { A.note('choir', f, 0.05 + i * 0.06, 1.1 - i * 0.06, 0.035); });
       A.metal(1568, 1.4, 0.035, 0.3, 1); A.metal(2093, 1.2, 0.025, 0.42, 1); } },
+    // the Holy Shrine's three offers (poi.js holyAction). Mend: a warm harp rising over a soft chord
+    st_mend: { label: 'The Sisters mend', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, rev: 0.5, fn: function (A) {
+      [349, 440, 523, 698].forEach(function (f, i) { A.note('harp', f, i * 0.08, 1.3, 0.05); });
+      A.note('pad', 349, 0.02, 1.5, 0.022); A.note('pad', 523, 0.02, 1.5, 0.016);
+      A.metal(1397, 1.2, 0.024, 0.34, 1); } },
+    // Cleanse: the dark drawn out in a rush of air, then clear glass ringing
+    st_cleanse: { label: 'Afflictions lifted', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, rev: 0.55, fn: function (A) {
+      A.rise = 1; A.sweep(0.65, 0.05, 500, 2400, 'bandpass', 0, 1.4); A.rise = 0;
+      [784, 988, 1175, 1568].forEach(function (f, i) { A.note('glass', f, 0.28 + i * 0.08, 1.1, 0.038); });
+      A.metal(2349, 1.3, 0.023, 0.62, 1); } },
+    // Restore, the full rite: the shrine's bell, a held chord and a harp climbing into light
+    st_restore: { label: 'The full rite', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, rev: 0.6, fn: function (A) {
+      A.metal(523, 2.4, 0.045, 0, 1);
+      A.rise = 1; A.sweep(0.8, 0.035, 1200, 5200, 'highpass', 0.1, 0.7); A.rise = 0;
+      [262, 330, 392, 523].forEach(function (f, i) { A.note('choir', f, 0.15 + i * 0.05, 1.5 - i * 0.05, 0.028); });
+      [523, 659, 784, 1047, 1319].forEach(function (f, i) { A.note('harp', f, 0.3 + i * 0.07, 1.0, 0.04); });
+      A.metal(2093, 1.3, 0.022, 0.72, 1); } },
     st_coins: { label: 'Gold received', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, fn: function (A) {
       for (let i = 0; i < 8; i++) A.metal(2800 + ((i * 7) % 5) * 320, 0.1, 0.03, i * 0.045 + (i % 2) * 0.012);
       A.noise(0.12, 0.05, 500, 'lowpass', 0.42); A.tone(196, 0.16, 'triangle', 0.05, 150, 0.42); } },     // the purse swallows it
@@ -6727,8 +6829,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     i_thunder: { label: 'Thunder Rune', grp: 'Items: in battle', pv: 0.04, max: 2, flat: 1, fn: function (A) { A.noise(0.05, 0.4, 5000, 'highpass'); A.noise(0.6, 0.4, 500, 'lowpass', 0.02); A.tone(60, 0.7, 'sine', 0.4, 28, 0.02); for (let i = 0; i < 5; i++) A.noise(0.03, 0.14, 3000 + Math.random() * 3000, 'bandpass', 0.06 + i * 0.05, 4); A.noise(0.9, 0.16, 180, 'lowpass', 0.3); } },
     i_holywater: { label: 'Holy Water', grp: 'Items: in battle', pv: 0.02, max: 2, flat: 1, fn: function (A) { A.noise(0.2, 0.16, 2500, 'bandpass', 0, 1); A.sweep(0.25, 0.08, 1500, 5000, 'bandpass', 0.03, 2); A.metal(880, 0.9, 0.08, 0.25, 1); A.tone(1320, 0.6, 'sine', 0.05, 0, 0.25); } },
     i_bandage: { label: 'Bandages and field kits', grp: 'Items: in camp', pv: 0.05, max: 2, flat: 1, fn: function (A) { A.sweep(0.22, 0.1, 1500, 4000, 'bandpass', 0, 1.5); A.sweep(0.22, 0.09, 1800, 4500, 'bandpass', 0.2, 1.5); A.tone(523, 0.2, 'sine', 0.06, 0, 0.36); } },
-    i_elixir: { label: 'Elixir of Purity', grp: 'Items: in camp', pv: 0.03, max: 2, flat: 1, fn: function (A) { for (let i = 0; i < 5; i++) { const f = 400 + Math.random() * 500; A.tone(f, 0.05, 'sine', 0.07, f * 1.8, i * 0.06); } A.metal(1047, 0.6, 0.06, 0.32, 1); } },
-    i_purity: { label: 'Scroll of Purity', grp: 'Items: in camp', pv: 0.03, max: 2, flat: 1, fn: function (A) { A.sweep(0.25, 0.07, 1200, 3400, 'bandpass', 0, 1.4); for (let i = 0; i < 7; i++) { const f = 500 + Math.random() * 700; A.tone(f, 0.06, 'sine', 0.06, f * 1.8, 0.1 + i * 0.05); } A.metal(1319, 0.8, 0.06, 0.42, 1); A.metal(1760, 0.7, 0.04, 0.5, 1); } },
     // ---- melee, by what does the hitting
     slash: { label: 'Blade: sword or dagger slash', grp: 'Melee', pv: 0.09, max: 4, fn: function (A) { A.sweep(0.09, 0.12, 5200, 1800, 'bandpass', 0, 1.2); A.metal(1900, 0.12, 0.05); } },
     stab: { label: 'Point: spear or lance thrust', grp: 'Melee', pv: 0.09, max: 3, fn: function (A) { A.sweep(0.05, 0.1, 3000, 6000, 'bandpass', 0, 1.5); A.noise(0.045, 0.13, 900, 'lowpass', 0.02); } },
@@ -8318,7 +8418,18 @@ drum() { /* the drum is part of the music now */ },
     let src = t, tr = t;
     if (t.follow) {    // a choice that plays another track (as the first band did): the land's own, or the title screen's
       src = t;
-      if (t.follow === 'land') { const sv = M.saved[M.biome]; tr = sv ? sv.tr : M.land && M.land.scn === M.biome ? M.land : pickTrack(ISLAND[M.biome] ? M.biome : 'greenwood'); if (!o.bar && sv) o.bar = sv.bar; }
+      if (t.follow === 'land') {
+        const sv = M.saved[M.biome], land = ISLAND[M.biome] ? M.biome : 'greenwood';
+        // the land's tune played through here (at a stop, say): the land's next, from its start, as the march goes on to
+        // its next. (It went back to where the march had left the last one, so a stop made near a tune's end played its
+        // last few bars over and over; seen 2026-12-17 with Spinner's Round.)
+        const past = o.after || (sv && !o.held && sv.bar >= sv.tr.len ? sv.tr : null);      // (or the march had just reached its end)
+        if (past) { tr = pickTrack(land, past); delete M.saved[M.biome]; o.bar = 0; M.land = tr; }
+        else {
+          tr = sv ? sv.tr : M.land && M.land.scn === M.biome ? M.land : pickTrack(land);
+          if (sv && !o.held) o.bar = sv.bar;      // where the land's tune is now, not where this scene last left off with it
+        }
+      }
       else { const sv = M.saved.title; tr = sv ? sv.tr : pickTrack('title'); }
     }
     const key = tr.key === 'land' ? (M.land || BYID[M.biome] || BYID.greenwood) : tr;
@@ -8540,7 +8651,7 @@ drum() { /* the drum is part of the music now */ },
       else {
         const sv = M.saved[scn], fresh = old && old.done && old.scn === scn;
         if (sv && !fresh && (RESUME[scn] || ISLAND[scn]) && pool(scn).indexOf(sv.src) >= 0 && now - sv.left < 300 && sv.bar < sv.tr.len) P = start(M, sv.src, scn, deck, at, { bar: sv.bar }, now);
-        else P = start(M, pickTrack(scn, fresh ? old.src : sv && sv.src, champ), scn, deck, at, {}, now);
+        else P = start(M, pickTrack(scn, fresh ? old.src : sv && sv.src, champ), scn, deck, at, fresh && old.src.follow === 'land' ? { after: old.tr } : {}, now);
         P.champ = champ;
       }
       if (war && !wasWar && !held) stinger(this, M, P, now);
@@ -10151,23 +10262,6 @@ drum() { /* the drum is part of the music now */ },
       circ(32, 41, 10.5, '#f6f0e2', INK, 2);
       rr(29.4, 34, 5.2, 14, 1, '#d8343c', null); rr(25, 38.4, 14, 5.2, 1, '#d8343c', null);
       rr(28.5, 29.5, 7, 5, 1, '#d9b04a', INK, 1.4);
-    },
-    elixir: function () {
-      glow(32, 38, 28, 'rgba(160,255,235,0.45)');
-      path(function () { c.moveTo(28.5, 14); c.lineTo(28.5, 21); c.quadraticCurveTo(12, 42, 21, 53); c.quadraticCurveTo(32, 62, 43, 53); c.quadraticCurveTo(52, 42, 35.5, 21); c.lineTo(35.5, 14); c.closePath(); }, 'rgba(210,240,245,0.35)', INK, 2.2);
-      path(function () { c.moveTo(20.4, 36); c.lineTo(43.6, 36); c.quadraticCurveTo(47.5, 46, 42, 52); c.quadraticCurveTo(32, 60, 22, 52); c.quadraticCurveTo(16.5, 46, 20.4, 36); }, grad(0, 36, 0, 58, '#f2fffb', '#74e0c8'), null);
-      star(32, 46, 6.5, '#ffffff'); star(26, 41, 2, '#ffffff'); star(38.5, 50, 1.8, '#ffffff');
-      line([23, 33, 20.5, 43], 'rgba(255,255,255,0.8)', 1.8);
-      rr(26.5, 11.5, 11, 3.6, 1.2, '#cfe2ea', INK, 1.6);
-      path(function () { c.moveTo(32, 2); c.lineTo(36.5, 7); c.lineTo(32, 12); c.lineTo(27.5, 7); c.closePath(); }, '#9af0de', INK, 1.6);
-    },
-    purity: function () {                           // a scroll of purity: parchment on two rods, a white star on a sea-green seal
-      glow(32, 33, 26, 'rgba(160,255,235,0.45)');
-      paper([15, 14, 49, 14, 49, 50, 15, 50]);
-      rr(11, 9, 42, 7, 3.5, '#c9ad74', INK, 2); rr(11, 48, 42, 7, 3.5, '#c9ad74', INK, 2);
-      circ(11.5, 12.5, 2.6, '#8a5a2a', INK, 1.4); circ(52.5, 12.5, 2.6, '#8a5a2a', INK, 1.4); circ(11.5, 51.5, 2.6, '#8a5a2a', INK, 1.4); circ(52.5, 51.5, 2.6, '#8a5a2a', INK, 1.4);
-      circ(32, 32, 10.5, grad(22, 22, 42, 42, '#f2fffb', '#5fd0b6'), '#1f7a68', 1.6);
-      star(32, 32, 8.5, '#ffffff'); star(23.5, 23, 2.2, '#9af0de'); star(41, 41, 2, '#9af0de');
     },
     contract: function () {
       paper([14, 8, 46, 8, 50, 12, 50, 54, 14, 54]);
@@ -11964,6 +12058,197 @@ drum() { /* the drum is part of the music now */ },
   }
   G.SumArt = {
     has: function (id) { return !!TOKENS[id]; },
+    icon: icon,
+    img: function (id, px, cls) { const s = icon(id, px); return s ? '<img class="' + (cls || 'iic') + '" alt="" style="width:' + px + 'px;height:' + px + 'px" src="' + s + '">' : ''; },
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+// NO ROAD BACK - the pictures on the offers made at a stop: the Holy Shrine's three kindnesses and the War Shrine's three
+// prices, drawn in code on a 64 x 64 tile with the item art's own brushes (G.ItemArt.lib) and baked once per size. The
+// card's medallion clips each to a disc in a brass ring, so every picture keeps to the middle of its tile.
+(function (root) {
+  'use strict';
+  const G = root.G;
+  const TAU = Math.PI * 2, INK = '#14121a';
+  let X = null, path, poly, circ, oval, rr, line, glow, star, flame;     // the live context and the brushes, set while a picture is baked
+
+  function brushes() {
+    const L = G.ItemArt.lib;
+    path = L.path; poly = L.poly; circ = L.circ; oval = L.oval; rr = L.rr; line = L.line; glow = L.glow; star = L.star; flame = L.flame;
+    X = L.ctx();
+  }
+
+  // ---- helpers
+  function rgba(h, a) { h = h.replace('#', ''); return 'rgba(' + parseInt(h.substr(0, 2), 16) + ',' + parseInt(h.substr(2, 2), 16) + ',' + parseInt(h.substr(4, 2), 16) + ',' + a + ')'; }
+  function stops(g, cols) { cols.forEach(function (s, i) { if (Array.isArray(s)) g.addColorStop(s[0], s[1]); else g.addColorStop(i / (cols.length - 1), s); }); return g; }
+  function lin(x0, y0, x1, y1, cols) { return stops(X.createLinearGradient(x0, y0, x1, y1), cols); }
+  function rad(x, y, r, cols) { return stops(X.createRadialGradient(x, y, 0, x, y, r), cols); }
+  function at(x, y, a, fn) { X.save(); X.translate(x, y); if (a) X.rotate(a); fn(); X.restore(); }
+  // the medallion's dark ground, and the light of the offer behind its picture
+  function ground(tint, k) {
+    X.fillStyle = rad(32, 30, 46, [[0, '#3b2f27'], [0.6, '#1d1612'], [1, '#0e0b09']]); X.fillRect(0, 0, 64, 64);
+    glow(32, 32, 31, rgba(tint, k || 0.42));
+  }
+  // a crown of light: n rays out from (x, y), brightest a little way out
+  function rays(x, y, n, col, a, rot) {
+    at(x, y, rot || 0, function () {
+      X.beginPath();
+      for (let i = 0; i < n; i++) { const t = i * TAU / n, w = i % 2 ? 0.06 : 0.1; X.moveTo(0, 0); X.lineTo(Math.cos(t - w) * 33, Math.sin(t - w) * 33); X.lineTo(Math.cos(t + w) * 33, Math.sin(t + w) * 33); X.closePath(); }
+      X.fillStyle = rad(0, 0, 33, [[0, rgba(col, 0)], [0.3, rgba(col, a)], [1, rgba(col, 0)]]); X.fill();
+    });
+  }
+  // a drop of blood, round end down, (x, y) its middle
+  function drop(x, y, r, col) {
+    path(function () { X.moveTo(x, y - r * 2.1); X.quadraticCurveTo(x + r * 1.25, y - r * 0.3, x + r, y + r * 0.35); X.arc(x, y + r * 0.35, r, 0, Math.PI); X.quadraticCurveTo(x - r * 1.25, y - r * 0.3, x, y - r * 2.1); }, col || '#d01e2c', INK, 1.1);
+    circ(x - r * 0.35, y, r * 0.3, 'rgba(255,220,220,0.75)', null);
+  }
+  // a blade from its hilt (x0, y0) to its point (x1, y1), w half as wide; its grip runs back past the hilt
+  function blade(x0, y0, x1, y1, w, a, b, guard, grip) {
+    const L = Math.hypot(x1 - x0, y1 - y0);
+    at(x0, y0, Math.atan2(y1 - y0, x1 - x0), function () {
+      rr(-12, -1.9, 11, 3.8, 1.2, grip || '#5a3a20', INK, 1.4); circ(-13, 0, 2.5, guard || '#b08a3a', INK, 1.3);
+      poly([0, -w, L - w * 2.4, -w, L, 0, L - w * 2.4, w, 0, w], lin(0, -w, 0, w, [a || '#eef2f7', b || '#8d97a6']), INK, 1.7);
+      line([2, 0, L - w * 2.2, 0], 'rgba(30,24,20,0.4)', 1);
+      rr(-2.6, -w - 3.8, 3.6, w * 2 + 7.6, 1, guard || '#b08a3a', INK, 1.5);
+    });
+  }
+  // the heart of the interface's glyph (24 units across), k times as big, its middle at (x, y)
+  const HEART = 'M12 20.6c-.3 0-.6-.1-.8-.3C8 17.8 3.2 14 3.2 9.3c0-2.7 2.1-4.8 4.7-4.8 1.7 0 3.2.9 4.1 2.3.9-1.4 2.4-2.3 4.1-2.3 2.6 0 4.7 2.1 4.7 4.8 0 4.7-4.8 8.5-8 11-.2.2-.5.3-.8.3z';
+
+  const ART = {
+    // ---- the Holy Shrine
+    // Mend: a heart cut through and stitched whole again, the needle still trailing its thread
+    holy_mend: function () {
+      ground('#ffb4a0', 0.46);
+      const k = 2.05, ox = 32 - 12 * k, oy = 34 - 12.6 * k, P = function (x, y) { return [ox + x * k, oy + y * k]; };
+      if (typeof Path2D !== 'undefined') {
+        X.save(); X.translate(ox, oy); X.scale(k, k);
+        const h = new Path2D(HEART);
+        X.fillStyle = lin(4, 4, 20, 20, ['#ff9a90', '#d83444', '#8a1426']); X.fill(h);
+        X.lineJoin = 'round'; X.strokeStyle = INK; X.lineWidth = 2.2 / k; X.stroke(h);
+        X.restore();
+      }
+      oval(23, 23, 4.6, 3, 'rgba(255,230,225,0.55)', null, null, -0.6);      // a gleam
+      // the cut, closed: a seam down the middle, and five stitches across it
+      const seam = [P(12, 6.9), P(11, 9.6), P(13, 12.3), P(11, 15), P(12.6, 17.8), P(12, 20)];
+      line([].concat.apply([], seam), '#5a0a16', 2.2);
+      for (let i = 0; i < 5; i++) {
+        const a = seam[i], b = seam[i + 1], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+        line([mx - 4.2, my - 1.6, mx + 4.2, my + 1.6], INK, 3); line([mx - 4.2, my - 1.6, mx + 4.2, my + 1.6], '#fff6e8', 1.6);
+      }
+      // the thread from the last stitch to the needle, and the needle
+      const t0 = P(12.6, 17.8);
+      path(function () { X.moveTo(t0[0] + 4, t0[1]); X.bezierCurveTo(50, 47, 57, 27, 53.4, 9.6); }, null, '#fff0dc', 1.3);
+      at(50, 15, 0.55, function () {
+        poly([-1.6, -9, 1.6, -9, 0.9, 9, 0, 11.5, -0.9, 9], lin(-2, 0, 2, 0, ['#ffffff', '#9aa6b4']), INK, 1.2);
+        oval(0, -6.5, 0.7, 1.8, '#2a2a34', null);
+      });
+      star(16, 17, 2.4, '#fff4d8'); star(48, 48, 2, '#fff4d8');
+    },
+    // Cleanse: a silver chalice of holy water, light rising off it, and the last of a dark mark breaking up in the light
+    holy_cleanse: function () {
+      ground('#9fd4ff', 0.44);
+      X.fillStyle = lin(0, 4, 0, 31, [[0, 'rgba(225,242,255,0)'], [1, 'rgba(225,242,255,0.6)']]);
+      X.beginPath(); X.moveTo(20, 31); X.lineTo(25, 3); X.lineTo(39, 3); X.lineTo(44, 31); X.closePath(); X.fill();
+      glow(32, 26, 15, 'rgba(235,248,255,0.7)');
+      // the dark leaving: violet smoke above, thinning into sparks of light
+      circ(23, 13, 3.6, 'rgba(96,40,150,0.55)', null); circ(27.5, 9.5, 2.6, 'rgba(96,40,150,0.4)', null);
+      circ(41.5, 11, 3.1, 'rgba(96,40,150,0.5)', null); circ(37.5, 6.5, 2, 'rgba(96,40,150,0.32)', null);
+      star(32, 15, 4.4, '#ffffff'); star(24.5, 21, 2.4, '#e6f4ff'); star(40.5, 20, 2.2, '#e6f4ff'); star(35, 7, 1.6, '#ffffff');
+      // the chalice: bowl, knop, stem and foot
+      path(function () { X.moveTo(16.5, 30); X.lineTo(47.5, 30); X.bezierCurveTo(47.5, 40.5, 41, 45.5, 32, 45.5); X.bezierCurveTo(23, 45.5, 16.5, 40.5, 16.5, 30); X.closePath(); },
+        lin(16, 30, 48, 46, ['#f6f9fc', '#b4c0cc', '#6a7888']), INK, 2);
+      line([21, 34, 23.5, 40], 'rgba(255,255,255,0.85)', 1.8);
+      oval(32, 30, 15.5, 3.8, lin(17, 27, 47, 34, ['#e2f4ff', '#6ab8ec', '#3a88c8']), INK, 1.7);
+      oval(28, 29.4, 5, 1.1, 'rgba(255,255,255,0.75)', null);
+      rr(29.4, 45, 5.2, 8.5, 1, lin(29, 45, 35, 54, ['#e6ecf2', '#7a8898']), INK, 1.5);
+      oval(32, 48.6, 4.8, 2.2, '#c6d0da', INK, 1.3);
+      path(function () { X.moveTo(21.5, 58); X.quadraticCurveTo(22, 52.6, 32, 52.6); X.quadraticCurveTo(42, 52.6, 42.5, 58); X.closePath(); }, lin(22, 52, 42, 58, ['#eef2f6', '#8494a4']), INK, 1.7);
+    },
+    // Restore: the Sisters' own lamp, burning bright in a crown of light, their red cross on its belly
+    holy_restore: function () {
+      ground('#ffd88a', 0.5);
+      rays(37, 25, 14, '#ffe6a6', 0.55, 0.12);
+      glow(41, 22, 19, 'rgba(255,244,200,0.85)');
+      // the ring handle, behind
+      circ(15.5, 38.5, 5.2, null, INK, 4.6); circ(15.5, 38.5, 5.2, null, '#c8922e', 2.4);
+      // the body and the spout
+      path(function () {
+        X.moveTo(17, 41); X.bezierCurveTo(17, 33.5, 25, 31, 32, 31.5); X.lineTo(41, 32.6);
+        X.bezierCurveTo(45, 33, 49, 31.6, 51, 30.6); X.quadraticCurveTo(53.6, 30.2, 52.4, 33); X.bezierCurveTo(50, 36.5, 45, 39.5, 41, 42);
+        X.bezierCurveTo(36, 47, 23, 48.5, 17, 41); X.closePath();
+      }, lin(17, 30, 50, 48, ['#ffe9a8', '#e0a83a', '#8a5a14']), INK, 2);
+      line([21, 36.5, 30, 34], 'rgba(255,250,225,0.8)', 1.6);
+      oval(28, 33, 4.3, 1.5, '#4a2e0c', INK, 1.2);                        // where the oil goes in
+      rr(24.6, 37.2, 2.8, 8, 0.6, '#d8343c', '#6a1018', 1); rr(22, 39.8, 8, 2.8, 0.6, '#d8343c', '#6a1018', 1);
+      oval(30, 47.5, 8.5, 2.6, lin(22, 46, 38, 50, ['#f0c060', '#8a5a14']), INK, 1.6);      // its foot
+      flame(51.6, 26.4, 0.78, '#ffc23a', '#fff6d0');
+      star(14, 17, 2.2, '#fff4d0'); star(52, 50, 1.8, '#fff4d0');
+    },
+
+    // ---- the War Shrine
+    // Offer blood: a knife held point down over the stone bowl, bleeding into what has been given already
+    war_blood: function () {
+      ground('#ff4a3a', 0.4);
+      path(function () { X.moveTo(13.5, 41); X.lineTo(50.5, 41); X.bezierCurveTo(50.5, 51.5, 42, 57.5, 32, 57.5); X.bezierCurveTo(22, 57.5, 13.5, 51.5, 13.5, 41); X.closePath(); },
+        lin(14, 40, 50, 58, ['#7c7684', '#45404c', '#221e26']), INK, 2);
+      line([18, 46, 22, 52], 'rgba(255,255,255,0.18)', 1.6);
+      oval(32, 41, 18.5, 4.6, lin(14, 37, 50, 45, ['#8e8896', '#55505c']), INK, 1.8);
+      oval(32, 41.5, 15, 3.1, lin(17, 39, 47, 44, ['#e0303c', '#7a0a14']), null);
+      oval(27, 40.8, 4, 0.8, 'rgba(255,170,170,0.6)', null);
+      blade(44, 8, 31.5, 31, 2.7, '#f0f3f7', '#8d97a6', '#a08040', '#4a2a18');
+      // its last few inches bloodied
+      at(44, 8, Math.atan2(23, -12.5), function () { poly([17, -2.4, 21.4, -2.6, 26.2, 0, 21.4, 2.6, 15.5, 2.5], '#b8121e', null); });
+      drop(31.3, 34.6, 1.5, '#cc1a28');
+      circ(25, 42, 1.3, '#ff6a70', null); circ(39, 41.4, 1.1, '#ff6a70', null);
+    },
+    // Bear the marks: a branding iron, its sign glowing violet hot, the smoke still curling off it
+    war_marks: function () {
+      ground('#a868ff', 0.42);
+      circ(20, 18, 4.5, 'rgba(70,30,110,0.5)', null); circ(15.5, 13, 3.2, 'rgba(70,30,110,0.38)', null); circ(25, 11, 2.4, 'rgba(70,30,110,0.3)', null);
+      // the grip and the shaft, from the bottom left up to the brand
+      line([15, 56, 33.5, 32.5], INK, 6); line([15, 56, 33.5, 32.5], '#7c8490', 3.4); line([16, 54, 31, 35], 'rgba(255,255,255,0.35)', 1);
+      line([10.5, 61.5, 19.5, 50.5], INK, 9); line([10.5, 61.5, 19.5, 50.5], '#7a4a28', 6.2); line([12, 58, 17, 52], 'rgba(255,220,180,0.35)', 1.4);
+      // the brand: an iron disc, and the mark's sign on it, glowing
+      glow(40, 23, 20, 'rgba(196,110,255,0.7)');
+      circ(40, 23, 12, lin(28, 11, 52, 35, ['#4a3e56', '#18121e']), INK, 2.2);
+      X.save(); X.shadowColor = '#d49cff'; X.shadowBlur = 7; X.lineCap = 'round';
+      X.strokeStyle = '#f2dcff'; X.lineWidth = 2.4;
+      const s = 5.2, y = 23, x = 40;
+      X.beginPath(); X.arc(x, y, s, 0, TAU);
+      X.moveTo(x, y - s * 1.75); X.lineTo(x, y + s * 1.75);
+      X.moveTo(x - s * 0.95, y - s * 0.5); X.lineTo(x + s * 0.95, y - s * 0.5);
+      X.moveTo(x - s * 0.62, y + s * 0.62); X.lineTo(x + s * 0.62, y + s * 0.62);
+      X.stroke(); X.restore();
+      star(53, 12, 1.8, '#f0d8ff'); star(52, 36, 1.5, '#e0c0ff');
+    },
+    // Offer a life: a skull before two old swords crossed, in a red light
+    war_life: function () {
+      ground('#ff5a48', 0.38);
+      glow(32, 31, 24, 'rgba(255,70,50,0.45)');
+      blade(17, 51, 54, 9, 2.6, '#dfe4ea', '#6c7480', '#9a7a3a', '#4a2c18');
+      blade(47, 51, 10, 9, 2.6, '#dfe4ea', '#6c7480', '#9a7a3a', '#4a2c18');
+      circ(46, 17.5, 1.1, 'rgba(150,80,30,0.85)', null); circ(16.5, 16, 1.2, 'rgba(150,80,30,0.85)', null); circ(50.5, 13, 0.8, 'rgba(150,80,30,0.85)', null);      // rust
+      at(32, 31, 0, function () {
+        X.scale(1.1, 1.1);
+        path(function () { X.moveTo(-10, 0); X.quadraticCurveTo(-10, -12, 0, -12); X.quadraticCurveTo(10, -12, 10, 0); X.quadraticCurveTo(10, 6, 7, 8); X.lineTo(7, 13); X.lineTo(-7, 13); X.lineTo(-7, 8); X.quadraticCurveTo(-10, 6, -10, 0); },
+          lin(-10, -12, 10, 13, ['#fbf4e2', '#d8ccb0', '#a8987a']), INK, 1.6);
+        oval(-4.4, 0.6, 3, 3.4, '#17141c', null); oval(4.4, 0.6, 3, 3.4, '#17141c', null); poly([0, 4, 1.6, 7.6, -1.6, 7.6], '#17141c', null);
+        circ(-4.4, 0.8, 0.9, 'rgba(255,80,60,0.9)', null); circ(4.4, 0.8, 0.9, 'rgba(255,80,60,0.9)', null);      // a red light in its eyes
+        for (let i = -4; i <= 4; i += 2.7) line([i, 9.6, i, 13], INK, 0.8);
+        line([-6.5, -7, -3, -9.6], 'rgba(255,255,255,0.7)', 1.2);
+      });
+    },
+  };
+
+  function icon(id, px) {
+    if (!ART[id] || !G.ItemArt || !G.ItemArt.bake) return '';
+    return G.ItemArt.bake('offer:' + id, px, function () { brushes(); try { ART[id](); } finally { X = null; } });
+  }
+  G.OfferArt = {
+    has: function (id) { return !!ART[id]; },
     icon: icon,
     img: function (id, px, cls) { const s = icon(id, px); return s ? '<img class="' + (cls || 'iic') + '" alt="" style="width:' + px + 'px;height:' + px + 'px" src="' + s + '">' : ''; },
   };
@@ -15278,7 +15563,6 @@ drum() { /* the drum is part of the music now */ },
       // ---- camp supplies
       case 'bandage': case 'kit': if (!e.one) wave('#f4f0e4', 150); for (const u of S) {
         if (e.one && u.id !== e.one) continue; sparkles(u, 3, '#ffffff', 1); add({ k: 'hexfx', x: u.x, y: u.y, r0: u.r + 16, r1: u.r + 3, life: 0.4, delay: dl(u), c: '#f4f0e4', sides: 4 }); } break;
-      case 'elixir': case 'purity': if (!e.one) wave('#c8a0ff', 150); for (const u of S) { if (e.one && u.id !== e.one) continue; for (let i = 0; i < 4; i++) add({ k: 'shock', x: u.x + (rnd() - 0.5) * u.r * 2, y: u.y - rnd() * 10, r0: 1, r1: 4 + rnd() * 3, life: 0.6, delay: rnd() * 0.5, c: i % 2 ? '#e0c8ff' : '#ffffff', w: 1.2 }); sparkles(u, e.one ? 4 : 2, '#e0c8ff'); } break;
       case 'contract': wave('#ffd75a', 150); for (let i = 0; i < 10; i++) add({ k: 'debris', x, y, vx: (rnd() - 0.5) * 160, vy: (rnd() - 0.5) * 120, h: 6, vh: 140 + rnd() * 100, life: 0.9, c: '#ffd75a', s: 2.6 }); break;
       case 'bounty': wave('#ff5a4a', 200); add({ k: 'rays', x, y: y - 200, r: 90, n: 8, life: 0.9, c: '#ff5a4a', spin: 1 }); add({ k: 'shock', x, y: y - 200, r0: 90, r1: 10, life: 0.8, c: '#ff5a4a', w: 4 }); break;
       default: wave(e.battle ? '#ffd080' : '#a8f0a0', e.battle ? 260 : 150);
@@ -16893,6 +17177,7 @@ drum() { /* the drum is part of the music now */ },
   function add(o) { o.sf = 1; o.delay = (o.delay || 0) + D; o.max = o.life; P.push(o); return o; }
   function plain(o) { o.delay = (o.delay || 0) + D; o.max = o.life; P.push(o); return o; }       // one of the renderer's own kinds
   function squad(R) { return R.game.sim.units.filter(function (u) { return u.team === 0 && !u.dead && !u.down; }); }
+  function healed(R, e) { const ids = e.ids; return squad(R).filter(function (u) { return !ids || ids.indexOf(u.id) >= 0; }); }       // those it was for
   function centre(us, R) {
     if (!us.length) { const a = R.game.sim.anchor; return { x: a.x, y: a.y }; }
     let x = 0, y = 0;
@@ -17010,6 +17295,34 @@ drum() { /* the drum is part of the music now */ },
         for (let k = 0; k < 4; k++) add({ k: 'sf_mote', x: u.x + (rnd() - 0.5) * u.r * 2.2, y: u.y - rnd() * u.r, vx: 0, vy: -12 - rnd() * 12, r: 1.4 + rnd(), c: '#bfe0ff', ph: rnd() * TAU, life: 1.8 + rnd(), delay: 0.3 + rnd() * 1.2 });
       });
     },
+    // the Holy Shrine (its three offers, poi.js holyAction), on each soldier it mends. Mend: rose light, and a cross of
+    // light rising over each as their wounds close
+    holy_mend: function (R, e) {
+      healed(R, e).forEach(function (u, i) {
+        const d = i * 0.07, top = u.y - (u.h || 0) - u.r;
+        add({ k: 'sf_glow', x: u.x, y: u.y - 8, r: u.r * 3, c: '255,160,140', a: 0.5, life: 1.3, delay: d });
+        add({ k: 'sf_wave', g: 1, x: u.x, y: u.y, r0: u.r * 0.6, r1: u.r * 2.6, c: '#ffb0a0', w: 2, life: 0.9, delay: d + 0.1 });
+        add({ k: 'sf_cross', x: u.x, y: top - 26, vy: -16, s: 7, c: '#ffe2d6', glow: '#ff7a6a', life: 1.4, delay: d + 0.15 });
+        for (let k = 0; k < 4; k++) add({ k: 'sf_mote', x: u.x + (rnd() - 0.5) * u.r * 2, y: u.y - rnd() * u.r, vx: (rnd() - 0.5) * 8, vy: -18 - rnd() * 24, r: 1.5 + rnd() * 1.2, c: '#ffc2b2', ph: rnd() * TAU, life: 1 + rnd() * 0.6, delay: d + 0.2 + rnd() * 0.4 });
+      });
+    },
+    // Cleanse: the dark is drawn up out of the afflicted as a violet smoke, and clear light washes down after it
+    holy_cleanse: function (R, e) {
+      healed(R, e).forEach(function (u, i) { dark(u, i * 0.1); clear(u, i * 0.1 + 0.35, '190,230,255', '#bfe6ff', '#e4f6ff'); });
+    },
+    // Restore, the full rite: the lamp's gold light fills the field, a halo comes down over every soldier it mends, the
+    // dark lifts out of the afflicted (e.dark), gold light washes down, and a cross of light rises from each
+    holy_restore: function (R, e) {
+      const us = healed(R, e), c = centre(us, R), dk = e.dark || [];
+      add({ k: 'sf_glow', x: c.x, y: c.y - 10, r: 330, c: '255,214,130', a: 0.3, life: 2.3, delay: 0.05 });
+      us.forEach(function (u, i) {
+        const d = 0.1 + i * 0.07, top = u.y - (u.h || 0) - u.r;       // (over the health bar, which is drawn 7 to 12 px over the head)
+        add({ k: 'sf_halo', x: u.x, y: top - 46, ty: top - 21, r: Math.max(7, u.r * 0.75), c: '#ffe6a0', life: 1.7, delay: d });
+        if (dk.indexOf(u.id) >= 0) dark(u, d + 0.1);
+        clear(u, d + 0.4, '255,226,150', '#ffd98a', '#fff0c0');
+        add({ k: 'sf_cross', x: u.x, y: top - 28, vy: -14, s: 7.5, c: '#fff4d8', glow: '#ffb03a', life: 1.4, delay: d + 0.75 });
+      });
+    },
     // gold comes home: a shower of coins over the squad, bouncing where they land
     payout: function (R, e) {
       const us = squad(R), c = centre(us, R), n = Math.max(10, Math.min(32, Math.round((e.amt || 60) / 12)));
@@ -17017,6 +17330,20 @@ drum() { /* the drum is part of the music now */ },
       add({ k: 'sf_glow', x: c.x, y: c.y, r: 210, c: '255,210,90', a: 0.28, life: 1.5, delay: 0.35 });
     },
   };
+
+  // an affliction leaving a soldier: violet smoke drawn up and out of them
+  function dark(u, d) {
+    for (let k = 0; k < 7; k++) add({ k: 'sf_wisp', x: u.x + (rnd() - 0.5) * u.r * 1.4, y: u.y - rnd() * u.r, vx: (rnd() - 0.5) * 12, vy: -42 - rnd() * 30, r: 3.5 + rnd() * 3, grow: 1.8,
+      c: k % 3 ? '58,18,88' : '140,70,210', a: 0.5, life: 0.9 + rnd() * 0.5, delay: d + rnd() * 0.2 });
+    for (let k = 0; k < 2; k++) plain({ k: 'tendril', x: u.x + (rnd() - 0.5) * u.r, y: u.y + 2, ang: -Math.PI / 2 + (rnd() - 0.5) * 1.2, len: u.r * (1.4 + rnd()), curl: (rnd() - 0.5) * 2.4, c: '#8a44e0', life: 0.7, delay: d + k * 0.1 });
+  }
+  // clear light washing down on a soldier: a shaft from above, a ring over the ground, and motes rising in it
+  function clear(u, d, rgb, ring, mote) {
+    add({ k: 'sf_beam', x: u.x, y: u.y + 2, w: u.r * 2.5, h: 330, c: rgb, life: 1.35, delay: d });
+    add({ k: 'sf_wave', g: 1, x: u.x, y: u.y, r0: u.r * 0.6, r1: u.r * 2.9, c: ring, w: 2.2, life: 1, delay: d + 0.1 });
+    for (let k = 0; k < 5; k++) add({ k: 'sf_mote', x: u.x + (rnd() - 0.5) * u.r * 2, y: u.y - rnd() * u.r, vx: (rnd() - 0.5) * 8, vy: -20 - rnd() * 30, r: 1.6 + rnd() * 1.3, c: mote, ph: rnd() * TAU, life: 1 + rnd() * 0.7, delay: d + 0.15 + rnd() * 0.4 });
+    plain({ k: 'sparkle', x: u.x, y: u.y - u.r - 8, vx: 0, vy: -18, s: 7, c: mote, life: 0.9, delay: d + 0.25 });
+  }
 
   function spawn(R, e) {
     const f = FX[e.k];
@@ -17126,6 +17453,19 @@ drum() { /* the drum is part of the music now */ },
           ctx.closePath(); ctx.fill();
         }
         ctx.globalAlpha = 1; break;
+      }
+      case 'sf_cross': {                   // a cross of light: it swells in over a soldier, rises slowly and fades
+        p.y += (p.vy || 0) * dt;
+        const env = Math.min(1, q / 0.18, f / 0.45), s = p.s * (0.6 + 0.4 * Math.min(1, q / 0.25)), w = s * 0.38;
+        ctx.save(); ctx.globalAlpha = env; ctx.globalCompositeOperation = 'lighter'; ctx.shadowColor = p.glow || p.c; ctx.shadowBlur = 12; ctx.fillStyle = p.c;
+        ctx.fillRect(p.x - w / 2, p.y - s, w, s * 2); ctx.fillRect(p.x - s * 0.7, p.y - s * 0.38 - w / 2, s * 1.4, w);
+        ctx.restore(); break;
+      }
+      case 'sf_halo': {                    // a ring of light that comes down over a soldier's head, shines and fades
+        const t = Math.min(1, q / 0.35), y = p.y + (p.ty - p.y) * (1 - (1 - t) * (1 - t)), env = Math.min(1, q * 5, f / 0.4);
+        ctx.save(); ctx.globalAlpha = env; ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = p.c; ctx.lineWidth = 2.4; ctx.shadowColor = p.c; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.ellipse(p.x, y, p.r, p.r * 0.32, 0, 0, TAU); ctx.stroke();
+        ctx.restore(); break;
       }
       case 'sf_spark': {                   // a bright chip of metal that flies and falls
         p.vy += 300 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.96;
@@ -17264,7 +17604,6 @@ drum() { /* the drum is part of the music now */ },
     noneed: 'No one needs it.',
     noneed1: 'No scars to mend.',
     noneed2: 'Not hurt.',
-    noneed3: 'No afflictions.',
     noheal: 'Cannot be healed.',
     active: 'Already in effect.',
     march: 'Only early on the open road.',
@@ -17294,7 +17633,9 @@ drum() { /* the drum is part of the music now */ },
   // a summons: what it is (which of the six kinds; its rarity is only its colour), its figures and its skills, and what it does
   function callSub(d) { return 'Summons &middot; ' + G.SUM_ROLE[d.sum].name; }
   function callCard(d) { return '<h4>' + d.name + '</h4><div class="k" style="color:' + TC(d.tier) + '">' + callSub(d) + '</div><div class="s">' + defStats(d, 1) + '</div>' + abilTags(d) + '<p>' + (d.adesc || d.desc) + '</p>'; }
-  function callTip(d) { return '<h4>' + ic(d, 34) + d.name + '</h4><div class="tsub" style="color:' + TC(d.tier) + '">' + callSub(d) + '</div><div class="cstat">' + defStats(d, 1) + '</div>' + abilTags(d) + '<div class="ta">' + (d.adesc || d.desc) + '</div>'; }
+  const CALL_USE = '<div class="ta"><em>In battle, click its slot or drag it onto the field. Departs when the battle ends.</em></div>';
+  // extra: the Sell button, when the token is picked at a stop
+  function callTip(d, extra) { return '<h4>' + ic(d, 34) + d.name + '</h4><div class="tsub" style="color:' + TC(d.tier) + '">' + callSub(d) + '</div>' + (extra ? '<div class="trow end">' + extra + '</div>' : '') + '<div class="cstat">' + defStats(d, 1) + '</div>' + abilTags(d) + '<div class="ta">' + (d.adesc || d.desc) + '</div>'; }
   // a spear, a halberd or another long arm strikes from behind the first rank: said on the soldier's card in the field and
   // on its card at a stop, in the same words
   const REACH_T = ['Long reach', 'strikes from behind the first rank'];
@@ -17544,7 +17885,11 @@ drum() { /* the drum is part of the music now */ },
         if (!(e.target.closest && e.target.closest('button'))) return;
         if (self.sac) { self.sacEnd(); if (self.g.state === 'poi') self.stopView(); }
       });
-      const sell = function (e) { const b = e.target.closest ? e.target.closest('[data-sell]') : null; if (b) { e.stopPropagation(); self.sellClick(+b.dataset.sell, b); } };
+      const sell = function (e) {      // a soldier's Sell, or a summons token's
+        const b = e.target.closest ? e.target.closest('[data-sell], [data-sellcall]') : null; if (!b) return;
+        e.stopPropagation();
+        if (b.dataset.sellcall !== undefined) self.sellCallClick(+b.dataset.sellcall, b); else self.sellClick(+b.dataset.sell, b);
+      };
       this.el.info.addEventListener('click', sell); this.el.tip.addEventListener('click', sell);
       this.el.roster.addEventListener('click', function (e) {
         const b = e.target.closest ? e.target.closest('[data-u]') : null;
@@ -17588,7 +17933,7 @@ drum() { /* the drum is part of the music now */ },
       const k = e.key.toLowerCase(), g = this.g;
       if (k === 'escape') {
         if (this.sac) { this.sacEnd(); if (g.state === 'poi') this.stopView(); return; }
-        if (this.modalOpen) this.closeModal(); else if (this.sel) this.select(null); else if (g.run && g.state !== 'menu' && g.state !== 'over') this.openPause();
+        if (this.modalOpen) this.closeModal(); else if (this.sel || this.callSel != null) this.select(null); else if (g.run && g.state !== 'menu' && g.state !== 'over') this.openPause();
         return;
       }
       if (!g.run || g.state === 'menu' || g.state === 'over') return;
@@ -17715,6 +18060,7 @@ drum() { /* the drum is part of the music now */ },
       const g = this.g, ui = this.R.ui, was = this.form;
       if (u && (!g.run || g.state === 'over' || g.state === 'menu')) u = null;
       this.sel = u || null; ui.sel = this.sel; ui.hover = null; ui.drag = null; this.held = null; this.selH = null; this.sellAsk = null;
+      if (this.callSel != null) { this.callSel = null; this.callSig = null; }      // and a summons token picked at a stop is let go
       const form = !!u && !noPause && !this.auto && this.canForm() && (g.state === 'march' || this.movable(u));
       this.form = form; ui.form = form && this.movable(u);      // no banner: the posts light up; a drop, Esc or a click anywhere else lets the soldier go
       if (g.state === 'poi') {
@@ -17739,6 +18085,27 @@ drum() { /* the drum is part of the music now */ },
       const ask = this.sellAsk === u.id;
       return '<button class="btn small sellb' + (ask ? ' danger' : '') + '" data-sell="' + u.id + '" title="' + (ask ? 'Click again to sell' : 'Sell this soldier') + '">' + (ask ? 'Sure?' : 'Sell') + coin(g.sellPrice(u)) + '</button>';
     }
+    // A summons token is sold the same way, at a stop, from its card (picked by a click on its slot): a click asks, a second sells
+    sellCallHtml(i) {
+      const g = this.g;
+      if (g.state !== 'poi' || this.auto || this.modalOpen || !g.run || !(g.run.calls || [])[i]) return '';
+      const ask = this.sellAsk === 'call:' + i;
+      return '<button class="btn small sellb' + (ask ? ' danger' : '') + '" data-sellcall="' + i + '" title="' + (ask ? 'Click again to sell' : 'Sell this summons') + '">' + (ask ? 'Sure?' : 'Sell') + coin(g.callSellPrice(i)) + '</button>';
+    }
+    sellCallClick(i, el) {
+      const g = this.g;
+      if (!this.sellCallHtml(i)) return;
+      if (this.sellAsk !== 'call:' + i) { this.sellAsk = 'call:' + i; A.play('ui_pick', 0); this.selH = null; this.renderSel(); if (this.pinKey) this.showTip(this.pinKey); return; }
+      this.sellAsk = null;
+      const rc = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null, got = g.callSellPrice(i);      // taken before the card goes
+      if (!g.sellCall(i)) return;
+      A.play('coin', 0);
+      if (rc && got > 0 && this.coinFly) this.coinFly(rc, this.purseEl(), this.coinsFor(got));      // the price, out of the button and into the purse
+      this.select(null); this.showTip(null);
+      g.save(); this.refreshOverlay();
+    }
+    // the card of a token picked at a stop, as its card shows anywhere, with Sell
+    callCard(i) { const id = (this.g.run.calls || [])[i], d = id && G.UNITS[id]; return d ? callTip(d, this.sellCallHtml(i)) + CALL_USE : ''; }
     sellClick(id, el) {
       const g = this.g, u = this.findUnit(id);
       if (!u || !this.sellHtml(u)) return;
@@ -17756,10 +18123,14 @@ drum() { /* the drum is part of the music now */ },
       let u = this.sel;
       if (u && ((u.dead && !u.down) || (u.team === 0 && !u.summon && g.run.roster.indexOf(u) < 0))) { this.select(null); return; }
       if (this.form && !this.canForm()) { this.form = false; ui.form = false; }
-      // under a finger one of your own shows its card beside the squad list, where a tap on its portrait shows it; only a foe has the card at the foot of the field
-      const pin = u && G.touch && u.team === 0 && !u.summon ? 'unit:' + u.id : null;
+      // a summons token picked at a stop (callSel: its slot), while it is still there and the column still stopped
+      let cs = this.callSel;
+      if (cs != null && (g.state !== 'poi' || !g.run || !(g.run.calls || [])[cs])) { cs = this.callSel = null; this.callSig = null; }
+      // under a finger one of your own shows its card beside the squad list, where a tap on its portrait shows it (a token
+      // picked, its card the same way); only a foe has the card at the foot of the field
+      const pin = u && G.touch && u.team === 0 && !u.summon ? 'unit:' + u.id : cs != null && G.touch ? 'call:' + cs : null;
       if (pin !== this.pinKey) { const old = this.pinKey; this.pinKey = pin; if (pin || this.tipKey === old) this.showTip(null); }
-      const h = u && !pin && !ui.drag ? unitTip(g, u, this.sellHtml(u)) : '';      // none while it is being dragged
+      const h = u && !pin && !ui.drag ? unitTip(g, u, this.sellHtml(u)) : cs != null && !pin ? this.callCard(cs) : '';      // none while a soldier is being dragged
       if (h !== this.selH) { this.selH = h; this.el.info.innerHTML = h; this.el.info.classList.toggle('hidden', !h); }
     }
 
@@ -17831,7 +18202,7 @@ drum() { /* the drum is part of the music now */ },
       if (kind === 'call') {        // the token in a summons slot, on its card in everything in effect (the slots themselves have no tooltip)
         const cid = g.run.calls && g.run.calls[+id], d = cid && G.UNITS[cid];
         if (!d) return '';
-        return callTip(d) + '<div class="ta"><em>In battle, click its slot or drag it onto the field. Departs when the battle ends.</em></div>';
+        return callTip(d, pinned ? this.sellCallHtml(+id) : '') + CALL_USE;
       }
       if (kind === 'meter') {
         const f = id.charAt(0) === 'f' ? (g.run.fallen || [])[+id.slice(1)] : null;
@@ -17871,7 +18242,7 @@ drum() { /* the drum is part of the music now */ },
         return '<h4>Blessings/Trainings</h4><div>All soldiers:</div><div>' + p.join('<br>') + '</div>';
       }
       if (kind === 'gold') {
-        const o = g.run[id]; if (!o) return '';
+        const o = id === 'debt' ? g.run.debt : (g.run.invests || []).find(function (x) { return 'invest:' + x.id === id; }); if (!o) return '';      // 'invest:3': one investment of several
         const n = Math.max(0, o.due - g.run.legsDone), when = n + (n === 1 ? ' road' : ' roads');
         return id === 'debt' ? '<h4>Debt</h4><div>' + o.amt + ' gold due in ' + when + '. Unpaid: all gold taken, and hunters.</div>' : '<h4>Investment</h4><div>Returns ' + o.amt + ' gold in ' + when + '.</div>';
       }
@@ -18037,13 +18408,14 @@ drum() { /* the drum is part of the music now */ },
     const r = this.g.closePanel();
     if (r === 'fight') { this.hideOverlay(); A.play('warn', 0); }
   };
-  // An offer still waiting at this stop that could still be taken: the camp's meal, drill or rest; a shrine's gift, a pact,
+  // An offer still waiting at this stop that could still be taken: the camp's meal, drill or rest; the Holy Shrine's mending; a shrine's gift, a pact,
   // an investment with the moneylender; the sanctuary's relic, then the soldier who would join. (Not wares, recruits or summons, and not
   // a loan: one who cannot invest and would not borrow marches on unasked.)
   P.offerLeft = function () {
     const g = this.g, p = g.state === 'poi' ? g.panels[0] : null;
     if (!p) return false;
     if (p.type === 'camp') return !p.used;
+    if (p.type === 'healer') return !p.used && G.HOLY.some(function (k) { return g.holyCan(p, k) === true; });
     if (p.type === 'event') return !p.done && G.freeEvent(p.ev) && g.eventInfo(p).choices.some(function (c) { return !c.dis && c.fx !== 'borrow'; });
     if (p.type === 'sanctuary') return !p.taken ? !!(p.relics && p.relics.length) : !!(p.sworn && p.sworn.length && !p.swornTaken && g.headcount() < g.cap);
     return false;
@@ -18158,7 +18530,7 @@ drum() { /* the drum is part of the music now */ },
       sect('egg', 'Summons', ['Sold at shrines, the altar and the moneylender.', 'In battle, click a token to call up its summons, or drag it onto the field.', 'It fights with your relics and boons, and <b>departs when the battle ends</b>.', 'If every soldier falls, the march goes on <b>while a summons stands</b>.', 'One slot at first, a second after the third lord, a third after the sixth.']) +
       sect('person', 'Posts', ['Out of battle, drag a soldier to a post. Drop on a soldier to swap.', 'In battle the ranks are locked.']) +
       sect('heart', 'Wounds', ['Health returns after a battle. ' + ii('drop') + '<b>Scars</b> cut max health until mended.', 'Struck down: rises after the battle, badly scarred.', 'Struck down at 60% scars (red edge): <b>dies</b>.', 'Mend at Holy Shrines, camps and sanctuaries, or with items.']) +
-      sect('coin', 'Stops', ['Wares and recruits hang at the sides; roads are the signs.', 'Click once to look, again to buy, hire or go.', 'Dots on a sign: danger. More danger, more gold.', 'Sell a soldier from its card.']) +
+      sect('coin', 'Stops', ['Wares and recruits hang at the sides; roads are the signs.', 'Click once to look, again to buy, hire or go.', 'Dots on a sign: danger. More danger, more gold.', 'Sell a soldier or a summons from its card.']) +
       sect('star', 'Growing', ['No levels: hire, and gather relics.', 'Every <b>lord</b> slain: +1 squad place (+2 for the 4th to 6th), and a soldier to fill one.', 'Each land\'s lord sends a rarer soldier.', 'Pacts and wagers: pay now, gain later.']) +
       sect('swords', 'Boosts', [ii('swords') + '<b>Attack damage</b>: attacks and weapon abilities.', ii('spark') + '<b>Spell power</b>: spells and heals. Plain <b>damage</b>: everything.', ii('bolt') + '<b>Attack speed</b>: attacks only, not abilities.', 'Crits and life steal: never spells. Ranged hits steal half.', 'Cards tag each ability ' + ii('swords') + 'or ' + ii('spark') + 'by what it uses.']) +
       sect('scroll', 'Controls', ['<kbd>Space</kbd> pause &middot; <kbd>S</kbd> slower &middot; <kbd>F</kbd> faster', '<kbd>Tab</kbd> status &middot; <kbd>D</kbd> metrics &middot; <kbd>M</kbd> mute &middot; <kbd>Esc</kbd> menu', 'Click any unit to see all about it.', 'Its card: ' + key + '.']) +
@@ -18440,10 +18812,19 @@ drum() { /* the drum is part of the music now */ },
         sim.emit({ t: 'stopfx', k: 'bless', tint: c.tint, delay: 1.1 }); A.play('st_bless', 0, { at: 1.1 });
         break;
       case 'bless': sim.emit({ t: 'stopfx', k: 'bless', tint: c.tint }); A.play('st_bless', 0); break;
-      case 'invest': this.coinFly(purse, this.fxEl('gold:invest'), 9); this.flyFx(mr, 'gold:invest', 'coin', c.col); A.play('st_invest', 0); break;
+      case 'invest': {                                              // into the picture of the investment just made
+        const l = this.g.run.invests, k = l.length ? 'gold:invest:' + l[l.length - 1].id : null;
+        this.coinFly(purse, this.fxEl(k), 9); this.flyFx(mr, k, 'coin', c.col); A.play('st_invest', 0); break;
+      }
       case 'borrow': if (rc) this.coinFly(rc, purse, 9, true); this.flyFx(mr, 'gold:debt', 'coin', c.col); A.play('st_borrow', 0); break;
       default: A.play('ui_pick', 0);
     }
+  };
+  // one of the Holy Shrine's offers taken: the light comes down on every soldier it mends (stopfx.js), and the tithe for
+  // the full rite goes out of the purse into its card (its sound is played as it is taken: st_mend, st_cleanse, st_restore)
+  P.holyFx = function (k, ids, dark, rc, cost) {
+    if (k === 'restore') this.payFx(rc, cost);
+    this.g.sim.emit({ t: 'stopfx', k: 'holy_' + k, ids: ids, dark: dark });
   };
   // gold that comes home (an investment returns, the vault opens): coins out of its picture into the purse, and down on the squad
   P.payoutFx = function (o) {
@@ -18664,8 +19045,8 @@ drum() { /* the drum is part of the music now */ },
     if (g.state !== 'poi' || !run) return;
     // everything an option does, on its button: what is gained, what it costs in blood, what it costs in gold
     // what a choice gives, then what it costs; or (later: a pact) the cost first, and what comes of it after
-    const fx = function (good, bad, cost, later) {
-      const gd = good ? '<span class="pos">' + line(good) + '</span>' : '', bd = bad ? '<span class="neg">' + line(bad) + '</span>' : '';
+    const fx = function (good, bad, cost, later) {      // (good: one line, or several)
+      const gd = good ? [].concat(good).map(function (t) { return '<span class="pos">' + line(t) + '</span>'; }).join('') : '', bd = bad ? '<span class="neg">' + line(bad) + '</span>' : '';
       return (later ? bd + gd : gd + bd) + (cost ? '<span class="neg">' + price(cost, run.gold >= cost) + '</span>' : '');
     };
     if (g.syncRoads()) g.save();
@@ -18750,6 +19131,27 @@ drum() { /* the drum is part of the music now */ },
           camp('drill', 'bolt', 'Drill', 'Drill until the arms ache.', 'st_drill');
           camp('meditate', 'hourglass', 'Meditate', 'Still the mind by the embers.', 'st_meditate');
         }
+      } else if (p.type === 'healer') {
+        // the Holy Shrine: one of three kindnesses from the Sisters of the Lamp, two free and one for gold (poi.js holyAction),
+        // each picture in a ring of lamplight
+        if (!p.used) {
+          okind = 'holy';
+          const rc0 = g.restoreCost(), NONE = { mend: 'No scars to mend.', cleanse: 'No afflictions to lift.', restore: 'Nothing to mend.' };
+          const holy = function (k, name, text, good, cost) {
+            const r = g.holyCan(p, k), pic = G.OfferArt ? G.OfferArt.img('holy_' + k, 46) : gl('cross', '#ffd0c8');
+            opts += fb('holy' + k, 'act', act('<span class="hl">' + pic + '</span>', name, fx(good, '', cost)), {
+              pop: '<h4>' + name + '</h4><p>' + text + '</p>', go: k, cost: cost, why: r === 'none' ? NONE[k] : r === 'gold' ? 'Not enough gold.' : '', dim: r !== true, one: 1,
+              act: function (el) {
+                const rc = el ? el.getBoundingClientRect() : null, ids = function (l) { return l.map(function (u) { return u.id; }); };
+                const who = ids(g.holyWho(k)), dark = ids(g.holyWho('cleanse'));
+                if (self.did(g.holyAction(p, k), 'st_' + k)) { self.stopSel = null; self.holyFx(k, who, dark, rc, cost); }
+              },
+            });
+          };
+          holy('mend', 'Mend', 'The Sisters bind your wounds, and ask nothing.', G.icon('drop', 'ii') + 'All -' + Math.round(G.HOLY_MEND * 100) + '% scars');
+          holy('cleanse', 'Cleanse', 'Prayers by lamplight, until every mark fades.', G.icon('broken', 'ii') + 'All afflictions lifted');
+          holy('restore', 'Restore', 'The full rite, for a tithe to the shrine.', [G.icon('drop', 'ii') + 'All scars mended', G.icon('broken', 'ii') + 'All afflictions lifted'], rc0);
+        }
       } else if (p.type === 'event') {
         const info = g.eventInfo(p), free = G.freeEvent(p.ev);
         title = info.title; sub = '';
@@ -18758,7 +19160,7 @@ drum() { /* the drum is part of the music now */ },
         if (!p.done && free) {
           okind = p.ev === 'altar' ? 'pact' : p.ev === 'moneylender' ? 'lender' : 'shrine';
           info.choices.forEach(function (c, i) {
-            const can = !c.dis, pic = c.relic && ia ? ia.relicImg(c.relic, 46) : gl(c.pic || 'star', c.col || '#e9d5ff');
+            const can = !c.dis, pic = c.relic && ia ? ia.relicImg(c.relic, 46) : c.art && G.OfferArt && G.OfferArt.has(c.art) ? G.OfferArt.img(c.art, 46) : gl(c.pic || 'star', c.col || '#e9d5ff');
             opts += fb('ev' + i, 'act', act(pic, esc(c.label), fx(c.sub, c.bad, c.cost, c.later)), {
               pop: '<h4>' + esc(c.label) + '</h4><p>' + c.hint + '</p>' + (c.pick ? '' : '<div class="s">Choose one.</div>'), go: c.pick ? 'choose a soldier' : 'choose', why: c.dis || '', dim: !can, one: 1,
               act: function (el) {
@@ -18873,7 +19275,7 @@ drum() { /* the drum is part of the music now */ },
     }
     const notes = [];
     if (run.debt) notes.push('<span class="bad">Debt: ' + run.debt.amt + ' gold due in ' + Math.max(0, run.debt.due - run.legsDone) + ' roads</span>');
-    if (run.invest) notes.push('<span class="good">Investment: ' + run.invest.amt + ' gold in ' + Math.max(0, run.invest.due - run.legsDone) + ' roads</span>');
+    for (const o of run.invests) notes.push('<span class="good">Investment: ' + o.amt + ' gold in ' + Math.max(0, o.due - run.legsDone) + ' roads</span>');
 
     // who can be hired down the left side, what is for sale down the right, the roads and any choice at the top
     let h = muster ? '<div class="scol left">' + muster + '</div>' : callW ? '<div class="scol left"><div class="swares call">' + callW + '</div></div>' : '';
@@ -18913,7 +19315,7 @@ drum() { /* the drum is part of the music now */ },
       },
       // a fresh look, paid for: the coins go into the button
       reroll: function (i, el) { const r = el ? el.getBoundingClientRect() : null, c = m ? g.rerollCost(m) : 0; if (self.did(g.reroll(m), 'ui_reroll')) { self.payFx(r, c); self.stopSel = null; self.stopView(); const q = self.el.overlay.querySelectorAll('.ware.unit'); for (let i = 0; i < q.length; i++) q[i].classList.add('in'); } },
-      rerollshop: function (i, el) { const r = el ? el.getBoundingClientRect() : null, c = p && p.cons ? g.shopRerollCost(p) : 0; if (self.did(g.rerollShop(p), 'ui_reroll')) { self.payFx(r, c); self.stopSel = null; self.stopView(); const q = self.el.overlay.querySelectorAll('.swares:not(.relic):not(.hire) .ware'); for (let i = 0; i < q.length; i++) q[i].classList.add('in'); } },
+      rerollshop: function (i, el) { const r = el ? el.getBoundingClientRect() : null, c = p && p.cons ? g.shopRerollCost(p) : 0; if (self.did(g.rerollShop(p), 'ui_reroll')) { self.payFx(r, c); self.stopSel = null; self.stopView(); const q = self.el.overlay.querySelectorAll('.swares:not(.relic):not(.hire):not(.call) .ware'); for (let i = 0; i < q.length; i++) q[i].classList.add('in'); } },      // only the new wares come in: not the relics, recruits or summons tokens, which stay as they were
       go: function () { self.stopSel = null; self.leave(); },
     };
     this.placeStop();
@@ -19216,8 +19618,8 @@ drum() { /* the drum is part of the music now */ },
   P.renderCalls = function () {
     const g = this.g, run = g.run, box = this.el.sums;
     if (!run || !box) return;
-    const calls = run.calls || [], open = g.callSlots(), live = !g.callBlock();
-    const sig = open + ':' + (live ? 1 : 0) + ':' + calls.join(',');
+    const calls = run.calls || [], open = g.callSlots(), live = !g.callBlock(), sel = this.callSel;
+    const sig = open + ':' + (live ? 1 : 0) + ':' + calls.join(',') + ':' + (sel == null ? '' : sel);
     if (sig === this.callSig) return;
     this.callSig = sig;
     let h = '';
@@ -19226,7 +19628,7 @@ drum() { /* the drum is part of the music now */ },
       if (i >= open) { const n = i === 1 ? 3 : 6; h += '<div class="cs lock">' + G.icon('crown', 'cico') + '<b>' + n + '</b></div>'; continue; }
       if (!d) { h += '<div class="cs none"></div>'; continue; }
       const f = H.face(id, 52);
-      h += '<div class="cs full' + (live ? ' live' : '') + '" data-slot="' + i + '" style="--tc:' + H.TC(d.tier) + '">' + (f ? '<img alt="" src="' + f + '">' : '<i style="background:' + d.color + '"></i>') + '</div>';
+      h += '<div class="cs full' + (live ? ' live' : '') + (i === sel ? ' sel' : '') + '" data-slot="' + i + '" style="--tc:' + H.TC(d.tier) + '">' + (f ? '<img alt="" src="' + f + '">' : '<i style="background:' + d.color + '"></i>') + '</div>';
     }
     box.innerHTML = h;
     if (!this.callBound) this.bindCalls();
@@ -19268,10 +19670,19 @@ drum() { /* the drum is part of the music now */ },
       if (!d) return;
       const was = d, p = was.moved ? onField(e) : null;
       drop();
-      if (!was.moved) self.callUp(was.slot);
+      if (!was.moved) { if (self.g.state === 'poi') self.pickCall(was.slot); else self.callUp(was.slot); }      // at a stop: picked, to be looked at or sold
       else if (p) self.callUp(was.slot, p.x, p.y);
     });
     box.addEventListener('pointercancel', drop);
+  };
+  // at a stop a click on a token picks it: its card, with Sell, shows where a picked soldier's does; a second click lets it go
+  P.pickCall = function (i) {
+    const was = this.callSel;
+    this.select(null);                // whoever was picked is let go, a soldier or a token
+    if (was === i) return;
+    this.callSel = i; this.callSig = null;
+    A.play('ui_pick', 0);
+    this.renderCalls(); this.selH = null; this.renderSel();
   };
   P.callUp = function (i, x, y) {
     const r = this.g.callUp(i, x, y);
@@ -19360,7 +19771,7 @@ drum() { /* the drum is part of the music now */ },
     if (m.comet > 0) it.push(['mod:comet', ic('star'), m.comet, 'bad']);
     if (m.escort > 0) it.push(['mod:escort', ic('person'), '', 'stage']);
     if (run.debt) it.push(['gold:debt', ic('coin'), Math.max(0, run.debt.due - run.legsDone), 'bad']);
-    if (run.invest) it.push(['gold:invest', ic('coin'), Math.max(0, run.invest.due - run.legsDone), 'stage']);
+    for (const o of run.invests) it.push(['gold:invest:' + o.id, ic('coin'), Math.max(0, o.due - run.legsDone), 'stage']);     // each investment, its roads to go
     const b = run.bless || {};
     if (G.BLESS.some(function (x) { return b[x.k]; })) it.push(['bless:all', G.icon('star', '', G.ICON_TINT.star), '', '']);     // shrine blessings and camp drills, for good
     for (const r of run.relics) { const d = G.RELICS[r.id], left = d.timer > 0 && r.c < d.timer ? d.timer - r.c : 0; it.push(['relic:' + r.id, ia.relicIcon(r.id, 44, G.pactDone(r)), left || '', left ? 'bad' : '']); }
@@ -19404,7 +19815,7 @@ drum() { /* the drum is part of the music now */ },
     if (m.ambush > 0) add('soon', 'mod:ambush', 'bad', glyph('swords', '#ff9a80'), 'Hunted', 'More warbands, led by champions', stg(m.ambush));
     if (m.comet > 0) add('soon', 'mod:comet', 'ev', glyph('star'), 'The Comet', '+20% enemies, +50% gold', stg(m.comet));
     if (run.debt) add('soon', 'gold:debt', 'bad', glyph('coin'), 'Debt', run.debt.amt + ' gold due. Unpaid: all gold taken, and hunters', stg(Math.max(0, run.debt.due - run.legsDone)));
-    if (run.invest) add('soon', 'gold:invest', 'good', glyph('coin'), 'Investment', 'Returns ' + run.invest.amt + ' gold', stg(Math.max(0, run.invest.due - run.legsDone)));
+    for (const o of run.invests) add('soon', 'gold:invest:' + o.id, 'good', glyph('coin'), 'Investment', 'Returns ' + o.amt + ' gold', stg(Math.max(0, o.due - run.legsDone)));
     // for good: blessings, then every relic (a pact under its burden counts against you until it pays), the wagers apart
     for (const x of G.BLESS) if (b[x.k]) add('bless', 'bless:all', 'good', glyph(x.ico), G.blessText(x.k, b[x.k]), 'All soldiers');
     for (const r of run.relics) {

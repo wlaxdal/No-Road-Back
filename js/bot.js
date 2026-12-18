@@ -79,13 +79,10 @@
     mendUp() {
       const ro = this.g.run.roster;
       if (!ro.length) return false;
-      let worst = 0, sum = 0, affl = 0, sick = 0;
-      for (const u of ro) { if (u.scar > worst) worst = u.scar; sum += u.scar; affl += u.affl.length; if (u.affl.length) sick++; }
+      let worst = 0, sum = 0;
+      for (const u of ro) { if (u.scar > worst) worst = u.scar; sum += u.scar; }
       if (sum / ro.length >= 0.14 && this.use('kit')) return true;     // the kit mends everyone fully: a bandage first would be wasted
       if (worst >= (this.skill >= 2 ? 0.22 : 0.28) && this.use('bandage')) return true;
-      if (sick >= 2 && this.use('purity')) return true;     // the scroll cures everyone of everything: worth it from two afflicted soldiers
-      if (affl >= 1 && this.use('elixir')) return true;
-      if (affl >= 2 && this.use('purity')) return true;     // one soldier with several, and no elixir to hand
       return false;
     }
     lull() {
@@ -196,6 +193,7 @@
         case 'recruit': this.recruit(p); break;
         case 'merchant': this.merchant(p); break;
         case 'healer': {
+          this.holy(p);
           this.shop(p);
           break;
         }
@@ -208,6 +206,17 @@
         }
         case 'event': this.event(p); this.shop(p); break;
       }
+    }
+    // the Holy Shrine's one kindness: the full rite when it is worth its tithe and gold allows, else lift the afflictions, else mend
+    holy(p) {
+      const g = this.g, run = g.run;
+      if (p.used) return;
+      const sc = this.avgScar(), affl = run.roster.some(u => u.affl.length > 0), keep = this.skill ? 60 : 0;
+      let k = null;
+      if ((affl && sc > 0.08 || sc > 0.2) && run.gold >= g.restoreCost() + keep && g.holyCan(p, 'restore') === true) k = 'restore';
+      else if (affl) k = 'cleanse';
+      else k = 'mend';
+      if (g.holyCan(p, k) === true) g.holyAction(p, k);
     }
     recruit(p) {
       const g = this.g, run = g.run;
@@ -274,7 +283,7 @@
         if (/collectors/.test(h)) s -= 0.6;
         if (/scarred|\+\d+% scars|hurt|maimed|hexed|fall ill/.test(h) && !healthy) s -= 0.8;
         if (p.ev === 'altar') s += healthy && run.legsDone < 22 ? 0.3 : -1;
-        if (/until cured/.test(h)) s -= run.cons.elixir || run.cons.purity ? 0.1 : healthy ? 0.4 : 0.9;     // the War Shrine's afflictions
+        if (/until cured/.test(h)) s -= healthy ? 0.4 : 0.9;     // the War Shrine's afflictions (the Holy Shrine lifts them, for free)
         if (s > bs) { bs = s; pick = i; }
       });
       if (pick >= 0) g.eventChoose(p, pick);
@@ -285,7 +294,7 @@
       const sc = this.avgScar(), full = g.headcount() / g.cap;
       const grave = run.roster.filter(u => u.scar >= 0.3).length;
       const shop = run.gold > 250 ? 1.2 : 0;        // gold to spare: the two stops that sell relics
-      const want = { recruit: full < 0.9 ? 3 : (run.gold > 150 ? 2 : 0.6), merchant: full < 0.9 ? 3 : run.gold > 110 ? 2 : 0.6, healer: (sc > 0.2 ? 3.5 : sc > 0.1 ? 1.5 : 0.2) + grave * 0.8, camp: (sc > 0.15 ? 3 : 1.6) + grave * 0.5, 
+      const want = { recruit: full < 0.9 ? 3 : (run.gold > 150 ? 2 : 0.6), merchant: full < 0.9 ? 3 : run.gold > 110 ? 2 : 0.6, healer: (sc > 0.2 ? 3.5 : sc > 0.1 ? 1.5 : 0.2) + grave * 0.8 + (run.roster.some(u => u.affl.length > 0) ? 1.5 : 0), camp: (sc > 0.15 ? 3 : 1.6) + grave * 0.5, 
         shrine: 1.6, event: 1.4, altar: 1.2 + shop, moneylender: 1 + shop };
       let bi = 0, bs = -1e9;
       roads.forEach((r, i) => {

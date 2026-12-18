@@ -146,8 +146,8 @@
   P.renderCalls = function () {
     const g = this.g, run = g.run, box = this.el.sums;
     if (!run || !box) return;
-    const calls = run.calls || [], open = g.callSlots(), live = !g.callBlock();
-    const sig = open + ':' + (live ? 1 : 0) + ':' + calls.join(',');
+    const calls = run.calls || [], open = g.callSlots(), live = !g.callBlock(), sel = this.callSel;
+    const sig = open + ':' + (live ? 1 : 0) + ':' + calls.join(',') + ':' + (sel == null ? '' : sel);
     if (sig === this.callSig) return;
     this.callSig = sig;
     let h = '';
@@ -156,7 +156,7 @@
       if (i >= open) { const n = i === 1 ? 3 : 6; h += '<div class="cs lock">' + G.icon('crown', 'cico') + '<b>' + n + '</b></div>'; continue; }
       if (!d) { h += '<div class="cs none"></div>'; continue; }
       const f = H.face(id, 52);
-      h += '<div class="cs full' + (live ? ' live' : '') + '" data-slot="' + i + '" style="--tc:' + H.TC(d.tier) + '">' + (f ? '<img alt="" src="' + f + '">' : '<i style="background:' + d.color + '"></i>') + '</div>';
+      h += '<div class="cs full' + (live ? ' live' : '') + (i === sel ? ' sel' : '') + '" data-slot="' + i + '" style="--tc:' + H.TC(d.tier) + '">' + (f ? '<img alt="" src="' + f + '">' : '<i style="background:' + d.color + '"></i>') + '</div>';
     }
     box.innerHTML = h;
     if (!this.callBound) this.bindCalls();
@@ -198,10 +198,19 @@
       if (!d) return;
       const was = d, p = was.moved ? onField(e) : null;
       drop();
-      if (!was.moved) self.callUp(was.slot);
+      if (!was.moved) { if (self.g.state === 'poi') self.pickCall(was.slot); else self.callUp(was.slot); }      // at a stop: picked, to be looked at or sold
       else if (p) self.callUp(was.slot, p.x, p.y);
     });
     box.addEventListener('pointercancel', drop);
+  };
+  // at a stop a click on a token picks it: its card, with Sell, shows where a picked soldier's does; a second click lets it go
+  P.pickCall = function (i) {
+    const was = this.callSel;
+    this.select(null);                // whoever was picked is let go, a soldier or a token
+    if (was === i) return;
+    this.callSel = i; this.callSig = null;
+    A.play('ui_pick', 0);
+    this.renderCalls(); this.selH = null; this.renderSel();
   };
   P.callUp = function (i, x, y) {
     const r = this.g.callUp(i, x, y);
@@ -290,7 +299,7 @@
     if (m.comet > 0) it.push(['mod:comet', ic('star'), m.comet, 'bad']);
     if (m.escort > 0) it.push(['mod:escort', ic('person'), '', 'stage']);
     if (run.debt) it.push(['gold:debt', ic('coin'), Math.max(0, run.debt.due - run.legsDone), 'bad']);
-    if (run.invest) it.push(['gold:invest', ic('coin'), Math.max(0, run.invest.due - run.legsDone), 'stage']);
+    for (const o of run.invests) it.push(['gold:invest:' + o.id, ic('coin'), Math.max(0, o.due - run.legsDone), 'stage']);     // each investment, its roads to go
     const b = run.bless || {};
     if (G.BLESS.some(function (x) { return b[x.k]; })) it.push(['bless:all', G.icon('star', '', G.ICON_TINT.star), '', '']);     // shrine blessings and camp drills, for good
     for (const r of run.relics) { const d = G.RELICS[r.id], left = d.timer > 0 && r.c < d.timer ? d.timer - r.c : 0; it.push(['relic:' + r.id, ia.relicIcon(r.id, 44, G.pactDone(r)), left || '', left ? 'bad' : '']); }
@@ -334,7 +343,7 @@
     if (m.ambush > 0) add('soon', 'mod:ambush', 'bad', glyph('swords', '#ff9a80'), 'Hunted', 'More warbands, led by champions', stg(m.ambush));
     if (m.comet > 0) add('soon', 'mod:comet', 'ev', glyph('star'), 'The Comet', '+20% enemies, +50% gold', stg(m.comet));
     if (run.debt) add('soon', 'gold:debt', 'bad', glyph('coin'), 'Debt', run.debt.amt + ' gold due. Unpaid: all gold taken, and hunters', stg(Math.max(0, run.debt.due - run.legsDone)));
-    if (run.invest) add('soon', 'gold:invest', 'good', glyph('coin'), 'Investment', 'Returns ' + run.invest.amt + ' gold', stg(Math.max(0, run.invest.due - run.legsDone)));
+    for (const o of run.invests) add('soon', 'gold:invest:' + o.id, 'good', glyph('coin'), 'Investment', 'Returns ' + o.amt + ' gold', stg(Math.max(0, o.due - run.legsDone)));
     // for good: blessings, then every relic (a pact under its burden counts against you until it pays), the wagers apart
     for (const x of G.BLESS) if (b[x.k]) add('bless', 'bless:all', 'good', glyph(x.ico), G.blessText(x.k, b[x.k]), 'All soldiers');
     for (const r of run.relics) {

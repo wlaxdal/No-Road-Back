@@ -35,13 +35,14 @@
     const r = this.g.closePanel();
     if (r === 'fight') { this.hideOverlay(); A.play('warn', 0); }
   };
-  // An offer still waiting at this stop that could still be taken: the camp's meal, drill or rest; a shrine's gift, a pact,
+  // An offer still waiting at this stop that could still be taken: the camp's meal, drill or rest; the Holy Shrine's mending; a shrine's gift, a pact,
   // an investment with the moneylender; the sanctuary's relic, then the soldier who would join. (Not wares, recruits or summons, and not
   // a loan: one who cannot invest and would not borrow marches on unasked.)
   P.offerLeft = function () {
     const g = this.g, p = g.state === 'poi' ? g.panels[0] : null;
     if (!p) return false;
     if (p.type === 'camp') return !p.used;
+    if (p.type === 'healer') return !p.used && G.HOLY.some(function (k) { return g.holyCan(p, k) === true; });
     if (p.type === 'event') return !p.done && G.freeEvent(p.ev) && g.eventInfo(p).choices.some(function (c) { return !c.dis && c.fx !== 'borrow'; });
     if (p.type === 'sanctuary') return !p.taken ? !!(p.relics && p.relics.length) : !!(p.sworn && p.sworn.length && !p.swornTaken && g.headcount() < g.cap);
     return false;
@@ -156,7 +157,7 @@
       sect('egg', 'Summons', ['Sold at shrines, the altar and the moneylender.', 'In battle, click a token to call up its summons, or drag it onto the field.', 'It fights with your relics and boons, and <b>departs when the battle ends</b>.', 'If every soldier falls, the march goes on <b>while a summons stands</b>.', 'One slot at first, a second after the third lord, a third after the sixth.']) +
       sect('person', 'Posts', ['Out of battle, drag a soldier to a post. Drop on a soldier to swap.', 'In battle the ranks are locked.']) +
       sect('heart', 'Wounds', ['Health returns after a battle. ' + ii('drop') + '<b>Scars</b> cut max health until mended.', 'Struck down: rises after the battle, badly scarred.', 'Struck down at 60% scars (red edge): <b>dies</b>.', 'Mend at Holy Shrines, camps and sanctuaries, or with items.']) +
-      sect('coin', 'Stops', ['Wares and recruits hang at the sides; roads are the signs.', 'Click once to look, again to buy, hire or go.', 'Dots on a sign: danger. More danger, more gold.', 'Sell a soldier from its card.']) +
+      sect('coin', 'Stops', ['Wares and recruits hang at the sides; roads are the signs.', 'Click once to look, again to buy, hire or go.', 'Dots on a sign: danger. More danger, more gold.', 'Sell a soldier or a summons from its card.']) +
       sect('star', 'Growing', ['No levels: hire, and gather relics.', 'Every <b>lord</b> slain: +1 squad place (+2 for the 4th to 6th), and a soldier to fill one.', 'Each land\'s lord sends a rarer soldier.', 'Pacts and wagers: pay now, gain later.']) +
       sect('swords', 'Boosts', [ii('swords') + '<b>Attack damage</b>: attacks and weapon abilities.', ii('spark') + '<b>Spell power</b>: spells and heals. Plain <b>damage</b>: everything.', ii('bolt') + '<b>Attack speed</b>: attacks only, not abilities.', 'Crits and life steal: never spells. Ranged hits steal half.', 'Cards tag each ability ' + ii('swords') + 'or ' + ii('spark') + 'by what it uses.']) +
       sect('scroll', 'Controls', ['<kbd>Space</kbd> pause &middot; <kbd>S</kbd> slower &middot; <kbd>F</kbd> faster', '<kbd>Tab</kbd> status &middot; <kbd>D</kbd> metrics &middot; <kbd>M</kbd> mute &middot; <kbd>Esc</kbd> menu', 'Click any unit to see all about it.', 'Its card: ' + key + '.']) +

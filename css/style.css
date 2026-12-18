@@ -152,6 +152,7 @@ b { font-weight: 700; }
 .cs.lock { background: rgba(0, 0, 0, .3); border: 1px solid rgba(0, 0, 0, .5); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .45); color: var(--mute); }
 .cs.lock .cico { width: 14px; height: 14px; opacity: .5; } .cs.lock b { font: 700 14px/1 var(--serif); opacity: .6; }      /* shut: the lords to slay first */
 .cs.lift { opacity: .3; }
+.cs.full.sel { border-color: var(--gold); box-shadow: inset 0 0 12px rgba(0, 0, 0, .55), 0 0 0 1px var(--gold), 0 0 10px rgba(244, 200, 83, .55); filter: brightness(1.15); }     /* picked at a stop, its card up */
 #tip .cstat .ds { display: inline-flex; align-items: center; margin-right: 9px; white-space: nowrap; } #tip .cstat .ds .ii { color: #ecd08e; margin-right: 3px; }
 .sc.sac { border-color: #e0402e; box-shadow: 0 0 0 1px #e0402e, 0 0 12px rgba(224, 64, 46, .75); animation: sacglow .9s ease-in-out infinite alternate; cursor: pointer; }     /* who could be given at the shrine */
 @keyframes sacglow { from { filter: brightness(1); } to { filter: brightness(1.4) saturate(1.3); } }
@@ -489,6 +490,28 @@ b { font-weight: 700; }
   0% { opacity: 0; transform: translateY(-76px) scale(.94); filter: brightness(2.6) saturate(0) blur(3px); }
   65% { opacity: 1; transform: translateY(3px); filter: brightness(1.3) saturate(.7) blur(0); }
   100% { opacity: 1; transform: none; filter: none; } }
+/* the Holy Shrine: lit one by one as if a lamp were carried past them, they breathe a slow warm light with a rose edge,
+   and each picture sits in a ring of lamplight with soft rays turning behind it */
+.sopts.o-holy { --an: o-lamp; --ad: 1.25s; --ae: cubic-bezier(.25, .7, .3, 1); --a0: .3s; --as: .3s; --amp: 4px; --bt: 5s; --oc: rgba(255, 236, 190, .85); --gn: o-breathe; --gt: 3.8s; --gf: ease-in-out; }
+.sopts.o-holy .fb.act::after { box-shadow: 0 0 0 1px rgba(255, 240, 205, .85), 0 0 18px 3px var(--oc), 0 0 6px 1px rgba(255, 128, 120, .5); }
+@keyframes o-lamp {
+  0% { opacity: 0; transform: translateY(14px) scale(.95); filter: brightness(.15) sepia(1) blur(2px); }
+  40% { opacity: 1; transform: translateY(-4px) scale(1.01); filter: brightness(2) sepia(.5) saturate(1.2) blur(0); }
+  70% { transform: translateY(1px); filter: brightness(1.15) sepia(.12); }
+  100% { opacity: 1; transform: none; filter: none; } }
+@keyframes o-breathe { 0%, 100% { opacity: .16; } 45% { opacity: .82; } 60% { opacity: .7; } }
+.fb.act .hl { position: relative; flex: none; display: flex; border-radius: 50%; }
+.fb.act .hl::before { content: ''; position: absolute; inset: -9px; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(rgba(255, 236, 180, .5) 0 5deg, transparent 5deg 30deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 62%, #000 70%, transparent 100%); mask: radial-gradient(closest-side, transparent 62%, #000 70%, transparent 100%);
+  animation: o-turn 24s linear infinite; }
+.fb.act .hl::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 232, 170, 0) 70%, rgba(255, 232, 170, .42) 84%, rgba(255, 232, 170, 0) 100%);
+  animation: o-halo 3.8s ease-in-out infinite; animation-delay: calc((var(--ph, 0) + var(--i, 0) * .3) * -1s); }
+.fb.act .hl img { position: relative; }
+.sopts:has(.fb.act.on) .fb.act:not(.on) .hl::before, .sopts:has(.fb.act.on) .fb.act:not(.on) .hl::after, .fb.act.dim .hl::before, .fb.act.dim .hl::after { animation: none; opacity: 0; }
+@keyframes o-turn { to { rotate: 1turn; } }
+@keyframes o-halo { 0%, 100% { opacity: .35; scale: .97; } 45% { opacity: 1; scale: 1.04; } }
 /* after a lord's fall, soldiers sworn to your banner: they stride up out of the ground one by one, in a flare of gold */
 .sopts.o-sworn { --an: o-muster; --ad: 1.15s; --ae: cubic-bezier(.2, .8, .3, 1); --a0: .5s; --as: .2s; --amp: 5px; --bt: 4.2s; --oc: rgba(255, 196, 92, .9); --gt: 2.4s; }
 .sopts.o-sworn .fb.act .gl, .sopts.o-sworn .fb.act .ah > .iic { filter: drop-shadow(0 0 6px rgba(255, 200, 100, .45)); }
@@ -499,7 +522,7 @@ b { font-weight: 700; }
   72% { transform: translateY(-4px); filter: brightness(1.12); }
   100% { opacity: 1; transform: none; filter: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .sopts .fb.act, .sopts .fb.act::before, .sopts .fb.act::after, .sopts .fb.act .gl::before, .sopts .fb.act .gl::after { animation: none !important; }
+  .sopts .fb.act, .sopts .fb.act::before, .sopts .fb.act::after, .sopts .fb.act .gl::before, .sopts .fb.act .gl::after, .fb.act .hl::before, .fb.act .hl::after { animation: none !important; }
   .sopts .fb.act::after { opacity: .4; }
 }
 /* a plain answer: a ribbon */
@@ -805,6 +828,7 @@ h3.ih { display: flex; align-items: center; gap: 9px; }
 /* at a stop, a soldier's card carries a button that sells it, at the end of its health bar (a click asks, a second sells) */
 .tipc .trow { display: flex; align-items: center; gap: 8px; margin: 3px 0 5px; }
 .tipc .trow .bar { flex: 1; margin: 0; }
+.tipc .trow.end { justify-content: flex-end; }      /* a summons token's Sell, alone on its row */
 .tipc .sellb { pointer-events: auto; flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 4px; font-size: 12px; }
 .tipc .sellb .g { display: inline-flex; align-items: center; color: var(--gold); }
 .tipc .sellb.danger .g { color: #ffe2d6; }

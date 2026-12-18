@@ -61,8 +61,6 @@
   cons('holywater', { name: 'Holy Water', use: 'battle', price: 40, w: 4, tag: 'Area', desc: 'Undead and demons on the field lose 28% health (lords 8%) and are stunned 2s.' });
   cons('bandage', { name: 'Bandages', use: 'camp', price: 26, w: 10, tag: 'Mend', target: true, desc: 'Fully mends one soldier\'s scars: the one you drop it on, or your most scarred.' });
   cons('kit', { name: 'Surgeon\'s Kit', use: 'camp', price: 120, w: 5, tag: 'Mend', desc: 'Fully mends every soldier\'s scars.' });
-  cons('elixir', { name: 'Elixir of Purity', use: 'camp', price: 26, w: 8, tag: 'Cure', target: true, desc: 'Lifts every affliction from one soldier: the one you drop it on, or your strongest afflicted soldier.' });
-  cons('purity', { name: 'Scroll of Purity', use: 'camp', price: 48, w: 6, tag: 'Cure', desc: 'Lifts every affliction from every soldier.' });
   // the same, said as briefly as it can be: the picture beside its name, then who it works on, what it does and for how
   // long. An item's card (in a shop, in the backpack) says only this, and its price where it is for sale.
   const FX = {
@@ -73,7 +71,7 @@
     salts: ['cross', 'All downed rise at 40% health'],
     fireflask: ['flame', 'All attacks burn 25%/s for 12s'], frostbomb: ['snow', 'All attacks slow 40% for 12s'],
     thunder: ['bolt', 'All foes stunned for 3s'], holywater: ['skull', 'Undead and demons -28% health, stunned for 2s'],
-    bandage: ['cross', 'One scars -100%'], kit: ['cross', 'All scars -100%'], elixir: ['cross', 'One cured of all afflictions'], purity: ['cross', 'All cured of all afflictions'],
+    bandage: ['cross', 'One scars -100%'], kit: ['cross', 'All scars -100%'],
   };
   for (const id in C) { const f = FX[id]; if (!f) throw new Error('item without a card line: ' + id); C[id].ico = f[0]; C[id].fx = f[1]; }
   // what an item is for - this is what its colour in the backpack and in shops says
@@ -84,7 +82,7 @@
   G.CAT_ORDER = ['off', 'def', 'other'];
   const CAT = {
     off: ['warhorn', 'quickoil', 'berserk', 'fireflask', 'frostbomb', 'thunder', 'holywater'],
-    def: ['draught', 'sip', 'ironbark', 'tonic', 'aegis', 'bloodwine', 'salts', 'bandage', 'kit', 'elixir', 'purity'],
+    def: ['draught', 'sip', 'ironbark', 'tonic', 'aegis', 'bloodwine', 'salts', 'bandage', 'kit'],
     sum: [], other: [],
   };
   for (const k in CAT) for (const id of CAT[k]) C[id].cat = k;

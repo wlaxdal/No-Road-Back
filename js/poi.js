@@ -222,29 +222,29 @@
 
   // ================================================================ summons: called up for one battle
   // Four stops lay out summons (G.CALL_SHOPS): four tokens, each the thing that calls one up (an egg, a feather, a
-  // shell...), and no second look. Their rarity goes by the land (CALL_TIERS): only Common in the first, then two
-  // rarities, a step up each land, either one at even odds for each token, and only Ancient from the seventh on. One
-  // may be bought each visit, for about what a relic costs there (a little more for the rarer of the land's two, a
-  // little less for the commoner). A token waits in a summons slot - one at first, a second once three lords have
+  // shell...), and no second look. Their rarity goes by the land (CALL_TIERS): only Common in the first, a rarity
+  // alone or two side by side in each land after (either of two at even odds for each token), climbing to only Ancient
+  // from the ninth on. One may be bought each visit, at its rarity's price (CALL_PRICE), the same all march long as a
+  // soldier's is, so they cost more farther north only by being rarer. A token waits in a summons slot - one at first, a second once three lords have
   // fallen, a third after six - until it is used in a battle: the summons fights beside the squad, with the squad's
   // relics and boons, and departs when the battle is over.
   G.CALL_SHOPS = { shrine: 1, healer: 1, altar: 1, moneylender: 1 };
-  // the rarities of the summons for sale in each land, the first land first; from the seventh land on, the last of them
-  G.CALL_TIERS = [[1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6]];
+  // the rarities of the summons for sale in each land, the first land first; from the ninth land on, the last of them
+  // (as the user set them out, 2026-12-17)
+  G.CALL_TIERS = [[1], [1, 2], [2, 3], [3], [3, 4], [4, 5], [5], [5, 6], [6]];
+  // what a summons of each rarity (1-6) costs, the whole march: about what it cost in the land where its rarity first
+  // comes up, when summons cost what a relic did and rose with the roads
+  G.CALL_PRICE = [0, 150, 250, 340, 450, 540, 650];
   P.callTiers = function () { const T = G.CALL_TIERS; return T[Math.max(0, Math.min(T.length - 1, this.run.biome || 0))]; };
   P.callSlots = function () { const b = this.run.bosses || 0; return 1 + (b >= 3 ? 1 : 0) + (b >= 6 ? 1 : 0); };
   P.callOffers = function (k) {
-    const run = this.run, rng = run.rng, n = run.legsDone, tiers = this.callTiers();      // the land the column is in (run.biome: lords slain)
-    let st = 0;
-    for (const t of tiers) st += t;
-    const mid = st / tiers.length, base = this.relicBase(n), out = [];
+    const run = this.run, rng = run.rng, tiers = this.callTiers(), out = [];      // the land the column is in (run.biome: lords slain)
     for (let i = 0; i < k; i++) {
       const tier = rng.pick(tiers);      // either of the land's two, even odds
       const all = G.SUMMONS.filter(id => G.UNITS[id].tier === tier && !out.some(o => o.id === id));
       const fresh = all.filter(id => !out.some(o => G.UNITS[o.id].sum === G.UNITS[id].sum));      // four different kinds, where it can
       const id = rng.pick(fresh.length ? fresh : all.length ? all : G.SUMMONS.filter(x => G.UNITS[x].tier === tier));
-      const rare = Math.max(0.85, Math.min(1.3, 1 + 0.1 * (tier - mid)));
-      out.push({ id, price: Math.round(base * rare * rng.range(0.93, 1.07)), sold: false });
+      out.push({ id, price: G.CALL_PRICE[tier], sold: false });
     }
     return out;
   };
@@ -256,7 +256,26 @@
     if ((run.calls || []).length >= this.callSlots()) return 'slots';
     if (run.gold < o.price) return 'gold';
     run.gold -= o.price; o.sold = true;
-    (run.calls || (run.calls = [])).push(o.id);
+    const calls = run.calls || (run.calls = []), paid = run.callPaid || (run.callPaid = []);
+    while (paid.length < calls.length) paid.push(0);      // tokens from before their prices were kept
+    calls.push(o.id); paid.push(o.price);
+    return true;
+  };
+  // At a stop a token can be sold for a quarter of what it cost, as a soldier fetches a quarter of its price (one from
+  // before prices were kept: a quarter of its rarity's price)
+  P.callSellPrice = function (i) {
+    const run = this.run, id = run.calls && run.calls[i], d = id && G.UNITS[id];
+    if (!d) return 0;
+    let paid = (run.callPaid || [])[i];
+    if (!(paid > 0)) paid = G.CALL_PRICE[d.tier] || 0;
+    return Math.round(paid * 0.25);
+  };
+  P.sellCall = function (i) {
+    const run = this.run;
+    if (this.state !== 'poi' || !run.calls || !G.UNITS[run.calls[i]]) return false;
+    const p = this.callSellPrice(i);
+    run.gold += p; run.goldEarned += p;
+    run.calls.splice(i, 1); if (run.callPaid) run.callPaid.splice(i, 1);
     return true;
   };
   // why a summons cannot be called up now ('' when it can): only in a battle
@@ -269,7 +288,7 @@
     if (b) return b;
     if (x === undefined || x === null) { const c = sim.viewMid(); x = c.x; y = c.y; }
     const p = sim.freeSpot(x, y, G.UNITS[id].r);
-    run.calls.splice(i, 1);
+    run.calls.splice(i, 1); if (run.callPaid) run.callPaid.splice(i, 1);
     run.callsUsed = (run.callsUsed || 0) + 1;
     const u = sim.addCalled(id, p.x, p.y);
     this.fire('call', u);
@@ -372,7 +391,6 @@
     if (c.march && (!march || !leg || leg.skirmish || leg.bountyUsed || leg.dist > leg.length - 650)) return 'march';
     const ro = run.roster;
     if (id === 'bandage' || id === 'kit') return ro.some(u => u.scar > 0.005) ? '' : 'noneed';
-    if (id === 'elixir' || id === 'purity') return ro.some(u => u.affl.length > 0) ? '' : 'noneed';
     return '';
   };
   // the strongest soldier: the dearest to hire, then the hardiest
@@ -382,7 +400,6 @@
     if (why) return why;
     if (target && (!G.CONSUMABLES[id].target || this.run.roster.indexOf(target) < 0)) target = null;
     if (target && id === 'bandage' && !(target.scar > 0.005)) return 'noneed1';
-    if (target && id === 'elixir' && !target.affl.length) return 'noneed3';
     if (target && (id === 'sip' || id === 'tonic') && target.def.noHeal) return 'noheal';
     if (target && (id === 'sip' || id === 'tonic') && (target.dead || target.down || target.hp >= target.maxHp * 0.98)) return 'noneed2';
     const run = this.run, sim = this.sim, c = G.CONSUMABLES[id], n = run.legsDone, an = sim.anchor;
@@ -427,19 +444,6 @@
         break;
       }
       case 'kit': for (const u of run.roster) { sim.mend(u, 1); if (this.state === 'poi') u.hp = u.maxHp; } this.toast('All scars mended', 'good'); break;
-      case 'elixir': {                                 // one soldier, every affliction: the one it was dropped on, or the strongest with any
-        let b = target || null;
-        if (!b) for (const u of run.roster) if (u.affl.length && (!b || stronger(u, b))) b = u;
-        const gone = b.affl.splice(0).map(function (a) { return (G.AFFLICTIONS[a] || {}).name; }).filter(Boolean);
-        sim.recalc(b); if (this.state === 'poi') b.hp = b.maxHp;
-        one = b;
-        this.toast(b.name + ': ' + (gone.length ? gone.join(', ') : 'afflictions') + ' lifted', 'good');
-        break;
-      }
-      case 'purity':                                   // every soldier, every affliction
-        for (const u of run.roster) if (u.affl.length) { u.affl.length = 0; sim.recalc(u); if (this.state === 'poi') u.hp = u.maxHp; }
-        this.toast('All afflictions lifted', 'good');
-        break;
     }
     run.cons[id]--; if (run.cons[id] <= 0) delete run.cons[id];
     this.syncSlots();
@@ -499,6 +503,41 @@
       this.sim.emit({ t: 'stopfx', k: 'meditate' });
     } else return false;
     poi.used = a;
+    return true;
+  };
+  // The Holy Shrine: the Sisters of the Lamp do one thing for the squad each visit (user, 2026-12-17; before, they
+  // mended scars and lifted afflictions on arrival). Mend, free: two fifths off every soldier's scars, twice what a
+  // campsite mends (user: "more than a campsite"; 40% is what the shrine mended on arrival before).
+  // Cleanse, free: every affliction lifted. Restore, for a little less than a Surgeon's Kit costs there, and dearer
+  // farther north as the kit is: every scar and every affliction, gone.
+  G.HOLY = ['mend', 'cleanse', 'restore'];
+  G.HOLY_MEND = 0.4;          // the share of each soldier's scars that Mend takes away (a campsite: 0.2)
+  // the soldiers one of them would help now (none: it would do nothing)
+  P.holyWho = function (k) {
+    return this.run.roster.filter(u => k === 'mend' ? u.scar > 0 : k === 'cleanse' ? u.affl.length > 0 : u.scar > 0 || u.affl.length > 0);
+  };
+  // the kit's price on a shop's rug (see rollCons and shopCons), without the haggling, and 15% off that
+  P.restoreCost = function () {
+    return Math.max(5, Math.round(G.CONSUMABLES.kit.price * 0.85 * 0.85 * Math.max(0.5, 1 + this.g('consCost')) * G.BAL.itemCost(this.run.legsDone)));
+  };
+  // whether one can be taken: true, or why not
+  P.holyCan = function (poi, k) {
+    if (poi.used) return 'used';
+    if (!this.holyWho(k).length) return 'none';
+    if (k === 'restore' && this.run.gold < this.restoreCost()) return 'gold';
+    return true;
+  };
+  P.holyAction = function (poi, k) {
+    const ok = this.holyCan(poi, k);
+    if (ok !== true) return ok;
+    if (k === 'restore') this.run.gold -= this.restoreCost();
+    for (const u of this.holyWho(k)) {
+      if (k === 'mend') this.sim.mend(u, G.HOLY_MEND);
+      else if (k === 'restore') u.scar = 0;
+      if (k !== 'mend') u.affl.length = 0;
+      this.sim.recalc(u); u.hp = u.maxHp;
+    }
+    poi.used = k;
     return true;
   };
   P.takeRelic = function (poi, i) {
@@ -602,7 +641,14 @@
       }
     }
     this.refreshRelics();
-    if (run.invest && run.legsDone >= run.invest.due) { run.gold += run.invest.amt; this.toast('Investment returns: +' + run.invest.amt + ' gold', 'gold'); this.fire('payout', { amt: run.invest.amt, from: 'gold:invest' }); run.invest = null; }
+    // every investment come due returns, those due together as one sum (its coins out of the first one's picture)
+    const due = run.invests.filter(o => run.legsDone >= o.due);
+    if (due.length) {
+      const amt = due.reduce((n, o) => n + o.amt, 0);
+      run.gold += amt; this.toast((due.length > 1 ? 'Investments return' : 'Investment returns') + ': +' + amt + ' gold', 'gold');
+      this.fire('payout', { amt, from: 'gold:invest:' + due[0].id });
+      run.invests = run.invests.filter(o => due.indexOf(o) < 0);
+    }
     if (run.debt && run.legsDone >= run.debt.due) {
       this.fire('debt');
       if (run.gold >= run.debt.amt) { run.gold -= run.debt.amt; this.toast('Debt repaid: -' + run.debt.amt + ' gold', ''); }
@@ -618,12 +664,12 @@
       const levy = run.relics.find(r => r.id === 'conq_levy');
       if (levy && (levy.k || 0) < 3) { levy.k = (levy.k || 0) + 1; this.refreshRelics(); this.toast('Conqueror\'s Levy: +8% attack speed', 'gold'); }
       this.panels.push(this.makePoi('sanctuary'));      // after a pact's prize, if one is due: nothing waits behind the sanctuary
-      sim.emit({ t: 'sitefx', c: '#fff0a0', s: '\u271A', big: 1 });      // and its healing is seen, as at the Holy Shrine
+      sim.emit({ t: 'sitefx', c: '#fff0a0', s: '\u271A', big: 1 });      // and its healing is seen: light over every soldier
       sim.recalcTeam();
     } else {
       this.panels.push(this.makePoi(leg.road.poi));
-      if (leg.road.poi === 'healer') { for (const u of run.roster) { sim.mend(u, 0.4); u.affl.length = 0; sim.recalc(u); u.hp = u.maxHp; } sim.emit({ t: 'sitefx', c: '#fff0a0', s: '\u271A', big: 1 }); }
-      else if (leg.road.poi === 'camp') { for (const u of run.roster) { sim.mend(u, 0.2); u.hp = u.maxHp; } sim.emit({ t: 'sitefx', c: '#7dfa8a', s: '\u271A' }); }
+      // (the Holy Shrine mends nothing by itself: its Sisters offer one of three kindnesses, see holyAction)
+      if (leg.road.poi === 'camp') { for (const u of run.roster) { sim.mend(u, 0.2); u.hp = u.maxHp; } sim.emit({ t: 'sitefx', c: '#7dfa8a', s: '\u271A' }); }
     }
     run.lastPoi = [leg.road.poi];
     this.fire('poi');
@@ -701,7 +747,11 @@
     this.sim = new G.Sim(this);
     this.sim.scroll = s.scroll || 0; this.sim.spread = 1;
     if (!run.cons) run.cons = {};
-    run.calls = (run.calls || []).filter(id => G.UNITS[id] && G.UNITS[id].called);      // the summons tokens carried (a save from before them has none)
+    { const paid = run.callPaid || [], keep = [];      // the summons tokens carried (a save from before them has none), and what each cost (0: from before that was kept)
+      run.calls = (run.calls || []).filter(function (id, i) { const ok = !!(G.UNITS[id] && G.UNITS[id].called); if (ok) keep.push(paid[i] > 0 ? paid[i] : 0); return ok; });
+      run.callPaid = keep; }
+    if (run.invest) { run.invests = [Object.assign({ id: 1 }, run.invest)]; run.investN = 1; }    // a save from when the moneylender took one investment at a time
+    delete run.invest; if (!run.invests) run.invests = [];
     for (const id in run.cons) if (!G.CONSUMABLES[id]) delete run.cons[id];             // items retired since the save was made (the forge's supplies)
     delete run.stage;
     // stops retired since the save was made: the forge became the trading post, and a Monster Lair passed is something on the road
@@ -728,7 +778,10 @@
       if (p.cons) p.cons = p.cons.filter(o => G.CONSUMABLES[o.id]);
       if (p.relic) { if (G.RELIC_SHOPS[p.ev] && !p.relicShelf && G.RELICS[p.relic.id]) p.relicShelf = [p.relic]; delete p.relic; }     // a save from when most stops sold a relic
       if (p.relicShelf) p.relicShelf = p.relicShelf.filter(o => G.RELICS[o.id]);
-      if (p.callShelf) p.callShelf = p.callShelf.filter(o => G.UNITS[o.id] && G.UNITS[o.id].called);
+      if (p.callShelf) {
+        p.callShelf = p.callShelf.filter(o => G.UNITS[o.id] && G.UNITS[o.id].called);
+        for (const o of p.callShelf) if (!o.sold) o.price = G.CALL_PRICE[G.UNITS[o.id].tier];      // a shelf laid out when they cost what a relic did
+      }
       if (p.relics) p.relics = p.relics.filter(id => G.RELICS[id]);
       if (p.options) p.options = p.options.filter(o => o.kind !== 'relic' || G.RELICS[o.id]);
     }

@@ -23,6 +23,9 @@
   <p>Click a sound to hear it once. "x12" fires it twelve times in a third of a second, the way a big fight would: it should thicken, not get twelve times louder or crackle. "Where" places field sounds left or right (tunes and interface sounds stay centred). The level bar turns red at the point of distortion; it should not get there.</p>
   <div><button id="battle">Play a busy fight (5 s)</button> <button id="check">Check every sound</button></div>
   <div id="out"></div>
+  <h3>Healing: five to pick from</h3>
+  <p>Five new sounds for a heal: the acolyte's Heal, the Mend, the Blessing and every other healing spell. Each is the whole sound, cast and soldier mended, beside the one heard now. "In a fight" plays it from three healers over four seconds of a big fight. Pick one by its number.</p>
+  <div class="grid" id="g_try"></div>
   <h3>Music</h3>
   <p>Every track the band can play, to hear and to pick from, is on <a href="music.html" style="color:#e3a94a">the music page</a>. "Check every sound" renders each of them for a while too.</p>
   <h3>Ambience</h3>
@@ -30,7 +33,7 @@
   <p>The bed of each land with its weather. Small sounds come at random, so give it half a minute. In a fight the ambience drops back.</p>
   <div id="groups"></div>
 </main>
-<script>window.G = {};</script><script src="js/audio.js"></script><script src="js/music.js"></script>
+<script>window.G = {};</script><script src="js/audio.js"></script><script src="js/music.js"></script><script src="js/sounds_try.js"></script>
 <script>
 (function () {
   const A = G.Audio, $ = function (id) { return document.getElementById(id); };
@@ -40,13 +43,19 @@
   const where = function () { return { x: +pan.value }; };
   for (const n in A.SOUNDS) {
     const S = A.SOUNDS[n], d = document.createElement('div'); d.className = 's';
-    d.innerHTML = '<span>' + S.label + '<small>' + n + '</small></span><button>Play</button><button>x12</button>';
+    d.innerHTML = '<span>' + S.label + '<small>' + (S.note || n) + '</small></span><button>Play</button><button>' + (S.trial ? 'In a fight' : 'x12') + '</button>';
     const bs = d.querySelectorAll('button');
     bs[0].onclick = function () { A.init(); A.play(n, 0, where()); };
-    bs[1].onclick = function () { A.init(); for (let i = 0; i < 12; i++) setTimeout(function () { A.play(n, 0, { x: Math.random() * 880 }); }, i * 28); };
+    bs[1].onclick = S.trial ? function () { A.init(); healFight(n); } : function () { A.init(); for (let i = 0; i < 12; i++) setTimeout(function () { A.play(n, 0, { x: Math.random() * 880 }); }, i * 28); };
+    if (S.trial) { $('g_try').appendChild(d); continue; }       // a heal to try (js/sounds_try.js): with the others like it, at the top
     const gid = 'g_' + S.grp.replace(/\W/g, '');
     if (!$(gid)) { const h = document.createElement('h3'); h.textContent = S.grp; const gd = document.createElement('div'); gd.className = 'grid'; gd.id = gid; $('groups').appendChild(h); $('groups').appendChild(gd); }
     $(gid).appendChild(d);
+  }
+  // a heal to try, in a big fight: three healers casting it over four seconds of one, as the game spaces them
+  function healFight(n) {
+    fight(A, 4, function (t, nm, gap) { setTimeout(function () { A.play(nm, gap, { x: Math.random() * 880 }); }, t * 1000); });
+    for (let t = 0.3; t < 3.8; t += 0.7 + Math.random() * 0.5) setTimeout(function () { A.play(n, 0.08, { x: 180 + Math.random() * 520 }); }, t * 1000);
   }
   // something like a real fight: the events a big battle sends, at the pace it sends them
   function fight(A, secs, sched) {

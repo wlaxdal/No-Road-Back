@@ -239,23 +239,6 @@
       rr(29.4, 34, 5.2, 14, 1, '#d8343c', null); rr(25, 38.4, 14, 5.2, 1, '#d8343c', null);
       rr(28.5, 29.5, 7, 5, 1, '#d9b04a', INK, 1.4);
     },
-    elixir: function () {
-      glow(32, 38, 28, 'rgba(160,255,235,0.45)');
-      path(function () { c.moveTo(28.5, 14); c.lineTo(28.5, 21); c.quadraticCurveTo(12, 42, 21, 53); c.quadraticCurveTo(32, 62, 43, 53); c.quadraticCurveTo(52, 42, 35.5, 21); c.lineTo(35.5, 14); c.closePath(); }, 'rgba(210,240,245,0.35)', INK, 2.2);
-      path(function () { c.moveTo(20.4, 36); c.lineTo(43.6, 36); c.quadraticCurveTo(47.5, 46, 42, 52); c.quadraticCurveTo(32, 60, 22, 52); c.quadraticCurveTo(16.5, 46, 20.4, 36); }, grad(0, 36, 0, 58, '#f2fffb', '#74e0c8'), null);
-      star(32, 46, 6.5, '#ffffff'); star(26, 41, 2, '#ffffff'); star(38.5, 50, 1.8, '#ffffff');
-      line([23, 33, 20.5, 43], 'rgba(255,255,255,0.8)', 1.8);
-      rr(26.5, 11.5, 11, 3.6, 1.2, '#cfe2ea', INK, 1.6);
-      path(function () { c.moveTo(32, 2); c.lineTo(36.5, 7); c.lineTo(32, 12); c.lineTo(27.5, 7); c.closePath(); }, '#9af0de', INK, 1.6);
-    },
-    purity: function () {                           // a scroll of purity: parchment on two rods, a white star on a sea-green seal
-      glow(32, 33, 26, 'rgba(160,255,235,0.45)');
-      paper([15, 14, 49, 14, 49, 50, 15, 50]);
-      rr(11, 9, 42, 7, 3.5, '#c9ad74', INK, 2); rr(11, 48, 42, 7, 3.5, '#c9ad74', INK, 2);
-      circ(11.5, 12.5, 2.6, '#8a5a2a', INK, 1.4); circ(52.5, 12.5, 2.6, '#8a5a2a', INK, 1.4); circ(11.5, 51.5, 2.6, '#8a5a2a', INK, 1.4); circ(52.5, 51.5, 2.6, '#8a5a2a', INK, 1.4);
-      circ(32, 32, 10.5, grad(22, 22, 42, 42, '#f2fffb', '#5fd0b6'), '#1f7a68', 1.6);
-      star(32, 32, 8.5, '#ffffff'); star(23.5, 23, 2.2, '#9af0de'); star(41, 41, 2, '#9af0de');
-    },
     contract: function () {
       paper([14, 8, 46, 8, 50, 12, 50, 54, 14, 54]);
       poly([46, 8, 46, 12, 50, 12], '#bfa878', INK, 1.5);

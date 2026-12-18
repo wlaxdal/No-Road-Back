@@ -259,7 +259,7 @@
     text: 'His eyebrows are gone and his hut is on fire, a little. He seems delighted to have visitors.',
     choices: function (g) {
       return [
-        { label: 'Buy a field kit', hint: '-45 gold. 2 Bandages, an Elixir of Purity and a Healing Scroll.', dis: g.run.gold < 45 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 45; g.addCons('bandage', 2); g.addCons('elixir', 1); g.addCons('draught', 1); return 'He throws in a jar of something green "for luck". You bury it.'; } },
+        { label: 'Buy a field kit', hint: '-45 gold. 3 Bandages and a Healing Scroll.', dis: g.run.gold < 45 ? 'Not enough gold' : null, go: function (g) { g.run.gold -= 45; g.addCons('bandage', 3); g.addCons('draught', 1); return 'He throws in a jar of something green "for luck". You bury it.'; } },
         { label: 'Volunteer a test subject', hint: '50%: tempered twice (+20% attack damage, +20% max health, +12 armor). 50%: hexed and maimed.', go: function (g) {
           const u = randUnits(g, 1)[0];
           if (g.run.rng.chance(0.5)) { g.temper(u, 2); return u.name + ' drinks the blue one. For a moment their eyes glow. Then they smile.'; }
@@ -374,14 +374,14 @@
       const an = m ? m.a.map(id => G.AFFLICTIONS[id]) : null;
       const pct = Math.round(SHRINE_SCARS * 100) + '%';
       return [
-        { label: 'Offer blood', pic: 'drop', col: '#ff8a80', fx: 'blood', gift: k[0], tint: G.BLESS_OF[k[0]].tint, sub: sub(0), bad: 'All scarred: +' + pct + ' scars', hint: 'All +' + pct + ' scars. ' + card(0),
+        { label: 'Offer blood', pic: 'drop', col: '#ff8a80', art: 'war_blood', fx: 'blood', gift: k[0], tint: G.BLESS_OF[k[0]].tint, sub: sub(0), bad: 'All scarred: +' + pct + ' scars', hint: 'All +' + pct + ' scars. ' + card(0),
           go: function (g) { scarAll(g, SHRINE_SCARS); give(g, 0); return 'One by one they open their palms over the stone. It drinks, and gives.'; } },
-        { label: 'Bear the marks', pic: 'broken', col: '#c890ff', fx: 'afflict', gift: k[1], tint: G.BLESS_OF[k[1]].tint, us: m ? m.us : null, sub: sub(1),
+        { label: 'Bear the marks', pic: 'broken', col: '#c890ff', art: 'war_marks', fx: 'afflict', gift: k[1], tint: G.BLESS_OF[k[1]].tint, us: m ? m.us : null, sub: sub(1),
           bad: m ? 'Afflicted: ' + m.us.map(u => u.name).join(', ') + ': ' + an.map(a => a.name).join(', ') : 'Afflicted: two soldiers, two afflictions each',
           hint: (m ? both(m.us) + ' each take ' + an.map(a => a.name + ' (' + a.desc.charAt(0).toLowerCase() + a.desc.slice(1) + ')').join(' and ') + ', until cured. ' : 'Two soldiers each take two afflictions, until cured. ') + card(1),
           dis: m ? null : 'Too few to bear it',
           go: function (g, poi) { const n = marks(g, poi); if (!n) return 'No one can bear it.'; for (const u of n.us) for (const a of n.a) g.sim.afflict(u, a); give(g, 1); return both(n.us) + ' step into the ring of swords, and come out marked.'; } },
-        { label: 'Offer a life', pic: 'skull', col: '#e8e0d0', pick: 1, gift: k[2], tint: G.BLESS_OF[k[2]].tint, sub: sub(2), bad: dies(g), hint: 'Choose a soldier to die. ' + card(2), dis: g.headcount() < 3 ? 'Too few to spare' : null,
+        { label: 'Offer a life', pic: 'skull', col: '#e8e0d0', art: 'war_life', pick: 1, gift: k[2], tint: G.BLESS_OF[k[2]].tint, sub: sub(2), bad: dies(g), hint: 'Choose a soldier to die. ' + card(2), dis: g.headcount() < 3 ? 'Too few to spare' : null,
           go: function (g, poi, u) { if (!sacOk(g, u)) u = weakest(g); const nm = u.name + ' the ' + u.def.name; killUnit(g, u); give(g, 2); return nm + ' kneels among the swords. The rest of you will remember what you learned today.'; } },
       ];
     },
@@ -409,12 +409,13 @@
     title: 'The Moneylender', w: 0, icon: 'coin',
     text: 'A fat man under a parasol, flanked by four guards and a clerk. "Gold grows, commander, if you are patient. Or it can arrive early, if you are not."',
     choices: function (g) {
-      // the stakes grow with what a stage pays (as they stand at stage 2, where he first sets up); the rates never change
+      // the stakes grow with what a stage pays (as they stand at stage 2, where he first sets up); the rates never change.
+      // He takes any number of investments, each paid out on its own road (since 2026-12-17); one loan at a time.
       const s = Math.max(1, G.BAL.gold(N(g)) / G.BAL.gold(2)), r = v => v < 100 ? Math.round(v / 5) * 5 : Math.round(v / 10) * 10;
       const a = r(50 * s), ra = r(a * 2), b = r(120 * s), rb = r(b * 2.25), c = r(100 * s), rc = r(c * 1.5);
       return [
-        { label: 'Invest ' + a, pic: 'coin', col: '#9ce0a4', fx: 'invest', sub: ra + ' gold in 4 roads', cost: a, hint: 'Receive ' + ra + ' gold in 4 roads.', dis: g.run.invest ? 'Already invested' : g.run.gold < a ? 'Not enough gold' : null, go: function (g) { g.run.gold -= a; g.run.invest = { amt: ra, due: N(g) + 4 }; return 'The clerk writes. "A pleasure."'; } },
-        { label: 'Invest ' + b, pic: 'coin', col: '#9ce0a4', fx: 'invest', sub: rb + ' gold in 5 roads', cost: b, hint: 'Receive ' + rb + ' gold in 5 roads.', dis: g.run.invest ? 'Already invested' : g.run.gold < b ? 'Not enough gold' : null, go: function (g) { g.run.gold -= b; g.run.invest = { amt: rb, due: N(g) + 5 }; return 'The clerk writes. "A great pleasure."'; } },
+        { label: 'Invest ' + a, pic: 'coin', col: '#9ce0a4', fx: 'invest', sub: ra + ' gold in 4 roads', cost: a, hint: 'Receive ' + ra + ' gold in 4 roads.', dis: g.run.gold < a ? 'Not enough gold' : null, go: function (g) { g.run.gold -= a; g.run.invests.push({ amt: ra, due: N(g) + 4, id: g.run.investN = (g.run.investN || 0) + 1 }); return 'The clerk writes. "A pleasure."'; } },
+        { label: 'Invest ' + b, pic: 'coin', col: '#9ce0a4', fx: 'invest', sub: rb + ' gold in 5 roads', cost: b, hint: 'Receive ' + rb + ' gold in 5 roads.', dis: g.run.gold < b ? 'Not enough gold' : null, go: function (g) { g.run.gold -= b; g.run.invests.push({ amt: rb, due: N(g) + 5, id: g.run.investN = (g.run.investN || 0) + 1 }); return 'The clerk writes. "A great pleasure."'; } },
         { label: 'Borrow ' + c, pic: 'coin', col: '#ff9a94', fx: 'borrow', sub: '+' + c + ' gold now', bad: 'Owe ' + rc + ' in 4 roads', hint: 'Owe ' + rc + ' gold in 4 roads, or the collectors come.', dis: g.run.debt ? 'Already in debt' : null, go: function (g) { g.run.gold += c; g.run.debt = { amt: rc, due: N(g) + 4 }; return 'The gold is warm from his hand. His smile is not.'; } },
       ];
     },
