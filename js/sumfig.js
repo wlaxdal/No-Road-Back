@@ -6,7 +6,7 @@
   if (!G || !G.Fig || !G.Fig.lib) return;
   const F = G.Fig, L = F.lib, CUSTOM = F.CUSTOM, KITS = F.KITS;
   const TAU = L.TAU, OUT = L.OUT, PI = Math.PI, mix = L.mix, lerp = L.lerp, clamp01 = L.clamp01, easeOut = L.easeOut, smooth = L.smooth;
-  const ell = L.ell, line = L.line, limb = L.limb, poly = L.poly, glow = L.glow, flame = L.flame;
+  const ell = L.ell, line = L.line, limb = L.limb, poly = L.poly, glow = L.glow, flame = L.flame, FS = L.FS, SV = L.SV, RS = L.RS, RT = L.RT;
   const sin = Math.sin, cos = Math.cos;
 
   // ---------------- shared brushes ----------------
@@ -30,7 +30,7 @@
     ctx.lineTo(BX[0], BY[0]);
     ex = X[0] - X[1]; ey = Y[0] - Y[1]; d = Math.sqrt(ex * ex + ey * ey) || 1;
     ctx.quadraticCurveTo(X[0] + ex / d * W[0] * m * 2, Y[0] + ey / d * W[0] * m * 2, AX[0], AY[0]);
-    ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); if (!noStroke) ctx.stroke();
+    ctx.closePath(); if (noStroke) { ctx.fillStyle = fill; ctx.fill(); } else FS(ctx, fill);
   }
   // the way a spine points at one of its points (towards the front): FX, FY; its right is (-FY, FX)
   let FX = 1, FY = 0;
@@ -91,7 +91,7 @@
     }
     ctx.beginPath();
     for (let j = 0; j < 4; j++) for (let q = -1; q <= 1; q++) { const a = FEET[j * 3 + 2] + q * 0.55, l = 1.25 * B; ctx.moveTo(FEET[j * 3], FEET[j * 3 + 1]); ctx.lineTo(FEET[j * 3] + cos(a) * l, FEET[j * 3 + 1] + sin(a) * l); }
-    ctx.lineWidth = 1.3; ctx.stroke(); ctx.strokeStyle = legC; ctx.lineWidth = 0.6; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+    ctx.lineWidth = 1.3; ctx.stroke(); ctx.strokeStyle = legC; ctx.lineWidth = 0.6; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = L.pw();
     // the body: pale flanks either side of the back
     ribbon(ctx, LZ, T(k.belly));
     ribbon(ctx, LZ, P.cloth, true, 0.74);
@@ -126,14 +126,14 @@
       // dark chevrons over the back, and a row of spines down it
       ctx.beginPath();
       for (let i = 2; i <= 10; i++) { dirAt(LZ, i); const w = LZ.w[i] * 0.72, x = LZ.x[i], y = LZ.y[i]; ctx.moveTo(x - FX * 0.9 - FY * w, y - FY * 0.9 + FX * w); ctx.lineTo(x + FX * 0.5, y + FY * 0.5); ctx.lineTo(x - FX * 0.9 + FY * w, y - FY * 0.9 - FX * w); }
-      ctx.strokeStyle = mark; ctx.lineWidth = 0.9; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+      ctx.strokeStyle = mark; ctx.lineWidth = 0.9; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = L.pw();
       ctx.beginPath();
       for (let i = 3; i <= 9; i += 2) { dirAt(LZ, i); const x = LZ.x[i], y = LZ.y[i], h = (i < 7 ? 2 : 1.5) + flare * 0.4, b = i < 7 ? 0.9 : 0.7; ctx.moveTo(x + FX * 0.4 - FY * b, y + FY * 0.4 + FX * b); ctx.lineTo(x - FX * h, y - FY * h); ctx.lineTo(x + FX * 0.4 + FY * b, y + FY * 0.4 - FX * b); ctx.closePath(); }
-      ctx.fillStyle = P.clothD; ctx.fill(); ctx.stroke();
+      FS(ctx, P.clothD);
     }
     // the head, on the neck at the front of the spine
     dirAt(LZ, 0);
-    ctx.save(); ctx.translate(LZ.x[0], LZ.y[0]); ctx.rotate(Math.atan2(FY, FX) + S.look * 0.5);
+    SV(ctx); ctx.translate(LZ.x[0], LZ.y[0]); RT(ctx, Math.atan2(FY, FX) + S.look * 0.5);
     ctx.translate(bite * 1.5 - crouch * 0.6, 0);
     if (bas) {
       // a crown of a frill behind the head, raised when it means to strike
@@ -141,9 +141,9 @@
       const fr = 1 + flare * 0.2, cr = T(k.crest), A0 = PI * 0.5, AS = PI / 6;
       ctx.beginPath(); ctx.moveTo(1.6, 3.4);
       for (let i = 0; i < 7; i++) { const a = A0 + i * AS, r = (i === 3 ? 5.4 : i % 2 ? 5.1 : 5.6) * fr; ctx.lineTo(0.4 + cos(a - 0.2) * 4 * fr, sin(a - 0.2) * 4 * fr); ctx.lineTo(0.4 + cos(a) * r, sin(a) * r); }
-      ctx.lineTo(1.6, -3.4); ctx.closePath(); ctx.fillStyle = cr; ctx.fill(); ctx.stroke();
+      ctx.lineTo(1.6, -3.4); ctx.closePath(); FS(ctx, cr);
       ctx.beginPath(); for (let i = 0; i < 7; i++) { const a = A0 + i * AS; ctx.moveTo(0.4 + cos(a) * 2.6, sin(a) * 2.6); ctx.lineTo(0.4 + cos(a) * 4.7 * fr, sin(a) * 4.7 * fr); }
-      ctx.strokeStyle = mark; ctx.lineWidth = 0.5; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+      ctx.strokeStyle = mark; ctx.lineWidth = 0.5; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = L.pw();
       if (!down) for (let i = 0; i < 7; i += 2) { const a = A0 + i * AS, r = (i === 3 ? 5.4 : 5.6) * fr; glow(ctx, 0.4 + cos(a) * r, sin(a) * r, 0.55 + flare * 0.3, T(k.eye), 0.95); }
       poly(ctx, [-0.4, -2.5, 2.4, -2.9, 4.8, -1.9, 6.4, -0.7, 6.7, 0, 6.4, 0.7, 4.8, 1.9, 2.4, 2.9, -0.4, 2.5], P.cloth);
       ctx.beginPath(); ctx.ellipse(4.6, 0, 1.6, 1.1, 0, 0, TAU); ctx.fillStyle = P.clothL; ctx.fill();
@@ -163,7 +163,7 @@
       snap(ctx, 6, 0, 2.5, bite);
       if (!down && (cast > 0 || crouch > 0.2)) flame(ctx, 6.8 + cast * 2.6, 0, 0.35 + cast * 0.75 + crouch * 0.2, t, id + 2, fireCols(S));
     }
-    ctx.restore();
+    RS(ctx);
   };
 
   // ---------------- bird: the owl, the lark, the hawk and the simurgh ----------------
@@ -185,7 +185,7 @@
       const q = i / n, qx = lerp(tx, rx, q) - sin(q * PI) * o.bow, qy = lerp(ty, ry, q);
       ctx.lineTo((px + qx) / 2 + 0.9, (py + qy) / 2); ctx.lineTo(qx, qy); px = qx; py = qy;
     }
-    ctx.closePath(); ctx.fillStyle = c0; ctx.fill(); ctx.stroke();
+    ctx.closePath(); FS(ctx, c0);
     ctx.beginPath(); ctx.moveTo(x0 + 0.9, s * 1.7); ctx.quadraticCurveTo(x0 + 1.8 - sw * 0.1, s * sp * 0.2, wx, wy);
     ctx.quadraticCurveTo(x0 - 0.8 - sw * 0.5, s * sp * 0.58, x0 - o.ch * 0.5, s * 1.7); ctx.closePath(); ctx.fillStyle = c1; ctx.fill();
   }
@@ -198,7 +198,7 @@
       if (i) ctx.lineTo(x + cos(a + hw) * r * 0.84, y + sin(a + hw) * r * 0.84);
       ctx.lineTo(x + cos(a + hw * 0.62) * r, y + sin(a + hw * 0.62) * r); ctx.lineTo(x + cos(a - hw * 0.62) * r, y + sin(a - hw * 0.62) * r);
     }
-    ctx.lineTo(x + 0.4, y + 1.2); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); ctx.stroke();
+    ctx.lineTo(x + 0.4, y + 1.2); ctx.closePath(); FS(ctx, col);
   }
   CUSTOM.bird = function (ctx, S) {
     const k = S.k, v = k.v, o = BIRD[v], P = S.P, T = S.T, t = S.t, id = S.id, down = S.down;
@@ -213,14 +213,14 @@
     // ---- what trails behind
     if (v === 'owl') fan(ctx, -2.6, 0, 5, 0.9, 6.4, P.clothD, sway);
     else if (v === 'lark') fan(ctx, -2.8, 0, 2, 0.34, 9.6, P.clothD, sway * 2);
-    else if (v === 'hawk') { fan(ctx, -2.8, 0, 4, 0.5, 7, P.cloth, sway); ctx.beginPath(); ctx.arc(-2.8, 0, 5.9, PI - 0.3 + sway, PI + 0.3 + sway); ctx.strokeStyle = P.clothD; ctx.lineWidth = 1; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; }
+    else if (v === 'hawk') { fan(ctx, -2.8, 0, 4, 0.5, 7, P.cloth, sway); ctx.beginPath(); ctx.arc(-2.8, 0, 5.9, PI - 0.3 + sway, PI + 0.3 + sway); ctx.strokeStyle = P.clothD; ctx.lineWidth = 1; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = L.pw(); }
     else {
       // the simurgh's plumes: long stems, a vane and an eye at the end of each, gold and crimson by turns
       for (let i = 0; i < 5; i++) {
         const sd = i - 2, wv = down ? 0 : 1, len = 19 - Math.abs(sd) * 2.2 + cast * 1.5, a = PI + sd * (0.27 + cast * 0.08) + sway + sin(t * 1.7 + i * 0.9 + id) * 0.07 * wv;
         const ex = -2.6 + cos(a) * len, ey = sin(a) * len + sin(t * 2.2 + i * 1.4) * 1.3 * wv, cx = -2.6 + cos(a) * len * 0.5, cy = sin(a) * len * 0.5 - sin(t * 2.2 + i * 1.4 + 1.2) * 1.1 * wv;
         const col = T(i % 2 ? k.plume : k.trim), ra = Math.atan2(ey - cy, ex - cx);
-        ctx.beginPath(); ctx.moveTo(-2.6, 0); ctx.quadraticCurveTo(cx, cy, ex, ey); ctx.strokeStyle = OUT; ctx.lineWidth = 1.5; ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = 0.7; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.moveTo(-2.6, 0); ctx.quadraticCurveTo(cx, cy, ex, ey); ctx.strokeStyle = OUT; ctx.lineWidth = 1.5 * L.pk(); ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = 0.7; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = L.pw();
         ell(ctx, (cx + ex) / 2 - cos(ra) * 0.4, (cy + ey) / 2 - sin(ra) * 0.4, len * 0.27, 1.5, col, ra);
         ell(ctx, ex, ey, 2.4, 1.95, T(k.trim), ra);
         ctx.beginPath(); ctx.ellipse(ex + cos(ra) * 0.1, ey + sin(ra) * 0.1, 1.3, 1.05, ra, 0, TAU); ctx.fillStyle = P.cloth; ctx.fill();
@@ -235,61 +235,61 @@
       if (v === 'owl') {
         ctx.beginPath();
         for (const q of [0.3, 0.48, 0.66, 0.84]) { const lx = x0 + 1 - sw * 0.3 - Math.max(0, q - 0.46) * (o.back + sw + 1.6) * 1.6; ctx.moveTo(lx - 1.2, s * sp * q); ctx.lineTo(lx - 1.2 - lerp(3.8, 1.6, q), s * sp * (q + 0.02)); }
-        ctx.strokeStyle = T(k.bar); ctx.lineWidth = 0.75; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+        ctx.strokeStyle = T(k.bar); ctx.lineWidth = 0.75; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = L.pw();
       } else if (v === 'hawk') {
         const bc = T(k.bolt), fk = down ? 0 : 0.6 + 0.4 * sin(t * 17 + s * 2 + id);
         ctx.beginPath(); ctx.moveTo(x0 - 0.6, s * 2.4); ctx.lineTo(x0 - 1.9 - sw * 0.35, s * sp * 0.36); ctx.lineTo(x0 - 0.9 - sw * 0.55, s * sp * 0.5); ctx.lineTo(x0 - 3.6 - sw * 0.8, s * sp * 0.8);
-        ctx.strokeStyle = OUT; ctx.lineWidth = 1.5; ctx.stroke(); ctx.strokeStyle = bc; ctx.lineWidth = 0.75; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+        ctx.strokeStyle = OUT; ctx.lineWidth = 1.5 * L.pk(); ctx.stroke(); ctx.strokeStyle = bc; ctx.lineWidth = 0.75; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = L.pw();
         if (!down) { glow(ctx, x0 - 1.4 - sw * 0.45, s * sp * 0.44, 1.8 + wind * 1.5, bc, 0.3 * fk + wind * 0.25); if (fk > 0.85 || wind > 0.3) { const tx = x0 - o.back - sw, a = Math.floor(t * 14 + s) * 2.3 + id; line(ctx, tx, s * sp, tx + cos(a) * 2.2, s * sp + sin(a) * 2.2, bc, 0.5); } }
       } else if (v === 'simurgh') {
         // crimson flight feathers along the trailing edge
         ctx.beginPath(); for (let i = 2; i <= 6; i++) { const q = i / 8, qx = lerp(o.x0 - o.back - sw, o.x0 - o.ch, q) - sin(q * PI) * o.bow + 0.9, qy = lerp(s * sp, s * 1.7, q); ctx.moveTo(qx + 1.6, qy); ctx.lineTo(qx - 0.2, qy); }
-        ctx.strokeStyle = T(k.plume); ctx.lineWidth = 1.2; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+        ctx.strokeStyle = T(k.plume); ctx.lineWidth = 1.2; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = L.pw();
       }
     }
     // ---- body and head
     const lk = S.look * (v === 'owl' ? 1.4 : 0.6);
     if (v === 'owl') {
       ell(ctx, -0.6, 0, 5.2, 4.2, P.cloth);
-      ctx.beginPath(); for (const q of [-2.6, -0.8, 1]) { ctx.moveTo(q - 1.2, -2.2); ctx.lineTo(q, 0); ctx.lineTo(q - 1.2, 2.2); } ctx.strokeStyle = T(k.bar); ctx.lineWidth = 0.7; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
-      ctx.save(); ctx.translate(3.6, 0); ctx.rotate(lk);
+      ctx.beginPath(); for (const q of [-2.6, -0.8, 1]) { ctx.moveTo(q - 1.2, -2.2); ctx.lineTo(q, 0); ctx.lineTo(q - 1.2, 2.2); } ctx.strokeStyle = T(k.bar); ctx.lineWidth = 0.7; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = L.pw();
+      SV(ctx); ctx.translate(3.6, 0); RT(ctx, lk);
       for (const s of [-1, 1]) poly(ctx, [0.6, s * 2.6, -1.6, s * 4.4, -0.4, s * 2], P.clothD);                // ear tufts
       ell(ctx, 0.4, 0, 3.6, 3.9, P.cloth);
       for (const s of [-1, 1]) ell(ctx, 1.7, s * 1.5, 2, 1.8, T(k.trim));                                       // the face disc
       eyes(ctx, S, 2.2, 1.5, 0.95, k.eye, wind * 1.2 + cast);
       if (!down) { ctx.fillStyle = T('#1a1008'); ctx.beginPath(); ctx.arc(2.45, -1.5, 0.42, 0, TAU); ctx.arc(2.45, 1.5, 0.42, 0, TAU); ctx.fill(); }
       poly(ctx, [3.4, -0.5, 4.6, 0, 3.4, 0.5], T(k.beak));
-      ctx.restore();
+      RS(ctx);
     } else if (v === 'lark') {
       ell(ctx, -0.4, 0, 4.4, 2.5, P.cloth);
       ell(ctx, 2.2, 0, 1.9, 2.15, P.trim);                                                                     // the rose breast
-      ctx.save(); ctx.translate(3.9, 0); ctx.rotate(lk);
+      SV(ctx); ctx.translate(3.9, 0); RT(ctx, lk);
       poly(ctx, [0.6, -0.7, -2.6, -0.6, -1.6, 0, -2.8, 0.55, 0.6, 0.7], P.clothD);                              // the crest, swept back
       ell(ctx, 0, 0, 2.1, 1.9, P.cloth);
       const sing = atk >= 0 ? sin(Math.min(1, atk * 3) * PI) : 0;
       poly(ctx, [1.7, -0.45 - sing * 0.5, 4.2, -sing * 0.7, 1.7, 0.1], T(k.beak)); poly(ctx, [1.7, -0.1, 4.2, sing * 0.7, 1.7, 0.45 + sing * 0.5], T(k.beak));
       eyes(ctx, S, 0.8, 1.05, 0.38, k.eye, cast);
-      ctx.restore();
+      RS(ctx);
       if (!down) for (let i = 0; i < 3; i++) { const ph = (t * 0.8 + i / 3 + id * 0.13) % 1; glow(ctx, -4 - ph * 9, sin(t * 3 + i * 2.1) * 3.4, 0.9 * (1 - ph) + 0.3, glo, 0.8 * (1 - ph)); }
     } else if (v === 'hawk') {
       ell(ctx, -0.4, 0, 4.8, 2.9, P.cloth);
       ctx.beginPath(); ctx.ellipse(1.4, 0, 2.2, 2.2, 0, -1.2, 1.2); ctx.closePath(); ctx.fillStyle = P.trim; ctx.fill();          // the pale chest
-      ctx.save(); ctx.translate(3.8, 0); ctx.rotate(lk);
+      SV(ctx); ctx.translate(3.8, 0); RT(ctx, lk);
       ell(ctx, 0, 0, 2.5, 2.3, P.cloth);
       for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(0.9, s * 1.3, 1.1, 0.8, 0, 0, TAU); ctx.fillStyle = P.trim; ctx.fill(); }
       poly(ctx, [1.9, -0.8, 4.5, 0, 1.9, 0.8], T(k.beak)); ell(ctx, 2, 0, 0.55, 0.85, T(k.bolt));
       eyes(ctx, S, 0.9, 1.25, 0.5, k.eye, wind + cast);
-      ctx.restore();
+      RS(ctx);
     } else {
       ell(ctx, -0.6, 0, 5.4, 3.4, P.cloth);
-      ctx.beginPath(); for (const q of [-2.8, -1, 0.8]) { ctx.moveTo(q - 1, -1.6); ctx.quadraticCurveTo(q + 0.6, 0, q - 1, 1.6); } ctx.strokeStyle = T(k.trim); ctx.lineWidth = 0.7; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
-      ctx.save(); ctx.translate(4, 0); ctx.rotate(lk);
-      ctx.beginPath(); for (const s of [-1, 0, 1]) { ctx.moveTo(0, 0); ctx.lineTo(-2.4, s * 1.9); } ctx.strokeStyle = OUT; ctx.lineWidth = 1.2; ctx.stroke(); ctx.strokeStyle = T(k.trim); ctx.lineWidth = 0.5; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+      ctx.beginPath(); for (const q of [-2.8, -1, 0.8]) { ctx.moveTo(q - 1, -1.6); ctx.quadraticCurveTo(q + 0.6, 0, q - 1, 1.6); } ctx.strokeStyle = T(k.trim); ctx.lineWidth = 0.7; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = L.pw();
+      SV(ctx); ctx.translate(4, 0); RT(ctx, lk);
+      ctx.beginPath(); for (const s of [-1, 0, 1]) { ctx.moveTo(0, 0); ctx.lineTo(-2.4, s * 1.9); } ctx.strokeStyle = OUT; ctx.lineWidth = 1.2 * L.pk(); ctx.stroke(); ctx.strokeStyle = T(k.trim); ctx.lineWidth = 0.5; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = L.pw();
       for (const s of [-1, 0, 1]) ell(ctx, -2.5, s * 2, 0.6, 0.6, T(k.trim));                                   // the crest
       ell(ctx, 0, 0, 2.6, 2.4, P.cloth);
       poly(ctx, [2, -0.75, 4.6, 0, 2, 0.75], T(k.beak));
       eyes(ctx, S, 1, 1.3, 0.5, k.eye, cast * 1.5);
-      ctx.restore();
+      RS(ctx);
     }
     if (down) return;
     // ---- the strike
@@ -297,14 +297,14 @@
       for (let i = -1; i <= 1; i++) { const x = 6 + atk * 17 - Math.abs(i) * 1.4, y = i * (2.2 + atk * 3); glow(ctx, x + 1.6, y, 1.4, T(k.eye), 0.5 * (1 - atk)); line(ctx, x - 1.6, y, x + 1.6, y, T(k.bar), 0.7); poly(ctx, [x + 1.4, y - 0.5, x + 2.8, y, x + 1.4, y + 0.5], T(k.trim), true); }
     } else if (v === 'lark' && atk >= 0) {
       for (let i = 0; i < 3; i++) { const q = atk * 1.4 - i * 0.2; if (q <= 0 || q >= 1) continue; ctx.beginPath(); ctx.arc(6, 0, 2 + q * 9, -0.75, 0.75); ctx.strokeStyle = i % 2 ? P.trim : glo; ctx.globalAlpha = L.alpha() * (1 - q); ctx.lineWidth = 0.9; ctx.stroke(); }
-      ctx.globalAlpha = L.alpha(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+      ctx.globalAlpha = L.alpha(); ctx.strokeStyle = OUT; ctx.lineWidth = L.pw();
     } else if (v === 'hawk' && atk >= 0 && atk < 0.5) {
       const bc = T(k.bolt), q = Math.min(1, atk * 4), seed = Math.floor(t * 24);
       ctx.beginPath(); ctx.moveTo(8, 0); for (let i = 1; i <= 5; i++) ctx.lineTo(8 + i * 3 * q, ((seed * 7 + i * 13) % 5 - 2) * 0.9 * q);
-      ctx.strokeStyle = bc; ctx.globalAlpha = L.alpha() * (1 - atk * 2); ctx.lineWidth = 1.1; ctx.stroke(); ctx.globalAlpha = L.alpha(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+      ctx.strokeStyle = bc; ctx.globalAlpha = L.alpha() * (1 - atk * 2); ctx.lineWidth = 1.1; ctx.stroke(); ctx.globalAlpha = L.alpha(); ctx.strokeStyle = OUT; ctx.lineWidth = L.pw();
       glow(ctx, 8.5, 0, 2.6 + q * 2, bc, 0.5 * (1 - atk * 2));
     } else if (v === 'simurgh' && hit > 0) { glow(ctx, 8, 0, 2.5 + hit * 4, glo, 0.55 * hit); glow(ctx, 8, 0, 1.2 + hit * 1.5, T('#ffffff'), 0.8 * hit); }
-    if (cast > 0 && glo) { ctx.beginPath(); ctx.arc(0, 0, 8 + (1 - cast) * 7, 0, TAU); ctx.strokeStyle = glo; ctx.globalAlpha = L.alpha() * cast * 0.8; ctx.lineWidth = 0.9; ctx.stroke(); ctx.globalAlpha = L.alpha(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; }
+    if (cast > 0 && glo) { ctx.beginPath(); ctx.arc(0, 0, 8 + (1 - cast) * 7, 0, TAU); ctx.strokeStyle = glo; ctx.globalAlpha = L.alpha() * cast * 0.8; ctx.lineWidth = 0.9; ctx.stroke(); ctx.globalAlpha = L.alpha(); ctx.strokeStyle = OUT; ctx.lineWidth = L.pw(); }
   };
 
   // ---------------- turtle: the mossback, the dragon turtle and the world turtle ----------------
@@ -332,14 +332,14 @@
     // ---- the head, on its neck from under the shell (the dragon's lies over the rim)
     const head = function () {
       const hx = (dragon ? 9.6 : 8.9) + bite * 2.6 - wind * 0.8 - tuck * 3.6 + walk * 0.35, hs = (world ? 1.08 : 1) * (1 - tuck * 0.2);
-      ctx.save(); ctx.rotate(S.look * 0.12);
+      SV(ctx); RT(ctx, S.look * 0.12);
       limb(ctx, 5.4, 0, hx - 1.2, 0, 2.8 * hs, skin);
       ctx.translate(hx, 0); ctx.scale(hs, hs);
       if (dragon) {
         const wh = T(k.whisker), wv = down ? 0 : sin(t * 3 + id) * 0.8;
-        for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(2.6, s * 1.1); ctx.bezierCurveTo(1.4, s * 3.6, -1.6, s * (2.4 + wv * s), -4.4, s * (4.4 - wv * s)); ctx.strokeStyle = OUT; ctx.lineWidth = 1.2; ctx.stroke(); ctx.strokeStyle = wh; ctx.lineWidth = 0.5; ctx.stroke(); }
-        ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
-        for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(-0.8, s * 1.4); ctx.quadraticCurveTo(-2.4, s * 2.8, -4.2, s * 2.6); ctx.quadraticCurveTo(-2.4, s * 2, -0.2, s * 0.8); ctx.closePath(); ctx.fillStyle = T(k.trim); ctx.fill(); ctx.stroke(); }
+        for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(2.6, s * 1.1); ctx.bezierCurveTo(1.4, s * 3.6, -1.6, s * (2.4 + wv * s), -4.4, s * (4.4 - wv * s)); ctx.strokeStyle = OUT; ctx.lineWidth = 1.2 * L.pk(); ctx.stroke(); ctx.strokeStyle = wh; ctx.lineWidth = 0.5; ctx.stroke(); }
+        ctx.strokeStyle = OUT; ctx.lineWidth = L.pw();
+        for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(-0.8, s * 1.4); ctx.quadraticCurveTo(-2.4, s * 2.8, -4.2, s * 2.6); ctx.quadraticCurveTo(-2.4, s * 2, -0.2, s * 0.8); ctx.closePath(); FS(ctx, T(k.trim)); }
         ell(ctx, 0, 0, 3, 2.3, skin);
         ell(ctx, 2.5, 0, 1.7, 1.55 + bite * 0.5, T(mix(k.skin, '#ffffff', 0.18)));
         ctx.fillStyle = skinD; ctx.beginPath(); for (let i = 0; i < 6; i += 2) { ctx.moveTo(DSC[i] + 0.4, DSC[i + 1]); ctx.arc(DSC[i], DSC[i + 1], 0.4, 0, TAU); } ctx.fill();
@@ -356,7 +356,7 @@
         poly(ctx, [2.3, -0.9, 3.1, 0, 2.3, 0.9], T('#d8d0b0'), true);
         snap(ctx, 3, 0, 2.3, bite);
       }
-      ctx.restore();
+      RS(ctx);
     };
     if (!dragon) head();
     // the shell: a dark rim, the dome, its seams and the row of plates down the middle
@@ -369,7 +369,7 @@
     ctx.strokeStyle = P.clothD; ctx.lineWidth = 0.6; ctx.stroke();
     ctx.lineWidth = 0.55; ctx.strokeStyle = P.clothD;
     for (const x of [3.1, -0.6, -4.3]) poly(ctx, [x + 1.9, 0, x + 1.1, -2.1, x - 1.1, -2.1, x - 1.9, 0, x - 1.1, 2.1, x + 1.1, 2.1], P.clothL);
-    ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+    ctx.strokeStyle = OUT; ctx.lineWidth = L.pw();
     glow(ctx, cx - 1.6, -2, 3.2, T('#ffffff'), 0.1);
     const lit = down ? 0 : 0.6 + sin(t * 2.6 + id) * 0.2 + cast * 0.6;
     if (v === 'moss') {
@@ -391,7 +391,7 @@
       ctx.beginPath();
       for (let i = 0; i < 14; i++) { const a = i * TAU / 14 + 0.11 + PI / 14, c = cos(a), s = sin(a); ctx.moveTo(cx + cos(a - 0.17) * (rx - 0.2), sin(a - 0.17) * (ry - 0.2)); ctx.lineTo(cx + c * (rx + 1.5) - 0.5, s * (ry + 1.5)); ctx.lineTo(cx + cos(a + 0.17) * (rx - 0.2), sin(a + 0.17) * (ry - 0.2)); ctx.closePath(); }
       for (const x of [3.1, -0.6, -4.3]) { ctx.moveTo(x + 1, -0.9); ctx.lineTo(x - 2.2, 0); ctx.lineTo(x + 1, 0.9); ctx.closePath(); for (const s of [-1, 1]) { ctx.moveTo(x + 1.1, s * 3.5); ctx.lineTo(x - 1.6, s * 5.2); ctx.lineTo(x - 0.3, s * 2.7); ctx.closePath(); } }
-      ctx.fillStyle = gold; ctx.fill(); ctx.stroke();
+      FS(ctx, gold);
       if (!down) for (const x of [3.1, -0.6, -4.3]) glow(ctx, x - 0.4, 0, 1.6, T('#ffe08a'), 0.25 * lit);
     } else {
       // a grove of small trees and a stone shrine with its lamp lit
@@ -405,11 +405,11 @@
       poly(ctx, [sx - 1.5, sy - 1.5, sx + 1.5, sy - 1.5, sx + 1.5, sy + 1.5, sx - 1.5, sy + 1.5], T('#b0aa9c'));
       const e = 2.4, m = 2.05;
       poly(ctx, [sx - e, sy - e, sx, sy - m, sx + e, sy - e, sx + m, sy, sx + e, sy + e, sx, sy + m, sx - e, sy + e, sx - m, sy], T('#8a8494'));
-      ctx.beginPath(); ctx.moveTo(sx - e, sy - e); ctx.lineTo(sx + e, sy + e); ctx.moveTo(sx + e, sy - e); ctx.lineTo(sx - e, sy + e); ctx.strokeStyle = T('#5a5666'); ctx.lineWidth = 0.55; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(sx - e, sy - e); ctx.lineTo(sx + e, sy + e); ctx.moveTo(sx + e, sy - e); ctx.lineTo(sx - e, sy + e); ctx.strokeStyle = T('#5a5666'); ctx.lineWidth = 0.55; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = L.pw();
       ell(ctx, sx, sy, 0.6, 0.6, T('#e0c870'));
       if (!down) { glow(ctx, sx + 2.4, sy, 1.9 + cast * 2, T('#ffd890'), 0.4 * lit); glow(ctx, sx + 2.4, sy, 0.55, T('#fff4d0'), 1); for (let i = 0; i < 3; i++) { const ph = (t * 0.35 + i / 3 + id * 0.1) % 1; glow(ctx, -3 + sin(i * 2.3 + t * 0.7) * 3, -1 + cos(i * 1.7) * 2.6 - ph * 3, 0.5 + ph * 0.3, T('#e8ffd0'), 0.8 * (1 - ph)); } }
     }
-    if (cast > 0 && !down) { ctx.beginPath(); ctx.ellipse(cx, 0, rx + 1.4 + (1 - cast) * 3, ry + 1.4 + (1 - cast) * 3, 0, 0, TAU); ctx.strokeStyle = T(k.ward); ctx.globalAlpha = L.alpha() * cast * 0.8; ctx.lineWidth = 1.1; ctx.stroke(); ctx.globalAlpha = L.alpha(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; }
+    if (cast > 0 && !down) { ctx.beginPath(); ctx.ellipse(cx, 0, rx + 1.4 + (1 - cast) * 3, ry + 1.4 + (1 - cast) * 3, 0, 0, TAU); ctx.strokeStyle = T(k.ward); ctx.globalAlpha = L.alpha() * cast * 0.8; ctx.lineWidth = 1.1; ctx.stroke(); ctx.globalAlpha = L.alpha(); ctx.strokeStyle = OUT; ctx.lineWidth = L.pw(); }
     if (dragon) head();
   };
 
@@ -441,12 +441,12 @@
       ctx.lineTo(px, py);
       ctx.strokeStyle = OUT; ctx.lineWidth = arm ? 2.6 : 1.2; ctx.stroke(); ctx.strokeStyle = arm ? T(k.trim) : i % 2 ? P.clothL : P.cloth; ctx.lineWidth = arm ? 1.6 : 0.55; ctx.stroke();
     }
-    ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+    ctx.strokeStyle = OUT; ctx.lineWidth = L.pw();
     // the bell, seen through
     bell(ctx, rx, ry, deep ? 12 : 10, 0.06); veil(ctx, 0.62, P.cloth);
     ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.76, ry * 0.76, 0, 0, TAU);
     for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + 0.2; ctx.moveTo(cos(a) * rx * 0.3, sin(a) * ry * 0.3); ctx.lineTo(cos(a) * rx * 0.76, sin(a) * ry * 0.76); }
-    ctx.globalAlpha = L.alpha() * 0.7; ctx.strokeStyle = P.clothL; ctx.lineWidth = 0.5; ctx.stroke(); ctx.globalAlpha = L.alpha(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+    ctx.globalAlpha = L.alpha() * 0.7; ctx.strokeStyle = P.clothL; ctx.lineWidth = 0.5; ctx.stroke(); ctx.globalAlpha = L.alpha(); ctx.strokeStyle = OUT; ctx.lineWidth = L.pw();
     glow(ctx, -rx * 0.3, -ry * 0.35, R * 0.3, T('#ffffff'), 0.24);
     const flare = wind * 0.8 + hit + cast;
     if (deep) {
@@ -467,7 +467,7 @@
     if (cast > 0) {
       if (deep) { ctx.beginPath(); for (let j = 0; j < 3; j++) { const r = R + 2 + j * 1.8, a0 = t * 4 + j * 2.1; ctx.moveTo(cos(a0) * r, sin(a0) * r); ctx.arc(0, 0, r, a0, a0 + 1.7); } ctx.strokeStyle = core; ctx.globalAlpha = L.alpha() * cast * 0.8; ctx.lineWidth = 0.9; ctx.stroke(); }
       else { ctx.beginPath(); ctx.arc(0, 0, R + 1 + (1 - cast) * 8, 0, TAU); ctx.strokeStyle = glo; ctx.globalAlpha = L.alpha() * cast * 0.8; ctx.lineWidth = 1; ctx.stroke(); }
-      ctx.globalAlpha = L.alpha(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+      ctx.globalAlpha = L.alpha(); ctx.strokeStyle = OUT; ctx.lineWidth = L.pw();
     }
   };
 
@@ -521,10 +521,10 @@
     ctx.beginPath(); ctx.ellipse(3.4, 0, 1.6, 1.8, 0, 0, TAU); ctx.fillStyle = P.clothL; ctx.fill();
     // ---- the head: a pointed snout, big ears, eyes that glow
     const hx = 5.2 + bite * 1.4;
-    ctx.save(); ctx.translate(hx, 0); ctx.rotate(S.look * 0.6); ctx.scale(1.2, 1.2);
+    SV(ctx); ctx.translate(hx, 0); RT(ctx, S.look * 0.6); ctx.scale(1.2, 1.2);
     for (const s of [-1, 1]) { poly(ctx, [-0.9, s * 0.6, -3.4, s * 3.7 + s * wind * 0.4, 0.6, s * 2.4], mark); poly(ctx, [-1, s * 1.2, -2.6, s * 3, -0.1, s * 2.1], T(k.ear), true); }
     ctx.beginPath(); ctx.moveTo(4.6, 0); ctx.quadraticCurveTo(2.4, -0.9 - bite * 0.4, 0.6, -2.3); ctx.quadraticCurveTo(-1.6, -2.1, -1.8, 0); ctx.quadraticCurveTo(-1.6, 2.1, 0.6, 2.3); ctx.quadraticCurveTo(2.4, 0.9 + bite * 0.4, 4.6, 0); ctx.closePath();
-    ctx.fillStyle = P.cloth; ctx.fill(); ctx.stroke();
+    FS(ctx, P.cloth);
     ctx.beginPath(); ctx.ellipse(2.6, 0, 1.6, 0.95, 0, 0, TAU); ctx.fillStyle = P.clothL; ctx.fill();
     ctx.fillStyle = T('#1a1418'); ctx.beginPath(); ctx.arc(4.4, 0, 0.42, 0, TAU); ctx.fill();
     eyes(ctx, S, 1.1, 1.2, 0.45, k.eye, wind + cast);
@@ -536,7 +536,7 @@
     } else if (!down) { glow(ctx, -0.5, 0, 1.2 + cast * 1.5, fire, 0.5); ctx.fillStyle = fire; ctx.beginPath(); ctx.moveTo(0.3, 0); ctx.lineTo(-0.6, -0.5); ctx.lineTo(-1.4, 0); ctx.lineTo(-0.6, 0.5); ctx.closePath(); ctx.fill(); }
     if (bite > 0.3) { ctx.fillStyle = T('#ffffff'); ctx.beginPath(); ctx.arc(4.1, -0.75, 0.35, 0, TAU); ctx.arc(4.1, 0.75, 0.35, 0, TAU); ctx.fill(); }
     snap(ctx, 4.4, 0, 2.4, bite);
-    ctx.restore();
+    RS(ctx);
   };
 
   // ---------------- serpent: cobra, naga, gorgon, star serpent and hydra ----------------
@@ -557,35 +557,35 @@
   function bands(ctx, q, from, step, col, lw, wk) {
     ctx.beginPath();
     for (let i = from; i < q.n - 1; i += step) { dirAt(q, i); const w = q.w[i] * (wk || 0.85); ctx.moveTo(q.x[i] - FY * w, q.y[i] + FX * w); ctx.lineTo(q.x[i] + FY * w, q.y[i] - FX * w); }
-    ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+    ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = L.pw();
   }
   // a serpent's head at (x, y) looking along a; open 0..1
   function snakeHead(ctx, S, x, y, a, sc, open, horn) {
     const k = S.k, P = S.P;
-    ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(sc, sc);
-    if (horn) { ctx.beginPath(); ctx.moveTo(-0.2, -0.9); ctx.lineTo(-2.4, -1.9); ctx.lineTo(-0.8, -0.2); ctx.closePath(); ctx.moveTo(-0.2, 0.9); ctx.lineTo(-2.4, 1.9); ctx.lineTo(-0.8, 0.2); ctx.closePath(); ctx.fillStyle = horn; ctx.fill(); ctx.stroke(); }
+    SV(ctx); ctx.translate(x, y); RT(ctx, a); ctx.scale(sc, sc);
+    if (horn) { ctx.beginPath(); ctx.moveTo(-0.2, -0.9); ctx.lineTo(-2.4, -1.9); ctx.lineTo(-0.8, -0.2); ctx.closePath(); ctx.moveTo(-0.2, 0.9); ctx.lineTo(-2.4, 1.9); ctx.lineTo(-0.8, 0.2); ctx.closePath(); FS(ctx, horn); }
     ell(ctx, 0.7, 0, 2.6, 1.35 + open * 0.35, P.cloth);
     ctx.beginPath(); ctx.ellipse(2.1, 0, 1.15, 0.8 + open * 0.3, 0, 0, TAU); ctx.fillStyle = P.clothL; ctx.fill();
     eyes(ctx, S, 0.5, 0.85, 0.4, k.eye, open);
     if (open > 0.3) { ctx.fillStyle = S.T('#ffffff'); ctx.beginPath(); ctx.arc(3, -0.6, 0.3, 0, TAU); ctx.moveTo(3.3, 0.6); ctx.arc(3, 0.6, 0.3, 0, TAU); ctx.fill(); }
     snap(ctx, 3.2, 0, 1.9, open);
-    ctx.restore();
+    RS(ctx);
   }
   function tongue(ctx, S, x, y) {
     if (S.down || (S.t * 0.6 + S.id * 0.37) % 1 > 0.14) return;
     ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 1.6, y); ctx.lineTo(x + 2.3, y - 0.5); ctx.moveTo(x + 1.6, y); ctx.lineTo(x + 2.3, y + 0.5);
-    ctx.strokeStyle = S.T('#d8343a'); ctx.lineWidth = 0.4; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+    ctx.strokeStyle = S.T('#d8343a'); ctx.lineWidth = 0.4; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = L.pw();
   }
   const STARS = [2, 0.3, 0.45, 4, -0.5, 0.3, 5, 0.4, 0.35, 7, 0, 0.55, 9, -0.35, 0.3, 10, 0.45, 0.4, 12, -0.2, 0.5, 14, 0.4, 0.3, 15, -0.45, 0.35, 17, 0.1, 0.45, 19, -0.3, 0.3, 20, 0.35, 0.35, 22, -0.1, 0.3];
   const HYD = [-0.95, -0.48, 0, 0.48, 0.95], HYL = [7.2, 8.4, 9.2, 8.4, 7.2], HYD_T = [0.26, 0.12, 0, 0.18, 0.32], HYO = [0, 4, 1, 3, 2];
 
   // a curved blade held at the origin, pointing along +x; s turns its curve to the outside
   function scimitar(ctx, S, len, s, glo) {
-    ctx.save(); ctx.scale(1, s);
+    SV(ctx); ctx.scale(1, s);
     ctx.beginPath(); ctx.moveTo(1, -0.7); ctx.quadraticCurveTo(len * 0.6, -1.4, len, 1.4); ctx.quadraticCurveTo(len * 0.5, 0.75, 1, 0.7); ctx.closePath();
-    ctx.fillStyle = S.T('#dfe8ee'); ctx.fill(); ctx.stroke();
-    if (!S.down) { ctx.beginPath(); ctx.moveTo(1.8, -0.5); ctx.quadraticCurveTo(len * 0.6, -1, len - 0.6, 1); ctx.strokeStyle = glo; ctx.globalAlpha = L.alpha() * 0.8; ctx.lineWidth = 0.45; ctx.stroke(); ctx.globalAlpha = L.alpha(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; }
-    ctx.restore();
+    FS(ctx, S.T('#dfe8ee'));
+    if (!S.down) { ctx.beginPath(); ctx.moveTo(1.8, -0.5); ctx.quadraticCurveTo(len * 0.6, -1, len - 0.6, 1); ctx.strokeStyle = glo; ctx.globalAlpha = L.alpha() * 0.8; ctx.lineWidth = 0.45; ctx.stroke(); ctx.globalAlpha = L.alpha(); ctx.strokeStyle = OUT; ctx.lineWidth = L.pw(); }
+    RS(ctx);
   }
   // the serpent half below a torso, rippling back from the hips
   function lowerTail(ctx, S, len, w0, ph) {
@@ -605,7 +605,7 @@
       if (atk >= 0 && !u.sfOn) { u.sfOn = true; u.sfSide = !u.sfSide; } else if (atk < 0) u.sfOn = false;
       const e = atk >= 0 ? (atk < 0.35 ? easeOut(atk / 0.35) : 1 - smooth((atk - 0.35) / 0.65)) : 0, swing = atk >= 0 && atk < 0.35 ? 1 - atk / 0.35 : 0;
       const side = u.sfSide ? 1 : -1, twist = atk >= 0 ? side * lerp(0.3, -0.3, e) : wind * side * -0.25;
-      ctx.save(); ctx.rotate(twist);
+      SV(ctx); RT(ctx, twist);
       for (let j = 0; j < 4; j++) {
         const s = j & 1 ? 1 : -1, low = j > 1, act = atk >= 0 && (low ? s === -side : s === side);
         const sx = low ? -1.4 : 1, sy = s * (low ? 3.7 : 4.5), ph = t * 2.2 + j * 1.6 + id, dn = down ? 0 : 0.6;
@@ -614,31 +614,31 @@
         else if (act) { hx = lerp(0.6, 8.4, e); hy = s * lerp(8.8, 2.6, e); ba = s * lerp(2.3, -0.5, e); }
         else { hx = lerp(hx, 1.2, wind * 0.5); hy = lerp(hy, s * 8.4, wind * 0.5); ba = lerp(ba, s * 1.9, wind * 0.5); }
         const ex = (sx + hx) / 2 - 0.5, ey = (sy + hy) / 2 + s * 1.3;
-        if (act && swing > 0) { ctx.save(); ctx.translate(hx, hy); ctx.beginPath(); ctx.arc(0, 0, 7.8, ba, ba + s * 1.8, s < 0); ctx.arc(0, 0, 3.4, ba + s * 1.8, ba, s > 0); ctx.closePath(); ctx.globalAlpha = L.alpha() * 0.5 * swing; ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.globalAlpha = L.alpha(); ctx.restore(); }
+        if (act && swing > 0) { SV(ctx); ctx.translate(hx, hy); ctx.beginPath(); ctx.arc(0, 0, 7.8, ba, ba + s * 1.8, s < 0); ctx.arc(0, 0, 3.4, ba + s * 1.8, ba, s > 0); ctx.closePath(); ctx.globalAlpha = L.alpha() * 0.5 * swing; ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.globalAlpha = L.alpha(); RS(ctx); }
         limb(ctx, sx, sy, ex, ey, 1.75, skin); limb(ctx, ex, ey, hx, hy, 1.5, skin);
         // a gold band above the elbow
         const dx = ex - sx, dy = ey - sy, dl = Math.sqrt(dx * dx + dy * dy) || 1, bx = sx + dx * 0.6, by = sy + dy * 0.6, nx = -dy / dl * 1.1, ny = dx / dl * 1.1;
         line(ctx, bx - nx, by - ny, bx + nx, by + ny, gold, 0.8);
-        ctx.save(); ctx.translate(hx, hy); ctx.rotate(ba);
+        SV(ctx); ctx.translate(hx, hy); RT(ctx, ba);
         scimitar(ctx, S, 7.2, s, glo); ell(ctx, 0, 0, 0.85, 0.85, skin); ell(ctx, 1.15, 0, 0.42, 1.2, gold);
-        ctx.restore();
+        RS(ctx);
       }
       // the torso: bare and scaled, gold at the throat and the waist
       ell(ctx, -0.2, 0, 3.4, 5.2, skin);
       ctx.beginPath(); ctx.ellipse(0.4, 0, 2, 3.3, 0, 0, TAU); ctx.fillStyle = pale; ctx.fill();
       ctx.beginPath(); ctx.arc(0.2, 0, 3.1, -1.15, 1.15); ctx.strokeStyle = gold; ctx.lineWidth = 0.9; ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(-0.6, 0, 3.2, 4.9, 0, 2.2, 4.08); ctx.lineWidth = 1.2; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.ellipse(-0.6, 0, 3.2, 4.9, 0, 2.2, 4.08); ctx.lineWidth = 1.2; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = L.pw();
       ell(ctx, 3.3, 0, 0.55, 0.55, glo);
       // the head under a crest of gold, fanned like a hood
-      ctx.save(); ctx.translate(1, 0); ctx.rotate(S.look * 0.5 - twist * 0.6);
+      SV(ctx); ctx.translate(1, 0); RT(ctx, S.look * 0.5 - twist * 0.6);
       ctx.beginPath(); ctx.moveTo(1.6, -2.4); ctx.quadraticCurveTo(-1.2, -4.8, -3.4, -2.7); ctx.quadraticCurveTo(-4.8, 0, -3.4, 2.7); ctx.quadraticCurveTo(-1.2, 4.8, 1.6, 2.4); ctx.closePath();
-      ctx.fillStyle = gold; ctx.fill(); ctx.stroke();
+      FS(ctx, gold);
       ctx.fillStyle = glo; ctx.beginPath(); for (let i = -1; i <= 1; i++) { const x = i ? -2.9 : -3.6, y = i * 2.2; ctx.moveTo(x + 0.5, y); ctx.arc(x, y, 0.5, 0, TAU); } ctx.fill();
       ell(ctx, 0.3, 0, 2.4, 2.3, skin);
       ctx.beginPath(); ctx.ellipse(1.4, 0, 1.2, 1.5, 0, 0, TAU); ctx.fillStyle = pale; ctx.fill();
       eyes(ctx, S, 1.5, 0.9, 0.42, k.eye, wind + cast);
-      ctx.restore();
-      ctx.restore();
+      RS(ctx);
+      RS(ctx);
       if (!down && cast > 0) for (let i = 0; i < 8; i++) { const a = t * 6 + i * TAU / 8, r = 10 + (1 - cast) * 3; line(ctx, cos(a) * r, sin(a) * r, cos(a + 0.5) * r, sin(a + 0.5) * r, glo, 0.6 * cast + 0.2); }
     },
     gorgon: function (ctx, S) {
@@ -651,31 +651,31 @@
       if (down) { lh = [3, -8.4]; rh = [-1, 8.6]; }
       // the torso, turned to the bow when she aims; a stone-grey band across it
       limb(ctx, shL[0], shL[1], lh[0], lh[1], 1.8, skin);
-      ctx.save(); ctx.rotate(tw);
+      SV(ctx); RT(ctx, tw);
       ell(ctx, -0.2, 0, 3.1, 4.8, skin);
       ctx.beginPath(); ctx.ellipse(0.4, 0, 1.9, 3, 0, 0, TAU); ctx.fillStyle = pale; ctx.fill();
-      ctx.beginPath(); ctx.moveTo(1.3, -3.6); ctx.quadraticCurveTo(-0.6, 0, -2.6, 3.4); ctx.strokeStyle = OUT; ctx.lineWidth = 1.9; ctx.stroke(); ctx.strokeStyle = stone; ctx.lineWidth = 1.1; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
-      ctx.restore();
+      ctx.beginPath(); ctx.moveTo(1.3, -3.6); ctx.quadraticCurveTo(-0.6, 0, -2.6, 3.4); ctx.strokeStyle = OUT; ctx.lineWidth = 1.9 * L.pk(); ctx.stroke(); ctx.strokeStyle = stone; ctx.lineWidth = 1.1; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = L.pw();
+      RS(ctx);
       // the bow: stone-grey, bent as the string comes back
       const quiv = atk >= 0 ? sin(atk * 46) * 1.2 * (1 - atk) : 0, flex = 1 + pull * 0.4, tip = 5.8, bk = -1.6 * flex;
-      ctx.save(); ctx.translate(lh[0], lh[1]); if (!aim) ctx.rotate(down ? 0.4 : -PI / 2 + 0.25);
-      ctx.beginPath(); ctx.moveTo(bk, -tip); ctx.quadraticCurveTo(2.6, 0, bk, tip); ctx.strokeStyle = OUT; ctx.lineWidth = 2.3; ctx.stroke(); ctx.strokeStyle = stone; ctx.lineWidth = 1.3; ctx.stroke();
+      SV(ctx); ctx.translate(lh[0], lh[1]); if (!aim) RT(ctx, down ? 0.4 : -PI / 2 + 0.25);
+      ctx.beginPath(); ctx.moveTo(bk, -tip); ctx.quadraticCurveTo(2.6, 0, bk, tip); ctx.strokeStyle = OUT; ctx.lineWidth = 2.3 * L.pk(); ctx.stroke(); ctx.strokeStyle = stone; ctx.lineWidth = 1.3; ctx.stroke();
       const nx = bk - pull * 5 + quiv;
-      ctx.beginPath(); ctx.moveTo(bk, -tip); ctx.lineTo(nx, 0); ctx.lineTo(bk, tip); ctx.strokeStyle = T('#f0ecdc'); ctx.lineWidth = 0.45; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(bk, -tip); ctx.lineTo(nx, 0); ctx.lineTo(bk, tip); ctx.strokeStyle = T('#f0ecdc'); ctx.lineWidth = 0.45; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = L.pw();
       if (aim && atk < 0 && pull > 0.12) { line(ctx, nx, 0, nx + 8.6, 0, T('#6a5a40'), 0.8); glow(ctx, nx + 9.4, 0, 1.5, T(k.glow), 0.55 * pull); poly(ctx, [nx + 10.4, 0, nx + 8.4, -0.95, nx + 8.4, 0.95], stone); }
-      ctx.restore();
+      RS(ctx);
       if (aim) rh = [lh[0] + bk - pull * 5.2 - (atk >= 0 ? (1 - atk) * 4 : 0), lh[1] + 0.8];
       limb(ctx, shR[0], shR[1], rh[0], rh[1], 1.8, skin);
       ell(ctx, lh[0], lh[1], 0.9, 0.9, skin); ell(ctx, rh[0], rh[1], 0.9, 0.9, skin);
       // the head: a crown of living snakes, and a gaze that turns flesh to stone
-      ctx.save(); ctx.translate(0.8, 0); ctx.rotate(S.look * 0.5 + tw * 0.4);
+      SV(ctx); ctx.translate(0.8, 0); RT(ctx, S.look * 0.5 + tw * 0.4);
       for (let i = 0; i < 7; i++) {
         const b = PI * 0.5 + i * PI / 6, c = cos(b), s = sin(b), wv = down ? 0.3 : sin(t * 5 + i * 1.3 + id), L1 = 4.4 + (i % 2) * 0.8;
         const ex = c * L1 - s * wv * 0.6, ey = s * L1 + c * wv * 0.6;
         ctx.beginPath(); ctx.moveTo(c * 1.2, s * 1.2);
         ctx.bezierCurveTo(c * L1 * 0.45 + s * wv * 1.2, s * L1 * 0.45 - c * wv * 1.2, c * L1 * 0.7 - s * wv * 1.2, s * L1 * 0.7 + c * wv * 1.2, ex, ey);
-        ctx.strokeStyle = OUT; ctx.lineWidth = 1.7; ctx.stroke(); ctx.strokeStyle = hair; ctx.lineWidth = 1; ctx.stroke();
-        ctx.strokeStyle = OUT; ctx.lineWidth = 0.45;
+        ctx.strokeStyle = OUT; ctx.lineWidth = 1.7 * L.pk(); ctx.stroke(); ctx.strokeStyle = hair; ctx.lineWidth = 1; ctx.stroke();
+        ctx.strokeStyle = OUT; ctx.lineWidth = 0.45 * L.pk();
         const ha = b - wv * 0.5;
         ell(ctx, ex + cos(ha) * 0.3, ey + sin(ha) * 0.3, 0.85, 0.62, hair, ha);
         if (!down) { ctx.fillStyle = T(k.eye); ctx.beginPath(); ctx.arc(ex + cos(ha) * 0.55 - sin(ha) * 0.3, ey + sin(ha) * 0.55 + cos(ha) * 0.3, 0.17, 0, TAU); ctx.arc(ex + cos(ha) * 0.55 + sin(ha) * 0.3, ey + sin(ha) * 0.55 - cos(ha) * 0.3, 0.17, 0, TAU); ctx.fill(); }
@@ -685,7 +685,7 @@
       ctx.beginPath(); ctx.ellipse(1.2, 0, 1.1, 1.35, 0, 0, TAU); ctx.fillStyle = pale; ctx.fill();
       if (!down && cast > 0.15) { ctx.beginPath(); ctx.moveTo(1.6, -0.9); ctx.lineTo(13, -4.4); ctx.lineTo(13, 4.4); ctx.lineTo(1.6, 0.9); ctx.closePath(); ctx.globalAlpha = L.alpha() * 0.2 * cast; ctx.fillStyle = T(k.eye); ctx.fill(); ctx.globalAlpha = L.alpha(); }
       eyes(ctx, S, 1.4, 0.8, 0.38, k.eye, cast * 1.6 + wind * 0.3);
-      ctx.restore();
+      RS(ctx);
     },
     cobra: function (ctx, S) {
       const k = S.k, P = S.P, T = S.T, t = S.t, id = S.id, down = S.down;
@@ -699,12 +699,12 @@
       // the raised front: neck, hood and head, swaying while it waits
       const sway = down ? 0 : sin(t * 1.6 + id) * 0.55 * (go ? 0.4 : 1), hb = -wind * 1.3 + hit * 1.8, fl = 1 + wind * 0.16 + cast * 0.22 + hit * 0.08;
       limb(ctx, -0.6, 0, 1.6 + hb, sway, 3, P.cloth);
-      ctx.save(); ctx.translate(hb, sway); ctx.rotate(sway * 0.12);
+      SV(ctx); ctx.translate(hb, sway); RT(ctx, sway * 0.12);
       if (!down) { ctx.beginPath(); ctx.ellipse(1.8, 1.2, 3, 3.4 * fl, 0, 0, TAU); ctx.globalAlpha = L.alpha() * 0.18; ctx.fillStyle = '#000000'; ctx.fill(); ctx.globalAlpha = L.alpha(); }
       ctx.beginPath(); ctx.moveTo(5.8, 0);
       ctx.quadraticCurveTo(4.8, -4 * fl, 2.2, -3.7 * fl); ctx.quadraticCurveTo(-0.2, -3.2 * fl, 0.2, 0);
       ctx.quadraticCurveTo(-0.2, 3.2 * fl, 2.2, 3.7 * fl); ctx.quadraticCurveTo(4.8, 4 * fl, 5.8, 0); ctx.closePath();
-      ctx.fillStyle = P.cloth; ctx.fill(); ctx.stroke();
+      FS(ctx, P.cloth);
       ctx.beginPath(); ctx.ellipse(2.6, 0, 2.1, 2.7 * fl, 0, 0, TAU); ctx.fillStyle = P.clothL; ctx.fill();
       // the spectacle on the back of the hood, and its bands
       const mk = T(k.band);
@@ -712,7 +712,7 @@
       ctx.beginPath(); ctx.arc(2.3, -1.6 * fl, 0.95, 0, TAU); ctx.moveTo(3.25, 1.6 * fl); ctx.arc(2.3, 1.6 * fl, 0.95, 0, TAU);
       ctx.strokeStyle = mk; ctx.lineWidth = 0.7; ctx.stroke();
       ctx.beginPath(); ctx.moveTo(1.5, -1.6 * fl); ctx.quadraticCurveTo(0.8, 0, 1.5, 1.6 * fl); ctx.moveTo(4.6, -2.7 * fl); ctx.quadraticCurveTo(5.2, 0, 4.6, 2.7 * fl); ctx.stroke();
-      ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+      ctx.strokeStyle = OUT; ctx.lineWidth = L.pw();
       ctx.fillStyle = P.clothD; ctx.beginPath(); ctx.arc(2.3, -1.6 * fl, 0.4, 0, TAU); ctx.arc(2.3, 1.6 * fl, 0.4, 0, TAU); ctx.fill();
       // the head, and what it spits
       ell(ctx, 6.5, 0, 2, 1.5, P.cloth);
@@ -727,7 +727,7 @@
         ctx.fillStyle = T('#ffffff'); ctx.beginPath(); ctx.arc(x + 0.25, -0.25, 0.24, 0, TAU); ctx.fill();
       }
       if (!down && cast > 0) for (let i = 0; i < 3; i++) { const q = clamp01(1 - cast + i * 0.15); glow(ctx, 9 + q * 7, (i - 1) * q * 3, 1.2 + q * 2.6, ven, 0.4 * cast); }
-      ctx.restore();
+      RS(ctx);
     },
     cosmic: function (ctx, S) {
       const k = S.k, P = S.P, T = S.T, t = S.t, id = S.id, down = S.down;
@@ -745,16 +745,16 @@
       if (!down) for (const i of [7, 12, 17]) { dirAt(SN, i); const x = SN.x[i], y = SN.y[i], r = 1.1 + 0.4 * sin(t * 3 + i); glow(ctx, x, y, r * 1.4, neb, 0.5); poly(ctx, [x + r, y, x + 0.18, y + 0.18, x, y + r, x - 0.18, y + 0.18, x - r, y, x - 0.18, y - 0.18, x, y - r, x + 0.18, y - 0.18], star, true); }
       // the head: horned, with a star on its brow
       dirAt(SN, 0);
-      ctx.save(); ctx.translate(SN.x[0], SN.y[0]); ctx.rotate(Math.atan2(FY, FX) + S.look * 0.4);
-      for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(0.4, s * 1.1); ctx.quadraticCurveTo(-1.4, s * 2.4, -3.4, s * 2.2); ctx.strokeStyle = OUT; ctx.lineWidth = 1.5; ctx.stroke(); ctx.strokeStyle = neb; ctx.lineWidth = 0.7; ctx.stroke(); }
-      ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+      SV(ctx); ctx.translate(SN.x[0], SN.y[0]); RT(ctx, Math.atan2(FY, FX) + S.look * 0.4);
+      for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(0.4, s * 1.1); ctx.quadraticCurveTo(-1.4, s * 2.4, -3.4, s * 2.2); ctx.strokeStyle = OUT; ctx.lineWidth = 1.5 * L.pk(); ctx.stroke(); ctx.strokeStyle = neb; ctx.lineWidth = 0.7; ctx.stroke(); }
+      ctx.strokeStyle = OUT; ctx.lineWidth = L.pw();
       ell(ctx, 0.8, 0, 2.6, 1.9, P.cloth);
       ctx.beginPath(); ctx.ellipse(2.4, 0, 1.4, 1.25 + bite * 0.4, 0, 0, TAU); ctx.fillStyle = P.clothL; ctx.fill();
       eyes(ctx, S, 1.2, 1.1, 0.45, k.eye, wind + cast);
       if (!down) { glow(ctx, -0.2, 0, 1.3 + cast, neb, 0.6); glow(ctx, -0.2, 0, 0.45, star, 1); }
       if (bite > 0.3) { ctx.fillStyle = T('#ffffff'); ctx.beginPath(); ctx.arc(3.5, -0.8, 0.35, 0, TAU); ctx.arc(3.5, 0.8, 0.35, 0, TAU); ctx.fill(); }
       if (!down && (bite > 0 || wind > 0.2)) { const r = 1 + bite * 2.2 + wind; glow(ctx, 4.8, 0, r * 1.6, neb, 0.45); glow(ctx, 4.8, 0, r * 0.6, star, 0.9); }
-      ctx.restore();
+      RS(ctx);
       if (!down && cast > 0) for (let i = 0; i < 6; i++) { const a = t * 2 + i * TAU / 6, r = 9 + (1 - cast) * 4; glow(ctx, cos(a) * r - 4, sin(a) * r, 0.8, star, cast); }
     },
     hydra: function (ctx, S) {

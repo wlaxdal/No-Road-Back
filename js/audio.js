@@ -10,8 +10,8 @@
   //   flat - not placed left or right in the field (interface sounds, fanfares)
   // To use a recorded file for a sound in place of its recipe: G.Audio.useFile('hit', 'audio/hit.ogg').
   // how loud each bus is at a given slider setting: music and ambience sit well under the effects (all three at full is
-  // the mix the game is set for; before 2026-12-17 these were twice as loud)
-  const BASE = { music: 0.275, amb: 0.3 };
+  // the mix the game is set for; before 2026-12-17 these were twice as loud; ambience came down again, from 0.3, on 2026-12-18)
+  const BASE = { music: 0.275, amb: 0.18 };
   const PREF_V = 2;      // the volumes kept in storage are for these levels (unmarked: for the old ones, twice as loud)
   const SOUNDS = {
 // ---- arriving at a place on the road: a few notes that say what kind of place it is
@@ -226,8 +226,8 @@
     // it mends (heal) keeps quiet under it, see fx
     aheal: { label: 'Ability: healing magic', grp: 'Abilities', pv: 0.02, max: 2, fn: function (A) {
       const F = [587, 659, 740, 880, 988, 1175];
-      for (let i = 0; i < F.length; i++) A.tone(F[i], 0.55 - i * 0.04, 'triangle', 0.046 + i * 0.004, 0, i * 0.034);
-      A.tone(294, 0.5, 'sine', 0.029);
+      for (let i = 0; i < F.length; i++) A.tone(F[i], 0.55 - i * 0.04, 'triangle', 0.028 + i * 0.0024, 0, i * 0.034);
+      A.tone(294, 0.5, 'sine', 0.017);
       A.tone(2350, 0.4, 'sine', 0.008, 0, 0.2); } },
     afrost: { label: 'Ability: frost magic', grp: 'Abilities', pv: 0.06, max: 2, fn: function (A) { A.sweep(0.3, 0.1, 8000, 1500, 'bandpass', 0, 3); A.metal(1900, 0.3, 0.05); A.tone(1400, 0.25, 'sine', 0.04, 700); } },
     adark: { label: 'Ability: hex, scream or warp', grp: 'Abilities', pv: 0.08, max: 2, fn: function (A) { A.tone(330, 0.5, 'sawtooth', 0.06, 160); A.tone(349, 0.5, 'sine', 0.06, 170); A.sweep(0.5, 0.07, 2500, 500, 'bandpass', 0, 5); } },
@@ -286,7 +286,7 @@
     bigboom: { label: 'Large explosion', grp: 'Explosions', pv: 0.06, max: 2, fn: function (A) { A.noise(0.8, 0.6, 380, 'lowpass'); A.tone(70, 0.6, 'sine', 0.45, 28); } },
     // a soldier mended by anything but a spell (a draught, a healing zone, a relic): the last two strings of the healing
     // spells' harp run
-    heal: { label: 'Heal', grp: 'Soldiers', pv: 0, max: 2, flat: 1, fn: function (A) { A.tone(988, 0.34, 'triangle', 0.041); A.tone(1175, 0.3, 'triangle', 0.037, 0, 0.034); } },
+    heal: { label: 'Heal', grp: 'Soldiers', pv: 0, max: 2, flat: 1, fn: function (A) { A.tone(988, 0.34, 'triangle', 0.025); A.tone(1175, 0.3, 'triangle', 0.022, 0, 0.034); } },
     coin: { label: 'Gold picked up', grp: 'Interface', pv: 0, max: 3, flat: 1, fn: function (A) { A.metal(3200, 0.08, 0.035); A.metal(4100, 0.1, 0.03, 0.05); } },
     loot: { label: 'Loot found', grp: 'Interface', pv: 0, max: 2, flat: 1, fn: function (A) { A.noise(0.02, 0.12, 2000, 'bandpass'); A.tone(150, 0.2, 'sawtooth', 0.03, 190, 0.03); [784, 988, 1175, 1568].forEach(function (f, i) { A.tone(f, 0.14, 'triangle', 0.09, 0, 0.2 + i * 0.07); }); A.metal(1568, 0.8, 0.04, 0.45, 1); } },
     death: { label: 'A foe dies', grp: 'Deaths', pv: 0.06, max: 4, fn: function (A) { A.noise(0.14, 0.22, 300, 'lowpass'); } },

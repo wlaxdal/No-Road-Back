@@ -9,9 +9,10 @@
   const ell = lib.ell, line = lib.line, limb = lib.limb, poly = lib.poly, glow = lib.glow, flame = lib.flame, wing = lib.wing;
 
   // ---------------- brushes ----------------
-  function pen(ctx) { ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; }
+  function pen(ctx) { ctx.strokeStyle = OUT; ctx.lineWidth = lib.pw(); }
+  const FS = lib.FS, SV = lib.SV, RS = lib.RS, RT = lib.RT;
   function ink(ctx, col, w) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); pen(ctx); }                 // stroke the path, put the pen back
-  function inked(ctx, col, w) { ctx.strokeStyle = OUT; ctx.lineWidth = w + 1.5; ctx.stroke(); ink(ctx, col, w); }  // the same with a dark edge
+  function inked(ctx, col, w) { ctx.strokeStyle = lib.inkOf(col); ctx.lineWidth = w + 1.3 * lib.pk(); ctx.stroke(); ink(ctx, col, w); }  // the same with a dark edge
   function faint(ctx, col, w, a) { const A = lib.alpha(); ctx.globalAlpha = a * A; ink(ctx, col, w); ctx.globalAlpha = A; }
   function jab(a, k) { return a < 0 ? 0 : a < k ? easeOut(a / k) : 1 - smooth((a - k) / (1 - k)); }            // a strike: out fast, home slowly
   function rnd(n) { const h = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return h - Math.floor(h); }
@@ -20,7 +21,7 @@
   function puff(ctx, x, y, rx, ry, n, d, fill) {                     // a scalloped edge: fleece, manes
     ctx.beginPath(); ctx.moveTo(x + rx, y);
     for (let i = 1; i <= n; i++) { const a = i * TAU / n, m = a - Math.PI / n; ctx.quadraticCurveTo(x + Math.cos(m) * rx * (1 + d), y + Math.sin(m) * ry * (1 + d), x + Math.cos(a) * rx, y + Math.sin(a) * ry); }
-    ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); ctx.stroke();
+    ctx.closePath(); FS(ctx, fill);
   }
   function bolt(ctx, x0, y0, x1, y1, seed, col, w, halo) {           // a jagged spark
     const dx = x1 - x0, dy = y1 - y0, len = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / len, ny = dx / len;
@@ -49,7 +50,7 @@
     ctx.beginPath(); ctx.moveTo(kx - ox * 0.7, ky - oy * 0.7); ctx.lineTo(kx + ox * 0.8, ky + oy * 0.8);
     for (let i = 1; i <= 3; i++) { const q = i / 3.3; ctx.lineTo(kx + dx * (q - 0.12) + ox, ky + dy * (q - 0.12) + oy); ctx.lineTo(kx + dx * q + ox * 2.1, ky + dy * q + oy * 2.1); }
     ctx.lineTo(fx + ox * 0.5, fy + oy * 0.5); ctx.lineTo(fx - ox * 0.5, fy - oy * 0.5);
-    ctx.closePath(); ctx.fillStyle = col; ctx.fill(); ctx.stroke();
+    ctx.closePath(); FS(ctx, col);
   }
   CUSTOM.beetle = function (ctx, S) {
     const k = S.k, P = S.P, T = S.T, t = S.t, id = S.id, walk = S.walk, down = S.down, rhino = k.v === 'rhino';
@@ -74,10 +75,10 @@
     const ex = rhino ? -2.6 : -2.3, rx = rhino ? 7.5 : 7, ry = rhino ? 5.8 : 6.2, open = cast * 0.3;
     if (open > 0.02) glow(ctx, ex, 0, 6.8, shine, 0.65 * cast);
     for (const s of [-1, 1]) {
-      ctx.save();
-      if (open > 0.02) { ctx.translate(ex + rx, 0); ctx.rotate(-s * open); ctx.translate(-ex - rx, 0); }
+      SV(ctx);
+      if (open > 0.02) { ctx.translate(ex + rx, 0); RT(ctx, -s * open); ctx.translate(-ex - rx, 0); }
       ctx.beginPath(); ctx.ellipse(ex, 0, rx, ry, 0, s > 0 ? 0 : Math.PI, s > 0 ? Math.PI : TAU); ctx.closePath();
-      ctx.fillStyle = shell; ctx.fill(); ctx.stroke();
+      FS(ctx, shell);
       ctx.fillStyle = lite; ctx.beginPath(); ctx.ellipse(ex + 1.6, s * ry * 0.48, rx * 0.52, ry * 0.2, 0, 0, TAU); ctx.fill();
       line(ctx, ex + rx - 0.6, s * 0.45, ex - rx + 0.9, s * 0.45, sheen, rhino ? 0.45 : 0.7);
       if (rhino) {                                                    // glowing rivets
@@ -85,7 +86,7 @@
         ctx.fillStyle = sheen; ctx.fill();
         if (pulse) for (let i = 0; i < 3; i++) glow(ctx, ex + RIVETS[i][0], s * RIVETS[i][1], 1.3, shine, 0.3 * pulse);
       }
-      ctx.restore();
+      RS(ctx);
     }
     if (!rhino && pulse && open <= 0.02) { ctx.beginPath(); ctx.moveTo(ex + rx - 1, 0); ctx.lineTo(ex - rx + 1.5, 0); faint(ctx, shine, 2.2, 0.3 * pulse); }
     // ---- the shield behind the head
@@ -98,14 +99,14 @@
     if (!rhino) {
       for (const s of [-1, 1]) { line(ctx, hx - 0.4, s * 2.2, hx + 1.8, s * 4.6, legC, 0.7); ell(ctx, hx + 2.3, s * 5.1, 1.2, 0.75, legC, s * 0.8); }   // clubbed feelers
       ctx.beginPath(); for (let i = 0; i <= 8; i++) { const a = -1.4 + i * 0.35, rr = i % 2 ? 3 : 3.8; ctx.lineTo(hx + Math.cos(a) * rr, Math.sin(a) * rr); }
-      ctx.lineTo(hx - 1.2, 2.4); ctx.lineTo(hx - 1.2, -2.4); ctx.closePath(); ctx.fillStyle = P.clothD; ctx.fill(); ctx.stroke();
+      ctx.lineTo(hx - 1.2, 2.4); ctx.lineTo(hx - 1.2, -2.4); ctx.closePath(); FS(ctx, P.clothD);
       if (!down) eyes(ctx, hx - 0.8, 2.5, 0.5, eye, pulse);
       if (hit > 0.3) { ctx.beginPath(); ctx.arc(hx - 2, 0, 9.4, -0.75, 0.75); faint(ctx, shine, 1.1, (hit - 0.3) * 1.3); }
     } else {
       ell(ctx, hx, 0, 2.4, 2.8, P.clothD);
       const toss = S.atk >= 0 ? Math.sin(S.atk * TAU) * hit * 2.4 : 0, tip = hx + 9.8 + hit * 1.4;
       ctx.beginPath(); ctx.moveTo(hx - 0.6, -2.1); ctx.quadraticCurveTo(hx + 4.4, -2.3, tip - 1, toss - 0.6); ctx.lineTo(tip, toss); ctx.quadraticCurveTo(hx + 4.4, 2.3, hx - 0.6, 2.1); ctx.closePath();
-      ctx.fillStyle = T(k.horn); ctx.fill(); ctx.stroke();
+      FS(ctx, T(k.horn));
       line(ctx, hx + 0.8, -0.7, tip - 2.4, toss - 0.35, sheen, 0.6);
       if (!down) { eyes(ctx, hx - 0.6, 2.3, 0.5, eye, pulse); glow(ctx, tip - 0.6, toss, 1.4 + hit * 2, shine, 0.3 + hit * 0.4); }
       if (hit > 0.4) { ctx.beginPath(); ctx.arc(hx + 2, toss * 0.5, 9.5, -0.5, 0.5); faint(ctx, T('#ffffff'), 1, (hit - 0.4) * 1.2); }
@@ -122,7 +123,7 @@
   const CURLS = [[-5, -2], [-2.4, 2.2], [0.4, -1.6], [2.8, 1.8], [-6, 1.8], [-2.2, -0.2], [1.4, 0.6]];
   function antlers(ctx, x0, sweep, bone, vine, leaf, bud, budA) {     // branching antlers wound with a thorny vine
     for (const s of [-1, 1]) {
-      ctx.save(); ctx.translate(x0, s * 0.9); ctx.rotate(-s * sweep);
+      SV(ctx); ctx.translate(x0, s * 0.9); RT(ctx, -s * sweep);
       ctx.beginPath();
       ctx.moveTo(0, 0); ctx.quadraticCurveTo(-1.8, s * 3.6, -0.4, s * 6.6); ctx.quadraticCurveTo(0.6, s * 8.4, -1.2, s * 10);
       ctx.moveTo(-1, s * 3.2); ctx.lineTo(1.8, s * 4.4);
@@ -134,7 +135,7 @@
       ink(ctx, vine, 0.6);
       ell(ctx, -2.2, s * 3.4, 1.1, 0.55, leaf, s * 0.5); ell(ctx, 0.9, s * 5.6, 1.1, 0.55, leaf, -s * 0.6); ell(ctx, -1.8, s * 8.4, 1, 0.5, leaf, s * 0.4);
       if (budA > 0) { glow(ctx, 2.4, s * 7.2, 1.3, bud, budA); glow(ctx, 1.8, s * 4.4, 1.1, bud, budA); glow(ctx, -1.2, s * 10, 1.3, bud, budA); }
-      ctx.restore();
+      RS(ctx);
     }
   }
   function curl(ctx, cx, cy, s, col, ridge) {                         // a curled ram's horn
@@ -191,14 +192,14 @@
       }
     }
     // ---- neck and head, turned as one
-    ctx.save(); ctx.translate(Lb * 0.62, by); ctx.rotate(down ? 0.6 : S.look * 0.5);
+    SV(ctx); ctx.translate(Lb * 0.62, by); RT(ctx, down ? 0.6 : S.look * 0.5);
     const hx = o.neck + 2 + butt * 1.4 - wind * 0.8, hr = o.hr, hw = o.hw;
     limb(ctx, -1.4, 0, hx - hr * 0.5, 0, o.nw, coat);
     if (v === 'unicorn') {                                           // the mane along the neck
       const m1 = Math.sin(t * 6 + id) * 0.4 + walk * 0.5, m2 = Math.sin(t * 6 + id - 1.5) * 0.6 + walk * 0.8;
       ctx.beginPath(); ctx.moveTo(hx - 1.4, 0.7); ctx.lineTo(-1.6, 1);
       ctx.quadraticCurveTo(-4.6, 0.4 - m2, -5.6, -2.6 - m2); ctx.quadraticCurveTo(-2.8, -2.6 - m2, -0.8, -3.4 - m1); ctx.quadraticCurveTo(hx * 0.4, -3.8 - m1, hx - 1.2, -1.6);
-      ctx.closePath(); ctx.fillStyle = acc; ctx.fill(); ctx.stroke();
+      ctx.closePath(); FS(ctx, acc);
       ctx.beginPath(); ctx.moveTo(hx - 1.8, -0.6); ctx.quadraticCurveTo(hx * 0.4, -2.4 - m1, -1, -2.4 - m2); ctx.moveTo(hx - 2.6, 0.2); ctx.quadraticCurveTo(hx * 0.3, -1 - m1, -2.6, -1.2 - m2); ink(ctx, maneD, 0.5);
     }
     if (v === 'kirin' && !down) fireCrest(ctx, hx - 1.6, -1.6, 4, 2.2 + cast * 1.2, t, id + 3, fire[1], fire[2]);
@@ -244,7 +245,7 @@
       if (!down && butt > 0.15) flame(ctx, hx + 5.6 + butt * 1.8, 0, 0.3 + butt * 0.5, t, id + 7, fire);
     }
     if (!down) eyes(ctx, hx + 0.5, hw * 0.72, 0.45, eye, pulse);
-    ctx.restore();
+    RS(ctx);
     if (v !== 'unicorn' && cast > 0) glow(ctx, 0, 0, 12 + (1 - cast) * 6, shine, 0.22 * cast);
     if (v === 'ram' && !down) {                                     // sparks in the fleece
       const q = Math.floor(t * 7 + id), spark = T(k.glow);
@@ -259,7 +260,7 @@
     ctx.quadraticCurveTo(bx + dx * 0.5 + nx * 1.3, by + dy * 0.5 + ny * 1.3, kx + nx * 0.6, ky + ny * 0.6);
     ctx.lineTo(kx - nx * 0.6, ky - ny * 0.6);
     ctx.quadraticCurveTo(bx + dx * 0.45 - nx * 1.9, by + dy * 0.45 - ny * 1.9, bx - nx * 0.8, by - ny * 0.8);
-    ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); ctx.stroke();
+    ctx.closePath(); FS(ctx, fill);
     ctx.beginPath(); for (let i = 0; i < 3; i++) { const q = 0.3 + i * 0.2, px = bx + dx * q - nx * 1.2, py = by + dy * q - ny * 1.2; ctx.moveTo(px, py); ctx.lineTo(px - nx * 1.2 - ux * 0.5, py - ny * 1.2 - uy * 0.5); } ink(ctx, edge, 0.55);
   }
   function scythe(ctx, kx, ky, tx, ty, s, fill, edge, shine, a) {    // the curved blade, spined on its edge
@@ -269,7 +270,7 @@
     ctx.beginPath(); ctx.moveTo(kx + bx * 0.9, ky + bw * 0.9);
     ctx.quadraticCurveTo(kx + dx * 0.55 + bx * 2.4, ky + dy * 0.55 + bw * 2.4, tx, ty);
     ctx.quadraticCurveTo(kx + dx * 0.5 + bx * 0.4, ky + dy * 0.5 + bw * 0.4, kx - bx * 0.7, ky - bw * 0.7);
-    ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); ctx.stroke();
+    ctx.closePath(); FS(ctx, fill);
     ctx.beginPath(); for (let i = 1; i <= 3; i++) { const q = 0.18 + i * 0.18, px = kx + dx * q + bx * 0.35, py = ky + dy * q + bw * 0.35; ctx.moveTo(px, py); ctx.lineTo(px - bx * 1.3 + dx * 0.05, py - bw * 1.3 + dy * 0.05); } ink(ctx, edge, 0.5);
     if (a > 0) { ctx.beginPath(); ctx.moveTo(kx + dx * 0.2 + bx * 0.5, ky + dy * 0.2 + bw * 0.5); ctx.quadraticCurveTo(kx + dx * 0.55 + bx * 1.2, ky + dy * 0.55 + bw * 1.2, tx - dx * 0.06, ty - dy * 0.06); faint(ctx, shine, 0.6, a); }
   }
@@ -295,7 +296,7 @@
     ell(ctx, -5, 0, 7, 3.2, pale);
     for (const s of [1, -1]) {
       ctx.beginPath(); ctx.moveTo(2.4, s * 0.3); ctx.quadraticCurveTo(-3, s * 3.8, -12.6, s * 0.5); ctx.quadraticCurveTo(-5, -s * 1.1, 2.4, s * 0.3);
-      ctx.fillStyle = body; ctx.fill(); ctx.stroke();
+      FS(ctx, body);
       ctx.beginPath(); ctx.moveTo(1.6, s * 1); ctx.quadraticCurveTo(-3, s * 3.2, -11.6, s * 0.7); ink(ctx, edge, 0.6);
       ctx.beginPath(); ctx.moveTo(0.8, s * 0.4); ctx.quadraticCurveTo(-4, s * 1.8, -10.4, s * 0.2); faint(ctx, shine, 0.5, 0.5 + pulse * 0.4);
     }
@@ -323,13 +324,13 @@
     }
     // ---- the triangular head
     const hx = 8.4 + cut * 0.7;
-    ctx.save(); ctx.translate(hx, sway * 0.3); ctx.rotate(S.look * 0.9 + sway * 0.12 + hs * cut * 0.15);
+    SV(ctx); ctx.translate(hx, sway * 0.3); RT(ctx, S.look * 0.9 + sway * 0.12 + hs * cut * 0.15);
     ctx.beginPath(); for (const s of [-1, 1]) { ctx.moveTo(1.6, s * 0.6); ctx.quadraticCurveTo(4.4, s * 1.4, 7.2, s * 4.2 + sway * 0.6); } ink(ctx, edge, 0.5);
     poly(ctx, [-1, -1.1, 0.3, -2.5, 2.6, 0, 0.3, 2.5, -1, 1.1], body);
     ctx.fillStyle = lite; ctx.beginPath(); ctx.moveTo(0.2, -1.2); ctx.lineTo(1.9, 0); ctx.lineTo(0.2, 1.2); ctx.closePath(); ctx.fill();
     for (const s of [-1, 1]) ell(ctx, 0.35, s * 2.05, 0.95, 0.8, down ? edge : eye);
     if (!down) eyes(ctx, 0.45, 2.05, 0.4, shine, pulse);
-    ctx.restore();
+    RS(ctx);
   };
 
   // ================= moth: the dusk moth and the luna moth =================
@@ -353,7 +354,7 @@
         ctx.quadraticCurveTo(-12.8, s * 2.8 + wv * 0.8, -8.6, s * 3.3 * f + wv * 0.3);
         ctx.quadraticCurveTo(-6.4, s * 2, -4.6, s * 1.2);
       } else ctx.quadraticCurveTo(-8.4 - sw * 0.3, s * 7 * f, -5.2, s * 1.2);
-      ctx.closePath(); ctx.fillStyle = luna ? wingC : wingD; ctx.fill(); ctx.stroke();
+      ctx.closePath(); FS(ctx, luna ? wingC : wingD);
       const ex = -3.4 - sw * 0.4, ey = s * 5.2 * f;
       ell(ctx, ex, ey, luna ? 0.85 : 1.2, luna ? 0.85 : 1.1, spot); ell(ctx, ex + 0.1, ey, luna ? 0.4 : 0.55, luna ? 0.4 : 0.5, spotD);
     }
@@ -363,7 +364,7 @@
       ctx.quadraticCurveTo(6.6 - sw, s * 5.6 * f, 5.2 - sw, s * 12 * f);
       ctx.quadraticCurveTo(1.2 - sw, s * 12.8 * f, -2.2 - sw * 0.6, s * 9.8 * f);
       ctx.quadraticCurveTo(-1.8 - sw * 0.3, s * 5 * f, -0.4, s * 1.4);
-      ctx.closePath(); ctx.fillStyle = wingC; ctx.fill(); ctx.stroke();
+      ctx.closePath(); FS(ctx, wingC);
       ctx.beginPath(); ctx.moveTo(5.2 - sw, s * 12 * f); ctx.quadraticCurveTo(1.2 - sw, s * 12.8 * f, -2.2 - sw * 0.6, s * 9.8 * f); ctx.quadraticCurveTo(1.4 - sw * 0.8, s * 9.6 * f, 5.2 - sw, s * 12 * f);
       ctx.fillStyle = luna ? wingL : wingD; ctx.fill();
       ctx.beginPath(); ctx.moveTo(1.6, s * 1.6); ctx.quadraticCurveTo(2 - sw * 0.5, s * 6 * f, 3.6 - sw, s * 10.6 * f); ctx.moveTo(1, s * 1.8); ctx.quadraticCurveTo(-0.2 - sw * 0.4, s * 6 * f, -1.2 - sw * 0.5, s * 9.2 * f); faint(ctx, luna ? T(mix(k.cloth, '#3a7a4a', 0.4)) : wingL, 0.45, 0.8);
@@ -376,7 +377,7 @@
     ell(ctx, -4.4, 0, 4.4, 2, fur);
     ctx.beginPath(); for (const x of [-2.8, -4.6, -6.4]) { ctx.moveTo(x, -1.8); ctx.quadraticCurveTo(x - 0.7, 0, x, 1.8); } ink(ctx, furD, 0.55);
     puff(ctx, 1.2, 0, 2.8, 2.5, 9, 0.28, fur);
-    for (const s of [-1, 1]) { ctx.save(); ctx.translate(4.9, s * 0.7); ctx.rotate(s * (0.62 + beat * 0.05)); ell(ctx, 2.5, 0, 2.6, 0.95, ant); line(ctx, 0.2, 0, 4.9, 0, furD, 0.4); ctx.restore(); }
+    for (const s of [-1, 1]) { SV(ctx); ctx.translate(4.9, s * 0.7); RT(ctx, s * (0.62 + beat * 0.05)); ell(ctx, 2.5, 0, 2.6, 0.95, ant); line(ctx, 0.2, 0, 4.9, 0, furD, 0.4); RS(ctx); }
     ell(ctx, 4.2, 0, 1.5, 1.6, furD);
     if (!down) eyes(ctx, 4.9, 1, 0.45, shine, pulse);
     // ---- falling dust, and a ring of it on cast
@@ -394,16 +395,16 @@
   };
   const ROSETTES = [[-6.4, -1.8], [-6, 2], [-3.4, -2.6], [-3, 0.4], [-2.6, 2.8], [0.2, -1.8], [0.4, 1.6], [3, -0.4], [-8, 0], [3.4, 2.4]];
   function foldedWing(ctx, s, Lb, W, lift, cols) {                   // a feathered wing folded along the back
-    ctx.save(); ctx.translate(Lb * 0.34, s * 1.2); ctx.rotate(s * lift);
+    SV(ctx); ctx.translate(Lb * 0.34, s * 1.2); RT(ctx, s * lift);
     ctx.beginPath(); ctx.moveTo(1, 0);
     ctx.quadraticCurveTo(-2.4, s * (W + 1.4), -8, s * (W + 0.4));
     for (let i = 0; i < 4; i++) { const x = -8 - i * 2.2; ctx.lineTo(x - 1.6, s * (W - 0.8 - i * 0.7)); ctx.lineTo(x - 2.2, s * (W - 0.2 - i * 0.7)); }
     ctx.lineTo(-Lb - 4.6, s * 1.4); ctx.quadraticCurveTo(-6, s * 0.2, 1, 0);
-    ctx.closePath(); ctx.fillStyle = cols[0]; ctx.fill(); ctx.stroke();
+    ctx.closePath(); FS(ctx, cols[0]);
     ctx.beginPath(); ctx.moveTo(0, s * 0.7); ctx.quadraticCurveTo(-2.6, s * (W + 0.3), -6.8, s * (W - 0.2)); ink(ctx, cols[1], 0.9);
     ctx.beginPath(); for (let i = 0; i < 4; i++) { const q = i / 3, x = -2.6 - q * 3.4, y = s * (1.9 + q * (W - 2.2)); ctx.moveTo(x, y - 0.9); ctx.arc(x, y, 0.9, -Math.PI / 2, Math.PI / 2, true); } ink(ctx, cols[2], 0.45);
     ctx.beginPath(); for (let i = 0; i < 3; i++) { ctx.moveTo(-6.4 - i * 2.4, s * (W - 0.9 - i * 0.6)); ctx.lineTo(-10.4 - i * 2.2, s * (1.8 + i * 0.3)); } ink(ctx, cols[2], 0.5);
-    ctx.restore();
+    RS(ctx);
   }
   CUSTOM.lion = function (ctx, S) {
     const k = S.k, P = S.P, T = S.T, t = S.t, id = S.id, walk = S.walk, down = S.down, v = k.v, o = CATS[v] || CATS.panther;
@@ -425,18 +426,18 @@
       ctx.beginPath(); ctx.moveTo(-Lb + 1, 0); ctx.quadraticCurveTo(-Lb - 3.6, w1, -Lb - 6.6, (w1 + w2) * 0.5); ctx.quadraticCurveTo(-Lb - 9, w2 * 1.2, sx, sy);
       inked(ctx, snake, 2);
       ctx.beginPath(); ctx.moveTo(-Lb + 0.4, 0); ctx.quadraticCurveTo(-Lb - 3.6, w1, -Lb - 6.6, (w1 + w2) * 0.5); faint(ctx, T(mix(k.snake, '#e8e070', 0.5)), 0.5, 0.8);
-      ctx.save(); ctx.translate(sx, sy); ctx.rotate(Math.PI + Math.sin(t * 3 + id - 2.4) * 0.6);
+      SV(ctx); ctx.translate(sx, sy); RT(ctx, Math.PI + Math.sin(t * 3 + id - 2.4) * 0.6);
       if (!down && Math.sin(t * 5 + id) > 0.3) { ctx.beginPath(); ctx.moveTo(2.4, 0); ctx.lineTo(4, 0); ctx.lineTo(4.7, -0.6); ctx.moveTo(4, 0); ctx.lineTo(4.7, 0.6); ink(ctx, T('#e03a3a'), 0.45); }
       poly(ctx, [-0.8, -1.1, 1.2, -1.5, 2.9, 0, 1.2, 1.5, -0.8, 1.1], snake);
       if (!down) eyes(ctx, 1.3, 0.8, 0.35, T('#f0e040'), 1);
-      ctx.restore();
+      RS(ctx);
     } else if (v === 'sphinx') {
       const w1 = Math.sin(t * 1.8 + id) * 1.6, w2 = Math.sin(t * 1.8 + id - 1) * 2.4;
       tube(ctx, -Lb + 1, 0, -Lb - 4, w1, -Lb - 8, w2, 1.2, fur); ell(ctx, -Lb - 8.6, w2, 1.5, 1.1, T(k.gold));
     }
     if (v === 'manticore') {                                         // small bat wings at the shoulders
       const flap = down ? -0.6 : -0.35 + Math.sin(t * 3.4 + id) * 0.3 + bite * 0.5 + crouch * 0.3 + cast * 0.6;
-      for (const s of [-1, 1]) { ctx.save(); ctx.translate(Lb * 0.16, 0); ctx.scale(0.72, 0.72); wing(ctx, s, flap, 15, [T(k.wing), T(k.wingD)], true); ctx.restore(); }
+      for (const s of [-1, 1]) { SV(ctx); ctx.translate(Lb * 0.16, 0); ctx.scale(0.72, 0.72); wing(ctx, s, flap, 15, [T(k.wing), T(k.wingD)], true); RS(ctx); }
     }
     // ---- paws
     for (const s of [-1, 1]) {
@@ -457,7 +458,7 @@
     if (v === 'sphinx') { const lift = down ? 0 : cast * 0.35 + bite * 0.12 + Math.sin(t * 1.4 + id) * 0.03; for (const s of [-1, 1]) foldedWing(ctx, s, Lb, W, lift, [T(k.wing), acc, T(mix(k.wing, '#6a4a1a', 0.45))]); }
     // ---- the mane, then the head
     if (v === 'manticore' || v === 'chimera') puff(ctx, hx - 1.4, by, 5.8 * hd, 6.2 * hd, 13, 0.22, T(k.mane));
-    ctx.save(); ctx.translate(hx, by); ctx.rotate(S.look * 0.7);
+    SV(ctx); ctx.translate(hx, by); RT(ctx, S.look * 0.7);
     if (v !== 'sphinx') {
       for (const s of [-1, 1]) ell(ctx, -1.7 * hd, s * 3.1 * hd, 1.4 * hd, 1.4 * hd, v === 'panther' ? fur : dark);
       ell(ctx, 0, 0, 3.9 * hd, 3.5 * hd, fur);
@@ -473,7 +474,7 @@
       poly(ctx, [-2, -1.4, -7.6, -0.9, -7.6, 0.9, -2, 1.4], gold);
       ctx.beginPath(); ctx.moveTo(-3.2, 0); ctx.lineTo(-7.4, 0); ink(ctx, acc, 0.8);
       ctx.beginPath(); ctx.moveTo(2.2, -2.6); ctx.quadraticCurveTo(-0.6, -4.6, -3.4, -3.4); ctx.quadraticCurveTo(-4.8, 0, -3.4, 3.4); ctx.quadraticCurveTo(-0.6, 4.6, 2.2, 2.6); ctx.closePath();
-      ctx.fillStyle = gold; ctx.fill(); ctx.stroke();
+      FS(ctx, gold);
       ctx.beginPath(); for (const r of [2.2, 3.4, 4.6]) { ctx.moveTo(1.8 + r * Math.cos(Math.PI * 0.64), r * Math.sin(Math.PI * 0.64)); ctx.arc(1.8, 0, r, Math.PI * 0.64, Math.PI * 1.36); } ink(ctx, acc, 0.8);
       ell(ctx, 2.2, 0, 1.9, 2.2, skin);
       ctx.beginPath(); ctx.arc(2.2, 0, 1.9, Math.PI * 0.6, Math.PI * 1.4); ink(ctx, gold, 0.9);
@@ -483,7 +484,7 @@
       if (!down) { glow(ctx, 0.6, 0, 1.4 + pulse + gaze * 2.4, T(k.glow), 0.35 + gaze * 0.3); }
       ell(ctx, 0.6, 0, 0.7, 0.7, T('#ffe070'));                      // a sun disc on the brow
     }
-    ctx.restore();
+    RS(ctx);
     // ---- over the back
     if (v === 'chimera') {                                           // a goat's head at the shoulder
       const goat = T(k.goat), nod = down ? 0 : Math.sin(t * 2 + id) * 0.4 + bite * 1.2 + cast * 0.8;
@@ -496,7 +497,7 @@
       ctx.beginPath(); for (const s of [-1, 1]) { ctx.moveTo(gx - 0.2, gy + s * 0.7); ctx.quadraticCurveTo(gx - 3, gy + s * 0.6, gx - 4.4, gy + s * 2.4); ctx.quadraticCurveTo(gx - 4.9, gy + s * 3.9, gx - 3.4, gy + s * 3.7); }
       inked(ctx, T(k.goatHorn), 1.1);
       ctx.beginPath(); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const x = gx - 1.4 - i * 1.1; ctx.moveTo(x, gy + s * (0.3 + i * 0.35)); ctx.lineTo(x + 0.3, gy + s * (1.3 + i * 0.4)); } ink(ctx, T(mix(k.goatHorn, '#000000', 0.45)), 0.4);
-      if (!down) { ctx.save(); ctx.translate(0, gy); eyes(ctx, gx + 0.7, 0.85, 0.35, eye, pulse); ctx.restore(); }
+      if (!down) { SV(ctx); ctx.translate(0, gy); eyes(ctx, gx + 0.7, 0.85, 0.35, eye, pulse); RS(ctx); }
     } else if (v === 'manticore') {                                  // the scorpion's tail, arched over the back, stinger forward
       const flick = S.atk >= 0 ? Math.sin(Math.min(1, S.atk * 1.4) * Math.PI) : 0;
       const x0 = -Lb + 0.8, cx = -Lb - 9 + flick * 3, cy = 2.6, x2 = -1 - crouch * 1.5 + flick * (Lb + 5) + cast * 2, y2 = 2 - flick * 1.4;
@@ -507,12 +508,12 @@
         px = x; py = y;
         if (i < 9) ell(ctx, x, y + by, 1.8 - q * 0.25, 1.55 - q * 0.2, i % 2 ? dark : fur);
       }
-      ctx.save(); ctx.translate(x2, y2 + by); ctx.rotate(ang);
+      SV(ctx); ctx.translate(x2, y2 + by); RT(ctx, ang);
       for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + 0.5; poly(ctx, [Math.cos(a - 0.3) * 1.9, Math.sin(a - 0.3) * 1.9, Math.cos(a) * 3.1, Math.sin(a) * 3.1, Math.cos(a + 0.3) * 1.9, Math.sin(a + 0.3) * 1.9], acc); }
       ell(ctx, 0, 0, 2.3, 2, T(mix(k.cloth, '#000000', 0.45)));
-      ctx.beginPath(); ctx.moveTo(1.6, -1); ctx.quadraticCurveTo(4, -1.2, 5, 0.6); ctx.quadraticCurveTo(3.6, 0.2, 1.6, 1); ctx.closePath(); ctx.fillStyle = acc; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(1.6, -1); ctx.quadraticCurveTo(4, -1.2, 5, 0.6); ctx.quadraticCurveTo(3.6, 0.2, 1.6, 1); ctx.closePath(); FS(ctx, acc);
       if (!down) glow(ctx, 5, 0.6, 1 + pulse * 0.6 + flick + cast * 2.6, T(k.venom), 0.5 + flick * 0.4 + cast * 0.3);
-      ctx.restore();
+      RS(ctx);
     }
   };
 
@@ -520,7 +521,7 @@
   function scimitar(ctx, steel, hot, gold, grip) {                    // drawn at the hand, along +x, bowed toward +y
     limb(ctx, -2.2, 0, 0.8, 0, 1.2, grip);
     ctx.beginPath(); ctx.moveTo(1, 0.45); ctx.quadraticCurveTo(7, 0.9, 12.8, 3.4); ctx.bezierCurveTo(12.2, 0.6, 8.6, -1.7, 5, -1.15); ctx.quadraticCurveTo(2.6, -0.8, 1, -0.75); ctx.closePath();
-    ctx.fillStyle = steel; ctx.fill(); ctx.stroke();
+    FS(ctx, steel);
     ctx.beginPath(); ctx.moveTo(2, -0.45); ctx.quadraticCurveTo(5.6, -0.8, 8.4, -0.55); ctx.quadraticCurveTo(11, -0.1, 12.2, 2.4); ink(ctx, hot, 0.5);
     ell(ctx, 0.9, 0, 0.75, 1.9, gold);
   }
@@ -567,8 +568,8 @@
     for (const s of [-1, 1]) {
       const h = H(s), sx = 0.2, sy = s * 6.6;
       limb(ctx, sx, sy, h[0], h[1], 3.3, skin);
-      ctx.save(); ctx.translate(lerp(sx, h[0], 0.42), lerp(sy, h[1], 0.42)); ctx.rotate(Math.atan2(h[1] - sy, h[0] - sx));
-      ctx.beginPath(); ctx.rect(-0.75, -2.2, 1.5, 4.4); ctx.fillStyle = ifrit ? T(k.crack) : band; ctx.fill(); ctx.stroke(); ctx.restore();
+      SV(ctx); ctx.translate(lerp(sx, h[0], 0.42), lerp(sy, h[1], 0.42)); RT(ctx, Math.atan2(h[1] - sy, h[0] - sx));
+      ctx.beginPath(); ctx.rect(-0.75, -2.2, 1.5, 4.4); FS(ctx, ifrit ? T(k.crack) : band); RS(ctx);
     }
     // ---- the torso
     ell(ctx, -0.4, 0, 4.6, 7.8 + br * 0.4, skin);
@@ -587,17 +588,17 @@
       ctx.beginPath(); ctx.moveTo(3.4, 0); ctx.lineTo(-0.6, 0); faint(ctx, skinD, 0.5, 0.7);
     }
     // ---- the head
-    ctx.save(); ctx.translate(1.8, 0); ctx.rotate(S.look * 0.6 + (down ? 0.4 : 0));
+    SV(ctx); ctx.translate(1.8, 0); RT(ctx, S.look * 0.6 + (down ? 0.4 : 0));
     if (!ifrit) {                                                    // a topknot
       tube(ctx, -1.4, 0, -4.4, sway * 1.4, -7.6, sway * 2.6, 1.2, P.hair);
       ell(ctx, -1.2, 0, 1.3, 1.3, P.hair);
-    } else for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(0.8, s * 2.2); ctx.quadraticCurveTo(-0.6, s * 5.2, -3.8, s * 5.8); ctx.quadraticCurveTo(-1.4, s * 4, -0.7, s * 1.8); ctx.closePath(); ctx.fillStyle = T(k.horn); ctx.fill(); ctx.stroke(); }
+    } else for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(0.8, s * 2.2); ctx.quadraticCurveTo(-0.6, s * 5.2, -3.8, s * 5.8); ctx.quadraticCurveTo(-1.4, s * 4, -0.7, s * 1.8); ctx.closePath(); FS(ctx, T(k.horn)); }
     for (const s of [-1, 1]) poly(ctx, [-0.4, s * 2.8, -1.8, s * 4.6, 0.8, s * 3.1], skin);
     ell(ctx, 0, 0, 3.3, 3.1, skin);
     if (!ifrit) poly(ctx, [2.5, -1, 5, 0, 2.5, 1], P.hair);           // a pointed beard
     else if (!down) flame(ctx, -1.6, 0, 0.95 + cast * 0.4, t, id, fire);
     if (!down) eyes(ctx, 2.1, 1.2, 0.45, eye, pulse);
-    ctx.restore();
+    RS(ctx);
     // ---- hands: lightning, or flaming blades
     if (!ifrit) {
       for (const s of [-1, 1]) { const h = H(s); if (!down) glow(ctx, h[0] + 0.6, h[1], 2.6 + pulse * 0.8, shine, 0.4 * pulse); ell(ctx, h[0], h[1], 1.8, 1.8, skinL); }
@@ -616,10 +617,10 @@
           ctx.beginPath(); ctx.arc(h[0], h[1], 13, a0, a1); ctx.arc(h[0], h[1], 5, a1, a0, true); ctx.closePath();
           const A = lib.alpha(); ctx.globalAlpha = A * 0.5 * sw; ctx.fillStyle = T('#ffbe5a'); ctx.fill(); ctx.globalAlpha = A;
         }
-        ctx.save(); ctx.translate(h[0], h[1]); ctx.rotate(ang); ctx.scale(1, s);
+        SV(ctx); ctx.translate(h[0], h[1]); RT(ctx, ang); ctx.scale(1, s);
         scimitar(ctx, steel, hot, gold, grip);
         if (!down) flame(ctx, 8.4, 1.2, 0.55, t, id + s * 3, fire);
-        ctx.restore();
+        RS(ctx);
         ell(ctx, h[0], h[1], 1.8, 1.8, skin);
       }
       if (cast > 0.05) for (let i = 0; i < 4; i++) { const q = i * TAU / 4 + t * 1.5 + 0.4, rr = 11 + (1 - cast) * 5; flame(ctx, Math.cos(q) * rr, Math.sin(q) * rr, 0.6 + cast * 0.6, t, id + i, fire); }

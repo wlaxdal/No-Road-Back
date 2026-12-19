@@ -101,7 +101,9 @@
   // The sun stands up and to the left of the screen. ROT follows every turn of the canvas, so each form is lit from
   // there whichever way its owner faces: exactly from there, not from the nearest of a few set ways, or a helmet that
   // sways with the stride would have its shine hop from one place to the next.
-  const SUNA = Math.atan2(-0.78, -0.62), LW = 0.6;
+  const SUNA = Math.atan2(-0.78, -0.62);
+  let LW = 0.6, PW = 0.8, PK = 1;                         // outlines: a form's own, the plain pen, and how far both are thinned (a big summons is drawn many times enlarged)
+  function pen(k) { PK = k; LW = 0.6 * k; PW = 0.8 * k; }
   const GX = typeof document !== 'undefined' ? document.createElement('canvas').getContext('2d') : null;      // gradients are made on a canvas of their own, never on the brush that only measures
   let ROT = 0; const RSTK = [];
   let LROT = NaN, LA = 0, LX = 0, LY = 0;                 // the way to the sun in the frame being drawn in
@@ -146,30 +148,30 @@
     ctx.fillStyle = col; ctx.fill();
     if (!isHex(col)) { ctx.stroke(); return; }
     sunv(); ctx.rotate(LA); ctx.fillStyle = wash(ctx); ctx.fill(); ctx.rotate(-LA);      // the path stays where it was laid; only the light turns
-    ctx.strokeStyle = tones(col).out; ctx.lineWidth = LW; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+    ctx.strokeStyle = tones(col).out; ctx.lineWidth = LW; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW;
   }
   function ell(ctx, x, y, rx, ry, fill, rot) {
     if (!isHex(fill) || (rx < 1.25 && ry < 1.25)) {
       ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot || 0, 0, TAU); ctx.fillStyle = fill; ctx.fill();
-      ctx.strokeStyle = inkOf(fill); ctx.lineWidth = LW; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; return;
+      ctx.strokeStyle = inkOf(fill); ctx.lineWidth = LW; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW; return;
     }
     ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot); ctx.scale(rx, ry);
     sunv(); ctx.rotate(LA - (rot || 0));
     ctx.beginPath(); ctx.arc(0, 0, 1, 0, TAU); ctx.fillStyle = dome(ctx, fill); ctx.fill();
     ctx.restore();
-    ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot || 0, 0, TAU); ctx.strokeStyle = tones(fill).out; ctx.lineWidth = LW; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot || 0, 0, TAU); ctx.strokeStyle = tones(fill).out; ctx.lineWidth = LW; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW;
   }
-  function line(ctx, x0, y0, x1, y1, col, w) { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; }
+  function line(ctx, x0, y0, x1, y1, col, w) { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW; }
   // a limb is a rounded bar: dark underside, its colour, a pale line along the lit side
   function limb(ctx, x0, y0, x1, y1, w, col) {
     ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
-    if (!isHex(col)) { ctx.strokeStyle = OUT; ctx.lineWidth = w + 1.5; ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; return; }
+    if (!isHex(col)) { ctx.strokeStyle = OUT; ctx.lineWidth = w + 1.5 * PK; ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW; return; }
     sunv(); const t = tones(col), ox = LX * w * 0.16, oy = LY * w * 0.16;
-    ctx.strokeStyle = t.out; ctx.lineWidth = w + 1.2; ctx.stroke();
+    ctx.strokeStyle = t.out; ctx.lineWidth = w + 1.2 * PK; ctx.stroke();
     ctx.strokeStyle = t.lo; ctx.lineWidth = w; ctx.stroke();
     ctx.beginPath(); ctx.moveTo(x0 + ox, y0 + oy); ctx.lineTo(x1 + ox, y1 + oy); ctx.strokeStyle = col; ctx.lineWidth = w * 0.7; ctx.stroke();
     if (w > 1.3) { ctx.beginPath(); ctx.moveTo(x0 + ox * 2.2, y0 + oy * 2.2); ctx.lineTo(x1 + ox * 2.2, y1 + oy * 2.2); ctx.strokeStyle = t.hi; ctx.lineWidth = w * 0.24; ctx.globalAlpha = BASEA * 0.6; ctx.stroke(); ctx.globalAlpha = BASEA; }
-    ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+    ctx.strokeStyle = OUT; ctx.lineWidth = PW;
   }
   function poly(ctx, pts, fill, noStroke) {
     ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.closePath();
@@ -1944,7 +1946,7 @@
     else if (ctx === BK.ctx && ctx.globalAlpha === 1 && !(TN && BK.lean)) {      // on the field, and solid: its parts are stamped from their pictures
       PXU = BK.px * s0; TIER = tierOf(PXU); BAKE = true;
     }
-    if (k.custom) CUSTOM[k.custom](ctx, S); else human(ctx, S, k);
+    if (k.custom) { if (u.def.called && s > 2) { pen(2 / s); ctx.lineWidth = PW; } CUSTOM[k.custom](ctx, S); pen(1); } else human(ctx, S, k);
     RS(ctx);
     ctx.lineCap = 'butt'; ctx.lineJoin = 'miter'; BASEA = 1; ctx.globalAlpha = 1; BAKE = false;
   }
@@ -2137,7 +2139,7 @@
     icon: icon, KITS: KITS, SUB: SUB,
     // for the summons' bodies, drawn in js/sumfig.js: the table of creature shapes and the brushes they are drawn with
     CUSTOM: CUSTOM,
-    lib: { TAU: TAU, OUT: OUT, mix: mix, lerp: lerp, clamp01: clamp01, easeOut: easeOut, smooth: smooth, ell: ell, line: line, limb: limb, poly: poly, glow: glow, flame: flame, wing: wing, quadruped: quadruped,
+    lib: { TAU: TAU, OUT: OUT, mix: mix, lerp: lerp, clamp01: clamp01, easeOut: easeOut, smooth: smooth, ell: ell, line: line, limb: limb, poly: poly, glow: glow, flame: flame, FS: FS, SV: SV, RS: RS, RT: RT, inkOf: inkOf, pw: function () { return PW; }, pk: function () { return PK; }, wing: wing, quadruped: quadruped,
       alpha: function () { return BASEA; } },
   };
 })(typeof window !== 'undefined' ? window : globalThis);
