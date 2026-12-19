@@ -6233,9 +6233,10 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   // Three gifts drawn from the blessings (G.BLESS), one for each price: scars on everyone, two afflictions on each of two
   // soldiers, or a life of your choosing. The dearer the price, the larger the gift. What is offered, and who would bear
   // the afflictions, is settled on arrival and shown before anything is paid.
+  // (shorter ability cooldowns were one of them until 2026-12-18: the user had spell power stand in their place, which was here already)
   const GIFT = {          // what each gift is worth: [for scars, for afflictions, for a life]
     dmg: [0.08, 0.10, 0.12], as: [0.05, 0.06, 0.08], crit: [0.04, 0.05, 0.06], critDmg: [0.20, 0.25, 0.30],
-    ap: [0.10, 0.12, 0.15], acd: [-0.05, -0.06, -0.08], ls: [0.03, 0.04, 0.05], dotAmp: [0.15, 0.20, 0.25],
+    ap: [0.10, 0.12, 0.15], ls: [0.03, 0.04, 0.05], dotAmp: [0.15, 0.20, 0.25],
     pierce: [0.08, 0.10, 0.12], preyDmg: [0.10, 0.12, 0.15], hp: [0.05, 0.06, 0.08], heal: [0.10, 0.12, 0.15],
   };
   const NOTE = { crit: ' on attacks', ls: ' on attacks', preyDmg: ' (stunned, rooted, slowed or terrified)' };
