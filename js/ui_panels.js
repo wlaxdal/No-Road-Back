@@ -36,7 +36,7 @@
     if (r === 'fight') { this.hideOverlay(); A.play('warn', 0); }
   };
   // An offer still waiting at this stop that could still be taken: the camp's meal, drill or rest; the Holy Shrine's mending; a shrine's gift, a pact,
-  // an investment with the moneylender; the sanctuary's relic, then the soldier who would join. (Not wares, recruits or summons, and not
+  // an investment with the moneylender; the sanctuary's relic, then the soldier who would join. (Not wares, recruits, relics or wagers, and not
   // a loan: one who cannot invest and would not borrow marches on unasked.)
   P.offerLeft = function () {
     const g = this.g, p = g.state === 'poi' ? g.panels[0] : null;
@@ -44,7 +44,7 @@
     if (p.type === 'camp') return !p.used;
     if (p.type === 'healer') return !p.used && G.HOLY.some(function (k) { return g.holyCan(p, k) === true; });
     if (p.type === 'event') return !p.done && G.freeEvent(p.ev) && g.eventInfo(p).choices.some(function (c) { return !c.dis && c.fx !== 'borrow'; });
-    if (p.type === 'sanctuary') return !p.taken ? !!(p.relics && p.relics.length) : !!(p.sworn && p.sworn.length && !p.swornTaken && g.headcount() < g.cap);
+    if (p.type === 'sanctuary') return !p.taken && !!(p.relics && p.relics.length);
     return false;
   };
   // marching past one: a red word first, and the way back to it
@@ -62,11 +62,20 @@
     const g = this.g, self = this, road = g.roads && g.roads[i];
     if (!road || this.leaving) return;
     if (!sure && this.offerLeft()) { this.askMarch(i); return; }
+    // a lord's road: first its summons, three to choose from (ui_stop.js stopView), then the column sets out (marchLord)
+    if (this.giftRoad == null && g.giftDue(road)) { this.giftRoad = i; g.giftOffer(); g.save(); this.stopSel = null; this.stopAnnounce = true; this.stopView(); return; }
     A.play('ui_road', 0);
     if (road.fresh) {
       this.leaving = true; this.el.fade.classList.add('on');
       setTimeout(function () { g.depart(i); self.el.fade.classList.remove('on'); self.leaving = false; }, 480);
     } else g.depart(i);
+  };
+
+  // the column sets out on a lord's road once its summons is taken (wait: seconds, for the token to reach its slot)
+  P.marchLord = function (i, wait) {
+    const g = this.g, self = this;
+    this.leaving = true;
+    setTimeout(function () { self.leaving = false; self.giftRoad = null; if (g.state === 'poi' && g.roads && g.roads[i]) { A.play('ui_road', 0); g.depart(i); } }, (wait || 0) * 1000);
   };
 
   // ------------------------------------------------------------------ modal: squad / pause / help
@@ -154,11 +163,11 @@
     this.el.modal.innerHTML = '<div class="panel"><div class="phead"><h2>How to Play</h2></div><div class="pbody"><div class="help">' +
       sect('arrow', 'The march', ['The column marches north on its own, and <b>halts to fight</b>.', 'Foes come from ahead and both flanks, unannounced.', 'Each road ends at a guardian or a lord. Then a stop.', 'Foes grow stronger every road, whether you do or not.']) +
       sect('flask', 'Backpack', ['<b>Any item, any time</b>: click it, or drag it onto the field or the squad.', 'Drag a healing item onto a soldier or its portrait to treat that one.', 'Glowing: in effect. Dim: not now. Up to 5 per pocket.', 'Sold at stops only, never found.']) +
-      sect('egg', 'Summons', ['Sold at shrines, the altar and the moneylender.', 'Click a token to see its card. In battle, drag it onto the field to call up its summons.', 'It fights with your relics and boons, and <b>departs when the battle ends</b>.', 'If every soldier falls, the march goes on <b>while a summons stands</b>.', 'One slot at first, a second after the third lord, a third after the sixth.']) +
+      sect('egg', 'Summons', ['As each lord\'s road begins, take one of three, free.', 'Click a token to see its card. In battle, drag it onto the field to call up its summons.', 'It fights with your relics and boons, and <b>departs when the battle ends</b>.', 'If every soldier falls, the march goes on <b>while a summons stands</b>.', 'One slot at first, a second after the third lord, a third after the sixth.']) +
       sect('person', 'Posts', ['Out of battle, drag a soldier to a post. Drop on a soldier to swap.', 'In battle the ranks are locked.']) +
       sect('heart', 'Wounds', ['Health returns after a battle. ' + ii('drop') + '<b>Scars</b> cut max health until mended.', 'Struck down: rises after the battle, badly scarred.', 'Struck down at 60% scars (red edge): <b>dies</b>.', 'Mend at Holy Shrines, camps and sanctuaries, or with items.']) +
       sect('coin', 'Stops', ['Wares and recruits hang at the sides; roads are the signs.', 'Click once to look, again to buy, hire or go.', 'Dots on a sign: danger. More danger, more gold.', 'Sell a soldier or a summons from its card.']) +
-      sect('star', 'Growing', ['No levels: hire, and gather relics.', 'Every <b>lord</b> slain: +1 squad place (+2 for the 4th to 6th), and a soldier to fill one.', 'Each land\'s lord sends a rarer soldier.', 'Pacts and wagers: pay now, gain later.']) +
+      sect('star', 'Growing', ['No levels: hire, and gather relics.', 'Every <b>lord</b> slain: +1 squad place (+2 for the 4th to 6th).', 'Pacts and wagers: pay now, gain later.']) +
       sect('swords', 'Boosts', [ii('swords') + '<b>Attack damage</b>: attacks and weapon abilities.', ii('spark') + '<b>Spell power</b>: spells and heals. Plain <b>damage</b>: everything.', ii('bolt') + '<b>Attack speed</b>: attacks only, not abilities.', 'Crits and life steal: never spells. Ranged hits steal half.', 'Cards tag each ability ' + ii('swords') + 'or ' + ii('spark') + 'by what it uses.']) +
       sect('scroll', 'Controls', ['<kbd>Space</kbd> pause &middot; <kbd>S</kbd> slower &middot; <kbd>F</kbd> faster', '<kbd>Tab</kbd> status &middot; <kbd>D</kbd> metrics &middot; <kbd>M</kbd> mute &middot; <kbd>Esc</kbd> menu', 'Click any unit to see all about it.', 'Its card: ' + key + '.']) +
       '</div></div><div class="pfoot"><span class="sp"></span><button class="btn primary" data-a="close">Onward</button></div></div>';

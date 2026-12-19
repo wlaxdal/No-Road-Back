@@ -336,7 +336,6 @@ b { font-weight: 700; }
 .swares::before { content: ''; position: absolute; left: -7px; right: -7px; top: -5px; height: 7px; border-radius: 4px; background: var(--brassg); box-shadow: 0 0 0 1px #2a1806, 0 2px 3px rgba(0, 0, 0, .5); }
 .swares::after { content: ''; position: absolute; left: 3px; right: 3px; bottom: -6px; height: 6px; background: repeating-linear-gradient(90deg, var(--c2) 0 2px, transparent 2px 4px); opacity: .9; }
 .swares.hire { --c1: #2e4466; --c2: #22324e; --c3: #162036; }
-.swares.call { --c1: #24505a; --c2: #1a3c44; --c3: #10262c; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35), 0 0 16px rgba(120, 210, 255, .22), 0 8px 16px rgba(0, 0, 0, .45); }      /* the summoner's cloth */
 .swares.relic.inv { --c1: #2c5a40; --c2: #1f4430; --c3: #132c1f; }      /* the moneylender's counting cloth */
 .swares.relic { --c1: #4e3470; --c2: #3a2656; --c3: #261838; margin-top: 8px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35), 0 0 16px rgba(236, 200, 120, .3), 0 8px 16px rgba(0, 0, 0, .45); }
 
@@ -346,12 +345,16 @@ b { font-weight: 700; }
   box-shadow: inset 0 1px 0 rgba(255, 230, 186, .14), inset 0 -3px 0 var(--k, transparent), 0 4px 8px rgba(0, 0, 0, .5); transition: transform .1s, box-shadow .1s, filter .1s; }
 .fb.ware.k-now { --k: var(--now); }
 .fb.ware.rel { box-shadow: inset 0 1px 0 rgba(255, 230, 186, .14), 0 0 0 1px rgba(236, 200, 120, .6), 0 0 12px rgba(236, 200, 120, .45), 0 4px 8px rgba(0, 0, 0, .5); }
-.fb.ware.call img { border-radius: 0; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--tc) 70%, transparent)) drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); }      /* a token, glowing its rarity */
-.fb.ware.call { box-shadow: inset 0 1px 0 rgba(255, 230, 186, .14), 0 0 0 1px rgba(140, 214, 255, .4), 0 0 10px rgba(120, 200, 255, .3), 0 4px 8px rgba(0, 0, 0, .5); }
-.fb.ware.call.shut { opacity: .5; box-shadow: inset 0 1px 0 rgba(255, 230, 186, .1), 0 4px 8px rgba(0, 0, 0, .5); }      /* the summons left once this visit's one is bought */
 .fb.ware.rel.shut { opacity: .5; box-shadow: inset 0 1px 0 rgba(255, 230, 186, .1), 0 4px 8px rgba(0, 0, 0, .5); }      /* the relics left once this visit's one is bought */
 .fb.ware:hover, .fb.ware.on { transform: translateX(3px); filter: brightness(1.15); box-shadow: inset 0 1px 0 rgba(255, 230, 186, .2), inset 0 -3px 0 var(--k, transparent), 0 0 0 1px var(--brass2), 0 6px 12px rgba(0, 0, 0, .55); }
 .scol.right .fb.ware:hover, .scol.right .fb.ware.on { transform: translateX(-3px); }
+/* a unit's type on its portrait (shops, offers, the Status panel; not the squad in the sidebar): a white glyph, top left */
+.ut { position: relative; display: inline-flex; flex: none; line-height: 0; }
+.ut .utag, .fxi .utag { position: absolute; left: 1px; top: 1px; width: 16px; height: 16px; margin: 0; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff;
+  background: rgba(16, 11, 6, .78); box-shadow: 0 0 0 1px rgba(255, 255, 255, .28), 0 1px 2px rgba(0, 0, 0, .6); pointer-events: none; z-index: 1; }
+.ut .utag .ico, .fxi .utag .ico { width: 11px; height: 11px; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .55)); }
+.fxi .utag { left: 0; top: 0; width: max(9px, calc(var(--fs) * .5)); height: max(9px, calc(var(--fs) * .5)); }
+.fxi .utag .ico { width: 72%; height: 72%; }
 .fb.ware.unit img { border-radius: 0; box-shadow: 0 0 0 1.5px var(--tc), 0 2px 4px rgba(0, 0, 0, .5); background: #1a1410; }
 .fb.ware.sold { height: 76px; flex: none; background: rgba(0, 0, 0, .25); border: 1px dashed rgba(255, 220, 160, .22); box-shadow: inset 0 2px 6px rgba(0, 0, 0, .4); cursor: default; pointer-events: none; }
 .fb.ware.in { animation: recin .35s ease-out; }
@@ -385,19 +388,6 @@ b { font-weight: 700; }
 .sign .arw { width: 21px; height: 21px; fill: #f6e8c4; stroke: #24170c; stroke-width: 1.3; stroke-linejoin: round; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6)); }
 .sign .dg { display: flex; gap: 4px; height: 10px; }
 .sign .dg i { width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 10%, var(--dc) 45%); box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .7), 0 0 6px var(--dc); }
-/* badges in the corners of a sign: what the place sells, who it hires, what it does, what the road holds */
-.sign .sell, .sign .hire, .sign .does, .sign .relic, .sign .invest, .sign .call { position: absolute; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #1c1208; display: flex; align-items: center; justify-content: center; color: #fff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 2px 3px rgba(0, 0, 0, .55); }
-.sign .sell { right: -9px; top: -9px; background: radial-gradient(circle at 40% 30%, #e8b060, #9a6624); }
-.sign .sell.def { background: radial-gradient(circle at 40% 30%, #a6d8fa, #3a82c4); }      /* defensive items for sale: the healer's */
-.sign .sell.off { background: radial-gradient(circle at 40% 30%, #ffa898, #c4473a); }      /* offensive items for sale: a shrine */
-.sign .hire { left: -9px; top: -9px; background: radial-gradient(circle at 40% 30%, #6c94d0, #2f5288); }
-.sign .relic { right: -9px; top: -9px; background: radial-gradient(circle at 40% 30%, #cfa8fa, #7444c0); }      /* relics for sale: the altar's */
-.sign .invest { right: -9px; top: -9px; background: radial-gradient(circle at 40% 30%, #9ef0c8, #1f8a5e); }      /* investments for sale: the moneylender's */
-.sign .call { left: -9px; top: -9px; background: radial-gradient(circle at 40% 30%, #9fe2ff, #2c7a9c); }      /* summons for sale */
-.sign .does { right: -9px; top: -9px; }      /* what waits down a lord's road, or an unknown one */
-.sign .sell .ico, .sign .hire .ico, .sign .does .ico, .sign .relic .ico, .sign .invest .ico, .sign .call .ico { width: 13px; height: 13px; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .45)); }
-
 /* ---- the middle of a stop: its choices */
 .smid { position: absolute; left: 50%; top: 128px; transform: translateX(-50%); width: 600px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .smid.low { top: 200px; }             /* signs are up: what the stop offers sits below their posts */
@@ -523,9 +513,9 @@ b { font-weight: 700; }
 .sopts:has(.fb.act.on) .fb.act:not(.on) .hl::before, .sopts:has(.fb.act.on) .fb.act:not(.on) .hl::after, .fb.act.dim .hl::before, .fb.act.dim .hl::after { animation: none; opacity: 0; }
 @keyframes o-turn { to { rotate: 1turn; } }
 @keyframes o-halo { 0%, 100% { opacity: .35; scale: .97; } 45% { opacity: 1; scale: 1.04; } }
-/* after a lord's fall, soldiers sworn to your banner: they stride up out of the ground one by one, in a flare of gold */
-.sopts.o-sworn { --an: o-muster; --ad: 1.15s; --ae: cubic-bezier(.2, .8, .3, 1); --a0: .5s; --as: .2s; --amp: 5px; --bt: 4.2s; --oc: rgba(255, 196, 92, .9); --gt: 2.4s; }
-.sopts.o-sworn .fb.act .gl, .sopts.o-sworn .fb.act .ah > .iic { filter: drop-shadow(0 0 6px rgba(255, 200, 100, .45)); }
+/* as a lord's road begins, three summons: their tokens stride up out of the ground one by one, in a cold glow */
+.sopts.o-gift { --an: o-muster; --ad: 1.05s; --ae: cubic-bezier(.2, .8, .3, 1); --a0: .25s; --as: .16s; --amp: 5px; --bt: 4.2s; --oc: rgba(140, 214, 255, .9); --gt: 2.4s; }
+.sopts.o-gift .fb.act .ah .iic { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--tc) 70%, transparent)) drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); }
 @keyframes o-muster {
   0% { opacity: 0; transform: translateY(64px) scale(.86); filter: brightness(2.4) saturate(.3) blur(2px); }
   34% { opacity: 1; transform: translateY(-10px) scale(1.04); filter: brightness(1.5) saturate(.8) blur(0); }
@@ -570,7 +560,7 @@ b { font-weight: 700; }
 .tipc .ilft { margin-top: 5px; display: flex; align-items: center; font: 700 12.5px var(--serif); color: var(--dim); }
 .pop .go::before { content: ''; width: 0; height: 0; border-left: 6px solid currentColor; border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
 .pop .go .g { margin-left: auto; }
-.pop .doesl, .pop .calll { font-weight: 700; } .pop .selll { color: #f0c070; font-weight: 700; } .pop .hirel { color: #9cc4f5; font-weight: 700; }
+.pop .doesl { font-weight: 700; } .pop .selll { color: #f0c070; font-weight: 700; } .pop .hirel { color: #9cc4f5; font-weight: 700; }
 /* a road's foes: one, two or three dots in its danger colour */
 .pop .foes { display: inline-flex; gap: 4px; padding: 3px 1px 1px; }
 .pop .foes i { width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 10%, currentColor 45%); box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .7), 0 0 6px currentColor; }

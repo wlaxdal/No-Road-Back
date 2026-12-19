@@ -73,6 +73,12 @@
   function callSub(d) { return 'Summons &middot; ' + G.SUM_ROLE[d.sum].name; }
   function callCard(d) { return '<h4>' + d.name + '</h4><div class="k" style="color:' + TC(d.tier) + '">' + callSub(d) + '</div><div class="s">' + defStats(d, 1) + '</div>' + abilTags(d) + '<p>' + (d.adesc || d.desc) + '</p>'; }
   const CALL_USE = '<div class="ta"><em>In battle, drag it onto the field. Departs when the battle ends.</em></div>';
+  // a unit's type, as a small white glyph in a corner of its portrait in shops, offers and the Status panel (user,
+  // 2026-12-18; never on the squad in the sidebar): a summons by its kind, anyone else by role
+  const TYPE_GLYPH = { tank: 'shield', melee: 'sword', skirm: 'dagger', cav: 'horse', ranged: 'bow', caster: 'spark', support: 'cross', siege: 'catapult' };
+  const SUM_GLYPH = { striker: 'sword', marksman: 'bow', caster: 'spark', guardian: 'shield', support: 'cross', beast: 'paw' };
+  function typeTag(d) { const k = d && (d.called ? SUM_GLYPH[d.sum] : TYPE_GLYPH[d.role]); return k ? '<i class="utag">' + G.icon(k) + '</i>' : ''; }
+  function tagged(pic, d) { const t = typeTag(d); return t ? '<span class="ut">' + pic + t + '</span>' : pic; }      // a portrait's markup, its type on it
   // extra: the Sell button, when the token is picked at a stop
   function callTip(d, extra) { return '<h4>' + ic(d, 34) + d.name + '</h4><div class="tsub" style="color:' + TC(d.tier) + '">' + callSub(d) + '</div>' + (extra ? '<div class="trow end">' + extra + '</div>' : '') + '<div class="cstat">' + defStats(d, 1) + '</div>' + abilTags(d) + '<div class="ta">' + (d.adesc || d.desc) + '</div>'; }
   // a spear, a halberd or another long arm strikes from behind the first rank: said on the soldier's card in the field and
@@ -325,10 +331,10 @@
         if (!(e.target.closest && e.target.closest('button'))) return;
         if (self.sac) { self.sacEnd(); if (self.g.state === 'poi') self.stopView(); }
       });
-      const sell = function (e) {      // a soldier's Sell, or a summons token's
-        const b = e.target.closest ? e.target.closest('[data-sell], [data-sellcall]') : null; if (!b) return;
+      const sell = function (e) {      // a soldier's Sell
+        const b = e.target.closest ? e.target.closest('[data-sell]') : null; if (!b) return;
         e.stopPropagation();
-        if (b.dataset.sellcall !== undefined) self.sellCallClick(+b.dataset.sellcall, b); else self.sellClick(+b.dataset.sell, b);
+        self.sellClick(+b.dataset.sell, b);
       };
       this.el.info.addEventListener('click', sell); this.el.tip.addEventListener('click', sell);
       this.el.roster.addEventListener('click', function (e) {
@@ -526,27 +532,8 @@
       const ask = this.sellAsk === u.id;
       return '<button class="btn small sellb' + (ask ? ' danger' : '') + '" data-sell="' + u.id + '" title="' + (ask ? 'Click again to sell' : 'Sell this soldier') + '">' + (ask ? 'Sure?' : 'Sell') + coin(g.sellPrice(u)) + '</button>';
     }
-    // A summons token is sold the same way, at a stop, from its card (picked by a click on its slot): a click asks, a second sells
-    sellCallHtml(i) {
-      const g = this.g;
-      if (g.state !== 'poi' || this.auto || this.modalOpen || !g.run || !(g.run.calls || [])[i]) return '';
-      const ask = this.sellAsk === 'call:' + i;
-      return '<button class="btn small sellb' + (ask ? ' danger' : '') + '" data-sellcall="' + i + '" title="' + (ask ? 'Click again to sell' : 'Sell this summons') + '">' + (ask ? 'Sure?' : 'Sell') + coin(g.callSellPrice(i)) + '</button>';
-    }
-    sellCallClick(i, el) {
-      const g = this.g;
-      if (!this.sellCallHtml(i)) return;
-      if (this.sellAsk !== 'call:' + i) { this.sellAsk = 'call:' + i; A.play('ui_pick', 0); this.selH = null; this.renderSel(); if (this.pinKey) this.showTip(this.pinKey); return; }
-      this.sellAsk = null;
-      const rc = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null, got = g.callSellPrice(i);      // taken before the card goes
-      if (!g.sellCall(i)) return;
-      A.play('coin', 0);
-      if (rc && got > 0 && this.coinFly) this.coinFly(rc, this.purseEl(), this.coinsFor(got));      // the price, out of the button and into the purse
-      this.select(null); this.showTip(null);
-      g.save(); this.refreshOverlay();
-    }
-    // the card of a picked token, as its card shows anywhere, with Sell at a stop
-    callCard(i) { const id = (this.g.run.calls || [])[i], d = id && G.UNITS[id]; return d ? callTip(d, this.sellCallHtml(i)) + CALL_USE : ''; }
+    // the card of a picked token, as its card shows anywhere (tokens are never sold: user, 2026-12-18)
+    callCard(i) { const id = (this.g.run.calls || [])[i], d = id && G.UNITS[id]; return d ? callTip(d, '') + CALL_USE : ''; }
     sellClick(id, el) {
       const g = this.g, u = this.findUnit(id);
       if (!u || !this.sellHtml(u)) return;
@@ -643,7 +630,7 @@
       if (kind === 'call') {        // the token in a summons slot, on its card in everything in effect (the slots themselves have no tooltip)
         const cid = g.run.calls && g.run.calls[+id], d = cid && G.UNITS[cid];
         if (!d) return '';
-        return callTip(d, pinned ? this.sellCallHtml(+id) : '') + CALL_USE;
+        return callTip(d, '') + CALL_USE;
       }
       if (kind === 'meter') {
         const f = id.charAt(0) === 'f' ? (g.run.fallen || [])[+id.slice(1)] : null;
@@ -807,5 +794,5 @@
   };
 
   G.UI = UI;
-  G.uih = { callCard: callCard, callTip: callTip, face: face, abilTags: abilTags, usesSpell: usesSpell, $: $, TC: TC, pct: pct, coin: coin, itemCard: itemCard, dot: dot, ic: ic, kv: kv, hpBar: hpBar, unitName: unitName, woes: woes, defStats: defStats, reachLine: reachLine, traits: traits, traitLine: traitLine, abilityLines: abilityLines, conditions: conditions, statIcons: statIcons, WHY: WHY };
+  G.uih = { callCard: callCard, callTip: callTip, face: face, typeTag: typeTag, tagged: tagged, abilTags: abilTags, usesSpell: usesSpell, $: $, TC: TC, pct: pct, coin: coin, itemCard: itemCard, dot: dot, ic: ic, kv: kv, hpBar: hpBar, unitName: unitName, woes: woes, defStats: defStats, reachLine: reachLine, traits: traits, traitLine: traitLine, abilityLines: abilityLines, conditions: conditions, statIcons: statIcons, WHY: WHY };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -102,8 +102,7 @@
         if (g.panels.length) {
           this.pois++;
           this.panel(g.panels[0]);
-          this.buyCall(g.panels[0]);
-          { const sh = g.panels[0].relicShelf; if (sh && !g.relicBought(g.panels[0])) for (let i = 0; i < sh.length; i++) if (g.run.gold > g.relicPrice(sh[i]) + 60) { g.buyRelic(g.panels[0], i); break; } }      // a relic at the altar or the moneylender's: one per visit
+          { const sh = g.panels[0].relicShelf; if (sh && !g.relicBought(g.panels[0])) for (let i = 0; i < sh.length; i++) if (g.run.gold > g.relicPrice(sh[i]) + 60) { g.buyRelic(g.panels[0], i); break; } }      // a relic or a wager, where they are sold: one per visit
           this.housekeeping();
           if (g.closePanel() === 'fight') return;
         } else if (g.roads) {
@@ -111,20 +110,19 @@
           const i = this.pickRoad(g.roads);
           const road = g.roads[i];
           this.cool = 0;
+          if (g.giftDue(road)) this.gift();
           g.depart(i);
           return;
         } else return;
       }
     }
-    // a summons, while there is a free slot and gold to spare: the rarest that can be had (after a relic, where there is one)
-    buyCall(p) {
-      const g = this.g, run = g.run, sh = p && p.callShelf;
-      if (!sh || g.callBought(p) || (run.calls || []).length >= g.callSlots()) return;
-      const rel = p.relicShelf && !g.relicBought(p) ? Math.min.apply(null, p.relicShelf.map(o => o.sold ? 1e9 : g.relicPrice(o))) : 0;      // the relic comes first
-      const keep = (this.skill ? 90 : 0) + (rel < 1e8 ? rel : 0);
-      let bi = -1, bt = 0;
-      for (let i = 0; i < sh.length; i++) { const o = sh[i], t = G.UNITS[o.id].tier; if (!o.sold && run.gold >= o.price + keep && t > bt) { bt = t; bi = i; } }
-      if (bi >= 0) g.buyCall(p, bi);
+    // the offer as a lord's road begins: the rarer summons while a slot is free, else the gold
+    gift() {
+      const g = this.g, gf = g.giftOffer();
+      if ((g.run.calls || []).length >= g.callSlots()) { g.takeGift(gf.ids.length); return; }
+      let bi = 0;
+      gf.ids.forEach(function (id, k) { if (G.UNITS[id].tier > G.UNITS[gf.ids[bi]].tier) bi = k; });
+      g.takeGift(bi);
     }
     housekeeping() {
       const g = this.g, run = g.run;
@@ -174,20 +172,6 @@
         }
         case 'sanctuary': {
           g.takeRelic(p, Math.floor(run.rng.next() * p.relics.length));
-          // then the soldier the lord's fall sends: the dearest, unless the ranks want a front-liner or a healer
-          if (p.sworn && g.headcount() < g.cap) {
-            const ro = run.roster.filter(u => !u.temp);
-            let front = 0, heal = 0;
-            for (const u of ro) { if (u.def.role === 'tank' || u.def.role === 'melee') front++; if (u.def.role === 'support') heal++; }
-            let bi = 0, bs = -1;
-            p.sworn.forEach((id, i) => {
-              const d = G.UNITS[id], isFront = d.role === 'tank' || d.role === 'melee';
-              let s = d.cost;
-              if (this.skill >= 1) { if (front / Math.max(1, ro.length) < 0.4 && isFront) s *= 1.4; if (d.role === 'support' && heal < 1 + ro.length / 8) s *= 1.3; }
-              if (s > bs) { bs = s; bi = i; }
-            });
-            g.takeSworn(p, bi);
-          }
           break;
         }
         case 'recruit': this.recruit(p); break;
@@ -292,7 +276,7 @@
       if (roads.length === 1) return 0;
       const sc = this.avgScar(), full = g.headcount() / g.cap;
       const grave = run.roster.filter(u => u.scar >= 0.3).length;
-      const shop = run.gold > 250 ? 1.2 : 0;        // gold to spare: the two stops that sell relics
+      const shop = run.gold > 250 ? 1.2 : 0;        // gold to spare: the altar and the moneylender's (relics and wagers at the shrines too, but those are sought for their own sake)
       const want = { recruit: full < 0.9 ? 3 : (run.gold > 150 ? 2 : 0.6), merchant: full < 0.9 ? 3 : run.gold > 110 ? 2 : 0.6, healer: (sc > 0.2 ? 3.5 : sc > 0.1 ? 1.5 : 0.2) + grave * 0.8 + (run.roster.some(u => u.affl.length > 0) ? 1.5 : 0), camp: (sc > 0.15 ? 3 : 1.6) + grave * 0.5, 
         shrine: 1.6, event: 1.4, altar: 1.2 + shop, moneylender: 1 + shop };
       let bi = 0, bs = -1e9;

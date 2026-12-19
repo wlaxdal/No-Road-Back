@@ -46,6 +46,17 @@
     question: S('<path d="M8.4 8.6a3.8 3.8 0 1 1 5.9 3.2c-1.3.9-2.3 1.6-2.3 3.3"/>', 2.9) + '<circle cx="12" cy="19.6" r="1.8"/>',
     check: S('<path d="M4.5 12.5l5 5L19.5 6.5"/>', 3),
     dagger: '<path d="M11 1.8h2l.6 11.4h-3.2zM6.5 13.2h11v1.9h-11zM10.9 15.1h2.2v4.4h-2.2z"/><circle cx="12" cy="20.6" r="1.6"/>',
+    // a unit's type, on its portrait in shops, offers and the Status panel (ui.js typeTag): a long sword for infantry, a
+    // bow for marksmen, a horse's head for chargers, a catapult for siege engines, a paw for a summoned beast (the shield,
+    // the dagger, the spark and the cross stand for guardians, skirmishers, casters and support)
+    sword: '<g transform="rotate(45 12 12)"><path d="M12 .6l1.8 2.5V15h-3.6V3.1z"/><rect x="6.4" y="15" width="11.2" height="2.3" rx="1"/><rect x="10.9" y="17.3" width="2.2" height="3.3"/><circle cx="12" cy="21.9" r="1.7"/></g>',
+    bow: S('<path d="M7 2.6C14.6 6.2 14.6 17.8 7 21.4"/><path d="M3.2 12h16.6"/><path d="M16.6 8.7l3.3 3.3-3.3 3.3" stroke-width="2"/><path d="M3.2 12L1.6 9.6M3.2 12l-1.6 2.4" stroke-width="1.6"/>', 2.3) +
+      '<path d="M6.4 2.6h1.2v18.8H6.4z"/>',
+    horse: '<path fill-rule="evenodd" d="M7.6 22h12c0-3.3-.4-6.5-1.4-9.5-.8-2.6-1.7-5-3.1-6.8l.7-3.9-2.6 2.2c-1.3-.3-2.7-.2-3.9.4C6.9 5.9 5.2 8.6 4 11.5c-.5 1.2-.1 2.3.9 2.9.9.5 2 .4 2.8-.3l1.8-1.6c.8.1 1.7-.1 2.4-.5.1 2.4-1 4.5-2.3 6.4-.8 1.2-1.7 2.3-2 3.6zM10.4 7.4a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 1 0 0-2.2z"/>',
+    catapult: '<circle cx="6.4" cy="19.4" r="2.5"/><circle cx="17.6" cy="19.4" r="2.5"/><rect x="2.8" y="14.8" width="18.4" height="2.4" rx="1"/><path d="M12.6 14.8l1.3-5.2h2l1.3 5.2z"/>' +
+      S('<path d="M20.2 11.6L6.6 5.4"/>', 2.3) + '<circle cx="5.4" cy="5" r="2.6"/>',
+    paw: '<ellipse cx="5.4" cy="10.2" rx="2.1" ry="2.7" transform="rotate(-22 5.4 10.2)"/><ellipse cx="9.5" cy="5.6" rx="2.2" ry="2.9" transform="rotate(-8 9.5 5.6)"/><ellipse cx="14.5" cy="5.6" rx="2.2" ry="2.9" transform="rotate(8 14.5 5.6)"/><ellipse cx="18.6" cy="10.2" rx="2.1" ry="2.7" transform="rotate(22 18.6 10.2)"/>' +
+      '<path d="M12 11.2c-3.2 0-6.6 4.2-6.6 7 0 1.9 1.5 3 3.2 3 1.3 0 2.2-.8 3.4-.8s2.1.8 3.4.8c1.7 0 3.2-1.1 3.2-3 0-2.8-3.4-7-6.6-7z"/>',
     // a unit's card: a boot for speed, a spark for spell power
     boot: '<path d="M7 2.5h6.2v9.3l5.6 2.2a3 3 0 0 1 1.9 2.8V19H6.2A3.2 3.2 0 0 1 3 15.8v-.6c0-.8.4-1.5 1.1-1.9L7 12V2.5z"/><path d="M3 20.4h17.7V22H3z"/>',
     egg: '<path d="M12 2.4c-3.9 0-7.1 6.2-7.1 11 0 4.3 3.1 7.6 7.1 7.6s7.1-3.3 7.1-7.6c0-4.8-3.2-11-7.1-11z"/><path d="M7.4 12.6l2.3-1.6 1.8 2 2.1-2.4 1.9 1.9 1.8-1.2" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.3" stroke-linejoin="round"/><ellipse cx="9.6" cy="7.6" rx="1.3" ry="2" fill="#fff" fill-opacity=".45"/>',      // a summons: the token that calls one

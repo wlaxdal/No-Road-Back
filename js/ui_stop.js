@@ -58,7 +58,7 @@
     const self = this, bag = this.el.bag;
     this.bagBound = true;
     let d = null;
-    const drop = function () { if (d && d.ghost) d.ghost.remove(); const c = bag.querySelector('.cell.lift'); if (c) c.classList.remove('lift'); d = null; self.R.ui.dropU = null; self.R.ui.dropAll = false; };
+    const drop = function () { if (d && d.ghost) d.ghost.remove(); const c = bag.querySelector('.cell.lift'); if (c) c.classList.remove('lift'); d = null; self.grip = false; self.R.ui.dropU = null; self.R.ui.dropAll = false; };
     // the soldier of yours under the pointer, if it is over the field at all
     const over = function (e) {
       const rc = self.el.cv.getBoundingClientRect();
@@ -82,7 +82,7 @@
     bag.addEventListener('pointermove', function (e) {
       if (!d) return;
       if (!d.moved && Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 8) {
-        d.moved = true; self.showTip(null);
+        d.moved = true; self.showTip(null); self.grip = true;      // the march holds while it is dragged (main.js)
         const src = bag.querySelector('.cell[data-slot="' + d.slot + '"]'), im = src && src.querySelector('img');
         if (src) src.classList.add('lift');
         if (im) { d.ghost = im.cloneNode(); d.ghost.className = 'bagghost'; const r = im.getBoundingClientRect(); d.ghost.style.width = r.width + 'px'; d.ghost.style.height = r.height + 'px'; document.body.appendChild(d.ghost); }
@@ -300,7 +300,7 @@
   };
 
   // ================================================================ a stop, on the field
-  P.hideOverlay = function () { if (this.sac) this.sacEnd(); const ov = this.el.overlay; ov.classList.add('hidden'); ov.classList.remove('stop', 'ghost'); ov.innerHTML = ''; this.panelKey = ''; this.stopSel = null; this.stopItems = null; this.arr = null; };
+  P.hideOverlay = function () { if (this.sac) this.sacEnd(); this.giftRoad = null; const ov = this.el.overlay; ov.classList.add('hidden'); ov.classList.remove('stop', 'ghost'); ov.innerHTML = ''; this.panelKey = ''; this.stopSel = null; this.stopItems = null; this.arr = null; };
   P.onPoi = function () {
     const g = this.g;
     if (!g.panels.length && !g.roads) { g.closePanel(); return; }
@@ -312,21 +312,15 @@
     this.stopSel = null;
     this.stopView();
   };
-  // what each kind of stop does, as a badge on its signpost: c badge colour, t text colour, p picture, s what the note says;
-  // also: a second line on the sign's card, with no badge of its own (the camp mends a fifth of every soldier's scars on arrival)
+  // what each kind of stop does, line by line on its sign's card (t text colour, p picture, s what the line says; also: a
+  // second line, the camp mending a fifth of every soldier's scars on arrival); then what it sells, and that it hires
   const DOES = {
-    healer: { c: '#b8383a', t: '#ff9a94', s: 'Mends scars and afflictions', p: 'cross' },
-    shrine: { c: '#2a8a84', t: '#7fe0d8', s: 'Blessing for a sacrifice', p: 'star' },
-    camp: { c: '#cc561c', t: '#ffb07a', s: 'Train', p: 'flame', also: { t: '#ff9a94', s: 'Mends some scars', p: 'drop' } },
-    altar: { c: '#5a3a94', t: '#c0a0f4', s: 'Pacts', p: 'drop' },
-    moneylender: { c: '#3d8a48', t: '#9ce0a4', s: 'Invest or borrow', p: 'coin' },
-    boss: { c: '#a02a22', t: '#ff9a94', s: 'A battle to the death.', p: 'skull' },
-    unknown: { c: '#6a6258', t: '#d8d0c0', s: '', p: 'question' },
+    healer: { t: '#ff9a94', s: 'Mends scars and afflictions', p: 'cross' },
+    shrine: { t: '#7fe0d8', s: 'Blessing for a sacrifice', p: 'star' },
+    camp: { t: '#ffb07a', s: 'Train', p: 'flame', also: { t: '#ff9a94', s: 'Mends some scars', p: 'drop' } },
+    altar: { t: '#c0a0f4', s: 'Pacts', p: 'drop' },
+    moneylender: { t: '#9ce0a4', s: 'Invest or borrow', p: 'coin' },
   };
-  // the flask on a sign is coloured for what is sold there: defensive items at the Holy Shrine, offensive at the War Shrine, every
-  // kind at the trading post; and what a road's card says of it, in the flask's colour
-  const SELLK = { healer: 'def', shrine: 'off' };
-  const SELLS_SAY = { def: ['Sells defensive items', '#a6d8fa'], off: ['Sells offensive items', '#ffa898'], mix: ['Sells all kinds of items', '#f0c070'] };
   P.showRoads = function () { this.stopSel = null; this.stopView(); };
   P.showPanel = function () { this.stopView(); };
   P.refreshOverlay = function () { if (this.g.state === 'poi' && !this.form) this.stopView(); };
@@ -468,7 +462,9 @@
       return (later ? bd + gd : gd + bd) + (cost ? '<span class="neg">' + price(cost, run.gold >= cost) + '</span>' : '');
     };
     if (g.syncRoads()) g.save();
-    const p = g.panels[0] || null, roads = g.fight ? null : g.roads, m = g.fight ? null : g.muster;      // no road out once a fight has been picked
+    // a lord's road, chosen: its summons first (P.takeRoad), and nothing else of the stop while they wait
+    const gr = this.giftRoad, gRoad = gr != null && !g.fight && g.roads ? g.roads[gr] : null, gift = gRoad && gRoad.boss ? g.giftOffer() : null;
+    const p = gift ? null : g.panels[0] || null, roads = g.fight || gift ? null : g.roads, m = g.fight || gift ? null : g.muster;      // no road out once a fight has been picked
     const items = this.stopItems = {};
     const ia = IA();
     // one floating button: a first click opens its card, a second does act() (o.one: a first click does it, its button saying all the card would)
@@ -483,20 +479,12 @@
       self.fly(r, self.el.bag.querySelector('.cell[data-id="' + o.id + '"]'), src);
       self.payFx(r, cost);
     }; };
-    const buyCall = function (i) { return function (el) {
-      const o = p.callShelf[i], id = o.id, cost = o.price, r = el ? el.getBoundingClientRect() : null, src = H.face(id, 52);
-      if (!self.did(g.buyCall(p, i), 'calltoken')) return;
-      self.callSig = null; self.renderCalls();
-      const cs = self.el.sums.querySelectorAll('.cs.full'), slot = cs[cs.length - 1];
-      self.fly(r, slot || self.el.sums, src, slot && slot.querySelector('img'));      // onto the token's place, over its circle
-      self.payFx(r, cost);
-    }; };
     const buyRelic = function (i) { return function (el) {
       const o = p.relicShelf[i], id = o.id, cost = g.relicPrice(o), r = el ? el.getBoundingClientRect() : null, src = ia ? ia.relicIcon(id, 46) : '';
       if (self.did(g.buyRelic(p, i), 'relic')) { self.fly(r, self.fxEl('relic:' + id), src); self.payFx(r, cost); }
     }; };
 
-    let opts = '', okind = '', title = '', sub = '', cap = '', wares = '', acts = '', pills = '', heads = '', shopRe = '', relicW = '', callW = '', relicRe = '', callRe = '';
+    let opts = '', okind = '', title = '', sub = '', cap = '', wares = '', acts = '', pills = '', heads = '', shopRe = '', relicW = '', relicRe = '';
     if (p) {
       const D = G.POI[p.type];
       title = D ? D.name : ''; sub = D ? D.desc : '';
@@ -510,7 +498,7 @@
           go: 'buy', cost: o.price, why: full || (run.gold < o.price ? 'Not enough gold.' : ''), act: buyCons(i), dim: !can,
         });
       });
-      // ---- relics at the altar, wagers (kind 'invest') at the moneylender's: one may be bought, and then the rest of the shelf is shut
+      // ---- relics at the altar and the Holy Shrine, wagers (kind 'invest') at the moneylender's and the War Shrine: one may be bought, and then the rest of the shelf is shut
       // (the shut ones still open their cards, which then end on nothing to do)
       const shut = !!p.relicShelf && g.relicBought(p);
       if (p.relicShelf) p.relicShelf.forEach(function (o, i) {
@@ -523,20 +511,7 @@
       });
       if (p.relicShelf && g.canRerollRelics(p)) {      // a fresh look, as at any shop (none once one is bought)
         const rc = g.relicRerollCost(p);
-        relicRe = '<button class="fb reroll shop' + (run.gold >= rc ? '' : ' dim') + '" data-a="rerollrelic" title="' + (p.ev === 'moneylender' ? 'New wagers' : 'New relics') + '"><em>' + G.icon('reroll') + '</em>' + price(rc, run.gold >= rc) + '</button>';
-      }
-      // ---- summons down the left side, at the War Shrine, the Holy Shrine, the altar and the moneylender's: one may be bought, into a free slot
-      if (p.callShelf) {
-        const shutC = g.callBought(p), fullC = (run.calls || []).length >= g.callSlots();
-        p.callShelf.forEach(function (o, i) {
-          if (o.sold) { callW += '<div class="fb ware sold"></div>'; return; }      // bought: its place stays, empty
-          const d = G.UNITS[o.id], can = run.gold >= o.price;
-          callW += fb('sm' + i, 'ware call' + (shutC ? ' shut' : ''), tile('<img class="iic" alt="" style="width:46px;height:46px;--tc:' + TC(d.tier) + '" src="' + H.face(o.id, 52) + '">', price(o.price, can)), {
-            pop: H.callCard(d),
-            go: 'buy', cost: o.price, why: shutC ? '' : fullC ? 'Summons slots full.' : can ? '' : 'Not enough gold.', shut: shutC, act: buyCall(i), dim: shutC || fullC || !can,
-          });
-        });
-        if (!shutC) { const rc = g.callRerollCost(p); callRe = '<button class="fb reroll shop' + (run.gold >= rc ? '' : ' dim') + '" data-a="rerollcall" title="New summons"><em>' + G.icon('reroll') + '</em>' + price(rc, run.gold >= rc) + '</button>'; }
+        relicRe = '<button class="fb reroll shop' + (run.gold >= rc ? '' : ' dim') + '" data-a="rerollrelic" title="' + (g.wagerShelf(p) ? 'New wagers' : 'New relics') + '"><em>' + G.icon('reroll') + '</em>' + price(rc, run.gold >= rc) + '</button>';
       }
       if (p.cons) {
         const rc = g.shopRerollCost(p);
@@ -602,7 +577,7 @@
         title = p.title; sub = ''; okind = 'spoils';
         p.options.forEach(function (o, i) {
           const l = g.rewardLabel(o);
-          const pic = !ia ? '' : o.kind === 'relic' ? ia.relicImg(o.id, 46) : o.kind === 'cons' ? ia.img(o.id, 46) : o.kind === 'unit' ? '<img class="iic" alt="" style="width:46px;height:46px" src="' + G.Fig.icon(o.id, 46) + '">' :
+          const pic = !ia ? '' : o.kind === 'relic' ? ia.relicImg(o.id, 46) : o.kind === 'cons' ? ia.img(o.id, 46) : o.kind === 'unit' ? H.tagged('<img class="iic" alt="" style="width:46px;height:46px" src="' + G.Fig.icon(o.id, 46) + '">', G.UNITS[o.id]) :
             (o.kind === 'gold' ? gl('coin', '', 'gold') : gl('cross', 'var(--good)'));
           const full = o.kind === 'unit' && g.headcount() >= g.cap;
           const eff = o.kind === 'gold' ? '+' + o.amt + ' gold' : o.kind === 'unit' ? 'Joins the squad' : l.desc;
@@ -630,22 +605,46 @@
               act: function (el) { const mr = medal(el), src = ia ? ia.relicIcon(id, 46) : ''; if (g.takeRelic(p, i)) { A.play('relic', 0); g.save(); self.flyFx(mr, 'relic:' + id, src); } },
             });
           });
-        } else if (p.sworn && !p.swornTaken) {
-          // then soldiers come to the banner of the company that slew the lord, and one may join, into the place it made
-          okind = 'sworn';
-          if (self.swornFor !== p) { self.swornFor = p; A.play('sworn', 0, { at: 0.45 }); }
-          const full = g.headcount() >= g.cap;
-          p.sworn.forEach(function (id, i) {
-            const d = G.UNITS[id], tc = TC(d.tier), pf = face(id, 92) || standing(id);
-            opts += fb('sw' + i, 'act', act('<img class="iic" alt="" style="width:46px;height:46px;--tc:' + tc + '" src="' + pf + '">', d.name, fx(G.ROLE_NAMES[d.role], full ? 'Squad full' : '')), {
-              pop: '<h4>' + d.name + '</h4><div class="k" style="color:' + tc + '">' + G.ROLE_NAMES[d.role] + '</div><div class="s">' + defStats(d, 1) + '</div>' + H.abilTags(d) + '<p>' + (d.adesc || d.desc) + '</p>' + H.reachLine(d),
-              go: 'take', why: full ? 'Squad full.' : '', dim: full,
-              act: function (el) { const r = el ? el.getBoundingClientRect() : null; if (self.did(g.takeSworn(p, i), 'ui_recruit')) self.flyHire(r, pf); },
-            });
-          });
         }
       }
       if (g.panels.length > 1 && g.lingers(p)) pills += '<button class="fb pill go" data-a="go">Continue</button>';
+    }
+
+    // ---- a lord's road, about to be marched: two summons of the land's rarity and a purse of gold, one to take, free
+    // (user, 2026-12-18). A summons flies into its slot, the gold into the purse, and the column sets out. With every
+    // slot full only the gold can be taken
+    if (gift) {
+      okind = 'gift'; title = 'The Lord\'s Road';
+      const fullC = (run.calls || []).length >= g.callSlots();
+      if (self.giftFor !== gift) { self.giftFor = gift; A.play('sworn', 0, { at: 0.45 }); }
+      if (!gift.done) {
+        cap = 'For the battles ahead.';
+        gift.ids.forEach(function (id, i) {
+          const d = G.UNITS[id]; if (!d) return;
+          const pf = H.face(id, 52);
+          opts += fb('gf' + i, 'act', act('<img class="iic" alt="" style="width:46px;height:46px;--tc:' + TC(d.tier) + '" src="' + pf + '">', d.name, fx(G.SUM_ROLE[d.sum].name, fullC ? 'Summons slots full' : '')), {
+            pop: H.callCard(d), go: 'take', why: fullC ? 'Summons slots full.' : '', dim: fullC,
+            act: function (el) {
+              const r = medal(el);
+              if (!self.did(g.takeGift(i), 'calltoken')) return;
+              self.callSig = null; self.renderCalls();
+              const cs = self.el.sums.querySelectorAll('.cs.full'), slot = cs[cs.length - 1];
+              self.fly(r, slot || self.el.sums, pf, slot && slot.querySelector('img'));      // into its slot, over its circle
+              self.marchLord(gr, 0.56);      // and the column sets out as it lands
+            },
+          });
+        });
+        const k = gift.ids.length, amt = gift.gold;
+        opts += fb('gf' + k, 'act', act('coin', 'Gold', fx('+' + amt + ' gold')), {
+          pop: '<h4>Gold</h4><p>+' + amt + ' gold.</p>', go: 'take', one: 1,
+          act: function (el) {
+            const r = medal(el);
+            if (!self.did(g.takeGift(k), 'coin')) return;
+            self.coinFly(r, self.purseEl(), self.coinsFor(amt));      // out of the purse on the card, into the purse
+            self.marchLord(gr, 0.8);
+          },
+        });
+      }
     }
 
     // ---- whoever waits to be hired
@@ -656,7 +655,7 @@
       m.offers.forEach(function (o, i) {
         if (o.sold) { row += '<div class="fb ware sold"></div>'; return; }
         const d = G.UNITS[o.unit], tc = TC(d.tier), can = run.gold >= o.price && !full, pf = face(o.unit, 92) || standing(o.unit);
-        row += fb('u' + i, 'ware unit', tile('<img class="iic" alt="" style="width:46px;height:46px;--tc:' + tc + '" src="' + pf + '">', price(o.price, can)), {
+        row += fb('u' + i, 'ware unit', tile(H.tagged('<img class="iic" alt="" style="width:46px;height:46px;--tc:' + tc + '" src="' + pf + '">', d), price(o.price, can)), {
           pop: '<h4>' + d.name + '</h4><div class="k" style="color:' + tc + '">' + G.ROLE_NAMES[d.role] + '</div><div class="s">' + defStats(d, o.level) + '</div>' + H.abilTags(d) + '<p>' + (d.adesc || d.desc) + '</p>' + H.reachLine(d),
           go: 'hire', cost: o.price, why: full ? 'Squad full.' : run.gold < o.price ? 'Not enough gold.' : '', dim: !can,
           act: function (el) { const r = el ? el.getBoundingClientRect() : null; if (self.did(g.buyUnit(m, i), 'ui_recruit')) { self.flyHire(r, pf); self.payFx(r, o.price); } },
@@ -677,21 +676,20 @@
       }
       roads.forEach(function (r, i) {
         const D = G.POI[r.poi] || G.POI.event, dc = boss ? '#ff6a5a' : DCOL[r.danger];
-        const hire = !boss && r.known && !!G.HIRES[r.poi], sells = !boss && r.known && !!G.SELLS[r.poi], calls = !boss && r.known && !!G.CALL_SHOPS[r.poi];
-        const shop = !boss && r.known ? G.RELIC_SHOPS[r.poi] : null, rel = !!shop && shop.some(id => !g.hasRelic(id)), inv = rel && r.poi === 'moneylender';      // relics (or investments) for sale
+        const sells = !boss && r.known && !!G.SELLS[r.poi];
+        const shop = !boss && r.known ? G.RELIC_SHOPS[r.poi] : null, rel = !!shop && shop.some(id => !g.hasRelic(id)), inv = rel && shop === G.INVEST_POOL;      // relics (or wagers) for sale
         // what the stop itself does is in its picture (the Holy Shrine's cross, the War Shrine's star, the camp's fire...) and
-        // on its card: only a lord's road and an unknown one wear a badge for what waits there, top right
-        const dk = boss ? 'boss' : r.known ? r.poi : 'unknown', dz = DOES[dk];
-        const does = dz && (boss || !r.known) ? '<i class="does" style="background:' + dz.c + '">' + G.icon(dz.p) + '</i>' : '';
+        // on its card, line by line: nothing on the sign's corners (user, 2026-12-18)
+        const dz = !boss && r.known ? DOES[r.poi] : null;
         let pips = ''; for (let j = 0; j <= (boss ? 2 : r.danger); j++) pips += '<i></i>';
         const turn = roads.length === 3 ? (i - 1) * 50 : roads.length === 2 ? (i ? 45 : -45) : 0;
         const arrow = '<svg class="arw" viewBox="0 0 24 24" style="transform:rotate(' + turn + 'deg)"><path d="M12 2l8 9h-5v11H9V11H4z"/></svg>';
-        signs += fb('road' + i, 'sign', (ia ? ia.poiImg(boss ? 'boss' : r.known ? r.poi : 'unknown', 50) : '') + '<span class="dgr">' + arrow + '<span class="dg" style="--dc:' + dc + '">' + pips + '</span></span>' + (sells ? '<i class="sell' + (SELLK[r.poi] ? ' ' + SELLK[r.poi] : '') + '">' + G.icon('flask') + '</i>' : '') + (rel ? (inv ? '<i class="invest">' + G.icon('leaf') + '</i>' : '<i class="relic">' + G.icon('gem') + '</i>') : '') + (hire ? '<i class="hire">' + G.icon('person') + '</i>' : '') + (calls ? '<i class="call">' + G.icon('egg') + '</i>' : '') + does, {
+        signs += fb('road' + i, 'sign', (ia ? ia.poiImg(boss ? 'boss' : r.known ? r.poi : 'unknown', 50) : '') + '<span class="dgr">' + arrow + '<span class="dg" style="--dc:' + dc + '">' + pips + '</span></span>', {
           pop: boss ? '<h4>' + r.bossName + '</h4><div class="k" style="color:' + dc + '">Lord of this land</div>' :
-            '<h4>' + G.DANGER_NAME[r.danger] + '</h4><div class="k" style="color:' + dc + '" title="' + FOES[r.danger] + '"><span class="foes">' + '<i></i>'.repeat(r.danger + 1) + '</span></div><p>' + G.icon('arrow', 'ii') + '<b>' + (r.known ? D.name : 'Unknown') + '</b></p>' + (r.known && dz && dz.s ? '<div class="s doesl" style="color:' + dz.t + '">' + G.icon(dz.p, 'ii') + dz.s + '</div>' : '')
-              + (r.known && dz && dz.also ? '<div class="s doesl" style="color:' + dz.also.t + '">' + G.icon(dz.also.p, 'ii') + dz.also.s + '</div>' : '')
-              + (sells ? '<div class="s selll" style="color:' + SELLS_SAY[SELLK[r.poi] || 'mix'][1] + '">' + G.icon('flask', 'ii') + SELLS_SAY[SELLK[r.poi] || 'mix'][0] + '</div>' : '')      // every badge on the sign has its line
-              + (hire ? '<div class="s hirel" style="color:#9cc4f5">' + G.icon('person', 'ii') + 'Recruits for hire</div>' : '') + (calls ? '<div class="s calll" style="color:#f4d9a8">' + G.icon('egg', 'ii') + 'Sells summons</div>' : '') + (rel ? (inv ? '<div class="s doesl" style="color:#9ef0c8">' + G.icon('leaf', 'ii') + 'Sells wagers</div>' : '<div class="s doesl" style="color:#cfa8fa">' + G.icon('gem', 'ii') + 'Sells relics</div>') : ''),
+            '<h4>' + G.DANGER_NAME[r.danger] + '</h4><div class="k" style="color:' + dc + '" title="' + FOES[r.danger] + '"><span class="foes">' + '<i></i>'.repeat(r.danger + 1) + '</span></div><p>' + G.icon('arrow', 'ii') + '<b>' + (r.known ? D.name : 'Unknown') + '</b></p>' + (dz && dz.s ? '<div class="s doesl" style="color:' + dz.t + '">' + G.icon(dz.p, 'ii') + dz.s + '</div>' : '')
+              + (dz && dz.also ? '<div class="s doesl" style="color:' + dz.also.t + '">' + G.icon(dz.also.p, 'ii') + dz.also.s + '</div>' : '')
+              + (sells ? '<div class="s selll">' + G.icon('flask', 'ii') + 'Sells items</div>' : '')
+              + (rel ? (inv ? '<div class="s doesl" style="color:#9ef0c8">' + G.icon('leaf', 'ii') + 'Sells wagers</div>' : '<div class="s doesl" style="color:' + KCOL.boon + '">' + G.icon('gem', 'ii') + 'Sells relics</div>') : ''),
           go: boss ? 'face them' : 'march', act: function () { self.takeRoad(i); },
         });
       });
@@ -701,12 +699,12 @@
     for (const o of run.invests) notes.push('<span class="good">Investment: ' + o.amt + ' gold in ' + Math.max(0, o.due - run.legsDone) + ' roads</span>');
 
     // who can be hired down the left side, what is for sale down the right, the roads and any choice at the top
-    let h = muster ? '<div class="scol left">' + muster + '</div>' : callW ? '<div class="scol left"><div class="swares call">' + callW + '</div>' + callRe + '</div>' : '';
-    if (wares || acts || relicW) h += '<div class="scol right">' + (wares ? '<div class="swares">' + wares + '</div>' + shopRe : '') + (relicW ? '<div class="swares relic' + (p && p.ev === 'moneylender' ? ' inv' : '') + '">' + relicW + '</div>' + relicRe : '') + (acts ? '<div class="sacts">' + acts + '</div>' : '') + '</div>';
+    let h = muster ? '<div class="scol left">' + muster + '</div>' : '';
+    if (wares || acts || relicW) h += '<div class="scol right">' + (wares ? '<div class="swares">' + wares + '</div>' + shopRe : '') + (relicW ? '<div class="swares relic' + (g.wagerShelf(p) ? ' inv' : '') + '">' + relicW + '</div>' + relicRe : '') + (acts ? '<div class="sacts">' + acts + '</div>' : '') + '</div>';
     const here = p && p.type === 'reward' && g.leg ? G.POI[g.leg.isBoss ? 'sanctuary' : g.leg.road && g.leg.road.poi] : null;      // a prize waiting on arrival: the place is still named
     if (this.stopAnnounce && title) { this.stopAnnounce = false; const lb = document.getElementById('stoplabel'); lb.textContent = (here ? here.name : title).replace(/&amp;/g, '&').replace(/&#39;/g, "'"); lb.classList.remove('show'); void lb.offsetWidth; lb.classList.add('show'); }
     if (signs) h += '<div class="sroads">' + signs + '</div>';
-    h += '<div class="smid' + (signs || opts ? ' low' : '') + (muster || callW ? ' beside' : '') + '">' + (cap ? '<div class="scap">' + cap + '</div>' : '') + (opts ? '<div class="sopts o-' + okind + '" style="' + this.optsClock(okind === 'sworn' ? p.sworn : p, opts) + '">' + opts + '</div>' : '') + (pills ? '<div class="spills">' + pills + '</div>' : '') + '</div>' + heads;
+    h += '<div class="smid' + (signs || opts ? ' low' : '') + (muster ? ' beside' : '') + '">' + (cap ? '<div class="scap">' + cap + '</div>' : '') + (opts ? '<div class="sopts o-' + okind + '" style="' + this.optsClock(okind === 'gift' ? gift : p, opts) + '">' + opts + '</div>' : '') + (pills ? '<div class="spills">' + pills + '</div>' : '') + '</div>' + heads;
     const sel = this.stopSel && items[this.stopSel];
     if (!sel) this.stopSel = null;
     else h += '<div class="pop">' + sel.pop + (sel.shut ? '' : sel.bare ? (sel.full ? '<div class="why">' + sel.full + '</div>' : '<div class="ipr">' + price(sel.cost, !sel.why) + '</div>') :
@@ -738,8 +736,7 @@
       },
       // a fresh look, paid for: the coins go into the button
       reroll: function (i, el) { const r = el ? el.getBoundingClientRect() : null, c = m ? g.rerollCost(m) : 0; if (self.did(g.reroll(m), 'ui_reroll')) { self.payFx(r, c); self.stopSel = null; self.stopView(); const q = self.el.overlay.querySelectorAll('.ware.unit'); for (let i = 0; i < q.length; i++) q[i].classList.add('in'); } },
-      rerollshop: function (i, el) { const r = el ? el.getBoundingClientRect() : null, c = p && p.cons ? g.shopRerollCost(p) : 0; if (self.did(g.rerollShop(p), 'ui_reroll')) { self.payFx(r, c); self.stopSel = null; self.stopView(); const q = self.el.overlay.querySelectorAll('.swares:not(.relic):not(.hire):not(.call) .ware'); for (let i = 0; i < q.length; i++) q[i].classList.add('in'); } },      // only the new wares come in: not the relics, recruits or summons tokens, which stay as they were
-      rerollcall: function (i, el) { const r = el ? el.getBoundingClientRect() : null, c = p && p.callShelf ? g.callRerollCost(p) : 0; if (self.did(g.rerollCalls(p), 'ui_reroll')) { self.payFx(r, c); self.stopSel = null; self.stopView(); const q = self.el.overlay.querySelectorAll('.swares.call .ware'); for (let i = 0; i < q.length; i++) q[i].classList.add('in'); } },      // only the new tokens come in
+      rerollshop: function (i, el) { const r = el ? el.getBoundingClientRect() : null, c = p && p.cons ? g.shopRerollCost(p) : 0; if (self.did(g.rerollShop(p), 'ui_reroll')) { self.payFx(r, c); self.stopSel = null; self.stopView(); const q = self.el.overlay.querySelectorAll('.swares:not(.relic):not(.hire) .ware'); for (let i = 0; i < q.length; i++) q[i].classList.add('in'); } },      // only the new wares come in: not the relics, recruits or summons tokens, which stay as they were
       rerollrelic: function (i, el) { const r = el ? el.getBoundingClientRect() : null, c = p && p.relicShelf ? g.relicRerollCost(p) : 0; if (self.did(g.rerollRelics(p), 'ui_reroll')) { self.payFx(r, c); self.stopSel = null; self.stopView(); const q = self.el.overlay.querySelectorAll('.swares.relic .ware'); for (let i = 0; i < q.length; i++) q[i].classList.add('in'); } },      // only the new relics (or wagers) come in
       go: function () { self.stopSel = null; self.leave(); },
     };

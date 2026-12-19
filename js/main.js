@@ -78,8 +78,8 @@
 
   // advance the world by dt real seconds
   function advance(dt) {
-    if (game.state === 'march' && !ui.paused && !ui.halt && R.hold) acc = 0;      // the lord's entrance: the fight holds its breath
-    else if (game.state === 'march' && !ui.paused && !ui.halt) {
+    if (game.state === 'march' && !ui.paused && !ui.halt && !ui.grip && R.hold) acc = 0;      // the lord's entrance: the fight holds its breath
+    else if (game.state === 'march' && !ui.paused && !ui.halt && !ui.grip) {
       acc += dt * ui.speed;
       let n = 0;
       const maxN = Math.max(4, Math.ceil(ui.speed * 6) + 1);      // enough steps to keep full pace down to 10 frames a second
@@ -114,8 +114,8 @@
     advance(dt);
     const t1 = performance.now();
     R.consumeFx();
-    R.acc = game.state === 'march' && !ui.paused && !ui.halt ? Math.min(acc, STEP) : 0;   // time the world still owes the screen: the ground glides on by that much
-    R.draw((ui.paused || ui.halt) && game.state === 'march' ? 0 : dt);
+    R.acc = game.state === 'march' && !ui.paused && !ui.halt && !ui.grip ? Math.min(acc, STEP) : 0;   // time the world still owes the screen: the ground glides on by that much
+    R.draw((ui.paused || ui.halt || ui.grip) && game.state === 'march' ? 0 : dt);
     ui.update(dt);
     const t2 = performance.now();
     perf.sim += t1 - t0; perf.draw += t2 - t1; perf.n++;

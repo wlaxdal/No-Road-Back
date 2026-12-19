@@ -173,14 +173,14 @@
   relic('pact_iron', { name: 'Pact of Iron', kind: 'pact', desc: 'Burden (4 roads): -15% attack damage. Then: +14% attack damage, permanent.', timer: 4 });
   relic('pact_flesh', { name: 'Pact of Flesh', kind: 'pact', desc: 'Burden (4 roads): -15% max health. Then: +17% max health, permanent.', timer: 4 });
   relic('pact_meek', { name: 'Pact of the Meek', kind: 'pact', desc: 'Burden (3 roads): -8% max health and -8% attack damage. Then: +12% attack speed, permanent.', timer: 3 });
-  relic('pact_hunted', { name: 'Pact of Chains', kind: 'pact', desc: 'Burden (4 roads): -15% attack speed. Then: choose a relic.', timer: 4 });
+  relic('pact_hunted', { name: 'Pact of Chains', kind: 'pact', desc: 'Burden (4 roads): -15% attack speed. Then: -15% ability cooldowns, permanent.', timer: 4 });      // (a relic of choice before: user, 2026-12-18)
   relic('pact_hunger', { name: 'Pact of Hunger', kind: 'pact', desc: 'Burden (4 roads): -30% healing. Then: attacks heal 6% of the damage dealt, permanent.', timer: 4 });
   relic('pact_silence', { name: 'Pact of Rust', kind: 'pact', desc: 'Burden (4 roads): -15 armor. Then: attacks ignore 22% of enemy armor, permanent.', timer: 4 });
 
   G.RELIC_POOL = Object.keys(R).filter(id => R[id].kind === 'boon');
   G.INVEST_POOL = Object.keys(R).filter(id => R[id].kind === 'invest');
   G.PACT_POOL = Object.keys(R).filter(id => R[id].kind === 'pact');
-  G.RELIC_SHOPS = { altar: G.RELIC_POOL, moneylender: G.INVEST_POOL };       // the two stops that sell them: relics at the altar, investments at the moneylender's
+  G.RELIC_SHOPS = { altar: G.RELIC_POOL, healer: G.RELIC_POOL, moneylender: G.INVEST_POOL, shrine: G.INVEST_POOL };       // the stops that sell them: relics at the altar and the Holy Shrine, wagers at the moneylender's and the War Shrine
 
   // Investments whose bonus grows with every stage carried, all read the same way:
   //   [mod: each soldier's or g: the company's, stat ('a+b': both), value now, gain per stage, up to, whom (cond),
@@ -237,7 +237,7 @@
       case 'pact_iron': return { mod: { dmg: c >= d.timer ? 0.14 : -0.15 } };
       case 'pact_flesh': return { mod: { hp: c >= d.timer ? 0.17 : -0.15 } };
       case 'pact_meek': return { mod: c >= d.timer ? { as: 0.12 } : { hp: -0.08, dmg: -0.08 } };
-      case 'pact_hunted': return { mod: c >= d.timer ? {} : { as: -0.15 } };
+      case 'pact_hunted': return { mod: c >= d.timer ? { acd: -0.15 } : { as: -0.15 } };
       case 'pact_hunger': return { mod: c >= d.timer ? { ls: 0.06 } : { heal: -0.3 } };
       case 'pact_silence': return c >= d.timer ? { g: { pierce: 0.22 } } : { mod: { armor: -15 } };
       default: return d;

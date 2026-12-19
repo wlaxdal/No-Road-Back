@@ -33,7 +33,6 @@
     BOSS_ESCORT: 0.1, BOSS_LEAD: [0.14, 0.18],
     CHAMP_COST: 2.1,
     LORD_PLACE: [1, 1, 1, 2, 2, 2],      // squad places gained for the first, second... lord slain, then one for each after: the only way the squad grows (see arrive)
-    LORD_PICK: 3, LORD_CHEAP: 0.4,      // ...with a soldier to fill it, one of three from the cheapest 40% of the lord's rarity (see lordOffers)
     START_VALUE: 160,                                    // worth of every starting company (soldiers + gold)
   };
 

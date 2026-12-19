@@ -886,7 +886,6 @@
     ['defeat', 'Last Light', 'mbox', 'G', 'aeol', 60, [0, 5, 3, 4, 0, 5, 4, 0], 1205, { wob: 10 }],
 
     // the fresh tracks kept on music.html (2026-12-17), each with the level (g) and the opening raised (lift) measured there
-    ['greenwood', 'Bramble Reel', 'reel', 'A', 'mixo', 180, [0, 6, 0, 3, 0, 6, 4, 0], 2014, { L: 'whistle', C: 'fiddle', g: 0.489, lift: [3.5] }],
     ['gloomweald', 'Web of Hours', 'clock', 'E', 'phry', 100, [0, 1, 0, 6, 0, 1, 5, 0], 2021, { a: 'harp', L: 'celesta', B: 'glass', C: 'pizz', g: 1.183, lift: [6.5] }],
     ['mire', 'Frogsong', 'odd', 'G', 'mixo', 160, [0, 6, 0, 3, 0, 6, 4, 0], 2034, { m: 9, a: 'marimba', L: 'kalimba', C: 'ocarina', g: 0.998, lift: [4.5] }],
     ['barrow', 'Mound-Mist', 'ambient', 'Eb', 'aeol', 60, [0, 0, 5, 5, 3, 3, 4, 0], 2045, { r: 'lowchoir', B: 'bell', L: 'whistle', g: 0.639, lift: [8, 8] }],

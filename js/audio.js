@@ -52,7 +52,7 @@
     ui_drop: { label: 'A soldier takes a post', grp: 'Interface', pv: 0.08, max: 2, flat: 1, fn: function (A) { A.tone(200, 0.05, 'sine', 0.14, 120); A.noise(0.02, 0.06, 1500, 'bandpass'); } },
     relic: { label: 'A relic claimed', grp: 'Interface', pv: 0, max: 1, flat: 1, fn: function (A) { [392, 494, 587, 784, 988].forEach(function (f, i) { A.tone(f, 0.4, 'triangle', 0.08, 0, i * 0.1); }); A.metal(784, 1.6, 0.06, 0.5, 1); A.sweep(1.0, 0.04, 3000, 9000, 'highpass', 0.3); } },
     // after a lord's fall, soldiers come to the banner: a drum roll, a horn call rising to a held note, timpani and strings under it
-    sworn: { label: 'Soldiers sworn after a lord', grp: 'Interface', pv: 0, max: 1, flat: 1, fn: function (A) {
+    sworn: { label: 'Summons offered on a lord\'s road', grp: 'Interface', pv: 0, max: 1, flat: 1, fn: function (A) {
       for (let i = 0; i < 6; i++) A.hit('snare', i * 0.075, 0.05 + i * 0.014);
       [[220, 0.08, 0.17], [293.66, 0.26, 0.17], [369.99, 0.44, 0.19], [440, 0.64, 1.0]].forEach(function (n) { A.note('horn', n[0], n[1], n[2], 0.12); A.note('brass', n[0] / 2, n[1], n[2], 0.06); });
       A.hit('timp', 0.08, 0.18); A.hit('timp', 0.64, 0.32); A.hit('snare', 0.64, 0.17);
@@ -298,7 +298,7 @@
     // and when it goes: a falling shimmer and a breath of air
     depart: { label: 'A summons departs', grp: 'Soldiers', pv: 0, max: 3, flat: 1, fn: function (A) { [1568, 1319, 1047, 784].forEach(function (f, i) { A.tone(f, 0.4, 'sine', 0.035, f * 1.25, i * 0.08); }); A.sweep(0.7, 0.03, 2400, 9000, 'highpass', 0.05); } },
     // a summons token bought: two bell notes and a glint
-    calltoken: { label: 'A summons bought', grp: 'Interface', pv: 0, max: 1, flat: 1, fn: function (A) { A.metal(659, 0.9, 0.06, 0, 1); A.metal(988, 1.1, 0.05, 0.12, 1); A.tone(1319, 0.3, 'triangle', 0.04, 0, 0.16); A.sweep(0.5, 0.03, 3000, 9000, 'highpass', 0.1); } },
+    calltoken: { label: 'A summons taken', grp: 'Interface', pv: 0, max: 1, flat: 1, fn: function (A) { A.metal(659, 0.9, 0.06, 0, 1); A.metal(988, 1.1, 0.05, 0.12, 1); A.tone(1319, 0.3, 'triangle', 0.04, 0, 0.16); A.sweep(0.5, 0.03, 3000, 9000, 'highpass', 0.1); } },
     revive: { label: 'Revive', grp: 'Soldiers', pv: 0, max: 2, flat: 1, fn: function (A) { [392, 523, 659, 784, 1047].forEach(function (f, i) { A.tone(f, 0.16, 'triangle', 0.09, 0, i * 0.06); }); A.sweep(0.5, 0.04, 2000, 7000, 'highpass'); } },
     warn: { label: 'Warning', grp: 'Tunes', pv: 0, max: 2, flat: 1, fn: function (A) { A.tone(196, 0.55, 'sawtooth', 0.1, 185); A.tone(294, 0.55, 'sawtooth', 0.06, 280); } },
     boss: { label: 'The lord arrives', grp: 'Tunes', bus: 'music', pv: 0, max: 1, flat: 1, fn: function (A) { A.hit('timp', 0, 0.34); A.hit('timp', 0.35, 0.26); A.hit('timp', 0.7, 0.36); A.note('brass', 73.42, 0, 1.5, 0.16); A.note('brass', 110, 0, 1.5, 0.12); A.note('brass', 146.83, 0.7, 1.1, 0.1); A.note('brass', 155.56, 0.7, 1.1, 0.08); A.note('choir', 220, 0.7, 1.3, 0.07); A.note('choir', 261.63, 0.7, 1.3, 0.05); } },

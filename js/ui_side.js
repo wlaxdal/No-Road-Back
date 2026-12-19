@@ -166,7 +166,7 @@
     const self = this, box = this.el.sums;
     this.callBound = true;
     let d = null;
-    const drop = function () { if (d && d.ghost) d.ghost.remove(); const c = box.querySelector('.cs.lift'); if (c) c.classList.remove('lift'); d = null; self.R.ui.callAt = null; };
+    const drop = function () { if (d && d.ghost) d.ghost.remove(); const c = box.querySelector('.cs.lift'); if (c) c.classList.remove('lift'); d = null; self.grip = false; self.R.ui.callAt = null; };
     // where on the field the pointer is, if it is over the field at all: in the field's own coordinates, for in a battle
     // the view slides up the road and draws back (as the renderer's slotAt and unitAt read it)
     const onField = function (e) {
@@ -184,7 +184,7 @@
     box.addEventListener('pointermove', function (e) {
       if (!d) return;
       if (!d.moved && Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 8) {
-        d.moved = true; self.showTip(null);
+        d.moved = true; self.showTip(null); self.grip = true;      // the march holds while it is dragged (main.js)
         const src = box.querySelector('.cs[data-slot="' + d.slot + '"]'), im = src && src.querySelector('img');
         if (src) src.classList.add('lift');
         if (im) { d.ghost = im.cloneNode(); d.ghost.className = 'bagghost'; const r = im.getBoundingClientRect(); d.ghost.style.width = r.width + 'px'; d.ghost.style.height = r.height + 'px'; document.body.appendChild(d.ghost); }
@@ -311,7 +311,7 @@
     const g = this.g, sim = g.sim, run = g.run, ia = G.ItemArt, it = [];
     if (!ia) return;
     for (const id in sim.boons) it.push(['boon:' + id, ia.icon(id, 44), Math.ceil(sim.boons[id]), 'live']);
-    for (const u of run.roster) if (u.temp) it.push(['unit:' + u.id, face(u.def.id, 44), '', 'stage']);
+    for (const u of run.roster) if (u.temp) it.push(['unit:' + u.id, face(u.def.id, 44), '', 'stage', H.typeTag(u.def)]);      // a sellsword, its type on it
     const m = run.mods || {};
     if (m.ambush > 0) it.push(['mod:ambush', ic('swords'), m.ambush, 'bad']);
     if (m.comet > 0) it.push(['mod:comet', ic('star'), m.comet, 'bad']);
@@ -333,7 +333,7 @@
     if (bw > 0 && bh > 0) { const cs = getComputedStyle(box); fit = fxFit(it.length, bw - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), bh - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)); }
     const shown = it.length > fit.n ? it.slice(0, fit.n - 1) : it;
     let h = '';
-    for (const e of shown) h += '<div class="fxi ' + e[3] + (hold[e[0]] ? ' hold' : '') + '" data-tk="' + e[0] + '">' + (e[1].indexOf('data:') === 0 ? '<img alt="" src="' + e[1] + '">' : '<em>' + e[1] + '</em>') + (e[2] !== '' ? '<b>' + e[2] + '</b>' : '') + '</div>';
+    for (const e of shown) h += '<div class="fxi ' + e[3] + (hold[e[0]] ? ' hold' : '') + '" data-tk="' + e[0] + '">' + (e[1].indexOf('data:') === 0 ? '<img alt="" src="' + e[1] + '">' : '<em>' + e[1] + '</em>') + (e[2] !== '' ? '<b>' + e[2] + '</b>' : '') + (e[4] || '') + '</div>';
     if (shown.length < it.length) h += '<div class="fxi more"><em>+' + (it.length - shown.length) + '</em></div>';      // (a click on it opens them all, as on the box)
     const el = this.el.effects;
     el.style.setProperty('--fs', fit.s + 'px'); el.style.setProperty('--fg', fit.g + 'px');
@@ -358,7 +358,7 @@
     if (!g.run || g.state === 'menu' || g.state === 'over') return;
     const run = g.run, sim = g.sim, ia = G.ItemArt, m = run.mods || {}, b = run.bless || {};
     const item = function (id) { return ia ? ia.img(id, 40, 'efi') : glyph('flask'); };
-    const who = function (u) { const s = face(u.def.id, 40); return s ? '<img class="efi" alt="" src="' + s + '">' : glyph('person'); };
+    const who = function (u) { const s = face(u.def.id, 40); return s ? H.tagged('<img class="efi" alt="" src="' + s + '">', u.def) : glyph('person'); };      // its type on it
     const sec = { now: [], stop: [], soon: [], bless: [], relic: [], wager: [], sum: [], squad: [], fallen: [] };
     const add = function (s, k, cls, pic, name, text, left, bar, note, tk) { sec[s].push(efCard(k, cls, pic, name, text, left, bar, note, tk)); };
     // items at work, for seconds
@@ -386,19 +386,19 @@
     (run.calls || []).forEach(function (id, i) {
       const d = id && G.UNITS[id]; if (!d) return;
       const s = H.face(d.id, 40);      // its token, as in the slot
-      add('sum', 'call:' + i, 'good', s ? '<img class="efi" alt="" src="' + s + '">' : glyph('person'), d.name, '<span style="color:' + H.TC(d.tier) + '">Summons &middot; ' + G.SUM_ROLE[d.sum].name + '</span>', '', null, '', 'call:' + i);
+      add('sum', 'call:' + i, 'good', s ? H.tagged('<img class="efi" alt="" src="' + s + '">', d) : glyph('person'), d.name, '<span style="color:' + H.TC(d.tier) + '">Summons &middot; ' + G.SUM_ROLE[d.sum].name + '</span>', '', null, '', 'call:' + i);
     });
     // the squad, as the left sidebar shows it: a portrait, its name, health over scars, a mark for afflictions; its card under the pointer
     for (const u of run.roster) {
       const base = u.baseMaxHp || u.maxHp || 1, hp = u.down ? 0 : Math.max(0, Math.min(1, u.hp / base)), sc = Math.min(1, u.scar), s = face(u.def.id, 48);
       const cls = 'sc' + (u.down ? ' down' : '') + (u.scar >= CFG.DOWN_SCAR ? ' grave' : '') + (u.affl.length ? ' affl' : '') + (u.temp ? ' temp' : '');
-      sec.squad.push('<div class="' + cls + '" data-tk="unit:' + u.id + '">' + (s ? '<img alt="" src="' + s + '">' : '<i style="background:' + u.def.color + '"></i>') +
+      sec.squad.push('<div class="' + cls + '" data-tk="unit:' + u.id + '">' + (s ? H.tagged('<img alt="" src="' + s + '">', u.def) : '<i style="background:' + u.def.color + '"></i>') +
         '<b class="scn">' + esc(u.name) + '</b><em><b style="width:' + (hp * 100).toFixed(1) + '%"></b><s style="width:' + (sc * 100).toFixed(1) + '%"></s></em></div>');
     }
     // and those who are gone, the latest first, in grey
     for (let i = run.fallen.length - 1; i >= 0; i--) {
       const f = run.fallen[i], d = G.UNITS[f.type], s = d ? face(d.id, 40) : '';
-      sec.fallen.push(efCard('fallen:' + i, 'gone', s ? '<img class="efi" alt="" src="' + s + '">' : glyph('skull'), f.name + ' <small>' + (d ? d.name : f.type) + '</small>', '', 'Road ' + (f.leg + 1)));
+      sec.fallen.push(efCard('fallen:' + i, 'gone', s ? H.tagged('<img class="efi" alt="" src="' + s + '">', d) : glyph('skull'), f.name + ' <small>' + (d ? d.name : f.type) + '</small>', '', 'Road ' + (f.leg + 1)));
     }
     let h = '';
     for (const k in EFSEC) if (sec[k].length) h += '<div class="sec" data-s="' + k + '">' + EFSEC[k] + '</div><div class="' + (k === 'squad' ? 'efsq' : 'efgrid') + '">' + sec[k].join('') + '</div>';
