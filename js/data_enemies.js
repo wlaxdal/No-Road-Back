@@ -30,6 +30,15 @@
       { id: 'callhelp', cd: 15, types: ['thug', 'thug', 'bandit_archer', 'wolf', 'thug'], n: 5 },
       { id: 'slam', cd: 10, r: 95, mul: 1.3, knock: 280, stun: 0.4 }] });
 
+  // ============ The Moneylender's collectors: no land's own, they come for an unpaid debt (world.js collectWave) ============
+  // G.COLLECTORS: the chief who leads them, then [who, share of what is left of the band's strength]
+  def('collector_chief', { name: 'Chief Collector', grp: 'heavy', u: 9, hp: 430, dmg: 25, cd: 1.6, speed: 54, armor: 25, r: 14, mass: 3.2, shape: 'hammer', color: '#2e2a36', cleave: 30, onHit: { knock: 150 }, aura: { r: 150, dmg: 0.15, as: 0.1 }, tags: ['collector'], immune: ['fear'],
+    abil: { id: 'slam', cd: 10, r: 80, mul: 1.2, knock: 220, stun: 0.5 } });
+  def('collector_enforcer', { name: 'Enforcer', grp: 'line', u: 9, hp: 135, dmg: 14, cd: 1.25, speed: 60, armor: 18, r: 11.5, mass: 1.9, shape: 'hammer', color: '#4a4658', tags: ['collector'] });
+  def('collector_bailiff', { name: 'Bailiff', grp: 'ranged', u: 9, hp: 64, dmg: 15, cd: 2.0, range: 255, speed: 56, armor: 5, r: 10, mass: 1, shape: 'xbow', color: '#5a5040', proj: { kind: 'bolt', speed: 700 }, tags: ['collector'] });
+  def('collector_reaver', { name: 'Repossessor', grp: 'flank', u: 9, hp: 78, dmg: 10, cd: 0.8, speed: 102, armor: 6, r: 10, mass: 1, shape: 'dagger', color: '#3a3440', prefer: 'back', tags: ['collector'] });
+  G.COLLECTORS = { chief: 'collector_chief', band: [['collector_enforcer', 0.5], ['collector_bailiff', 0.27], ['collector_reaver', 0.23]] };
+
   // ============ Biome 2: The Gloomweald (spiders & dark fey) ============
   def('spiderling', { name: 'Spiderling', grp: 'swarm', u: 0, hp: 18, dmg: 3, cd: 0.7, speed: 100, r: 6, mass: 0.4, shape: 'spider', color: '#3a3a3a', tags: ['beast', 'spider'] });
   def('venom_spider', { name: 'Venom Spider', grp: 'line', u: 0, hp: 78, dmg: 8, cd: 1.0, speed: 84, r: 11, mass: 1.2, shape: 'spider', color: '#4a6a2a', onHit: { poison: [4, 4], afflict: ['venom', 0.07] }, tags: ['beast', 'spider'] });

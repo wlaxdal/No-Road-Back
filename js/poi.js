@@ -643,9 +643,10 @@
       run.invests = run.invests.filter(o => due.indexOf(o) < 0);
     }
     if (run.debt && run.legsDone >= run.debt.due) {
-      this.fire('debt');
-      if (run.gold >= run.debt.amt) { run.gold -= run.debt.amt; this.toast('Debt repaid: -' + run.debt.amt + ' gold', ''); }
-      else { run.gold = 0; run.mods.ambush = 3; this.toast('Debt unpaid: all gold taken, hunters sent', 'bad'); }
+      // paid if it can be. If not, the purse is left alone and the Moneylender's collectors are sent: they wait on the
+      // next road that is not a lord's (world.js collectWave), and pay nothing when they fall (user, 2026-12-18)
+      if (run.gold >= run.debt.amt) { this.fire('debt'); run.gold -= run.debt.amt; this.toast('Debt repaid: -' + run.debt.amt + ' gold', ''); }
+      else { run.collect = 1; this.fire('unpaid'); this.toast('Debt unpaid: the collectors are coming', 'bad'); }
       run.debt = null;
     }
     this.healUp();

@@ -1584,6 +1584,15 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       { id: 'callhelp', cd: 15, types: ['thug', 'thug', 'bandit_archer', 'wolf', 'thug'], n: 5 },
       { id: 'slam', cd: 10, r: 95, mul: 1.3, knock: 280, stun: 0.4 }] });
 
+  // ============ The Moneylender's collectors: no land's own, they come for an unpaid debt (world.js collectWave) ============
+  // G.COLLECTORS: the chief who leads them, then [who, share of what is left of the band's strength]
+  def('collector_chief', { name: 'Chief Collector', grp: 'heavy', u: 9, hp: 430, dmg: 25, cd: 1.6, speed: 54, armor: 25, r: 14, mass: 3.2, shape: 'hammer', color: '#2e2a36', cleave: 30, onHit: { knock: 150 }, aura: { r: 150, dmg: 0.15, as: 0.1 }, tags: ['collector'], immune: ['fear'],
+    abil: { id: 'slam', cd: 10, r: 80, mul: 1.2, knock: 220, stun: 0.5 } });
+  def('collector_enforcer', { name: 'Enforcer', grp: 'line', u: 9, hp: 135, dmg: 14, cd: 1.25, speed: 60, armor: 18, r: 11.5, mass: 1.9, shape: 'hammer', color: '#4a4658', tags: ['collector'] });
+  def('collector_bailiff', { name: 'Bailiff', grp: 'ranged', u: 9, hp: 64, dmg: 15, cd: 2.0, range: 255, speed: 56, armor: 5, r: 10, mass: 1, shape: 'xbow', color: '#5a5040', proj: { kind: 'bolt', speed: 700 }, tags: ['collector'] });
+  def('collector_reaver', { name: 'Repossessor', grp: 'flank', u: 9, hp: 78, dmg: 10, cd: 0.8, speed: 102, armor: 6, r: 10, mass: 1, shape: 'dagger', color: '#3a3440', prefer: 'back', tags: ['collector'] });
+  G.COLLECTORS = { chief: 'collector_chief', band: [['collector_enforcer', 0.5], ['collector_bailiff', 0.27], ['collector_reaver', 0.23]] };
+
   // ============ Biome 2: The Gloomweald (spiders & dark fey) ============
   def('spiderling', { name: 'Spiderling', grp: 'swarm', u: 0, hp: 18, dmg: 3, cd: 0.7, speed: 100, r: 6, mass: 0.4, shape: 'spider', color: '#3a3a3a', tags: ['beast', 'spider'] });
   def('venom_spider', { name: 'Venom Spider', grp: 'line', u: 0, hp: 78, dmg: 8, cd: 1.0, speed: 84, r: 11, mass: 1.2, shape: 'spider', color: '#4a6a2a', onHit: { poison: [4, 4], afflict: ['venom', 0.07] }, tags: ['beast', 'spider'] });
@@ -4426,6 +4435,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     BOSS_HP: 2.1,          // ...skewed towards toughness, so the fight lasts
     BOSS_ESCORT: 0.1, BOSS_LEAD: [0.14, 0.18],
     CHAMP_COST: 2.1,
+    COLLECT_SHARE: 0.42,    // the collectors' strength, as a share of the road's (a champion's warband is 0.26)
     LORD_PLACE: [1, 1, 1, 2, 2, 2],      // squad places gained for the first, second... lord slain, then one for each after: the only way the squad grows (see arrive)
     START_VALUE: 160,                                    // worth of every starting company (soldiers + gold)
   };
@@ -4750,11 +4760,30 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         leg.waves.push(gw);
       }
       for (const w of leg.waves) this.reserve(leg, w);
+      if (run.collect && !leg.isBoss) {      // where the road is emptiest before its last fight, so that theirs is a battle of its own
+        run.collect = 0;
+        const ats = leg.waves.map(w => w.at).filter(a => a < endAt).concat([0, endAt]).sort((a, b) => a - b);
+        let at = endAt / 2, gap = -1;
+        for (let i = 1; i < ats.length; i++) if (ats[i] - ats[i - 1] > gap) { gap = ats[i] - ats[i - 1]; at = (ats[i] + ats[i - 1]) / 2; }
+        leg.waves.push(this.collectWave(leg, Bu, at));
+      }
       leg.waves.sort((a, b) => a.at - b.at);
       // gold: spread the leg's purse over everything that was built
       let sum = 0;
-      for (const w of leg.waves) for (const g of w.groups) for (const s of g.units) sum += G.ENEMIES[s.type].cost * (s.champ ? BAL.CHAMP_COST : 1);
+      for (const w of leg.waves) if (!w.collect) for (const g of w.groups) for (const s of g.units) sum += G.ENEMIES[s.type].cost * (s.champ ? BAL.CHAMP_COST : 1);
       leg.goldPer = BAL.gold(n) * BAL.DANGER_GOLD[road.danger] * (run.mods.comet > 0 ? 1.5 : 1) / Math.max(1, sum);
+    }
+    // The Moneylender's collectors, come for an unpaid debt: their chief and his band, all at once and from ahead, well over
+    // what a champion's warband is on this road (COLLECT_SHARE of the road's strength against a champion's 0.26). They are
+    // nobody's champions and carry no gold.
+    collectWave(leg, Bu, at) {
+      const C = G.COLLECTORS, E = G.ENEMIES, units = [{ type: C.chief, lead: true }];
+      const left = Math.max(0, Bu * BAL.COLLECT_SHARE - E[C.chief].cost);
+      for (const b of C.band) { const n = Math.max(b[0] === 'collector_enforcer' ? 2 : 1, Math.round(left * b[1] / E[b[0]].cost)); for (let i = 0; i < n; i++) units.push({ type: b[0] }); }
+      // early on even the smallest band (the chief and four) is more than its share: each of them is then that much less
+      let cost = 0; for (const s of units) cost += E[s.type].cost;
+      const scale = Math.sqrt(Math.min(1, Bu * BAL.COLLECT_SHARE / cost));
+      return { scale, id: ++this.waveId, at, type: 'collect', groups: [{ delay: 0, side: 'top', units }], open: units.length, triggered: false, spawned: false, cleared: false, alive: 0, t: 0, elite: false, boss: false, collect: true };
     }
     pickUnits(pool, classes, budget, out) {
       const rng = this.run.rng;
@@ -4883,9 +4912,11 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
           }
           const o = { hpMul: leg.hpMul, dmgMul: leg.dmgMul, wave: w, grp };
           if (s.champ) o.champ = G.AFFIXES.find(a => a.id === s.champ);
+          if (w.scale) { o.hpMul *= w.scale; o.dmgMul *= w.scale; }
           if (s.boss) { o.hpMul *= leg.bossHp || 1; o.dmgMul *= leg.bossDmg || 1; o.grp = null; x = CFG.W / 2; y = sim.spawnTop() - 190; }
           const u = sim.spawnEnemy(s.type, x, y, o);
-          u.goldVal = d.cost * (s.champ ? BAL.CHAMP_COST : 1) * leg.goldPer;
+          u.goldVal = w.collect ? 0 : d.cost * (s.champ ? BAL.CHAMP_COST : 1) * leg.goldPer;
+          if (s.lead) this.fire('collectors', u);
           if (s.boss) { leg.bossUnit = u; this.fire('boss', u); }
           if (s.champ) { if (w.guard && !leg.guardUnit) leg.guardUnit = u; this.fire('champion', u, w); }
         }
@@ -5740,9 +5771,10 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       run.invests = run.invests.filter(o => due.indexOf(o) < 0);
     }
     if (run.debt && run.legsDone >= run.debt.due) {
-      this.fire('debt');
-      if (run.gold >= run.debt.amt) { run.gold -= run.debt.amt; this.toast('Debt repaid: -' + run.debt.amt + ' gold', ''); }
-      else { run.gold = 0; run.mods.ambush = 3; this.toast('Debt unpaid: all gold taken, hunters sent', 'bad'); }
+      // paid if it can be. If not, the purse is left alone and the Moneylender's collectors are sent: they wait on the
+      // next road that is not a lord's (world.js collectWave), and pay nothing when they fall (user, 2026-12-18)
+      if (run.gold >= run.debt.amt) { this.fire('debt'); run.gold -= run.debt.amt; this.toast('Debt repaid: -' + run.debt.amt + ' gold', ''); }
+      else { run.collect = 1; this.fire('unpaid'); this.toast('Debt unpaid: the collectors are coming', 'bad'); }
       run.debt = null;
     }
     this.healUp();
@@ -10474,6 +10506,11 @@ drum() { /* the drum is part of the music now */ },
     deathRider: { cloth: '#2a2a3a', trim: '#7ad0ff', armor: 'plate', head: 'horned', weapon: 'lance', back: 'cloak', eyes: '#7ad0ff', mounted: 1 },
   });
   Object.assign(KITS, {
+    // the Moneylender's collectors: black and grey, his gold on their trim
+    collector_chief: { cloth: '#2e2a36', trim: '#e0b040', armor: 'plate', head: 'tricorn', weapon: 'hammer', back: 'cloak', build: 1.14 },
+    collector_enforcer: { cloth: '#4a4658', trim: '#e0b040', armor: 'mail', head: 'kettle', weapon: 'mace', off: 'round' },
+    collector_bailiff: { cloth: '#5a5040', trim: '#e0b040', armor: 'leather', head: 'hat', weapon: 'xbow', back: 'pouch' },
+    collector_reaver: { cloth: '#3a3440', trim: '#e0b040', armor: 'leather', head: 'mask', weapon: 'daggers', back: 'cloak' },
     // the king's road
     thug: { cloth: '#8a5a3c', trim: '#3a2a1c', armor: 'leather', head: 'cap', weapon: 'club' },
     bandit_archer: { cloth: '#7a6a3c', trim: '#c8b890', armor: 'leather', head: 'hood', weapon: 'bow', back: 'quiver' },
@@ -20310,6 +20347,9 @@ drum() { /* the drum is part of the music now */ },
       g.on('payout', function (o) { self.payoutFx(o); });
       g.on('pactdone', function (r) { self.pactFx(r); });
       g.on('debt', function () { self.debtFx(); });
+      g.on('unpaid', function () { A.play('st_debt', 0, { at: 0.4 }); });
+      // the collectors come on as a lord does, for a moment, with no name across the field
+      g.on('collectors', function (u) { R.lordEnter(u, '', '#e0b040', function () { A.play('champion', 0); }); self.toast('The collectors have come', 'bad'); });
       g.on('roads', function () { self.showRoads(); });
       g.on('depart', function () { self.devKeep(); });
       g.on('biome', function (b) { R.biomeCard(b); A.play('biome', 0); });
@@ -20394,6 +20434,7 @@ drum() { /* the drum is part of the music now */ },
       for (const id in sim.boons) rows.push(['boon:' + id, G.CONSUMABLES[id].name, Math.ceil(sim.boons[id]) + 's', '', Math.min(1, sim.boons[id] / G.CONSUMABLES[id].dur)]);
       for (const u of run.roster) if (u.temp) rows.push(['unit:' + u.id, 'Sellsword ' + u.name, 'this road', 'stage', 0]);
       const m = run.mods || {};
+      if (run.collect) rows.push(['mod:collect', 'Collectors', 'next road', 'mod', 0]);
       if (m.ambush > 0) rows.push(['mod:ambush', 'Hunted', m.ambush + (m.ambush > 1 ? ' roads' : ' road'), 'mod', 0]);
       if (m.comet > 0) rows.push(['mod:comet', 'The Comet', m.comet + (m.comet > 1 ? ' roads' : ' road'), 'mod', 0]);
       if (m.escort > 0) rows.push(['mod:escort', 'Caravan escort', 'this road', 'mod', 0]);
@@ -20597,7 +20638,7 @@ drum() { /* the drum is part of the music now */ },
         return itemCard(c);
       }
       if (kind === 'mod') {
-        return { ambush: '<h4>Hunted</h4><div>More warbands, led by champions, from the flanks.</div>',
+        return { collect: '<h4>Collectors</h4><div>The Moneylender\'s men wait on the next road. They carry no gold.</div>', ambush: '<h4>Hunted</h4><div>More warbands, led by champions, from the flanks.</div>',
           comet: '<h4>The Comet</h4><div>20% more enemies, 50% more gold.</div>',
           escort: '<h4>Caravan escort</h4><div>+25% enemies this road. Paid on arrival.</div>' }[id] || '';
       }
@@ -20612,7 +20653,7 @@ drum() { /* the drum is part of the music now */ },
       if (kind === 'gold') {
         const o = id === 'debt' ? g.run.debt : (g.run.invests || []).find(function (x) { return 'invest:' + x.id === id; }); if (!o) return '';      // 'invest:3': one investment of several
         const n = Math.max(0, o.due - g.run.legsDone), when = n + (n === 1 ? ' road' : ' roads');
-        return id === 'debt' ? '<h4>Debt</h4><div>' + o.amt + ' gold due in ' + when + '. Unpaid: all gold taken, and hunters.</div>' : '<h4>Investment</h4><div>Returns ' + o.amt + ' gold in ' + when + '.</div>';
+        return id === 'debt' ? '<h4>Debt</h4><div>' + o.amt + ' gold due in ' + when + '. Unpaid: the collectors come.</div>' : '<h4>Investment</h4><div>Returns ' + o.amt + ' gold in ' + when + '.</div>';
       }
       return '';
     }
@@ -22278,6 +22319,7 @@ drum() { /* the drum is part of the music now */ },
     for (const id in sim.boons) it.push(['boon:' + id, ia.icon(id, 44), Math.ceil(sim.boons[id]), 'live']);
     for (const u of run.roster) if (u.temp) it.push(['unit:' + u.id, face(u.def.id, 44), '', 'stage', H.typeTag(u.def)]);      // a sellsword, its type on it
     const m = run.mods || {};
+    if (run.collect) it.push(['mod:collect', ic('swords'), '', 'bad']);
     if (m.ambush > 0) it.push(['mod:ambush', ic('swords'), m.ambush, 'bad']);
     if (m.comet > 0) it.push(['mod:comet', ic('star'), m.comet, 'bad']);
     if (m.escort > 0) it.push(['mod:escort', ic('person'), '', 'stage']);
@@ -22333,9 +22375,10 @@ drum() { /* the drum is part of the music now */ },
     for (const u of run.roster) if (u.temp) add('stop', 'unit:' + u.id, 'good', who(u), 'Sellsword', u.name + ' the ' + u.def.name, 'Next stop');
     if (m.escort > 0) add('stop', 'mod:escort', 'ev', glyph('person', '#e3a94a'), 'Caravan escort', '+25% enemies' + (m.escortPay ? ', +' + m.escortPay + ' gold on arrival' : ''), 'Next stop');
     // the next few stages
+    if (run.collect) add('soon', 'mod:collect', 'bad', glyph('swords', '#ff9a80'), 'Collectors', 'The Moneylender\'s men. They carry no gold', 'Next road');
     if (m.ambush > 0) add('soon', 'mod:ambush', 'bad', glyph('swords', '#ff9a80'), 'Hunted', 'More warbands, led by champions', stg(m.ambush));
     if (m.comet > 0) add('soon', 'mod:comet', 'ev', glyph('star'), 'The Comet', '+20% enemies, +50% gold', stg(m.comet));
-    if (run.debt) add('soon', 'gold:debt', 'bad', glyph('coin'), 'Debt', run.debt.amt + ' gold due. Unpaid: all gold taken, and hunters', stg(Math.max(0, run.debt.due - run.legsDone)));
+    if (run.debt) add('soon', 'gold:debt', 'bad', glyph('coin'), 'Debt', run.debt.amt + ' gold due. Unpaid: the collectors come', stg(Math.max(0, run.debt.due - run.legsDone)));
     for (const o of run.invests) add('soon', 'gold:invest:' + o.id, 'good', glyph('coin'), 'Investment', 'Returns ' + o.amt + ' gold', stg(Math.max(0, o.due - run.legsDone)));
     // for good: blessings, then every relic (a pact under its burden is red until it pays), the wagers apart
     for (const x of G.BLESS) if (b[x.k]) add('bless', 'bless:all', 'good', glyph(x.ico), G.blessText(x.k, b[x.k]), 'All soldiers');

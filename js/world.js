@@ -32,6 +32,7 @@
     BOSS_HP: 2.1,          // ...skewed towards toughness, so the fight lasts
     BOSS_ESCORT: 0.1, BOSS_LEAD: [0.14, 0.18],
     CHAMP_COST: 2.1,
+    COLLECT_SHARE: 0.42,    // the collectors' strength, as a share of the road's (a champion's warband is 0.26)
     LORD_PLACE: [1, 1, 1, 2, 2, 2],      // squad places gained for the first, second... lord slain, then one for each after: the only way the squad grows (see arrive)
     START_VALUE: 160,                                    // worth of every starting company (soldiers + gold)
   };
@@ -356,11 +357,30 @@
         leg.waves.push(gw);
       }
       for (const w of leg.waves) this.reserve(leg, w);
+      if (run.collect && !leg.isBoss) {      // where the road is emptiest before its last fight, so that theirs is a battle of its own
+        run.collect = 0;
+        const ats = leg.waves.map(w => w.at).filter(a => a < endAt).concat([0, endAt]).sort((a, b) => a - b);
+        let at = endAt / 2, gap = -1;
+        for (let i = 1; i < ats.length; i++) if (ats[i] - ats[i - 1] > gap) { gap = ats[i] - ats[i - 1]; at = (ats[i] + ats[i - 1]) / 2; }
+        leg.waves.push(this.collectWave(leg, Bu, at));
+      }
       leg.waves.sort((a, b) => a.at - b.at);
       // gold: spread the leg's purse over everything that was built
       let sum = 0;
-      for (const w of leg.waves) for (const g of w.groups) for (const s of g.units) sum += G.ENEMIES[s.type].cost * (s.champ ? BAL.CHAMP_COST : 1);
+      for (const w of leg.waves) if (!w.collect) for (const g of w.groups) for (const s of g.units) sum += G.ENEMIES[s.type].cost * (s.champ ? BAL.CHAMP_COST : 1);
       leg.goldPer = BAL.gold(n) * BAL.DANGER_GOLD[road.danger] * (run.mods.comet > 0 ? 1.5 : 1) / Math.max(1, sum);
+    }
+    // The Moneylender's collectors, come for an unpaid debt: their chief and his band, all at once and from ahead, well over
+    // what a champion's warband is on this road (COLLECT_SHARE of the road's strength against a champion's 0.26). They are
+    // nobody's champions and carry no gold.
+    collectWave(leg, Bu, at) {
+      const C = G.COLLECTORS, E = G.ENEMIES, units = [{ type: C.chief, lead: true }];
+      const left = Math.max(0, Bu * BAL.COLLECT_SHARE - E[C.chief].cost);
+      for (const b of C.band) { const n = Math.max(b[0] === 'collector_enforcer' ? 2 : 1, Math.round(left * b[1] / E[b[0]].cost)); for (let i = 0; i < n; i++) units.push({ type: b[0] }); }
+      // early on even the smallest band (the chief and four) is more than its share: each of them is then that much less
+      let cost = 0; for (const s of units) cost += E[s.type].cost;
+      const scale = Math.sqrt(Math.min(1, Bu * BAL.COLLECT_SHARE / cost));
+      return { scale, id: ++this.waveId, at, type: 'collect', groups: [{ delay: 0, side: 'top', units }], open: units.length, triggered: false, spawned: false, cleared: false, alive: 0, t: 0, elite: false, boss: false, collect: true };
     }
     pickUnits(pool, classes, budget, out) {
       const rng = this.run.rng;
@@ -489,9 +509,11 @@
           }
           const o = { hpMul: leg.hpMul, dmgMul: leg.dmgMul, wave: w, grp };
           if (s.champ) o.champ = G.AFFIXES.find(a => a.id === s.champ);
+          if (w.scale) { o.hpMul *= w.scale; o.dmgMul *= w.scale; }
           if (s.boss) { o.hpMul *= leg.bossHp || 1; o.dmgMul *= leg.bossDmg || 1; o.grp = null; x = CFG.W / 2; y = sim.spawnTop() - 190; }
           const u = sim.spawnEnemy(s.type, x, y, o);
-          u.goldVal = d.cost * (s.champ ? BAL.CHAMP_COST : 1) * leg.goldPer;
+          u.goldVal = w.collect ? 0 : d.cost * (s.champ ? BAL.CHAMP_COST : 1) * leg.goldPer;
+          if (s.lead) this.fire('collectors', u);
           if (s.boss) { leg.bossUnit = u; this.fire('boss', u); }
           if (s.champ) { if (w.guard && !leg.guardUnit) leg.guardUnit = u; this.fire('champion', u, w); }
         }

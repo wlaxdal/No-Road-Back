@@ -1648,6 +1648,11 @@
     deathRider: { cloth: '#2a2a3a', trim: '#7ad0ff', armor: 'plate', head: 'horned', weapon: 'lance', back: 'cloak', eyes: '#7ad0ff', mounted: 1 },
   });
   Object.assign(KITS, {
+    // the Moneylender's collectors: black and grey, his gold on their trim
+    collector_chief: { cloth: '#2e2a36', trim: '#e0b040', armor: 'plate', head: 'tricorn', weapon: 'hammer', back: 'cloak', build: 1.14 },
+    collector_enforcer: { cloth: '#4a4658', trim: '#e0b040', armor: 'mail', head: 'kettle', weapon: 'mace', off: 'round' },
+    collector_bailiff: { cloth: '#5a5040', trim: '#e0b040', armor: 'leather', head: 'hat', weapon: 'xbow', back: 'pouch' },
+    collector_reaver: { cloth: '#3a3440', trim: '#e0b040', armor: 'leather', head: 'mask', weapon: 'daggers', back: 'cloak' },
     // the king's road
     thug: { cloth: '#8a5a3c', trim: '#3a2a1c', armor: 'leather', head: 'cap', weapon: 'club' },
     bandit_archer: { cloth: '#7a6a3c', trim: '#c8b890', armor: 'leather', head: 'hood', weapon: 'bow', back: 'quiver' },
