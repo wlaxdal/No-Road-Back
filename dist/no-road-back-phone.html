@@ -9111,7 +9111,7 @@ drum() { /* the drum is part of the music now */ },
       if (st.y + sh > st.c.height) { BK.left = 0; return; }                  // no room left to paint in during this frame
       const sx = st.x, sy = st.y, g = st.g; st.x += sw + 1; if (sh > st.h) st.h = sh;
       g.setTransform(res, 0, 0, res, sx - x0 * res, sy - y0 * res);
-      g.globalAlpha = 1; g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = OUT; g.lineWidth = 0.8;
+      g.globalAlpha = 1; g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = OUT; g.lineWidth = PW;
       fn(g, a, b, c, d, e, f);
       BK.pend.push({ key: key, sx: sx, sy: sy, sw: sw, sh: sh, x: x0, y: y0, res: res });
       SPR.set(key, alt); BK.left--; BK.made++;                               // until the frame is over the next size along stands in, or the part is painted
@@ -9143,7 +9143,7 @@ drum() { /* the drum is part of the music now */ },
       BK.miss++;
       if (ISO) {
         const ss = ctx.strokeStyle, lw = ctx.lineWidth, fs = ctx.fillStyle, lc = ctx.lineCap;
-        ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; ctx.lineCap = 'round';
+        ctx.strokeStyle = OUT; ctx.lineWidth = PW; ctx.lineCap = 'round';
         if (x || y) { ctx.translate(x, y); fn(ctx, a, b, c, d, e, f); ctx.translate(-x, -y); } else fn(ctx, a, b, c, d, e, f);
         ctx.strokeStyle = ss; ctx.lineWidth = lw; ctx.fillStyle = fs; ctx.lineCap = lc;
         return;
@@ -9172,7 +9172,7 @@ drum() { /* the drum is part of the music now */ },
         ell(ctx, x + 1, 0, 1.7, 1.7, '#e8f2ff');
         ctx.strokeStyle = '#d8e8ff'; ctx.lineWidth = 0.7;
         for (let i = 0; i < 3; i++) { const a = Math.floor(t * 14 + i * 3) * 2.4 + id + i * 2.1, l = 3 + power * 3 + (i % 2); ctx.beginPath(); ctx.moveTo(x + 1, 0); ctx.lineTo(x + 1 + Math.cos(a) * l * 0.5 + Math.sin(a) * 0.9, Math.sin(a) * l * 0.5 - Math.cos(a) * 0.9); ctx.lineTo(x + 1 + Math.cos(a) * l, Math.sin(a) * l); ctx.stroke(); }
-        ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; break;
+        ctx.strokeStyle = OUT; ctx.lineWidth = PW; break;
       }
       case 'skull':
         glow(ctx, x + 1, 0, 3.8 + power * 3, '#8af0a0', 0.3);
@@ -9200,7 +9200,7 @@ drum() { /* the drum is part of the music now */ },
         glow(ctx, x + 1.2, 0, 4 + power * 3.4, '#fff0a0', 0.32);
         ctx.strokeStyle = '#ffe9a0'; ctx.lineWidth = 0.7;
         for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + t * 0.6; ctx.beginPath(); ctx.moveTo(x + 1.2 + Math.cos(a) * 2.2, Math.sin(a) * 2.2); ctx.lineTo(x + 1.2 + Math.cos(a) * (3.4 + power * 1.6), Math.sin(a) * (3.4 + power * 1.6)); ctx.stroke(); }
-        ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+        ctx.strokeStyle = OUT; ctx.lineWidth = PW;
         ell(ctx, x + 1.2, 0, 1.9, 1.9, P.trim);
       }
     }
@@ -9217,7 +9217,10 @@ drum() { /* the drum is part of the music now */ },
         const two = name === 'axe2', L = two ? 13 : 10.5;
         limb(ctx, two ? -6.5 : -2.5, 0, L, 0, 1.4, P.wood);
         ctx.beginPath(); ctx.moveTo(L - 3.6, 0.6); ctx.quadraticCurveTo(L - 4.6, 4.2, L - 0.8, 5.4); ctx.quadraticCurveTo(L + 1.6, 3, L + 0.4, 0.6); ctx.closePath(); FS(ctx, P.steel);
-        if (two) { ctx.beginPath(); ctx.moveTo(L - 3.6, -0.6); ctx.quadraticCurveTo(L - 4.6, -4.2, L - 0.8, -5.4); ctx.quadraticCurveTo(L + 1.6, -3, L + 0.4, -0.6); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+        if (two) { ctx.beginPath(); ctx.moveTo(L - 3.6, -0.6); ctx.quadraticCurveTo(L - 4.6, -4.2, L - 0.8, -5.4); ctx.quadraticCurveTo(L + 1.6, -3, L + 0.4, -0.6); ctx.closePath(); FS(ctx, P.steel); }
+        for (const s of two ? [1, -1] : [1]) { ctx.beginPath(); ctx.moveTo(L - 3.9, s * 3); ctx.quadraticCurveTo(L - 3.5, s * 4.5, L - 1, s * 4.8); ctx.strokeStyle = tones(P.steel).lo; ctx.lineWidth = 0.4; ctx.stroke(); }      // the ground edge
+        ctx.strokeStyle = OUT; ctx.lineWidth = PW;
+        seg(ctx, L - 1.6, -0.95, L - 1.6, 0.95, P.steelD, 1); for (const x of [-1.4, 0.4]) seg(ctx, x, -0.75, x, 0.75, P.leatherD, 0.8);      // the socket, the grip's bindings
         break;
       }
       case 'hammer':
@@ -9226,6 +9229,7 @@ drum() { /* the drum is part of the music now */ },
         line(ctx, 10.5, -3.5, 10.5, 3.5, P.trim, 0.9); break;
       case 'club':
         ctx.beginPath(); ctx.moveTo(-3, -0.8); ctx.lineTo(9, -2.3); ctx.quadraticCurveTo(15.4, 0, 9, 2.3); ctx.lineTo(-3, 0.8); ctx.closePath(); FS(ctx, k.boneClub ? S.T('#e4e0cc') : P.wood);
+        { const wl = tones(k.boneClub ? S.T('#e4e0cc') : P.wood).lo; seg(ctx, -1, -0.3, 8, -1.1, wl, 0.3, 0.6); seg(ctx, 0.5, 0.4, 9.5, 1.2, wl, 0.3, 0.6); seg(ctx, 0.2, -1.15, 0.2, 1.15, P.leatherD, 1.1); }      // its grain, the grip's binding
         ctx.fillStyle = P.steelD; for (const q of [[8, -1.2], [10.6, 0.9], [12.2, -0.8]]) { ctx.beginPath(); ctx.arc(q[0], q[1], 0.7, 0, TAU); ctx.fill(); }
         break;
       case 'mace':
@@ -9236,8 +9240,10 @@ drum() { /* the drum is part of the music now */ },
       case 'spear': case 'javelin': case 'lance': {
         const b = name === 'javelin' ? -5 : name === 'lance' ? -9 : -8, e = name === 'javelin' ? 11 : name === 'lance' ? 22 : 15.5;
         limb(ctx, b, 0, e, 0, name === 'lance' ? 1.7 : 1.2, name === 'lance' ? P.cloth : P.wood);
-        if (name === 'lance') { poly(ctx, [-1.5, -2.2, 1.6, -1.4, 1.6, 1.4, -1.5, 2.2], P.trim); }
+        if (name === 'lance') { for (let i = 0; i < 6; i++) seg(ctx, 3.4 + i * 3, -0.85, 4.4 + i * 3, 0.85, P.trim, 0.45, 0.85); poly(ctx, [-1.5, -2.2, 1.6, -1.4, 1.6, 1.4, -1.5, 2.2], P.trim); }      // painted in a spiral
+        else seg(ctx, e - 1.6, -0.6, e - 1.6, 0.6, P.leatherD, 0.9);
         poly(ctx, [e - 0.4, -1.5, e + 4.6, 0, e - 0.4, 1.5], P.steel);
+        seg(ctx, e + 0.2, 0, e + 3.6, 0, tones(P.steel).lo, 0.3, 0.8);
         break;
       }
       case 'halberd':
@@ -9245,25 +9251,28 @@ drum() { /* the drum is part of the music now */ },
         poly(ctx, [16.4, -1.1, 21, 0, 16.4, 1.1], P.steel);
         ctx.beginPath(); ctx.moveTo(12.4, 0.6); ctx.quadraticCurveTo(11.4, 5, 15.6, 5.6); ctx.quadraticCurveTo(17, 3, 16.2, 0.6); ctx.closePath(); FS(ctx, P.steel);
         poly(ctx, [13.4, -0.6, 14.4, -3.2, 15.4, -0.6], P.steelD);
+        ctx.beginPath(); ctx.moveTo(12.2, 3.2); ctx.quadraticCurveTo(12.4, 4.7, 15.2, 5); ctx.strokeStyle = tones(P.steel).lo; ctx.lineWidth = 0.4; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW;
+        for (const x of [9.4, 11.4]) seg(ctx, x, -0.8, x, 0.8, P.steelD, 0.8);
         break;
       case 'staff':
         limb(ctx, -7.5, 0, 9.6, 0, 1.3, P.wood);
-        ctx.beginPath(); ctx.arc(9.9, 0, 1.9, 0.9, TAU - 0.9); ctx.strokeStyle = P.trim; ctx.lineWidth = 1.1; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.arc(9.9, 0, 1.9, 0.9, TAU - 0.9); ctx.strokeStyle = P.trim; ctx.lineWidth = 1.1; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW;
         break;
       case 'xbow': case 'gun':
         if (name === 'gun') {
           limb(ctx, -3.5, 0, 1.5, 0, 2.3, P.wood); limb(ctx, 1.5, 0, 13, 0, 1.3, '#3a3a42');
           line(ctx, 2.5, -1.2, 4.5, -1.2, P.trim, 0.9);
+          for (const x of [5.4, 10.2]) seg(ctx, x, -0.75, x, 0.75, P.trim, 0.55); dot(ctx, 13.1, 0, 0.36, '#121216'); seg(ctx, -2.6, 0, 0.6, 0, tones(P.wood).lo, 0.3, 0.6);
         } else {
-          limb(ctx, -3.5, 0, 9, 0, 1.7, P.wood);
+          limb(ctx, -3.5, 0, 9, 0, 1.7, P.wood); seg(ctx, -1.2, -0.95, -1.2, 0.95, P.leatherD, 0.8); ring(ctx, 10.1, 0, 1.15, 1.15, P.steelD, 0.55);      // the grip's binding, the stirrup
           ctx.beginPath(); ctx.moveTo(6.6, -6.4); ctx.quadraticCurveTo(10.4, 0, 6.6, 6.4); ctx.strokeStyle = OUT; ctx.lineWidth = 2.3; ctx.stroke(); ctx.strokeStyle = P.steelD; ctx.lineWidth = 1.3; ctx.stroke();
           const cocked = S.loaded ? 1 : 0;
           ctx.beginPath(); ctx.moveTo(6.6, -6.4); ctx.lineTo(6.6 - cocked * 5, 0); ctx.lineTo(6.6, 6.4); ctx.strokeStyle = 'rgba(240,236,220,0.9)'; ctx.lineWidth = 0.5; ctx.stroke();
-          ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+          ctx.strokeStyle = OUT; ctx.lineWidth = PW;
           if (cocked) { line(ctx, 1.6, 0, 9.6, 0, P.trim, 0.9); poly(ctx, [9.4, -1.1, 11.8, 0, 9.4, 1.1], P.steel, true); }
         }
         break;
-      case 'linstock': limb(ctx, -2, 0, 9, 0, 1, P.wood); break;
+      case 'linstock': limb(ctx, -2, 0, 9, 0, 1, P.wood); for (const x of [5.6, 7]) seg(ctx, x, -0.6, x + 0.5, 0.6, P.leatherD, 0.5); break;
       default: break;
     }
   }
@@ -9281,12 +9290,16 @@ drum() { /* the drum is part of the music now */ },
     const U = st === 0 || st === 1, M = st === 0 || st === 2, O = st === 0 || st === 3;
     const hairCap = function (r, back) {                       // hair over the back of the head
       ctx.beginPath(); ctx.arc(hx, 0, r, 0.95, TAU - 0.95); if (back) ctx.quadraticCurveTo(hx - back, walk * 1.2, hx + r * Math.cos(0.95), r * Math.sin(0.95)); ctx.closePath(); FS(ctx, P.hair);
+      if (!back) { const hl = tones(P.hair).lo; for (const s of [-1, 0, 1]) seg(ctx, hx - 0.2, s * 1.5, hx - r * 0.84, s * 2.3, hl, 0.34, 0.6); }      // its strands
     };
-    const face = function () { ell(ctx, hx, 0, 4, 3.9, P.skin); };
-    const H2 = !k.beard && HEAD2[h];
+    const face = function () { ell(ctx, hx, 0, 4, 3.9, P.skin); ell(ctx, hx + 3.75, 0, 0.72, 0.6, P.skin); };      // and the nose
+    const H2 = HEAD2[h];
+    if (U && (k.beard || h === 'dwarf')) {                     // a beard lies under whatever the head wears
+      ctx.beginPath(); ctx.moveTo(hx + 2, -3.2); ctx.quadraticCurveTo(hx + 8.6, 0, hx + 2, 3.2); ctx.closePath(); FS(ctx, P.hair);
+      const hl = tones(P.hair).lo; for (const s of [-1, 0, 1]) seg(ctx, hx + 3.9, s * 1.1, hx + 6.2 - Math.abs(s) * 0.9, s * 0.7, hl, 0.34, 0.65);
+    }
     if (H2) H2(ctx, S, k, P, hx, walk, wob, U, M, O);
     else {
-    if (U && (k.beard || h === 'dwarf')) { ctx.beginPath(); ctx.moveTo(hx + 2, -3.2); ctx.quadraticCurveTo(hx + 8.6, 0, hx + 2, 3.2); ctx.closePath(); FS(ctx, P.hair); }
     switch (h) {
       case 'helm': case 'dwarf':
         if (!U) break;
@@ -9313,6 +9326,7 @@ drum() { /* the drum is part of the music now */ },
           ctx.beginPath(); ctx.moveTo(hx - 3.6, -3.4); ctx.lineTo(hx + 2.6, -3.7); ctx.quadraticCurveTo(hx + 5.2, 0, hx + 2.6, 3.7); ctx.lineTo(hx - 3.6, 3.4); ctx.quadraticCurveTo(hx - 4.8, 0, hx - 3.6, -3.4); ctx.closePath();
           FS(ctx, h === 'horned' ? P.steelD : P.steel);
           line(ctx, hx - 3, 0, hx + 4, 0, P.trim, 0.9); line(ctx, hx + 2.9, -2.3, hx + 2.9, 2.3, '#1a1a20', 1);
+          { const sd = tones(P.steel).deep; for (const s of [-1, 1]) { for (let i = 0; i < 3; i++) dot(ctx, hx + 0.1 + i * 0.85, s * 1.45, 0.2, sd); dot(ctx, hx - 3.1, s * 2.5, 0.26, sd); } seg(ctx, hx - 3.5, -2.9, hx - 3.5, 2.9, sd, 0.45, 0.5); }      // breaths, rivets, the seam at the back
         }
         break;
       case 'hood': case 'mask':
@@ -9324,13 +9338,13 @@ drum() { /* the drum is part of the music now */ },
           ctx.beginPath(); ctx.ellipse(hx + 2.6, 0, 1.7, 2.6, 0, 0, TAU); ctx.fillStyle = h === 'mask' ? '#1c1a22' : P.skin; ctx.fill();
           if (h === 'mask') { ctx.fillStyle = P.trim; ctx.beginPath(); ctx.arc(hx + 3.1, -1.1, 0.45, 0, TAU); ctx.arc(hx + 3.1, 1.1, 0.45, 0, TAU); ctx.fill(); }
           ctx.beginPath(); ctx.arc(hx + 0.6, 0, 3.6, -0.85, 0.85); ctx.strokeStyle = mix(k.cloth, '#000000', 0.55); ctx.lineWidth = 1.1; ctx.stroke();
-          ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+          ctx.strokeStyle = OUT; ctx.lineWidth = PW;
         }
         break;
       case 'hat':
         if (U) {
           ell(ctx, hx, 0, 6.3, 6.3, P.clothD); ell(ctx, hx - 0.4, 0, 3.6, 3.6, P.cloth);
-          ctx.beginPath(); ctx.arc(hx - 0.4, 0, 3.6, 0, TAU); ctx.strokeStyle = P.trim; ctx.lineWidth = 1; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+          ctx.beginPath(); ctx.arc(hx - 0.4, 0, 3.6, 0, TAU); ctx.strokeStyle = P.trim; ctx.lineWidth = 1; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW;
         }
         if (M) {                                               // its tip flops
           ctx.beginPath(); ctx.moveTo(hx + 1.4, -2.2); ctx.quadraticCurveTo(hx - 4, -1.4 + wob * 0.4, hx - 8.4, 2.4 + wob); ctx.quadraticCurveTo(hx - 3, 2.6 + wob * 0.4, hx + 1.4, 2.2); ctx.closePath();
@@ -9341,37 +9355,38 @@ drum() { /* the drum is part of the music now */ },
         if (!U) break;
         poly(ctx, [hx + 6.6, 0, hx - 4.4, -6, hx - 3, 0, hx - 4.4, 6], P.clothD); ell(ctx, hx - 0.4, 0, 3.2, 3.2, P.cloth);
         line(ctx, hx - 2, -2.6, hx + 0.8, -2.6, P.trim, 0.8);
+        for (const s of [-1, 1]) seg(ctx, hx + 6, 0, hx - 4, s * 5.5, P.trim, 0.4, 0.8); dot(ctx, hx - 2.4, 2.9, 0.6, P.trim);      // its piped edge, a cockade
         break;
-      case 'cap': if (U) { face(); ell(ctx, hx - 0.5, 0, 3.7, 3.7, P.clothD); line(ctx, hx - 0.5, -3.2, hx - 0.5, 3.2, P.trim, 0.8); } break;
+      case 'cap': if (U) { face(); ell(ctx, hx - 0.5, 0, 3.7, 3.7, P.clothD); line(ctx, hx - 0.5, -3.2, hx - 0.5, 3.2, P.trim, 0.8); seg(ctx, hx - 3.7, 0, hx + 2.7, 0, tones(P.clothD).lo, 0.4, 0.7); dot(ctx, hx - 0.5, 0, 0.6, P.trim); } break;
       case 'feather':
         if (U) { face(); ell(ctx, hx - 0.4, 0, 4.6, 4.2, P.clothD); }
-        if (M) { ctx.beginPath(); ctx.moveTo(hx, 2.6); ctx.quadraticCurveTo(hx - 5, 5.4 + walk, hx - 9, 3.6 + walk * 1.6); ctx.quadraticCurveTo(hx - 5, 3.2 + walk, hx, 1.6); ctx.closePath(); FS(ctx, P.trim); }
+        if (M) { ctx.beginPath(); ctx.moveTo(hx, 2.6); ctx.quadraticCurveTo(hx - 5, 5.4 + walk, hx - 9, 3.6 + walk * 1.6); ctx.quadraticCurveTo(hx - 5, 3.2 + walk, hx, 1.6); ctx.closePath(); FS(ctx, P.trim); ctx.beginPath(); ctx.moveTo(hx, 2.1); ctx.quadraticCurveTo(hx - 5, 4.3 + walk, hx - 8.6, 3.6 + walk * 1.6); ctx.strokeStyle = tones(P.trim).lo; ctx.lineWidth = 0.34; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW; }
         break;
       case 'bald': case 'topknot': case 'tonsure':
         if (U) {
           face();
           for (const s of [-1, 1]) ell(ctx, hx - 0.2, s * 4, 0.9, 1.1, P.skin);
-          if (h === 'tonsure') { ctx.beginPath(); ctx.arc(hx - 0.3, 0, 3.2, 0, TAU); ctx.strokeStyle = P.hair; ctx.lineWidth = 1.5; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; }
+          if (h === 'tonsure') { ctx.beginPath(); ctx.arc(hx - 0.3, 0, 3.2, 0, TAU); ctx.strokeStyle = P.hair; ctx.lineWidth = 1.5; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW; }
           if (h === 'topknot') { hairCap(4.1, 0); ell(ctx, hx - 2.6, 0, 1.6, 1.6, P.hair); }
         }
         if (M && h === 'topknot') line(ctx, hx - 3.8, 0, hx - 7.4, walk * 1.6, P.hair, 1.3);
         break;
       case 'wild':
         if (U) face();
-        if (M) { ctx.beginPath(); for (let i = 0; i <= 8; i++) { const a = 1.0 + i * (TAU - 2.0) / 8, rr = i % 2 ? 6.2 + Math.sin(ph + i) * 0.3 : 4.2; ctx.lineTo(hx + Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); FS(ctx, P.hair); }
+        if (M) { ctx.beginPath(); for (let i = 0; i <= 8; i++) { const a = 1.0 + i * (TAU - 2.0) / 8, rr = i % 2 ? 6.2 + Math.sin(ph + i) * 0.3 : 4.2; ctx.lineTo(hx + Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); FS(ctx, P.hair); const hl = tones(P.hair).lo; for (let i = 1; i <= 7; i += 2) { const a = 1.0 + i * (TAU - 2.0) / 8, rr = 5.3 + Math.sin(ph + i) * 0.3; seg(ctx, hx + Math.cos(a) * 2.5, Math.sin(a) * 2.5, hx + Math.cos(a) * rr, Math.sin(a) * rr, hl, 0.34, 0.6); } }
         break;
       case 'antler':
         if (!U) break;
-        for (const s of [-1, 1]) { line(ctx, hx - 0.5, s * 3, hx + 2.5, s * 7.4, '#e0d4b0', 1.1); line(ctx, hx + 0.9, s * 5.2, hx - 1.8, s * 7.4, '#e0d4b0', 0.9); }
+        for (const s of [-1, 1]) { line(ctx, hx - 0.5, s * 3, hx + 2.5, s * 7.4, '#e0d4b0', 1.1); line(ctx, hx + 0.9, s * 5.2, hx - 1.8, s * 7.4, '#e0d4b0', 0.9); line(ctx, hx + 1.8, s * 6.4, hx + 4.3, s * 6.1, '#e0d4b0', 0.75); }
         ell(ctx, hx, 0, 4.3, 4.2, P.clothD); ctx.beginPath(); ctx.ellipse(hx + 2.5, 0, 1.7, 2.5, 0, 0, TAU); ctx.fillStyle = P.skin; ctx.fill();
         break;
       case 'goggles': if (U) { face(); hairCap(4.1, 0); line(ctx, hx + 2.4, -3.4, hx + 2.4, 3.4, P.leatherD, 1.4); ell(ctx, hx + 2.9, -1.5, 1.1, 1.1, '#bfe8ff'); ell(ctx, hx + 2.9, 1.5, 1.1, 1.1, '#bfe8ff'); } break;
       case 'circlet':
         if (U) face();
         if (M) hairCap(4.2, 9);
-        if (O) { ctx.beginPath(); ctx.arc(hx, 0, 3.3, -2.3, 2.3); ctx.strokeStyle = P.trim; ctx.lineWidth = 0.9; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; }
+        if (O) { ctx.beginPath(); ctx.arc(hx, 0, 3.3, -2.3, 2.3); ctx.strokeStyle = P.trim; ctx.lineWidth = 0.9; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW; ell(ctx, hx + 3.3, 0, 0.72, 0.72, P.trim); }
         break;
-      case 'skull': if (U) { ell(ctx, hx, 0, 3.9, 3.7, P.skin); ctx.fillStyle = '#1e1e22'; ctx.beginPath(); ctx.arc(hx + 2.2, -1.4, 0.9, 0, TAU); ctx.arc(hx + 2.2, 1.4, 0.9, 0, TAU); ctx.fill(); } break;
+      case 'skull': if (U) { ell(ctx, hx, 0, 3.9, 3.7, P.skin); ctx.fillStyle = '#1e1e22'; ctx.beginPath(); ctx.arc(hx + 2.2, -1.4, 0.9, 0, TAU); ctx.arc(hx + 2.2, 1.4, 0.9, 0, TAU); ctx.fill(); dot(ctx, hx + 3.3, 0, 0.36, '#1e1e22'); seg(ctx, hx - 2.6, -0.6, hx - 0.6, 0.3, tones(P.skin).lo, 0.3, 0.7); seg(ctx, hx - 0.6, 0.3, hx - 1.2, 1.5, tones(P.skin).lo, 0.3, 0.7); } break;
       default:
         if (U) face();
         if (id % 3 === 0 ? M : U) hairCap(4.1, id % 3 === 0 ? 8 : 0);
@@ -9382,7 +9397,7 @@ drum() { /* the drum is part of the music now */ },
     if (k.ears) for (const s of [-1, 1]) poly(ctx, [hx - 0.8, s * 3.3, hx - 2.6, s * 7.4, hx + 1.4, s * 3.7], P.skin);
     if (k.tusks) for (const s of [-1, 1]) poly(ctx, [hx + 2.9, s * 1.5, hx + 5.6, s * 2.3, hx + 3.1, s * 2.9], S.T('#f0ead0'));
     if (k.horns) for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(hx - 1, s * 3.2); ctx.quadraticCurveTo(hx - 0.5, s * (5.6 + k.horns * 2), hx + 2.6 + k.horns, s * (5.2 + k.horns * 2)); ctx.quadraticCurveTo(hx + 1.2, s * (4.4 + k.horns), hx + 0.8, s * 3); ctx.closePath(); FS(ctx, S.T(k.hornCol || '#2a2020')); }
-    if (k.crown) { ctx.beginPath(); ctx.arc(hx - 0.2, 0, 3.3, 0, TAU); ctx.strokeStyle = S.T('#f0c040'); ctx.lineWidth = 1.5; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; for (let i = 0; i < 6; i++) { const a = i * TAU / 6; poly(ctx, [hx - 0.2 + Math.cos(a - 0.22) * 3.5, Math.sin(a - 0.22) * 3.5, hx - 0.2 + Math.cos(a) * 5.4, Math.sin(a) * 5.4, hx - 0.2 + Math.cos(a + 0.22) * 3.5, Math.sin(a + 0.22) * 3.5], S.T('#f0c040')); } }
+    if (k.crown) { ctx.beginPath(); ctx.arc(hx - 0.2, 0, 3.3, 0, TAU); ctx.strokeStyle = S.T('#f0c040'); ctx.lineWidth = 1.5; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW; for (let i = 0; i < 6; i++) { const a = i * TAU / 6; poly(ctx, [hx - 0.2 + Math.cos(a - 0.22) * 3.5, Math.sin(a - 0.22) * 3.5, hx - 0.2 + Math.cos(a) * 5.4, Math.sin(a) * 5.4, hx - 0.2 + Math.cos(a + 0.22) * 3.5, Math.sin(a + 0.22) * 3.5], S.T('#f0c040')); } }
     if (k.eyes && !S.down) { for (const s of [-1, 1]) { glow(ctx, hx + 2.9, s * 1.35, 1.5, k.eyes, 0.45); glow(ctx, hx + 2.9, s * 1.35, 0.6, k.eyes, 1); } }
   }
   // a head, and the halo over it
@@ -9396,7 +9411,7 @@ drum() { /* the drum is part of the music now */ },
         if (I.ho) part(ctx, kn, P_HEADO, pv, 0, 0, 0, head, S, k, 0, 0, 0, 3);
       } else part(ctx, kn, P_HEAD, pv, 0, 0, 0, head, S, k, 0, 0, 0, 0);
     } else head(ctx, S, k, walk, ph, wob, 0);
-    if (k.halo && !S.down) { ctx.beginPath(); ctx.arc(1.3, 0, 6.6 + Math.sin(S.t * 2 + S.id) * 0.3, 0, TAU); ctx.strokeStyle = 'rgba(255,240,170,0.75)'; ctx.lineWidth = 0.9; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; }
+    if (k.halo && !S.down) { ctx.beginPath(); ctx.arc(1.3, 0, 6.6 + Math.sin(S.t * 2 + S.id) * 0.3, 0, TAU); ctx.strokeStyle = 'rgba(255,240,170,0.75)'; ctx.lineWidth = 0.9; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW; }
   }
 
   // ---------------- torsos ----------------
@@ -9415,7 +9430,7 @@ drum() { /* the drum is part of the music now */ },
         ell(ctx, 0.2, 0, 3.4, 4.6, P.cloth); line(ctx, -2.6, 0, 3.4, 0, P.trim, 1.1);
         ell(ctx, 0.2, -7.9, 3.5, 3.2, P.steel); ell(ctx, 0.2, 7.9, 3.5, 3.2, P.steel);
         for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(0.2, s * 7.9, 2.2, 0, TAU); ctx.strokeStyle = P.trim; ctx.lineWidth = 0.8; ctx.stroke(); }
-        ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+        ctx.strokeStyle = OUT; ctx.lineWidth = PW;
         if (SHINE) { glow(ctx, -0.8, -8.8, 0.8, '#ffffff', 0.55); glow(ctx, -0.8, 7, 0.8, '#ffffff', 0.55); }
         break;
       case 'leather': case 'fur':
@@ -9438,7 +9453,7 @@ drum() { /* the drum is part of the music now */ },
         break;
       default:                                               // robe
         ell(ctx, 0, 0, 5.4, 9.0, P.cloth);
-        ctx.beginPath(); ctx.arc(0.8, 0, 5.4, 0, TAU); ctx.strokeStyle = P.trim; ctx.lineWidth = 1.2; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.arc(0.8, 0, 5.4, 0, TAU); ctx.strokeStyle = P.trim; ctx.lineWidth = 1.2; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW;
         ell(ctx, 0.3, -7.3, 2.5, 2.5, P.clothL); ell(ctx, 0.3, 7.3, 2.5, 2.5, P.clothL);
     }
     if (k.spikes) for (const s of [-1, 1]) { poly(ctx, [-1.6, s * 9.4, 0.4, s * 13.6, 2.6, s * 9.2], S.T(k.spikes)); poly(ctx, [-4.4, s * 6.4, -6.4, s * 9.6, -2.4, s * 8], S.T(k.spikes)); }
@@ -9476,7 +9491,7 @@ drum() { /* the drum is part of the music now */ },
     bowLimb(ctx, P, flex, tip);
     const nx = -2.2 * flex - pull * 6.4 + quiv;
     ctx.beginPath(); ctx.moveTo(-2.2 * flex, -tip); ctx.lineTo(nx, 0); ctx.lineTo(-2.2 * flex, tip); ctx.strokeStyle = 'rgba(240,236,220,0.9)'; ctx.lineWidth = 0.5; ctx.stroke();
-    ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+    ctx.strokeStyle = OUT; ctx.lineWidth = PW;
   }
   // the arrow on its string, from the nock
   function arrow(ctx, S) {
@@ -9511,12 +9526,12 @@ drum() { /* the drum is part of the music now */ },
   function bevel(ctx, col, a) { ctx.fillStyle = col; ctx.globalAlpha = BASEA * a; ctx.fill(); ctx.globalAlpha = BASEA; }
   // the shadow one part throws on what lies under it: the same oval, pushed away from the sun
   function castSh(ctx, x, y, rx, ry, h, a) { const l = sun(); ctx.beginPath(); ctx.ellipse(x - l[0] * h, y - l[1] * h, rx, ry, 0, 0, TAU); ctx.fillStyle = SHADE + (a || 0.28) + ')'; ctx.fill(); }
-  function ring(ctx, x, y, rx, ry, col, w, a0, a1) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, a0 === undefined ? 0 : a0, a1 === undefined ? TAU : a1); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; }
+  function ring(ctx, x, y, rx, ry, col, w, a0, a1) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, a0 === undefined ? 0 : a0, a1 === undefined ? TAU : a1); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW; }
   // a bright edge on the sunward side of a round form
   function rim(ctx, x, y, rx, ry, col, w, span, a) { if (!SHINE) return; sunv(); const l = LA; ctx.globalAlpha = BASEA * (a === undefined ? 0.8 : a); ring(ctx, x, y, rx, ry, col, w, l - (span || 1), l + (span || 1)); ctx.globalAlpha = BASEA; }
   function glint(ctx, x, y, r, a) { if (!SHINE) return; const l = sun(); ctx.globalAlpha = BASEA * (a === undefined ? 0.8 : a); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(x + l[0] * r * 0.46, y + l[1] * r * 0.46, Math.max(0.36, r * 0.2), Math.max(0.3, r * 0.13), Math.atan2(l[1], l[0]) + Math.PI / 2, 0, TAU); ctx.fill(); ctx.globalAlpha = BASEA; }
   function dot(ctx, x, y, r, col) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = col; ctx.fill(); }
-  function curve(ctx, x0, y0, cx, cy, x1, y1, col, w, a) { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(cx, cy, x1, y1); ctx.strokeStyle = col; ctx.lineWidth = w; if (a !== undefined) ctx.globalAlpha = BASEA * a; ctx.stroke(); ctx.globalAlpha = BASEA; ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; }
+  function curve(ctx, x0, y0, cx, cy, x1, y1, col, w, a) { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(cx, cy, x1, y1); ctx.strokeStyle = col; ctx.lineWidth = w; if (a !== undefined) ctx.globalAlpha = BASEA * a; ctx.stroke(); ctx.globalAlpha = BASEA; ctx.strokeStyle = OUT; ctx.lineWidth = PW; }
   function seg(ctx, x0, y0, x1, y1, col, w, a) { if (a !== undefined) ctx.globalAlpha = BASEA * a; line(ctx, x0, y0, x1, y1, col, w); ctx.globalAlpha = BASEA; }
   // a dotted or stitched oval (the caps are round, so "on" is the gap between the ends of a stitch)
   function dashes(ctx, x, y, rx, ry, col, w, on, off, a) { ctx.setLineDash([on, off]); ctx.globalAlpha = BASEA * (a === undefined ? 1 : a); ring(ctx, x, y, rx, ry, col, w); ctx.globalAlpha = BASEA; ctx.setLineDash([]); }
@@ -9527,7 +9542,7 @@ drum() { /* the drum is part of the music now */ },
     if (ears) for (const s of [-1, 1]) { ell(ctx, hx - 0.3, s * 3.9, 1.0, 1.3, P.skin); dot(ctx, hx - 0.2, s * 3.9, 0.4, tones(P.skin).lo); }
     ell(ctx, hx + 3.6, 0, 1.0, 0.85, P.skin);                               // the nose
     ell(ctx, hx, 0, 4, 3.9, P.skin);
-    ctx.beginPath(); ctx.arc(hx + 0.2, 0, 3.15, -0.95, 0.95); ctx.strokeStyle = SHADE + '0.2)'; ctx.lineWidth = 0.9; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;   // the brow
+    ctx.beginPath(); ctx.arc(hx + 0.2, 0, 3.15, -0.95, 0.95); ctx.strokeStyle = SHADE + '0.2)'; ctx.lineWidth = 0.9; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW;   // the brow
   }
 
   const HEAD2 = {
@@ -9600,12 +9615,12 @@ drum() { /* the drum is part of the music now */ },
       ctx.beginPath();
       for (let i = 0; i <= 24; i++) { const a = i * TAU / 24, rr = 0.985 + Math.sin(a * 3 + 1) * 0.04 + Math.sin(a * 5 + 1.3) * 0.022; if (i) ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); else ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
       ctx.closePath(); sunv(); ctx.rotate(LA); ctx.fillStyle = dome(ctx, P.clothD); ctx.fill(); ctx.rotate(-LA); ctx.strokeStyle = cd.out; ctx.lineWidth = 0.09; ctx.stroke();
-      RS(ctx); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+      RS(ctx); ctx.strokeStyle = OUT; ctx.lineWidth = PW;
       rim(ctx, hx, 0, 6.0, 6.0, cd.hi, 0.5, 1.0, 0.6);
       dashes(ctx, hx, 0, 5.5, 5.5, P.trim, 0.3, 0.5, 1.2, 0.75);            // stitching round the edge
       ring(ctx, hx - 0.3, 0, 4.0, 4.0, SHADE + '0.42)', 1.0);
       ell(ctx, hx - 0.4, 0, 3.7, 3.7, P.cloth);                             // the crown
-      ctx.beginPath(); ctx.arc(hx - 0.4, 0, 3.6, 0, TAU); ctx.strokeStyle = tr.out; ctx.lineWidth = 1.5; ctx.stroke(); ctx.strokeStyle = P.trim; ctx.lineWidth = 0.95; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;   // the band
+      ctx.beginPath(); ctx.arc(hx - 0.4, 0, 3.6, 0, TAU); ctx.strokeStyle = tr.out; ctx.lineWidth = 1.5; ctx.stroke(); ctx.strokeStyle = P.trim; ctx.lineWidth = 0.95; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW;   // the band
       rim(ctx, hx - 0.4, 0, 3.6, 3.6, tr.hi, 0.35, 0.9, 0.9);
       poly(ctx, [hx + 2.7, -0.95, hx + 4.2, -0.95, hx + 4.2, 0.95, hx + 2.7, 0.95], P.trim);                                 // its buckle
       }
@@ -9629,8 +9644,8 @@ drum() { /* the drum is part of the music now */ },
       const hr = tones(P.hair);
       castSh(ctx, hx, 0, 4.1, 4, 1.2);
       scalp(ctx, P, hx, true);
-      ctx.beginPath(); ctx.arc(hx - 0.2, 0, 3.15, 0.75, TAU - 0.75); ctx.strokeStyle = hr.out; ctx.lineWidth = 2.1; ctx.stroke(); ctx.strokeStyle = P.hair; ctx.lineWidth = 1.5; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
-      ctx.beginPath(); ctx.arc(hx - 0.2, 0, 3.3, 1.2, TAU - 1.2); ctx.setLineDash([0.4, 0.9]); ctx.strokeStyle = hr.hi; ctx.lineWidth = 0.3; ctx.globalAlpha = BASEA * 0.6; ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = BASEA; ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.arc(hx - 0.2, 0, 3.15, 0.75, TAU - 0.75); ctx.strokeStyle = hr.out; ctx.lineWidth = 2.1; ctx.stroke(); ctx.strokeStyle = P.hair; ctx.lineWidth = 1.5; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW;
+      ctx.beginPath(); ctx.arc(hx - 0.2, 0, 3.3, 1.2, TAU - 1.2); ctx.setLineDash([0.4, 0.9]); ctx.strokeStyle = hr.hi; ctx.lineWidth = 0.3; ctx.globalAlpha = BASEA * 0.6; ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = BASEA; ctx.strokeStyle = OUT; ctx.lineWidth = PW;
       glint(ctx, hx - 0.4, 0, 2.2, 0.35);
     },
   };
@@ -9644,7 +9659,7 @@ drum() { /* the drum is part of the music now */ },
       curve(ctx, -3.6, -5.6, -1.6, -1, -1, 5.8, tones(P.leather).out, 1.5); curve(ctx, -3.6, -5.6, -1.6, -1, -1, 5.8, P.leather, 0.9);   // the sword strap
       for (const s of [-1, 1]) {
         ell(ctx, 0.2, s * 7.4, 2.75, 2.65, P.clothL);                       // the sleeve heads
-        ctx.beginPath(); ctx.arc(0.2, s * 7.4, 2.7, s > 0 ? -2.5 : 0.64, s > 0 ? -0.64 : 2.5); ctx.strokeStyle = cl.deep; ctx.lineWidth = 0.45; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.arc(0.2, s * 7.4, 2.7, s > 0 ? -2.5 : 0.64, s > 0 ? -0.64 : 2.5); ctx.strokeStyle = cl.deep; ctx.lineWidth = 0.45; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW;
         curve(ctx, -0.9, s * 6.2, 0.2, s * 7.6, -0.6, s * 9.2, cl.lo, 0.4, 0.7);
       }
     },
@@ -9659,7 +9674,7 @@ drum() { /* the drum is part of the music now */ },
         castSh(ctx, 0.2, s * 7.7, 2.9, 2.7, 0.7, 0.24);
         ell(ctx, 0.2, s * 7.7, 3.0, 2.8, P.steel);                          // the shoulder plates
         ring(ctx, 0.2, s * 7.7, 2.0, 1.85, tones(P.steel).lo, 0.4);
-        ctx.beginPath(); ctx.arc(0.2, s * 7.7, 2.75, s > 0 ? -2.6 : 0.54, s > 0 ? -0.54 : 2.6); ctx.strokeStyle = P.trim; ctx.lineWidth = 0.55; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.arc(0.2, s * 7.7, 2.75, s > 0 ? -2.6 : 0.54, s > 0 ? -0.54 : 2.6); ctx.strokeStyle = P.trim; ctx.lineWidth = 0.55; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW;
         dot(ctx, 0.2, s * 7.7, 0.4, tones(P.steel).deep);
         glint(ctx, 0.2, s * 7.7, 2.6);
       }
@@ -9682,7 +9697,7 @@ drum() { /* the drum is part of the music now */ },
     robe: function (ctx, S, k, P) {
       const cl = tones(P.cloth), tr = tones(P.trim);
       ell(ctx, 0, 0, 5.5, 9.0, P.cloth);
-      ctx.beginPath(); ctx.arc(0.8, 0, 5.4, 0, TAU); ctx.strokeStyle = tr.out; ctx.lineWidth = 1.8; ctx.stroke(); ctx.strokeStyle = P.trim; ctx.lineWidth = 1.15; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;   // the yoke
+      ctx.beginPath(); ctx.arc(0.8, 0, 5.4, 0, TAU); ctx.strokeStyle = tr.out; ctx.lineWidth = 1.8; ctx.stroke(); ctx.strokeStyle = P.trim; ctx.lineWidth = 1.15; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW;   // the yoke
       for (const s of [-1, 1]) {
         ell(ctx, 0.3, s * 7.3, 2.75, 2.75, P.clothL);
         curve(ctx, -1.6, s * 6.4, 0.4, s * 7.2, -0.8, s * 9.4, cl.lo, 0.45, 0.75); curve(ctx, 0.8, s * 5.6, 1.9, s * 7.2, 0.9, s * 9.2, cl.lo, 0.4, 0.6);
@@ -9755,7 +9770,7 @@ drum() { /* the drum is part of the music now */ },
       ctx.beginPath(); ctx.moveTo(1.4, 0); ctx.lineTo(1.4, -up * w); ctx.lineTo(len - 3.2, -up * w * 0.8); ctx.lineTo(len, 0); ctx.closePath(); bevel(ctx, st.lo, 0.75 * lit);
       seg(ctx, 2.2, 0, len * 0.6, 0, st.deep, 0.34, 0.8);                    // the fuller
     } else { ctx.beginPath(); ctx.moveTo(1.6, -w * 0.7); ctx.quadraticCurveTo(len * 0.6, -w * 0.7 - curve2, len - 0.6, -curve2 * 1.55); ctx.strokeStyle = st.hi; ctx.lineWidth = 0.35; ctx.stroke(); }
-    edge(); ctx.strokeStyle = st.out; ctx.lineWidth = 0.5; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+    edge(); ctx.strokeStyle = st.out; ctx.lineWidth = 0.5; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW;
     poly(ctx, [0.55, -w - 2.0, 1.25, -w - 2.2, 2.0, -w - 1.4, 2.0, w + 1.4, 1.25, w + 2.2, 0.55, w + 2.0], P.trim);          // the cross
     ell(ctx, -2.9, 0, 1.15, 1.15, P.trim);                                   // the pommel
   }
@@ -9782,7 +9797,7 @@ drum() { /* the drum is part of the music now */ },
       for (const gx of [-1.2, 0.2, 1.6]) seg(ctx, gx, -0.72, gx + 0.3, 0.72, P.leatherD, 0.6);                               // the grip
       band(ctx, 7.6, -0.75, 7.6, 0.75, P.trim, 0.6);
       ctx.beginPath(); ctx.arc(10.1, 0, 2.05, 0.95, TAU - 0.95); ctx.strokeStyle = tr.out; ctx.lineWidth = 1.7; ctx.stroke(); ctx.strokeStyle = P.trim; ctx.lineWidth = 1.05; ctx.stroke();   // the cradle
-      ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+      ctx.strokeStyle = OUT; ctx.lineWidth = PW;
     },
     spear: function (ctx, S, k, P) {
       const st = tones(P.steel), sd = side(), up = sd < 0 ? -1 : 1, e = 15.5;
@@ -9792,7 +9807,7 @@ drum() { /* the drum is part of the music now */ },
       seg(ctx, e - 1.1, -0.85, e - 1.1, 0.85, P.steelD, 0.9);                // the socket
       leaf(); ctx.fillStyle = P.steel; ctx.fill();
       ctx.beginPath(); ctx.moveTo(e - 0.6, 0); ctx.quadraticCurveTo(e + 0.6, up * 1.9, e + 5, 0); ctx.closePath(); bevel(ctx, st.hi, Math.abs(sd));
-      leaf(); ctx.strokeStyle = st.out; ctx.lineWidth = 0.5; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+      leaf(); ctx.strokeStyle = st.out; ctx.lineWidth = 0.5; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW;
       seg(ctx, e, 0, e + 4.2, 0, st.deep, 0.28, 0.7);
     },
   };
@@ -9807,7 +9822,7 @@ drum() { /* the drum is part of the music now */ },
     ctx.beginPath(); ctx.moveTo(-2.2 * flex + 0.3, -tip + 0.4); ctx.quadraticCurveTo(3.7, 0, -2.2 * flex + 0.3, tip - 0.4); ctx.strokeStyle = P.wood; ctx.lineWidth = 0.9; ctx.stroke();
     ctx.beginPath(); ctx.moveTo(-2.2 * flex + 0.5, -tip + 1.2); ctx.quadraticCurveTo(3.9, 0, -2.2 * flex + 0.5, tip - 1.2); ctx.strokeStyle = w.hi; ctx.lineWidth = 0.3; ctx.globalAlpha = BASEA * 0.7; ctx.stroke(); ctx.globalAlpha = BASEA;
     ctx.beginPath(); ctx.moveTo(0.42, -1.7); ctx.quadraticCurveTo(0.62, 0, 0.42, 1.7); ctx.strokeStyle = tones(P.leatherD).out; ctx.lineWidth = 2.4; ctx.stroke(); ctx.strokeStyle = P.leatherD; ctx.lineWidth = 1.7; ctx.stroke();   // the grip
-    ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+    ctx.strokeStyle = OUT; ctx.lineWidth = PW;
     dot(ctx, -2.2 * flex, -tip, 0.55, P.trim); dot(ctx, -2.2 * flex, tip, 0.55, P.trim);                                     // horn nocks
   }
   function shield(ctx, S, k, kind) {
@@ -9829,7 +9844,7 @@ drum() { /* the drum is part of the music now */ },
       curve(ctx, 0.2, -8.6, 3.0, 0, 0.2, 8.6, tones(P.cloth).deep, 0.35, 0.6);
       for (const sy of [-6.2, 6.2]) { curve(ctx, -1.1, sy * 1.02, 0.9, sy, 2.9, sy * 0.98, tones(P.trim).out, 1.4); curve(ctx, -1.1, sy * 1.02, 0.9, sy, 2.9, sy * 0.98, P.trim, 0.85); }
       ctx.beginPath(); ctx.moveTo(1.7, -8.7); ctx.quadraticCurveTo(4.9, 0, 1.7, 8.7); ctx.strokeStyle = sd.out; ctx.lineWidth = 1.9; ctx.stroke(); ctx.strokeStyle = P.steel; ctx.lineWidth = 1.25; ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(1.9, -8.2); ctx.quadraticCurveTo(5.0, 0, 1.9, 8.2); ctx.strokeStyle = st.hi; ctx.lineWidth = 0.3; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(1.9, -8.2); ctx.quadraticCurveTo(5.0, 0, 1.9, 8.2); ctx.strokeStyle = st.hi; ctx.lineWidth = 0.3; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW;
       ell(ctx, 1.7, 0, 1.5, 1.5, P.trim); glint(ctx, 1.7, 0, 1.5, 0.6);
       for (const sy of [-4.4, -2.6, 2.6, 4.4]) dot(ctx, 2.6 - Math.abs(sy) * 0.1, sy, 0.3, sd.deep);
     } else {
@@ -9839,7 +9854,7 @@ drum() { /* the drum is part of the music now */ },
       curve(ctx, 0.2, -6.4, 0.9, 0, 0.5, 7.4, tones(P.trim).out, 1.5); curve(ctx, 0.2, -6.4, 0.9, 0, 0.5, 7.4, P.trim, 0.95);                         // the device: a cross
       band(ctx, -2.2, -1.6, 3.3, -1.6, P.trim, 0.95);
       body(); ctx.strokeStyle = sd.out; ctx.lineWidth = 1.35; ctx.stroke(); ctx.strokeStyle = P.steelD; ctx.lineWidth = 0.8; ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(2.3, -6.5); ctx.quadraticCurveTo(4.8, 0, 2.3, 6.9); ctx.strokeStyle = P.steel; ctx.lineWidth = 0.9; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(2.3, -6.5); ctx.quadraticCurveTo(4.8, 0, 2.3, 6.9); ctx.strokeStyle = P.steel; ctx.lineWidth = 0.9; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW;
       ell(ctx, 0.7, -1.6, 1.3, 1.3, P.steel); glint(ctx, 0.7, -1.6, 1.3);
     }
   }
@@ -9963,7 +9978,7 @@ drum() { /* the drum is part of the music now */ },
       part(ctx, kn, P_QHEADO, TN, teeth, hx, 0, qhead, S, o, teeth, 3);
     } else part(ctx, kn, P_QHEAD, TN, 0, hx, 0, qhead, S, o, bite, 0);
     if (o.flame && !S.down) { flame(ctx, -L * 0.2, 0, 0.9, t, id); flame(ctx, L * 0.4, 0, 0.6, t, id + 2); flame(ctx, -L - 3, 0, 0.7, t, id + 4); }
-    if (o.trunk) { const sw = Math.sin(t * 3 + id) * 1.6 + bite * 2; limb(ctx, hx + 3.6 * o.head, 0, hx + 7.4 * o.head, sw * 0.5, 2.6 * o.head, fur); limb(ctx, hx + 7.4 * o.head, sw * 0.5, hx + 10.4 * o.head, sw, 1.9 * o.head, fur); }
+    if (o.trunk) { const sw = Math.sin(t * 3 + id) * 1.6 + bite * 2; limb(ctx, hx + 3.6 * o.head, 0, hx + 7.4 * o.head, sw * 0.5, 2.6 * o.head, fur); limb(ctx, hx + 7.4 * o.head, sw * 0.5, hx + 10.4 * o.head, sw, 1.9 * o.head, fur); const lo = tones(fur).lo; for (let i = 0; i < 4; i++) { const q = i / 3, tx = hx + (4.4 + q * 5.2) * o.head, ty = sw * (0.1 + q * 0.8), hw = (1.15 - q * 0.4) * o.head; seg(ctx, tx, ty - hw, tx, ty + hw, lo, 0.3, 0.6); } }
     if (o.rider) rider(ctx, S, o.rider, -1, 0, o.rs || 0.62);
   }
 
@@ -10109,7 +10124,7 @@ drum() { /* the drum is part of the music now */ },
       SV(ctx);
       if (down) { ctx.translate(6, 12); RT(ctx, 1.2); } else { ctx.translate(rh[0], rh[1]); RT(ctx, wAng); }
       if (!S.noGear) { part(ctx, kn, P_WEAP, gpv, 0, 0, 0, weapon, S, k, w); if (!down) weaponFx(ctx, S, k, w, power); }
-      if (w === 'staff' && burst > 0) { ctx.beginPath(); ctx.arc(10.6, 0, 2 + (1 - burst) * 9, 0, TAU); ctx.strokeStyle = k.glow; ctx.globalAlpha = burst * 0.9; ctx.lineWidth = 1.2 * burst + 0.3; ctx.stroke(); ctx.globalAlpha = BASEA; ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; }
+      if (w === 'staff' && burst > 0) { ctx.beginPath(); ctx.arc(10.6, 0, 2 + (1 - burst) * 9, 0, TAU); ctx.strokeStyle = k.glow; ctx.globalAlpha = burst * 0.9; ctx.lineWidth = 1.2 * burst + 0.3; ctx.stroke(); ctx.globalAlpha = BASEA; ctx.strokeStyle = OUT; ctx.lineWidth = PW; }
       RS(ctx);
       hand(rh); if (w === 'staff') { hand(lh); leftDone = true; }
     } else if (w === 'fist' || w === 'claw') {
@@ -10127,7 +10142,7 @@ drum() { /* the drum is part of the music now */ },
       if (kn && pull === 0 && quiv === 0) part(ctx, kn, P_BOW, gpv, 0, 0, 0, bow, S, k, 0, 0);      // carried: a picture. Drawn or shivering, it is painted
       else bow(ctx, S, k, pull, quiv);
       if (nock) part(ctx, kn, P_ARROW, gpv, 0, -2.2 * (1 + pull * 0.45) - pull * 6.4 + quiv, 0, arrow, S);
-      RS(ctx); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+      RS(ctx); ctx.strokeStyle = OUT; ctx.lineWidth = PW;
       if (aim) rh = [lh[0] - 2.2 - pull * 6.9 - (atk >= 0 ? (1 - atk) * 5.5 : 0), lh[1] + 0.9];
       arm(ctx, S, k, shR, rh, 1, sleeve);
       hand(rh); hand(lh); leftDone = true;
@@ -10188,12 +10203,13 @@ drum() { /* the drum is part of the music now */ },
   // ---------------- creatures, mounts and machines ----------------
   function qtail(ctx, L, col, ph) {
     ctx.beginPath(); ctx.moveTo(-L + 1, 0); ctx.quadraticCurveTo(-L - 3, Math.sin(ph) * 2, -L - 5.5, Math.sin(ph + 1) * 3.2);
-    ctx.strokeStyle = OUT; ctx.lineWidth = 2.6; ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+    ctx.strokeStyle = OUT; ctx.lineWidth = 2.6; ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW;
   }
   function qbody0(ctx, S, o) {
     const P = S.P, L = o.len, W = o.wid;
     ell(ctx, 0, 0, L, W, P.cloth);
     ell(ctx, -L * 0.25, 0, L * 0.5, W * 0.62, P.clothL);
+    if (!o.stripes) { const lo = tones(P.cloth).lo; for (const fx of [-0.62, -0.44, 0.5, 0.66]) { const hh = W * Math.sqrt(1 - fx * fx) * 0.8; seg(ctx, fx * L, -hh, fx * L + 0.5, hh, lo, 0.34, 0.5); } seg(ctx, -L * 0.72, 0, L * 0.4, 0, lo, 0.4, 0.35); }      // the folds of a thick hide, the line of the spine
     if (o.stripes) for (const fx of [-0.66, -0.4, -0.14, 0.12, 0.38]) {       // a tiger's coat: dark bars in from either flank
       const sx = fx * L, hh = W * Math.sqrt(1 - fx * fx) * 0.92;
       for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sx, s * hh); ctx.lineTo(sx - 0.7, s * hh * 0.3); ctx.strokeStyle = P.trim; ctx.lineWidth = 1.25; ctx.lineCap = 'round'; ctx.stroke(); ctx.lineCap = 'butt'; }
@@ -10223,9 +10239,9 @@ drum() { /* the drum is part of the music now */ },
       if (o.tusks) for (const s of [-1, 1]) poly(ctx, [2.4 * h, s * 1.7, 5.6 * h, s * 3.4, 3.6 * h, s * 1.2], S.T('#f0ead0'));
       if (o.eye && !S.down) { glow(ctx, 1, -1.7 * h, 1.3, o.eye, 0.5); glow(ctx, 1, 1.7 * h, 1.3, o.eye, 0.5); glow(ctx, 1, -1.7 * h, 0.5, o.eye, 1); glow(ctx, 1, 1.7 * h, 0.5, o.eye, 1); }
       if (o.horns) for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(-0.6, s * 3 * h); ctx.quadraticCurveTo(0.4, s * 7 * h, 4.6 * h, s * 6.2 * h); ctx.strokeStyle = OUT; ctx.lineWidth = 2.2; ctx.stroke(); ctx.strokeStyle = S.T('#f0ead0'); ctx.lineWidth = 1.2; ctx.stroke(); }
-      if (o.flap) for (const s of [-1, 1]) ell(ctx, -1.4, s * 4.4 * h, 2.4 * h, 3 * h, dark);
+      if (o.flap) for (const s of [-1, 1]) { ell(ctx, -1.4, s * 4.4 * h, 2.4 * h, 3 * h, dark); ell(ctx, -1.5, s * 4.5 * h, 1.5 * h, 2 * h, fur); seg(ctx, -1.5, s * 3 * h, -1.9, s * 6 * h, tones(fur).lo, 0.3, 0.6); }      // the ear's inner side, a vein in it
     }
-    ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; ctx.lineCap = 'round';
+    ctx.strokeStyle = OUT; ctx.lineWidth = PW; ctx.lineCap = 'round';
   }
   function wing(ctx, s, flap, len, cols, bat) {
     // one wing from the shoulder: s is -1 (left) or 1 (right); flap -1..1 folds it
@@ -10249,7 +10265,7 @@ drum() { /* the drum is part of the music now */ },
     const P0 = S.P, px = PXU, tr = TIER; S.P = palette(kit, S.T, S.id, S.u.forge);
     if (BAKE) { PXU *= sc; TIER = tierOf(PXU); }           // a rider is drawn smaller than the mount: so are the pictures of their parts
     human(ctx, S, kit); S.P = P0; PXU = px; TIER = tr;
-    RS(ctx); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+    RS(ctx); ctx.strokeStyle = OUT; ctx.lineWidth = PW;
   }
 
   const CUSTOM = {
@@ -10260,7 +10276,7 @@ drum() { /* the drum is part of the music now */ },
       const hide = T('#7a5a3c'), mane = T('#3a2a1c');
       ctx.translate(charge * 2.4, 0);
       for (const s of [-1, 1]) { ell(ctx, 6.6 + walk * s * 3.4, s * 4.9, 2.4, 1.6, '#2a2018'); ell(ctx, -6.6 - walk * s * 3.4, s * 4.9, 2.4, 1.6, '#2a2018'); }
-      ctx.beginPath(); ctx.moveTo(-10.4, 0); ctx.quadraticCurveTo(-14, Math.sin(t * 7 + id) * 2.4, -16.5, Math.sin(t * 7 + id + 1) * 3.6); ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.stroke(); ctx.strokeStyle = mane; ctx.lineWidth = 1.9; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(-10.4, 0); ctx.quadraticCurveTo(-14, Math.sin(t * 7 + id) * 2.4, -16.5, Math.sin(t * 7 + id + 1) * 3.6); ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.stroke(); ctx.strokeStyle = mane; ctx.lineWidth = 1.9; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW;
       ell(ctx, -0.5, 0, 10.6, 5, hide);                                              // the horse
       ell(ctx, -1.6, 0, 8.4, 5.3, P.cloth);                                           // caparison
       ctx.beginPath(); ctx.ellipse(-1.6, 0, 6.8, 4, 0, 0, TAU); ctx.strokeStyle = P.trim; ctx.lineWidth = 0.8; ctx.stroke(); ctx.strokeStyle = OUT;
@@ -10274,7 +10290,7 @@ drum() { /* the drum is part of the music now */ },
     griffin: function (ctx, S) {
       const P = S.P, T = S.T, t = S.t, id = S.id, flap = S.down ? -0.6 : Math.sin(t * 7.5 + id), strike = S.atk >= 0 ? Math.sin(S.atk * Math.PI) : 0;
       ctx.translate(strike * 3, 0);
-      ctx.beginPath(); ctx.moveTo(-9, 0); ctx.quadraticCurveTo(-13, Math.sin(t * 5 + id) * 2, -15.5, Math.sin(t * 5 + id + 1) * 3); ctx.strokeStyle = OUT; ctx.lineWidth = 2.4; ctx.stroke(); ctx.strokeStyle = P.cloth; ctx.lineWidth = 1.4; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(-9, 0); ctx.quadraticCurveTo(-13, Math.sin(t * 5 + id) * 2, -15.5, Math.sin(t * 5 + id + 1) * 3); ctx.strokeStyle = OUT; ctx.lineWidth = 2.4; ctx.stroke(); ctx.strokeStyle = P.cloth; ctx.lineWidth = 1.4; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW;
       ell(ctx, -16, Math.sin(t * 5 + id + 1) * 3.2, 1.6, 1.3, T('#6a4a2a'));
       for (const s of [-1, 1]) wing(ctx, s, flap, 17, [P.cloth, P.trim]);
       for (const s of [-1, 1]) { ell(ctx, -6.5, s * 3.6, 2.2, 1.6, P.clothD); poly(ctx, [7, s * 2.4, 11.5 + strike * 3, s * 3.4, 10.5 + strike * 3, s * 4.6, 7.4, s * 4], T('#e8b83a')); }
@@ -10292,7 +10308,7 @@ drum() { /* the drum is part of the music now */ },
         ctx.beginPath(); ctx.moveTo(-4, i * 1.4); ctx.quadraticCurveTo(-11, i * 4 + Math.sin(t * 6 + i + id) * 2.4, -17 - (i ? 0 : 3), i * 6 + Math.sin(t * 6 + i + id + 1) * 3.6);
         ctx.strokeStyle = T('#ff5a1e'); ctx.lineWidth = 2.6; ctx.stroke(); ctx.strokeStyle = T('#ffd04a'); ctx.lineWidth = 1; ctx.stroke();
       }
-      ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+      ctx.strokeStyle = OUT; ctx.lineWidth = PW;
       for (const s of [-1, 1]) wing(ctx, s, flap, 17, [T('#ff6a1e'), T('#ffc23a')]);
       ell(ctx, -0.5, 0, 6.4, 3.6, P.cloth); ell(ctx, 1, 0, 3.6, 2.2, T('#ffe08a'));
       ell(ctx, 7 + strike * 2, 0, 2.6, 2.3, T('#ffb03a'));
@@ -10313,7 +10329,7 @@ drum() { /* the drum is part of the music now */ },
       const nx = 6.5 + bite * 4 - rear * 2;
       limb(ctx, 5.4, 0, nx + 3, 0, 4.6, P.cloth);
       for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(nx + 3.4, s * 1.8); ctx.quadraticCurveTo(nx + 0.5, s * 4.4, nx - 1.6, s * 5.2); ctx.strokeStyle = OUT; ctx.lineWidth = 1.9; ctx.stroke(); ctx.strokeStyle = T('#f0e6c8'); ctx.lineWidth = 1; ctx.stroke(); }
-      ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+      ctx.strokeStyle = OUT; ctx.lineWidth = PW;
       ell(ctx, nx + 5, 0, 3.9, 3.1, P.cloth);
       ell(ctx, nx + 8.4, 0, 2.7, 2 + bite * 0.9, P.clothL);
       ctx.fillStyle = S.down ? '#3a3a30' : '#ffe45a'; ctx.beginPath(); ctx.arc(nx + 5.6, -1.9, 0.75, 0, TAU); ctx.arc(nx + 5.6, 1.9, 0.75, 0, TAU); ctx.fill();
@@ -10343,7 +10359,7 @@ drum() { /* the drum is part of the music now */ },
       if (S.k.cracks && pulse) { ctx.globalAlpha = pulse; for (const q of [[-5, -5, -2, -3.4, 0.4, -6], [1, 5.6, 3, 3, 5, 5], [-5.6, 3, -3.6, 5, -1.6, 4.4], [2, -6.4, 4.4, -4.4, 5.4, -1.6]]) { line(ctx, q[0], q[1], q[2], q[3], S.k.cracks, 1); line(ctx, q[2], q[3], q[4], q[5], S.k.cracks, 1); } ctx.globalAlpha = BASEA; glow(ctx, rf[0], rf[1], 3, S.k.cracks, 0.3); glow(ctx, lf[0], lf[1], 3, S.k.cracks, 0.3); }
       if (S.k.core) { if (pulse) glow(ctx, -0.6, 0, 5.4, S.k.core, 0.3 + pulse * 0.2); ell(ctx, -0.6, 0, 3.2, 3.6, '#08040e'); if (pulse) { ctx.beginPath(); ctx.arc(-0.6, 0, 2 + Math.sin(t * 2) * 0.5, t * 1.5, t * 1.5 + 4); ctx.strokeStyle = S.k.core; ctx.lineWidth = 0.8; ctx.stroke(); ctx.strokeStyle = OUT; } }
       for (const f of [lf, rf]) { ctx.beginPath(); for (let i = 0; i < 7; i++) { const a = i * TAU / 7 + 0.3, rr = 3.9 + (i % 2) * 0.7; ctx.lineTo(f[0] + Math.cos(a) * rr, f[1] + Math.sin(a) * rr); } ctx.closePath(); FS(ctx, lite); }
-      if (slam > 0.8) { ctx.beginPath(); ctx.arc(rf[0] + 2, rf[1], 5 + (1 - slam) * 20, -1, 1); ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 1; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; }
+      if (slam > 0.8) { ctx.beginPath(); ctx.arc(rf[0] + 2, rf[1], 5 + (1 - slam) * 20, -1, 1); ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 1; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW; }
       ctx.beginPath(); ctx.rect(-1, -3, 5.6, 6); FS(ctx, lite);
       if (pulse) { glow(ctx, 3.6, 0, 2.6, eye, 0.35 * pulse); line(ctx, 3.6, -1.8, 3.6, 1.8, eye, 1.1); }
     },
@@ -10377,7 +10393,7 @@ drum() { /* the drum is part of the music now */ },
       const flex = 1 + pull * 0.4, wood = T('#6a4a2a');
       ctx.beginPath(); ctx.moveTo(4 - flex * 2.6, -11.6); ctx.quadraticCurveTo(10, 0, 4 - flex * 2.6, 11.6); ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.stroke(); ctx.strokeStyle = wood; ctx.lineWidth = 1.9; ctx.stroke();
       const nx = 4 - flex * 2.6 - pull * 9 + quiv;
-      ctx.beginPath(); ctx.moveTo(4 - flex * 2.6, -11.6); ctx.lineTo(nx, 0); ctx.lineTo(4 - flex * 2.6, 11.6); ctx.strokeStyle = 'rgba(240,236,220,0.9)'; ctx.lineWidth = 0.6; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(4 - flex * 2.6, -11.6); ctx.lineTo(nx, 0); ctx.lineTo(4 - flex * 2.6, 11.6); ctx.strokeStyle = 'rgba(240,236,220,0.9)'; ctx.lineWidth = 0.6; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW;
       if (pull > 0.12 && atk < 0) { line(ctx, nx, 0, nx + 17, 0, wood, 1.3); poly(ctx, [nx + 16.5, -1.7, nx + 21, 0, nx + 16.5, 1.7], P.steel); }
     },
     bombard: function (ctx, S) {
@@ -10484,7 +10500,7 @@ drum() { /* the drum is part of the music now */ },
   // a horse (or what is left of one) and whoever sits on it
   function mtail(ctx, col, ph) {
     ctx.beginPath(); ctx.moveTo(-10.4, 0); ctx.quadraticCurveTo(-14, Math.sin(ph) * 2.4, -16.5, Math.sin(ph + 1) * 3.6);
-    ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = 1.9; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+    ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = 1.9; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW;
   }
   function mbody(ctx, S, o) {
     const P = S.P, T = S.T;
@@ -10609,7 +10625,7 @@ drum() { /* the drum is part of the music now */ },
     glow(ctx, 0, 0, 14 + Math.sin(t * 6) * 1, '#ff8a20', 0.18);
     for (let i = 0; i < 9; i++) { const a = i * TAU / 9 + Math.sin(t * 3 + i) * 0.25, rr = 5 + Math.sin(t * 7 + i * 1.7 + id) * 1.3; ctx.fillStyle = c[i % 2]; ctx.beginPath(); ctx.arc(Math.cos(a) * rr - 1.4, Math.sin(a) * rr, 3.3, 0, TAU); ctx.fill(); }
     for (let i = 0; i < 3; i++) { const ph = (t * 1.4 + i * 0.33) % 1; glow(ctx, -6 - ph * 8, Math.sin(t * 5 + i * 2) * 4, 2 * (1 - ph) + 0.4, i % 2 ? '#ffc23a' : '#ff7a1e', 1 - ph); }
-    for (const s of [-1, 1]) { const hx = 6 + reach * 6 - w * 2.4, hy = s * (7.4 - reach * 3.4); ctx.beginPath(); ctx.moveTo(0, s * 4.6); ctx.quadraticCurveTo(3, s * 8, hx, hy); ctx.strokeStyle = c[1]; ctx.lineWidth = 3.2; ctx.stroke(); ctx.strokeStyle = c[2]; ctx.lineWidth = 1.4; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; flame(ctx, hx, hy, 0.75 + reach * 0.5 + w * 0.3, t, id + s); }
+    for (const s of [-1, 1]) { const hx = 6 + reach * 6 - w * 2.4, hy = s * (7.4 - reach * 3.4); ctx.beginPath(); ctx.moveTo(0, s * 4.6); ctx.quadraticCurveTo(3, s * 8, hx, hy); ctx.strokeStyle = c[1]; ctx.lineWidth = 3.2; ctx.stroke(); ctx.strokeStyle = c[2]; ctx.lineWidth = 1.4; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW; flame(ctx, hx, hy, 0.75 + reach * 0.5 + w * 0.3, t, id + s); }
     ctx.fillStyle = c[1]; ctx.beginPath(); ctx.arc(0, 0, 6.2, 0, TAU); ctx.fill();
     ctx.fillStyle = c[2]; ctx.beginPath(); ctx.arc(0.6, Math.sin(t * 8) * 0.4, 4.4, 0, TAU); ctx.fill();
     ctx.fillStyle = c[3]; ctx.beginPath(); ctx.arc(1.2, 0, 2.4, 0, TAU); ctx.fill();
@@ -10624,7 +10640,7 @@ drum() { /* the drum is part of the music now */ },
       const a = 1.25 + i * (TAU - 2.5) / (n - 1), wob = S.down ? 0 : Math.sin(t * 3 + i * 1.3 + id), L = (S.down ? 7 : 11.5) + (i % 2) * 1.6;
       ctx.beginPath(); ctx.moveTo(Math.cos(a) * 5, Math.sin(a) * 5);
       ctx.quadraticCurveTo(Math.cos(a + wob * 0.25) * L * 0.7, Math.sin(a + wob * 0.25) * L * 0.7, Math.cos(a - wob * 0.2) * L, Math.sin(a - wob * 0.2) * L);
-      ctx.strokeStyle = OUT; ctx.lineWidth = 2.8; ctx.stroke(); ctx.strokeStyle = P.clothD; ctx.lineWidth = 1.7; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+      ctx.strokeStyle = OUT; ctx.lineWidth = 2.8; ctx.stroke(); ctx.strokeStyle = P.clothD; ctx.lineWidth = 1.7; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW;
       ell(ctx, Math.cos(a - wob * 0.2) * L, Math.sin(a - wob * 0.2) * L, 0.9, 0.9, P.trim);
     }
     ell(ctx, 0, 0, 6.8, 6.8, P.cloth);
@@ -10645,13 +10661,13 @@ drum() { /* the drum is part of the music now */ },
     for (let i = 1; i <= 7; i++) ctx.lineTo(-2 - i * 2.7, -6.4 * (1 - i / 7.4) + Math.sin(t * 4 + i * 0.9 + id) * (0.4 + i * 0.25));
     for (let i = 7; i >= 1; i--) ctx.lineTo(-2 - i * 2.7 + 1.2, 6.4 * (1 - i / 7.4) + Math.sin(t * 4 + i * 0.9 + id + 0.8) * (0.4 + i * 0.25));
     ctx.lineTo(-2, 6.4); ctx.closePath(); FS(ctx, P.clothD);
-    if (S.k.head === 'circlet' && S.cast > 0) { for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(4, 0, 6 + i * 5 + (1 - S.cast) * 10, -0.7, 0.7); ctx.strokeStyle = 'rgba(220,240,255,' + (S.cast * 0.7).toFixed(2) + ')'; ctx.lineWidth = 1.1; ctx.stroke(); } ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; }
+    if (S.k.head === 'circlet' && S.cast > 0) { for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(4, 0, 6 + i * 5 + (1 - S.cast) * 10, -0.7, 0.7); ctx.strokeStyle = 'rgba(220,240,255,' + (S.cast * 0.7).toFixed(2) + ')'; ctx.lineWidth = 1.1; ctx.stroke(); } ctx.strokeStyle = OUT; ctx.lineWidth = PW; }
     human(ctx, S, S.k);
   };
 
   CUSTOM.winged = function (ctx, S) {
     const k = S.k, T = S.T, t = S.t, id = S.id, o = k.wings, flap = S.down ? -0.7 : Math.sin(t * (o.bat ? 7 : 8.5) + id);
-    if (k.tail) { const sw = Math.sin(t * 3 + id) * 3; ctx.beginPath(); ctx.moveTo(-4, 0); ctx.quadraticCurveTo(-9, sw * 0.5, -13, sw); ctx.strokeStyle = OUT; ctx.lineWidth = 2.6; ctx.stroke(); ctx.strokeStyle = T(k.skin); ctx.lineWidth = 1.5; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = 0.8; poly(ctx, [-12.6, sw - 1.6, -15.6, sw, -12.6, sw + 1.6], T(k.skin)); }
+    if (k.tail) { const sw = Math.sin(t * 3 + id) * 3; ctx.beginPath(); ctx.moveTo(-4, 0); ctx.quadraticCurveTo(-9, sw * 0.5, -13, sw); ctx.strokeStyle = OUT; ctx.lineWidth = 2.6; ctx.stroke(); ctx.strokeStyle = T(k.skin); ctx.lineWidth = 1.5; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW; poly(ctx, [-12.6, sw - 1.6, -15.6, sw, -12.6, sw + 1.6], T(k.skin)); }
     for (const s of [-1, 1]) wing(ctx, s, flap, o.len, [T(o.cols[0]), T(o.cols[1])], o.bat);
     human(ctx, S, k);
   };
@@ -10714,13 +10730,16 @@ drum() { /* the drum is part of the music now */ },
     ctx.translate(x - Math.cos(face) * rec * s, y - Math.sin(face) * rec * s);
     lfig(u, face);
     RT(ctx, face + (fl ? ((id & 1) ? 0.22 : -0.22) : 0)); ctx.scale(s, s);
-    ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = OUT; ctx.lineWidth = PW;
     TN = down ? 2 : fl ? 1 : 0;
     if (k.ghostly && !down) { BASEA = k.ghostly; ctx.globalAlpha = BASEA; }
     else if (ctx === BK.ctx && ctx.globalAlpha === 1 && !(TN && BK.lean)) {      // on the field, and solid: its parts are stamped from their pictures
       PXU = BK.px * s0; TIER = tierOf(PXU); BAKE = true;
     }
-    if (k.custom) { if (u.def.called && s > 2) { pen(2 / s); ctx.lineWidth = PW; } CUSTOM[k.custom](ctx, S); pen(1); } else human(ctx, S, k);
+    { const sp = BAKE ? Math.pow(2, (TIER - 1) / 3) / (BK.over * BK.px) : s0;      // a big figure's outlines are thinned to a soldier's weight (by the size its pictures are kept at, so one picture serves all of that size)
+      if (sp > 2.2) { pen(Math.max(0.35, 2.2 / sp)); ctx.lineWidth = PW; } }
+    if (k.custom) CUSTOM[k.custom](ctx, S); else human(ctx, S, k);
+    pen(1);
     RS(ctx);
     ctx.lineCap = 'butt'; ctx.lineJoin = 'miter'; BASEA = 1; ctx.globalAlpha = 1; BAKE = false;
   }
@@ -10906,7 +10925,7 @@ drum() { /* the drum is part of the music now */ },
       const k = KITS[u.def.id], s = u.r / 10 * (k.fit || 1);
       const S = { u: u, k: k, t: R.time, id: u.id, down: true, T: tDown, P: palette(k, tDown, u.id, u.forge), walk: 0, bounce: 0, atk: -1, ready: false, cast: 0, wind: 0, breathe: 0, look: 0, loaded: false };
       SV(ctx); ctx.translate(x, y); RT(ctx, rot); ctx.scale(s, s);
-      ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = OUT; ctx.lineWidth = 0.8;
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = OUT; ctx.lineWidth = PW;
       if (which === 'w') { ctx.translate(-6, 0); weapon(ctx, S, k, k.weapon, 0); } else shield(ctx, S, k, k.off);
       RS(ctx); ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
     },
@@ -15786,23 +15805,38 @@ drum() { /* the drum is part of the music now */ },
     for (let i = 0; i < 3; i++) { const a = seed + i * 2.2; c.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); c.quadraticCurveTo(x, y + r * 0.2, x + Math.cos(a + 2.4) * r, y + Math.sin(a + 2.4) * r); }
     c.stroke();
   }
-  function bough(c, x, y, r, seed, i) {                 // one branch of a bare tree and its two twigs
+  function bough(c, x, y, r, seed, i, hi) {                 // one branch of a bare tree and its two twigs
     const a = i * TAU / 6 + seed + Math.sin(seed * 7 + i) * 0.3, L = r * (0.75 + U.hash((seed * 100 | 0) + i) * 0.35), ex = x + Math.cos(a) * L, ey = y + Math.sin(a) * L, mx = x + Math.cos(a) * L * 0.55, my = y + Math.sin(a) * L * 0.55;
     c.lineWidth = r * 0.16; c.beginPath(); c.moveTo(x, y); c.lineTo(mx, my); c.stroke();
     c.lineWidth = r * 0.09; c.beginPath(); c.moveTo(mx, my); c.lineTo(ex, ey); c.moveTo(mx, my); c.lineTo(mx + Math.cos(a + 0.8) * L * 0.36, my + Math.sin(a + 0.8) * L * 0.36); c.moveTo(mx, my); c.lineTo(mx + Math.cos(a - 0.7) * L * 0.3, my + Math.sin(a - 0.7) * L * 0.3); c.stroke();
+    if (hi) {                                           // the side of it the sun is on
+      const ox = -0.62 * r * 0.035, oy = -0.78 * r * 0.035, bark = c.strokeStyle;
+      c.strokeStyle = hi; c.lineWidth = r * 0.06; c.beginPath(); c.moveTo(x + ox + Math.cos(a) * r * 0.3, y + oy + Math.sin(a) * r * 0.3); c.lineTo(mx + ox, my + oy); c.stroke();
+      c.lineWidth = r * 0.035; c.beginPath(); c.moveTo(mx + ox * 0.7, my + oy * 0.7); c.lineTo(ex + ox * 0.7, ey + oy * 0.7); c.stroke();
+      c.strokeStyle = bark;
+    }
     TIPX = ex; TIPY = ey;
   }
   function trunk(c, x, y, r, bark, heart) {
-    c.lineCap = 'butt'; c.fillStyle = bark; c.strokeStyle = OUT; c.lineWidth = 1.2; c.beginPath(); c.arc(x, y, r * 0.3, 0, TAU); c.fill(); c.stroke();
+    const g = c.createLinearGradient(x - r * 0.3, y - r * 0.3, x + r * 0.3, y + r * 0.3); g.addColorStop(0, sh(bark, 0.3)); g.addColorStop(0.5, bark); g.addColorStop(1, sh(bark, -0.4));
+    c.lineCap = 'butt'; c.fillStyle = g; c.strokeStyle = sh(bark, -0.6); c.lineWidth = 1; c.beginPath(); c.arc(x, y, r * 0.3, 0, TAU); c.fill(); c.stroke();
     c.fillStyle = heart; c.beginPath(); c.arc(x - r * 0.06, y - r * 0.06, r * 0.17, 0, TAU); c.fill();
+    c.strokeStyle = sh(heart, -0.35); c.lineWidth = 0.6; c.beginPath(); c.arc(x - r * 0.06, y - r * 0.06, r * 0.1, 0, TAU); c.stroke();      // the rings of a broken trunk
+    c.beginPath(); c.moveTo(x - r * 0.06, y - r * 0.06); c.lineTo(x + r * 0.07, y + r * 0.05); c.stroke();                                      // and a split in it
   }
   function shards(c, x, y, r, seed) {
     for (let i = 0; i < 6; i++) {
       const a = i * TAU / 6 + seed, L = r * (0.7 + U.hash((seed * 100 | 0) + i) * 0.45), w = r * 0.2, tx = x + Math.cos(a) * L, ty = y + Math.sin(a) * L, nx = -Math.sin(a) * w, ny = Math.cos(a) * w;
-      c.fillStyle = '#6a3aa8'; c.strokeStyle = OUT; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x - nx, y - ny); c.lineTo(tx, ty); c.lineTo(x + nx, y + ny); c.closePath(); c.fill(); c.stroke();
-      c.fillStyle = '#b88af0'; c.beginPath(); c.moveTo(x - nx, y - ny); c.lineTo(tx, ty); c.lineTo(x, y); c.closePath(); c.fill();
+      const lit = nx * -0.62 + ny * -0.78 > 0 ? 1 : -1;                                                         // which of its two faces the sun is on
+      c.fillStyle = '#5a2e98'; c.strokeStyle = '#241040'; c.lineWidth = 1; c.beginPath(); c.moveTo(x - nx, y - ny); c.lineTo(tx, ty); c.lineTo(x + nx, y + ny); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#b88af0'; c.beginPath(); c.moveTo(x + nx * lit, y + ny * lit); c.lineTo(tx, ty); c.lineTo(x, y); c.closePath(); c.fill();
+      c.fillStyle = '#e6d4ff'; c.globalAlpha = 0.55; c.beginPath(); c.moveTo(x + nx * lit * 0.55, y + ny * lit * 0.55); c.lineTo(x + (tx - x) * 0.82, y + (ty - y) * 0.82); c.lineTo(x + nx * lit * 0.2, y + ny * lit * 0.2); c.closePath(); c.fill(); c.globalAlpha = 1;
     }
-    c.fillStyle = '#e0c8ff'; c.beginPath(); c.arc(x, y, r * 0.2, 0, TAU); c.fill();
+    for (let i = 0; i < 6; i++) {                       // lesser shards between them
+      const a = (i + 0.5) * TAU / 6 + seed, L = r * (0.34 + U.hash((seed * 100 | 0) + i + 9) * 0.2), w = r * 0.12, tx = x + Math.cos(a) * L, ty = y + Math.sin(a) * L, nx = -Math.sin(a) * w, ny = Math.cos(a) * w;
+      c.fillStyle = nx * -0.62 + ny * -0.78 > 0 ? '#9a6ae0' : '#6a3aa8'; c.beginPath(); c.moveTo(x - nx, y - ny); c.lineTo(tx, ty); c.lineTo(x + nx, y + ny); c.closePath(); c.fill(); c.stroke();
+    }
+    c.fillStyle = '#c8a6f8'; c.beginPath(); c.arc(x, y, r * 0.2, 0, TAU); c.fill(); c.fillStyle = '#f0e4ff'; c.beginPath(); c.arc(x - r * 0.05, y - r * 0.06, r * 0.11, 0, TAU); c.fill();
   }
   function canopy(g, kind, T, r, sd) {
     const hk = function (i) { return U.hash(sd * 131 + i * 17 + 3); };
@@ -15859,6 +15893,9 @@ drum() { /* the drum is part of the music now */ },
     }
     return (TLAST[lk] = sp);
   }
+  // a willow strand's colour: one of six, by which of two greens it is and how far round from the sun it hangs (kept, since a willow is painted every frame)
+  const WCOL = {};
+  function WSH(T, odd, d) { const q = d > 0.35 ? 2 : d < -0.35 ? 0 : 1, key = T + odd + q; return WCOL[key] || (WCOL[key] = sh(T, (odd ? 0.14 : 0.02) + (q - 1) * 0.11)); }
   function tree(ctx, kind, b, x, y, r, t, seed) {
     const sway = Math.sin(t * 0.9 + seed) * r * 0.035, T = b.tree;
     if (CROWN[kind]) {
@@ -15869,14 +15906,16 @@ drum() { /* the drum is part of the music now */ },
       else { ctx.fillStyle = sh(T, 0.3); ctx.strokeStyle = LEAFINK; ctx.lineWidth = 1.3; }      // (the pen is left as the old painter left it)
     } else if (kind === 'willow') {                    // (its strands bend as they sway, so a willow is always painted)
       ctx.fillStyle = sh(T, -0.2); ctx.strokeStyle = 'rgba(10,18,10,0.5)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, r * 0.94, 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = sh(T, -0.08); ctx.beginPath(); ctx.arc(x - r * 0.14, y - r * 0.17, r * 0.66, 0, TAU); ctx.fill();
       ctx.lineWidth = 2.6; ctx.lineCap = 'round';
-      for (let i = 0; i < 16; i++) { const a = i * TAU / 16 + seed, sw = Math.sin(t * 1.1 + i + seed) * r * 0.05; ctx.strokeStyle = sh(T, i % 2 ? 0.2 : 0.06); ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r * 0.2, y + Math.sin(a) * r * 0.2); ctx.quadraticCurveTo(x + Math.cos(a + 0.25) * r * 0.7 + sw, y + Math.sin(a + 0.25) * r * 0.7, x + Math.cos(a + 0.1) * r * 1.04 + sw, y + Math.sin(a + 0.1) * r * 1.04); ctx.stroke(); }
-      ctx.lineCap = 'butt'; ctx.fillStyle = sh(T, 0.26); ctx.beginPath(); ctx.arc(x - r * 0.1, y - r * 0.12, r * 0.26, 0, TAU); ctx.fill();
+      for (let i = 0; i < 16; i++) { const a = i * TAU / 16 + seed, sw = Math.sin(t * 1.1 + i + seed) * r * 0.05; ctx.strokeStyle = WSH(T, i % 2, Math.cos(a) * -0.62 + Math.sin(a) * -0.78); ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r * 0.2, y + Math.sin(a) * r * 0.2); ctx.quadraticCurveTo(x + Math.cos(a + 0.25) * r * 0.7 + sw, y + Math.sin(a + 0.25) * r * 0.7, x + Math.cos(a + 0.1) * r * 1.04 + sw, y + Math.sin(a + 0.1) * r * 1.04); ctx.stroke(); }
+      ctx.lineCap = 'butt'; ctx.fillStyle = sh(T, 0.2); ctx.beginPath(); ctx.arc(x - r * 0.1, y - r * 0.12, r * 0.26, 0, TAU); ctx.fill();
+      ctx.fillStyle = sh(T, 0.36); ctx.beginPath(); ctx.arc(x - r * 0.15, y - r * 0.18, r * 0.13, 0, TAU); ctx.fill();
     } else if (kind === 'dead' || kind === 'char') {
-      const bark = kind === 'char' ? '#161210' : '#2c2824';
+      const bark = kind === 'char' ? '#161210' : '#2c2824', lit = kind === 'char' ? '#3a2c26' : '#6a6056';
       ctx.lineCap = 'round'; ctx.strokeStyle = bark;
       for (let i = 0; i < 6; i++) {
-        bough(ctx, x, y, r, seed, i);
+        bough(ctx, x, y, r, seed, i, lit);
         if (kind === 'char') { ctx.globalAlpha = 0.5 + 0.5 * Math.sin(t * 3 + i * 1.7 + seed); spot(ctx, TIPX, TIPY, 1.6, '#ff7a20'); ctx.globalAlpha = 1; }
       }
       trunk(ctx, x, y, r, bark, kind === 'char' ? '#3a2a24' : '#5a524a');
@@ -15946,7 +15985,7 @@ drum() { /* the drum is part of the music now */ },
     const part = function (paint, k) { const bx = reach(paint, k), ox = Math.ceil(-bx.x0 * px) + PAD, oy = Math.ceil(-bx.y0 * px) + PAD; parts.push({ paint: paint, ox: ox, oy: oy, w: ox + Math.ceil(bx.x1 * px) + PAD, h: oy + Math.ceil(bx.y1 * px) + PAD, x: 0, y: 0 }); return parts.length - 1; };
     const put = function (pi, dx, dy, mx, A, B, W, F) { S.push(pi, 0, 0, 0, dx, dy, 0, 0, mx, A === undefined ? -1 : A, B || 0, W || 0, F || 0); };
     if (kind === 'dead' || kind === 'char') {
-      const char = kind === 'char', bark = char ? '#161210' : '#2c2824', heart = char ? '#3a2a24' : '#5a524a', segs = [], tips = [];
+      const char = kind === 'char', bark = char ? '#161210' : '#2c2824', lit = char ? '#3a2c26' : '#6a6056', heart = char ? '#3a2a24' : '#5a524a', segs = [], tips = [];
       for (let i = 0; i < 6; i++) { GEO.segs = segs[i] = []; reach(function (g) { bough(g, 0, 0, R, seed, i); }); tips.push(TIPX, TIPY); }
       GEO.segs = null;
       // An ember glows at the tip of each branch, and is painted before the next branch. The branches stand too far apart
@@ -15956,7 +15995,7 @@ drum() { /* the drum is part of the music now */ },
         const tx = tips[i * 2], ty = tips[i * 2 + 1]; if (Math.hypot(tx, ty) < R * 0.3 + 3.4) return LIVE;
         for (let j = i + 1; j < 6; j++) { const sg = segs[j]; for (let k = 0; k < sg.length; k += 5) if (dseg(tx, ty, sg[k], sg[k + 1], sg[k + 2], sg[k + 3]) < sg[k + 4] + 2.8) return LIVE; }
       }
-      put(part(function (g) { g.lineCap = 'round'; g.strokeStyle = bark; for (let i = 0; i < 6; i++) bough(g, 0, 0, R, seed, i); trunk(g, 0, 0, R, bark, heart); }), 0, 0, 0);
+      put(part(function (g) { g.lineCap = 'round'; g.strokeStyle = bark; for (let i = 0; i < 6; i++) bough(g, 0, 0, R, seed, i, lit); trunk(g, 0, 0, R, bark, heart); }), 0, 0, 0);
       if (char) { const ember = part(function (g) { spot(g, 0, 0, 1.6, '#ff7a20'); }); for (let i = 0; i < 6; i++) put(ember, tips[i * 2], tips[i * 2 + 1], 0, 0.5, 0.5, 3, i * 1.7 + seed); }
     } else if (kind === 'rock') {
       put(part(function (g) { stone(g, o, b, 0, 0); }, 2.5), 0, 0, 0);

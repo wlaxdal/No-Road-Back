@@ -351,23 +351,38 @@
     for (let i = 0; i < 3; i++) { const a = seed + i * 2.2; c.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); c.quadraticCurveTo(x, y + r * 0.2, x + Math.cos(a + 2.4) * r, y + Math.sin(a + 2.4) * r); }
     c.stroke();
   }
-  function bough(c, x, y, r, seed, i) {                 // one branch of a bare tree and its two twigs
+  function bough(c, x, y, r, seed, i, hi) {                 // one branch of a bare tree and its two twigs
     const a = i * TAU / 6 + seed + Math.sin(seed * 7 + i) * 0.3, L = r * (0.75 + U.hash((seed * 100 | 0) + i) * 0.35), ex = x + Math.cos(a) * L, ey = y + Math.sin(a) * L, mx = x + Math.cos(a) * L * 0.55, my = y + Math.sin(a) * L * 0.55;
     c.lineWidth = r * 0.16; c.beginPath(); c.moveTo(x, y); c.lineTo(mx, my); c.stroke();
     c.lineWidth = r * 0.09; c.beginPath(); c.moveTo(mx, my); c.lineTo(ex, ey); c.moveTo(mx, my); c.lineTo(mx + Math.cos(a + 0.8) * L * 0.36, my + Math.sin(a + 0.8) * L * 0.36); c.moveTo(mx, my); c.lineTo(mx + Math.cos(a - 0.7) * L * 0.3, my + Math.sin(a - 0.7) * L * 0.3); c.stroke();
+    if (hi) {                                           // the side of it the sun is on
+      const ox = -0.62 * r * 0.035, oy = -0.78 * r * 0.035, bark = c.strokeStyle;
+      c.strokeStyle = hi; c.lineWidth = r * 0.06; c.beginPath(); c.moveTo(x + ox + Math.cos(a) * r * 0.3, y + oy + Math.sin(a) * r * 0.3); c.lineTo(mx + ox, my + oy); c.stroke();
+      c.lineWidth = r * 0.035; c.beginPath(); c.moveTo(mx + ox * 0.7, my + oy * 0.7); c.lineTo(ex + ox * 0.7, ey + oy * 0.7); c.stroke();
+      c.strokeStyle = bark;
+    }
     TIPX = ex; TIPY = ey;
   }
   function trunk(c, x, y, r, bark, heart) {
-    c.lineCap = 'butt'; c.fillStyle = bark; c.strokeStyle = OUT; c.lineWidth = 1.2; c.beginPath(); c.arc(x, y, r * 0.3, 0, TAU); c.fill(); c.stroke();
+    const g = c.createLinearGradient(x - r * 0.3, y - r * 0.3, x + r * 0.3, y + r * 0.3); g.addColorStop(0, sh(bark, 0.3)); g.addColorStop(0.5, bark); g.addColorStop(1, sh(bark, -0.4));
+    c.lineCap = 'butt'; c.fillStyle = g; c.strokeStyle = sh(bark, -0.6); c.lineWidth = 1; c.beginPath(); c.arc(x, y, r * 0.3, 0, TAU); c.fill(); c.stroke();
     c.fillStyle = heart; c.beginPath(); c.arc(x - r * 0.06, y - r * 0.06, r * 0.17, 0, TAU); c.fill();
+    c.strokeStyle = sh(heart, -0.35); c.lineWidth = 0.6; c.beginPath(); c.arc(x - r * 0.06, y - r * 0.06, r * 0.1, 0, TAU); c.stroke();      // the rings of a broken trunk
+    c.beginPath(); c.moveTo(x - r * 0.06, y - r * 0.06); c.lineTo(x + r * 0.07, y + r * 0.05); c.stroke();                                      // and a split in it
   }
   function shards(c, x, y, r, seed) {
     for (let i = 0; i < 6; i++) {
       const a = i * TAU / 6 + seed, L = r * (0.7 + U.hash((seed * 100 | 0) + i) * 0.45), w = r * 0.2, tx = x + Math.cos(a) * L, ty = y + Math.sin(a) * L, nx = -Math.sin(a) * w, ny = Math.cos(a) * w;
-      c.fillStyle = '#6a3aa8'; c.strokeStyle = OUT; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x - nx, y - ny); c.lineTo(tx, ty); c.lineTo(x + nx, y + ny); c.closePath(); c.fill(); c.stroke();
-      c.fillStyle = '#b88af0'; c.beginPath(); c.moveTo(x - nx, y - ny); c.lineTo(tx, ty); c.lineTo(x, y); c.closePath(); c.fill();
+      const lit = nx * -0.62 + ny * -0.78 > 0 ? 1 : -1;                                                         // which of its two faces the sun is on
+      c.fillStyle = '#5a2e98'; c.strokeStyle = '#241040'; c.lineWidth = 1; c.beginPath(); c.moveTo(x - nx, y - ny); c.lineTo(tx, ty); c.lineTo(x + nx, y + ny); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#b88af0'; c.beginPath(); c.moveTo(x + nx * lit, y + ny * lit); c.lineTo(tx, ty); c.lineTo(x, y); c.closePath(); c.fill();
+      c.fillStyle = '#e6d4ff'; c.globalAlpha = 0.55; c.beginPath(); c.moveTo(x + nx * lit * 0.55, y + ny * lit * 0.55); c.lineTo(x + (tx - x) * 0.82, y + (ty - y) * 0.82); c.lineTo(x + nx * lit * 0.2, y + ny * lit * 0.2); c.closePath(); c.fill(); c.globalAlpha = 1;
     }
-    c.fillStyle = '#e0c8ff'; c.beginPath(); c.arc(x, y, r * 0.2, 0, TAU); c.fill();
+    for (let i = 0; i < 6; i++) {                       // lesser shards between them
+      const a = (i + 0.5) * TAU / 6 + seed, L = r * (0.34 + U.hash((seed * 100 | 0) + i + 9) * 0.2), w = r * 0.12, tx = x + Math.cos(a) * L, ty = y + Math.sin(a) * L, nx = -Math.sin(a) * w, ny = Math.cos(a) * w;
+      c.fillStyle = nx * -0.62 + ny * -0.78 > 0 ? '#9a6ae0' : '#6a3aa8'; c.beginPath(); c.moveTo(x - nx, y - ny); c.lineTo(tx, ty); c.lineTo(x + nx, y + ny); c.closePath(); c.fill(); c.stroke();
+    }
+    c.fillStyle = '#c8a6f8'; c.beginPath(); c.arc(x, y, r * 0.2, 0, TAU); c.fill(); c.fillStyle = '#f0e4ff'; c.beginPath(); c.arc(x - r * 0.05, y - r * 0.06, r * 0.11, 0, TAU); c.fill();
   }
   function canopy(g, kind, T, r, sd) {
     const hk = function (i) { return U.hash(sd * 131 + i * 17 + 3); };
@@ -424,6 +439,9 @@
     }
     return (TLAST[lk] = sp);
   }
+  // a willow strand's colour: one of six, by which of two greens it is and how far round from the sun it hangs (kept, since a willow is painted every frame)
+  const WCOL = {};
+  function WSH(T, odd, d) { const q = d > 0.35 ? 2 : d < -0.35 ? 0 : 1, key = T + odd + q; return WCOL[key] || (WCOL[key] = sh(T, (odd ? 0.14 : 0.02) + (q - 1) * 0.11)); }
   function tree(ctx, kind, b, x, y, r, t, seed) {
     const sway = Math.sin(t * 0.9 + seed) * r * 0.035, T = b.tree;
     if (CROWN[kind]) {
@@ -434,14 +452,16 @@
       else { ctx.fillStyle = sh(T, 0.3); ctx.strokeStyle = LEAFINK; ctx.lineWidth = 1.3; }      // (the pen is left as the old painter left it)
     } else if (kind === 'willow') {                    // (its strands bend as they sway, so a willow is always painted)
       ctx.fillStyle = sh(T, -0.2); ctx.strokeStyle = 'rgba(10,18,10,0.5)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, r * 0.94, 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = sh(T, -0.08); ctx.beginPath(); ctx.arc(x - r * 0.14, y - r * 0.17, r * 0.66, 0, TAU); ctx.fill();
       ctx.lineWidth = 2.6; ctx.lineCap = 'round';
-      for (let i = 0; i < 16; i++) { const a = i * TAU / 16 + seed, sw = Math.sin(t * 1.1 + i + seed) * r * 0.05; ctx.strokeStyle = sh(T, i % 2 ? 0.2 : 0.06); ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r * 0.2, y + Math.sin(a) * r * 0.2); ctx.quadraticCurveTo(x + Math.cos(a + 0.25) * r * 0.7 + sw, y + Math.sin(a + 0.25) * r * 0.7, x + Math.cos(a + 0.1) * r * 1.04 + sw, y + Math.sin(a + 0.1) * r * 1.04); ctx.stroke(); }
-      ctx.lineCap = 'butt'; ctx.fillStyle = sh(T, 0.26); ctx.beginPath(); ctx.arc(x - r * 0.1, y - r * 0.12, r * 0.26, 0, TAU); ctx.fill();
+      for (let i = 0; i < 16; i++) { const a = i * TAU / 16 + seed, sw = Math.sin(t * 1.1 + i + seed) * r * 0.05; ctx.strokeStyle = WSH(T, i % 2, Math.cos(a) * -0.62 + Math.sin(a) * -0.78); ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r * 0.2, y + Math.sin(a) * r * 0.2); ctx.quadraticCurveTo(x + Math.cos(a + 0.25) * r * 0.7 + sw, y + Math.sin(a + 0.25) * r * 0.7, x + Math.cos(a + 0.1) * r * 1.04 + sw, y + Math.sin(a + 0.1) * r * 1.04); ctx.stroke(); }
+      ctx.lineCap = 'butt'; ctx.fillStyle = sh(T, 0.2); ctx.beginPath(); ctx.arc(x - r * 0.1, y - r * 0.12, r * 0.26, 0, TAU); ctx.fill();
+      ctx.fillStyle = sh(T, 0.36); ctx.beginPath(); ctx.arc(x - r * 0.15, y - r * 0.18, r * 0.13, 0, TAU); ctx.fill();
     } else if (kind === 'dead' || kind === 'char') {
-      const bark = kind === 'char' ? '#161210' : '#2c2824';
+      const bark = kind === 'char' ? '#161210' : '#2c2824', lit = kind === 'char' ? '#3a2c26' : '#6a6056';
       ctx.lineCap = 'round'; ctx.strokeStyle = bark;
       for (let i = 0; i < 6; i++) {
-        bough(ctx, x, y, r, seed, i);
+        bough(ctx, x, y, r, seed, i, lit);
         if (kind === 'char') { ctx.globalAlpha = 0.5 + 0.5 * Math.sin(t * 3 + i * 1.7 + seed); spot(ctx, TIPX, TIPY, 1.6, '#ff7a20'); ctx.globalAlpha = 1; }
       }
       trunk(ctx, x, y, r, bark, kind === 'char' ? '#3a2a24' : '#5a524a');
@@ -511,7 +531,7 @@
     const part = function (paint, k) { const bx = reach(paint, k), ox = Math.ceil(-bx.x0 * px) + PAD, oy = Math.ceil(-bx.y0 * px) + PAD; parts.push({ paint: paint, ox: ox, oy: oy, w: ox + Math.ceil(bx.x1 * px) + PAD, h: oy + Math.ceil(bx.y1 * px) + PAD, x: 0, y: 0 }); return parts.length - 1; };
     const put = function (pi, dx, dy, mx, A, B, W, F) { S.push(pi, 0, 0, 0, dx, dy, 0, 0, mx, A === undefined ? -1 : A, B || 0, W || 0, F || 0); };
     if (kind === 'dead' || kind === 'char') {
-      const char = kind === 'char', bark = char ? '#161210' : '#2c2824', heart = char ? '#3a2a24' : '#5a524a', segs = [], tips = [];
+      const char = kind === 'char', bark = char ? '#161210' : '#2c2824', lit = char ? '#3a2c26' : '#6a6056', heart = char ? '#3a2a24' : '#5a524a', segs = [], tips = [];
       for (let i = 0; i < 6; i++) { GEO.segs = segs[i] = []; reach(function (g) { bough(g, 0, 0, R, seed, i); }); tips.push(TIPX, TIPY); }
       GEO.segs = null;
       // An ember glows at the tip of each branch, and is painted before the next branch. The branches stand too far apart
@@ -521,7 +541,7 @@
         const tx = tips[i * 2], ty = tips[i * 2 + 1]; if (Math.hypot(tx, ty) < R * 0.3 + 3.4) return LIVE;
         for (let j = i + 1; j < 6; j++) { const sg = segs[j]; for (let k = 0; k < sg.length; k += 5) if (dseg(tx, ty, sg[k], sg[k + 1], sg[k + 2], sg[k + 3]) < sg[k + 4] + 2.8) return LIVE; }
       }
-      put(part(function (g) { g.lineCap = 'round'; g.strokeStyle = bark; for (let i = 0; i < 6; i++) bough(g, 0, 0, R, seed, i); trunk(g, 0, 0, R, bark, heart); }), 0, 0, 0);
+      put(part(function (g) { g.lineCap = 'round'; g.strokeStyle = bark; for (let i = 0; i < 6; i++) bough(g, 0, 0, R, seed, i, lit); trunk(g, 0, 0, R, bark, heart); }), 0, 0, 0);
       if (char) { const ember = part(function (g) { spot(g, 0, 0, 1.6, '#ff7a20'); }); for (let i = 0; i < 6; i++) put(ember, tips[i * 2], tips[i * 2 + 1], 0, 0.5, 0.5, 3, i * 1.7 + seed); }
     } else if (kind === 'rock') {
       put(part(function (g) { stone(g, o, b, 0, 0); }, 2.5), 0, 0, 0);
