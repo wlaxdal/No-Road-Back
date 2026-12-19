@@ -5619,8 +5619,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     if (a === 'eat') {
       b.hp = (b.hp || 0) + 0.03; this.refreshRelics(); this.healUp();
       this.sim.emit({ t: 'stopfx', k: 'eat' });
-    } else if (a === 'drill') {                       // attack speed, for good
-      b.as = (b.as || 0) + 0.03; this.refreshRelics();
+    } else if (a === 'drill') {                       // attack damage, for good (attack speed until 2026-12-18: user)
+      b.dmg = (b.dmg || 0) + 0.03; this.refreshRelics();
       this.sim.emit({ t: 'stopfx', k: 'drill' });
     } else if (a === 'meditate') {                    // spell power, for good (user, 2026-12-18: no longer shorter ability cooldowns)
       b.ap = (b.ap || 0) + 0.03; this.refreshRelics();
@@ -6560,7 +6560,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
           const sc = this.avgScar();
           const grave = run.roster.some(u => u.scar >= 0.3);
           const bl = run.bless || {};
-          g.campAction(p, sc > 0.12 || grave ? 'eat' : (bl.as || 0) <= (bl.ap || 0) ? 'drill' : 'meditate');
+          g.campAction(p, sc > 0.12 || grave ? 'eat' : (bl.dmg || 0) <= (bl.ap || 0) ? 'drill' : 'meditate');
           break;
         }
         case 'event': this.event(p); this.shop(p); break;
@@ -10761,8 +10761,19 @@ drum() { /* the drum is part of the music now */ },
       breathe: Math.sin(t * 2.2 + id) * 0.25, look: 0, loaded: false, noGear: !!u.noGear,
     };
     if (!going && !down && !ready && atk < 0 && cast <= 0) S.look = Math.sin(t * 0.8 + id * 2.3) * Math.sin(t * 0.31 + id) * 0.55;
+    // a soldier of yours with nobody to fight while the battle is still on (the next of them not yet come up) does not stand
+    // like a post: they watch for them, turning to look about, sway on their feet, and now and then shift their footing.
+    // Each keeps their own time, and every part of it is a smooth wave, so nothing jumps.
+    let turn = 0;
+    if (!going && !down && !ready && atk < 0 && cast <= 0 && !plain && u.team === 0 && sim && sim.combat && !(u.stun > 0)) {
+      const c = (t * 0.3 + id * 0.377) % 1, sh = c < 0.24 ? Math.sin(c / 0.24 * Math.PI) : 0, st = t * 8.4 + id * 1.7;      // sh: the moment they shift their feet
+      S.walk = Math.sin(st) * 0.55 * sh; S.bounce = Math.abs(Math.cos(st)) * 0.5 * sh;
+      S.look = Math.sin(t * 1.25 + id * 2.3) * 0.5 + Math.sin(t * 0.47 + id) * 0.3;
+      turn = Math.sin(t * 0.62 + id * 1.9) * 0.26 + Math.sin(t * 1.7 + id * 0.7) * 0.07;
+      const rr = Math.min(1.6, r / 10); x += Math.sin(t * 1.05 + id * 1.3) * 1.5 * rr; y += Math.cos(t * 0.8 + id * 2.1) * 0.9 * rr;
+    }
 
-    const face = down ? (u.cface != null ? u.cface : 0.6 + (id % 7) * 0.8) : u.face;
+    const face = down ? (u.cface != null ? u.cface : 0.6 + (id % 7) * 0.8) : u.face + turn;
     const rec = fl ? 3 : 0, s0 = r / 10 * (k.fit || 1), s = s0 * (1 + (u.flying ? 0 : S.bounce * 0.035));
 
     // ---- on the ground: shadow and the ring that marks a soldier of yours
@@ -10779,7 +10790,7 @@ drum() { /* the drum is part of the music now */ },
     }
     SV(ctx);
     ctx.translate(x - Math.cos(face) * rec * s, y - Math.sin(face) * rec * s);
-    lfig(u, face);
+    lfig(u, face - turn);      // (the light keeps to where they stand: a look about is too small a turn to change it)
     RT(ctx, face + (fl ? ((id & 1) ? 0.22 : -0.22) : 0)); ctx.scale(s, s);
     ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = OUT; ctx.lineWidth = PW;
     TN = down ? 2 : fl ? 1 : 0;
@@ -12271,7 +12282,6 @@ drum() { /* the drum is part of the music now */ },
       line([13.4, 48.2, 50.6, 48.2], 'rgba(255,250,235,0.5)', 0.7); line([8.4, 54.2, 55.6, 54.2], 'rgba(255,250,235,0.5)', 0.7); [22, 32, 42].forEach(function (x) { line([x, 49, x, 53], 'rgba(110,100,80,0.5)', 0.7); }); [16, 27, 37, 48].forEach(function (x) { line([x, 55, x, 58.4], 'rgba(110,100,80,0.5)', 0.7); });
     },
     camp: function () {
-      glow(32, 36, 28, 'rgba(255,150,50,0.6)');
       [[9, 57.4, 4.2], [18.4, 59.6, 3.8], [45.6, 59.6, 3.8], [55, 57.4, 4.2], [32, 60.4, 3.6]].forEach(function (s) { oval(s[0], s[1], s[2], s[2] * 0.7, grad(s[0] - s[2], s[1] - s[2], s[0] + s[2], s[1] + s[2], '#a8a49c', '#4a4640'), INK, 1.3); oval(s[0] - s[2] * 0.3, s[1] - s[2] * 0.26, s[2] * 0.36, s[2] * 0.16, 'rgba(255,255,255,0.4)', null); });
       line([12, 54, 50, 44], INK, 8); line([12, 54, 50, 44], '#7a4a28', 5); line([13, 52.6, 49, 43.2], 'rgba(255,214,150,0.4)', 0.9); line([52, 54, 14, 44], INK, 8); line([52, 54, 14, 44], '#8a5a30', 5); line([51, 52.6, 15, 43.2], 'rgba(255,214,150,0.4)', 0.9);
       [[12, 54], [52, 54]].forEach(function (e) { circ(e[0], e[1], 2.9, '#d0a068', INK, 1.1); circ(e[0], e[1], 1.5, null, '#8a5a30', 0.7); circ(e[0], e[1], 0.5, '#6a4020', null); });
@@ -12325,6 +12335,8 @@ drum() { /* the drum is part of the music now */ },
     if (typeof document === 'undefined') return '';
     const cv = document.createElement('canvas'), q = 2; cv.width = cv.height = px * q;
     c = cv.getContext('2d'); c.scale(px * q / 64, px * q / 64); c.lineJoin = 'round'; c.lineCap = 'round';
+    // the fire's light is laid under the picture, not painted into it: lit and shadowed with the rest it stood as a dark box
+    if (type === 'camp') { const gr = c.createRadialGradient(32, 40, 2, 32, 40, 23); gr.addColorStop(0, 'rgba(255,160,60,0.42)'); gr.addColorStop(0.5, 'rgba(255,150,50,0.16)'); gr.addColorStop(1, 'rgba(255,150,50,0)'); c.fillStyle = gr; c.fillRect(8, 16, 48, 48); }
     try { setDown(px * q, SART[type] || SART.unknown); } finally { c = null; }
     return (scache[key] = cv.toDataURL());
   }
@@ -15857,6 +15869,15 @@ drum() { /* the drum is part of the music now */ },
     c.globalAlpha = ga;
   }
   G.shade = softSh;
+  // a cloud's shadow: a dozen soft lumps run together, no two clouds alike, with no edge to it anywhere. Painted once and kept.
+  function cloudPic() {
+    if (typeof document === 'undefined') return null;
+    const w = 248, h = 160, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
+    const lump = function (x, y, r, a) { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(10,20,10,' + a + ')'); gr.addColorStop(0.45, 'rgba(10,20,10,' + (a * 0.6).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(10,20,10,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
+    lump(w * 0.46, h * 0.5, 54, 0.7); lump(w * 0.62, h * 0.56, 46, 0.6);
+    for (let i = 0; i < 11; i++) { const a = Math.random() * TAU, d = 0.25 + Math.random() * 0.75, r = 20 + Math.random() * 26; lump(w * 0.52 + Math.cos(a) * d * (w * 0.5 - r - 6), h * 0.52 + Math.sin(a) * d * (h * 0.5 - r - 4), r, 0.3 + Math.random() * 0.3); }
+    return cv;
+  }
   function blob(c, x, y, rx, ry, col, rot) { if (col.charCodeAt(0) === 114 && col.indexOf('rgba(0,0,0,0.2') === 0) { softSh(c, x, y, rx, ry, 0.36, rot); return; } c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, rot || 0, 0, TAU); c.fill(); }
   function shadow(c, x, y, rx, ry) { blob(c, x + rx * 0.25, y + ry * 0.4, rx * 1.05, ry * 0.9, 'rgba(0,0,0,0.2)'); }
   // ---------------- a rock: a dark foot, a lit top, a crack ----------------
@@ -16447,7 +16468,9 @@ drum() { /* the drum is part of the music now */ },
     ctx.fillStyle = L.tint; ctx.fillRect(0, 0, W, H);
 
     // cloud shadows sliding over the land
-    for (const c of S.clouds) { c.x += 11 * dt; c.y += 4 * dt + ds; if (c.x - c.rx > W) c.x = -c.rx; if (c.y - c.ry > H) { c.y = -c.ry; c.x = Math.random() * W; } ctx.fillStyle = kind === 'clouds' ? 'rgba(10,20,10,0.085)' : 'rgba(10,20,10,0.055)'; ctx.beginPath(); ctx.ellipse(c.x, c.y, c.rx, c.ry, 0.3, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(c.x + c.rx * 0.5, c.y + c.ry * 0.3, c.rx * 0.6, c.ry * 0.7, 0.1, 0, TAU); ctx.fill(); }
+    for (const c of S.clouds) { c.x += 11 * dt; c.y += 4 * dt + ds; if (c.x - c.rx > W) c.x = -c.rx; if (c.y - c.ry > H) { c.y = -c.ry; c.x = Math.random() * W; } if (c.img === undefined) c.img = cloudPic(); const ca = kind === 'clouds' ? 0.115 : 0.075;
+      if (c.img) { ctx.globalAlpha = ca; ctx.drawImage(c.img, c.x - c.rx * 1.45, c.y - c.ry * 1.6, c.rx * 3.1, c.ry * 3.2); ctx.globalAlpha = 1; }
+      else { ctx.fillStyle = 'rgba(10,20,10,' + (ca * 0.74).toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(c.x, c.y, c.rx, c.ry, 0.3, 0, TAU); ctx.fill(); } }
     if (kind === 'rain' || kind === 'storm') { ctx.fillStyle = 'rgba(20,30,50,0.14)'; ctx.fillRect(0, 0, W, H); }
     // shafts of light through the canopy
     if (kind === 'shafts') for (let i = 0; i < 4; i++) { const x0 = ((i * 260 + t * 6) % (W + 300)) - 150, a = 0.035 + 0.03 * Math.sin(t * 0.5 + i * 1.7); ctx.fillStyle = 'rgba(190,255,205,' + a.toFixed(3) + ')'; ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x0 + 70 + i * 14, 0); ctx.lineTo(x0 - 110 + i * 14, H); ctx.lineTo(x0 - 200, H); ctx.closePath(); ctx.fill(); }
@@ -21563,11 +21586,11 @@ drum() { /* the drum is part of the music now */ },
         if (!p.used) {
           okind = 'camp';
           const camp = function (k, pic, name, text, snd) {
-            opts += fb('camp' + k, 'act', act(pic, name, fx({ eat: '+3% max health, all soldiers, permanent', drill: '+3% attack speed, all soldiers, permanent', meditate: '+3% spell power, all soldiers, permanent' }[k])), { pop: '<h4>' + name + '</h4><p>' + text + '</p>', go: name.toLowerCase(), one: 1,
+            opts += fb('camp' + k, 'act', act(pic, name, fx({ eat: '+3% max health, all soldiers, permanent', drill: '+3% attack damage, all soldiers, permanent', meditate: '+3% spell power, all soldiers, permanent' }[k])), { pop: '<h4>' + name + '</h4><p>' + text + '</p>', go: name.toLowerCase(), one: 1,
               act: function (el) { const from = medal(el, true); if (self.did(g.campAction(p, k), snd)) self.flyFx(from, 'bless:all', pic); } });      // a drill is for good: into the blessings
           };
           camp('eat', 'heart', 'Eat', 'A hot meal and a long sleep.', 'st_eat');
-          camp('drill', 'bolt', 'Drill', 'Drill until the arms ache.', 'st_drill');
+          camp('drill', 'swords', 'Drill', 'Drill until the arms ache.', 'st_drill');
           camp('meditate', 'spark', 'Meditate', 'Still the mind by the embers.', 'st_meditate');
         }
       } else if (p.type === 'healer') {

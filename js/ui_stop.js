@@ -579,11 +579,11 @@
         if (!p.used) {
           okind = 'camp';
           const camp = function (k, pic, name, text, snd) {
-            opts += fb('camp' + k, 'act', act(pic, name, fx({ eat: '+3% max health, all soldiers, permanent', drill: '+3% attack speed, all soldiers, permanent', meditate: '+3% spell power, all soldiers, permanent' }[k])), { pop: '<h4>' + name + '</h4><p>' + text + '</p>', go: name.toLowerCase(), one: 1,
+            opts += fb('camp' + k, 'act', act(pic, name, fx({ eat: '+3% max health, all soldiers, permanent', drill: '+3% attack damage, all soldiers, permanent', meditate: '+3% spell power, all soldiers, permanent' }[k])), { pop: '<h4>' + name + '</h4><p>' + text + '</p>', go: name.toLowerCase(), one: 1,
               act: function (el) { const from = medal(el, true); if (self.did(g.campAction(p, k), snd)) self.flyFx(from, 'bless:all', pic); } });      // a drill is for good: into the blessings
           };
           camp('eat', 'heart', 'Eat', 'A hot meal and a long sleep.', 'st_eat');
-          camp('drill', 'bolt', 'Drill', 'Drill until the arms ache.', 'st_drill');
+          camp('drill', 'swords', 'Drill', 'Drill until the arms ache.', 'st_drill');
           camp('meditate', 'spark', 'Meditate', 'Still the mind by the embers.', 'st_meditate');
         }
       } else if (p.type === 'healer') {

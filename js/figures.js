@@ -1936,8 +1936,19 @@
       breathe: Math.sin(t * 2.2 + id) * 0.25, look: 0, loaded: false, noGear: !!u.noGear,
     };
     if (!going && !down && !ready && atk < 0 && cast <= 0) S.look = Math.sin(t * 0.8 + id * 2.3) * Math.sin(t * 0.31 + id) * 0.55;
+    // a soldier of yours with nobody to fight while the battle is still on (the next of them not yet come up) does not stand
+    // like a post: they watch for them, turning to look about, sway on their feet, and now and then shift their footing.
+    // Each keeps their own time, and every part of it is a smooth wave, so nothing jumps.
+    let turn = 0;
+    if (!going && !down && !ready && atk < 0 && cast <= 0 && !plain && u.team === 0 && sim && sim.combat && !(u.stun > 0)) {
+      const c = (t * 0.3 + id * 0.377) % 1, sh = c < 0.24 ? Math.sin(c / 0.24 * Math.PI) : 0, st = t * 8.4 + id * 1.7;      // sh: the moment they shift their feet
+      S.walk = Math.sin(st) * 0.55 * sh; S.bounce = Math.abs(Math.cos(st)) * 0.5 * sh;
+      S.look = Math.sin(t * 1.25 + id * 2.3) * 0.5 + Math.sin(t * 0.47 + id) * 0.3;
+      turn = Math.sin(t * 0.62 + id * 1.9) * 0.26 + Math.sin(t * 1.7 + id * 0.7) * 0.07;
+      const rr = Math.min(1.6, r / 10); x += Math.sin(t * 1.05 + id * 1.3) * 1.5 * rr; y += Math.cos(t * 0.8 + id * 2.1) * 0.9 * rr;
+    }
 
-    const face = down ? (u.cface != null ? u.cface : 0.6 + (id % 7) * 0.8) : u.face;
+    const face = down ? (u.cface != null ? u.cface : 0.6 + (id % 7) * 0.8) : u.face + turn;
     const rec = fl ? 3 : 0, s0 = r / 10 * (k.fit || 1), s = s0 * (1 + (u.flying ? 0 : S.bounce * 0.035));
 
     // ---- on the ground: shadow and the ring that marks a soldier of yours
@@ -1954,7 +1965,7 @@
     }
     SV(ctx);
     ctx.translate(x - Math.cos(face) * rec * s, y - Math.sin(face) * rec * s);
-    lfig(u, face);
+    lfig(u, face - turn);      // (the light keeps to where they stand: a look about is too small a turn to change it)
     RT(ctx, face + (fl ? ((id & 1) ? 0.22 : -0.22) : 0)); ctx.scale(s, s);
     ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = OUT; ctx.lineWidth = PW;
     TN = down ? 2 : fl ? 1 : 0;

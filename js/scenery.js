@@ -60,6 +60,15 @@
     c.globalAlpha = ga;
   }
   G.shade = softSh;
+  // a cloud's shadow: a dozen soft lumps run together, no two clouds alike, with no edge to it anywhere. Painted once and kept.
+  function cloudPic() {
+    if (typeof document === 'undefined') return null;
+    const w = 248, h = 160, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
+    const lump = function (x, y, r, a) { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(10,20,10,' + a + ')'); gr.addColorStop(0.45, 'rgba(10,20,10,' + (a * 0.6).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(10,20,10,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
+    lump(w * 0.46, h * 0.5, 54, 0.7); lump(w * 0.62, h * 0.56, 46, 0.6);
+    for (let i = 0; i < 11; i++) { const a = Math.random() * TAU, d = 0.25 + Math.random() * 0.75, r = 20 + Math.random() * 26; lump(w * 0.52 + Math.cos(a) * d * (w * 0.5 - r - 6), h * 0.52 + Math.sin(a) * d * (h * 0.5 - r - 4), r, 0.3 + Math.random() * 0.3); }
+    return cv;
+  }
   function blob(c, x, y, rx, ry, col, rot) { if (col.charCodeAt(0) === 114 && col.indexOf('rgba(0,0,0,0.2') === 0) { softSh(c, x, y, rx, ry, 0.36, rot); return; } c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, rot || 0, 0, TAU); c.fill(); }
   function shadow(c, x, y, rx, ry) { blob(c, x + rx * 0.25, y + ry * 0.4, rx * 1.05, ry * 0.9, 'rgba(0,0,0,0.2)'); }
   // ---------------- a rock: a dark foot, a lit top, a crack ----------------
@@ -650,7 +659,9 @@
     ctx.fillStyle = L.tint; ctx.fillRect(0, 0, W, H);
 
     // cloud shadows sliding over the land
-    for (const c of S.clouds) { c.x += 11 * dt; c.y += 4 * dt + ds; if (c.x - c.rx > W) c.x = -c.rx; if (c.y - c.ry > H) { c.y = -c.ry; c.x = Math.random() * W; } ctx.fillStyle = kind === 'clouds' ? 'rgba(10,20,10,0.085)' : 'rgba(10,20,10,0.055)'; ctx.beginPath(); ctx.ellipse(c.x, c.y, c.rx, c.ry, 0.3, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(c.x + c.rx * 0.5, c.y + c.ry * 0.3, c.rx * 0.6, c.ry * 0.7, 0.1, 0, TAU); ctx.fill(); }
+    for (const c of S.clouds) { c.x += 11 * dt; c.y += 4 * dt + ds; if (c.x - c.rx > W) c.x = -c.rx; if (c.y - c.ry > H) { c.y = -c.ry; c.x = Math.random() * W; } if (c.img === undefined) c.img = cloudPic(); const ca = kind === 'clouds' ? 0.115 : 0.075;
+      if (c.img) { ctx.globalAlpha = ca; ctx.drawImage(c.img, c.x - c.rx * 1.45, c.y - c.ry * 1.6, c.rx * 3.1, c.ry * 3.2); ctx.globalAlpha = 1; }
+      else { ctx.fillStyle = 'rgba(10,20,10,' + (ca * 0.74).toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(c.x, c.y, c.rx, c.ry, 0.3, 0, TAU); ctx.fill(); } }
     if (kind === 'rain' || kind === 'storm') { ctx.fillStyle = 'rgba(20,30,50,0.14)'; ctx.fillRect(0, 0, W, H); }
     // shafts of light through the canopy
     if (kind === 'shafts') for (let i = 0; i < 4; i++) { const x0 = ((i * 260 + t * 6) % (W + 300)) - 150, a = 0.035 + 0.03 * Math.sin(t * 0.5 + i * 1.7); ctx.fillStyle = 'rgba(190,255,205,' + a.toFixed(3) + ')'; ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x0 + 70 + i * 14, 0); ctx.lineTo(x0 - 110 + i * 14, H); ctx.lineTo(x0 - 200, H); ctx.closePath(); ctx.fill(); }

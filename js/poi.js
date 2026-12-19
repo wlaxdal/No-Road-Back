@@ -521,8 +521,8 @@
     if (a === 'eat') {
       b.hp = (b.hp || 0) + 0.03; this.refreshRelics(); this.healUp();
       this.sim.emit({ t: 'stopfx', k: 'eat' });
-    } else if (a === 'drill') {                       // attack speed, for good
-      b.as = (b.as || 0) + 0.03; this.refreshRelics();
+    } else if (a === 'drill') {                       // attack damage, for good (attack speed until 2026-12-18: user)
+      b.dmg = (b.dmg || 0) + 0.03; this.refreshRelics();
       this.sim.emit({ t: 'stopfx', k: 'drill' });
     } else if (a === 'meditate') {                    // spell power, for good (user, 2026-12-18: no longer shorter ability cooldowns)
       b.ap = (b.ap || 0) + 0.03; this.refreshRelics();

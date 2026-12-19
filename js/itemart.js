@@ -1279,7 +1279,6 @@
       line([13.4, 48.2, 50.6, 48.2], 'rgba(255,250,235,0.5)', 0.7); line([8.4, 54.2, 55.6, 54.2], 'rgba(255,250,235,0.5)', 0.7); [22, 32, 42].forEach(function (x) { line([x, 49, x, 53], 'rgba(110,100,80,0.5)', 0.7); }); [16, 27, 37, 48].forEach(function (x) { line([x, 55, x, 58.4], 'rgba(110,100,80,0.5)', 0.7); });
     },
     camp: function () {
-      glow(32, 36, 28, 'rgba(255,150,50,0.6)');
       [[9, 57.4, 4.2], [18.4, 59.6, 3.8], [45.6, 59.6, 3.8], [55, 57.4, 4.2], [32, 60.4, 3.6]].forEach(function (s) { oval(s[0], s[1], s[2], s[2] * 0.7, grad(s[0] - s[2], s[1] - s[2], s[0] + s[2], s[1] + s[2], '#a8a49c', '#4a4640'), INK, 1.3); oval(s[0] - s[2] * 0.3, s[1] - s[2] * 0.26, s[2] * 0.36, s[2] * 0.16, 'rgba(255,255,255,0.4)', null); });
       line([12, 54, 50, 44], INK, 8); line([12, 54, 50, 44], '#7a4a28', 5); line([13, 52.6, 49, 43.2], 'rgba(255,214,150,0.4)', 0.9); line([52, 54, 14, 44], INK, 8); line([52, 54, 14, 44], '#8a5a30', 5); line([51, 52.6, 15, 43.2], 'rgba(255,214,150,0.4)', 0.9);
       [[12, 54], [52, 54]].forEach(function (e) { circ(e[0], e[1], 2.9, '#d0a068', INK, 1.1); circ(e[0], e[1], 1.5, null, '#8a5a30', 0.7); circ(e[0], e[1], 0.5, '#6a4020', null); });
@@ -1333,6 +1332,8 @@
     if (typeof document === 'undefined') return '';
     const cv = document.createElement('canvas'), q = 2; cv.width = cv.height = px * q;
     c = cv.getContext('2d'); c.scale(px * q / 64, px * q / 64); c.lineJoin = 'round'; c.lineCap = 'round';
+    // the fire's light is laid under the picture, not painted into it: lit and shadowed with the rest it stood as a dark box
+    if (type === 'camp') { const gr = c.createRadialGradient(32, 40, 2, 32, 40, 23); gr.addColorStop(0, 'rgba(255,160,60,0.42)'); gr.addColorStop(0.5, 'rgba(255,150,50,0.16)'); gr.addColorStop(1, 'rgba(255,150,50,0)'); c.fillStyle = gr; c.fillRect(8, 16, 48, 48); }
     try { setDown(px * q, SART[type] || SART.unknown); } finally { c = null; }
     return (scache[key] = cv.toDataURL());
   }
