@@ -1061,6 +1061,19 @@
     const c = q.filter(function (t) { return t.id === CHAMP_FIGHT; }), o = q.filter(function (t) { return t.id !== CHAMP_FIGHT; });
     return champ ? (c.length ? c : q) : (o.length ? o : q);
   }
+  // a land's next tune: one not yet heard there, and once all have been, the one heard longest ago, so that none comes
+  // round again until the others have had their turn (at a long stop the first came back after one other; user, 2026-12-19)
+  function landTrack(M, land, not) {
+    const p = pool(land), h = M.hist[land] || (M.hist[land] = []);      // h: the tunes heard, the latest last
+    const heard = function (t) { const i = h.indexOf(t.id); if (i >= 0) h.splice(i, 1); h.push(t.id); };
+    if (not && h.indexOf(not.id) < 0) heard(not);
+    const unheard = p.filter(function (t) { return t !== not && h.indexOf(t.id) < 0; });
+    let t = unheard.length ? unheard[Math.floor(Math.random() * unheard.length)] : null;
+    if (!t) for (const id of h) { t = p.find(function (x) { return x.id === id && x !== not; }); if (t) break; }
+    if (!t) t = p[0];
+    if (t) heard(t);
+    return t;
+  }
   function pickTrack(scn, not, champ) { const p = pool(scn, champ); if (p.length < 2) return p[0]; let t; do { t = p[Math.floor(Math.random() * p.length)]; } while (t === not); return t; }
 
   // ---------------- the band itself ----------------
@@ -1074,7 +1087,7 @@
     const cv = c.createConvolver(); cv.buffer = b; return cv;
   }
   function band(A, c) {
-    const M = { c: c, decks: [], cur: null, want: '', saved: {}, land: null, biome: 'greenwood' };
+    const M = { c: c, decks: [], cur: null, want: '', saved: {}, hist: {}, land: null, biome: 'greenwood' };
     M.rev = hall(c); const rg = c.createGain(); rg.gain.value = 0.55; M.rev.connect(rg); rg.connect(A.bus.music);
     for (let i = 0; i < 2; i++) {
       const d = { dry: c.createGain(), wet: c.createGain(), ch: {} };
@@ -1101,9 +1114,9 @@
         // its next. (It went back to where the march had left the last one, so a stop made near a tune's end played its
         // last few bars over and over; seen 2026-12-17 with Spinner's Round.)
         const past = o.after || (sv && !o.held && sv.bar >= sv.tr.len ? sv.tr : null);      // (or the march had just reached its end)
-        if (past) { tr = pickTrack(land, past); delete M.saved[M.biome]; o.bar = 0; M.land = tr; }
+        if (past) { tr = landTrack(M, land, past); delete M.saved[M.biome]; o.bar = 0; M.land = tr; }
         else {
-          tr = sv ? sv.tr : M.land && M.land.scn === M.biome ? M.land : pickTrack(land);
+          tr = sv ? sv.tr : M.land && M.land.scn === M.biome ? M.land : landTrack(M, land);
           if (sv && !o.held) o.bar = sv.bar;      // where the land's tune is now, not where this scene last left off with it
         }
       }
@@ -1328,7 +1341,7 @@
       else {
         const sv = M.saved[scn], fresh = old && old.done && old.scn === scn;
         if (sv && !fresh && (RESUME[scn] || ISLAND[scn]) && pool(scn).indexOf(sv.src) >= 0 && now - sv.left < 300 && sv.bar < sv.tr.len) P = start(M, sv.src, scn, deck, at, { bar: sv.bar }, now);
-        else P = start(M, pickTrack(scn, fresh ? old.src : sv && sv.src, champ), scn, deck, at, fresh && old.src.follow === 'land' ? { after: old.tr } : {}, now);
+        else P = start(M, ISLAND[scn] ? landTrack(M, scn, fresh ? old.src : sv && sv.src) : pickTrack(scn, fresh ? old.src : sv && sv.src, champ), scn, deck, at, fresh && old.src.follow === 'land' ? { after: old.tr } : {}, now);
         P.champ = champ;
       }
       if (war && !wasWar && !held) stinger(this, M, P, now);

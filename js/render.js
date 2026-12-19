@@ -477,7 +477,6 @@
       }
       const player = u.team === 0, charmed = u.charmT > 0;
       let col = d.color;
-      if (u.flash > 0) col = '#ffffff';
       const face = u.face, fx = Math.cos(face), fy = Math.sin(face);
       const atk = u.anim > 0 ? Math.sin(Math.max(0, 1 - u.anim / 0.34) * Math.PI) : 0;
       const bob = u.moving ? Math.sin(this.time * 11 + u.id * 1.7) * 0.9 : 0;      // a soldier at their post stands still: the march is smooth

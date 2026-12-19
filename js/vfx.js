@@ -370,6 +370,22 @@
     }
   }
 
+  // ---------------- blood, slime and ichor ----------------
+  // what runs in a thing's veins, by what it is: [colour, how much of it]. Stone, iron and storm have none.
+  const GORE = { construct: null, storm: null, fungus: ['#7fae34', 1.5], spider: ['#93b83e', 1.3], void: ['#6a3fc8', 1], undead: ['#3a2c36', 0.7], demon: ['#8a1c0a', 1.1], troll: ['#4e8a3a', 1.2] };
+  const RED = ['#8e1212', 1];
+  G.goreOf = function (tags) { if (tags) for (let i = 0; i < tags.length; i++) if (tags[i] in GORE) return GORE[tags[i]]; return RED; };
+  // a spatter left on the ground: a few round blots run together, r across
+  function splat(x, y, r, gc, life) {
+    const b = []; for (let i = 0, n = 3 + (r > 9 ? 2 : 0); i < n; i++) { const a = rnd() * TAU, d = i ? r * (0.35 + rnd() * 0.5) : 0; b.push(Math.cos(a) * d, Math.sin(a) * d * 0.8, i ? r * (0.22 + rnd() * 0.3) : r * 0.6); }
+    add({ k: 'splat', g: 1, x: x, y: y, b: b, c: gc[0], life: life || 8 });
+  }
+  // drops thrown off a wound, along (dx, dy) when there is a way they should go; some leave a blot where they land
+  function drips(x, y, n, gc, dx, dy, sp) {
+    const base = dx || dy ? Math.atan2(dy, dx) : rnd() * TAU, wide = dx || dy ? 1.5 : TAU;
+    for (let i = 0; i < n; i++) { const a = base + (rnd() - 0.5) * wide, s = (sp || 1) * (60 + rnd() * 120); add({ k: 'drip', x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: 1.5 + rnd() * 1.6 * Math.min(1.4, gc[1]), c: gc[0], life: 0.22 + rnd() * 0.2, land: rnd() < 0.45 ? gc : null }); }
+  }
+
   // an event from the simulation; returns true when it has been dealt with here
   function spawn(R, e) {
     P = R.parts; LR = R;
@@ -379,6 +395,8 @@
       case 'hit': {
         if (lots && !e.crit && !e.big) return false;
         const y = e.y + 6, a = rnd() * TAU;
+        // blood where steel or a missile bites: a drop or two, more from a heavy blow or a critical one (a raised guard stops it)
+        if (e.gc && !e.blk && (e.phys || e.melee) && !lots) { const hard = e.crit || e.big; if (hard || rnd() < 0.55) drips(e.x, y, hard ? 5 + Math.round(2 * e.gc[1]) : 2, e.gc, e.sx, e.sy, hard ? 1.25 : 1); if (hard && rnd() < 0.7) splat(e.x + (rnd() - 0.5) * 8, y + 8 + rnd() * 6, 4 + rnd() * 3 * e.gc[1], e.gc, 6); }
         if (e.melee) { add({ k: 'hitfx', x: e.x, y, ang: a, n: e.crit ? 7 : 4, len: e.crit ? 16 : e.big ? 12 : 9, life: 0.16, c: e.crit ? '#ffe45a' : e.team === 0 ? '#ffb0a0' : '#ffffff' }); if (e.big || e.crit) add({ k: 'crescent', x: e.x, y: y + 4, ang: a, r: e.crit ? 17 : 13, life: 0.16, c: e.crit ? '#ffe45a' : '#ffffff' }); }
         else if (e.phys) add({ k: 'hitfx', x: e.x, y, ang: a, n: 3, len: 7, life: 0.13, c: '#f4e8c8' });
         else { add({ k: 'flash', x: e.x, y, r: e.big ? 13 : 8, life: 0.16, c: e.team === 0 ? '#ff9ad0' : '#c8b8ff', grow: 0.6 }); if (e.big) add({ k: 'shock', x: e.x, y, r0: 3, r1: 16, life: 0.2, c: '#e0d0ff', w: 2 }); }
@@ -415,8 +433,10 @@
       case 'beamwarn': return true;
       case 'boom': boom(R, e.x, e.y, e.r, e.k); return true;
       case 'death': {
-        const r = e.r, c = e.c || '#888';
-        if (e.boss || !(e.u && G.Fig && G.Fig.has(e.u))) add({ k: 'stain', x: e.x, y: e.y, r: r * 1.1, life: 7, c: e.team === 0 ? '#5a1010' : '#2a1a1a' });      // (a body brings its own stain to where it comes to rest)
+        const r = e.r, c = e.c || '#888', gc = G.goreOf(e.tags);
+        // its blood on the ground where it died: a pool, drops flung wide; more of both from the large, and far more from a lord
+        if (gc && P.length < 640) { const kb = e.kb, m = gc[1] * (e.boss ? 1.6 : 1); splat(e.x, e.y + r * 0.3, r * 0.95 * m, gc, 10); if (r > 13 || e.boss) for (let i = 0, n = e.boss ? 5 : 2; i < n; i++) { const a2 = rnd() * TAU, d = r * (0.9 + rnd() * (e.boss ? 1.6 : 0.8)); splat(e.x + Math.cos(a2) * d, e.y + Math.sin(a2) * d * 0.8, r * (0.3 + rnd() * 0.3) * m, gc, 10); } drips(e.x, e.y, Math.min(16, Math.round((4 + r * 0.35) * m)), gc, kb ? kb.x : 0, kb ? kb.y : 0, e.boss ? 1.6 : 1.1); }
+        if (!gc && (e.boss || !(e.u && G.Fig && G.Fig.has(e.u)))) add({ k: 'stain', x: e.x, y: e.y, r: r * 1.1, life: 7, c: '#2a1a1a' });      // (a body brings its own stain to where it comes to rest)
         // the body stays where it fell for a moment, then sinks into the ground (a lord is blown apart instead)
         if (e.u && !e.boss && P.length < 700 && G.Fig && G.Fig.has(e.u)) {
           const b = Object.create(e.u), kb = e.kb || { x: Math.cos(rnd() * TAU), y: Math.sin(rnd() * TAU), f: 0.15 };
@@ -425,7 +445,7 @@
           b.flash = 0; b.cface = (e.u.face || 0) + Math.PI;
           const gear = !lots && G.Fig.gearOf ? G.Fig.gearOf(e.u) : null;
           if (gear) b.noGear = true;
-          add({ k: 'corpse', g: 1, x: e.x, y: e.y, u: b, life: 5.5, sc: e.team === 0 ? '#5a1010' : '#2a1a1a', vx: vx, vy: vy, spin: sp, air: Math.min(0.4, 0.12 + v / 1200), hop: 0 });
+          add({ k: 'corpse', g: 1, x: e.x, y: e.y, u: b, life: 5.5, sc: gc ? gc[0] : '#2a1a1a', vx: vx, vy: vy, spin: sp, air: Math.min(0.4, 0.12 + v / 1200), hop: 0 });
           if (gear) for (const w of ['w', 's']) {
             if (!gear[w]) continue;
             const a = Math.atan2(vy, vx) + (rnd() - 0.5) * 1.6, gv = v * (0.7 + rnd() * 0.7) + 50;
@@ -545,6 +565,19 @@
     const q = 1 - f;
     switch (p.k) {
       case 'flash': { const r = p.r * (1 + (p.grow || 0) * q); if (r <= 0) break; spr(ctx, p.x, p.y, r * 1.5, p.c, 0.95 * f, 1); break; }
+      case 'drip': {                                  // a drop in the air: a bead and the short tail it draws
+        p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.9; p.vy *= 0.9;
+        ctx.globalAlpha = Math.min(1, f * 3); ctx.fillStyle = p.c; ctx.strokeStyle = p.c; ctx.lineWidth = p.r * 1.1; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.035, p.y - p.vy * 0.035); ctx.stroke(); ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); ctx.lineCap = 'butt'; ctx.globalAlpha = 1;
+        if (p.land && f < 0.15) { splat(p.x, p.y, 2.2 + p.r * 1.5, p.land, 6); p.land = null; }
+        break;
+      }
+      case 'splat': {                                 // on the ground: it spreads as it lands, lies a while, soaks away
+        const b = p.b, age = p.max - p.life, gr = Math.min(1, 0.45 + age * 4);
+        ctx.globalAlpha = 0.72 * Math.min(1, f * 2.5); ctx.fillStyle = p.c; ctx.beginPath();
+        for (let i = 0; i < b.length; i += 3) { const rr = b[i + 2] * gr; ctx.moveTo(p.x + b[i] * gr + rr, p.y + b[i + 1] * gr); ctx.ellipse(p.x + b[i] * gr, p.y + b[i + 1] * gr, rr, rr * 0.8, 0, 0, TAU); }
+        ctx.fill(); ctx.globalAlpha = 1; break;
+      }
       case 'shock': {
         const e = 1 - f * f, r = p.r0 + (p.r1 - p.r0) * e;
         if (p.fill) { ctx.globalAlpha = p.fill * f; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.fill(); }

@@ -661,7 +661,7 @@
           }
         }
       }
-      if (this.fxOn) this.emit({ t: 'hit', x: t.x, y: t.y - t.r, n: dealt, crit, team: t.team, big: dealt > t.maxHp * 0.18, phys: dtype === 'phys', melee: !!(o && o.melee), w: src ? src.def.shape : null, arm: t.armor >= 30, blk: t.guardT > 0 });
+      if (this.fxOn) this.emit({ t: 'hit', x: t.x, y: t.y - t.r, n: dealt, crit, team: t.team, big: dealt > t.maxHp * 0.18, phys: dtype === 'phys', melee: !!(o && o.melee), w: src ? src.def.shape : null, arm: t.armor >= 30, blk: t.guardT > 0, gc: G.goreOf ? G.goreOf(t.def.tags) : null, sx: src ? t.x - src.x : 0, sy: src ? t.y - src.y : 0 });
       if (t.hp <= 0) {
         if (this.fxOn) {                              // for the body: thrown away from the blow, harder for a heavy one
           const bl = this.blastAt, ox = bl ? bl.x : src ? src.x : t.x, oy = bl ? bl.y : src ? src.y : t.y - 1;

@@ -998,15 +998,19 @@
       circ(15.4, 55.4, 1.7, '#1a1c24', null);
       star(52, 30, 4.4, '#fff2a0'); star(12, 22, 3, '#ffd27a'); star(21, 13, 2, '#ffd27a');
     },
-    summoner_censer: function () {
-      glow(44, 18, 22, 'rgba(190,120,255,0.6)');
-      const chain = function (x0, y0, x1, y1) { line([x0, y0, x1, y1], INK, 3.4); c.save(); c.setLineDash([2.4, 1.6]); line([x0, y0, x1, y1], '#e8c060', 1.8); c.restore(); };
-      chain(19, 39, 11, 8); chain(45, 39, 11, 8); chain(32, 23, 11, 8);
-      circ(11, 8, 3, null, INK, 3.2); circ(11, 8, 3, null, '#e8c060', 1.6);
-      path(function () { c.moveTo(28, 26); c.bezierCurveTo(26, 19, 34, 20, 35, 15); c.quadraticCurveTo(35, 10, 39, 8); c.lineTo(40, 3.5); c.lineTo(43, 7); c.lineTo(47, 7); c.lineTo(50, 3.5); c.lineTo(51, 9); c.quadraticCurveTo(55, 12, 54, 18); c.quadraticCurveTo(52, 24, 45, 24.5); c.bezierCurveTo(39, 25, 42, 29, 36, 28); c.quadraticCurveTo(32, 28, 28, 26); c.closePath(); }, grad(36, 4, 54, 29, 'rgba(225,190,255,0.92)', 'rgba(130,70,220,0.75)'), '#3a1a6a', 1.6);
-      oval(41.5, 14.5, 1.8, 1.1, '#ffffff', null); oval(48.5, 14.5, 1.8, 1.1, '#ffffff', null);
-      path(function () { c.moveTo(25, 24); c.quadraticCurveTo(19, 19, 23, 15); c.quadraticCurveTo(26, 12, 23.5, 9.5); }, null, 'rgba(210,170,255,0.85)', 2);
-      path(function () { c.moveTo(39, 25); c.quadraticCurveTo(46, 26, 47, 30); }, null, 'rgba(210,170,255,0.7)', 1.8);
+    summoner_censer: function () {      // the Phalanx Censer: a spear and a halberd crossed behind it, its smoke rising between them
+      glow(32, 20, 26, 'rgba(255,190,110,0.5)');
+      line([10, 58, 54, 6], INK, 4.4); line([10, 58, 54, 6], '#9a6a3a', 2.4);                                     // the spear
+      poly([57.5, 2, 56, 8.6, 50, 10.8, 51.2, 4.6], grad(50, 11, 57, 2, '#8a919d', '#e8edf4'), INK, 1.6);
+      line([54, 58, 12, 8], INK, 4.4); line([54, 58, 12, 8], '#9a6a3a', 2.4);                                     // the halberd
+      poly([8.6, 4, 13.4, 5.6, 14, 10.4, 9.6, 9], grad(14, 10, 9, 4, '#8a919d', '#e8edf4'), INK, 1.5);
+      poly([16.8, 13.6, 25.4, 9, 19.6, 16.9], '#aab1bd', INK, 1.5);
+      path(function () { c.moveTo(15, 11.6); c.lineTo(5.6, 15.4); c.quadraticCurveTo(7.6, 25, 15.2, 27.6); c.lineTo(21, 18.7); c.closePath(); }, grad(6, 16, 20, 24, '#eef2f8', '#7c8490'), INK, 1.8);
+      path(function () { c.moveTo(7.6, 16.6); c.quadraticCurveTo(9.2, 23, 14.4, 25.2); }, null, 'rgba(255,255,255,0.75)', 1);
+      path(function () { c.moveTo(32, 20); c.quadraticCurveTo(26, 15.5, 32, 11); c.quadraticCurveTo(37, 7.5, 32.5, 3); }, null, 'rgba(60,40,20,0.5)', 3.6);      // the smoke
+      path(function () { c.moveTo(32, 20); c.quadraticCurveTo(26, 15.5, 32, 11); c.quadraticCurveTo(37, 7.5, 32.5, 3); }, null, 'rgba(255,236,200,0.95)', 2);
+      path(function () { c.moveTo(38, 22); c.quadraticCurveTo(42, 18, 39.5, 14.5); }, null, 'rgba(255,236,200,0.75)', 1.6);
+      path(function () { c.moveTo(26, 22); c.quadraticCurveTo(22.5, 18.5, 25, 15.5); }, null, 'rgba(255,236,200,0.75)', 1.6);
       path(function () { c.moveTo(16, 38); c.quadraticCurveTo(16, 56, 32, 56); c.quadraticCurveTo(48, 56, 48, 38); c.closePath(); }, grad(16, 38, 48, 56, '#ffe08a', '#a8700e'), INK, 2.2);
       rr(26.5, 55, 11, 4, 1.5, '#a8700e', INK, 1.6);
       path(function () { c.moveTo(19, 38.5); c.quadraticCurveTo(19, 24, 32, 24); c.quadraticCurveTo(45, 24, 45, 38.5); c.closePath(); }, grad(19, 24, 45, 38, '#fff0b0', '#c08a1c'), INK, 2);

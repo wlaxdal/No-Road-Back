@@ -2915,7 +2915,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
           }
         }
       }
-      if (this.fxOn) this.emit({ t: 'hit', x: t.x, y: t.y - t.r, n: dealt, crit, team: t.team, big: dealt > t.maxHp * 0.18, phys: dtype === 'phys', melee: !!(o && o.melee), w: src ? src.def.shape : null, arm: t.armor >= 30, blk: t.guardT > 0 });
+      if (this.fxOn) this.emit({ t: 'hit', x: t.x, y: t.y - t.r, n: dealt, crit, team: t.team, big: dealt > t.maxHp * 0.18, phys: dtype === 'phys', melee: !!(o && o.melee), w: src ? src.def.shape : null, arm: t.armor >= 30, blk: t.guardT > 0, gc: G.goreOf ? G.goreOf(t.def.tags) : null, sx: src ? t.x - src.x : 0, sy: src ? t.y - src.y : 0 });
       if (t.hp <= 0) {
         if (this.fxOn) {                              // for the body: thrown away from the blow, harder for a heavy one
           const bl = this.blastAt, ox = bl ? bl.x : src ? src.x : t.x, oy = bl ? bl.y : src ? src.y : t.y - 1;
@@ -8535,6 +8535,19 @@ drum() { /* the drum is part of the music now */ },
     const c = q.filter(function (t) { return t.id === CHAMP_FIGHT; }), o = q.filter(function (t) { return t.id !== CHAMP_FIGHT; });
     return champ ? (c.length ? c : q) : (o.length ? o : q);
   }
+  // a land's next tune: one not yet heard there, and once all have been, the one heard longest ago, so that none comes
+  // round again until the others have had their turn (at a long stop the first came back after one other; user, 2026-12-19)
+  function landTrack(M, land, not) {
+    const p = pool(land), h = M.hist[land] || (M.hist[land] = []);      // h: the tunes heard, the latest last
+    const heard = function (t) { const i = h.indexOf(t.id); if (i >= 0) h.splice(i, 1); h.push(t.id); };
+    if (not && h.indexOf(not.id) < 0) heard(not);
+    const unheard = p.filter(function (t) { return t !== not && h.indexOf(t.id) < 0; });
+    let t = unheard.length ? unheard[Math.floor(Math.random() * unheard.length)] : null;
+    if (!t) for (const id of h) { t = p.find(function (x) { return x.id === id && x !== not; }); if (t) break; }
+    if (!t) t = p[0];
+    if (t) heard(t);
+    return t;
+  }
   function pickTrack(scn, not, champ) { const p = pool(scn, champ); if (p.length < 2) return p[0]; let t; do { t = p[Math.floor(Math.random() * p.length)]; } while (t === not); return t; }
 
   // ---------------- the band itself ----------------
@@ -8548,7 +8561,7 @@ drum() { /* the drum is part of the music now */ },
     const cv = c.createConvolver(); cv.buffer = b; return cv;
   }
   function band(A, c) {
-    const M = { c: c, decks: [], cur: null, want: '', saved: {}, land: null, biome: 'greenwood' };
+    const M = { c: c, decks: [], cur: null, want: '', saved: {}, hist: {}, land: null, biome: 'greenwood' };
     M.rev = hall(c); const rg = c.createGain(); rg.gain.value = 0.55; M.rev.connect(rg); rg.connect(A.bus.music);
     for (let i = 0; i < 2; i++) {
       const d = { dry: c.createGain(), wet: c.createGain(), ch: {} };
@@ -8575,9 +8588,9 @@ drum() { /* the drum is part of the music now */ },
         // its next. (It went back to where the march had left the last one, so a stop made near a tune's end played its
         // last few bars over and over; seen 2026-12-17 with Spinner's Round.)
         const past = o.after || (sv && !o.held && sv.bar >= sv.tr.len ? sv.tr : null);      // (or the march had just reached its end)
-        if (past) { tr = pickTrack(land, past); delete M.saved[M.biome]; o.bar = 0; M.land = tr; }
+        if (past) { tr = landTrack(M, land, past); delete M.saved[M.biome]; o.bar = 0; M.land = tr; }
         else {
-          tr = sv ? sv.tr : M.land && M.land.scn === M.biome ? M.land : pickTrack(land);
+          tr = sv ? sv.tr : M.land && M.land.scn === M.biome ? M.land : landTrack(M, land);
           if (sv && !o.held) o.bar = sv.bar;      // where the land's tune is now, not where this scene last left off with it
         }
       }
@@ -8802,7 +8815,7 @@ drum() { /* the drum is part of the music now */ },
       else {
         const sv = M.saved[scn], fresh = old && old.done && old.scn === scn;
         if (sv && !fresh && (RESUME[scn] || ISLAND[scn]) && pool(scn).indexOf(sv.src) >= 0 && now - sv.left < 300 && sv.bar < sv.tr.len) P = start(M, sv.src, scn, deck, at, { bar: sv.bar }, now);
-        else P = start(M, pickTrack(scn, fresh ? old.src : sv && sv.src, champ), scn, deck, at, fresh && old.src.follow === 'land' ? { after: old.tr } : {}, now);
+        else P = start(M, ISLAND[scn] ? landTrack(M, scn, fresh ? old.src : sv && sv.src) : pickTrack(scn, fresh ? old.src : sv && sv.src, champ), scn, deck, at, fresh && old.src.follow === 'land' ? { after: old.tr } : {}, now);
         P.champ = champ;
       }
       if (war && !wasWar && !held) stinger(this, M, P, now);
@@ -10792,7 +10805,7 @@ drum() { /* the drum is part of the music now */ },
     const k = KITS[u.def.id], r = u.r, t = R.time, id = u.id;
     ROT = 0; RSTK.length = 0;
     const fl = !down && u.flash > 0;
-    const T = down ? tDown : fl ? tFlash : tNone;
+    const T = down ? tDown : tNone;                  // (no white flash when struck: user, 2026-12-18. The flinch stays)
     // on the march the column stands still on screen while the land moves, so the soldiers stride in place, in time with the pace
     const pace = !down && !u.moving && u.team === 0 && sim && sim.vel > 0 && !plain ? clamp01(sim.vel / ((sim.marchSpeed || 40) * 0.7)) : 0;
     const going = !down && (u.moving || pace > 0.05), amp = u.moving ? 1 : pace * 0.8;
@@ -10842,7 +10855,7 @@ drum() { /* the drum is part of the music now */ },
     lfig(u, face - turn);      // (the light keeps to where they stand: a look about is too small a turn to change it)
     RT(ctx, face + (fl ? ((id & 1) ? 0.22 : -0.22) : 0)); ctx.scale(s, s);
     ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = OUT; ctx.lineWidth = PW;
-    TN = down ? 2 : fl ? 1 : 0;
+    TN = down ? 2 : 0;
     if (k.ghostly && !down) { BASEA = k.ghostly; ctx.globalAlpha = BASEA; }
     else if (ctx === BK.ctx && ctx.globalAlpha === 1 && !(TN && BK.lean)) {      // on the field, and solid: its parts are stamped from their pictures
       PXU = BK.px * s0; TIER = tierOf(PXU); BAKE = true;
@@ -12050,15 +12063,19 @@ drum() { /* the drum is part of the music now */ },
       circ(15.4, 55.4, 1.7, '#1a1c24', null);
       star(52, 30, 4.4, '#fff2a0'); star(12, 22, 3, '#ffd27a'); star(21, 13, 2, '#ffd27a');
     },
-    summoner_censer: function () {
-      glow(44, 18, 22, 'rgba(190,120,255,0.6)');
-      const chain = function (x0, y0, x1, y1) { line([x0, y0, x1, y1], INK, 3.4); c.save(); c.setLineDash([2.4, 1.6]); line([x0, y0, x1, y1], '#e8c060', 1.8); c.restore(); };
-      chain(19, 39, 11, 8); chain(45, 39, 11, 8); chain(32, 23, 11, 8);
-      circ(11, 8, 3, null, INK, 3.2); circ(11, 8, 3, null, '#e8c060', 1.6);
-      path(function () { c.moveTo(28, 26); c.bezierCurveTo(26, 19, 34, 20, 35, 15); c.quadraticCurveTo(35, 10, 39, 8); c.lineTo(40, 3.5); c.lineTo(43, 7); c.lineTo(47, 7); c.lineTo(50, 3.5); c.lineTo(51, 9); c.quadraticCurveTo(55, 12, 54, 18); c.quadraticCurveTo(52, 24, 45, 24.5); c.bezierCurveTo(39, 25, 42, 29, 36, 28); c.quadraticCurveTo(32, 28, 28, 26); c.closePath(); }, grad(36, 4, 54, 29, 'rgba(225,190,255,0.92)', 'rgba(130,70,220,0.75)'), '#3a1a6a', 1.6);
-      oval(41.5, 14.5, 1.8, 1.1, '#ffffff', null); oval(48.5, 14.5, 1.8, 1.1, '#ffffff', null);
-      path(function () { c.moveTo(25, 24); c.quadraticCurveTo(19, 19, 23, 15); c.quadraticCurveTo(26, 12, 23.5, 9.5); }, null, 'rgba(210,170,255,0.85)', 2);
-      path(function () { c.moveTo(39, 25); c.quadraticCurveTo(46, 26, 47, 30); }, null, 'rgba(210,170,255,0.7)', 1.8);
+    summoner_censer: function () {      // the Phalanx Censer: a spear and a halberd crossed behind it, its smoke rising between them
+      glow(32, 20, 26, 'rgba(255,190,110,0.5)');
+      line([10, 58, 54, 6], INK, 4.4); line([10, 58, 54, 6], '#9a6a3a', 2.4);                                     // the spear
+      poly([57.5, 2, 56, 8.6, 50, 10.8, 51.2, 4.6], grad(50, 11, 57, 2, '#8a919d', '#e8edf4'), INK, 1.6);
+      line([54, 58, 12, 8], INK, 4.4); line([54, 58, 12, 8], '#9a6a3a', 2.4);                                     // the halberd
+      poly([8.6, 4, 13.4, 5.6, 14, 10.4, 9.6, 9], grad(14, 10, 9, 4, '#8a919d', '#e8edf4'), INK, 1.5);
+      poly([16.8, 13.6, 25.4, 9, 19.6, 16.9], '#aab1bd', INK, 1.5);
+      path(function () { c.moveTo(15, 11.6); c.lineTo(5.6, 15.4); c.quadraticCurveTo(7.6, 25, 15.2, 27.6); c.lineTo(21, 18.7); c.closePath(); }, grad(6, 16, 20, 24, '#eef2f8', '#7c8490'), INK, 1.8);
+      path(function () { c.moveTo(7.6, 16.6); c.quadraticCurveTo(9.2, 23, 14.4, 25.2); }, null, 'rgba(255,255,255,0.75)', 1);
+      path(function () { c.moveTo(32, 20); c.quadraticCurveTo(26, 15.5, 32, 11); c.quadraticCurveTo(37, 7.5, 32.5, 3); }, null, 'rgba(60,40,20,0.5)', 3.6);      // the smoke
+      path(function () { c.moveTo(32, 20); c.quadraticCurveTo(26, 15.5, 32, 11); c.quadraticCurveTo(37, 7.5, 32.5, 3); }, null, 'rgba(255,236,200,0.95)', 2);
+      path(function () { c.moveTo(38, 22); c.quadraticCurveTo(42, 18, 39.5, 14.5); }, null, 'rgba(255,236,200,0.75)', 1.6);
+      path(function () { c.moveTo(26, 22); c.quadraticCurveTo(22.5, 18.5, 25, 15.5); }, null, 'rgba(255,236,200,0.75)', 1.6);
       path(function () { c.moveTo(16, 38); c.quadraticCurveTo(16, 56, 32, 56); c.quadraticCurveTo(48, 56, 48, 38); c.closePath(); }, grad(16, 38, 48, 56, '#ffe08a', '#a8700e'), INK, 2.2);
       rr(26.5, 55, 11, 4, 1.5, '#a8700e', INK, 1.6);
       path(function () { c.moveTo(19, 38.5); c.quadraticCurveTo(19, 24, 32, 24); c.quadraticCurveTo(45, 24, 45, 38.5); c.closePath(); }, grad(19, 24, 45, 38, '#fff0b0', '#c08a1c'), INK, 2);
@@ -18089,6 +18106,22 @@ drum() { /* the drum is part of the music now */ },
     }
   }
 
+  // ---------------- blood, slime and ichor ----------------
+  // what runs in a thing's veins, by what it is: [colour, how much of it]. Stone, iron and storm have none.
+  const GORE = { construct: null, storm: null, fungus: ['#7fae34', 1.5], spider: ['#93b83e', 1.3], void: ['#6a3fc8', 1], undead: ['#3a2c36', 0.7], demon: ['#8a1c0a', 1.1], troll: ['#4e8a3a', 1.2] };
+  const RED = ['#8e1212', 1];
+  G.goreOf = function (tags) { if (tags) for (let i = 0; i < tags.length; i++) if (tags[i] in GORE) return GORE[tags[i]]; return RED; };
+  // a spatter left on the ground: a few round blots run together, r across
+  function splat(x, y, r, gc, life) {
+    const b = []; for (let i = 0, n = 3 + (r > 9 ? 2 : 0); i < n; i++) { const a = rnd() * TAU, d = i ? r * (0.35 + rnd() * 0.5) : 0; b.push(Math.cos(a) * d, Math.sin(a) * d * 0.8, i ? r * (0.22 + rnd() * 0.3) : r * 0.6); }
+    add({ k: 'splat', g: 1, x: x, y: y, b: b, c: gc[0], life: life || 8 });
+  }
+  // drops thrown off a wound, along (dx, dy) when there is a way they should go; some leave a blot where they land
+  function drips(x, y, n, gc, dx, dy, sp) {
+    const base = dx || dy ? Math.atan2(dy, dx) : rnd() * TAU, wide = dx || dy ? 1.5 : TAU;
+    for (let i = 0; i < n; i++) { const a = base + (rnd() - 0.5) * wide, s = (sp || 1) * (60 + rnd() * 120); add({ k: 'drip', x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: 1.5 + rnd() * 1.6 * Math.min(1.4, gc[1]), c: gc[0], life: 0.22 + rnd() * 0.2, land: rnd() < 0.45 ? gc : null }); }
+  }
+
   // an event from the simulation; returns true when it has been dealt with here
   function spawn(R, e) {
     P = R.parts; LR = R;
@@ -18098,6 +18131,8 @@ drum() { /* the drum is part of the music now */ },
       case 'hit': {
         if (lots && !e.crit && !e.big) return false;
         const y = e.y + 6, a = rnd() * TAU;
+        // blood where steel or a missile bites: a drop or two, more from a heavy blow or a critical one (a raised guard stops it)
+        if (e.gc && !e.blk && (e.phys || e.melee) && !lots) { const hard = e.crit || e.big; if (hard || rnd() < 0.55) drips(e.x, y, hard ? 5 + Math.round(2 * e.gc[1]) : 2, e.gc, e.sx, e.sy, hard ? 1.25 : 1); if (hard && rnd() < 0.7) splat(e.x + (rnd() - 0.5) * 8, y + 8 + rnd() * 6, 4 + rnd() * 3 * e.gc[1], e.gc, 6); }
         if (e.melee) { add({ k: 'hitfx', x: e.x, y, ang: a, n: e.crit ? 7 : 4, len: e.crit ? 16 : e.big ? 12 : 9, life: 0.16, c: e.crit ? '#ffe45a' : e.team === 0 ? '#ffb0a0' : '#ffffff' }); if (e.big || e.crit) add({ k: 'crescent', x: e.x, y: y + 4, ang: a, r: e.crit ? 17 : 13, life: 0.16, c: e.crit ? '#ffe45a' : '#ffffff' }); }
         else if (e.phys) add({ k: 'hitfx', x: e.x, y, ang: a, n: 3, len: 7, life: 0.13, c: '#f4e8c8' });
         else { add({ k: 'flash', x: e.x, y, r: e.big ? 13 : 8, life: 0.16, c: e.team === 0 ? '#ff9ad0' : '#c8b8ff', grow: 0.6 }); if (e.big) add({ k: 'shock', x: e.x, y, r0: 3, r1: 16, life: 0.2, c: '#e0d0ff', w: 2 }); }
@@ -18134,8 +18169,10 @@ drum() { /* the drum is part of the music now */ },
       case 'beamwarn': return true;
       case 'boom': boom(R, e.x, e.y, e.r, e.k); return true;
       case 'death': {
-        const r = e.r, c = e.c || '#888';
-        if (e.boss || !(e.u && G.Fig && G.Fig.has(e.u))) add({ k: 'stain', x: e.x, y: e.y, r: r * 1.1, life: 7, c: e.team === 0 ? '#5a1010' : '#2a1a1a' });      // (a body brings its own stain to where it comes to rest)
+        const r = e.r, c = e.c || '#888', gc = G.goreOf(e.tags);
+        // its blood on the ground where it died: a pool, drops flung wide; more of both from the large, and far more from a lord
+        if (gc && P.length < 640) { const kb = e.kb, m = gc[1] * (e.boss ? 1.6 : 1); splat(e.x, e.y + r * 0.3, r * 0.95 * m, gc, 10); if (r > 13 || e.boss) for (let i = 0, n = e.boss ? 5 : 2; i < n; i++) { const a2 = rnd() * TAU, d = r * (0.9 + rnd() * (e.boss ? 1.6 : 0.8)); splat(e.x + Math.cos(a2) * d, e.y + Math.sin(a2) * d * 0.8, r * (0.3 + rnd() * 0.3) * m, gc, 10); } drips(e.x, e.y, Math.min(16, Math.round((4 + r * 0.35) * m)), gc, kb ? kb.x : 0, kb ? kb.y : 0, e.boss ? 1.6 : 1.1); }
+        if (!gc && (e.boss || !(e.u && G.Fig && G.Fig.has(e.u)))) add({ k: 'stain', x: e.x, y: e.y, r: r * 1.1, life: 7, c: '#2a1a1a' });      // (a body brings its own stain to where it comes to rest)
         // the body stays where it fell for a moment, then sinks into the ground (a lord is blown apart instead)
         if (e.u && !e.boss && P.length < 700 && G.Fig && G.Fig.has(e.u)) {
           const b = Object.create(e.u), kb = e.kb || { x: Math.cos(rnd() * TAU), y: Math.sin(rnd() * TAU), f: 0.15 };
@@ -18144,7 +18181,7 @@ drum() { /* the drum is part of the music now */ },
           b.flash = 0; b.cface = (e.u.face || 0) + Math.PI;
           const gear = !lots && G.Fig.gearOf ? G.Fig.gearOf(e.u) : null;
           if (gear) b.noGear = true;
-          add({ k: 'corpse', g: 1, x: e.x, y: e.y, u: b, life: 5.5, sc: e.team === 0 ? '#5a1010' : '#2a1a1a', vx: vx, vy: vy, spin: sp, air: Math.min(0.4, 0.12 + v / 1200), hop: 0 });
+          add({ k: 'corpse', g: 1, x: e.x, y: e.y, u: b, life: 5.5, sc: gc ? gc[0] : '#2a1a1a', vx: vx, vy: vy, spin: sp, air: Math.min(0.4, 0.12 + v / 1200), hop: 0 });
           if (gear) for (const w of ['w', 's']) {
             if (!gear[w]) continue;
             const a = Math.atan2(vy, vx) + (rnd() - 0.5) * 1.6, gv = v * (0.7 + rnd() * 0.7) + 50;
@@ -18264,6 +18301,19 @@ drum() { /* the drum is part of the music now */ },
     const q = 1 - f;
     switch (p.k) {
       case 'flash': { const r = p.r * (1 + (p.grow || 0) * q); if (r <= 0) break; spr(ctx, p.x, p.y, r * 1.5, p.c, 0.95 * f, 1); break; }
+      case 'drip': {                                  // a drop in the air: a bead and the short tail it draws
+        p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.9; p.vy *= 0.9;
+        ctx.globalAlpha = Math.min(1, f * 3); ctx.fillStyle = p.c; ctx.strokeStyle = p.c; ctx.lineWidth = p.r * 1.1; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.035, p.y - p.vy * 0.035); ctx.stroke(); ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); ctx.lineCap = 'butt'; ctx.globalAlpha = 1;
+        if (p.land && f < 0.15) { splat(p.x, p.y, 2.2 + p.r * 1.5, p.land, 6); p.land = null; }
+        break;
+      }
+      case 'splat': {                                 // on the ground: it spreads as it lands, lies a while, soaks away
+        const b = p.b, age = p.max - p.life, gr = Math.min(1, 0.45 + age * 4);
+        ctx.globalAlpha = 0.72 * Math.min(1, f * 2.5); ctx.fillStyle = p.c; ctx.beginPath();
+        for (let i = 0; i < b.length; i += 3) { const rr = b[i + 2] * gr; ctx.moveTo(p.x + b[i] * gr + rr, p.y + b[i + 1] * gr); ctx.ellipse(p.x + b[i] * gr, p.y + b[i + 1] * gr, rr, rr * 0.8, 0, 0, TAU); }
+        ctx.fill(); ctx.globalAlpha = 1; break;
+      }
       case 'shock': {
         const e = 1 - f * f, r = p.r0 + (p.r1 - p.r0) * e;
         if (p.fill) { ctx.globalAlpha = p.fill * f; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.fill(); }
@@ -19282,7 +19332,6 @@ drum() { /* the drum is part of the music now */ },
       }
       const player = u.team === 0, charmed = u.charmT > 0;
       let col = d.color;
-      if (u.flash > 0) col = '#ffffff';
       const face = u.face, fx = Math.cos(face), fy = Math.sin(face);
       const atk = u.anim > 0 ? Math.sin(Math.max(0, 1 - u.anim / 0.34) * Math.PI) : 0;
       const bob = u.moving ? Math.sin(this.time * 11 + u.id * 1.7) * 0.9 : 0;      // a soldier at their post stands still: the march is smooth

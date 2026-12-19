@@ -1923,7 +1923,7 @@
     const k = KITS[u.def.id], r = u.r, t = R.time, id = u.id;
     ROT = 0; RSTK.length = 0;
     const fl = !down && u.flash > 0;
-    const T = down ? tDown : fl ? tFlash : tNone;
+    const T = down ? tDown : tNone;                  // (no white flash when struck: user, 2026-12-18. The flinch stays)
     // on the march the column stands still on screen while the land moves, so the soldiers stride in place, in time with the pace
     const pace = !down && !u.moving && u.team === 0 && sim && sim.vel > 0 && !plain ? clamp01(sim.vel / ((sim.marchSpeed || 40) * 0.7)) : 0;
     const going = !down && (u.moving || pace > 0.05), amp = u.moving ? 1 : pace * 0.8;
@@ -1973,7 +1973,7 @@
     lfig(u, face - turn);      // (the light keeps to where they stand: a look about is too small a turn to change it)
     RT(ctx, face + (fl ? ((id & 1) ? 0.22 : -0.22) : 0)); ctx.scale(s, s);
     ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = OUT; ctx.lineWidth = PW;
-    TN = down ? 2 : fl ? 1 : 0;
+    TN = down ? 2 : 0;
     if (k.ghostly && !down) { BASEA = k.ghostly; ctx.globalAlpha = BASEA; }
     else if (ctx === BK.ctx && ctx.globalAlpha === 1 && !(TN && BK.lean)) {      // on the field, and solid: its parts are stamped from their pictures
       PXU = BK.px * s0; TIER = tierOf(PXU); BAKE = true;
