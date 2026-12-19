@@ -8330,7 +8330,9 @@ drum() { /* the drum is part of the music now */ },
     ['dunes', 'Salt Road', 'caravan', 'A', 'phry', 104, [0, 1, 6, 1, 0, 1, 5, 0], 2123, { L: 'reed', C: 'dulcimer', g: 0.523, lift: [9] }],
     ['peaks', 'Lightning Steps', 'taiko', 'D', 'phry', 120, [0, 0, 1, 1, 6, 6, 1, 0], 2133, { C: 'cello', g: 1.083, lift: [0.5] }],
     ['garden', 'Glamour-Spun', 'waltz', 'A', 'lyd', 140, [0, 2, 1, 4, 0, 2, 1, 0], 2145, { L: 'glass', p: 'aah', B: 'celesta', g: 1.429 }],
-    ['lord', 'Last of the Line', 'steel', 'Bb', 'harm', 148, [0, 0, 5, 5, 3, 3, 4, 4], 2184, { L: 'strings', Lv: 0.085, C: 'cello', Civ: 0, Cko: -1, kit: 'timp', ap: 'ost', pvc: 'pow', po: -1, g: 1.748 }]
+    ['lord', 'Last of the Line', 'steel', 'Bb', 'harm', 148, [0, 0, 5, 5, 3, 3, 4, 4], 2184, { L: 'strings', Lv: 0.085, C: 'cello', Civ: 0, Cko: -1, kit: 'timp', ap: 'ost', pvc: 'pow', po: -1, g: 1.748 }],
+    // the champions' fight since 2026-12-18, in place of To Arms, for strings (its level an estimate, not yet measured)
+    ['battle', 'The Line Holds', 'steel', 'Bb', 'harm', 120, [0, 0, 5, 5, 3, 3, 4, 4], 2179, { kit: 'timp', ap: 'ost', L: 'strings', Lo: -1, C: 'horn', Cm: 'guide', Cv: 0.03, p: 'tremstr', pv: 0.009, po: -1, g: 1.1 }],
   ];
 
   // ---------------- building the list ----------------
@@ -8468,7 +8470,7 @@ drum() { /* the drum is part of the music now */ },
     'ashen_1062', 'ashen_1064', 'ashen_2063', 'blight_1071', 'blight_1074', 'blight_2073', 'coast_102', 'coast_1085', 'coast_2082',
     'sporewood', 'sporewood_1093', 'sporewood_2095', 'steppe', 'steppe_1103', 'steppe_2101', 'ruins_1111', 'ruins_1113', 'ruins_2112',
     'dunes_142', 'dunes_1124', 'dunes_2123', 'peaks_1131', 'peaks_1134', 'peaks_2133', 'garden_1145', 'garden_2145',
-    'night_1152', 'night_1153', 'stop_asnow', 'battle', 'battle_1226', 'lord_1185', 'lord_2184', 'victory_1194', 'defeat_asnow'];
+    'night_1152', 'night_1153', 'stop_asnow', 'battle', 'battle_2179', 'lord_1185', 'lord_2184', 'victory_1194', 'defeat_asnow'];
   const PICKS = 'noroadback_music', same = function (a, b) { return a.every(function (id) { return b.indexOf(id) >= 0; }) && b.every(function (id) { return a.indexOf(id) >= 0; }); };
   // this browser's own picks, or null. Picks saved before the game had its own, or the same as the game's, are let go,
   // so that later changes to the game's picks come through
@@ -8482,8 +8484,8 @@ drum() { /* the drum is part of the music now */ },
   usePicks();
   if (root.addEventListener) root.addEventListener('storage', function (e) { if (e.key === PICKS) usePicks(); });
   // A fight with a champion in it (champ) plays the champions' fight, CHAMP_FIGHT, while it is picked, and any other fight
-  // the other fights picked: To Arms for a fight, To Arms, for strings once a champion is in it (the user's choice, 2026-12-17)
-  const CHAMP_FIGHT = 'battle_1226';
+  // the other fights picked: To Arms for a fight, The Line Holds once a champion is in it (the user's choice, 2026-12-18; To Arms, for strings before)
+  const CHAMP_FIGHT = 'battle_2179';
   function pool(scn, champ) {
     const all = ALL[scn] || ALL.title, p = all.filter(function (t) { return A.picks.indexOf(t.id) >= 0; }), q = p.length ? p : all;
     if (scn !== 'battle') return q;

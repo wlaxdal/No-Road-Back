@@ -103,12 +103,11 @@
     ['battle', 'Blood and Rain', 'steel', 'G', 'phry', 140, [0, 0, 1, 1, 6, 6, 5, 5], 2173, { L: 'cello', Lv: 0.1, Civ: -2, Cko: 0, kit: 'toms', ap: 'gallop', g: 1.109 }],
     ['battle', 'Spear and Drum', 'taiko', 'B', 'dor', 124, [0, 0, 6, 6, 3, 3, 4, 4], 2174, { intro: 1, dens: 'm', L: 'cello', C: 'strings', p: 'strings', r: 'cello', g: 1.202 }],
     ['battle', 'The Breaking', 'charge', 'A', 'aeol', 168, [0, 3, 0, 3, 5, 6, 4, 4], 2175, { L: 'cello', C: 'horn', p: 'strings', a: 'tremstr', g: 1.096, lift: [0.5] }],
-    // five more fights (2026-12-18), each in a style no other fresh fight uses or set another way. Their g is an estimate
+    // four more fights (2026-12-18; a fifth, The Line Holds, is in the game as the champions' fight), each in a style no other fresh fight uses or set another way. Their g is an estimate
     // (that of the other fresh fights), not measured: MusicCheck would not finish in a background tab that day
     ['battle', 'Ravens Over the Field', 'chase', 'C', 'harm', 156, [0, 0, 5, 5, 3, 3, 4, 4], 2176, { L: 'cello', C: 'strings', Cko: 0, g: 1.1 }],
     ['battle', 'Iron Tide', 'forge', 'D', 'aeol', 126, [0, 6, 0, 5, 0, 6, 4, 4], 2177, { L: 'horn', p: 'strings', C: 'cello', g: 1.1 }],
     ['battle', 'Wolves at the Flank', 'gallop', 'G', 'dor', 160, [0, 0, 6, 6, 3, 3, 4, 0], 2178, { a: 'pizz', L: 'cello', C: 'horn', g: 1.1 }],
-    ['battle', 'The Line Holds', 'steel', 'Bb', 'harm', 120, [0, 0, 5, 5, 3, 3, 4, 4], 2179, { kit: 'timp', ap: 'ost', L: 'strings', Lo: -1, C: 'horn', Cm: 'guide', Cv: 0.03, p: 'tremstr', pv: 0.009, po: -1, g: 1.1 }],
     ['battle', 'Last Light on Spears', 'onslaught', 'F#', 'dor', 146, [0, 3, 0, 6, 0, 3, 4, 4], 2180, { L: 'fiddle', C: 'cello', g: 1.1 }],
 
     ['lord', 'Hall of the Tyrant', 'toccata', 'D', 'harm', 112, [0, 3, 0, 5, 3, 5, 4, 4], 2181, { a: 'cello', b: 'bass', p: 'horn', L: 'strings', C: 'cello', g: 1.668, lift: [0.5] }],
