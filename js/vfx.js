@@ -386,6 +386,44 @@
     for (let i = 0; i < n; i++) { const a = base + (rnd() - 0.5) * wide, s = (sp || 1) * (60 + rnd() * 120); add({ k: 'drip', x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: 1.5 + rnd() * 1.6 * Math.min(1.4, gc[1]), c: gc[0], life: 0.22 + rnd() * 0.2, land: rnd() < 0.45 ? gc : null }); }
   }
 
+  // ---------------- footprints ----------------
+  // Kept apart from the particles (they are many, and must never crowd the others out): a ring of the last few hundred, each a
+  // place, a heading, a size and when it was made. All of one age are filled together, so the lot costs four fills a frame.
+  const FN = 360, FX = new Float32Array(FN), FY = new Float32Array(FN), FA = new Float32Array(FN), FS = new Float32Array(FN), FB = new Float32Array(FN);
+  let FI = 0;
+  const FADE = [1, 0.7, 0.44, 0.2];
+  // on: whether this land's road takes a print at all; ok(x, y): whether that spot of it does
+  function steps(ctx, R, sim, on, col, alpha, life, ok) {
+    const t = R.time, ds = R.ds || 0;
+    if (on) for (const u of sim.units) {
+      if (u.dead || u.flying || u.down) { u._fx = undefined; continue; }
+      if (u._fx === undefined) { u._fx = u.x; u._fy = u.y; u._fd = 0; continue; }
+      const dx = u.x - u._fx, dy = u.y - u._fy - ds; u._fx = u.x; u._fy = u.y;      // how far it went over the ground, which itself moves under a marching column
+      const d = Math.hypot(dx, dy); if (d < 0.02 || d > 26) continue;                // (thrown or set down somewhere else: no trail)
+      u._fd += d;
+      if (u._fd < u.r * 1.2 + 4) continue;
+      u._fd = 0; u._ff = !u._ff;
+      if (!ok(u.x, u.y)) continue;
+      const side = (u._ff ? 1 : -1) * u.r * 0.3;
+      FX[FI] = u.x - dy / d * side; FY[FI] = u.y + dx / d * side + u.r * 0.2; FA[FI] = Math.atan2(dy, dx); FS[FI] = u.r; FB[FI] = t + 0.0001; FI = (FI + 1) % FN;
+    }
+    ctx.fillStyle = col;
+    for (let k = 0; k < 4; k++) {
+      let any = false;
+      for (let i = 0; i < FN; i++) {
+        if (!FB[i]) continue;
+        if (k === 0) { FY[i] += ds; if (t - FB[i] >= life || t < FB[i] - 1) { FB[i] = 0; continue; } }
+        const q = (t - FB[i]) / life, b = q < 0.4 ? 0 : q < 0.6 ? 1 : q < 0.8 ? 2 : 3;
+        if (b !== k) continue;
+        if (!any) { any = true; ctx.beginPath(); }
+        const rx = FS[i] * 0.22 + 0.8, ry = FS[i] * 0.12 + 0.5, c = Math.cos(FA[i]), s = Math.sin(FA[i]);
+        ctx.moveTo(FX[i] + c * rx, FY[i] + s * rx); ctx.ellipse(FX[i], FY[i], rx, ry, FA[i], 0, TAU);
+      }
+      if (any) { ctx.globalAlpha = alpha * FADE[k]; ctx.fill(); }
+    }
+    ctx.globalAlpha = 1;
+  }
+
   // an event from the simulation; returns true when it has been dealt with here
   function spawn(R, e) {
     P = R.parts; LR = R;
@@ -1112,5 +1150,5 @@
     }
   }
 
-  G.Vfx = { spawn: spawn, part: part, projs: projs, zones: zones, beams: beams, boom: boom, aura: aura, AURA: AURA, hazards: hazards, status: status, marks: marks };
+  G.Vfx = { spawn: spawn, part: part, projs: projs, zones: zones, beams: beams, boom: boom, aura: aura, AURA: AURA, hazards: hazards, status: status, marks: marks, steps: steps };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -248,6 +248,16 @@
       // stains and other ground-level particles
       this.sites = this.sitesNow(g, leg);
       this.drawPoi(ctx, g, leg, false);
+      {      // footprints, where the road is soft: earth, mud, snow, sand. Never on flags or rock, on the turf, or in a stop's yard
+        const kind = G.Scene.LOOK[biome.id] ? G.Scene.LOOK[biome.id].road : '', soft = kind === 'dirt' || kind === 'mud' || kind === 'snow';
+        if (this.stepKey !== biome.id) { this.stepKey = biome.id; this.stepCol = sh(biome.road, kind === 'snow' ? -0.2 : -0.3); }
+        const S = this.sites, sc = this.scroll, mid = CFG.W / 2, half = G.Scene.ROAD - 8, H = G.Sites.HALF + 10;
+        G.Vfx.steps(ctx, this, sim, soft, this.stepCol, kind === 'dirt' ? 0.42 : 0.5, kind === 'dirt' ? 5 : 8, function (x, y) {
+          if (Math.abs(x - mid) > half) return false;
+          for (let i = 0; i < S.length; i++) if (Math.abs(y - (S[i].wy + sc)) < H) return false;
+          return true;
+        });
+      }
       this.drawParts(ctx, dt, true);
       G.Vfx.zones(ctx, sim, this);
       if (this.ui.form) this.drawSlots(ctx, g);
