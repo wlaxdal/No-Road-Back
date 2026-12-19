@@ -252,7 +252,7 @@
         const kind = G.Scene.LOOK[biome.id] ? G.Scene.LOOK[biome.id].road : '', soft = kind === 'dirt' || kind === 'mud' || kind === 'snow';
         if (this.stepKey !== biome.id) { this.stepKey = biome.id; this.stepCol = sh(biome.road, kind === 'snow' ? -0.2 : -0.3); }
         const S = this.sites, sc = this.scroll, mid = CFG.W / 2, half = G.Scene.ROAD - 8, H = G.Sites.HALF + 10;
-        G.Vfx.steps(ctx, this, sim, soft, this.stepCol, kind === 'dirt' ? 0.42 : 0.5, kind === 'dirt' ? 5 : 8, function (x, y) {
+        G.Vfx.steps(ctx, this, sim, soft, this.stepCol, kind === 'dirt' ? 0.42 : 0.38, kind === 'dirt' ? 5 : 8, function (x, y) {
           if (Math.abs(x - mid) > half) return false;
           for (let i = 0; i < S.length; i++) if (Math.abs(y - (S[i].wy + sc)) < H) return false;
           return true;
@@ -332,8 +332,11 @@
         if (!over) ctx.drawImage(layer, 0, y - S.HALF, CFG.W, S.HALF * 2);
         S.anim(ctx, layer.anim, CFG.W / 2, y, this.time, over);
         if (over && s.leg === leg) {                  // its name, shown as it comes into view and gone by the time the column arrives
-          const left = leg.length - leg.dist, al = Math.max(0, Math.min(1, (left - 60) / 200));
-          if (al > 0) {
+          // (never while a battle is on: it fades out as one starts and back in when it is won. User, 2026-12-19)
+          const fight = !!(g.sim && g.sim.combat), dtn = Math.min(0.1, Math.max(0, this.time - (this.nameT || 0))); this.nameT = this.time;
+          this.nameK = Math.max(0, Math.min(1, (this.nameK == null ? (fight ? 0 : 1) : this.nameK) + (fight ? -4 : 2.5) * dtn));
+          const left = leg.length - leg.dist, al = Math.max(0, Math.min(1, (left - 60) / 200)) * this.nameK;
+          if (al > 0.01) {
             const P = G.POI[s.type] || G.POI.event, ly = y - S.HALF + 2;
             ctx.globalAlpha = al; ctx.font = '700 16px ' + SERIF; ctx.textAlign = 'center';
             const w = ctx.measureText(P.name).width + 28; ctx.fillStyle = 'rgba(14,10,7,0.78)'; ctx.fillRect(CFG.W / 2 - w / 2, ly, w, 26);

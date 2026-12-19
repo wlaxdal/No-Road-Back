@@ -2157,7 +2157,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   relic('reaper_glass', { name: 'Reaper\'s Hourglass', kind: 'invest', desc: 'Nothing now. +2% damage to enemies below 35% health every road (to +40%).', grows: 1 });
   relic('trapper_jaws', { name: 'Trapper\'s Jaws', kind: 'invest', desc: 'Nothing now. +1.5% damage to stunned, rooted, slowed or terrified enemies every road (to +35%).', grows: 1 });
   relic('fletcher_quiver', { name: 'Fletcher\'s Quiver', kind: 'invest', desc: 'Ranged soldiers: -10% attack damage now. +3% every road (to +50%).', grows: 1 });
-  relic('duelist_gauntlet', { name: 'Duelist\'s Gauntlet', kind: 'invest', desc: 'Melee soldiers: -10% attack speed now. +2.5% every road (to +40%).', grows: 1 });
+  relic('duelist_gauntlet', { name: 'Duelist\'s Gauntlet', kind: 'invest', desc: 'Melee soldiers: nothing now. +1.5% critical chance on attacks every road (to +30%).', grows: 1 });
   relic('summoner_censer', { name: 'Phalanx Censer', kind: 'invest', desc: 'Spears, halberds and other long arms: -10% attack damage now. +3% every road (to +50%).', grows: 1 });
   relic('herbal_mortar', { name: 'Herbalist\'s Mortar', kind: 'invest', desc: '-10% healing now. +2.5% every road (to +45%).', grows: 1 });
   relic('clockwork_heart', { name: 'Clockwork Heart', kind: 'invest', desc: 'Ability cooldowns 10% longer now. 2% shorter every road (to 30% shorter).', grows: 1 });
@@ -2202,7 +2202,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     reaper_glass: ['mod', 'exec', 0, 0.02, 0.40, null, '% damage to the badly wounded'],
     trapper_jaws: ['g', 'preyDmg', 0, 0.015, 0.35, null, '% damage to disabled enemies'],
     fletcher_quiver: ['mod', 'dmg', -0.10, 0.03, 0.50, 'ranged', '% ranged attack damage'],
-    duelist_gauntlet: ['mod', 'as', -0.10, 0.025, 0.40, 'melee', '% melee attack speed'],
+    duelist_gauntlet: ['mod', 'crit', 0, 0.015, 0.30, 'melee', '% melee critical chance'],      // (was melee attack speed: the Metronome's, for fewer. User, 2026-12-19)
     summoner_censer: ['mod', 'dmg', -0.10, 0.03, 0.50, 'reach', '% long-arm attack damage'],
     herbal_mortar: ['mod', 'heal', -0.10, 0.025, 0.45, null, '% healing'],
     clockwork_heart: ['mod', 'acd', -0.10, 0.02, 0.30, null, '% ability cooldowns', 1],
@@ -18143,18 +18143,19 @@ drum() { /* the drum is part of the music now */ },
       FX[FI] = u.x - dy / d * side; FY[FI] = u.y + dx / d * side + u.r * 0.2; FA[FI] = Math.atan2(dy, dx); FS[FI] = u.r; FB[FI] = t + 0.0001; FI = (FI + 1) % FN;
     }
     ctx.fillStyle = col;
-    for (let k = 0; k < 4; k++) {
-      let any = false;
+    // each print twice: wide and faint, then a smaller heart to it, so that it has no hard edge (eight fills a frame)
+    for (let k = 0; k < 8; k++) {
+      let any = false; const wide = k < 4, m = wide ? 1.4 : 0.72;
       for (let i = 0; i < FN; i++) {
         if (!FB[i]) continue;
         if (k === 0) { FY[i] += ds; if (t - FB[i] >= life || t < FB[i] - 1) { FB[i] = 0; continue; } }
         const q = (t - FB[i]) / life, b = q < 0.4 ? 0 : q < 0.6 ? 1 : q < 0.8 ? 2 : 3;
-        if (b !== k) continue;
+        if (b !== (k & 3)) continue;
         if (!any) { any = true; ctx.beginPath(); }
-        const rx = FS[i] * 0.22 + 0.8, ry = FS[i] * 0.12 + 0.5, c = Math.cos(FA[i]), s = Math.sin(FA[i]);
+        const rx = (FS[i] * 0.22 + 0.8) * m, ry = (FS[i] * 0.12 + 0.5) * m, c = Math.cos(FA[i]), s = Math.sin(FA[i]);
         ctx.moveTo(FX[i] + c * rx, FY[i] + s * rx); ctx.ellipse(FX[i], FY[i], rx, ry, FA[i], 0, TAU);
       }
-      if (any) { ctx.globalAlpha = alpha * FADE[k]; ctx.fill(); }
+      if (any) { ctx.globalAlpha = alpha * FADE[k & 3] * (wide ? 0.42 : 0.62); ctx.fill(); }
     }
     ctx.globalAlpha = 1;
   }
@@ -19144,7 +19145,7 @@ drum() { /* the drum is part of the music now */ },
         const kind = G.Scene.LOOK[biome.id] ? G.Scene.LOOK[biome.id].road : '', soft = kind === 'dirt' || kind === 'mud' || kind === 'snow';
         if (this.stepKey !== biome.id) { this.stepKey = biome.id; this.stepCol = sh(biome.road, kind === 'snow' ? -0.2 : -0.3); }
         const S = this.sites, sc = this.scroll, mid = CFG.W / 2, half = G.Scene.ROAD - 8, H = G.Sites.HALF + 10;
-        G.Vfx.steps(ctx, this, sim, soft, this.stepCol, kind === 'dirt' ? 0.42 : 0.5, kind === 'dirt' ? 5 : 8, function (x, y) {
+        G.Vfx.steps(ctx, this, sim, soft, this.stepCol, kind === 'dirt' ? 0.42 : 0.38, kind === 'dirt' ? 5 : 8, function (x, y) {
           if (Math.abs(x - mid) > half) return false;
           for (let i = 0; i < S.length; i++) if (Math.abs(y - (S[i].wy + sc)) < H) return false;
           return true;
@@ -19224,8 +19225,11 @@ drum() { /* the drum is part of the music now */ },
         if (!over) ctx.drawImage(layer, 0, y - S.HALF, CFG.W, S.HALF * 2);
         S.anim(ctx, layer.anim, CFG.W / 2, y, this.time, over);
         if (over && s.leg === leg) {                  // its name, shown as it comes into view and gone by the time the column arrives
-          const left = leg.length - leg.dist, al = Math.max(0, Math.min(1, (left - 60) / 200));
-          if (al > 0) {
+          // (never while a battle is on: it fades out as one starts and back in when it is won. User, 2026-12-19)
+          const fight = !!(g.sim && g.sim.combat), dtn = Math.min(0.1, Math.max(0, this.time - (this.nameT || 0))); this.nameT = this.time;
+          this.nameK = Math.max(0, Math.min(1, (this.nameK == null ? (fight ? 0 : 1) : this.nameK) + (fight ? -4 : 2.5) * dtn));
+          const left = leg.length - leg.dist, al = Math.max(0, Math.min(1, (left - 60) / 200)) * this.nameK;
+          if (al > 0.01) {
             const P = G.POI[s.type] || G.POI.event, ly = y - S.HALF + 2;
             ctx.globalAlpha = al; ctx.font = '700 16px ' + SERIF; ctx.textAlign = 'center';
             const w = ctx.measureText(P.name).width + 28; ctx.fillStyle = 'rgba(14,10,7,0.78)'; ctx.fillRect(CFG.W / 2 - w / 2, ly, w, 26);

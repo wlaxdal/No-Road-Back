@@ -408,18 +408,19 @@
       FX[FI] = u.x - dy / d * side; FY[FI] = u.y + dx / d * side + u.r * 0.2; FA[FI] = Math.atan2(dy, dx); FS[FI] = u.r; FB[FI] = t + 0.0001; FI = (FI + 1) % FN;
     }
     ctx.fillStyle = col;
-    for (let k = 0; k < 4; k++) {
-      let any = false;
+    // each print twice: wide and faint, then a smaller heart to it, so that it has no hard edge (eight fills a frame)
+    for (let k = 0; k < 8; k++) {
+      let any = false; const wide = k < 4, m = wide ? 1.4 : 0.72;
       for (let i = 0; i < FN; i++) {
         if (!FB[i]) continue;
         if (k === 0) { FY[i] += ds; if (t - FB[i] >= life || t < FB[i] - 1) { FB[i] = 0; continue; } }
         const q = (t - FB[i]) / life, b = q < 0.4 ? 0 : q < 0.6 ? 1 : q < 0.8 ? 2 : 3;
-        if (b !== k) continue;
+        if (b !== (k & 3)) continue;
         if (!any) { any = true; ctx.beginPath(); }
-        const rx = FS[i] * 0.22 + 0.8, ry = FS[i] * 0.12 + 0.5, c = Math.cos(FA[i]), s = Math.sin(FA[i]);
+        const rx = (FS[i] * 0.22 + 0.8) * m, ry = (FS[i] * 0.12 + 0.5) * m, c = Math.cos(FA[i]), s = Math.sin(FA[i]);
         ctx.moveTo(FX[i] + c * rx, FY[i] + s * rx); ctx.ellipse(FX[i], FY[i], rx, ry, FA[i], 0, TAU);
       }
-      if (any) { ctx.globalAlpha = alpha * FADE[k]; ctx.fill(); }
+      if (any) { ctx.globalAlpha = alpha * FADE[k & 3] * (wide ? 0.42 : 0.62); ctx.fill(); }
     }
     ctx.globalAlpha = 1;
   }
