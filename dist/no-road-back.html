@@ -2156,9 +2156,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   relic('giant_harpoon', { name: 'Ambusher\'s Harpoon', kind: 'invest', desc: 'Nothing now. +2% damage to enemies at full health every road (to +40%).', grows: 1 });
   relic('reaper_glass', { name: 'Reaper\'s Hourglass', kind: 'invest', desc: 'Nothing now. +2% damage to enemies below 35% health every road (to +40%).', grows: 1 });
   relic('trapper_jaws', { name: 'Trapper\'s Jaws', kind: 'invest', desc: 'Nothing now. +1.5% damage to stunned, rooted, slowed or terrified enemies every road (to +35%).', grows: 1 });
-  relic('fletcher_quiver', { name: 'Fletcher\'s Quiver', kind: 'invest', desc: 'Ranged soldiers: -10% attack damage now. +3% every road (to +50%).', grows: 1 });
+  relic('fletcher_quiver', { name: 'Fletcher\'s Quiver', kind: 'invest', desc: 'Nothing now. Ranged attacks slow enemies by 1.5% more every road (to 30%).', grows: 1 });
   relic('duelist_gauntlet', { name: 'Duelist\'s Gauntlet', kind: 'invest', desc: 'Melee soldiers: nothing now. +1.5% critical chance on attacks every road (to +30%).', grows: 1 });
-  relic('summoner_censer', { name: 'Phalanx Censer', kind: 'invest', desc: 'Spears, halberds and other long arms: -10% attack damage now. +3% every road (to +50%).', grows: 1 });
+  relic('summoner_censer', { name: 'Phalanx Censer', kind: 'invest', desc: 'Nothing now. Spears, halberds and other long arms mark targets: +1% damage taken every road (to +20%).', grows: 1 });
   relic('herbal_mortar', { name: 'Herbalist\'s Mortar', kind: 'invest', desc: '-10% healing now. +2.5% every road (to +45%).', grows: 1 });
   relic('clockwork_heart', { name: 'Clockwork Heart', kind: 'invest', desc: 'Ability cooldowns 10% longer now. 2% shorter every road (to 30% shorter).', grows: 1 });
   relic('plague_brazier', { name: 'Plague Brazier', kind: 'invest', desc: 'Nothing now. Burn and poison 3% stronger every road (to +60%).', grows: 1 });
@@ -2201,9 +2201,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     giant_harpoon: ['g', 'freshDmg', 0, 0.02, 0.40, null, '% damage to enemies at full health'],
     reaper_glass: ['mod', 'exec', 0, 0.02, 0.40, null, '% damage to the badly wounded'],
     trapper_jaws: ['g', 'preyDmg', 0, 0.015, 0.35, null, '% damage to disabled enemies'],
-    fletcher_quiver: ['mod', 'dmg', -0.10, 0.03, 0.50, 'ranged', '% ranged attack damage'],
     duelist_gauntlet: ['mod', 'crit', 0, 0.015, 0.30, 'melee', '% melee critical chance'],      // (was melee attack speed: the Metronome's, for fewer. User, 2026-12-19)
-    summoner_censer: ['mod', 'dmg', -0.10, 0.03, 0.50, 'reach', '% long-arm attack damage'],
     herbal_mortar: ['mod', 'heal', -0.10, 0.025, 0.45, null, '% healing'],
     clockwork_heart: ['mod', 'acd', -0.10, 0.02, 0.30, null, '% ability cooldowns', 1],
     plague_brazier: ['g', 'dotAmp', 0, 0.03, 0.60, null, '% burn and poison'],
@@ -2230,6 +2228,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     const gr = GROW[inst.id];
     if (gr) return growLive(gr, c, sg);
     switch (inst.id) {
+      // (these two were the Whetstone's attack damage for fewer soldiers; now what their attacks do to the enemy. User, 2026-12-19)
+      case 'fletcher_quiver': { const v = Math.min(0.30, 0.015 * c), o = { cond: 'ranged', now: 'Ranged attacks slow by ' + Math.round(v * 1000) / 10 + '%' }; if (v > 0) o.onHit = { slow: [v, 1.5] }; return o; }
+      case 'summoner_censer': { const v = Math.min(0.20, 0.01 * c), o = { cond: 'reach', now: 'Long arms mark for +' + Math.round(v * 100) + '% damage taken' }; if (v > 0) o.onHit = { vuln: [1 + v, 3] }; return o; }
       case 'chronicler_quill': { const v = Math.min(0.25, 0.01 * (inst.k || 0)); return { mod: { dmg: v }, now: '+' + Math.round(v * 100) + '% attack damage' }; }      // k: champions and lords slain while carried
       case 'iron_rations': return { mod: { dmg: Math.min(0.3, 0.02 * c) }, now: '+' + Math.round(Math.min(0.3, 0.02 * c) * 100) + '% attack damage' };
       case 'mercy_bell': return { mod: { as: Math.min(0.27, 0.015 * c) }, now: '+' + (Math.min(0.27, 0.015 * c) * 100).toFixed(1).replace('.0', '') + '% attack speed' };
@@ -5460,7 +5461,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       case 'altar': return this.makeEventPoi('altar');
       case 'moneylender': return this.makeEventPoi('moneylender');
       case 'sanctuary': {
-        for (const u of run.roster) { this.sim.mend(u, 0.5); if (u.affl.length) { u.affl.shift(); this.sim.recalc(u); } u.hp = u.maxHp; }
+        for (const u of run.roster) { this.sim.mend(u, 0.35); if (u.affl.length) { u.affl.shift(); this.sim.recalc(u); } u.hp = u.maxHp; }
         return { type, relics: this.randomRelic(null, 3), taken: false };      // (no soldier comes with it: user, 2026-12-18)
       }
       default: return this.makeEventPoi(this.pickEvent());

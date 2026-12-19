@@ -330,7 +330,7 @@
       case 'altar': return this.makeEventPoi('altar');
       case 'moneylender': return this.makeEventPoi('moneylender');
       case 'sanctuary': {
-        for (const u of run.roster) { this.sim.mend(u, 0.5); if (u.affl.length) { u.affl.shift(); this.sim.recalc(u); } u.hp = u.maxHp; }
+        for (const u of run.roster) { this.sim.mend(u, 0.35); if (u.affl.length) { u.affl.shift(); this.sim.recalc(u); } u.hp = u.maxHp; }
         return { type, relics: this.randomRelic(null, 3), taken: false };      // (no soldier comes with it: user, 2026-12-18)
       }
       default: return this.makeEventPoi(this.pickEvent());
