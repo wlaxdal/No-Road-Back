@@ -72,6 +72,37 @@
     ui.startRun(G.Game.rollCompanies(ui.seed)[(+qs.get('wb') || 0) % 3]);
   }
 
+  // ---- &report=1: how the game really runs on this device. Every few seconds of play it sums up the frames just shown (how
+  // long each took to come, and how much of that was this script) with what was on the field, sends the line to the dev
+  // server it was loaded from (server.js keeps them in lab/phone-perf.jsonl; nothing leaves the network) and keeps it for
+  // the "Copy" button of the small readout in the corner, for when the game was opened from a file instead.
+  let REP = null;
+  if (qs.get('report')) {
+    REP = { f: [], s: 0, d: 0, t: 0, rows: [], sent: 0, id: Math.random().toString(36).slice(2, 8) };
+    let gpu = ''; try { const gl = document.createElement('canvas').getContext('webgl'), x = gl && gl.getExtension('WEBGL_debug_renderer_info'); gpu = x ? String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL)) : ''; } catch (e) { }
+    REP.dev = { id: REP.id, kind: 'device', ua: navigator.userAgent, gpu: gpu, dpr: window.devicePixelRatio, screen: screen.width + 'x' + screen.height, win: window.innerWidth + 'x' + window.innerHeight, cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0, touch: TOUCH, query: location.search };
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:99999;font:600 11px/1.3 monospace;color:#dfe;background:rgba(0,0,0,.62);padding:4px 7px;border:1px solid rgba(255,255,255,.25);pointer-events:auto';
+    box.textContent = 'speed report: waiting for play'; document.body.appendChild(box);
+    box.addEventListener('click', function () { const txt = JSON.stringify(REP.dev) + '\n' + REP.rows.map(function (r) { return JSON.stringify(r); }).join('\n'); const done = function () { box.textContent = 'copied ' + REP.rows.length + ' lines'; }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function () { box.textContent = 'could not copy'; }); else box.textContent = 'could not copy'; });
+    const send = function (o) { try { if (location.protocol.indexOf('http') === 0) fetch('/perf', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(o), keepalive: true }).then(function (r) { if (r.ok) REP.sent++; }, function () { }); } catch (e) { } };
+    send(REP.dev);
+    REP.add = function (raw, simMs, drawMs) {
+      if (document.hidden || ui.paused || ui.modalOpen || !game.run || (game.state !== 'march' && game.state !== 'poi')) { REP.f.length = 0; REP.s = 0; REP.d = 0; REP.t = 0; return; }
+      REP.f.push(raw); REP.s += simMs; REP.d += drawMs; REP.t += raw;
+      if (REP.t < 6000) return;
+      const f = REP.f.slice().sort(function (a, b) { return a - b; }), n = f.length, at = function (q) { return +f[Math.min(n - 1, Math.floor(n * q))].toFixed(1); };
+      let o20 = 0, o34 = 0, mine = 0, foes = 0; for (const v of f) { if (v > 20) o20++; if (v > 34) o34++; }
+      if (game.sim) for (const u of game.sim.units) if (!u.dead) { if (u.team === 0) mine++; else foes++; }
+      const row = { id: REP.id, n: n, avg: +(REP.t / n).toFixed(2), p50: at(0.5), p95: at(0.95), max: at(1), over20: Math.round(o20 / n * 100), over34: Math.round(o34 / n * 100), sim: +(REP.s / n).toFixed(2), draw: +(REP.d / n).toFixed(2),
+        state: game.state, fight: !!(game.sim && game.sim.combat), mine: mine, foes: foes, parts: R.parts.length, q: R.q, lay: R.lay || '', land: game.biome ? game.biome.id : '', road: game.run.legsDone + 1, speed: ui.speed, cv: cv.width + 'x' + cv.height };
+      REP.rows.push(row); if (REP.rows.length > 600) REP.rows.shift();
+      send(row);
+      box.textContent = row.avg + ' ms a frame (95%: ' + row.p95 + ')  ' + (row.fight ? 'fight ' + mine + 'v' + foes : row.state) + '  q' + row.q + '  lines ' + REP.rows.length + (REP.sent ? ', sent ' + REP.sent : '') + '  [tap to copy]';
+      REP.f.length = 0; REP.s = 0; REP.d = 0; REP.t = 0;
+    };
+  }
+
   const STEP = 1 / 60;
   let last = performance.now(), acc = 0;
   const perf = { sim: 0, draw: 0, n: 0, lastSim: 0, lastDraw: 0 };
@@ -119,6 +150,7 @@
     ui.update(dt);
     const t2 = performance.now();
     perf.sim += t1 - t0; perf.draw += t2 - t1; perf.n++;
+    if (REP && raw > 0) REP.add(raw * 1000, t1 - t0, t2 - t1);
     if (perf.n >= 60) { perf.lastSim = perf.sim / perf.n; perf.lastDraw = perf.draw / perf.n; perf.sim = 0; perf.draw = 0; perf.n = 0; }
     requestAnimationFrame(frame);
   }
@@ -145,5 +177,5 @@
   // leaving the tab mid-battle should not cost the player a fight
   document.addEventListener('visibilitychange', function () { if (document.hidden && game.state === 'march' && !ui.auto) ui.paused = true; last = performance.now(); });
 
-  window.EM = { game: game, ui: ui, R: R, perf: perf, fast: fast, advance: advance };
+  window.EM = { game: game, ui: ui, R: R, perf: perf, fast: fast, advance: advance, rep: REP };
 })();

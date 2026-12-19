@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0a0806">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9Ijk2IiBmaWxsPSIjMTQxNjFjIi8+PHBhdGggZD0iTTE5NiA0NzIgTDIzNiA0MCBIMjc2IEwzMTYgNDcyIFoiIGZpbGw9IiM4YTZhM2MiLz48cGF0aCBkPSJNMjU2IDYwIFY0NTIiIHN0cm9rZT0iI2M5YTQ1YSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtZGFzaGFycmF5PSIyNiAyMiIvPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjMzMCIgcj0iMzQiIGZpbGw9IiNlM2E5NGEiIHN0cm9rZT0iI2ZmZjZkYyIgc3Ryb2tlLXdpZHRoPSI4Ii8+PGNpcmNsZSBjeD0iMjE0IiBjeT0iMzkyIiByPSIyNCIgZmlsbD0iIzdmYjhmZiIgc3Ryb2tlPSIjZmZmNmRjIiBzdHJva2Utd2lkdGg9IjciLz48Y2lyY2xlIGN4PSIyOTgiIGN5PSIzOTIiIHI9IjI0IiBmaWxsPSIjNmZkNDdhIiBzdHJva2U9IiNmZmY2ZGMiIHN0cm9rZS13aWR0aD0iNyIvPjxwYXRoIGQ9Ik0yNTYgOTYgbDM0IDUyIGgtNjggeiIgZmlsbD0iI2ZmNmE1YSIvPjwvc3ZnPg0K">
 <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9Ijk2IiBmaWxsPSIjMTQxNjFjIi8+PHBhdGggZD0iTTE5NiA0NzIgTDIzNiA0MCBIMjc2IEwzMTYgNDcyIFoiIGZpbGw9IiM4YTZhM2MiLz48cGF0aCBkPSJNMjU2IDYwIFY0NTIiIHN0cm9rZT0iI2M5YTQ1YSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtZGFzaGFycmF5PSIyNiAyMiIvPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjMzMCIgcj0iMzQiIGZpbGw9IiNlM2E5NGEiIHN0cm9rZT0iI2ZmZjZkYyIgc3Ryb2tlLXdpZHRoPSI4Ii8+PGNpcmNsZSBjeD0iMjE0IiBjeT0iMzkyIiByPSIyNCIgZmlsbD0iIzdmYjhmZiIgc3Ryb2tlPSIjZmZmNmRjIiBzdHJva2Utd2lkdGg9IjciLz48Y2lyY2xlIGN4PSIyOTgiIGN5PSIzOTIiIHI9IjI0IiBmaWxsPSIjNmZkNDdhIiBzdHJva2U9IiNmZmY2ZGMiIHN0cm9rZS13aWR0aD0iNyIvPjxwYXRoIGQ9Ik0yNTYgOTYgbDM0IDUyIGgtNjggeiIgZmlsbD0iI2ZmNmE1YSIvPjwvc3ZnPg0K">
-<title>No Road Back</title>
+<title>No Road Back II</title>
 <style>
 /* =====================================================================================================================
    NO ROAD BACK - the look.
@@ -738,6 +738,13 @@ h3.ih { display: flex; align-items: center; gap: 9px; }
 .haltgrid { display: grid; grid-template-columns: 340px 1fr; min-height: 0; }
 .haltgrid .pbody { min-width: 0; }
 .mstack { display: flex; flex-direction: column; gap: 8px; }
+/* the Halt menu: as tall as the screen lets a panel be, its buttons sharing out all the height the sliders leave */
+.panel.halt { width: 560px; height: calc(min(660px, 704px / var(--z))); }
+.panel.halt .pbody { display: flex; flex-direction: column; }
+.panel.halt .mstack { flex: 1; min-height: 0; }
+.panel.halt .mstack > .btn, .panel.halt .mrow { flex: 1 1 0; min-height: 34px; }
+.panel.halt .btn { font-size: 21px; letter-spacing: .05em; padding-top: 0; padding-bottom: 0; }
+.mrow { display: flex; gap: 8px; } .mrow .btn { flex: 1 1 0; }
 .logcol { position: relative; padding: 16px 26px 16px 8px; min-width: 0; display: flex; flex-direction: column; }
 .loglist { max-height: 470px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; padding-right: 6px; touch-action: pan-y; }
 .loglist .toast { padding: 3px 0 3px 9px; border-left: 2px solid var(--k); font-size: 13px; color: #e2d6bc; }
@@ -810,18 +817,26 @@ h3.ih { display: flex; align-items: center; gap: 9px; }
 #menu::after { transform: scale(.7); animation-duration: 25s; animation-delay: -9s; opacity: .7; left: 40px; }
 @keyframes embers { from { transform: translate(0, 0); } 50% { transform: translate(30px, -450px); } to { transform: translate(-10px, -900px); opacity: 0; } }
 #menu > .title, #menu > .mbtns, #menu > .best, #menu > .panel { z-index: 1; }
-.title { position: absolute; left: 0; right: 0; top: 82px; text-align: center; }
-.title h1 { display: inline-block; font: 700 98px/1 var(--serif); letter-spacing: .1em; padding: 0 .1em; color: #f0d79a;
+.title { position: absolute; left: 0; right: 0; top: 74px; text-align: center; }
+.title h1 { display: inline-block; white-space: nowrap; font: 400 104px/1 var(--serif); -webkit-text-stroke: .022em transparent;   /* thickens the strokes: a weight between regular and bold */
+  letter-spacing: .16em; padding: 0 0 0 .16em; color: #f0d79a;
   background: linear-gradient(180deg, #fff6da 0%, #f1d796 40%, #b3873a 52%, #8a6428 60%, #e9c983 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 3px 0 #2a1806) drop-shadow(0 14px 26px rgba(0, 0, 0, .85)); }
-.title .orn { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 14px auto 0; width: 520px; color: var(--brass); }
+.title .orn { display: flex; align-items: center; justify-content: center; gap: 22px; margin: 18px auto 0; width: 680px; color: var(--brass); }
+.title .orn b { font: 400 52px/1 var(--serif); letter-spacing: .2em; padding-left: .2em; color: var(--brass2); text-shadow: 0 2px 0 #000; }
 .title .orn::before, .title .orn::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--brass3)); }
 .title .orn::after { background: linear-gradient(90deg, var(--brass3), transparent); }
 .title .orn .ico { width: 20px; height: 20px; filter: drop-shadow(0 1px 0 #000); }
 .title p { margin-top: 10px; font: italic 20px var(--serif); color: #c8b896; letter-spacing: .02em; text-shadow: 0 2px 4px #000; }
-.mbtns { position: absolute; left: 50%; top: 340px; transform: translateX(-50%); width: 300px; display: flex; flex-direction: column; gap: 11px; }
-.mbtns .btn { padding: 12px; font-size: 17px; letter-spacing: .05em; }
-.mbtns .btn small { font-size: 12px; letter-spacing: 0; }
+/* the title's buttons: plain lines of lettering, every letter the same height (user, 2026-12-19) */
+.mbtns { position: absolute; left: 50%; top: 372px; transform: translateX(-50%); width: 420px; display: flex; flex-direction: column; gap: 0; }
+.mbtns .btn, .mbtns .btn.primary { background: none; border: 0; border-bottom: 1px solid rgba(201, 160, 88, .35); box-shadow: none; padding: 19px 0; font-size: 27px; font-weight: 400; text-transform: uppercase; letter-spacing: .16em; color: var(--brass2); text-shadow: 0 2px 0 #000; }
+.mbtns .btn.primary { color: #fff0c4; }
+.mbtns .btn:hover { filter: none; color: #fff6da; background: linear-gradient(90deg, transparent, rgba(236, 200, 120, .1), transparent); }
+.mbtns .btn:active { transform: none; }
+.mbtns .btn small { font-size: 15px; letter-spacing: .02em; margin-top: 4px; text-transform: none; color: var(--dim); opacity: 1; }
+.mbtns .btn[data-a=dev] { padding: 11px 0; font-size: 15px; color: var(--dim); border-bottom: 0; }
+.pfoot .btn.fsi { padding: 8px 10px; line-height: 0; font-size: 18px; }      /* full screen, at the foot of the company screen */
 .best { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; font: italic 14px var(--serif); color: var(--dim); text-shadow: 0 1px 2px #000; }
 .best b { font-style: normal; color: var(--brass2); }
 .best .ii { color: var(--brass2); }
@@ -909,9 +924,10 @@ body.big .scap { font-size: 15px; } body.big .fb.pill { font-size: 16px; padding
 /* the sidebars: the squad count, as easy to read as the purse */
 body.big #capv { font-size: 19px; gap: 6px; } body.big #capv b { font-size: 21px; } body.big #capv .cico { width: 20px; height: 20px; }      /* as large as the gold beside it */
 body.compact .title { top: 34px; }
-body.compact .title h1 { font-size: 84px; }
-body.compact .mbtns { zoom: var(--z); top: calc(236px / var(--z)); gap: 8px; width: 290px; }
-body.compact .mbtns .btn { padding: 10px; font-size: 15.5px; }
+body.compact .title h1 { font-size: 96px; }
+body.compact .mbtns { zoom: var(--z); top: calc(262px / var(--z)); width: 340px; }
+body.compact .mbtns .btn { padding: 14px 0; font-size: 22px; }
+body.compact .mbtns .btn[data-a=dev] { padding: 7px 0; font-size: 13px; }
 body.compact .best { bottom: 16px; font-size: 17px; }
 body.compact .phead { padding: 8px 13px 7px; } body.compact .phead::before { left: 10px; } body.compact .phead h2 { font-size: 21px; }
 body.compact .pbody { padding: 10px 18px; }
@@ -972,7 +988,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   <div id="tip" class="tipc hidden"></div>
   <div id="fade" class="layer"></div>
 </div>
-<div id="rotate" class="hidden"><div><b>Turn your phone sideways</b><span>No Road Back plays in landscape.</span></div></div>
+<div id="rotate" class="hidden"><div><b>Turn your phone sideways</b><span>No Road Back II plays in landscape.</span></div></div>
 
 <script>
 // NO ROAD BACK - shared utilities (RNG, math, spatial grid)
@@ -7144,7 +7160,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   const AMB_LEAD = 0.05;
 
   const A = G.Audio = {
-    ctx: null, master: null, bus: null, limiter: null, meter: null, on: true, vol: 0.5, vols: { master: 0.5, sfx: 1, amb: 1, music: 1 },
+    ctx: null, master: null, bus: null, limiter: null, meter: null, on: true, vol: 0.5, vols: { master: 0.5, sfx: 1, amb: 1, music: 1 }, DEFVOLS: { master: 0.5, sfx: 1, amb: 1, music: 1 },
     last: {}, vq: [], voices: 0, recent: {}, drumT: 0, beat: 0, noiseBuf: null, bedBuf: null, revBuf: null, out: null, pitch: 1, soft: 0, t0: 0, files: {}, dropped: 0,
     SOUNDS: SOUNDS, BUSES: BUSES,
 
@@ -7308,13 +7324,16 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       if (!P) { for (const n in M.L) set(n, 0); return; }
       // the beds' speed wanders a little, now and then, so the long noise never comes round the same way twice
       if (!(M.drift > T)) { M.drift = T + 2 + Math.random() * 3; for (const n of ['wind', 'air', 'rain', 'hiss']) { const L = M.L[n]; L.s.playbackRate.setTargetAtTime(L.r * (0.94 + Math.random() * 0.12), T, 1.5); } }
-      const duck = (st.combat ? 0.55 : 1) * (st.paused ? 0.5 : 1), gust = st.gust || 0, night = st.night ? 1 : 0;
+      // BED: the constant beds (wind, low air, rain, hiss, drone) as a share of what the lands' tables say; the small sounds
+      // over them (birds, drips, thunder) are not touched by it. (The beds were too loud: user, 2026-12-19.)
+      const BED = 0.55;
+      const duck = (st.combat ? 0.55 : 1) * (st.paused ? 0.5 : 1), bd = duck * BED, gust = st.gust || 0, night = st.night ? 1 : 0;
       const W2 = WXS[wx] || WXS.clear;
-      set('wind', (P.wind + W2.wind + night * 0.03) * (1 + gust * 1.3) * duck, (P.wf + (W2.wf || 0)) * (1 + gust * 0.5));
-      set('air', (P.air + (W2.air || 0)) * duck);
-      set('rain', (W2.rain || 0) * duck);
-      set('hiss', ((W2.hiss || 0) + (P.hiss || 0)) * duck, W2.hf || 5000);
-      set('drone', (P.drone || 0) * duck);
+      set('wind', (P.wind + W2.wind + night * 0.03) * (1 + gust * 1.3) * bd, (P.wf + (W2.wf || 0)) * (1 + gust * 0.5));
+      set('air', (P.air + (W2.air || 0)) * bd);
+      set('rain', (W2.rain || 0) * bd);
+      set('hiss', ((W2.hiss || 0) + (P.hiss || 0)) * bd, W2.hf || 5000);
+      set('drone', (P.drone || 0) * bd);
       if (st.paused) return;
       // the small sounds: each has its own clock
       const site = st.site && SITE[st.site] ? st.site : null, key = st.biome + ':' + wx + ':' + night + ':' + site; if (M.key !== key) { M.key = key; M.T = {}; }
@@ -20936,7 +20955,7 @@ drum() { /* the drum is part of the music now */ },
     const np = A.now, txt = !A.ctx ? 'Music starts with your first click' : !A.on || !(A.vols.music > 0) || !(A.vols.master > 0) ? 'Music off' : !np ? '' : np.fight ? np.fight + '  (battle)' : np.tune;
     if (this.cache.np !== txt) { this.cache.np = txt; $('npv').textContent = txt; $('npt').textContent = txt; }
     const onTitle = !g.run || g.state === 'menu';
-    if (this.cache.npT !== onTitle) { this.cache.npT = onTitle; $('nptitle').classList.toggle('hidden', !onTitle); }
+    if (this.cache.npT !== onTitle) { this.cache.npT = onTitle; $('nptitle').classList.add('hidden'); }      // (what is playing is no longer shown on the title: user, 2026-12-19)
   };
 
   G.UI = UI;
@@ -21045,9 +21064,9 @@ drum() { /* the drum is part of the music now */ },
     const g = this.g, self = this;
     if (!g.run || g.state === 'menu' || g.state === 'over') return;
     this.openModal();
-    this.el.modal.innerHTML = '<div class="panel narrow" style="width:420px"><div class="phead"><h2>Halt</h2></div><div class="pbody"><div class="mstack">' +
-      '<button class="btn primary" data-a="close">Resume</button><button class="btn" data-a="help">How to play</button>' +
-      '<button class="btn" data-a="sound">Sound: ' + (A.on ? 'on' : 'off') + '</button>' +
+    this.el.modal.innerHTML = '<div class="panel narrow halt"><div class="phead"><h2>Halt</h2></div><div class="pbody"><div class="mstack">' +
+      '<button class="btn primary" data-a="close">Resume</button>' +
+      '<div class="mrow"><button class="btn" data-a="sound">Sound: ' + (A.on ? 'on' : 'off') + '</button><button class="btn" data-a="defvol">Default volume</button></div>' +
       '<div class="vols">' + [['master', 'Volume'], ['sfx', 'Effects'], ['amb', 'Ambience'], ['music', 'Music']].map(function (v) { return '<label><span>' + v[1] + '</span><input type="range" min="0" max="100" step="1" data-vol="' + v[0] + '" value="' + Math.round(A.vols[v[0]] * 100) + '"><b>' + Math.round(A.vols[v[0]] * 100) + '</b></label>'; }).join('') + '</div>' +
       '<button class="btn" data-a="full">Fullscreen</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '<button class="btn danger" data-a="quit">' + (this.quitArmed ? 'Confirm: abandon' : 'Abandon march') + '</button>' +
       '<p class="dim" style="font-size:12px;text-align:center;margin-top:2px">Saved at every stop.</p></div></div></div>';
@@ -21058,8 +21077,9 @@ drum() { /* the drum is part of the music now */ },
     }
     this.mhandlers = {
       close: function () { self.quitArmed = false; self.closeModal(); },
-      help: function () { self.quitArmed = false; self.openHelp(); },
       sound: function () { A.init(); A.setOn(!A.on); self.cache = {}; self.openPause(); },
+      // every slider back to where a new player finds it
+      defvol: function () { A.init(); const D = A.DEFVOLS || { master: 0.5, sfx: 1, amb: 1, music: 1 }; for (const k in D) A.setVol(k, D[k]); self.cache = {}; self.openPause(); A.play('coin', 0); },
       full: function () { self.fullscreen(); },
       dev: function () { self.quitArmed = false; self.openDev(); },
       quit: function () {
@@ -21135,9 +21155,9 @@ drum() { /* the drum is part of the music now */ },
     this.hideOverlay(); this.exitForm(true); this.showTip(null);
     this.el.left.classList.add('hidden'); this.el.right.classList.add('hidden');
     const save = G.loadSave(), best = G.loadBest();
-    let h = '<div class="title"><h1>NO ROAD BACK</h1><div class="orn">' + I('swords') + '</div><p>March north. Never turn back.</p></div><div class="mbtns">';
+    let h = '<div class="title"><h1>NO ROAD BACK</h1><div class="orn"><b>II</b></div></div><div class="mbtns">';
     if (save) h += '<button class="btn primary" data-a="cont">Continue<small>Road ' + (save.run.legsDone + 1) + ' &middot; ' + G.icon('person', 'ii') + save.roster.length + '</small></button>';
-    h += '<button class="btn' + (save ? '' : ' primary') + '" data-a="new">New march</button><button class="btn" data-a="help">How to play</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '</div>';
+    h += '<button class="btn' + (save ? '' : ' primary') + '" data-a="new">New march</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '</div>';
     // full screen: a small button in the corner; the best march: a crown and how far it went
     h += '<button class="btn fsb" data-a="full" title="Fullscreen">' + I('full') + '</button>';
     h += '<div class="best">' + (best ? G.icon('crown', 'ii') + '<b>' + best.leagues + ' leagues</b>' : 'No marches yet.') + '</div>';
@@ -21146,7 +21166,6 @@ drum() { /* the drum is part of the music now */ },
     this.handlers = {
       cont: function () { const s = G.loadSave(); if (s) { try { g.restore(s); } catch (e) { G.clearSave(); g.state = 'menu'; self.showMenu(); self.toast('Save unreadable.', 'bad'); } } },
       new: function () { self.showWarbands(); },
-      help: function () { self.openHelp(); },
       full: function () { self.fullscreen(); },
       dev: function () { self.openDev(); },
     };
@@ -21162,7 +21181,7 @@ drum() { /* the drum is part of the music now */ },
       for (const id of w.units) us += '<div class="wbu"><img alt="" src="' + pic(id) + '"><b>' + G.UNITS[id].name + '</b></div>';
       h += '<div class="wbx" data-a="wb" data-i="' + i + '"><div class="wb">' + us + '<div class="wbg"><span class="g"><i class="coin"></i>' + w.gold + '</span></div></div></div>';
     });
-    h += '</div></div><div class="pfoot"><button class="btn" data-a="back">Back</button><span class="sp"></span></div></div>';
+    h += '</div></div><div class="pfoot"><button class="btn" data-a="back">Back</button><span class="sp"></span><button class="btn fsi" data-a="full" title="Fullscreen">' + I('full') + '</button></div></div>';
     this.el.menu.innerHTML = h;
     this.handlers = {
       // the screen fades to white, the march begins behind it, and it fades back in on the squad (see sim.intro)
@@ -21177,6 +21196,7 @@ drum() { /* the drum is part of the music now */ },
         }, 620);
       },
       back: function () { self.showMenu(); },
+      full: function () { self.fullscreen(); },
     };
   };
   P.startRun = function (wb) {
@@ -22428,7 +22448,6 @@ drum() { /* the drum is part of the music now */ },
     const g = this.g, L = this.log || (this.log = []);
     L.push({ t: text, k: kind || '', n: g.run ? g.run.legsDone + 1 : 0 });
     if (L.length > 120) L.shift();
-    if (!this.modalOpen) $('blog').classList.add('new');
     const box = this.el.toasts, d = document.createElement('div');
     d.className = 'toast ' + (kind || ''); d.textContent = text;
     box.appendChild(d);
@@ -22443,6 +22462,7 @@ drum() { /* the drum is part of the music now */ },
     if (!g.run || g.state === 'menu' || g.state === 'over') return;
     pause0.call(this);
     $('blog').classList.remove('new');
+    return;      // (the song and the dispatches are no longer shown here: user, 2026-12-19)
     const panel = this.el.modal.querySelector('.panel'), body = panel && panel.querySelector('.pbody');
     if (!body) return;
     panel.style.width = '800px';
@@ -22681,6 +22701,37 @@ drum() { /* the drum is part of the music now */ },
     ui.startRun(G.Game.rollCompanies(ui.seed)[(+qs.get('wb') || 0) % 3]);
   }
 
+  // ---- &report=1: how the game really runs on this device. Every few seconds of play it sums up the frames just shown (how
+  // long each took to come, and how much of that was this script) with what was on the field, sends the line to the dev
+  // server it was loaded from (server.js keeps them in lab/phone-perf.jsonl; nothing leaves the network) and keeps it for
+  // the "Copy" button of the small readout in the corner, for when the game was opened from a file instead.
+  let REP = null;
+  if (qs.get('report')) {
+    REP = { f: [], s: 0, d: 0, t: 0, rows: [], sent: 0, id: Math.random().toString(36).slice(2, 8) };
+    let gpu = ''; try { const gl = document.createElement('canvas').getContext('webgl'), x = gl && gl.getExtension('WEBGL_debug_renderer_info'); gpu = x ? String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL)) : ''; } catch (e) { }
+    REP.dev = { id: REP.id, kind: 'device', ua: navigator.userAgent, gpu: gpu, dpr: window.devicePixelRatio, screen: screen.width + 'x' + screen.height, win: window.innerWidth + 'x' + window.innerHeight, cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0, touch: TOUCH, query: location.search };
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:99999;font:600 11px/1.3 monospace;color:#dfe;background:rgba(0,0,0,.62);padding:4px 7px;border:1px solid rgba(255,255,255,.25);pointer-events:auto';
+    box.textContent = 'speed report: waiting for play'; document.body.appendChild(box);
+    box.addEventListener('click', function () { const txt = JSON.stringify(REP.dev) + '\n' + REP.rows.map(function (r) { return JSON.stringify(r); }).join('\n'); const done = function () { box.textContent = 'copied ' + REP.rows.length + ' lines'; }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function () { box.textContent = 'could not copy'; }); else box.textContent = 'could not copy'; });
+    const send = function (o) { try { if (location.protocol.indexOf('http') === 0) fetch('/perf', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(o), keepalive: true }).then(function (r) { if (r.ok) REP.sent++; }, function () { }); } catch (e) { } };
+    send(REP.dev);
+    REP.add = function (raw, simMs, drawMs) {
+      if (document.hidden || ui.paused || ui.modalOpen || !game.run || (game.state !== 'march' && game.state !== 'poi')) { REP.f.length = 0; REP.s = 0; REP.d = 0; REP.t = 0; return; }
+      REP.f.push(raw); REP.s += simMs; REP.d += drawMs; REP.t += raw;
+      if (REP.t < 6000) return;
+      const f = REP.f.slice().sort(function (a, b) { return a - b; }), n = f.length, at = function (q) { return +f[Math.min(n - 1, Math.floor(n * q))].toFixed(1); };
+      let o20 = 0, o34 = 0, mine = 0, foes = 0; for (const v of f) { if (v > 20) o20++; if (v > 34) o34++; }
+      if (game.sim) for (const u of game.sim.units) if (!u.dead) { if (u.team === 0) mine++; else foes++; }
+      const row = { id: REP.id, n: n, avg: +(REP.t / n).toFixed(2), p50: at(0.5), p95: at(0.95), max: at(1), over20: Math.round(o20 / n * 100), over34: Math.round(o34 / n * 100), sim: +(REP.s / n).toFixed(2), draw: +(REP.d / n).toFixed(2),
+        state: game.state, fight: !!(game.sim && game.sim.combat), mine: mine, foes: foes, parts: R.parts.length, q: R.q, lay: R.lay || '', land: game.biome ? game.biome.id : '', road: game.run.legsDone + 1, speed: ui.speed, cv: cv.width + 'x' + cv.height };
+      REP.rows.push(row); if (REP.rows.length > 600) REP.rows.shift();
+      send(row);
+      box.textContent = row.avg + ' ms a frame (95%: ' + row.p95 + ')  ' + (row.fight ? 'fight ' + mine + 'v' + foes : row.state) + '  q' + row.q + '  lines ' + REP.rows.length + (REP.sent ? ', sent ' + REP.sent : '') + '  [tap to copy]';
+      REP.f.length = 0; REP.s = 0; REP.d = 0; REP.t = 0;
+    };
+  }
+
   const STEP = 1 / 60;
   let last = performance.now(), acc = 0;
   const perf = { sim: 0, draw: 0, n: 0, lastSim: 0, lastDraw: 0 };
@@ -22728,6 +22779,7 @@ drum() { /* the drum is part of the music now */ },
     ui.update(dt);
     const t2 = performance.now();
     perf.sim += t1 - t0; perf.draw += t2 - t1; perf.n++;
+    if (REP && raw > 0) REP.add(raw * 1000, t1 - t0, t2 - t1);
     if (perf.n >= 60) { perf.lastSim = perf.sim / perf.n; perf.lastDraw = perf.draw / perf.n; perf.sim = 0; perf.draw = 0; perf.n = 0; }
     requestAnimationFrame(frame);
   }
@@ -22754,7 +22806,7 @@ drum() { /* the drum is part of the music now */ },
   // leaving the tab mid-battle should not cost the player a fight
   document.addEventListener('visibilitychange', function () { if (document.hidden && game.state === 'march' && !ui.auto) ui.paused = true; last = performance.now(); });
 
-  window.EM = { game: game, ui: ui, R: R, perf: perf, fast: fast, advance: advance };
+  window.EM = { game: game, ui: ui, R: R, perf: perf, fast: fast, advance: advance, rep: REP };
 })();
 
 </script>

@@ -98,9 +98,9 @@
     const g = this.g, self = this;
     if (!g.run || g.state === 'menu' || g.state === 'over') return;
     this.openModal();
-    this.el.modal.innerHTML = '<div class="panel narrow" style="width:420px"><div class="phead"><h2>Halt</h2></div><div class="pbody"><div class="mstack">' +
-      '<button class="btn primary" data-a="close">Resume</button><button class="btn" data-a="help">How to play</button>' +
-      '<button class="btn" data-a="sound">Sound: ' + (A.on ? 'on' : 'off') + '</button>' +
+    this.el.modal.innerHTML = '<div class="panel narrow halt"><div class="phead"><h2>Halt</h2></div><div class="pbody"><div class="mstack">' +
+      '<button class="btn primary" data-a="close">Resume</button>' +
+      '<div class="mrow"><button class="btn" data-a="sound">Sound: ' + (A.on ? 'on' : 'off') + '</button><button class="btn" data-a="defvol">Default volume</button></div>' +
       '<div class="vols">' + [['master', 'Volume'], ['sfx', 'Effects'], ['amb', 'Ambience'], ['music', 'Music']].map(function (v) { return '<label><span>' + v[1] + '</span><input type="range" min="0" max="100" step="1" data-vol="' + v[0] + '" value="' + Math.round(A.vols[v[0]] * 100) + '"><b>' + Math.round(A.vols[v[0]] * 100) + '</b></label>'; }).join('') + '</div>' +
       '<button class="btn" data-a="full">Fullscreen</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '<button class="btn danger" data-a="quit">' + (this.quitArmed ? 'Confirm: abandon' : 'Abandon march') + '</button>' +
       '<p class="dim" style="font-size:12px;text-align:center;margin-top:2px">Saved at every stop.</p></div></div></div>';
@@ -111,8 +111,9 @@
     }
     this.mhandlers = {
       close: function () { self.quitArmed = false; self.closeModal(); },
-      help: function () { self.quitArmed = false; self.openHelp(); },
       sound: function () { A.init(); A.setOn(!A.on); self.cache = {}; self.openPause(); },
+      // every slider back to where a new player finds it
+      defvol: function () { A.init(); const D = A.DEFVOLS || { master: 0.5, sfx: 1, amb: 1, music: 1 }; for (const k in D) A.setVol(k, D[k]); self.cache = {}; self.openPause(); A.play('coin', 0); },
       full: function () { self.fullscreen(); },
       dev: function () { self.quitArmed = false; self.openDev(); },
       quit: function () {
@@ -188,9 +189,9 @@
     this.hideOverlay(); this.exitForm(true); this.showTip(null);
     this.el.left.classList.add('hidden'); this.el.right.classList.add('hidden');
     const save = G.loadSave(), best = G.loadBest();
-    let h = '<div class="title"><h1>NO ROAD BACK</h1><div class="orn">' + I('swords') + '</div><p>March north. Never turn back.</p></div><div class="mbtns">';
+    let h = '<div class="title"><h1>NO ROAD BACK</h1><div class="orn"><b>II</b></div></div><div class="mbtns">';
     if (save) h += '<button class="btn primary" data-a="cont">Continue<small>Road ' + (save.run.legsDone + 1) + ' &middot; ' + G.icon('person', 'ii') + save.roster.length + '</small></button>';
-    h += '<button class="btn' + (save ? '' : ' primary') + '" data-a="new">New march</button><button class="btn" data-a="help">How to play</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '</div>';
+    h += '<button class="btn' + (save ? '' : ' primary') + '" data-a="new">New march</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '</div>';
     // full screen: a small button in the corner; the best march: a crown and how far it went
     h += '<button class="btn fsb" data-a="full" title="Fullscreen">' + I('full') + '</button>';
     h += '<div class="best">' + (best ? G.icon('crown', 'ii') + '<b>' + best.leagues + ' leagues</b>' : 'No marches yet.') + '</div>';
@@ -199,7 +200,6 @@
     this.handlers = {
       cont: function () { const s = G.loadSave(); if (s) { try { g.restore(s); } catch (e) { G.clearSave(); g.state = 'menu'; self.showMenu(); self.toast('Save unreadable.', 'bad'); } } },
       new: function () { self.showWarbands(); },
-      help: function () { self.openHelp(); },
       full: function () { self.fullscreen(); },
       dev: function () { self.openDev(); },
     };
@@ -215,7 +215,7 @@
       for (const id of w.units) us += '<div class="wbu"><img alt="" src="' + pic(id) + '"><b>' + G.UNITS[id].name + '</b></div>';
       h += '<div class="wbx" data-a="wb" data-i="' + i + '"><div class="wb">' + us + '<div class="wbg"><span class="g"><i class="coin"></i>' + w.gold + '</span></div></div></div>';
     });
-    h += '</div></div><div class="pfoot"><button class="btn" data-a="back">Back</button><span class="sp"></span></div></div>';
+    h += '</div></div><div class="pfoot"><button class="btn" data-a="back">Back</button><span class="sp"></span><button class="btn fsi" data-a="full" title="Fullscreen">' + I('full') + '</button></div></div>';
     this.el.menu.innerHTML = h;
     this.handlers = {
       // the screen fades to white, the march begins behind it, and it fades back in on the squad (see sim.intro)
@@ -230,6 +230,7 @@
         }, 620);
       },
       back: function () { self.showMenu(); },
+      full: function () { self.fullscreen(); },
     };
   };
   P.startRun = function (wb) {

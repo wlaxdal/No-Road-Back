@@ -725,6 +725,13 @@ h3.ih { display: flex; align-items: center; gap: 9px; }
 .haltgrid { display: grid; grid-template-columns: 340px 1fr; min-height: 0; }
 .haltgrid .pbody { min-width: 0; }
 .mstack { display: flex; flex-direction: column; gap: 8px; }
+/* the Halt menu: as tall as the screen lets a panel be, its buttons sharing out all the height the sliders leave */
+.panel.halt { width: 560px; height: calc(min(660px, 704px / var(--z))); }
+.panel.halt .pbody { display: flex; flex-direction: column; }
+.panel.halt .mstack { flex: 1; min-height: 0; }
+.panel.halt .mstack > .btn, .panel.halt .mrow { flex: 1 1 0; min-height: 34px; }
+.panel.halt .btn { font-size: 21px; letter-spacing: .05em; padding-top: 0; padding-bottom: 0; }
+.mrow { display: flex; gap: 8px; } .mrow .btn { flex: 1 1 0; }
 .logcol { position: relative; padding: 16px 26px 16px 8px; min-width: 0; display: flex; flex-direction: column; }
 .loglist { max-height: 470px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; padding-right: 6px; touch-action: pan-y; }
 .loglist .toast { padding: 3px 0 3px 9px; border-left: 2px solid var(--k); font-size: 13px; color: #e2d6bc; }
@@ -797,18 +804,26 @@ h3.ih { display: flex; align-items: center; gap: 9px; }
 #menu::after { transform: scale(.7); animation-duration: 25s; animation-delay: -9s; opacity: .7; left: 40px; }
 @keyframes embers { from { transform: translate(0, 0); } 50% { transform: translate(30px, -450px); } to { transform: translate(-10px, -900px); opacity: 0; } }
 #menu > .title, #menu > .mbtns, #menu > .best, #menu > .panel { z-index: 1; }
-.title { position: absolute; left: 0; right: 0; top: 82px; text-align: center; }
-.title h1 { display: inline-block; font: 700 98px/1 var(--serif); letter-spacing: .1em; padding: 0 .1em; color: #f0d79a;
+.title { position: absolute; left: 0; right: 0; top: 74px; text-align: center; }
+.title h1 { display: inline-block; white-space: nowrap; font: 400 104px/1 var(--serif); -webkit-text-stroke: .022em transparent;   /* thickens the strokes: a weight between regular and bold */
+  letter-spacing: .16em; padding: 0 0 0 .16em; color: #f0d79a;
   background: linear-gradient(180deg, #fff6da 0%, #f1d796 40%, #b3873a 52%, #8a6428 60%, #e9c983 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 3px 0 #2a1806) drop-shadow(0 14px 26px rgba(0, 0, 0, .85)); }
-.title .orn { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 14px auto 0; width: 520px; color: var(--brass); }
+.title .orn { display: flex; align-items: center; justify-content: center; gap: 22px; margin: 18px auto 0; width: 680px; color: var(--brass); }
+.title .orn b { font: 400 52px/1 var(--serif); letter-spacing: .2em; padding-left: .2em; color: var(--brass2); text-shadow: 0 2px 0 #000; }
 .title .orn::before, .title .orn::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--brass3)); }
 .title .orn::after { background: linear-gradient(90deg, var(--brass3), transparent); }
 .title .orn .ico { width: 20px; height: 20px; filter: drop-shadow(0 1px 0 #000); }
 .title p { margin-top: 10px; font: italic 20px var(--serif); color: #c8b896; letter-spacing: .02em; text-shadow: 0 2px 4px #000; }
-.mbtns { position: absolute; left: 50%; top: 340px; transform: translateX(-50%); width: 300px; display: flex; flex-direction: column; gap: 11px; }
-.mbtns .btn { padding: 12px; font-size: 17px; letter-spacing: .05em; }
-.mbtns .btn small { font-size: 12px; letter-spacing: 0; }
+/* the title's buttons: plain lines of lettering, every letter the same height (user, 2026-12-19) */
+.mbtns { position: absolute; left: 50%; top: 372px; transform: translateX(-50%); width: 420px; display: flex; flex-direction: column; gap: 0; }
+.mbtns .btn, .mbtns .btn.primary { background: none; border: 0; border-bottom: 1px solid rgba(201, 160, 88, .35); box-shadow: none; padding: 19px 0; font-size: 27px; font-weight: 400; text-transform: uppercase; letter-spacing: .16em; color: var(--brass2); text-shadow: 0 2px 0 #000; }
+.mbtns .btn.primary { color: #fff0c4; }
+.mbtns .btn:hover { filter: none; color: #fff6da; background: linear-gradient(90deg, transparent, rgba(236, 200, 120, .1), transparent); }
+.mbtns .btn:active { transform: none; }
+.mbtns .btn small { font-size: 15px; letter-spacing: .02em; margin-top: 4px; text-transform: none; color: var(--dim); opacity: 1; }
+.mbtns .btn[data-a=dev] { padding: 11px 0; font-size: 15px; color: var(--dim); border-bottom: 0; }
+.pfoot .btn.fsi { padding: 8px 10px; line-height: 0; font-size: 18px; }      /* full screen, at the foot of the company screen */
 .best { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; font: italic 14px var(--serif); color: var(--dim); text-shadow: 0 1px 2px #000; }
 .best b { font-style: normal; color: var(--brass2); }
 .best .ii { color: var(--brass2); }
@@ -896,9 +911,10 @@ body.big .scap { font-size: 15px; } body.big .fb.pill { font-size: 16px; padding
 /* the sidebars: the squad count, as easy to read as the purse */
 body.big #capv { font-size: 19px; gap: 6px; } body.big #capv b { font-size: 21px; } body.big #capv .cico { width: 20px; height: 20px; }      /* as large as the gold beside it */
 body.compact .title { top: 34px; }
-body.compact .title h1 { font-size: 84px; }
-body.compact .mbtns { zoom: var(--z); top: calc(236px / var(--z)); gap: 8px; width: 290px; }
-body.compact .mbtns .btn { padding: 10px; font-size: 15.5px; }
+body.compact .title h1 { font-size: 96px; }
+body.compact .mbtns { zoom: var(--z); top: calc(262px / var(--z)); width: 340px; }
+body.compact .mbtns .btn { padding: 14px 0; font-size: 22px; }
+body.compact .mbtns .btn[data-a=dev] { padding: 7px 0; font-size: 13px; }
 body.compact .best { bottom: 16px; font-size: 17px; }
 body.compact .phead { padding: 8px 13px 7px; } body.compact .phead::before { left: 10px; } body.compact .phead h2 { font-size: 21px; }
 body.compact .pbody { padding: 10px 18px; }

@@ -793,7 +793,7 @@
     const np = A.now, txt = !A.ctx ? 'Music starts with your first click' : !A.on || !(A.vols.music > 0) || !(A.vols.master > 0) ? 'Music off' : !np ? '' : np.fight ? np.fight + '  (battle)' : np.tune;
     if (this.cache.np !== txt) { this.cache.np = txt; $('npv').textContent = txt; $('npt').textContent = txt; }
     const onTitle = !g.run || g.state === 'menu';
-    if (this.cache.npT !== onTitle) { this.cache.npT = onTitle; $('nptitle').classList.toggle('hidden', !onTitle); }
+    if (this.cache.npT !== onTitle) { this.cache.npT = onTitle; $('nptitle').classList.add('hidden'); }      // (what is playing is no longer shown on the title: user, 2026-12-19)
   };
 
   G.UI = UI;

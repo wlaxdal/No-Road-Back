@@ -429,7 +429,7 @@
   const AMB_LEAD = 0.05;
 
   const A = G.Audio = {
-    ctx: null, master: null, bus: null, limiter: null, meter: null, on: true, vol: 0.5, vols: { master: 0.5, sfx: 1, amb: 1, music: 1 },
+    ctx: null, master: null, bus: null, limiter: null, meter: null, on: true, vol: 0.5, vols: { master: 0.5, sfx: 1, amb: 1, music: 1 }, DEFVOLS: { master: 0.5, sfx: 1, amb: 1, music: 1 },
     last: {}, vq: [], voices: 0, recent: {}, drumT: 0, beat: 0, noiseBuf: null, bedBuf: null, revBuf: null, out: null, pitch: 1, soft: 0, t0: 0, files: {}, dropped: 0,
     SOUNDS: SOUNDS, BUSES: BUSES,
 
@@ -593,13 +593,16 @@
       if (!P) { for (const n in M.L) set(n, 0); return; }
       // the beds' speed wanders a little, now and then, so the long noise never comes round the same way twice
       if (!(M.drift > T)) { M.drift = T + 2 + Math.random() * 3; for (const n of ['wind', 'air', 'rain', 'hiss']) { const L = M.L[n]; L.s.playbackRate.setTargetAtTime(L.r * (0.94 + Math.random() * 0.12), T, 1.5); } }
-      const duck = (st.combat ? 0.55 : 1) * (st.paused ? 0.5 : 1), gust = st.gust || 0, night = st.night ? 1 : 0;
+      // BED: the constant beds (wind, low air, rain, hiss, drone) as a share of what the lands' tables say; the small sounds
+      // over them (birds, drips, thunder) are not touched by it. (The beds were too loud: user, 2026-12-19.)
+      const BED = 0.55;
+      const duck = (st.combat ? 0.55 : 1) * (st.paused ? 0.5 : 1), bd = duck * BED, gust = st.gust || 0, night = st.night ? 1 : 0;
       const W2 = WXS[wx] || WXS.clear;
-      set('wind', (P.wind + W2.wind + night * 0.03) * (1 + gust * 1.3) * duck, (P.wf + (W2.wf || 0)) * (1 + gust * 0.5));
-      set('air', (P.air + (W2.air || 0)) * duck);
-      set('rain', (W2.rain || 0) * duck);
-      set('hiss', ((W2.hiss || 0) + (P.hiss || 0)) * duck, W2.hf || 5000);
-      set('drone', (P.drone || 0) * duck);
+      set('wind', (P.wind + W2.wind + night * 0.03) * (1 + gust * 1.3) * bd, (P.wf + (W2.wf || 0)) * (1 + gust * 0.5));
+      set('air', (P.air + (W2.air || 0)) * bd);
+      set('rain', (W2.rain || 0) * bd);
+      set('hiss', ((W2.hiss || 0) + (P.hiss || 0)) * bd, W2.hf || 5000);
+      set('drone', (P.drone || 0) * bd);
       if (st.paused) return;
       // the small sounds: each has its own clock
       const site = st.site && SITE[st.site] ? st.site : null, key = st.biome + ':' + wx + ':' + night + ':' + site; if (M.key !== key) { M.key = key; M.T = {}; }

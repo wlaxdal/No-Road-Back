@@ -13,6 +13,18 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 
 http.createServer(function (req, res) {
   let p = decodeURIComponent((req.url || '/').split('?')[0]);
+  // the game's speed report (index.html?report=1, js/main.js): each line it sends is kept, with when and from where
+  if (req.method === 'POST' && p === '/perf') {
+    let body = '';
+    req.on('data', function (c) { body += c; if (body.length > 20000) req.destroy(); });
+    req.on('end', function () {
+      let o = null; try { o = JSON.parse(body); } catch (e) { }
+      if (!o || typeof o !== 'object') { res.writeHead(400); res.end(); return; }
+      o.at = new Date().toISOString(); o.from = req.socket.remoteAddress;
+      fs.mkdir(path.join(ROOT, 'lab'), { recursive: true }, function () { fs.appendFile(path.join(ROOT, 'lab', 'phone-perf.jsonl'), JSON.stringify(o) + '\n', function () { res.writeHead(204); res.end(); }); });
+    });
+    return;
+  }
   if (p === '/') p = '/index.html';
   const file = path.normalize(path.join(ROOT, p));
   if (file !== ROOT && !file.startsWith(ROOT + path.sep)) { res.writeHead(403); res.end('Forbidden'); return; }

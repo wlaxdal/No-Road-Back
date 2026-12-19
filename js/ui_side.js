@@ -242,7 +242,6 @@
     const g = this.g, L = this.log || (this.log = []);
     L.push({ t: text, k: kind || '', n: g.run ? g.run.legsDone + 1 : 0 });
     if (L.length > 120) L.shift();
-    if (!this.modalOpen) $('blog').classList.add('new');
     const box = this.el.toasts, d = document.createElement('div');
     d.className = 'toast ' + (kind || ''); d.textContent = text;
     box.appendChild(d);
@@ -257,6 +256,7 @@
     if (!g.run || g.state === 'menu' || g.state === 'over') return;
     pause0.call(this);
     $('blog').classList.remove('new');
+    return;      // (the song and the dispatches are no longer shown here: user, 2026-12-19)
     const panel = this.el.modal.querySelector('.panel'), body = panel && panel.querySelector('.pbody');
     if (!body) return;
     panel.style.width = '800px';
