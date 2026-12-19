@@ -645,9 +645,8 @@
     if (run.debt && run.legsDone >= run.debt.due) {
       // paid if it can be. If not, the purse is left alone and the Moneylender's collectors are sent: they wait on the
       // next road that is not a lord's (world.js collectWave), and pay nothing when they fall (user, 2026-12-18)
-      if (run.gold >= run.debt.amt) { this.fire('debt'); run.gold -= run.debt.amt; this.toast('Debt repaid: -' + run.debt.amt + ' gold', ''); }
-      else { run.collect = 1; this.fire('unpaid'); this.toast('Debt unpaid: the collectors are coming', 'bad'); }
-      run.debt = null;
+      // One who has the gold is asked at the stop: pay, or refuse and face them all the same (user, 2026-12-18; settleDebt)
+      if (run.gold >= run.debt.amt) run.debt.ask = true; else this.settleDebt(false);
     }
     this.healUp();
     if (leg.isBoss) {
@@ -705,9 +704,18 @@
     this.state = 'march';
     this.fire('leg', leg);
   };
+  // a debt come due: paid, or left unpaid (refused, or the gold is not there) and the collectors sent
+  P.settleDebt = function (pay) {
+    const run = this.run, d = run && run.debt;
+    if (!d) return;
+    if (pay && run.gold >= d.amt) { this.fire('debt'); run.gold -= d.amt; this.toast('Debt repaid: -' + d.amt + ' gold', ''); }
+    else { run.collect = 1; this.fire('unpaid'); this.toast((d.ask ? 'Debt refused' : 'Debt unpaid') + ': the collectors are coming', 'bad'); }
+    run.debt = null;
+  };
   P.depart = function (i) {
     const road = this.roads && this.roads[i];
     if (!road) return false;
+    if (this.run.debt && this.run.debt.ask) this.settleDebt(true);      // never asked (a bot, the autopilot): it pays
     this.fire('depart', i);                // (while the stop still stands: the dev build keeps it, ui_panels.js devKeep)
     this.roads = null; this.panels = [];
     this.startLeg(road);

@@ -328,11 +328,54 @@
     }
   }
 
+  // a net of rope, r across, centred where the pen stands: a rim, rings and strands inside it (each over a dark line, so it
+  // shows on any ground), and a lead weight at every other strand's end
+  function netAt(ctx, r, a, sag) {
+    const web = function () {
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.moveTo(r * 0.66, 0); ctx.arc(0, 0, r * 0.66, 0, TAU); ctx.moveTo(r * 0.33, 0); ctx.arc(0, 0, r * 0.33, 0, TAU);
+      for (let i = 0; i < 8; i++) { const an = i * TAU / 8 + 0.2, c = Math.cos(an), s = Math.sin(an); ctx.moveTo(0, 0); ctx.quadraticCurveTo(c * r * 0.5 - s * sag, s * r * 0.5 + c * sag, c * r, s * r); }
+    };
+    ctx.globalAlpha = a * 0.55; ctx.strokeStyle = '#1c160c'; ctx.lineWidth = 2.2; web(); ctx.stroke();
+    ctx.globalAlpha = a; ctx.strokeStyle = '#d8cfa8'; ctx.lineWidth = 1; web(); ctx.stroke();
+    for (let i = 0; i < 8; i += 2) { const an = i * TAU / 8 + 0.2, wx = Math.cos(an) * r, wy = Math.sin(an) * r; ctx.fillStyle = '#2a2a2e'; ctx.beginPath(); ctx.arc(wx, wy, 2.1, 0, TAU); ctx.fill(); ctx.fillStyle = '#9a9aa2'; ctx.beginPath(); ctx.arc(wx - 0.5, wy - 0.5, 1.1, 0, TAU); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  }
+  // ---------------- what is on a unit, drawn over it: a net that holds it, a guard raised, strength or speed lent to it ----------------
+  function marks(ctx, u, x, y, r, face, t) {
+    if (u.netOn) {                                    // the net, draped over whoever it caught, for as long as it holds
+      if (!(u.root > 0)) { u.netOn = false; u.netT0 = null; }
+      else { if (u.netT0 == null) u.netT0 = t; const a = Math.max(0, Math.min(1, (t - u.netT0 - 0.26) / 0.14)); if (a > 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(u.id * 1.3); netAt(ctx, r * 1.28, a, r * 0.12 * Math.sin(t * 3 + u.id)); ctx.restore(); } }
+    }
+    if (u.guardT > 0) {                               // a guard raised: a pane of pale light across its front, a glint running along it
+      const R0 = r + 4, a0 = face - 1.15, g = Math.min(1, u.guardT * 4), gl = face + Math.sin(t * 2.3 + u.id) * 0.85;
+      spr(ctx, x + Math.cos(face) * r * 0.9, y + Math.sin(face) * r * 0.9, r * 1.5, '190,225,255', 0.3 * g, 0);
+      ctx.lineCap = 'round'; ctx.globalAlpha = g;
+      ctx.strokeStyle = 'rgba(120,175,235,0.5)'; ctx.lineWidth = 4.6; ctx.beginPath(); ctx.arc(x, y, R0, a0, a0 + 2.3); ctx.stroke();
+      ctx.strokeStyle = 'rgba(226,242,255,0.95)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, R0 + 0.8, a0 + 0.06, a0 + 2.24); ctx.stroke();
+      ctx.lineCap = 'butt'; ctx.globalAlpha = 1;
+      spr(ctx, x + Math.cos(gl) * (R0 + 0.8), y + Math.sin(gl) * (R0 + 0.8), 5, '#ffffff', 0.9 * g, 1);
+    }
+    if (u.mightT > 0 || u.hasteT > 0 || u.wind || u.enraged) {      // strength, speed, a second wind, rage: light round it and two turning arcs
+      const c = u.enraged ? '255,70,48' : u.mightT > 0 ? '255,170,60' : '255,236,140', R0 = r + 8, ph = t * (u.hasteT > 0 && !u.enraged && !(u.mightT > 0) ? 4.4 : 2.6) + u.id, pu = u.enraged ? 0.8 + 0.2 * Math.sin(t * 9 + u.id) : 1;
+      spr(ctx, x, y, R0 * 1.5, c, 0.2 * pu, 0);
+      ctx.strokeStyle = 'rgba(' + c + ',' + (0.85 * pu).toFixed(3) + ')'; ctx.lineWidth = 2.3;
+      ctx.beginPath(); for (let j = 0; j < 2; j++) { const a0 = ph + j * Math.PI; ctx.moveTo(x + Math.cos(a0) * R0, y + Math.sin(a0) * R0); ctx.arc(x, y, R0, a0, a0 + 2.1); } ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,' + (0.55 * pu).toFixed(3) + ')'; ctx.lineWidth = 0.8; ctx.stroke();
+      for (let j = 0; j < 2; j++) { const a1 = ph + j * Math.PI + 2.1; spr(ctx, x + Math.cos(a1) * R0, y + Math.sin(a1) * R0, 5.5, c, 0.9 * pu, 1); }      // each arc's bright head
+    }
+    if (u.charge) {                                   // a charge: the air torn behind it, thinning out
+      const fx = Math.cos(face), fy = Math.sin(face);
+      const px = -fy, py = fx, bx = x - fx * r, by = y - fy * r;
+      for (let j = 0; j < 2; j++) { const L = j ? 30 : 46, w = r * (j ? 0.28 : 0.6); ctx.fillStyle = 'rgba(255,255,255,' + (j ? 0.24 : 0.13) + ')'; ctx.beginPath(); ctx.moveTo(bx + px * w, by + py * w); ctx.lineTo(bx - fx * L, by - fy * L); ctx.lineTo(bx - px * w, by - py * w); ctx.closePath(); ctx.fill(); }
+    }
+  }
+
   // an event from the simulation; returns true when it has been dealt with here
   function spawn(R, e) {
     P = R.parts; LR = R;
     const lots = P.length > 480;
     switch (e.t) {
+      case 'net': add({ k: 'toss', what: 'net', x: e.x, y: e.y, tx: e.x2, ty: e.y2, life: 0.3 }); return true;      // a net thrown: it opens as it flies
       case 'hit': {
         if (lots && !e.crit && !e.big) return false;
         const y = e.y + 6, a = rnd() * TAU;
@@ -661,7 +704,7 @@
         const d = Math.hypot(p.tx - p.x, p.ty - p.y), h = Math.sin(Math.PI * q) * Math.min(110, 30 + d * 0.3), x = p.x + (p.tx - p.x) * q, y = p.y + (p.ty - p.y) * q;
         ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(x, y + 2, 5, 2.5, 0, 0, TAU); ctx.fill();
         ctx.save(); ctx.translate(x, y - h - 4); ctx.rotate(q * 9 + p.x);
-        if (p.what === 'net') { const r = 5 + q * 9; ctx.strokeStyle = '#d8d0b0'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 4; ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r); ctx.lineTo(-Math.cos(a) * r, -Math.sin(a) * r); } ctx.stroke(); for (let i = 0; i < 4; i++) { ctx.fillStyle = '#6a6a6a'; ctx.beginPath(); ctx.arc(Math.cos(i * 1.57) * r, Math.sin(i * 1.57) * r, 1.6, 0, TAU); ctx.fill(); } }
+        if (p.what === 'net') netAt(ctx, 5 + q * 11, 1, 0);
         else if (p.what === 'bomb') { ctx.fillStyle = p.col || '#444'; ctx.strokeStyle = 'rgba(20,30,40,0.8)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(0, 0, 7, 0, TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(-2, -2.4, 2.4, 0, TAU); ctx.fill(); }
         else { ctx.fillStyle = '#c8501e'; ctx.strokeStyle = 'rgba(30,16,10,0.8)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 1.5, 4.4, 0, TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#8a7a5a'; ctx.fillRect(-1.6, -6, 3.2, 4); ctx.fillStyle = '#ffe070'; ctx.beginPath(); ctx.arc(0, -7.5, 2 + Math.sin(q * 60) * 0.8, 0, TAU); ctx.fill(); }
         ctx.restore();
@@ -1036,5 +1079,5 @@
     }
   }
 
-  G.Vfx = { spawn: spawn, part: part, projs: projs, zones: zones, beams: beams, boom: boom, aura: aura, AURA: AURA, hazards: hazards, status: status };
+  G.Vfx = { spawn: spawn, part: part, projs: projs, zones: zones, beams: beams, boom: boom, aura: aura, AURA: AURA, hazards: hazards, status: status, marks: marks };
 })(typeof window !== 'undefined' ? window : globalThis);

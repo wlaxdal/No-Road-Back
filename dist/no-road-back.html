@@ -631,6 +631,7 @@ b { font-weight: 700; }
 .panel.ask::before { border-color: rgba(240, 130, 105, .28); }
 .askq { padding: 30px 30px 22px; font: 700 20px/1.3 var(--serif); text-align: center; color: #ffdcd0; text-shadow: 0 2px 0 #000, 0 0 16px rgba(230, 80, 60, .35); }
 .panel.ask .pfoot { justify-content: center; gap: 14px; padding-bottom: 24px; }
+.asknote { margin: -8px 0 0; padding: 0 30px 22px; font: 600 14px/1.3 var(--sans, sans-serif); text-align: center; color: #ff9a94; }
 .panel.ask .pfoot::before { background: linear-gradient(90deg, transparent, rgba(240, 130, 105, .35) 18%, rgba(240, 130, 105, .35) 82%, transparent); }
 #overlay .panel { zoom: var(--zo); width: 840px; max-width: calc(864px / var(--zo)); max-height: calc(min(696px, 708px / var(--zo))); }
 #overlay .panel.narrow { width: 640px; }
@@ -4213,7 +4214,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     const t = u.target;
     if (!t || t.dead || t.flying || dist(u, t) > a.range) return false;
     S.root(t, a.dur, u);
-    S.emit({ t: 'beam', x: u.x, y: u.y, x2: t.x, y2: t.y, c: '#cc9' });
+    t.netOn = true;                               // the renderer drapes the net over it while it is held (vfx.js marks)
+    S.emit({ t: 'net', x: u.x, y: u.y, x2: t.x, y2: t.y });
     S.emit({ t: 'status', x: t.x, y: t.y, r: t.r, k: 'net' });
     return true;
   };
@@ -5773,9 +5775,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     if (run.debt && run.legsDone >= run.debt.due) {
       // paid if it can be. If not, the purse is left alone and the Moneylender's collectors are sent: they wait on the
       // next road that is not a lord's (world.js collectWave), and pay nothing when they fall (user, 2026-12-18)
-      if (run.gold >= run.debt.amt) { this.fire('debt'); run.gold -= run.debt.amt; this.toast('Debt repaid: -' + run.debt.amt + ' gold', ''); }
-      else { run.collect = 1; this.fire('unpaid'); this.toast('Debt unpaid: the collectors are coming', 'bad'); }
-      run.debt = null;
+      // One who has the gold is asked at the stop: pay, or refuse and face them all the same (user, 2026-12-18; settleDebt)
+      if (run.gold >= run.debt.amt) run.debt.ask = true; else this.settleDebt(false);
     }
     this.healUp();
     if (leg.isBoss) {
@@ -5833,9 +5834,18 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     this.state = 'march';
     this.fire('leg', leg);
   };
+  // a debt come due: paid, or left unpaid (refused, or the gold is not there) and the collectors sent
+  P.settleDebt = function (pay) {
+    const run = this.run, d = run && run.debt;
+    if (!d) return;
+    if (pay && run.gold >= d.amt) { this.fire('debt'); run.gold -= d.amt; this.toast('Debt repaid: -' + d.amt + ' gold', ''); }
+    else { run.collect = 1; this.fire('unpaid'); this.toast((d.ask ? 'Debt refused' : 'Debt unpaid') + ': the collectors are coming', 'bad'); }
+    run.debt = null;
+  };
   P.depart = function (i) {
     const road = this.roads && this.roads[i];
     if (!road) return false;
+    if (this.run.debt && this.run.debt.ask) this.settleDebt(true);      // never asked (a bot, the autopilot): it pays
     this.fire('depart', i);                // (while the stop still stands: the dev build keeps it, ui_panels.js devKeep)
     this.roads = null; this.panels = [];
     this.startLeg(road);
@@ -12024,7 +12034,22 @@ drum() { /* the drum is part of the music now */ },
       for (const k of [[24.2, 31.4], [30, 29.6], [36, 29.8], [41.4, 31.8]]) circ(k[0], k[1], 2.5, grad(k[0] - 2, k[1] - 2, k[0] + 2, k[1] + 2, '#ffffff', '#8d97a6'), INK, 1.2);
       path(function () { c.moveTo(22.5, 35.5); c.quadraticCurveTo(24.5, 39, 23, 42.5); }, null, 'rgba(255,255,255,0.6)', 1.5);
       line([32, 35, 32, 42.5], 'rgba(40,50,70,0.35)', 1);
-    },    summoner_censer: function () {
+    },
+    chronicler_quill: function () {      // a chronicle's page, the tally of the slain begun on it, and the quill that keeps it
+      glow(42, 20, 24, 'rgba(255,214,120,0.45)');
+      paper([7, 38, 50, 33, 57, 55, 12, 59], '#c9b180');
+      line([15, 45, 30, 43.3], '#5a4630', 1.6); line([16, 50, 40, 47.4], '#5a4630', 1.6); line([17, 55, 27, 54], '#5a4630', 1.6);
+      [0, 1, 2, 3].forEach(function (i) { line([40 + i * 3, 50.6 - i * 0.35, 41 + i * 3, 55.6 - i * 0.35], '#8a2a1e', 1.5); });      // tally strokes, in red
+      line([38.6, 54.6, 51.6, 50.2], '#8a2a1e', 1.5);
+      path(function () { c.moveTo(29, 40); c.bezierCurveTo(22, 27, 34, 10, 56, 5); c.bezierCurveTo(59, 20, 49, 35, 33, 41); c.closePath(); }, grad(26, 40, 58, 6, '#c9d2de', '#ffffff'), INK, 2);
+      path(function () { c.moveTo(29, 40); c.bezierCurveTo(22, 27, 34, 10, 56, 5); c.quadraticCurveTo(44, 19, 31, 39.5); c.closePath(); }, 'rgba(120,140,170,0.42)', null);
+      [[36, 31.5, 29.5, 27], [41, 25, 34.5, 19.5], [46, 18.5, 41, 13.5], [38.5, 29, 45.5, 30], [43.5, 22.5, 51, 22.5], [48.5, 16, 55, 14.5]].forEach(function (b) { line(b, 'rgba(70,84,110,0.55)', 1); });
+      line([20, 50, 56, 5], INK, 3.2); line([20, 50, 56, 5], '#f1e3bd', 1.5);
+      poly([17.6, 53, 20.6, 46.2, 24.4, 49.2], '#3a3f4a', INK, 1.4);
+      circ(15.4, 55.4, 1.7, '#1a1c24', null);
+      star(52, 30, 4.4, '#fff2a0'); star(12, 22, 3, '#ffd27a'); star(21, 13, 2, '#ffd27a');
+    },
+    summoner_censer: function () {
       glow(44, 18, 22, 'rgba(190,120,255,0.6)');
       const chain = function (x0, y0, x1, y1) { line([x0, y0, x1, y1], INK, 3.4); c.save(); c.setLineDash([2.4, 1.6]); line([x0, y0, x1, y1], '#e8c060', 1.8); c.restore(); };
       chain(19, 39, 11, 8); chain(45, 39, 11, 8); chain(32, 23, 11, 8);
@@ -17501,7 +17526,7 @@ drum() { /* the drum is part of the music now */ },
       for (const p of [[-424, -76], [-328, 84]]) big(p[0], p[1], 2.2, function () { drop(0, 0, 15, 6, 3, 0.4); box(-14, -5, 28, 10, '#ece6d6'); });
       folkAt(-330, -70, 2.0, 'monk', 21, 6); folkAt(-424, 80, 0.3, 'sister', 21, 10);
       for (const yy of [-214, 214]) { tower(-262, yy, 14, '#ece6d6', '#c8a040'); tower(262, yy, 14, '#ece6d6', '#c8a040'); }
-      A.push({ k: 'arch', y: -214, o: 1 }); A.push({ k: 'glow', x: 0, y: 0, r: 150, col: '#fff0b0', a: 0.1, rate: 0.7 });
+      A.push({ k: 'glow', x: 0, y: 0, r: 150, col: '#fff0b0', a: 0.1, rate: 0.7 });
       lamp(-262, -100, '#fff0b0'); lamp(262, -100, '#fff0b0'); lamp(-262, 100, '#fff0b0'); lamp(262, 100, '#fff0b0');
     },
   });
@@ -17515,7 +17540,7 @@ drum() { /* the drum is part of the music now */ },
       for (let r = 0; r < 4; r++) for (let i = 0; i < 9; i++) { c.fillStyle = 'rgba(240,236,220,0.34)'; c.fillRect(-164 + i * 40, -120 + r * 34, 8, 3); }
       ring(0, 76, 52, 'rgba(240,236,220,0.4)', 2.4); ring(0, 76, 6, 'rgba(240,236,220,0.4)', 2.4);
       yards(Y);
-      A.push({ k: 'arch', y: -236, o: 1, wood: 1 });
+      // (no beam hung over the road: it was drawn across the lord. User, 2026-12-18)
       box(286, -206, 170, 330, sh(Y, -0.1), 0);
       house(376, -150, 104, 56, 0, '#8a5a3a', { chim: 1, door: -1 });
       house(398, -52, 74, 62, Math.PI / 2, '#7a6a4a', { plank: 1 });
@@ -18021,11 +18046,54 @@ drum() { /* the drum is part of the music now */ },
     }
   }
 
+  // a net of rope, r across, centred where the pen stands: a rim, rings and strands inside it (each over a dark line, so it
+  // shows on any ground), and a lead weight at every other strand's end
+  function netAt(ctx, r, a, sag) {
+    const web = function () {
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.moveTo(r * 0.66, 0); ctx.arc(0, 0, r * 0.66, 0, TAU); ctx.moveTo(r * 0.33, 0); ctx.arc(0, 0, r * 0.33, 0, TAU);
+      for (let i = 0; i < 8; i++) { const an = i * TAU / 8 + 0.2, c = Math.cos(an), s = Math.sin(an); ctx.moveTo(0, 0); ctx.quadraticCurveTo(c * r * 0.5 - s * sag, s * r * 0.5 + c * sag, c * r, s * r); }
+    };
+    ctx.globalAlpha = a * 0.55; ctx.strokeStyle = '#1c160c'; ctx.lineWidth = 2.2; web(); ctx.stroke();
+    ctx.globalAlpha = a; ctx.strokeStyle = '#d8cfa8'; ctx.lineWidth = 1; web(); ctx.stroke();
+    for (let i = 0; i < 8; i += 2) { const an = i * TAU / 8 + 0.2, wx = Math.cos(an) * r, wy = Math.sin(an) * r; ctx.fillStyle = '#2a2a2e'; ctx.beginPath(); ctx.arc(wx, wy, 2.1, 0, TAU); ctx.fill(); ctx.fillStyle = '#9a9aa2'; ctx.beginPath(); ctx.arc(wx - 0.5, wy - 0.5, 1.1, 0, TAU); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  }
+  // ---------------- what is on a unit, drawn over it: a net that holds it, a guard raised, strength or speed lent to it ----------------
+  function marks(ctx, u, x, y, r, face, t) {
+    if (u.netOn) {                                    // the net, draped over whoever it caught, for as long as it holds
+      if (!(u.root > 0)) { u.netOn = false; u.netT0 = null; }
+      else { if (u.netT0 == null) u.netT0 = t; const a = Math.max(0, Math.min(1, (t - u.netT0 - 0.26) / 0.14)); if (a > 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(u.id * 1.3); netAt(ctx, r * 1.28, a, r * 0.12 * Math.sin(t * 3 + u.id)); ctx.restore(); } }
+    }
+    if (u.guardT > 0) {                               // a guard raised: a pane of pale light across its front, a glint running along it
+      const R0 = r + 4, a0 = face - 1.15, g = Math.min(1, u.guardT * 4), gl = face + Math.sin(t * 2.3 + u.id) * 0.85;
+      spr(ctx, x + Math.cos(face) * r * 0.9, y + Math.sin(face) * r * 0.9, r * 1.5, '190,225,255', 0.3 * g, 0);
+      ctx.lineCap = 'round'; ctx.globalAlpha = g;
+      ctx.strokeStyle = 'rgba(120,175,235,0.5)'; ctx.lineWidth = 4.6; ctx.beginPath(); ctx.arc(x, y, R0, a0, a0 + 2.3); ctx.stroke();
+      ctx.strokeStyle = 'rgba(226,242,255,0.95)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, R0 + 0.8, a0 + 0.06, a0 + 2.24); ctx.stroke();
+      ctx.lineCap = 'butt'; ctx.globalAlpha = 1;
+      spr(ctx, x + Math.cos(gl) * (R0 + 0.8), y + Math.sin(gl) * (R0 + 0.8), 5, '#ffffff', 0.9 * g, 1);
+    }
+    if (u.mightT > 0 || u.hasteT > 0 || u.wind || u.enraged) {      // strength, speed, a second wind, rage: light round it and two turning arcs
+      const c = u.enraged ? '255,70,48' : u.mightT > 0 ? '255,170,60' : '255,236,140', R0 = r + 8, ph = t * (u.hasteT > 0 && !u.enraged && !(u.mightT > 0) ? 4.4 : 2.6) + u.id, pu = u.enraged ? 0.8 + 0.2 * Math.sin(t * 9 + u.id) : 1;
+      spr(ctx, x, y, R0 * 1.5, c, 0.2 * pu, 0);
+      ctx.strokeStyle = 'rgba(' + c + ',' + (0.85 * pu).toFixed(3) + ')'; ctx.lineWidth = 2.3;
+      ctx.beginPath(); for (let j = 0; j < 2; j++) { const a0 = ph + j * Math.PI; ctx.moveTo(x + Math.cos(a0) * R0, y + Math.sin(a0) * R0); ctx.arc(x, y, R0, a0, a0 + 2.1); } ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,' + (0.55 * pu).toFixed(3) + ')'; ctx.lineWidth = 0.8; ctx.stroke();
+      for (let j = 0; j < 2; j++) { const a1 = ph + j * Math.PI + 2.1; spr(ctx, x + Math.cos(a1) * R0, y + Math.sin(a1) * R0, 5.5, c, 0.9 * pu, 1); }      // each arc's bright head
+    }
+    if (u.charge) {                                   // a charge: the air torn behind it, thinning out
+      const fx = Math.cos(face), fy = Math.sin(face);
+      const px = -fy, py = fx, bx = x - fx * r, by = y - fy * r;
+      for (let j = 0; j < 2; j++) { const L = j ? 30 : 46, w = r * (j ? 0.28 : 0.6); ctx.fillStyle = 'rgba(255,255,255,' + (j ? 0.24 : 0.13) + ')'; ctx.beginPath(); ctx.moveTo(bx + px * w, by + py * w); ctx.lineTo(bx - fx * L, by - fy * L); ctx.lineTo(bx - px * w, by - py * w); ctx.closePath(); ctx.fill(); }
+    }
+  }
+
   // an event from the simulation; returns true when it has been dealt with here
   function spawn(R, e) {
     P = R.parts; LR = R;
     const lots = P.length > 480;
     switch (e.t) {
+      case 'net': add({ k: 'toss', what: 'net', x: e.x, y: e.y, tx: e.x2, ty: e.y2, life: 0.3 }); return true;      // a net thrown: it opens as it flies
       case 'hit': {
         if (lots && !e.crit && !e.big) return false;
         const y = e.y + 6, a = rnd() * TAU;
@@ -18354,7 +18422,7 @@ drum() { /* the drum is part of the music now */ },
         const d = Math.hypot(p.tx - p.x, p.ty - p.y), h = Math.sin(Math.PI * q) * Math.min(110, 30 + d * 0.3), x = p.x + (p.tx - p.x) * q, y = p.y + (p.ty - p.y) * q;
         ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(x, y + 2, 5, 2.5, 0, 0, TAU); ctx.fill();
         ctx.save(); ctx.translate(x, y - h - 4); ctx.rotate(q * 9 + p.x);
-        if (p.what === 'net') { const r = 5 + q * 9; ctx.strokeStyle = '#d8d0b0'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 4; ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r); ctx.lineTo(-Math.cos(a) * r, -Math.sin(a) * r); } ctx.stroke(); for (let i = 0; i < 4; i++) { ctx.fillStyle = '#6a6a6a'; ctx.beginPath(); ctx.arc(Math.cos(i * 1.57) * r, Math.sin(i * 1.57) * r, 1.6, 0, TAU); ctx.fill(); } }
+        if (p.what === 'net') netAt(ctx, 5 + q * 11, 1, 0);
         else if (p.what === 'bomb') { ctx.fillStyle = p.col || '#444'; ctx.strokeStyle = 'rgba(20,30,40,0.8)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(0, 0, 7, 0, TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(-2, -2.4, 2.4, 0, TAU); ctx.fill(); }
         else { ctx.fillStyle = '#c8501e'; ctx.strokeStyle = 'rgba(30,16,10,0.8)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 1.5, 4.4, 0, TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#8a7a5a'; ctx.fillRect(-1.6, -6, 3.2, 4); ctx.fillStyle = '#ffe070'; ctx.beginPath(); ctx.arc(0, -7.5, 2 + Math.sin(q * 60) * 0.8, 0, TAU); ctx.fill(); }
         ctx.restore();
@@ -18729,7 +18797,7 @@ drum() { /* the drum is part of the music now */ },
     }
   }
 
-  G.Vfx = { spawn: spawn, part: part, projs: projs, zones: zones, beams: beams, boom: boom, aura: aura, AURA: AURA, hazards: hazards, status: status };
+  G.Vfx = { spawn: spawn, part: part, projs: projs, zones: zones, beams: beams, boom: boom, aura: aura, AURA: AURA, hazards: hazards, status: status, marks: marks };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -19291,13 +19359,8 @@ drum() { /* the drum is part of the music now */ },
       }
 
       // ---- status rings
-      if (u.guardT > 0) { ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, by, r + 3, face - 1.2, face + 1.2); ctx.stroke(); }
-      if (u.burnT > 0) { ctx.fillStyle = '#ff8a30'; const a = this.time * 9 + u.id; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * 0.6, by - r * 0.6 - Math.abs(Math.sin(a)) * 6, 3.4, 0, TAU); ctx.arc(x - Math.cos(a * 0.7) * r * 0.5, by - r * 0.3 - Math.abs(Math.cos(a)) * 7, 3, 0, TAU); ctx.fill(); }
-      if (u.poisT > 0) { ctx.fillStyle = '#8fe040'; const a = this.time * 5 + u.id; ctx.beginPath(); ctx.arc(x + Math.sin(a) * r * 0.5, by - r - 3 - ((this.time * 18 + u.id) % 9), 3, 0, TAU); ctx.fill(); }
-      if (u.stun > 0) { ctx.fillStyle = '#ffe45a'; for (let k = 0; k < 3; k++) { const a = this.time * 6 + k * 2.1; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * 0.8, by - r - 7 + Math.sin(a) * 3.5, 3, 0, TAU); ctx.fill(); } }
-      if (u.mightT > 0 || u.hasteT > 0 || u.wind || u.enraged) { ctx.strokeStyle = u.enraged ? 'rgba(255,60,40,0.9)' : u.mightT > 0 ? 'rgba(255,170,60,0.85)' : 'rgba(255,240,140,0.8)'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(x, by, r + 8, this.time * 3, this.time * 3 + TAU); ctx.stroke(); ctx.setLineDash([]); }
-      if (u.silT > 0) { ctx.strokeStyle = '#d0d0d0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 6, by - r - 12); ctx.lineTo(x + 6, by - r - 4); ctx.moveTo(x + 6, by - r - 12); ctx.lineTo(x - 6, by - r - 4); ctx.stroke(); }
-      if (u.charge) { ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - fx * r, by - fy * r); ctx.lineTo(x - fx * (r + 33), by - fy * (r + 33)); ctx.stroke(); }
+      // (burning, poison, a stun and silence show as the badges over the health bar and nowhere else: user, 2026-12-18)
+      G.Vfx.marks(ctx, u, x, by, r, face, this.time);
     }
 
     drawWeapon(ctx, u, x, y, r, face, fx, fy, atk, shape) {
@@ -20843,6 +20906,7 @@ drum() { /* the drum is part of the music now */ },
   P.takeRoad = function (i, sure) {
     const g = this.g, self = this, road = g.roads && g.roads[i];
     if (!road || this.leaving) return;
+    if (this.askDebt()) return;                    // a debt due is answered before the column moves
     if (!sure && this.offerLeft()) { this.askMarch(i); return; }
     // a lord's road: first its summons, three to choose from (ui_stop.js stopView), then the column sets out (marchLord)
     // (user, 2026-12-18: a chest comes down where the signs stood, and holds them until it is clicked open)
@@ -21360,6 +21424,20 @@ drum() { /* the drum is part of the music now */ },
     }
     this.stopSel = null;
     this.stopView();
+    this.askDebt();
+  };
+  // a debt come due with the gold to pay it: pay, or refuse and meet the collectors on the next road
+  P.askDebt = function () {
+    const g = this.g, self = this, d = g.run && g.run.debt;
+    if (!d || !d.ask || g.state !== 'poi' || this.modalOpen) return false;
+    if (this.auto) { g.settleDebt(true); return false; }
+    this.openModal(); A.play('ui_open', 0);
+    this.el.modal.innerHTML = '<div class="panel ask"><p class="askq">Your debt is due: ' + d.amt + ' gold.</p>' +
+      '<div class="pfoot"><button class="btn primary" data-a="pay">Pay ' + d.amt + '</button><button class="btn danger" data-a="refuse">Refuse</button></div>' +
+      '<p class="asknote">Refuse, and the collectors come.</p></div>';
+    const done = function (pay) { self.closeModal(true); g.settleDebt(pay); g.save(); self.refreshOverlay(); };
+    this.mhandlers = { pay: function () { done(true); }, refuse: function () { done(false); } };
+    return true;
   };
   // what each kind of stop does, line by line on its sign's card (t text colour, p picture, s what the line says; also: a
   // second line, the camp mending a fifth of every soldier's scars on arrival); then what it sells, and that it hires

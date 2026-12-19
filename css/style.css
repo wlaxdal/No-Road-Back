@@ -618,6 +618,7 @@ b { font-weight: 700; }
 .panel.ask::before { border-color: rgba(240, 130, 105, .28); }
 .askq { padding: 30px 30px 22px; font: 700 20px/1.3 var(--serif); text-align: center; color: #ffdcd0; text-shadow: 0 2px 0 #000, 0 0 16px rgba(230, 80, 60, .35); }
 .panel.ask .pfoot { justify-content: center; gap: 14px; padding-bottom: 24px; }
+.asknote { margin: -8px 0 0; padding: 0 30px 22px; font: 600 14px/1.3 var(--sans, sans-serif); text-align: center; color: #ff9a94; }
 .panel.ask .pfoot::before { background: linear-gradient(90deg, transparent, rgba(240, 130, 105, .35) 18%, rgba(240, 130, 105, .35) 82%, transparent); }
 #overlay .panel { zoom: var(--zo); width: 840px; max-width: calc(864px / var(--zo)); max-height: calc(min(696px, 708px / var(--zo))); }
 #overlay .panel.narrow { width: 640px; }

@@ -983,7 +983,22 @@
       for (const k of [[24.2, 31.4], [30, 29.6], [36, 29.8], [41.4, 31.8]]) circ(k[0], k[1], 2.5, grad(k[0] - 2, k[1] - 2, k[0] + 2, k[1] + 2, '#ffffff', '#8d97a6'), INK, 1.2);
       path(function () { c.moveTo(22.5, 35.5); c.quadraticCurveTo(24.5, 39, 23, 42.5); }, null, 'rgba(255,255,255,0.6)', 1.5);
       line([32, 35, 32, 42.5], 'rgba(40,50,70,0.35)', 1);
-    },    summoner_censer: function () {
+    },
+    chronicler_quill: function () {      // a chronicle's page, the tally of the slain begun on it, and the quill that keeps it
+      glow(42, 20, 24, 'rgba(255,214,120,0.45)');
+      paper([7, 38, 50, 33, 57, 55, 12, 59], '#c9b180');
+      line([15, 45, 30, 43.3], '#5a4630', 1.6); line([16, 50, 40, 47.4], '#5a4630', 1.6); line([17, 55, 27, 54], '#5a4630', 1.6);
+      [0, 1, 2, 3].forEach(function (i) { line([40 + i * 3, 50.6 - i * 0.35, 41 + i * 3, 55.6 - i * 0.35], '#8a2a1e', 1.5); });      // tally strokes, in red
+      line([38.6, 54.6, 51.6, 50.2], '#8a2a1e', 1.5);
+      path(function () { c.moveTo(29, 40); c.bezierCurveTo(22, 27, 34, 10, 56, 5); c.bezierCurveTo(59, 20, 49, 35, 33, 41); c.closePath(); }, grad(26, 40, 58, 6, '#c9d2de', '#ffffff'), INK, 2);
+      path(function () { c.moveTo(29, 40); c.bezierCurveTo(22, 27, 34, 10, 56, 5); c.quadraticCurveTo(44, 19, 31, 39.5); c.closePath(); }, 'rgba(120,140,170,0.42)', null);
+      [[36, 31.5, 29.5, 27], [41, 25, 34.5, 19.5], [46, 18.5, 41, 13.5], [38.5, 29, 45.5, 30], [43.5, 22.5, 51, 22.5], [48.5, 16, 55, 14.5]].forEach(function (b) { line(b, 'rgba(70,84,110,0.55)', 1); });
+      line([20, 50, 56, 5], INK, 3.2); line([20, 50, 56, 5], '#f1e3bd', 1.5);
+      poly([17.6, 53, 20.6, 46.2, 24.4, 49.2], '#3a3f4a', INK, 1.4);
+      circ(15.4, 55.4, 1.7, '#1a1c24', null);
+      star(52, 30, 4.4, '#fff2a0'); star(12, 22, 3, '#ffd27a'); star(21, 13, 2, '#ffd27a');
+    },
+    summoner_censer: function () {
       glow(44, 18, 22, 'rgba(190,120,255,0.6)');
       const chain = function (x0, y0, x1, y1) { line([x0, y0, x1, y1], INK, 3.4); c.save(); c.setLineDash([2.4, 1.6]); line([x0, y0, x1, y1], '#e8c060', 1.8); c.restore(); };
       chain(19, 39, 11, 8); chain(45, 39, 11, 8); chain(32, 23, 11, 8);

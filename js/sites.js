@@ -831,7 +831,7 @@
       for (const p of [[-424, -76], [-328, 84]]) big(p[0], p[1], 2.2, function () { drop(0, 0, 15, 6, 3, 0.4); box(-14, -5, 28, 10, '#ece6d6'); });
       folkAt(-330, -70, 2.0, 'monk', 21, 6); folkAt(-424, 80, 0.3, 'sister', 21, 10);
       for (const yy of [-214, 214]) { tower(-262, yy, 14, '#ece6d6', '#c8a040'); tower(262, yy, 14, '#ece6d6', '#c8a040'); }
-      A.push({ k: 'arch', y: -214, o: 1 }); A.push({ k: 'glow', x: 0, y: 0, r: 150, col: '#fff0b0', a: 0.1, rate: 0.7 });
+      A.push({ k: 'glow', x: 0, y: 0, r: 150, col: '#fff0b0', a: 0.1, rate: 0.7 });
       lamp(-262, -100, '#fff0b0'); lamp(262, -100, '#fff0b0'); lamp(-262, 100, '#fff0b0'); lamp(262, 100, '#fff0b0');
     },
   });
@@ -845,7 +845,7 @@
       for (let r = 0; r < 4; r++) for (let i = 0; i < 9; i++) { c.fillStyle = 'rgba(240,236,220,0.34)'; c.fillRect(-164 + i * 40, -120 + r * 34, 8, 3); }
       ring(0, 76, 52, 'rgba(240,236,220,0.4)', 2.4); ring(0, 76, 6, 'rgba(240,236,220,0.4)', 2.4);
       yards(Y);
-      A.push({ k: 'arch', y: -236, o: 1, wood: 1 });
+      // (no beam hung over the road: it was drawn across the lord. User, 2026-12-18)
       box(286, -206, 170, 330, sh(Y, -0.1), 0);
       house(376, -150, 104, 56, 0, '#8a5a3a', { chim: 1, door: -1 });
       house(398, -52, 74, 62, Math.PI / 2, '#7a6a4a', { plank: 1 });

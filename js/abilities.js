@@ -411,7 +411,8 @@
     const t = u.target;
     if (!t || t.dead || t.flying || dist(u, t) > a.range) return false;
     S.root(t, a.dur, u);
-    S.emit({ t: 'beam', x: u.x, y: u.y, x2: t.x, y2: t.y, c: '#cc9' });
+    t.netOn = true;                               // the renderer drapes the net over it while it is held (vfx.js marks)
+    S.emit({ t: 'net', x: u.x, y: u.y, x2: t.x, y2: t.y });
     S.emit({ t: 'status', x: t.x, y: t.y, r: t.r, k: 'net' });
     return true;
   };

@@ -311,6 +311,20 @@
     }
     this.stopSel = null;
     this.stopView();
+    this.askDebt();
+  };
+  // a debt come due with the gold to pay it: pay, or refuse and meet the collectors on the next road
+  P.askDebt = function () {
+    const g = this.g, self = this, d = g.run && g.run.debt;
+    if (!d || !d.ask || g.state !== 'poi' || this.modalOpen) return false;
+    if (this.auto) { g.settleDebt(true); return false; }
+    this.openModal(); A.play('ui_open', 0);
+    this.el.modal.innerHTML = '<div class="panel ask"><p class="askq">Your debt is due: ' + d.amt + ' gold.</p>' +
+      '<div class="pfoot"><button class="btn primary" data-a="pay">Pay ' + d.amt + '</button><button class="btn danger" data-a="refuse">Refuse</button></div>' +
+      '<p class="asknote">Refuse, and the collectors come.</p></div>';
+    const done = function (pay) { self.closeModal(true); g.settleDebt(pay); g.save(); self.refreshOverlay(); };
+    this.mhandlers = { pay: function () { done(true); }, refuse: function () { done(false); } };
+    return true;
   };
   // what each kind of stop does, line by line on its sign's card (t text colour, p picture, s what the line says; also: a
   // second line, the camp mending a fifth of every soldier's scars on arrival); then what it sells, and that it hires

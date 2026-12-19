@@ -61,6 +61,7 @@
   P.takeRoad = function (i, sure) {
     const g = this.g, self = this, road = g.roads && g.roads[i];
     if (!road || this.leaving) return;
+    if (this.askDebt()) return;                    // a debt due is answered before the column moves
     if (!sure && this.offerLeft()) { this.askMarch(i); return; }
     // a lord's road: first its summons, three to choose from (ui_stop.js stopView), then the column sets out (marchLord)
     // (user, 2026-12-18: a chest comes down where the signs stood, and holds them until it is clicked open)

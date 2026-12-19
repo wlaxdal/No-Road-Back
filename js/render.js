@@ -555,13 +555,8 @@
       }
 
       // ---- status rings
-      if (u.guardT > 0) { ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, by, r + 3, face - 1.2, face + 1.2); ctx.stroke(); }
-      if (u.burnT > 0) { ctx.fillStyle = '#ff8a30'; const a = this.time * 9 + u.id; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * 0.6, by - r * 0.6 - Math.abs(Math.sin(a)) * 6, 3.4, 0, TAU); ctx.arc(x - Math.cos(a * 0.7) * r * 0.5, by - r * 0.3 - Math.abs(Math.cos(a)) * 7, 3, 0, TAU); ctx.fill(); }
-      if (u.poisT > 0) { ctx.fillStyle = '#8fe040'; const a = this.time * 5 + u.id; ctx.beginPath(); ctx.arc(x + Math.sin(a) * r * 0.5, by - r - 3 - ((this.time * 18 + u.id) % 9), 3, 0, TAU); ctx.fill(); }
-      if (u.stun > 0) { ctx.fillStyle = '#ffe45a'; for (let k = 0; k < 3; k++) { const a = this.time * 6 + k * 2.1; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * 0.8, by - r - 7 + Math.sin(a) * 3.5, 3, 0, TAU); ctx.fill(); } }
-      if (u.mightT > 0 || u.hasteT > 0 || u.wind || u.enraged) { ctx.strokeStyle = u.enraged ? 'rgba(255,60,40,0.9)' : u.mightT > 0 ? 'rgba(255,170,60,0.85)' : 'rgba(255,240,140,0.8)'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(x, by, r + 8, this.time * 3, this.time * 3 + TAU); ctx.stroke(); ctx.setLineDash([]); }
-      if (u.silT > 0) { ctx.strokeStyle = '#d0d0d0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 6, by - r - 12); ctx.lineTo(x + 6, by - r - 4); ctx.moveTo(x + 6, by - r - 12); ctx.lineTo(x - 6, by - r - 4); ctx.stroke(); }
-      if (u.charge) { ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - fx * r, by - fy * r); ctx.lineTo(x - fx * (r + 33), by - fy * (r + 33)); ctx.stroke(); }
+      // (burning, poison, a stun and silence show as the badges over the health bar and nowhere else: user, 2026-12-18)
+      G.Vfx.marks(ctx, u, x, by, r, face, this.time);
     }
 
     drawWeapon(ctx, u, x, y, r, face, fx, fy, atk, shape) {
