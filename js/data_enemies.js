@@ -203,7 +203,7 @@
   def('hyena', { name: 'Hyena', grp: 'flank', u: 1, hp: 46, dmg: 6, cd: 0.7, speed: 112, r: 8.5, mass: 0.8, shape: 'beast', color: '#9a8a5a', prefer: 'weak', lifesteal: 0.25, tags: ['beast'] });
   def('bone_reader', { name: 'Bone Reader', grp: 'support', u: 1, hp: 60, dmg: 6, cd: 1.5, range: 180, speed: 66, r: 9, mass: 0.9, dtype: 'magic', shape: 'staff', color: '#d8c8a0', proj: { kind: 'orb', speed: 400 }, tags: ['gnoll', 'caster'],
     abil: { id: 'warsong', name: 'Blood Howl', cd: 11, r: 150, haste: 1.3, dur: 4 } });
-  def('steppe_pikeman', { name: 'Steppe Pikeman', grp: 'line', u: 1, hp: 90, dmg: 12, cd: 1.25, reach: 26, speed: 64, armor: 12, r: 11, mass: 1.2, shape: 'spear', color: '#8a5a3a', antiLarge: 1.5, tags: ['gnoll'] });
+  def('steppe_pikeman', { name: 'Steppe Pikeman', grp: 'line', u: 1, hp: 90, dmg: 13, cd: 1.25, reach: 26, speed: 64, armor: 12, r: 11, mass: 1.2, shape: 'spear', color: '#8a5a3a', tags: ['gnoll'] });
   def('horse_archer', { name: 'Horse Archer', grp: 'ranged', u: 2, hp: 115, dmg: 10, cd: 1.3, range: 195, speed: 100, armor: 5, r: 13, mass: 2.2, shape: 'bow', color: '#a8523a', proj: { kind: 'arrow', speed: 560 }, tags: ['cav'] });
   def('steppe_lancer', { name: 'Steppe Lancer', grp: 'flank', u: 2, hp: 130, dmg: 14, cd: 1.2, speed: 100, armor: 8, r: 13, mass: 2.4, shape: 'lance', color: '#b83a2a', tags: ['cav'],
     abil: { id: 'charge', cd: 7, speed: 400, dist: 300, mul: 2.0, knock: 240, min: 90, max: 360 } });

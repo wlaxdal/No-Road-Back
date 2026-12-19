@@ -1101,9 +1101,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   def('militia', { name: 'Militia', tier: 1, cost: 28, role: 'melee', hp: 72, dmg: 8, cd: 1.0, speed: 62, armor: 5, r: 10, mass: 1,
     shape: 'sword', color: '#9fb0c0', pack: { per: 0.04, max: 0.4 },
     desc: 'Cheap, steady infantry.', adesc: 'Shoulder to Shoulder: +4% attack damage for every other soldier in the squad (max +40%).' });
-  def('spearman', { name: 'Spearman', tier: 1, cost: 36, role: 'melee', hp: 78, dmg: 11, cd: 1.3, reach: 26, speed: 58, armor: 8, r: 10, mass: 1.1,
-    shape: 'spear', color: '#b5a67a', antiLarge: 1.6, brace: true,
-    desc: 'Long reach lets him strike from behind the first rank.', adesc: 'Brace: breaks enemy charges on contact and deals +60% damage to large foes and riders.' });
+  def('spearman', { name: 'Spearman', tier: 1, cost: 36, role: 'melee', hp: 78, dmg: 12, cd: 1.3, reach: 26, speed: 58, armor: 8, r: 10, mass: 1.1,
+    shape: 'spear', color: '#b5a67a', brace: true,
+    desc: 'Long reach lets him strike from behind the first rank.', adesc: 'Brace: breaks enemy charges on contact.' });
   def('shieldbearer', { name: 'Shieldbearer', tier: 2, cost: 68, role: 'tank', hp: 140, dmg: 7, cd: 1.2, speed: 52, armor: 35, r: 11, mass: 1.9,
     shape: 'shield', color: '#7f95ad', abil: { id: 'shieldwall', cd: 11, dur: 4, r: 110, taunt: 3 },
     desc: 'Holds the line and blocks arrows with his body.', adesc: 'Shield Wall: takes 60% less damage for 4s and taunts nearby enemies.' });
@@ -1160,9 +1160,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   def('bard', { name: 'Bard', tier: 2, cost: 75, role: 'support', hp: 55, dmg: 6, cd: 1.2, range: 185, speed: 60, armor: 0, r: 9.5, mass: 0.9,
     shape: 'lute', color: '#e58fc4', proj: { kind: 'note', speed: 420 }, aura: { r: 140, as: 0.15 }, abil: { id: 'warsong', cd: 14, r: 190, haste: 1.3, dur: 4 },
     desc: 'Keeps the march in step. Position him among your fighters.', adesc: 'Marching Tune: allies nearby attack 15% faster. Crescendo: briefly hastens everyone around him.' });
-  def('halberdier', { name: 'Halberdier', tier: 2, cost: 72, role: 'melee', hp: 96, dmg: 16, cd: 1.45, reach: 30, speed: 56, armor: 14, r: 10.5, mass: 1.2,
-    shape: 'halberd', color: '#a3906a', cleave: 24, antiLarge: 1.5,
-    desc: 'Sweeping polearm strikes from the second rank.', adesc: 'Sweep: long-reach attacks hit several enemies and deal +50% to large foes.' });
+  def('halberdier', { name: 'Halberdier', tier: 2, cost: 72, role: 'melee', hp: 96, dmg: 18, cd: 1.45, reach: 30, speed: 56, armor: 14, r: 10.5, mass: 1.2,
+    shape: 'halberd', color: '#a3906a', cleave: 24,
+    desc: 'Sweeping polearm strikes from the second rank.', adesc: 'Sweep: long-reach attacks hit several enemies.' });
   def('bannerman', { name: 'Standard Bearer', tier: 2, cost: 70, role: 'support', hp: 95, dmg: 7, cd: 1.3, speed: 56, armor: 15, r: 10.5, mass: 1.2,
     shape: 'banner', color: '#d94f4f', aura: { r: 150, dmg: 0.12, armor: 8 },
     desc: 'Carries the colours. Barely fights, but everyone near him fights harder.', adesc: 'Rallying Standard: allies nearby deal +12% damage and gain +8 armor.' });
@@ -1202,9 +1202,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     shape: 'hammer', color: '#8d8f98', immune: ['knock'], abil: { id: 'slam', cd: 9, r: 85, mul: 1.2, stun: 1.2, knock: 60 },
     desc: 'Dwarf in a walking fortress of plate. Cannot be shoved.', adesc: 'Ground Slam: stuns every enemy around him. Immune to knockback.' });
   // (the id is the old Beastmaster's: his boar is gone, the boar spear stayed)
-  def('beastmaster', { name: 'Huntsman', tier: 3, cost: 145, role: 'melee', hp: 165, dmg: 25, cd: 1.3, reach: 34, speed: 60, armor: 14, r: 10.5, mass: 1.3,
-    shape: 'spear', color: '#b0763a', antiLarge: 1.6, brace: true, vsTag: { beast: 1.4 }, onHit: { slow: [0.3, 1.5] },
-    desc: 'Hunts boar for a living. A man in armour is only a slower boar.', adesc: 'Boar Spear: very long reach from the second rank; hits slow by 30%. Brace: breaks charges. +60% damage to large foes and riders, +40% to beasts.' });
+  def('beastmaster', { name: 'Huntsman', tier: 3, cost: 145, role: 'melee', hp: 165, dmg: 28, cd: 1.3, reach: 34, speed: 60, armor: 14, r: 10.5, mass: 1.3,
+    shape: 'spear', color: '#b0763a', brace: true, vsTag: { beast: 1.4 }, onHit: { slow: [0.3, 1.5] },
+    desc: 'Hunts boar for a living. A man in armour is only a slower boar.', adesc: 'Boar Spear: very long reach from the second rank; hits slow by 30%. Brace: breaks charges. +40% damage to beasts.' });
   def('witchhunter', { name: 'Witch Hunter', tier: 3, cost: 135, role: 'ranged', hp: 80, dmg: 18, cd: 1.6, range: 265, speed: 60, armor: 5, r: 9.5, mass: 1,
     shape: 'gun', color: '#5a5f6e', proj: { kind: 'shot', speed: 900 }, vsTag: { caster: 1.6, summon: 1.6, undead: 1.25, demon: 1.25 }, abil: { id: 'silence', cd: 7, mul: 2.5, dur: 5, range: 340 },
     desc: 'Hunts spellcasters and their creatures.', adesc: 'Silver Shot: a heavy shot that silences an enemy caster for 5s. +60% damage to casters and summons.' });
@@ -1309,9 +1309,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   def('dragoncannon', { tier: 5, name: 'Dragon Cannon', cost: 540, role: 'siege', hp: 300, dmg: 150, cd: 5.0, range: 520, minRange: 120, speed: 28, armor: 20, r: 16, mass: 5, shape: 'cannon', color: '#8a3a2a', proj: { kind: 'shell', speed: 340, lob: true, aoe: 110, knock: 260, burn: [10, 4] },
     desc: 'Cast in the shape of a dragon, by someone who had met one.', adesc: 'Each shell bursts across a wide area and sets it burning. Cannot fire at enemies close by.' });
   // (the id is the old Beast King's)
-  def('beastking', { tier: 5, name: 'Horned Hunter', cost: 540, role: 'melee', hp: 560, dmg: 50, cd: 1.0, reach: 40, speed: 78, armor: 24, r: 11, mass: 1.6, shape: 'spear', color: '#a86a2a', cleave: 26, antiLarge: 1.6, brace: true, vsTag: { beast: 1.4 }, crit: 0.15,
+  def('beastking', { tier: 5, name: 'Horned Hunter', cost: 540, role: 'melee', hp: 560, dmg: 56, cd: 1.0, reach: 40, speed: 78, armor: 24, r: 11, mass: 1.6, shape: 'spear', color: '#a86a2a', cleave: 26, brace: true, vsTag: { beast: 1.4 }, crit: 0.15,
     abil: { id: 'bladedance', cd: 7, hits: 5, mul: 1.6, range: 150, name: 'Whirling Spear', text: 'Five thrusts shared among the enemies around him.' },
-    desc: 'Never learned to speak. Never needed to.', adesc: 'A great spear with the longest reach in the column; every thrust sweeps. Brace: breaks charges. +60% damage to large foes and riders, +40% to beasts. Whirling Spear: five thrusts among the enemies around him.' });
+    desc: 'Never learned to speak. Never needed to.', adesc: 'A great spear with the longest reach in the column; every thrust sweeps. Brace: breaks charges. +40% damage to beasts. Whirling Spear: five thrusts among the enemies around him.' });
   def('oracle', { tier: 5, name: 'Oracle', cost: 560, role: 'support', hp: 280, dmg: 14, cd: 1.4, range: 240, speed: 56, armor: 5, r: 10, mass: 0.9, dtype: 'magic', shape: 'holy', color: '#e0c8ff', proj: { kind: 'holy', speed: 520 }, abils: [{ id: 'chainheal', cd: 3.5, amt: 46, n: 4, range: 260 }, { id: 'timewarp', cd: 14, r: 150, dur: 5, slow: 0.5, haste: 1.35, range: 300 }],
     desc: 'Saw this battle years ago. Says it goes well, mostly.', adesc: 'Chain Heal: leaps between 4 hurt allies. Foresight: slows enemies and hastens allies in an area.' });
   def('deadeye', { tier: 5, name: 'Deadeye', cost: 540, role: 'ranged', hp: 240, dmg: 48, cd: 1.5, range: 400, speed: 62, armor: 5, r: 10, mass: 0.9, crit: 0.3, shape: 'bow', color: '#3a6a5a', proj: { kind: 'arrow', speed: 800, pierce: 2, apierce: 0.5 }, abil: { id: 'aimed', cd: 4, mul: 4.5, range: 520 },
@@ -1758,7 +1758,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   def('hyena', { name: 'Hyena', grp: 'flank', u: 1, hp: 46, dmg: 6, cd: 0.7, speed: 112, r: 8.5, mass: 0.8, shape: 'beast', color: '#9a8a5a', prefer: 'weak', lifesteal: 0.25, tags: ['beast'] });
   def('bone_reader', { name: 'Bone Reader', grp: 'support', u: 1, hp: 60, dmg: 6, cd: 1.5, range: 180, speed: 66, r: 9, mass: 0.9, dtype: 'magic', shape: 'staff', color: '#d8c8a0', proj: { kind: 'orb', speed: 400 }, tags: ['gnoll', 'caster'],
     abil: { id: 'warsong', name: 'Blood Howl', cd: 11, r: 150, haste: 1.3, dur: 4 } });
-  def('steppe_pikeman', { name: 'Steppe Pikeman', grp: 'line', u: 1, hp: 90, dmg: 12, cd: 1.25, reach: 26, speed: 64, armor: 12, r: 11, mass: 1.2, shape: 'spear', color: '#8a5a3a', antiLarge: 1.5, tags: ['gnoll'] });
+  def('steppe_pikeman', { name: 'Steppe Pikeman', grp: 'line', u: 1, hp: 90, dmg: 13, cd: 1.25, reach: 26, speed: 64, armor: 12, r: 11, mass: 1.2, shape: 'spear', color: '#8a5a3a', tags: ['gnoll'] });
   def('horse_archer', { name: 'Horse Archer', grp: 'ranged', u: 2, hp: 115, dmg: 10, cd: 1.3, range: 195, speed: 100, armor: 5, r: 13, mass: 2.2, shape: 'bow', color: '#a8523a', proj: { kind: 'arrow', speed: 560 }, tags: ['cav'] });
   def('steppe_lancer', { name: 'Steppe Lancer', grp: 'flank', u: 2, hp: 130, dmg: 14, cd: 1.2, speed: 100, armor: 8, r: 13, mass: 2.4, shape: 'lance', color: '#b83a2a', tags: ['cav'],
     abil: { id: 'charge', cd: 7, speed: 400, dist: 300, mul: 2.0, knock: 240, min: 90, max: 360 } });
@@ -2835,8 +2835,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         if (src.mightT > 0) mul *= src.mightF;
         if (src.team === 0) mul *= 1 + this.bDmg;
         const sd = src.def, tt = t.def.tags;
-        const large = tt.indexOf('large') >= 0;
-        if (sd.antiLarge && (large || tt.indexOf('cav') >= 0)) mul *= sd.antiLarge;
+        // (no Giant-killer: nobody hits large foes or riders harder; user, 2026-12-18)
         if (sd.vsTag) { for (const k in sd.vsTag) { if (tt.indexOf(k) >= 0 || (k === 'summon' && t.summon)) { mul *= sd.vsTag[k]; break; } } }
         if (src.m.exec && t.hp < t.maxHp * 0.35) mul *= 1 + src.m.exec;
         if (src.holy && (tt.indexOf('undead') >= 0 || tt.indexOf('demon') >= 0)) mul *= 1 + src.holy;
@@ -20061,7 +20060,6 @@ drum() { /* the drum is part of the music now */ },
     if (d.proj && d.proj.aoe) t.push(['Explosive shot', 'bursts over an area' + (d.proj.knock ? ', knocking back' : '')]);
     if (d.proj && d.proj.pierce) t.push(['Piercing shot', 'passes through several foes' + (d.proj.apierce ? ', ignores ' + pct(d.proj.apierce) + ' armor' : '')]);
     if (longReach(d)) t.push(REACH_T.slice());
-    if (d.antiLarge) t.push(['Giant-killer', '+' + pct(d.antiLarge - 1) + ' damage to large foes and riders']);
     if (d.brace) t.push(['Brace', 'stops charges dead']);
     if (d.vsTag) t.push(['Bane', Object.keys(d.vsTag).map(function (k) { return '+' + pct(d.vsTag[k] - 1) + ' vs ' + (k === 'summon' ? 'summoned' : k); }).join(', ')]);
     if (d.riposte) t.push(['Riposte', pct(d.riposte) + ' chance to strike back in melee']);

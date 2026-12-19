@@ -591,8 +591,7 @@
         if (src.mightT > 0) mul *= src.mightF;
         if (src.team === 0) mul *= 1 + this.bDmg;
         const sd = src.def, tt = t.def.tags;
-        const large = tt.indexOf('large') >= 0;
-        if (sd.antiLarge && (large || tt.indexOf('cav') >= 0)) mul *= sd.antiLarge;
+        // (no Giant-killer: nobody hits large foes or riders harder; user, 2026-12-18)
         if (sd.vsTag) { for (const k in sd.vsTag) { if (tt.indexOf(k) >= 0 || (k === 'summon' && t.summon)) { mul *= sd.vsTag[k]; break; } } }
         if (src.m.exec && t.hp < t.maxHp * 0.35) mul *= 1 + src.m.exec;
         if (src.holy && (tt.indexOf('undead') >= 0 || tt.indexOf('demon') >= 0)) mul *= 1 + src.holy;
