@@ -2107,6 +2107,8 @@
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', function () { if (!document.hidden) flush(); });      // back from another tab or app: the pictures may not have been kept
 
   G.Fig = {
+    // a figure that is no unit of the game (those who stand at a stop): k is a kit, as in KITS
+    kit: function (ctx, k, x, y, r, face, id, t) { KITS.__folk = k; draw(ctx, { id: id || 1, def: { id: '__folk', r: r }, team: 0, x: x, y: y, r: r, face: face, anim: 0, atkT: 9, flash: 0, castA: 0, moving: false, target: null, forge: 0 }, { time: t === undefined ? 0.4 : t }, null, x, y, false, true); delete KITS.__folk; },
     shine: function (on) { if (on !== undefined) { SHINE = !!on; flush(); } return SHINE; },      // the bright touches (glints, lit rims): off unless asked for
     // baked parts: the renderer calls frame(ctx, quality, zoom) before it draws the field and frameEnd() after; flush() forgets every picture (a new land, a new size of field)
     frame: frame, frameEnd: frameEnd, flush: flush,
