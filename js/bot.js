@@ -185,7 +185,7 @@
           const sc = this.avgScar();
           const grave = run.roster.some(u => u.scar >= 0.3);
           const bl = run.bless || {};
-          g.campAction(p, sc > 0.12 || grave ? 'eat' : (bl.as || 0) <= -(bl.acd || 0) ? 'drill' : 'meditate');
+          g.campAction(p, sc > 0.12 || grave ? 'eat' : (bl.as || 0) <= (bl.ap || 0) ? 'drill' : 'meditate');
           break;
         }
         case 'event': this.event(p); this.shop(p); break;

@@ -2159,14 +2159,18 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   // pacts (from the Altar of Pacts): a burden for some legs, then a permanent boon
   relic('pact_iron', { name: 'Pact of Iron', kind: 'pact', desc: 'Burden (4 roads): -15% attack damage. Then: +14% attack damage, permanent.', timer: 4 });
   relic('pact_flesh', { name: 'Pact of Flesh', kind: 'pact', desc: 'Burden (4 roads): -15% max health. Then: +17% max health, permanent.', timer: 4 });
+  // two more that pay in max health, each for a different burden (user, 2026-12-18)
+  relic('pact_stone', { name: 'Pact of Stone', kind: 'pact', desc: 'Burden (4 roads): +20% ability cooldowns. Then: +15% max health, permanent.', timer: 4 });
+  relic('pact_bone', { name: 'Pact of Bone', kind: 'pact', desc: 'Burden (4 roads): -10% attack damage and -10% attack speed. Then: +16% max health, permanent.', timer: 4 });
   relic('pact_meek', { name: 'Pact of the Meek', kind: 'pact', desc: 'Burden (3 roads): -8% max health and -8% attack damage. Then: +12% attack speed, permanent.', timer: 3 });
-  relic('pact_hunted', { name: 'Pact of Chains', kind: 'pact', desc: 'Burden (4 roads): -15% attack speed. Then: -15% ability cooldowns, permanent.', timer: 4 });      // (a relic of choice before: user, 2026-12-18)
+  relic('pact_hunted', { name: 'Pact of Chains', kind: 'pact', desc: 'Burden (4 roads): -15% attack speed. Then: +15% spell power, permanent.', timer: 4 });      // (a relic of choice before, then cooldowns: user, 2026-12-18)
   relic('pact_hunger', { name: 'Pact of Hunger', kind: 'pact', desc: 'Burden (4 roads): -30% healing. Then: attacks heal 6% of the damage dealt, permanent.', timer: 4 });
   relic('pact_silence', { name: 'Pact of Rust', kind: 'pact', desc: 'Burden (4 roads): -15 armor. Then: attacks ignore 22% of enemy armor, permanent.', timer: 4 });
 
   G.RELIC_POOL = Object.keys(R).filter(id => R[id].kind === 'boon');
   G.INVEST_POOL = Object.keys(R).filter(id => R[id].kind === 'invest');
   G.PACT_POOL = Object.keys(R).filter(id => R[id].kind === 'pact');
+  G.PACT_HP = ['pact_flesh', 'pact_stone', 'pact_bone'];      // the pacts that pay in max health: an altar offers exactly one of them (user, 2026-12-18)
   G.RELIC_SHOPS = { altar: G.RELIC_POOL, healer: G.RELIC_POOL, moneylender: G.INVEST_POOL, shrine: G.INVEST_POOL };       // the stops that sell them: relics at the altar and the Holy Shrine, wagers at the moneylender's and the War Shrine
 
   // Investments whose bonus grows with every stage carried, all read the same way:
@@ -2223,8 +2227,10 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       case 'fence_token': return { g: d.g, now: '+' + Math.round(Math.min(0.24, d.g.fallen * ((run && run.fallen) || []).length) * 100) + '% attack damage' };
       case 'pact_iron': return { mod: { dmg: c >= d.timer ? 0.14 : -0.15 } };
       case 'pact_flesh': return { mod: { hp: c >= d.timer ? 0.17 : -0.15 } };
+      case 'pact_stone': return { mod: c >= d.timer ? { hp: 0.15 } : { acd: 0.2 } };
+      case 'pact_bone': return { mod: c >= d.timer ? { hp: 0.16 } : { dmg: -0.1, as: -0.1 } };
       case 'pact_meek': return { mod: c >= d.timer ? { as: 0.12 } : { hp: -0.08, dmg: -0.08 } };
-      case 'pact_hunted': return { mod: c >= d.timer ? { acd: -0.15 } : { as: -0.15 } };
+      case 'pact_hunted': return { mod: c >= d.timer ? { ap: 0.15 } : { as: -0.15 } };
       case 'pact_hunger': return { mod: c >= d.timer ? { ls: 0.06 } : { heal: -0.3 } };
       case 'pact_silence': return c >= d.timer ? { g: { pierce: 0.22 } } : { mod: { armor: -15 } };
       default: return d;
@@ -5616,8 +5622,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     } else if (a === 'drill') {                       // attack speed, for good
       b.as = (b.as || 0) + 0.03; this.refreshRelics();
       this.sim.emit({ t: 'stopfx', k: 'drill' });
-    } else if (a === 'meditate') {                    // shorter ability cooldowns, for good (a negative acd is a shorter cooldown)
-      b.acd = (b.acd || 0) - 0.03; this.refreshRelics();
+    } else if (a === 'meditate') {                    // spell power, for good (user, 2026-12-18: no longer shorter ability cooldowns)
+      b.ap = (b.ap || 0) + 0.03; this.refreshRelics();
       this.sim.emit({ t: 'stopfx', k: 'meditate' });
     } else return false;
     poi.used = a;
@@ -6298,7 +6304,12 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   // ================================================================ altar of pacts / moneylender
   EV.altar = {
     title: 'Altar of Pacts', w: 0, icon: 'altar',
-    init: function (g, poi) { const have = g.run.relics.map(r => r.id); poi.d.pacts = g.run.rng.sample(G.PACT_POOL.filter(id => have.indexOf(id) < 0), 3); },
+    // three pacts not yet sworn: always one that pays in max health (while any is left to swear), never two
+    init: function (g, poi) {
+      const have = g.run.relics.map(r => r.id), rng = g.run.rng, free = G.PACT_POOL.filter(id => have.indexOf(id) < 0);
+      const hp = rng.sample(free.filter(id => G.PACT_HP.indexOf(id) >= 0), 1);
+      poi.d.pacts = rng.shuffle(hp.concat(rng.sample(free.filter(id => G.PACT_HP.indexOf(id) < 0), 3 - hp.length)));
+    },
     text: 'A slab of grey stone, older than the road. Those who swear here suffer first - and are repaid many times over, if they live to collect.',
     choices: function (g, poi) {
       const out = poi.d.pacts.map(function (id) {
@@ -6548,7 +6559,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
           const sc = this.avgScar();
           const grave = run.roster.some(u => u.scar >= 0.3);
           const bl = run.bless || {};
-          g.campAction(p, sc > 0.12 || grave ? 'eat' : (bl.as || 0) <= -(bl.acd || 0) ? 'drill' : 'meditate');
+          g.campAction(p, sc > 0.12 || grave ? 'eat' : (bl.as || 0) <= (bl.ap || 0) ? 'drill' : 'meditate');
           break;
         }
         case 'event': this.event(p); this.shop(p); break;
@@ -6713,6 +6724,21 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     ui_drop: { label: 'A soldier takes a post', grp: 'Interface', pv: 0.08, max: 2, flat: 1, fn: function (A) { A.tone(200, 0.05, 'sine', 0.14, 120); A.noise(0.02, 0.06, 1500, 'bandpass'); } },
     relic: { label: 'A relic claimed', grp: 'Interface', pv: 0, max: 1, flat: 1, fn: function (A) { [392, 494, 587, 784, 988].forEach(function (f, i) { A.tone(f, 0.4, 'triangle', 0.08, 0, i * 0.1); }); A.metal(784, 1.6, 0.06, 0.5, 1); A.sweep(1.0, 0.04, 3000, 9000, 'highpass', 0.3); } },
     // after a lord's fall, soldiers come to the banner: a drum roll, a horn call rising to a held note, timpani and strings under it
+    // the chest before a lord's road: it lands, its lock is worked, and it opens on gold
+    chest_land: { label: 'A chest lands', grp: 'Interface', pv: 0.03, max: 1, flat: 1, fn: function (A) {
+      A.tone(96, 0.2, 'sine', 0.3, 48); A.noise(0.09, 0.2, 500, 'lowpass'); A.tone(190, 0.07, 'triangle', 0.1, 120, 0.01);
+      for (let i = 0; i < 5; i++) A.metal(2600 + Math.random() * 1500, 0.06, 0.022, 0.03 + i * 0.035 + Math.random() * 0.02);      // what is inside shifts
+      A.tone(84, 0.12, 'sine', 0.12, 50, 0.25); A.metal(3100, 0.05, 0.015, 0.27); } },
+    chest_lock: { label: 'A chest unlocked', grp: 'Interface', pv: 0.03, max: 1, flat: 1, fn: function (A) {
+      for (let i = 0; i < 4; i++) { A.tone(230 - i * 8, 0.04, 'triangle', 0.09, 150, i * 0.085); A.metal(1900 + (i % 2) * 500, 0.05, 0.03, i * 0.085 + 0.02); }      // the lid knocks, the hasp rattles
+      A.metal(1250, 0.07, 0.07, 0.4); A.noise(0.02, 0.1, 3200, 'highpass', 0.4); A.tone(140, 0.06, 'sine', 0.14, 90, 0.41); } },      // and the lock gives
+    chest_open: { label: 'A chest opens', grp: 'Interface', pv: 0, max: 1, flat: 1, fn: function (A) {
+      A.tone(150, 0.3, 'sawtooth', 0.035, 250); A.sweep(0.3, 0.06, 500, 1300, 'bandpass', 0, 7);                       // the lid creaks up
+      A.tone(110, 0.14, 'sine', 0.16, 70, 0.27); A.noise(0.04, 0.08, 700, 'lowpass', 0.27);                            // and falls back on its hinges
+      for (let i = 0; i < 12; i++) A.metal(2700 + Math.random() * 2100, 0.09, 0.03 - i * 0.0015, 0.2 + i * 0.05 + Math.random() * 0.03);      // gold spills and settles
+      [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach(function (f, i) { A.tone(f, 0.5, 'triangle', 0.055, 0, 0.3 + i * 0.065); A.tone(f * 2, 0.3, 'sine', 0.02, 0, 0.3 + i * 0.065); });      // its light: a run up a bright chord
+      A.metal(2093, 1.3, 0.04, 0.7, 1); A.metal(3136, 1.1, 0.025, 0.76, 1); A.tone(261.63, 0.9, 'sine', 0.06, 0, 0.3); A.tone(392, 0.9, 'sine', 0.04, 0, 0.3);
+      A.sweep(0.7, 0.025, 4000, 9000, 'highpass', 0.3); } },
     sworn: { label: 'Summons offered on a lord\'s road', grp: 'Interface', pv: 0, max: 1, flat: 1, fn: function (A) {
       for (let i = 0; i < 6; i++) A.hit('snare', i * 0.075, 0.05 + i * 0.014);
       [[220, 0.08, 0.17], [293.66, 0.26, 0.17], [369.99, 0.44, 0.19], [440, 0.64, 1.0]].forEach(function (n) { A.note('horn', n[0], n[1], n[2], 0.12); A.note('brass', n[0] / 2, n[1], n[2], 0.06); });
@@ -12122,6 +12148,8 @@ drum() { /* the drum is part of the music now */ },
     },
     pact_iron: function () { pact(function () { poly([22, 27, 42, 27, 39, 32, 36, 32, 36, 36, 41, 39, 23, 39, 28, 36, 28, 32, 25, 32], grad(22, 27, 42, 39, '#e8edf3', '#6c7684'), INK, 1.6); }); },
     pact_flesh: function () { pact(function () { path(function () { c.moveTo(32, 42); c.bezierCurveTo(17, 32, 22, 21, 32, 28); c.bezierCurveTo(42, 21, 47, 32, 32, 42); }, grad(20, 22, 44, 42, '#ff8a8a', '#a0141e'), INK, 1.6); line([28, 28.5, 26, 32], '#ffffff', 1.2); }); },
+    pact_stone: function () { pact(function () { poly([25, 23, 39, 23, 33.4, 32, 39, 41, 25, 41, 30.6, 32], grad(25, 23, 39, 41, '#f1ead6', '#a89a78'), INK, 1.6); poly([28.4, 39.4, 35.6, 39.4, 32, 35], '#6a5a3c'); line([24, 23, 40, 23], INK, 2.6); line([24, 41, 40, 41], INK, 2.6); }); },
+    pact_bone: function () { pact(function () { c.save(); c.translate(32, 32); c.rotate(-0.7); line([-9, 0, 9, 0], INK, 6.4); [[-10, -2.6], [-10, 2.6], [10, -2.6], [10, 2.6]].forEach(function (p) { circ(p[0], p[1], 3.3, '#f1ead6', INK, 1.5); }); line([-9.5, 0, 9.5, 0], '#f1ead6', 3.6); line([-7, -0.9, 6, -0.9], '#ffffff', 1); c.restore(); }); },
     pact_meek: function () { pact(function () { path(function () { c.moveTo(22, 40); c.lineTo(22, 34); c.quadraticCurveTo(22, 23, 32, 23); c.quadraticCurveTo(42, 23, 42, 34); c.lineTo(42, 40); }, 'rgba(241,234,214,0.25)', '#f1ead6', 2.4); line([26, 33, 38, 33], '#f1ead6', 1.8); line([32, 27, 32, 40], '#f1ead6', 1.8); }); },
     pact_hunted: function () { pact(function () { c.save(); c.translate(32, 32); c.rotate(-0.6); rr(-13, -4.6, 13, 9.2, 4.6, null, INK, 4.4); rr(0, -4.6, 13, 9.2, 4.6, null, INK, 4.4); rr(-13, -4.6, 13, 9.2, 4.6, null, '#e8edf3', 2.2); rr(0, -4.6, 13, 9.2, 4.6, null, '#aeb6c2', 2.2); c.restore(); }); },
     pact_hunger: function () { pact(function () { path(function () { c.moveTo(21, 31); c.lineTo(43, 31); c.quadraticCurveTo(42, 42, 32, 42); c.quadraticCurveTo(22, 42, 21, 31); }, grad(21, 31, 43, 42, '#f1ead6', '#a89a78'), INK, 1.6); oval(32, 31, 11, 2.8, '#2a1a22', INK, 1.3); line([28, 22, 28, 26], '#e8d0ff', 1.4); line([36, 22, 36, 26], '#e8d0ff', 1.4); line([32, 21, 32, 25], '#e8d0ff', 1.4); }); },
@@ -18725,7 +18753,7 @@ drum() { /* the drum is part of the music now */ },
       if (u.dead || !this.game.sim || this.game.sim.units.indexOf(u) < 0) { this.lord = null; this.hold = false; return 0; }
       if (L.t < 0) { L.wait += dt; if (u.y - camY > 56 || L.wait > 7) L.t = 0; else return 0; }
       const T = 3.0; L.t += dt; this.hold = L.t < T - 0.35;
-      if (L.t >= T + 1.6) { this.lord = null; this.hold = false; return 0; }
+      if (L.t >= T + 0.25) { this.lord = null; this.hold = false; return 0; }
       const t = L.t;
       if (t < 1.0) {                                         // power gathers on it; the ground trembles
         this.shake = Math.max(this.shake, 2 + t * 4);
@@ -18750,21 +18778,7 @@ drum() { /* the drum is part of the music now */ },
       ctx.fillStyle = 'rgba(0,0,0,' + (0.16 * k).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = '#07080b'; ctx.fillRect(0, 0, W, bar); ctx.fillRect(0, H - bar, W, bar);
       ctx.fillStyle = L.col; ctx.globalAlpha = 0.5 * k; ctx.fillRect(0, bar, W, 1.5); ctx.fillRect(0, H - bar - 1.5, W, 1.5); ctx.globalAlpha = 1;
-      if (t < 1.0) return;
-      const n = t - 1.0, a = Math.min(1, n / 0.18) * Math.min(1, Math.max(0, (T + 1.6 - t) / 0.7)), sc = 1 + Math.max(0, 0.22 - n) * 3.2, cy = 400;
-      ctx.textAlign = 'center';
-      const g = ctx.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(8,9,12,0)'); g.addColorStop(0.2, 'rgba(8,9,12,' + (0.82 * a).toFixed(3) + ')'); g.addColorStop(0.8, 'rgba(8,9,12,' + (0.82 * a).toFixed(3) + ')'); g.addColorStop(1, 'rgba(8,9,12,0)');
-      ctx.fillStyle = g; ctx.fillRect(0, cy - 50, W, 96);
-      ctx.globalAlpha = a;
-      const lw = Math.min(1, n / 0.5) * 230; ctx.fillStyle = L.col;
-      ctx.fillRect(W / 2 - lw, cy - 44, lw * 2, 1.5); ctx.fillRect(W / 2 - lw, cy + 38, lw * 2, 1.5);
-      for (const s of [-1, 1]) { ctx.save(); ctx.translate(W / 2 + s * lw, cy - 43.2); ctx.rotate(Math.PI / 4); ctx.fillRect(-3, -3, 6, 6); ctx.restore(); ctx.save(); ctx.translate(W / 2 + s * lw, cy + 38.8); ctx.rotate(Math.PI / 4); ctx.fillRect(-3, -3, 6, 6); ctx.restore(); }
-      ctx.save(); ctx.translate(W / 2, cy); ctx.scale(sc, sc);
-      ctx.font = '700 40px ' + SERIF; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,0.8)'; ctx.strokeText(L.u.def.name, 0, 4); ctx.fillStyle = '#ffe2d4'; ctx.fillText(L.u.def.name, 0, 4);
-      ctx.restore();
-      ctx.globalAlpha = a * Math.min(1, Math.max(0, (n - 0.25) / 0.4));
-      ctx.fillStyle = '#d8ccb0'; ctx.font = 'italic 16px ' + SERIF; ctx.fillText(L.sub || '', W / 2, cy + 28);
-      ctx.globalAlpha = 1;
+      // (no name banner across the field: user, 2026-12-18. Its name stands over it as on any lord)
     }
 
     // ------------------------------------------------------------------ fx -> particles
@@ -21446,7 +21460,7 @@ drum() { /* the drum is part of the music now */ },
   // the chest comes down where the signs stood
   P.chestDrop = function () {
     const ch = this.el.overlay.querySelector('.fb.chest');
-    A.play('thud', 0, { at: 0.36 });
+    A.play('chest_land', 0, { at: 0.36 });
     if (ch && ch.animate && !STILL()) ch.animate([
       { offset: 0, opacity: 0, transform: 'translateY(-260px) rotate(-7deg)', transformOrigin: '50% 100%', easing: 'cubic-bezier(.55, 0, .95, .6)' },
       { offset: .15, opacity: 1 },
@@ -21459,11 +21473,11 @@ drum() { /* the drum is part of the music now */ },
   P.openChest = function () {
     const self = this;
     if (this.giftOpening || this.giftOpen) return;
-    this.giftOpening = true; A.play('ui_open', 0);
+    this.giftOpening = true; A.play('chest_lock', 0);
     setTimeout(function () {
       self.giftOpening = false;
       if (self.giftRoad == null || self.g.state !== 'poi') return;
-      self.giftOpen = true; A.play('sworn', 0); A.play('coin', 0);
+      self.giftOpen = true; A.play('chest_open', 0);
       self.stopView();
       const ch = self.el.overlay.querySelector('.fb.chest');
       if (!ch || !ch.animate || STILL()) return;
@@ -21549,12 +21563,12 @@ drum() { /* the drum is part of the music now */ },
         if (!p.used) {
           okind = 'camp';
           const camp = function (k, pic, name, text, snd) {
-            opts += fb('camp' + k, 'act', act(pic, name, fx({ eat: '+3% max health, all soldiers, permanent', drill: '+3% attack speed, all soldiers, permanent', meditate: '-3% ability cooldowns, all soldiers, permanent' }[k])), { pop: '<h4>' + name + '</h4><p>' + text + '</p>', go: name.toLowerCase(), one: 1,
+            opts += fb('camp' + k, 'act', act(pic, name, fx({ eat: '+3% max health, all soldiers, permanent', drill: '+3% attack speed, all soldiers, permanent', meditate: '+3% spell power, all soldiers, permanent' }[k])), { pop: '<h4>' + name + '</h4><p>' + text + '</p>', go: name.toLowerCase(), one: 1,
               act: function (el) { const from = medal(el, true); if (self.did(g.campAction(p, k), snd)) self.flyFx(from, 'bless:all', pic); } });      // a drill is for good: into the blessings
           };
           camp('eat', 'heart', 'Eat', 'A hot meal and a long sleep.', 'st_eat');
           camp('drill', 'bolt', 'Drill', 'Drill until the arms ache.', 'st_drill');
-          camp('meditate', 'hourglass', 'Meditate', 'Still the mind by the embers.', 'st_meditate');
+          camp('meditate', 'spark', 'Meditate', 'Still the mind by the embers.', 'st_meditate');
         }
       } else if (p.type === 'healer') {
         // the Holy Shrine: one of three kindnesses from the Sisters of the Lamp, two free and one for gold (poi.js holyAction),
@@ -21645,7 +21659,6 @@ drum() { /* the drum is part of the music now */ },
       const fullC = (run.calls || []).length >= g.callSlots();
       if (!gift.done && !self.giftOpen) okind = '';      // the chest is still shut: nothing laid out yet
       else if (!gift.done) {
-        cap = 'For the battles ahead.';
         gift.ids.forEach(function (id, i) {
           const d = G.UNITS[id]; if (!d) return;
           const pf = H.face(id, 52);

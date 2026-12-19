@@ -52,6 +52,21 @@
     ui_drop: { label: 'A soldier takes a post', grp: 'Interface', pv: 0.08, max: 2, flat: 1, fn: function (A) { A.tone(200, 0.05, 'sine', 0.14, 120); A.noise(0.02, 0.06, 1500, 'bandpass'); } },
     relic: { label: 'A relic claimed', grp: 'Interface', pv: 0, max: 1, flat: 1, fn: function (A) { [392, 494, 587, 784, 988].forEach(function (f, i) { A.tone(f, 0.4, 'triangle', 0.08, 0, i * 0.1); }); A.metal(784, 1.6, 0.06, 0.5, 1); A.sweep(1.0, 0.04, 3000, 9000, 'highpass', 0.3); } },
     // after a lord's fall, soldiers come to the banner: a drum roll, a horn call rising to a held note, timpani and strings under it
+    // the chest before a lord's road: it lands, its lock is worked, and it opens on gold
+    chest_land: { label: 'A chest lands', grp: 'Interface', pv: 0.03, max: 1, flat: 1, fn: function (A) {
+      A.tone(96, 0.2, 'sine', 0.3, 48); A.noise(0.09, 0.2, 500, 'lowpass'); A.tone(190, 0.07, 'triangle', 0.1, 120, 0.01);
+      for (let i = 0; i < 5; i++) A.metal(2600 + Math.random() * 1500, 0.06, 0.022, 0.03 + i * 0.035 + Math.random() * 0.02);      // what is inside shifts
+      A.tone(84, 0.12, 'sine', 0.12, 50, 0.25); A.metal(3100, 0.05, 0.015, 0.27); } },
+    chest_lock: { label: 'A chest unlocked', grp: 'Interface', pv: 0.03, max: 1, flat: 1, fn: function (A) {
+      for (let i = 0; i < 4; i++) { A.tone(230 - i * 8, 0.04, 'triangle', 0.09, 150, i * 0.085); A.metal(1900 + (i % 2) * 500, 0.05, 0.03, i * 0.085 + 0.02); }      // the lid knocks, the hasp rattles
+      A.metal(1250, 0.07, 0.07, 0.4); A.noise(0.02, 0.1, 3200, 'highpass', 0.4); A.tone(140, 0.06, 'sine', 0.14, 90, 0.41); } },      // and the lock gives
+    chest_open: { label: 'A chest opens', grp: 'Interface', pv: 0, max: 1, flat: 1, fn: function (A) {
+      A.tone(150, 0.3, 'sawtooth', 0.035, 250); A.sweep(0.3, 0.06, 500, 1300, 'bandpass', 0, 7);                       // the lid creaks up
+      A.tone(110, 0.14, 'sine', 0.16, 70, 0.27); A.noise(0.04, 0.08, 700, 'lowpass', 0.27);                            // and falls back on its hinges
+      for (let i = 0; i < 12; i++) A.metal(2700 + Math.random() * 2100, 0.09, 0.03 - i * 0.0015, 0.2 + i * 0.05 + Math.random() * 0.03);      // gold spills and settles
+      [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach(function (f, i) { A.tone(f, 0.5, 'triangle', 0.055, 0, 0.3 + i * 0.065); A.tone(f * 2, 0.3, 'sine', 0.02, 0, 0.3 + i * 0.065); });      // its light: a run up a bright chord
+      A.metal(2093, 1.3, 0.04, 0.7, 1); A.metal(3136, 1.1, 0.025, 0.76, 1); A.tone(261.63, 0.9, 'sine', 0.06, 0, 0.3); A.tone(392, 0.9, 'sine', 0.04, 0, 0.3);
+      A.sweep(0.7, 0.025, 4000, 9000, 'highpass', 0.3); } },
     sworn: { label: 'Summons offered on a lord\'s road', grp: 'Interface', pv: 0, max: 1, flat: 1, fn: function (A) {
       for (let i = 0; i < 6; i++) A.hit('snare', i * 0.075, 0.05 + i * 0.014);
       [[220, 0.08, 0.17], [293.66, 0.26, 0.17], [369.99, 0.44, 0.19], [440, 0.64, 1.0]].forEach(function (n) { A.note('horn', n[0], n[1], n[2], 0.12); A.note('brass', n[0] / 2, n[1], n[2], 0.06); });

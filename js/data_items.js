@@ -172,14 +172,18 @@
   // pacts (from the Altar of Pacts): a burden for some legs, then a permanent boon
   relic('pact_iron', { name: 'Pact of Iron', kind: 'pact', desc: 'Burden (4 roads): -15% attack damage. Then: +14% attack damage, permanent.', timer: 4 });
   relic('pact_flesh', { name: 'Pact of Flesh', kind: 'pact', desc: 'Burden (4 roads): -15% max health. Then: +17% max health, permanent.', timer: 4 });
+  // two more that pay in max health, each for a different burden (user, 2026-12-18)
+  relic('pact_stone', { name: 'Pact of Stone', kind: 'pact', desc: 'Burden (4 roads): +20% ability cooldowns. Then: +15% max health, permanent.', timer: 4 });
+  relic('pact_bone', { name: 'Pact of Bone', kind: 'pact', desc: 'Burden (4 roads): -10% attack damage and -10% attack speed. Then: +16% max health, permanent.', timer: 4 });
   relic('pact_meek', { name: 'Pact of the Meek', kind: 'pact', desc: 'Burden (3 roads): -8% max health and -8% attack damage. Then: +12% attack speed, permanent.', timer: 3 });
-  relic('pact_hunted', { name: 'Pact of Chains', kind: 'pact', desc: 'Burden (4 roads): -15% attack speed. Then: -15% ability cooldowns, permanent.', timer: 4 });      // (a relic of choice before: user, 2026-12-18)
+  relic('pact_hunted', { name: 'Pact of Chains', kind: 'pact', desc: 'Burden (4 roads): -15% attack speed. Then: +15% spell power, permanent.', timer: 4 });      // (a relic of choice before, then cooldowns: user, 2026-12-18)
   relic('pact_hunger', { name: 'Pact of Hunger', kind: 'pact', desc: 'Burden (4 roads): -30% healing. Then: attacks heal 6% of the damage dealt, permanent.', timer: 4 });
   relic('pact_silence', { name: 'Pact of Rust', kind: 'pact', desc: 'Burden (4 roads): -15 armor. Then: attacks ignore 22% of enemy armor, permanent.', timer: 4 });
 
   G.RELIC_POOL = Object.keys(R).filter(id => R[id].kind === 'boon');
   G.INVEST_POOL = Object.keys(R).filter(id => R[id].kind === 'invest');
   G.PACT_POOL = Object.keys(R).filter(id => R[id].kind === 'pact');
+  G.PACT_HP = ['pact_flesh', 'pact_stone', 'pact_bone'];      // the pacts that pay in max health: an altar offers exactly one of them (user, 2026-12-18)
   G.RELIC_SHOPS = { altar: G.RELIC_POOL, healer: G.RELIC_POOL, moneylender: G.INVEST_POOL, shrine: G.INVEST_POOL };       // the stops that sell them: relics at the altar and the Holy Shrine, wagers at the moneylender's and the War Shrine
 
   // Investments whose bonus grows with every stage carried, all read the same way:
@@ -236,8 +240,10 @@
       case 'fence_token': return { g: d.g, now: '+' + Math.round(Math.min(0.24, d.g.fallen * ((run && run.fallen) || []).length) * 100) + '% attack damage' };
       case 'pact_iron': return { mod: { dmg: c >= d.timer ? 0.14 : -0.15 } };
       case 'pact_flesh': return { mod: { hp: c >= d.timer ? 0.17 : -0.15 } };
+      case 'pact_stone': return { mod: c >= d.timer ? { hp: 0.15 } : { acd: 0.2 } };
+      case 'pact_bone': return { mod: c >= d.timer ? { hp: 0.16 } : { dmg: -0.1, as: -0.1 } };
       case 'pact_meek': return { mod: c >= d.timer ? { as: 0.12 } : { hp: -0.08, dmg: -0.08 } };
-      case 'pact_hunted': return { mod: c >= d.timer ? { acd: -0.15 } : { as: -0.15 } };
+      case 'pact_hunted': return { mod: c >= d.timer ? { ap: 0.15 } : { as: -0.15 } };
       case 'pact_hunger': return { mod: c >= d.timer ? { ls: 0.06 } : { heal: -0.3 } };
       case 'pact_silence': return c >= d.timer ? { g: { pierce: 0.22 } } : { mod: { armor: -15 } };
       default: return d;

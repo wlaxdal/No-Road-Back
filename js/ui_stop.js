@@ -476,7 +476,7 @@
   // the chest comes down where the signs stood
   P.chestDrop = function () {
     const ch = this.el.overlay.querySelector('.fb.chest');
-    A.play('thud', 0, { at: 0.36 });
+    A.play('chest_land', 0, { at: 0.36 });
     if (ch && ch.animate && !STILL()) ch.animate([
       { offset: 0, opacity: 0, transform: 'translateY(-260px) rotate(-7deg)', transformOrigin: '50% 100%', easing: 'cubic-bezier(.55, 0, .95, .6)' },
       { offset: .15, opacity: 1 },
@@ -489,11 +489,11 @@
   P.openChest = function () {
     const self = this;
     if (this.giftOpening || this.giftOpen) return;
-    this.giftOpening = true; A.play('ui_open', 0);
+    this.giftOpening = true; A.play('chest_lock', 0);
     setTimeout(function () {
       self.giftOpening = false;
       if (self.giftRoad == null || self.g.state !== 'poi') return;
-      self.giftOpen = true; A.play('sworn', 0); A.play('coin', 0);
+      self.giftOpen = true; A.play('chest_open', 0);
       self.stopView();
       const ch = self.el.overlay.querySelector('.fb.chest');
       if (!ch || !ch.animate || STILL()) return;
@@ -579,12 +579,12 @@
         if (!p.used) {
           okind = 'camp';
           const camp = function (k, pic, name, text, snd) {
-            opts += fb('camp' + k, 'act', act(pic, name, fx({ eat: '+3% max health, all soldiers, permanent', drill: '+3% attack speed, all soldiers, permanent', meditate: '-3% ability cooldowns, all soldiers, permanent' }[k])), { pop: '<h4>' + name + '</h4><p>' + text + '</p>', go: name.toLowerCase(), one: 1,
+            opts += fb('camp' + k, 'act', act(pic, name, fx({ eat: '+3% max health, all soldiers, permanent', drill: '+3% attack speed, all soldiers, permanent', meditate: '+3% spell power, all soldiers, permanent' }[k])), { pop: '<h4>' + name + '</h4><p>' + text + '</p>', go: name.toLowerCase(), one: 1,
               act: function (el) { const from = medal(el, true); if (self.did(g.campAction(p, k), snd)) self.flyFx(from, 'bless:all', pic); } });      // a drill is for good: into the blessings
           };
           camp('eat', 'heart', 'Eat', 'A hot meal and a long sleep.', 'st_eat');
           camp('drill', 'bolt', 'Drill', 'Drill until the arms ache.', 'st_drill');
-          camp('meditate', 'hourglass', 'Meditate', 'Still the mind by the embers.', 'st_meditate');
+          camp('meditate', 'spark', 'Meditate', 'Still the mind by the embers.', 'st_meditate');
         }
       } else if (p.type === 'healer') {
         // the Holy Shrine: one of three kindnesses from the Sisters of the Lamp, two free and one for gold (poi.js holyAction),
@@ -675,7 +675,6 @@
       const fullC = (run.calls || []).length >= g.callSlots();
       if (!gift.done && !self.giftOpen) okind = '';      // the chest is still shut: nothing laid out yet
       else if (!gift.done) {
-        cap = 'For the battles ahead.';
         gift.ids.forEach(function (id, i) {
           const d = G.UNITS[id]; if (!d) return;
           const pf = H.face(id, 52);

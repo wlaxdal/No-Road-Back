@@ -79,7 +79,7 @@
       if (u.dead || !this.game.sim || this.game.sim.units.indexOf(u) < 0) { this.lord = null; this.hold = false; return 0; }
       if (L.t < 0) { L.wait += dt; if (u.y - camY > 56 || L.wait > 7) L.t = 0; else return 0; }
       const T = 3.0; L.t += dt; this.hold = L.t < T - 0.35;
-      if (L.t >= T + 1.6) { this.lord = null; this.hold = false; return 0; }
+      if (L.t >= T + 0.25) { this.lord = null; this.hold = false; return 0; }
       const t = L.t;
       if (t < 1.0) {                                         // power gathers on it; the ground trembles
         this.shake = Math.max(this.shake, 2 + t * 4);
@@ -104,21 +104,7 @@
       ctx.fillStyle = 'rgba(0,0,0,' + (0.16 * k).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = '#07080b'; ctx.fillRect(0, 0, W, bar); ctx.fillRect(0, H - bar, W, bar);
       ctx.fillStyle = L.col; ctx.globalAlpha = 0.5 * k; ctx.fillRect(0, bar, W, 1.5); ctx.fillRect(0, H - bar - 1.5, W, 1.5); ctx.globalAlpha = 1;
-      if (t < 1.0) return;
-      const n = t - 1.0, a = Math.min(1, n / 0.18) * Math.min(1, Math.max(0, (T + 1.6 - t) / 0.7)), sc = 1 + Math.max(0, 0.22 - n) * 3.2, cy = 400;
-      ctx.textAlign = 'center';
-      const g = ctx.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(8,9,12,0)'); g.addColorStop(0.2, 'rgba(8,9,12,' + (0.82 * a).toFixed(3) + ')'); g.addColorStop(0.8, 'rgba(8,9,12,' + (0.82 * a).toFixed(3) + ')'); g.addColorStop(1, 'rgba(8,9,12,0)');
-      ctx.fillStyle = g; ctx.fillRect(0, cy - 50, W, 96);
-      ctx.globalAlpha = a;
-      const lw = Math.min(1, n / 0.5) * 230; ctx.fillStyle = L.col;
-      ctx.fillRect(W / 2 - lw, cy - 44, lw * 2, 1.5); ctx.fillRect(W / 2 - lw, cy + 38, lw * 2, 1.5);
-      for (const s of [-1, 1]) { ctx.save(); ctx.translate(W / 2 + s * lw, cy - 43.2); ctx.rotate(Math.PI / 4); ctx.fillRect(-3, -3, 6, 6); ctx.restore(); ctx.save(); ctx.translate(W / 2 + s * lw, cy + 38.8); ctx.rotate(Math.PI / 4); ctx.fillRect(-3, -3, 6, 6); ctx.restore(); }
-      ctx.save(); ctx.translate(W / 2, cy); ctx.scale(sc, sc);
-      ctx.font = '700 40px ' + SERIF; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,0.8)'; ctx.strokeText(L.u.def.name, 0, 4); ctx.fillStyle = '#ffe2d4'; ctx.fillText(L.u.def.name, 0, 4);
-      ctx.restore();
-      ctx.globalAlpha = a * Math.min(1, Math.max(0, (n - 0.25) / 0.4));
-      ctx.fillStyle = '#d8ccb0'; ctx.font = 'italic 16px ' + SERIF; ctx.fillText(L.sub || '', W / 2, cy + 28);
-      ctx.globalAlpha = 1;
+      // (no name banner across the field: user, 2026-12-18. Its name stands over it as on any lord)
     }
 
     // ------------------------------------------------------------------ fx -> particles

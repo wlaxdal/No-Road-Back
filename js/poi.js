@@ -524,8 +524,8 @@
     } else if (a === 'drill') {                       // attack speed, for good
       b.as = (b.as || 0) + 0.03; this.refreshRelics();
       this.sim.emit({ t: 'stopfx', k: 'drill' });
-    } else if (a === 'meditate') {                    // shorter ability cooldowns, for good (a negative acd is a shorter cooldown)
-      b.acd = (b.acd || 0) - 0.03; this.refreshRelics();
+    } else if (a === 'meditate') {                    // spell power, for good (user, 2026-12-18: no longer shorter ability cooldowns)
+      b.ap = (b.ap || 0) + 0.03; this.refreshRelics();
       this.sim.emit({ t: 'stopfx', k: 'meditate' });
     } else return false;
     poi.used = a;
