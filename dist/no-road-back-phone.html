@@ -17316,6 +17316,42 @@ drum() { /* the drum is part of the music now */ },
     sinkhole: ['sink', '#f4e2b0', '#8a6430', '170,134,82', null], lightning: ['storm', '#ffffff', '#cfe2ff', '120,130,150', '#18181e'], glamour: ['glamour', '#fff4fe', '#ff9ae0', '255,200,240', null],
   };
 
+  // ---------------- soft pictures ----------------
+  // A glow, a white-hot glow and a puff of smoke are each painted once per colour into a small picture and set down from it:
+  // an edge that falls away softly, for the cost of stamping a picture. kind: 0 a glow, 1 one with a white-hot middle,
+  // 2 a puff, lighter on the side the sun is and darker away from it.
+  const SPR = {}; let SPRN = 0;
+  function rgbOf(c) {
+    const c0 = c.charCodeAt(0);
+    if (c0 === 35) return c.length === 7 ? hexRgb(c) : c.length === 4 ? hexRgb('#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3]) : null;
+    if (c0 === 114) { const m = c.match(/\d+/g); return m && m.length >= 3 ? m[0] + ',' + m[1] + ',' + m[2] : null; }
+    return c.indexOf(',') > 0 ? c : null;
+  }
+  function sprite(col, kind) {
+    const key = kind + col; let s = SPR[key];
+    if (s !== undefined) return s;
+    s = null; const c = typeof document !== 'undefined' ? rgbOf(col) : null;
+    if (c) {
+      if (SPRN++ > 240) { for (const k in SPR) delete SPR[k]; SPRN = 0; }
+      s = document.createElement('canvas'); s.width = s.height = 64; const g = s.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      if (kind === 1) { gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.16, 'rgba(255,255,255,0.95)'); gr.addColorStop(0.36, 'rgba(' + c + ',0.92)'); gr.addColorStop(0.66, 'rgba(' + c + ',0.36)'); gr.addColorStop(1, 'rgba(' + c + ',0)'); }
+      else if (kind === 2) { gr.addColorStop(0, 'rgba(' + c + ',1)'); gr.addColorStop(0.5, 'rgba(' + c + ',0.86)'); gr.addColorStop(0.8, 'rgba(' + c + ',0.34)'); gr.addColorStop(1, 'rgba(' + c + ',0)'); }
+      else { gr.addColorStop(0, 'rgba(' + c + ',1)'); gr.addColorStop(0.34, 'rgba(' + c + ',0.6)'); gr.addColorStop(0.7, 'rgba(' + c + ',0.18)'); gr.addColorStop(1, 'rgba(' + c + ',0)'); }
+      g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+      if (kind === 2) { g.globalCompositeOperation = 'source-atop'; const l = g.createLinearGradient(14, 8, 50, 56); l.addColorStop(0, 'rgba(255,250,235,0.3)'); l.addColorStop(0.48, 'rgba(255,250,235,0)'); l.addColorStop(0.52, 'rgba(10,8,20,0)'); l.addColorStop(1, 'rgba(10,8,20,0.36)'); g.fillStyle = l; g.fillRect(0, 0, 64, 64); }
+    }
+    return (SPR[key] = s);
+  }
+  // r is how far the picture reaches (its glow has all but gone well inside that); sq flattens it
+  function spr(ctx, x, y, r, col, a, kind, sq) {
+    if (!(r > 0.3) || !(a > 0.004)) return;
+    const s = sprite(col, kind || 0), ry = r * (sq || 1);
+    ctx.globalAlpha = a > 1 ? 1 : a;
+    if (s) ctx.drawImage(s, x - r, y - ry, r * 2, ry * 2);
+    else { const c0 = col.charCodeAt(0); ctx.fillStyle = c0 === 35 || c0 === 114 ? col : 'rgb(' + col + ')'; ctx.globalAlpha *= 0.7; ctx.beginPath(); ctx.ellipse(x, y, r * 0.66, ry * 0.66, 0, 0, TAU); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  }
+
   // ---------------- making particles ----------------
   let P = null, LR = null;
   function add(o) { o.max = o.life; P.push(o); return o; }
@@ -17735,19 +17771,19 @@ drum() { /* the drum is part of the music now */ },
     if (p.delay > 0) { p.delay -= dt; p.life += dt; return; }
     const q = 1 - f;
     switch (p.k) {
-      case 'flash': { const r = p.r * (1 + (p.grow || 0) * q); if (r <= 0) break; ctx.globalAlpha = 0.75 * f; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.fill(); ctx.globalAlpha = 0.5 * f; ctx.beginPath(); ctx.arc(p.x, p.y, r * 0.55, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; break; }
+      case 'flash': { const r = p.r * (1 + (p.grow || 0) * q); if (r <= 0) break; spr(ctx, p.x, p.y, r * 1.5, p.c, 0.95 * f, 1); break; }
       case 'shock': {
         const e = 1 - f * f, r = p.r0 + (p.r1 - p.r0) * e;
         if (p.fill) { ctx.globalAlpha = p.fill * f; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.fill(); }
-        ctx.globalAlpha = f; ctx.strokeStyle = p.c; ctx.lineWidth = Math.max(0.6, p.w * f); ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(1, r), 0, TAU); ctx.stroke();
+        ctx.globalAlpha = f * 0.22; ctx.strokeStyle = p.c; ctx.lineWidth = Math.max(1.2, p.w * f * 2.8); ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(1, r), 0, TAU); ctx.stroke();      // its bloom
+        ctx.globalAlpha = f; ctx.lineWidth = Math.max(0.6, p.w * f); ctx.stroke();
         ctx.globalAlpha = f * 0.6; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(0.4, p.w * f * 0.35); ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(1, r), 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; break;
       }
-      case 'smoke': { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.94; p.vy *= 0.94; ctx.fillStyle = 'rgba(' + p.c + ',' + (p.a * f * Math.min(1, q * 8)).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.6 + q * 1.3), 0, TAU); ctx.fill(); break; }
+      case 'smoke': { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.94; p.vy *= 0.94; spr(ctx, p.x, p.y, p.r * (0.6 + q * 1.3) * 1.5, p.c, p.a * f * Math.min(1, q * 8) * 2, 2); break; }
       case 'flame': {
         p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.88; p.vy *= 0.88;
         const r = p.r * (0.5 + f * 0.7);
-        ctx.globalAlpha = Math.min(1, f * 2) * 0.85; ctx.fillStyle = f > 0.6 ? '#ffe070' : f > 0.32 ? '#ff8a2a' : '#b8321a'; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.fill();
-        if (f > 0.5) { ctx.fillStyle = '#fff8d0'; ctx.beginPath(); ctx.arc(p.x, p.y, r * 0.45, 0, TAU); ctx.fill(); } ctx.globalAlpha = 1; break;
+        spr(ctx, p.x, p.y, r * 1.8, f > 0.6 ? '#ffd860' : f > 0.32 ? '#ff8a2a' : '#c8381c', Math.min(1, f * 2.4), f > 0.32 ? 1 : 0); break;
       }
       case 'shard': {
         p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.9; p.vy *= 0.9; p.rot += (p.spin || 0) * dt;
@@ -17765,6 +17801,7 @@ drum() { /* the drum is part of the music now */ },
       case 'sparkle': {
         p.x += (p.vx || 0) * dt; p.y += p.vy * dt;
         const s = p.s * Math.sin(Math.min(1, q * 3) * 1.57) * (0.5 + 0.5 * f);
+        spr(ctx, p.x, p.y, s * 2.1, p.c, Math.min(1, f * 2) * 0.42, 0);
         ctx.globalAlpha = Math.min(1, f * 2); ctx.fillStyle = p.c; ctx.beginPath();
         if (p.plus) { ctx.rect(p.x - s, p.y - s * 0.3, s * 2, s * 0.6); ctx.rect(p.x - s * 0.3, p.y - s, s * 0.6, s * 2); }
         else { ctx.moveTo(p.x, p.y - s); ctx.lineTo(p.x + s * 0.25, p.y - s * 0.25); ctx.lineTo(p.x + s, p.y); ctx.lineTo(p.x + s * 0.25, p.y + s * 0.25); ctx.lineTo(p.x, p.y + s); ctx.lineTo(p.x - s * 0.25, p.y + s * 0.25); ctx.lineTo(p.x - s, p.y); ctx.lineTo(p.x - s * 0.25, p.y - s * 0.25); ctx.closePath(); }
@@ -17777,9 +17814,11 @@ drum() { /* the drum is part of the music now */ },
       }
       case 'pillar': {
         const w = p.w * (0.5 + 0.5 * f), a = Math.min(1, f * 2.5);
-        for (let i = 0; i < 4; i++) { ctx.fillStyle = 'rgba(' + p.c + ',' + (a * (0.34 - i * 0.07)).toFixed(3) + ')'; ctx.fillRect(p.x - w / 2, p.y - p.h * (i + 1) / 4, w, p.h / 4 + 0.5); }
-        ctx.fillStyle = 'rgba(255,255,255,' + (a * 0.5).toFixed(3) + ')'; ctx.fillRect(p.x - w * 0.16, p.y - p.h * 0.75, w * 0.32, p.h * 0.75);
-        ctx.fillStyle = 'rgba(' + p.c + ',' + (a * 0.4).toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(p.x, p.y, w * 0.9, w * 0.4, 0, 0, TAU); ctx.fill(); break;
+        const g = ctx.createLinearGradient(0, p.y, 0, p.y - p.h); g.addColorStop(0, 'rgba(' + p.c + ',' + (a * 0.5).toFixed(3) + ')'); g.addColorStop(0.6, 'rgba(' + p.c + ',' + (a * 0.22).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + p.c + ',0)');
+        ctx.fillStyle = g; ctx.fillRect(p.x - w / 2, p.y - p.h, w, p.h);
+        const g2 = ctx.createLinearGradient(0, p.y, 0, p.y - p.h * 0.8); g2.addColorStop(0, 'rgba(255,255,255,' + (a * 0.6).toFixed(3) + ')'); g2.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = g2; ctx.fillRect(p.x - w * 0.16, p.y - p.h * 0.8, w * 0.32, p.h * 0.8);
+        spr(ctx, p.x, p.y, w * 1.15, p.c, a * 0.7, 0, 0.45); break;      // where it stands
       }
       case 'swirl': {
         ctx.strokeStyle = p.c; ctx.lineWidth = 2.6; ctx.globalAlpha = f; const r = p.r * (0.3 + 0.7 * f);
@@ -17789,20 +17828,21 @@ drum() { /* the drum is part of the music now */ },
         const g = Math.min(1, q * 3), L = p.len * g; ctx.strokeStyle = p.c; ctx.globalAlpha = Math.min(1, f * 2.5); ctx.lineWidth = p.thin ? 1.2 : 3.4 * (0.4 + 0.6 * f); ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.quadraticCurveTo(p.x + Math.cos(p.ang + p.curl * 0.5) * L * 0.6, p.y + Math.sin(p.ang + p.curl * 0.5) * L * 0.6, p.x + Math.cos(p.ang) * L, p.y + Math.sin(p.ang) * L); ctx.stroke(); ctx.lineCap = 'butt'; ctx.globalAlpha = 1; break;
       }
-      case 'hitfx': {
-        ctx.strokeStyle = p.c; ctx.globalAlpha = f; ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.beginPath();
-        for (let i = 0; i < p.n; i++) { const a = p.ang + i * TAU / p.n + (i % 2) * 0.4, r0 = 2 + q * p.len * 0.6, r1 = r0 + p.len * (0.4 + 0.6 * f) * (i % 2 ? 0.6 : 1); ctx.moveTo(p.x + Math.cos(a) * r0, p.y + Math.sin(a) * r0); ctx.lineTo(p.x + Math.cos(a) * r1, p.y + Math.sin(a) * r1); }
-        ctx.stroke(); ctx.lineCap = 'butt'; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(p.x, p.y, 3 * f, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; break;
+      case 'hitfx': {      // sparks thrown from the blow, each tapering to its end
+        ctx.globalAlpha = f; ctx.fillStyle = p.c; ctx.beginPath();
+        for (let i = 0; i < p.n; i++) { const a = p.ang + i * TAU / p.n + (i % 2) * 0.4, r0 = 2 + q * p.len * 0.6, r1 = r0 + p.len * (0.4 + 0.6 * f) * (i % 2 ? 0.6 : 1), cs = Math.cos(a), sn = Math.sin(a), w = 2.3 * f + 0.6; ctx.moveTo(p.x + cs * r0 - sn * w, p.y + sn * r0 + cs * w); ctx.lineTo(p.x + cs * r1, p.y + sn * r1); ctx.lineTo(p.x + cs * r0 + sn * w, p.y + sn * r0 - cs * w); ctx.closePath(); }
+        ctx.fill(); ctx.globalAlpha = 1; spr(ctx, p.x, p.y, 4 + 9 * f, p.c, f, 1); break;
       }
       case 'crescent': {
         const sweep = p.wide ? 2.6 : 1.7, a0 = p.ang + q * 1.4, r = p.r * (0.85 + 0.15 * q), th = r * (p.wide ? 0.2 : 0.34) * f;
         ctx.globalAlpha = Math.min(1, f * 1.6) * 0.9; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, r, a0, a0 + sweep);
-        ctx.arc(p.x - Math.cos(a0 + sweep / 2) * th, p.y - Math.sin(a0 + sweep / 2) * th, r, a0 + sweep, a0, true); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; break;
+        ctx.arc(p.x - Math.cos(a0 + sweep / 2) * th, p.y - Math.sin(a0 + sweep / 2) * th, r, a0 + sweep, a0, true); ctx.closePath(); ctx.fill();
+        ctx.globalAlpha *= 0.6; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(0.5, th * 0.22); ctx.beginPath(); ctx.arc(p.x, p.y, r, a0, a0 + sweep); ctx.stroke(); ctx.globalAlpha = 1; break;      // its bright leading edge
       }
       case 'slashfx': {
         const dx = p.x2 - p.x, dy = p.y2 - p.y, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d, w = 5 * f, hx = p.x + dx * Math.min(1, q * 4), hy = p.y + dy * Math.min(1, q * 4);
         ctx.globalAlpha = f * 0.9; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + dx * 0.7 + nx * w, p.y + dy * 0.7 + ny * w); ctx.lineTo(hx, hy); ctx.lineTo(p.x + dx * 0.7 - nx * w, p.y + dy * 0.7 - ny * w); ctx.closePath(); ctx.fill();
-        ctx.globalAlpha = f * 0.35; ctx.strokeStyle = '#bfe4ff'; ctx.lineWidth = 9 * f; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(hx, hy); ctx.stroke(); ctx.lineCap = 'butt'; ctx.globalAlpha = 1; break;
+        ctx.globalAlpha = f * 0.35; ctx.strokeStyle = '#bfe4ff'; ctx.lineWidth = 9 * f; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(hx, hy); ctx.stroke(); ctx.lineCap = 'butt'; ctx.globalAlpha = 1; spr(ctx, hx, hy, 9 * f + 2, '#dff0ff', f * 0.8, 1); break;
       }
       case 'beamfx': {
         const w = p.w * (p.heavy ? (0.55 + 0.45 * f + Math.sin(f * 60) * 0.06) : (0.4 + 0.6 * f));
@@ -17812,7 +17852,7 @@ drum() { /* the drum is part of the music now */ },
         ctx.globalAlpha = f; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1, w * 0.36); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x2, p.y2); ctx.stroke(); ctx.lineCap = 'butt';
         if (!p.heavy) { const t = Math.min(1, q * 2.2); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(p.x + (p.x2 - p.x) * t, p.y + (p.y2 - p.y) * t, 2.6, 0, TAU); ctx.fill(); }
         else { ctx.globalAlpha = 0.7 * f; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(p.x2, p.y2, w * 0.9, 0, TAU); ctx.fill(); }
-        ctx.globalAlpha = 1; break;
+        ctx.globalAlpha = 1; spr(ctx, p.x, p.y, w * 1.6 + 3, p.c, f * 0.8, 1); spr(ctx, p.x2, p.y2, w * 2.2 + 4, p.c, f * 0.9, 1); break;      // light where it leaves and where it lands
       }
       case 'boltfx': {
         const n = p.pts.length / 2 + 1, flick = f > 0.7 || (f > 0.3 && f < 0.5) ? 1 : 0.45;
@@ -17820,11 +17860,13 @@ drum() { /* the drum is part of the music now */ },
         ctx.lineJoin = 'round'; ctx.globalAlpha = 0.35 * f * flick; ctx.strokeStyle = p.c; ctx.lineWidth = 8; path(); ctx.stroke();
         ctx.globalAlpha = f * flick; ctx.lineWidth = 3; path(); ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.3; path(); ctx.stroke();
         if (n > 2) { const i = 1, bx = p.x + (p.x2 - p.x) * i / n + p.pts[0], by = p.y + (p.y2 - p.y) * i / n + p.pts[1]; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + p.pts[1] * 1.2, by - p.pts[0] * 1.2); ctx.stroke(); }
-        ctx.lineJoin = 'miter'; ctx.globalAlpha = 1; break;
+        ctx.lineJoin = 'miter'; ctx.globalAlpha = 1; spr(ctx, p.x, p.y, 9, p.c, f * flick * 0.8, 1); spr(ctx, p.x2, p.y2, 15, p.c, f * flick, 1); break;
       }
-      case 'conefx': {
-        const L = p.len * Math.min(1, 0.35 + q * 1.6), cols = ['#b8321a', '#ff8a2a', '#ffe070'];
-        for (let i = 0; i < 3; i++) { ctx.globalAlpha = (0.3 + i * 0.1) * f; ctx.fillStyle = cols[i]; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.arc(p.x, p.y, L * (1 - i * 0.22), p.ang - p.arc * (1 - i * 0.25), p.ang + p.arc * (1 - i * 0.25)); ctx.closePath(); ctx.fill(); }
+      case 'conefx': {      // a breath of fire: white-hot at the mouth, cooling and thinning toward its edge
+        const L = p.len * Math.min(1, 0.35 + q * 1.6);
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, L); g.addColorStop(0, 'rgba(255,246,190,0.95)'); g.addColorStop(0.3, 'rgba(255,190,70,0.85)'); g.addColorStop(0.7, 'rgba(230,90,30,0.6)'); g.addColorStop(1, 'rgba(160,40,20,0)');
+        ctx.fillStyle = g;
+        for (let i = 0; i < 2; i++) { ctx.globalAlpha = (i ? 0.6 : 0.8) * f; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.arc(p.x, p.y, L, p.ang - p.arc * (1 - i * 0.45), p.ang + p.arc * (1 - i * 0.45)); ctx.closePath(); ctx.fill(); }
         ctx.globalAlpha = 1; break;
       }
       case 'ghostfig': {      // a summons as it leaves: its figure, paling and rising
@@ -17865,8 +17907,7 @@ drum() { /* the drum is part of the music now */ },
       }
       case 'scorch': {
         const al = Math.min(1, f * 3) * Math.min(1, q * 30); ctx.fillStyle = p.c;
-        ctx.globalAlpha = 0.2 * al; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r * 0.8, p.r * 0.68, 0, 0, TAU); ctx.fill();
-        ctx.globalAlpha = 0.22 * al; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r * 0.5, p.r * 0.42, 0, 0, TAU); ctx.fill();
+        spr(ctx, p.x, p.y, p.r * 1.08, p.c, 0.56 * al, 0, 0.85); ctx.fillStyle = p.c;      // soft at its edge
         ctx.globalAlpha = 0.16 * al; ctx.beginPath(); for (let i = 0; i < 11; i++) { const a = p.seed + i * 0.571, rr = p.r * (0.62 + ((p.seed * (i + 3) * 1.7) % 1) * 0.4), s = p.r * (0.1 + ((p.seed * (i + 5)) % 1) * 0.12); ctx.moveTo(p.x + Math.cos(a) * rr + s, p.y + Math.sin(a) * rr * 0.85); ctx.ellipse(p.x + Math.cos(a) * rr, p.y + Math.sin(a) * rr * 0.85, s, s * 0.7, a, 0, TAU); }
         ctx.fill(); ctx.globalAlpha = 1; break;
       }
@@ -17919,7 +17960,7 @@ drum() { /* the drum is part of the music now */ },
       }
       case 'soul': {
         const y = p.y - q * 90, x = p.x + Math.sin(q * 9 + p.ph) * 7, a = Math.min(1, f * 2) * Math.min(1, q * 6);
-        ctx.fillStyle = 'rgba(210,235,255,' + (a * 0.2).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(x, y, 12, 0, TAU); ctx.fill();
+        spr(ctx, x, y, 17, '210,235,255', a * 0.5, 0);
         ctx.fillStyle = 'rgba(235,245,255,' + (a * 0.85).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(x, y, 3.6, 0, TAU); ctx.moveTo(x - 3, y + 1); ctx.quadraticCurveTo(x + Math.sin(q * 12) * 4, y + 12, x, y + 20); ctx.quadraticCurveTo(x + Math.sin(q * 12) * 4, y + 10, x + 3, y + 1); ctx.fill(); break;
       }
       default: break;
@@ -17927,7 +17968,7 @@ drum() { /* the drum is part of the music now */ },
   }
 
   // ---------------- missiles in flight ----------------
-  function trail(ctx, x, y, nx, ny, col, r, n, step) { ctx.fillStyle = col; for (let i = n; i >= 1; i--) { ctx.globalAlpha = 0.5 * (1 - i / (n + 1)); ctx.beginPath(); ctx.arc(x - nx * i * step, y - ny * i * step, r * (1 - i / (n + 1.5)), 0, TAU); ctx.fill(); } ctx.globalAlpha = 1; }
+  function trail(ctx, x, y, nx, ny, col, r, n, step) { for (let i = n; i >= 1; i--) spr(ctx, x - nx * i * step, y - ny * i * step, r * (1 - i / (n + 1.5)) * 1.55, col, 0.66 * (1 - i / (n + 1)), 0); }
   function projs(ctx, sim, R) {
     const ps = sim.projs, t = R.time;
     for (let i = 0; i < ps.length; i++) {
@@ -17953,56 +17994,57 @@ drum() { /* the drum is part of the music now */ },
         case 'stone': case 'boulder': {
           const r = k === 'boulder' ? 8.5 : 3.2, a = t * (k === 'boulder' ? 6 : 12) + i;
           ctx.fillStyle = '#5e5648'; ctx.strokeStyle = 'rgba(20,18,16,0.7)'; ctx.lineWidth = 1; ctx.beginPath(); for (let j = 0; j < 6; j++) { const q = a + j * TAU / 6, rr = r * (j % 2 ? 0.82 : 1); if (j) ctx.lineTo(x + Math.cos(q) * rr, y + Math.sin(q) * rr); else ctx.moveTo(x + Math.cos(q) * rr, y + Math.sin(q) * rr); } ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x - r * 0.2, y - r * 0.25, r * 0.55, 0, TAU); ctx.fill(); break;
+          ctx.fillStyle = c; ctx.beginPath(); for (let j = 0; j < 6; j++) { const q = a + j * TAU / 6, rr = r * 0.6 * (j % 2 ? 0.82 : 1), px = x - r * 0.16 + Math.cos(q) * rr, py = y - r * 0.2 + Math.sin(q) * rr; if (j) ctx.lineTo(px, py); else ctx.moveTo(px, py); } ctx.closePath(); ctx.fill();      // the face of it the sun is on
+          ctx.fillStyle = 'rgba(255,250,235,0.3)'; ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.34, r * 0.22, 0, TAU); ctx.fill(); break;
         }
         case 'shot': ctx.strokeStyle = 'rgba(255,240,180,0.5)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x - nx * 16, y - ny * 16); ctx.lineTo(x, y); ctx.stroke(); ctx.fillStyle = '#fff6d0'; ctx.beginPath(); ctx.arc(x, y, 2.2, 0, TAU); ctx.fill(); break;
         case 'bomb': case 'shell': {
           trail(ctx, x, y, nx, ny, 'rgb(150,144,136)', 4, 4, 7);
-          ctx.fillStyle = '#26262a'; ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, 6, 0, TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#6a6a72'; ctx.beginPath(); ctx.arc(x - 2, y - 2.4, 2, 0, TAU); ctx.fill();
-          const fz = 2.4 + Math.sin(t * 40 + i) * 1.2; ctx.fillStyle = '#ffd060'; ctx.beginPath(); ctx.arc(x - nx * 7, y - ny * 7, fz, 0, TAU); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x - nx * 7, y - ny * 7, fz * 0.45, 0, TAU); ctx.fill(); break;
+          { const g = ctx.createRadialGradient(x - 2, y - 2.4, 0.4, x, y, 6.2); g.addColorStop(0, '#8a8a96'); g.addColorStop(0.3, '#3a3a42'); g.addColorStop(1, '#0e0e12'); ctx.fillStyle = g; } ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, 6, 0, TAU); ctx.fill(); ctx.stroke();
+          const fz = 2.4 + Math.sin(t * 40 + i) * 1.2; spr(ctx, x - nx * 7, y - ny * 7, fz * 1.9, '#ffc040', 1, 1); break;
         }
         case 'fire': case 'fireball': {
           const r = k === 'fireball' ? 7.5 : 4.6, fl = 1 + Math.sin(t * 30 + i) * 0.12;
-          ctx.fillStyle = 'rgba(255,130,40,0.18)'; ctx.beginPath(); ctx.arc(x, y, r * 2.6, 0, TAU); ctx.fill();
+          spr(ctx, x, y, r * 3.4, '255,130,40', 0.5, 0);
           trail(ctx, x, y, nx, ny, '#b8321a', r * 1.1, 5, r * 0.9); trail(ctx, x, y, nx, ny, '#ff8a2a', r * 0.9, 4, r * 0.8);
-          ctx.fillStyle = '#ff9a30'; ctx.beginPath(); ctx.arc(x, y, r * fl, 0, TAU); ctx.fill(); ctx.fillStyle = '#ffe070'; ctx.beginPath(); ctx.arc(x + nx, y + ny, r * 0.62, 0, TAU); ctx.fill(); ctx.fillStyle = '#fffbe0'; ctx.beginPath(); ctx.arc(x + nx * 1.5, y + ny * 1.5, r * 0.3, 0, TAU); ctx.fill(); break;
+          spr(ctx, x, y, r * fl * 1.6, '#ff8a2a', 1, 1); spr(ctx, x + nx, y + ny, r, '#ffe070', 1, 1); break;
         }
         case 'ice': {
           trail(ctx, x, y, nx, ny, '#d8f4ff', 3, 4, 6);
           ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.fillStyle = '#7ad0f8'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(0, -3.4); ctx.lineTo(-7, 0); ctx.lineTo(0, 3.4); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#e8faff'; ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(0, -3.4); ctx.lineTo(-1, 0); ctx.closePath(); ctx.fill(); ctx.restore(); break;
         }
         case 'spark': {
-          ctx.fillStyle = 'rgba(160,200,255,0.25)'; ctx.beginPath(); ctx.arc(x, y, 9, 0, TAU); ctx.fill(); ctx.strokeStyle = '#e8f2ff'; ctx.lineWidth = 1.2; ctx.beginPath();
+          spr(ctx, x, y, 13, '160,200,255', 0.6, 0); ctx.strokeStyle = '#e8f2ff'; ctx.lineWidth = 1.2; ctx.beginPath();
           for (let j = 0; j < 4; j++) { const a = rnd() * TAU; ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * 5 + (rnd() - 0.5) * 4, y + Math.sin(a) * 5 + (rnd() - 0.5) * 4); ctx.lineTo(x + Math.cos(a) * 9, y + Math.sin(a) * 9); }
           ctx.stroke(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, 2.6, 0, TAU); ctx.fill(); break;
         }
         case 'note': {
-          const by = y + Math.sin(t * 14 + i) * 2.4; ctx.fillStyle = 'rgba(255,160,216,0.22)'; ctx.beginPath(); ctx.arc(x, by, 9, 0, TAU); ctx.fill();
+          const by = y + Math.sin(t * 14 + i) * 2.4; spr(ctx, x, by, 13, '255,160,216', 0.55, 0);
           ctx.fillStyle = c; ctx.strokeStyle = c; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(x - 1.5, by + 3, 3.4, 2.6, -0.4, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.moveTo(x + 1.4, by + 2.4); ctx.lineTo(x + 1.4, by - 7); ctx.quadraticCurveTo(x + 6, by - 6, x + 5.4, by - 2); ctx.stroke(); break;
         }
         case 'holy': {
-          ctx.fillStyle = 'rgba(255,246,192,0.25)'; ctx.beginPath(); ctx.arc(x, y, 10, 0, TAU); ctx.fill(); trail(ctx, x, y, nx, ny, '#fff6c0', 3, 4, 6);
+          spr(ctx, x, y, 14, '255,246,192', 0.6, 0); trail(ctx, x, y, nx, ny, '#fff6c0', 3, 4, 6);
           const r = 6.5 + Math.sin(t * 20 + i); ctx.fillStyle = '#fffbe6'; ctx.beginPath(); for (let j = 0; j < 8; j++) { const a = j * TAU / 8 + t * 3, rr = j % 2 ? r * 0.36 : r; if (j) ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); else ctx.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); break;
         }
         case 'web': {
           ctx.strokeStyle = 'rgba(240,240,248,0.8)'; ctx.lineWidth = 1; ctx.beginPath(); for (let j = 0; j < 6; j++) { const a = t * 5 + j * TAU / 6; ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * 8, y + Math.sin(a) * 8); } ctx.stroke(); ctx.beginPath(); ctx.arc(x, y, 5, 0, TAU); ctx.stroke(); ctx.fillStyle = '#f4f4fa'; ctx.beginPath(); ctx.arc(x, y, 2.6, 0, TAU); ctx.fill(); break;
         }
         case 'acid': {
-          trail(ctx, x, y, nx, ny, '#8ab820', 3.4, 4, 6); ctx.fillStyle = '#8ab820'; ctx.beginPath(); ctx.arc(x, y, 5, 0, TAU); ctx.fill(); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x - 1, y - 1, 3.4, 0, TAU); ctx.fill(); ctx.fillStyle = '#f0ffb0'; ctx.beginPath(); ctx.arc(x - 1.6, y - 1.8, 1.3, 0, TAU); ctx.fill(); break;
+          spr(ctx, x, y, 11, '#b8e040', 0.45, 0); trail(ctx, x, y, nx, ny, '#8ab820', 3.4, 4, 6); ctx.fillStyle = '#8ab820'; ctx.beginPath(); ctx.arc(x, y, 5, 0, TAU); ctx.fill(); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x - 1, y - 1, 3.4, 0, TAU); ctx.fill(); ctx.fillStyle = '#f0ffb0'; ctx.beginPath(); ctx.arc(x - 1.6, y - 1.8, 1.3, 0, TAU); ctx.fill(); break;
         }
         case 'rune': case 'hex': {
-          ctx.fillStyle = k === 'rune' ? 'rgba(110,224,216,0.22)' : 'rgba(176,96,224,0.24)'; ctx.beginPath(); ctx.arc(x, y, 10, 0, TAU); ctx.fill(); trail(ctx, x, y, nx, ny, c, 3, 3, 6);
+          spr(ctx, x, y, 14, k === 'rune' ? '110,224,216' : '176,96,224', 0.55, 0); trail(ctx, x, y, nx, ny, c, 3, 3, 6);
           ctx.save(); ctx.translate(x, y); ctx.rotate(t * (k === 'rune' ? 6 : -5) + i); ctx.strokeStyle = c; ctx.lineWidth = 1.6; ctx.beginPath();
           if (k === 'rune') { ctx.rect(-4.4, -4.4, 8.8, 8.8); ctx.moveTo(0, -6.2); ctx.lineTo(6.2, 0); ctx.lineTo(0, 6.2); ctx.lineTo(-6.2, 0); ctx.closePath(); } else { ctx.moveTo(0, -6.5); ctx.lineTo(5.6, 3.3); ctx.lineTo(-5.6, 3.3); ctx.closePath(); }
           ctx.stroke(); ctx.restore(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, 1.7, 0, TAU); ctx.fill(); break;
         }
         case 'shadow': {
-          ctx.fillStyle = 'rgba(110,60,190,0.25)'; ctx.beginPath(); ctx.arc(x, y, 10, 0, TAU); ctx.fill(); trail(ctx, x, y, nx, ny, '#3a1c6a', 5, 5, 6);
+          spr(ctx, x, y, 14, '110,60,190', 0.6, 0); trail(ctx, x, y, nx, ny, '#3a1c6a', 5, 5, 6);
           ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, 5, 0, TAU); ctx.fill(); ctx.fillStyle = '#12061e'; ctx.beginPath(); ctx.arc(x, y, 2.8, 0, TAU); ctx.fill(); break;
         }
         default: {                                     // arcane, orb and anything unnamed: a glowing mote with two sparks circling it
-          ctx.fillStyle = c; ctx.globalAlpha = 0.22; ctx.beginPath(); ctx.arc(x, y, 10, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; trail(ctx, x, y, nx, ny, c, 3.6, 4, 6);
-          ctx.beginPath(); ctx.arc(x, y, 4.4, 0, TAU); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, 2, 0, TAU); ctx.fill();
+          spr(ctx, x, y, 14, c, 0.55, 0); trail(ctx, x, y, nx, ny, c, 3.6, 4, 6);
+          spr(ctx, x, y, 7.6, c, 1, 1); ctx.fillStyle = '#ffffff';
           if (k === 'arcane') for (let j = 0; j < 2; j++) { const a = t * 12 + j * Math.PI + i; ctx.beginPath(); ctx.arc(x + Math.cos(a) * 7, y + Math.sin(a) * 4, 1.3, 0, TAU); ctx.fill(); }
         }
       }
