@@ -402,6 +402,31 @@ b { font-weight: 700; }
 .sign .arw { width: 21px; height: 21px; fill: #f6e8c4; stroke: #24170c; stroke-width: 1.3; stroke-linejoin: round; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6)); }
 .sign .dg { display: flex; gap: 4px; height: 10px; }
 .sign .dg i { width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 10%, var(--dc) 45%); box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .7), 0 0 6px var(--dc); }
+/* ---- the chest set down before a lord's road (ui_stop.js openChest) */
+.sroads.chestrow { top: 62px; }
+.fb.chest { width: 124px; height: 124px; padding: 0; border: 0; background: none; box-shadow: none; overflow: visible; }
+.fb.chest .chi { position: relative; z-index: 1; display: block; width: 124px; height: 124px; transform-origin: 50% 88%; filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .55)); }
+.fb.chest::before { content: ''; position: absolute; left: 50%; top: 52%; width: 210px; height: 210px; margin: -105px 0 0 -105px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 214, 120, .5), rgba(255, 180, 60, .16) 45%, transparent 70%); animation: chglow 2.2s ease-in-out infinite; }
+.fb.chest:not(.open):not(.shake) .chi { animation: chhop 2.8s ease-in-out infinite; }
+.fb.chest:not(.open):hover .chi { filter: brightness(1.16) drop-shadow(0 8px 8px rgba(0, 0, 0, .55)); }
+.fb.chest.shake .chi { animation: chshake .52s linear both; }
+.fb.chest.open { pointer-events: none; }
+.fb.chest.open .chi { animation: chpop .5s cubic-bezier(.2, .8, .3, 1.3) both; }
+.fb.chest.open::after { content: ''; position: absolute; left: 50%; top: 36%; width: 340px; height: 340px; margin: -170px 0 0 -170px; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 228, 150, .46) 0 6deg, transparent 6deg 20deg);
+  -webkit-mask: radial-gradient(circle, #000 10%, transparent 66%); mask: radial-gradient(circle, #000 10%, transparent 66%);
+  animation: chrays 16s linear infinite, chburst .8s ease-out both; }
+.chsp { position: absolute; left: 50%; top: 34%; z-index: 2; width: 11px; height: 11px; margin: -5px 0 0 -5px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 35% 30%, #fff8d0 0 18%, #f0c040 50%, #a87814); box-shadow: 0 0 0 1px #3a2408, 0 0 8px rgba(255, 214, 110, .9); }
+.chsp.star { border-radius: 0; box-shadow: none; background: #fffbe0; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); filter: drop-shadow(0 0 5px #ffe27a); width: 15px; height: 15px; }
+@keyframes chglow { 0%, 100% { opacity: .55; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.06); } }
+@keyframes chhop { 0%, 60%, 100% { transform: none; } 66% { transform: translateY(-6px) rotate(-3.5deg); } 72% { transform: translateY(0) rotate(2.5deg) scale(1.03, .97); } 78% { transform: translateY(-3px) rotate(-1.5deg); } 85% { transform: none; } }
+@keyframes chshake { 0% { transform: none; } 12% { transform: rotate(-5deg) translateX(-3px); } 24% { transform: rotate(5deg) translateX(3px); } 36% { transform: rotate(-6deg) translateX(-3px); } 48% { transform: rotate(6deg) translateX(3px); } 60% { transform: rotate(-6deg) translateX(-2px) scale(1.04); } 72% { transform: rotate(6deg) translateX(2px) scale(1.07); } 86% { transform: rotate(-3deg) scale(1.1, .9); } 100% { transform: scale(1.12, .86); } }
+@keyframes chpop { 0% { transform: scale(1.12, .86); } 45% { transform: translateY(-10px) scale(.94, 1.12); } 100% { transform: none; } }
+@keyframes chrays { to { transform: rotate(360deg); } }
+@keyframes chburst { 0% { opacity: 0; scale: .2; } 30% { opacity: 1; scale: 1.15; } 100% { opacity: 1; scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .fb.chest .chi, .fb.chest::before, .fb.chest.open::after { animation: none !important; } }
 /* ---- the middle of a stop: its choices */
 .smid { position: absolute; left: 50%; top: 128px; transform: translateX(-50%); width: 600px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .smid.low { top: 200px; }             /* signs are up: what the stop offers sits below their posts */
@@ -10946,6 +10971,42 @@ drum() { /* the drum is part of the music now */ },
   const TAU = Math.PI * 2, INK = '#14121a';
   let c = null;
 
+  // ---- light: a picture is painted alone on its own sheet, lit as one thing from the upper left (a lit edge toward the light,
+  // a dark one away from it), and set down over its own shadow. Painted once per size and kept, as before.
+  const SCR = [];
+  function scratch(i, px) { let cv = SCR[i]; if (!cv) cv = SCR[i] = document.createElement('canvas'); if (cv.width !== px || cv.height !== px) { cv.width = px; cv.height = px; } else cv.getContext('2d').clearRect(0, 0, px, px); return cv; }
+  function lit(px, fn) {
+    const off = scratch(0, px), keep = c, k = px / 64;
+    c = off.getContext('2d'); c.save(); c.scale(k, k); c.lineJoin = 'round'; c.lineCap = 'round';
+    try { fn(); } finally { c.restore(); c = keep; }
+    const g = off.getContext('2d');
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop';
+    const lg = g.createLinearGradient(8 * k, 2 * k, 56 * k, 62 * k); lg.addColorStop(0, 'rgba(255,244,214,0.17)'); lg.addColorStop(0.42, 'rgba(255,244,214,0)'); lg.addColorStop(0.62, 'rgba(10,8,26,0)'); lg.addColorStop(1, 'rgba(10,8,26,0.26)');
+    g.fillStyle = lg; g.fillRect(0, 0, px, px);
+    for (const e of [[1.1, 1.3, '#fff0cc', 0.6, 'overlay'], [-1.4, -1.2, '#2a2440', 0.46, 'multiply']]) {
+      const r = scratch(1, px), q = r.getContext('2d'); q.globalCompositeOperation = 'source-over'; q.drawImage(off, 0, 0); q.globalCompositeOperation = 'destination-out'; q.drawImage(off, e[0] * k, e[1] * k);
+      q.globalCompositeOperation = 'source-in'; q.fillStyle = e[2]; q.fillRect(0, 0, px, px);
+      g.globalCompositeOperation = e[4]; g.globalAlpha = e[3]; g.drawImage(r, 0, 0);
+    }
+    g.restore();
+    return off;
+  }
+  function shadowOf(off, px) { const s = scratch(2, px), g = s.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.drawImage(off, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#05030a'; g.fillRect(0, 0, px, px); return s; }
+  // the lit picture and its shadow, set down on the tile being painted (c, in tile units)
+  function setDown(px, fn) {
+    const off = lit(px, fn), shd = shadowOf(off, px);
+    c.globalAlpha = 0.4; c.drawImage(shd, 1.6, 2.1, 64, 64); c.globalAlpha = 1; c.drawImage(off, 0, 0, 64, 64);
+  }
+  // what a tile's picture stands before: dark, with a light of its colour behind it on the sun's side, and deeper toward the corners
+  function backdrop(a, b, col) {
+    c.fillStyle = grad(0, 0, 0, 64, a, b); c.fillRect(0, 0, 64, 64);
+    c.globalAlpha = 0.34; glow(24, 22, 44, col); c.globalAlpha = 1;
+    c.strokeStyle = 'rgba(255,240,210,0.035)'; c.lineWidth = 1; c.beginPath(); for (let i = -64; i < 64; i += 5) { c.moveTo(i, 64); c.lineTo(i + 64, 0); } c.stroke();
+    const vg = c.createRadialGradient(30, 28, 20, 32, 32, 50); vg.addColorStop(0, 'rgba(6,4,10,0)'); vg.addColorStop(1, 'rgba(6,4,10,0.62)'); c.fillStyle = vg; c.fillRect(0, 0, 64, 64);
+  }
+  const tileClip = function () { c.beginPath(); c.moveTo(12, 1); c.arcTo(63, 1, 63, 63, 11); c.arcTo(63, 63, 1, 63, 11); c.arcTo(1, 63, 1, 1, 11); c.arcTo(1, 1, 63, 1, 11); c.closePath(); };
+  const sizeOf = function (ctx, size) { const m = ctx.getTransform ? ctx.getTransform() : null, sc = m && typeof m.a === 'number' ? Math.hypot(m.a, m.b) : 1; return Math.max(48, Math.min(512, Math.ceil(size * sc))); };
+
   // ---- small drawing helpers (all in tile units, 0..64)
   function path(fn, fill, stroke, w) {
     c.beginPath(); fn();
@@ -12012,16 +12073,15 @@ drum() { /* the drum is part of the music now */ },
   };
   const RCOL = { boon: '#e3a94a', order: '#e3a94a', invest: '#62c46e', pact: '#b672ea' };
   function drawRelic(ctx, id, x, y, size, done) {
-    const R = G.RELICS && G.RELICS[id], col = (R && RCOL[R.kind]) || '#e3a94a';
+    const R = G.RELICS && G.RELICS[id], col = (R && RCOL[R.kind]) || '#e3a94a', px = sizeOf(ctx, size);
     pdone = !!done && !!R && R.kind === 'pact';
     c = ctx; c.save(); c.translate(x, y); c.scale(size / 64, size / 64);
     c.lineJoin = 'round'; c.lineCap = 'round';
-    c.save(); c.beginPath(); c.moveTo(12, 1); c.arcTo(63, 1, 63, 63, 11); c.arcTo(63, 63, 1, 63, 11); c.arcTo(1, 63, 1, 1, 11); c.arcTo(1, 1, 63, 1, 11); c.closePath(); c.clip();
-    c.fillStyle = grad(0, 0, 0, 64, '#3a2a30', '#1a1213'); c.fillRect(0, 0, 64, 64);
-    c.globalAlpha = 0.3; glow(32, 36, 34, pdone ? RCOL.invest : col); c.globalAlpha = 1;
-    if (RART[id]) RART[id]();
+    c.save(); tileClip(); c.clip();
+    backdrop('#3c2a31', '#170f11', pdone ? RCOL.invest : col);
+    if (RART[id]) setDown(px, RART[id]);
     c.restore();
-    rr(1, 1, 62, 62, 11, null, col, 1.8);
+    tileClip(); c.strokeStyle = 'rgba(0,0,0,0.55)'; c.lineWidth = 3; c.stroke(); c.strokeStyle = col; c.lineWidth = 1.8; c.stroke();
     c.restore(); c = null; pdone = false;
   }
   const rcache = {};
@@ -12037,15 +12097,12 @@ drum() { /* the drum is part of the music now */ },
 
   // ---- a tile: dark, tinted by the item's category, with the picture on it
   function draw(ctx, id, x, y, size, bare) {
-    const C = G.CONSUMABLES && G.CONSUMABLES[id], col = C && G.CONS_CATS[C.cat] ? G.CONS_CATS[C.cat].col : '#8a94b8';
+    const C = G.CONSUMABLES && G.CONSUMABLES[id], col = C && G.CONS_CATS[C.cat] ? G.CONS_CATS[C.cat].col : '#8a94b8', px = sizeOf(ctx, size);
     c = ctx; c.save(); c.translate(x, y); c.scale(size / 64, size / 64);
     c.lineJoin = 'round'; c.lineCap = 'round';
-    if (!bare) {
-      rr(1, 1, 62, 62, 11, grad(0, 0, 0, 64, '#3a2d22', '#18120d'), null);
-      c.save(); c.beginPath(); c.arc(32, 34, 31, 0, TAU); c.clip(); c.globalAlpha = 0.3; glow(32, 36, 32, col); c.restore();
-      rr(1, 1, 62, 62, 11, null, col, 1.6);
-    }
-    if (ART[id]) ART[id]();
+    if (!bare) { c.save(); tileClip(); c.clip(); backdrop('#3c2f24', '#16100c', col); }
+    if (ART[id]) setDown(px, ART[id]);
+    if (!bare) { c.restore(); tileClip(); c.strokeStyle = 'rgba(0,0,0,0.55)'; c.lineWidth = 3; c.stroke(); c.strokeStyle = col; c.lineWidth = 1.6; c.stroke(); }
     c.restore(); c = null;
   }
   const cache = {};
@@ -12174,7 +12231,7 @@ drum() { /* the drum is part of the music now */ },
     if (typeof document === 'undefined') return '';
     const cv = document.createElement('canvas'), q = 2; cv.width = cv.height = px * q;
     c = cv.getContext('2d'); c.scale(px * q / 64, px * q / 64); c.lineJoin = 'round'; c.lineCap = 'round';
-    try { fn(c); } finally { c = null; }
+    try { setDown(px * q, function () { fn(c); }); } finally { c = null; }
     return (bcache[k] = cv.toDataURL());
   }
   G.ItemArt = { bake: bake, lib: { TAU: TAU, INK: INK, path: path, poly: poly, circ: circ, oval: oval, rr: rr, line: line, grad: grad, glow: glow, star: star, flame: flame, ctx: function () { return c; } },
@@ -13183,6 +13240,54 @@ drum() { /* the drum is part of the music now */ },
         line([-6.5, -7, -3, -9.6], 'rgba(255,255,255,0.7)', 1.2);
       });
     },
+  };
+
+  // ---- the chest set down before a lord's road: iron-bound oak with a brass lock, shut, and thrown open on its gold
+  function chestBody() {
+    oval(32, 56.5, 25, 3.6, 'rgba(0,0,0,0.4)', null);
+    rr(11, 52, 6, 5, 1, '#3a2414', INK, 1.4); rr(47, 52, 6, 5, 1, '#3a2414', INK, 1.4);
+    rr(9, 32, 46, 22, 2, lin(9, 32, 55, 54, ['#9a6a3a', '#6e4624', '#4a2c14']), INK, 2);
+    line([10.5, 39.4, 53.5, 39.4], 'rgba(30,16,6,0.6)', 0.9); line([10.5, 46.6, 53.5, 46.6], 'rgba(30,16,6,0.6)', 0.9); line([10.5, 40.3, 53.5, 40.3], 'rgba(255,220,170,0.14)', 0.6); line([10.5, 47.5, 53.5, 47.5], 'rgba(255,220,170,0.14)', 0.6);
+    for (const x of [15, 44]) { rr(x, 32, 5, 22, 0.6, lin(x, 32, x + 5, 32, ['#8a929e', '#4a5260']), INK, 1.4); for (const y of [36, 43, 50]) { circ(x + 2.5, y, 1, '#c8ced8', INK, 0.5); circ(x + 2.2, y - 0.3, 0.35, '#ffffff', null); } }
+    for (const s of [1, -1]) { const x = 32 - s * 23; poly([x, 54, x, 47, x + s * 2.4, 47, x + s * 7, 51.6, x + s * 7, 54], lin(x, 47, x, 54, ['#f0cc6a', '#a87a1e']), INK, 1.2); }
+  }
+  function chestLock(y) {
+    rr(27, y, 10, 11, 1.6, lin(27, y, 37, y + 11, ['#ffe690', '#d8a838', '#96690f']), INK, 1.5);
+    circ(32, y + 4.4, 1.7, '#2a1a0a', null); poly([32, y + 4.4, 33.3, y + 8.6, 30.7, y + 8.6], '#2a1a0a', null); line([28.6, y + 1.6, 32, y + 1.2], 'rgba(255,255,255,0.7)', 0.8);
+  }
+  ART.chest_shut = function () {
+    chestBody();
+    const lid = function () { X.moveTo(8, 33.5); X.lineTo(8, 25); X.quadraticCurveTo(8, 12.5, 32, 12.5); X.quadraticCurveTo(56, 12.5, 56, 25); X.lineTo(56, 33.5); X.closePath(); };
+    path(lid, lin(8, 12, 56, 34, ['#b07c44', '#7e5228', '#553418']), INK, 2);
+    X.save(); X.beginPath(); lid(); X.clip();
+    for (const y of [19, 26]) { line([8, y, 56, y], 'rgba(30,16,6,0.55)', 0.9); line([8, y + 0.9, 56, y + 0.9], 'rgba(255,220,170,0.16)', 0.6); }
+    for (const x of [15, 44]) { rr(x, 10, 5, 26, 0.6, lin(x, 10, x + 5, 10, ['#9aa2ae', '#4a5260']), INK, 1.4); for (const y of [16.5, 23.5]) { circ(x + 2.5, y, 1, '#c8ced8', INK, 0.5); circ(x + 2.2, y - 0.3, 0.35, '#ffffff', null); } }
+    path(function () { X.moveTo(11, 23); X.quadraticCurveTo(13, 15.6, 26, 14.6); }, null, 'rgba(255,236,200,0.34)', 1.3);
+    X.restore();
+    rr(7, 29.6, 50, 4.6, 1.2, lin(7, 29.6, 7, 34.2, ['#f4d274', '#b88a26', '#8a6412']), INK, 1.5); line([9, 30.8, 55, 30.8], 'rgba(255,255,255,0.5)', 0.7);
+    chestLock(28);
+    glow(32, 31.5, 9, 'rgba(255,226,140,0.5)');
+  };
+  ART.chest_open = function () {
+    glow(32, 22, 30, 'rgba(255,214,110,0.55)');
+    // the lid thrown back: its lining seen from the front
+    const lid = function () { X.moveTo(10, 33); X.lineTo(6.5, 13); X.quadraticCurveTo(32, 1.5, 57.5, 13); X.lineTo(54, 33); X.closePath(); };
+    path(lid, lin(8, 4, 56, 33, ['#8a2a30', '#5e161e', '#3a0c12']), INK, 2);
+    X.save(); X.beginPath(); lid(); X.clip();
+    X.strokeStyle = '#7a5a20'; X.lineWidth = 3.4; X.beginPath(); lid(); X.stroke(); X.strokeStyle = '#e8c060'; X.lineWidth = 1.5; X.beginPath(); lid(); X.stroke();
+    for (const x of [17.5, 46.5]) line([x, 34, x + (x < 32 ? -2.6 : 2.6), 8], 'rgba(20,8,10,0.5)', 1);
+    X.fillStyle = lin(0, 12, 0, 34, ['rgba(255,220,130,0)', 'rgba(255,220,130,0.5)']); X.fillRect(6, 12, 52, 22);
+    X.restore();
+    // the gold heaped in it, a gem or two, and the light coming up off it
+    glow(32, 28, 20, 'rgba(255,236,150,0.85)');
+    const coin = function (x, y, r) { oval(x, y, r, r * 0.62, lin(x - r, y - r, x + r, y + r, ['#fff2a8', '#f0c040', '#a87814']), INK, 1); oval(x - r * 0.2, y - r * 0.18, r * 0.45, r * 0.2, 'rgba(255,255,255,0.7)', null); };
+    for (const q of [[18, 31, 3.4], [25.6, 28.6, 3.6], [38, 28.4, 3.6], [45.6, 31, 3.4], [32, 26, 4], [21.6, 26.4, 3], [42.4, 26, 3], [28, 23.6, 3], [36.4, 23.4, 3.1], [32, 30.6, 3.6], [14.6, 32.4, 2.6], [49.6, 32.4, 2.6]]) coin(q[0], q[1], q[2]);
+    poly([32, 15.6, 36, 19.6, 32, 24.6, 28, 19.6], lin(28, 15, 36, 25, ['#c8f4ff', '#3ab0e8', '#1a5a9a']), INK, 1.1); line([32, 15.6, 32, 24.6], 'rgba(255,255,255,0.5)', 0.6); line([28, 19.6, 36, 19.6], 'rgba(255,255,255,0.5)', 0.6);
+    poly([44, 21, 46.6, 23.6, 44, 26.6, 41.4, 23.6], lin(41, 21, 47, 27, ['#ffc8d0', '#e0384a', '#8a1420']), INK, 1);
+    chestBody();
+    rr(7, 30.6, 50, 3.6, 1.2, lin(7, 30.6, 7, 34.2, ['#f4d274', '#b88a26', '#8a6412']), INK, 1.5); line([9, 31.6, 55, 31.6], 'rgba(255,255,255,0.5)', 0.7);
+    rr(28.6, 33, 6.8, 5.4, 1.2, lin(28, 33, 35, 39, ['#ffe690', '#b8861e']), INK, 1.3);
+    star(13, 12, 3.4, '#fff6c8'); star(52, 9, 2.8, '#fff6c8'); star(40, 5.6, 2, '#ffffff'); star(22, 6.6, 1.8, '#ffffff'); star(56.4, 22, 1.8, '#fff6c8'); star(8, 24, 1.6, '#fff6c8');
   };
 
   function icon(id, px) {
@@ -20564,19 +20669,26 @@ drum() { /* the drum is part of the music now */ },
     if (!road || this.leaving) return;
     if (!sure && this.offerLeft()) { this.askMarch(i); return; }
     // a lord's road: first its summons, three to choose from (ui_stop.js stopView), then the column sets out (marchLord)
-    if (this.giftRoad == null && g.giftDue(road)) { this.giftRoad = i; g.giftOffer(); g.save(); this.stopSel = null; this.stopAnnounce = true; this.stopView(); return; }
+    // (user, 2026-12-18: a chest comes down where the signs stood, and holds them until it is clicked open)
+    const gift = this.giftRoad == null && g.giftDue(road);
     A.play('ui_road', 0);
-    if (road.fresh) {
-      this.leaving = true; this.el.fade.classList.add('on');
-      setTimeout(function () { g.depart(i); self.el.fade.classList.remove('on'); self.leaving = false; }, 480);
-    } else g.depart(i);
+    // whichever road is taken, the signs are drawn back up first (user, 2026-12-18)
+    this.signsUp(function () {
+      if (g.state !== 'poi' || !g.roads || g.roads[i] !== road) return;
+      if (gift) { self.giftRoad = i; self.giftOpen = self.giftOpening = false; g.giftOffer(); g.save(); self.stopSel = null; self.stopAnnounce = true; self.stopView(); self.chestDrop(); return; }
+      if (road.fresh) {
+        self.leaving = true; self.el.fade.classList.add('on');
+        setTimeout(function () { g.depart(i); self.el.fade.classList.remove('on'); self.leaving = false; }, 480);
+      } else g.depart(i);
+    });
   };
 
   // the column sets out on a lord's road once its summons is taken (wait: seconds, for the token to reach its slot)
   P.marchLord = function (i, wait) {
     const g = this.g, self = this;
     this.leaving = true;
-    setTimeout(function () { self.leaving = false; self.giftRoad = null; if (g.state === 'poi' && g.roads && g.roads[i]) { A.play('ui_road', 0); g.depart(i); } }, (wait || 0) * 1000);
+    this.liftUp('.sroads .fb.chest', Math.max(0, (wait || 0) - 0.34));      // the chest is drawn up as the column sets out
+    setTimeout(function () { self.leaving = false; self.giftRoad = null; self.giftOpen = false; if (g.state === 'poi' && g.roads && g.roads[i]) { A.play('ui_road', 0); g.depart(i); } }, (wait || 0) * 1000);
   };
 
   // ------------------------------------------------------------------ modal: squad / pause / help
@@ -21212,6 +21324,63 @@ drum() { /* the drum is part of the music now */ },
     const ss = ov.querySelectorAll('.sroads .fb.sign');
     for (let i = 0; i < ss.length; i++) go(ss[i], DROP, t + i * 0.12, 0.52);
   };
+  // a road taken: every sign sinks a little on its post and is drawn up out of sight, one after another, then cb()
+  const LIFT = function (o) { return [
+    { offset: 0, opacity: o, transform: 'none', transformOrigin: FOOT, easing: 'ease-out' },
+    { offset: .24, opacity: o, transform: 'translateY(6px) scale(1.05, .93)', transformOrigin: FOOT, easing: 'cubic-bezier(.5, 0, .9, .5)' },
+    { offset: .8, opacity: o },
+    { offset: 1, opacity: 0, transform: 'translateY(-230px) scale(.97, 1.05)', transformOrigin: FOOT }]; };
+  const STILL = function () { return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches; };
+  P.liftUp = function (sel, at) {
+    const ov = this.el.overlay, ss = ov.animate ? ov.querySelectorAll(sel) : [];
+    if (!ss.length || STILL()) return 0;
+    for (let i = 0; i < ss.length; i++) { const o = parseFloat(getComputedStyle(ss[i]).opacity); ss[i].animate(LIFT(isNaN(o) ? 1 : o), { duration: 380, delay: (at || 0) * 1000 + i * 60, fill: 'forwards' }); }
+    return 0.38 + (ss.length - 1) * 0.06;
+  };
+  P.signsUp = function (cb) {
+    const self = this, ov = this.el.overlay;
+    this.arriveEnd();
+    const pp = ov.querySelector('.pop'); if (pp) { pp.remove(); this.stopSel = null; this.stopH = null; }      // the sign's card goes with it
+    const t = this.liftUp('.sroads .fb.sign', 0);
+    if (!t) { cb(); return; }
+    this.leaving = true;
+    setTimeout(function () { self.leaving = false; cb(); }, t * 1000 + 30);
+  };
+  // the chest comes down where the signs stood
+  P.chestDrop = function () {
+    const ch = this.el.overlay.querySelector('.fb.chest');
+    A.play('thud', 0, { at: 0.36 });
+    if (ch && ch.animate && !STILL()) ch.animate([
+      { offset: 0, opacity: 0, transform: 'translateY(-260px) rotate(-7deg)', transformOrigin: '50% 100%', easing: 'cubic-bezier(.55, 0, .95, .6)' },
+      { offset: .15, opacity: 1 },
+      { offset: .55, transform: 'translateY(0) scale(1.14, .8)', transformOrigin: '50% 100%', easing: 'cubic-bezier(.25, .7, .4, 1)' },
+      { offset: .74, transform: 'translateY(-12px) scale(.95, 1.07) rotate(2deg)', transformOrigin: '50% 100%', easing: 'ease-in-out' },
+      { offset: .9, transform: 'translateY(0) scale(1.03, .97)', transformOrigin: '50% 100%' },
+      { offset: 1, opacity: 1, transform: 'none', transformOrigin: '50% 100%' }], { duration: 660, fill: 'backwards' });
+  };
+  // clicked: it shudders, then the lid is thrown back on its gold, coins leap out and what it holds is laid out below
+  P.openChest = function () {
+    const self = this;
+    if (this.giftOpening || this.giftOpen) return;
+    this.giftOpening = true; A.play('ui_open', 0);
+    setTimeout(function () {
+      self.giftOpening = false;
+      if (self.giftRoad == null || self.g.state !== 'poi') return;
+      self.giftOpen = true; A.play('sworn', 0); A.play('coin', 0);
+      self.stopView();
+      const ch = self.el.overlay.querySelector('.fb.chest');
+      if (!ch || !ch.animate || STILL()) return;
+      for (let i = 0; i < 16; i++) {
+        const s = document.createElement('i'); s.className = i % 4 === 3 ? 'chsp star' : 'chsp'; ch.appendChild(s);
+        const a = -Math.PI / 2 + (i / 15 - 0.5) * 2.3 + (Math.random() - 0.5) * 0.3, d = 70 + Math.random() * 70, x = Math.cos(a) * d, y = Math.sin(a) * d;
+        s.animate([
+          { offset: 0, opacity: 1, transform: 'translate(0, 0) scale(.4)', easing: 'cubic-bezier(.1, .7, .3, 1)' },
+          { offset: .45, opacity: 1, transform: 'translate(' + (x * 0.8).toFixed(1) + 'px, ' + y.toFixed(1) + 'px) scale(1.1)', easing: 'cubic-bezier(.5, 0, .9, .6)' },
+          { offset: 1, opacity: 0, transform: 'translate(' + (x * 1.15).toFixed(1) + 'px, ' + (y + 90).toFixed(1) + 'px) scale(.7) rotate(' + (i % 2 ? 200 : -200) + 'deg)' }],
+          { duration: 760 + Math.random() * 300, delay: Math.random() * 90, fill: 'both' }).onfinish = function () { s.remove(); };
+      }
+    }, 520);
+  };
   P.arriveEnd = function () { const a = this.arr; this.arr = null; if (a) for (let i = 0; i < a.length; i++) try { a[i].finish(); } catch (e) { /* gone */ } };
   P.stopView = function () {
     const g = this.g, run = g.run, self = this;
@@ -21377,8 +21546,8 @@ drum() { /* the drum is part of the music now */ },
     if (gift) {
       okind = 'gift'; title = 'The Lord\'s Road';
       const fullC = (run.calls || []).length >= g.callSlots();
-      if (self.giftFor !== gift) { self.giftFor = gift; A.play('sworn', 0, { at: 0.45 }); }
-      if (!gift.done) {
+      if (!gift.done && !self.giftOpen) okind = '';      // the chest is still shut: nothing laid out yet
+      else if (!gift.done) {
         cap = 'For the battles ahead.';
         gift.ids.forEach(function (id, i) {
           const d = G.UNITS[id]; if (!d) return;
@@ -21406,6 +21575,13 @@ drum() { /* the drum is part of the music now */ },
           },
         });
       }
+    }
+
+    // the chest it all comes out of, set down where the signs stood: shut until it is clicked, then open over what it held
+    let chest = '';
+    if (gift) {
+      const open = !!self.giftOpen || gift.done, oa = G.OfferArt;
+      chest = fb('chest', 'chest' + (open ? ' open' : self.giftOpening ? ' shake' : ''), '<img class="chi" alt="" src="' + (oa ? oa.icon(open ? 'chest_open' : 'chest_shut', 120) : '') + '">', { one: 1, pop: '<h4>The Lord\'s Road</h4>', go: 'open', act: function () { self.openChest(); } });
     }
 
     // ---- whoever waits to be hired
@@ -21464,8 +21640,8 @@ drum() { /* the drum is part of the music now */ },
     if (wares || acts || relicW) h += '<div class="scol right">' + (wares ? '<div class="swares">' + wares + '</div>' + shopRe : '') + (relicW ? '<div class="swares relic' + (g.wagerShelf(p) ? ' inv' : '') + '">' + relicW + '</div>' + relicRe : '') + (acts ? '<div class="sacts">' + acts + '</div>' : '') + '</div>';
     const here = p && p.type === 'reward' && g.leg ? G.POI[g.leg.isBoss ? 'sanctuary' : g.leg.road && g.leg.road.poi] : null;      // a prize waiting on arrival: the place is still named
     if (this.stopAnnounce && title) { this.stopAnnounce = false; const lb = document.getElementById('stoplabel'); lb.textContent = (here ? here.name : title).replace(/&amp;/g, '&').replace(/&#39;/g, "'"); lb.classList.remove('show'); void lb.offsetWidth; lb.classList.add('show'); }
-    if (signs) h += '<div class="sroads">' + signs + '</div>';
-    h += '<div class="smid' + (signs || opts ? ' low' : '') + (muster ? ' beside' : '') + '">' + (cap ? '<div class="scap">' + cap + '</div>' : '') + (opts ? '<div class="sopts o-' + okind + '" style="' + this.optsClock(okind === 'gift' ? gift : p, opts) + '">' + opts + '</div>' : '') + (pills ? '<div class="spills">' + pills + '</div>' : '') + '</div>' + heads;
+    if (signs || chest) h += '<div class="sroads' + (chest ? ' chestrow' : '') + '">' + (signs || chest) + '</div>';
+    h += '<div class="smid' + (signs || chest || opts ? ' low' : '') + (muster ? ' beside' : '') + '">' + (cap ? '<div class="scap">' + cap + '</div>' : '') + (opts ? '<div class="sopts o-' + okind + '" style="' + this.optsClock(okind === 'gift' ? gift : p, opts) + '">' + opts + '</div>' : '') + (pills ? '<div class="spills">' + pills + '</div>' : '') + '</div>' + heads;
     const sel = this.stopSel && items[this.stopSel];
     if (!sel) this.stopSel = null;
     else h += '<div class="pop">' + sel.pop + (sel.shut ? '' : sel.bare ? (sel.full ? '<div class="why">' + sel.full + '</div>' : '<div class="ipr">' + price(sel.cost, !sel.why) + '</div>') :

@@ -176,6 +176,54 @@
     },
   };
 
+  // ---- the chest set down before a lord's road: iron-bound oak with a brass lock, shut, and thrown open on its gold
+  function chestBody() {
+    oval(32, 56.5, 25, 3.6, 'rgba(0,0,0,0.4)', null);
+    rr(11, 52, 6, 5, 1, '#3a2414', INK, 1.4); rr(47, 52, 6, 5, 1, '#3a2414', INK, 1.4);
+    rr(9, 32, 46, 22, 2, lin(9, 32, 55, 54, ['#9a6a3a', '#6e4624', '#4a2c14']), INK, 2);
+    line([10.5, 39.4, 53.5, 39.4], 'rgba(30,16,6,0.6)', 0.9); line([10.5, 46.6, 53.5, 46.6], 'rgba(30,16,6,0.6)', 0.9); line([10.5, 40.3, 53.5, 40.3], 'rgba(255,220,170,0.14)', 0.6); line([10.5, 47.5, 53.5, 47.5], 'rgba(255,220,170,0.14)', 0.6);
+    for (const x of [15, 44]) { rr(x, 32, 5, 22, 0.6, lin(x, 32, x + 5, 32, ['#8a929e', '#4a5260']), INK, 1.4); for (const y of [36, 43, 50]) { circ(x + 2.5, y, 1, '#c8ced8', INK, 0.5); circ(x + 2.2, y - 0.3, 0.35, '#ffffff', null); } }
+    for (const s of [1, -1]) { const x = 32 - s * 23; poly([x, 54, x, 47, x + s * 2.4, 47, x + s * 7, 51.6, x + s * 7, 54], lin(x, 47, x, 54, ['#f0cc6a', '#a87a1e']), INK, 1.2); }
+  }
+  function chestLock(y) {
+    rr(27, y, 10, 11, 1.6, lin(27, y, 37, y + 11, ['#ffe690', '#d8a838', '#96690f']), INK, 1.5);
+    circ(32, y + 4.4, 1.7, '#2a1a0a', null); poly([32, y + 4.4, 33.3, y + 8.6, 30.7, y + 8.6], '#2a1a0a', null); line([28.6, y + 1.6, 32, y + 1.2], 'rgba(255,255,255,0.7)', 0.8);
+  }
+  ART.chest_shut = function () {
+    chestBody();
+    const lid = function () { X.moveTo(8, 33.5); X.lineTo(8, 25); X.quadraticCurveTo(8, 12.5, 32, 12.5); X.quadraticCurveTo(56, 12.5, 56, 25); X.lineTo(56, 33.5); X.closePath(); };
+    path(lid, lin(8, 12, 56, 34, ['#b07c44', '#7e5228', '#553418']), INK, 2);
+    X.save(); X.beginPath(); lid(); X.clip();
+    for (const y of [19, 26]) { line([8, y, 56, y], 'rgba(30,16,6,0.55)', 0.9); line([8, y + 0.9, 56, y + 0.9], 'rgba(255,220,170,0.16)', 0.6); }
+    for (const x of [15, 44]) { rr(x, 10, 5, 26, 0.6, lin(x, 10, x + 5, 10, ['#9aa2ae', '#4a5260']), INK, 1.4); for (const y of [16.5, 23.5]) { circ(x + 2.5, y, 1, '#c8ced8', INK, 0.5); circ(x + 2.2, y - 0.3, 0.35, '#ffffff', null); } }
+    path(function () { X.moveTo(11, 23); X.quadraticCurveTo(13, 15.6, 26, 14.6); }, null, 'rgba(255,236,200,0.34)', 1.3);
+    X.restore();
+    rr(7, 29.6, 50, 4.6, 1.2, lin(7, 29.6, 7, 34.2, ['#f4d274', '#b88a26', '#8a6412']), INK, 1.5); line([9, 30.8, 55, 30.8], 'rgba(255,255,255,0.5)', 0.7);
+    chestLock(28);
+    glow(32, 31.5, 9, 'rgba(255,226,140,0.5)');
+  };
+  ART.chest_open = function () {
+    glow(32, 22, 30, 'rgba(255,214,110,0.55)');
+    // the lid thrown back: its lining seen from the front
+    const lid = function () { X.moveTo(10, 33); X.lineTo(6.5, 13); X.quadraticCurveTo(32, 1.5, 57.5, 13); X.lineTo(54, 33); X.closePath(); };
+    path(lid, lin(8, 4, 56, 33, ['#8a2a30', '#5e161e', '#3a0c12']), INK, 2);
+    X.save(); X.beginPath(); lid(); X.clip();
+    X.strokeStyle = '#7a5a20'; X.lineWidth = 3.4; X.beginPath(); lid(); X.stroke(); X.strokeStyle = '#e8c060'; X.lineWidth = 1.5; X.beginPath(); lid(); X.stroke();
+    for (const x of [17.5, 46.5]) line([x, 34, x + (x < 32 ? -2.6 : 2.6), 8], 'rgba(20,8,10,0.5)', 1);
+    X.fillStyle = lin(0, 12, 0, 34, ['rgba(255,220,130,0)', 'rgba(255,220,130,0.5)']); X.fillRect(6, 12, 52, 22);
+    X.restore();
+    // the gold heaped in it, a gem or two, and the light coming up off it
+    glow(32, 28, 20, 'rgba(255,236,150,0.85)');
+    const coin = function (x, y, r) { oval(x, y, r, r * 0.62, lin(x - r, y - r, x + r, y + r, ['#fff2a8', '#f0c040', '#a87814']), INK, 1); oval(x - r * 0.2, y - r * 0.18, r * 0.45, r * 0.2, 'rgba(255,255,255,0.7)', null); };
+    for (const q of [[18, 31, 3.4], [25.6, 28.6, 3.6], [38, 28.4, 3.6], [45.6, 31, 3.4], [32, 26, 4], [21.6, 26.4, 3], [42.4, 26, 3], [28, 23.6, 3], [36.4, 23.4, 3.1], [32, 30.6, 3.6], [14.6, 32.4, 2.6], [49.6, 32.4, 2.6]]) coin(q[0], q[1], q[2]);
+    poly([32, 15.6, 36, 19.6, 32, 24.6, 28, 19.6], lin(28, 15, 36, 25, ['#c8f4ff', '#3ab0e8', '#1a5a9a']), INK, 1.1); line([32, 15.6, 32, 24.6], 'rgba(255,255,255,0.5)', 0.6); line([28, 19.6, 36, 19.6], 'rgba(255,255,255,0.5)', 0.6);
+    poly([44, 21, 46.6, 23.6, 44, 26.6, 41.4, 23.6], lin(41, 21, 47, 27, ['#ffc8d0', '#e0384a', '#8a1420']), INK, 1);
+    chestBody();
+    rr(7, 30.6, 50, 3.6, 1.2, lin(7, 30.6, 7, 34.2, ['#f4d274', '#b88a26', '#8a6412']), INK, 1.5); line([9, 31.6, 55, 31.6], 'rgba(255,255,255,0.5)', 0.7);
+    rr(28.6, 33, 6.8, 5.4, 1.2, lin(28, 33, 35, 39, ['#ffe690', '#b8861e']), INK, 1.3);
+    star(13, 12, 3.4, '#fff6c8'); star(52, 9, 2.8, '#fff6c8'); star(40, 5.6, 2, '#ffffff'); star(22, 6.6, 1.8, '#ffffff'); star(56.4, 22, 1.8, '#fff6c8'); star(8, 24, 1.6, '#fff6c8');
+  };
+
   function icon(id, px) {
     if (!ART[id] || !G.ItemArt || !G.ItemArt.bake) return '';
     return G.ItemArt.bake('offer:' + id, px, function () { brushes(); try { ART[id](); } finally { X = null; } });

@@ -63,19 +63,26 @@
     if (!road || this.leaving) return;
     if (!sure && this.offerLeft()) { this.askMarch(i); return; }
     // a lord's road: first its summons, three to choose from (ui_stop.js stopView), then the column sets out (marchLord)
-    if (this.giftRoad == null && g.giftDue(road)) { this.giftRoad = i; g.giftOffer(); g.save(); this.stopSel = null; this.stopAnnounce = true; this.stopView(); return; }
+    // (user, 2026-12-18: a chest comes down where the signs stood, and holds them until it is clicked open)
+    const gift = this.giftRoad == null && g.giftDue(road);
     A.play('ui_road', 0);
-    if (road.fresh) {
-      this.leaving = true; this.el.fade.classList.add('on');
-      setTimeout(function () { g.depart(i); self.el.fade.classList.remove('on'); self.leaving = false; }, 480);
-    } else g.depart(i);
+    // whichever road is taken, the signs are drawn back up first (user, 2026-12-18)
+    this.signsUp(function () {
+      if (g.state !== 'poi' || !g.roads || g.roads[i] !== road) return;
+      if (gift) { self.giftRoad = i; self.giftOpen = self.giftOpening = false; g.giftOffer(); g.save(); self.stopSel = null; self.stopAnnounce = true; self.stopView(); self.chestDrop(); return; }
+      if (road.fresh) {
+        self.leaving = true; self.el.fade.classList.add('on');
+        setTimeout(function () { g.depart(i); self.el.fade.classList.remove('on'); self.leaving = false; }, 480);
+      } else g.depart(i);
+    });
   };
 
   // the column sets out on a lord's road once its summons is taken (wait: seconds, for the token to reach its slot)
   P.marchLord = function (i, wait) {
     const g = this.g, self = this;
     this.leaving = true;
-    setTimeout(function () { self.leaving = false; self.giftRoad = null; if (g.state === 'poi' && g.roads && g.roads[i]) { A.play('ui_road', 0); g.depart(i); } }, (wait || 0) * 1000);
+    this.liftUp('.sroads .fb.chest', Math.max(0, (wait || 0) - 0.34));      // the chest is drawn up as the column sets out
+    setTimeout(function () { self.leaving = false; self.giftRoad = null; self.giftOpen = false; if (g.state === 'poi' && g.roads && g.roads[i]) { A.play('ui_road', 0); g.depart(i); } }, (wait || 0) * 1000);
   };
 
   // ------------------------------------------------------------------ modal: squad / pause / help

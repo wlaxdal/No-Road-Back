@@ -5,6 +5,42 @@
   const TAU = Math.PI * 2, INK = '#14121a';
   let c = null;
 
+  // ---- light: a picture is painted alone on its own sheet, lit as one thing from the upper left (a lit edge toward the light,
+  // a dark one away from it), and set down over its own shadow. Painted once per size and kept, as before.
+  const SCR = [];
+  function scratch(i, px) { let cv = SCR[i]; if (!cv) cv = SCR[i] = document.createElement('canvas'); if (cv.width !== px || cv.height !== px) { cv.width = px; cv.height = px; } else cv.getContext('2d').clearRect(0, 0, px, px); return cv; }
+  function lit(px, fn) {
+    const off = scratch(0, px), keep = c, k = px / 64;
+    c = off.getContext('2d'); c.save(); c.scale(k, k); c.lineJoin = 'round'; c.lineCap = 'round';
+    try { fn(); } finally { c.restore(); c = keep; }
+    const g = off.getContext('2d');
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop';
+    const lg = g.createLinearGradient(8 * k, 2 * k, 56 * k, 62 * k); lg.addColorStop(0, 'rgba(255,244,214,0.17)'); lg.addColorStop(0.42, 'rgba(255,244,214,0)'); lg.addColorStop(0.62, 'rgba(10,8,26,0)'); lg.addColorStop(1, 'rgba(10,8,26,0.26)');
+    g.fillStyle = lg; g.fillRect(0, 0, px, px);
+    for (const e of [[1.1, 1.3, '#fff0cc', 0.6, 'overlay'], [-1.4, -1.2, '#2a2440', 0.46, 'multiply']]) {
+      const r = scratch(1, px), q = r.getContext('2d'); q.globalCompositeOperation = 'source-over'; q.drawImage(off, 0, 0); q.globalCompositeOperation = 'destination-out'; q.drawImage(off, e[0] * k, e[1] * k);
+      q.globalCompositeOperation = 'source-in'; q.fillStyle = e[2]; q.fillRect(0, 0, px, px);
+      g.globalCompositeOperation = e[4]; g.globalAlpha = e[3]; g.drawImage(r, 0, 0);
+    }
+    g.restore();
+    return off;
+  }
+  function shadowOf(off, px) { const s = scratch(2, px), g = s.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.drawImage(off, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#05030a'; g.fillRect(0, 0, px, px); return s; }
+  // the lit picture and its shadow, set down on the tile being painted (c, in tile units)
+  function setDown(px, fn) {
+    const off = lit(px, fn), shd = shadowOf(off, px);
+    c.globalAlpha = 0.4; c.drawImage(shd, 1.6, 2.1, 64, 64); c.globalAlpha = 1; c.drawImage(off, 0, 0, 64, 64);
+  }
+  // what a tile's picture stands before: dark, with a light of its colour behind it on the sun's side, and deeper toward the corners
+  function backdrop(a, b, col) {
+    c.fillStyle = grad(0, 0, 0, 64, a, b); c.fillRect(0, 0, 64, 64);
+    c.globalAlpha = 0.34; glow(24, 22, 44, col); c.globalAlpha = 1;
+    c.strokeStyle = 'rgba(255,240,210,0.035)'; c.lineWidth = 1; c.beginPath(); for (let i = -64; i < 64; i += 5) { c.moveTo(i, 64); c.lineTo(i + 64, 0); } c.stroke();
+    const vg = c.createRadialGradient(30, 28, 20, 32, 32, 50); vg.addColorStop(0, 'rgba(6,4,10,0)'); vg.addColorStop(1, 'rgba(6,4,10,0.62)'); c.fillStyle = vg; c.fillRect(0, 0, 64, 64);
+  }
+  const tileClip = function () { c.beginPath(); c.moveTo(12, 1); c.arcTo(63, 1, 63, 63, 11); c.arcTo(63, 63, 1, 63, 11); c.arcTo(1, 63, 1, 1, 11); c.arcTo(1, 1, 63, 1, 11); c.closePath(); };
+  const sizeOf = function (ctx, size) { const m = ctx.getTransform ? ctx.getTransform() : null, sc = m && typeof m.a === 'number' ? Math.hypot(m.a, m.b) : 1; return Math.max(48, Math.min(512, Math.ceil(size * sc))); };
+
   // ---- small drawing helpers (all in tile units, 0..64)
   function path(fn, fill, stroke, w) {
     c.beginPath(); fn();
@@ -1071,16 +1107,15 @@
   };
   const RCOL = { boon: '#e3a94a', order: '#e3a94a', invest: '#62c46e', pact: '#b672ea' };
   function drawRelic(ctx, id, x, y, size, done) {
-    const R = G.RELICS && G.RELICS[id], col = (R && RCOL[R.kind]) || '#e3a94a';
+    const R = G.RELICS && G.RELICS[id], col = (R && RCOL[R.kind]) || '#e3a94a', px = sizeOf(ctx, size);
     pdone = !!done && !!R && R.kind === 'pact';
     c = ctx; c.save(); c.translate(x, y); c.scale(size / 64, size / 64);
     c.lineJoin = 'round'; c.lineCap = 'round';
-    c.save(); c.beginPath(); c.moveTo(12, 1); c.arcTo(63, 1, 63, 63, 11); c.arcTo(63, 63, 1, 63, 11); c.arcTo(1, 63, 1, 1, 11); c.arcTo(1, 1, 63, 1, 11); c.closePath(); c.clip();
-    c.fillStyle = grad(0, 0, 0, 64, '#3a2a30', '#1a1213'); c.fillRect(0, 0, 64, 64);
-    c.globalAlpha = 0.3; glow(32, 36, 34, pdone ? RCOL.invest : col); c.globalAlpha = 1;
-    if (RART[id]) RART[id]();
+    c.save(); tileClip(); c.clip();
+    backdrop('#3c2a31', '#170f11', pdone ? RCOL.invest : col);
+    if (RART[id]) setDown(px, RART[id]);
     c.restore();
-    rr(1, 1, 62, 62, 11, null, col, 1.8);
+    tileClip(); c.strokeStyle = 'rgba(0,0,0,0.55)'; c.lineWidth = 3; c.stroke(); c.strokeStyle = col; c.lineWidth = 1.8; c.stroke();
     c.restore(); c = null; pdone = false;
   }
   const rcache = {};
@@ -1096,15 +1131,12 @@
 
   // ---- a tile: dark, tinted by the item's category, with the picture on it
   function draw(ctx, id, x, y, size, bare) {
-    const C = G.CONSUMABLES && G.CONSUMABLES[id], col = C && G.CONS_CATS[C.cat] ? G.CONS_CATS[C.cat].col : '#8a94b8';
+    const C = G.CONSUMABLES && G.CONSUMABLES[id], col = C && G.CONS_CATS[C.cat] ? G.CONS_CATS[C.cat].col : '#8a94b8', px = sizeOf(ctx, size);
     c = ctx; c.save(); c.translate(x, y); c.scale(size / 64, size / 64);
     c.lineJoin = 'round'; c.lineCap = 'round';
-    if (!bare) {
-      rr(1, 1, 62, 62, 11, grad(0, 0, 0, 64, '#3a2d22', '#18120d'), null);
-      c.save(); c.beginPath(); c.arc(32, 34, 31, 0, TAU); c.clip(); c.globalAlpha = 0.3; glow(32, 36, 32, col); c.restore();
-      rr(1, 1, 62, 62, 11, null, col, 1.6);
-    }
-    if (ART[id]) ART[id]();
+    if (!bare) { c.save(); tileClip(); c.clip(); backdrop('#3c2f24', '#16100c', col); }
+    if (ART[id]) setDown(px, ART[id]);
+    if (!bare) { c.restore(); tileClip(); c.strokeStyle = 'rgba(0,0,0,0.55)'; c.lineWidth = 3; c.stroke(); c.strokeStyle = col; c.lineWidth = 1.6; c.stroke(); }
     c.restore(); c = null;
   }
   const cache = {};
@@ -1233,7 +1265,7 @@
     if (typeof document === 'undefined') return '';
     const cv = document.createElement('canvas'), q = 2; cv.width = cv.height = px * q;
     c = cv.getContext('2d'); c.scale(px * q / 64, px * q / 64); c.lineJoin = 'round'; c.lineCap = 'round';
-    try { fn(c); } finally { c = null; }
+    try { setDown(px * q, function () { fn(c); }); } finally { c = null; }
     return (bcache[k] = cv.toDataURL());
   }
   G.ItemArt = { bake: bake, lib: { TAU: TAU, INK: INK, path: path, poly: poly, circ: circ, oval: oval, rr: rr, line: line, grad: grad, glow: glow, star: star, flame: flame, ctx: function () { return c; } },

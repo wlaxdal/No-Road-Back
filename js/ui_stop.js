@@ -451,6 +451,63 @@
     const ss = ov.querySelectorAll('.sroads .fb.sign');
     for (let i = 0; i < ss.length; i++) go(ss[i], DROP, t + i * 0.12, 0.52);
   };
+  // a road taken: every sign sinks a little on its post and is drawn up out of sight, one after another, then cb()
+  const LIFT = function (o) { return [
+    { offset: 0, opacity: o, transform: 'none', transformOrigin: FOOT, easing: 'ease-out' },
+    { offset: .24, opacity: o, transform: 'translateY(6px) scale(1.05, .93)', transformOrigin: FOOT, easing: 'cubic-bezier(.5, 0, .9, .5)' },
+    { offset: .8, opacity: o },
+    { offset: 1, opacity: 0, transform: 'translateY(-230px) scale(.97, 1.05)', transformOrigin: FOOT }]; };
+  const STILL = function () { return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches; };
+  P.liftUp = function (sel, at) {
+    const ov = this.el.overlay, ss = ov.animate ? ov.querySelectorAll(sel) : [];
+    if (!ss.length || STILL()) return 0;
+    for (let i = 0; i < ss.length; i++) { const o = parseFloat(getComputedStyle(ss[i]).opacity); ss[i].animate(LIFT(isNaN(o) ? 1 : o), { duration: 380, delay: (at || 0) * 1000 + i * 60, fill: 'forwards' }); }
+    return 0.38 + (ss.length - 1) * 0.06;
+  };
+  P.signsUp = function (cb) {
+    const self = this, ov = this.el.overlay;
+    this.arriveEnd();
+    const pp = ov.querySelector('.pop'); if (pp) { pp.remove(); this.stopSel = null; this.stopH = null; }      // the sign's card goes with it
+    const t = this.liftUp('.sroads .fb.sign', 0);
+    if (!t) { cb(); return; }
+    this.leaving = true;
+    setTimeout(function () { self.leaving = false; cb(); }, t * 1000 + 30);
+  };
+  // the chest comes down where the signs stood
+  P.chestDrop = function () {
+    const ch = this.el.overlay.querySelector('.fb.chest');
+    A.play('thud', 0, { at: 0.36 });
+    if (ch && ch.animate && !STILL()) ch.animate([
+      { offset: 0, opacity: 0, transform: 'translateY(-260px) rotate(-7deg)', transformOrigin: '50% 100%', easing: 'cubic-bezier(.55, 0, .95, .6)' },
+      { offset: .15, opacity: 1 },
+      { offset: .55, transform: 'translateY(0) scale(1.14, .8)', transformOrigin: '50% 100%', easing: 'cubic-bezier(.25, .7, .4, 1)' },
+      { offset: .74, transform: 'translateY(-12px) scale(.95, 1.07) rotate(2deg)', transformOrigin: '50% 100%', easing: 'ease-in-out' },
+      { offset: .9, transform: 'translateY(0) scale(1.03, .97)', transformOrigin: '50% 100%' },
+      { offset: 1, opacity: 1, transform: 'none', transformOrigin: '50% 100%' }], { duration: 660, fill: 'backwards' });
+  };
+  // clicked: it shudders, then the lid is thrown back on its gold, coins leap out and what it holds is laid out below
+  P.openChest = function () {
+    const self = this;
+    if (this.giftOpening || this.giftOpen) return;
+    this.giftOpening = true; A.play('ui_open', 0);
+    setTimeout(function () {
+      self.giftOpening = false;
+      if (self.giftRoad == null || self.g.state !== 'poi') return;
+      self.giftOpen = true; A.play('sworn', 0); A.play('coin', 0);
+      self.stopView();
+      const ch = self.el.overlay.querySelector('.fb.chest');
+      if (!ch || !ch.animate || STILL()) return;
+      for (let i = 0; i < 16; i++) {
+        const s = document.createElement('i'); s.className = i % 4 === 3 ? 'chsp star' : 'chsp'; ch.appendChild(s);
+        const a = -Math.PI / 2 + (i / 15 - 0.5) * 2.3 + (Math.random() - 0.5) * 0.3, d = 70 + Math.random() * 70, x = Math.cos(a) * d, y = Math.sin(a) * d;
+        s.animate([
+          { offset: 0, opacity: 1, transform: 'translate(0, 0) scale(.4)', easing: 'cubic-bezier(.1, .7, .3, 1)' },
+          { offset: .45, opacity: 1, transform: 'translate(' + (x * 0.8).toFixed(1) + 'px, ' + y.toFixed(1) + 'px) scale(1.1)', easing: 'cubic-bezier(.5, 0, .9, .6)' },
+          { offset: 1, opacity: 0, transform: 'translate(' + (x * 1.15).toFixed(1) + 'px, ' + (y + 90).toFixed(1) + 'px) scale(.7) rotate(' + (i % 2 ? 200 : -200) + 'deg)' }],
+          { duration: 760 + Math.random() * 300, delay: Math.random() * 90, fill: 'both' }).onfinish = function () { s.remove(); };
+      }
+    }, 520);
+  };
   P.arriveEnd = function () { const a = this.arr; this.arr = null; if (a) for (let i = 0; i < a.length; i++) try { a[i].finish(); } catch (e) { /* gone */ } };
   P.stopView = function () {
     const g = this.g, run = g.run, self = this;
@@ -616,8 +673,8 @@
     if (gift) {
       okind = 'gift'; title = 'The Lord\'s Road';
       const fullC = (run.calls || []).length >= g.callSlots();
-      if (self.giftFor !== gift) { self.giftFor = gift; A.play('sworn', 0, { at: 0.45 }); }
-      if (!gift.done) {
+      if (!gift.done && !self.giftOpen) okind = '';      // the chest is still shut: nothing laid out yet
+      else if (!gift.done) {
         cap = 'For the battles ahead.';
         gift.ids.forEach(function (id, i) {
           const d = G.UNITS[id]; if (!d) return;
@@ -645,6 +702,13 @@
           },
         });
       }
+    }
+
+    // the chest it all comes out of, set down where the signs stood: shut until it is clicked, then open over what it held
+    let chest = '';
+    if (gift) {
+      const open = !!self.giftOpen || gift.done, oa = G.OfferArt;
+      chest = fb('chest', 'chest' + (open ? ' open' : self.giftOpening ? ' shake' : ''), '<img class="chi" alt="" src="' + (oa ? oa.icon(open ? 'chest_open' : 'chest_shut', 120) : '') + '">', { one: 1, pop: '<h4>The Lord\'s Road</h4>', go: 'open', act: function () { self.openChest(); } });
     }
 
     // ---- whoever waits to be hired
@@ -703,8 +767,8 @@
     if (wares || acts || relicW) h += '<div class="scol right">' + (wares ? '<div class="swares">' + wares + '</div>' + shopRe : '') + (relicW ? '<div class="swares relic' + (g.wagerShelf(p) ? ' inv' : '') + '">' + relicW + '</div>' + relicRe : '') + (acts ? '<div class="sacts">' + acts + '</div>' : '') + '</div>';
     const here = p && p.type === 'reward' && g.leg ? G.POI[g.leg.isBoss ? 'sanctuary' : g.leg.road && g.leg.road.poi] : null;      // a prize waiting on arrival: the place is still named
     if (this.stopAnnounce && title) { this.stopAnnounce = false; const lb = document.getElementById('stoplabel'); lb.textContent = (here ? here.name : title).replace(/&amp;/g, '&').replace(/&#39;/g, "'"); lb.classList.remove('show'); void lb.offsetWidth; lb.classList.add('show'); }
-    if (signs) h += '<div class="sroads">' + signs + '</div>';
-    h += '<div class="smid' + (signs || opts ? ' low' : '') + (muster ? ' beside' : '') + '">' + (cap ? '<div class="scap">' + cap + '</div>' : '') + (opts ? '<div class="sopts o-' + okind + '" style="' + this.optsClock(okind === 'gift' ? gift : p, opts) + '">' + opts + '</div>' : '') + (pills ? '<div class="spills">' + pills + '</div>' : '') + '</div>' + heads;
+    if (signs || chest) h += '<div class="sroads' + (chest ? ' chestrow' : '') + '">' + (signs || chest) + '</div>';
+    h += '<div class="smid' + (signs || chest || opts ? ' low' : '') + (muster ? ' beside' : '') + '">' + (cap ? '<div class="scap">' + cap + '</div>' : '') + (opts ? '<div class="sopts o-' + okind + '" style="' + this.optsClock(okind === 'gift' ? gift : p, opts) + '">' + opts + '</div>' : '') + (pills ? '<div class="spills">' + pills + '</div>' : '') + '</div>' + heads;
     const sel = this.stopSel && items[this.stopSel];
     if (!sel) this.stopSel = null;
     else h += '<div class="pop">' + sel.pop + (sel.shut ? '' : sel.bare ? (sel.full ? '<div class="why">' + sel.full + '</div>' : '<div class="ipr">' + price(sel.cost, !sel.why) + '</div>') :
