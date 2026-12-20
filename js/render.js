@@ -179,14 +179,16 @@
       let t = this.tiles[key];
       if (t) return t;
       const q = this.q, W = CFG.W, H = 400;
+      const EX = t_ex(b);         // (the land painted beyond the field's sides, for the wild: G.Scene.wideOn)
       t = document.createElement('canvas');
-      t.width = Math.round(W * q); t.height = Math.round(H * q);
+      t.width = Math.round((W + 2 * EX) * q); t.height = Math.round(H * q);
       const c = t.getContext('2d');
-      c.scale(q, q);
+      c.scale(q, q); c.translate(EX, 0);
       t.props = G.Scene.tile(c, b, ci, this.game.run.seed);          // paints the ground; returns what glows and bubbles on it
-      t.border = G.Scene.border(ci, this.game.run.seed);
+      t.ex = EX;
+      if (EX) { t.crowns = G.Scene.crowns(ci, this.game.run.seed, b, q * 0.8); t.border = t.crowns.front; } else t.border = G.Scene.border(ci, this.game.run.seed);
       this.tiles[key] = t; this.tileOrder.push(key);
-      if (this.tileOrder.length > 9) { const old = this.tileOrder.shift(); delete this.tiles[old]; }
+      if (this.tileOrder.length > (EX ? 7 : 9)) { const old = this.tileOrder.shift(); delete this.tiles[old]; }
       return t;
     }
 
@@ -226,8 +228,9 @@
       // ground (a flat fill underneath hides the hairline between two tiles at fractional offsets)
       gx.fillStyle = biome.ground; gx.fillRect(vl - 20, camY - 20, CFG.W / z + 40, vh + 40);
       const c0 = Math.floor((camY - 20 - scroll) / 400), c1 = Math.floor((camY + vh + 20 - scroll) / 400);
-      for (let ci = c0; ci <= c1; ci++) gx.drawImage(this.tile(ci), 0, ci * 400 + scroll, CFG.W, 400.6);
-      if (z < 1) {                              // beyond the field's edges: the same land, mirrored and in shadow
+      for (let ci = c0; ci <= c1; ci++) { const t = this.tile(ci); gx.drawImage(t, -t.ex, ci * 400 + scroll, CFG.W + 2 * t.ex, 400.6); }
+      const wide = G.Scene.wideOn(biome);
+      if (z < 1 && !wide) {                              // beyond the field's edges: the same land, mirrored and in shadow
         for (let k = 0; k < 2; k++) {
           gx.save(); gx.translate(k ? 2 * CFG.W : 0, 0); gx.scale(-1, 1);
           for (let ci = c0; ci <= c1; ci++) gx.drawImage(this.tile(ci), 0, ci * 400 + scroll, CFG.W, 400.6);
@@ -280,7 +283,8 @@
       L.sort(byY);
       for (let i = 0; i < L.length; i++) { const o = L[i]; if (o.def) { if (o.down) this.drawDowned(ctx, o); else { G.Vfx.aura(ctx, o, sim, this, false); this.drawUnit(ctx, o, sim); G.Vfx.aura(ctx, o, sim, this, true); } } else this.drawObstacle(ctx, o, biome, o.wy + scroll); }
 
-      // the tree line at the field's edges stands over whatever walks beneath it
+      // the tree line at the field's edges stands over whatever walks beneath it (and the deep wood, where there is one)
+      if (wide) for (let ci = c0 - 1; ci <= c1 + 1; ci++) this.drawCrowns(ctx, this.tile(ci), ci, scroll);
       for (let ci = c0 - 1; ci <= c1; ci++) { const bd = this.tile(ci).border; for (let i = 0; i < bd.length; i++) { const o = bd[i], oy = o.wy + scroll; if (oy > top - 20 && oy < bot + 20 && !this.inSite(o.wy, o.r)) G.Scene.obstacle(ctx, o, biome, oy, this.time); } }
       this.drawPoi(ctx, g, leg, true);
 
@@ -289,7 +293,7 @@
       G.Vfx.hazards(ctx, sim, this, dt);
       this.drawParts(ctx, dt, false);
       this.drawBars(ctx, L, sim);
-      if (z < 0.999) {                          // beyond the field's edges the land is lost in fog: it thickens outwards and nothing ends in a hard line
+      if (z < 0.999 && !wide) {                          // beyond the field's edges the land is lost in fog: it thickens outwards and nothing ends in a hard line
         const m = -vl + 20, y0 = camY - 20, hh = vh + 40, IN = 46;
         const fs = Math.min(1, (1 - z) / 0.06); ctx.globalAlpha = fs * fs * (3 - 2 * fs);      // the fog gathers and thins with the zoom, so it never pops in or out
         for (let k = 0; k < 2; k++) {
@@ -302,6 +306,7 @@
 
       G.Fig.frameEnd(); G.Scene.frameEnd();
       ctx.setTransform(q, 0, 0, q, 0, 0);
+      if (wide) this.edgeMist(ctx);
       this.drawAmbience(ctx, dt, biome, leg);
       this.drawLord();
       this.drawCard(dt);
@@ -332,22 +337,38 @@
         const layer = this.siteLayer(s.type, s.biome);
         if (!over) ctx.drawImage(layer, 0, y - S.HALF, CFG.W, S.HALF * 2);
         S.anim(ctx, layer.anim, CFG.W / 2, y, this.time, over);
-        if (over && s.leg === leg) {                  // its name, shown as it comes into view and gone by the time the column arrives
-          // (never while a battle is on: it fades out as one starts and back in when it is won. User, 2026-12-19)
-          const fight = !!(g.sim && g.sim.combat), dtn = Math.min(0.1, Math.max(0, this.time - (this.nameT || 0))); this.nameT = this.time;
-          this.nameK = Math.max(0, Math.min(1, (this.nameK == null ? (fight ? 0 : 1) : this.nameK) + (fight ? -4 : 2.5) * dtn));
-          const left = leg.length - leg.dist, al = Math.max(0, Math.min(1, (left - 60) / 200)) * this.nameK;
-          if (al > 0.01) {
-            const P = G.POI[s.type] || G.POI.event, ly = y - S.HALF + 2;
-            ctx.globalAlpha = al; ctx.font = '700 16px ' + SERIF; ctx.textAlign = 'center';
-            const w = ctx.measureText(P.name).width + 28; ctx.fillStyle = 'rgba(14,10,7,0.78)'; ctx.fillRect(CFG.W / 2 - w / 2, ly, w, 26);
-            ctx.fillStyle = 'rgba(201,160,88,0.55)'; ctx.fillRect(CFG.W / 2 - w / 2 + 4, ly + 3, w - 8, 1); ctx.fillRect(CFG.W / 2 - w / 2 + 4, ly + 22, w - 8, 1);
-            ctx.fillStyle = '#f4e6c4'; ctx.fillText(P.name, CFG.W / 2, ly + 18); ctx.globalAlpha = 1;
-          }
-        }
+        // (no name tag over a stop as it comes into view: only the banner when the column halts there. User, 2026-12-20)
       }
     }
 
+    // the deep wood of one chunk, left out where a stop stands
+    drawCrowns(ctx, t, ci, scroll) {
+      const cr = t.crowns; if (!cr) return;
+      const a0 = ci * 400 - cr.pad, a1 = a0 + cr.h, cut = [];
+      for (const s of this.sites) { const lo = s.wy - G.Sites.HALF - 30, hi = s.wy + G.Sites.HALF + 30; if (hi > a0 && lo < a1) cut.push([lo, hi]); }
+      cut.sort(function (p, q2) { return p[0] - q2[0]; });
+      const segs = []; let y = a0;
+      for (const p of cut) { if (p[0] > y) segs.push([y, Math.min(p[0], a1)]); y = Math.max(y, p[1]); }
+      if (y < a1) segs.push([y, a1]);
+      const piece = function (C, lo, hi) { if (hi - lo < 1) return; for (const st of C.strips) ctx.drawImage(st.cv, 0, (lo - a0) * C.q, st.cv.width, (hi - lo) * C.q, st.x0, lo + scroll, C.w, hi - lo); };
+      for (const sg of segs) piece(cr, sg[0], sg[1]);
+      if (cut.length) {      // beside a stop the wood stands on, but no tree of it reaches into the stop's yard
+        const cc = t.crownsCut || (t.crownsCut = G.Scene.crowns(ci, this.game.run.seed, this.game.leg ? this.game.leg.biome : this.game.biome, cr.q, true));
+        for (const p of cut) piece(cc, Math.max(a0, p[0]), Math.min(a1, p[1]));
+      }
+    }
+    // a soft mist at the view's two side edges, at any zoom
+    edgeMist(ctx) {
+      const W = CFG.W, H = CFG.H, M = 90;
+      if (!this.mistG) {
+        const mk = function (x0, x1) { const g = ctx.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, 'rgba(196,204,196,0.34)'); g.addColorStop(0.18, 'rgba(150,162,152,0.2)'); g.addColorStop(1, 'rgba(150,162,152,0)'); return g; };
+        const dk = function (x0, x1) { const g = ctx.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, 'rgba(10,16,12,0.5)'); g.addColorStop(1, 'rgba(10,16,12,0)'); return g; };
+        this.mistG = [mk(0, M), mk(W, W - M), dk(0, M * 0.7), dk(W, W - M * 0.7)];
+      }
+      const m = this.mistG;
+      ctx.fillStyle = m[2]; ctx.fillRect(0, 0, M * 0.7, H); ctx.fillStyle = m[3]; ctx.fillRect(W - M * 0.7, 0, M * 0.7, H);
+      ctx.fillStyle = m[0]; ctx.fillRect(0, 0, M, H); ctx.fillStyle = m[1]; ctx.fillRect(W - M, 0, M, H);
+    }
     inSite(wy, r) { const L = this.sites; for (let i = 0; i < L.length; i++) if (Math.abs(wy - L[i].wy) < G.Sites.HALF + r) return true; return false; }
     drawObstacle(ctx, o, b, y) {
       return G.Scene.obstacle(ctx, o, b, y, this.time);
@@ -848,6 +869,7 @@
   }
 
   function byY(a, b) { return a.y - b.y; }
+  function t_ex(b) { return G.Scene.wideOn(b) ? G.Scene.EX : 0; }
   function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath(); }
 
   G.Renderer = Renderer;

@@ -22943,25 +22943,183 @@ drum() { /* the drum is part of the music now */ },
   // the road's edge, a little ragged
   function edge2(wy, s) { return edge(wy, s) + s * ((vn(wy * 0.06 + s * 50) - 0.5) * 13 + (vn(wy * 0.21 + s * 90) - 0.5) * 5); }
 
+  // ---------------- the wild beside the road (user, 2026-12-20) ----------------
+  // The land is painted EX beyond each side of the field, so a view turned out shows more of it, never a mirror. Where
+  // the wild begins wanders: out into glades, in as spurs. Its deep part (trees, rocks) is kept in two strips a chunk,
+  // drawn over whatever walks beneath; only its front row is drawn one by one (a tree sways). None of it blocks the way.
+  // Each land has its own wild (WILD): how thick it grows (dens), how much of it is rock (rock, and how big: rockR), how
+  // dark the ground under it lies (floor), what grows at its edge (deco) and is scattered through it (scatter), what fills
+  // its glades (glade) and its ponds (pond); the coast has the sea on its right, the dunes their ridges of sand.
+  const EX = 340;
+  G.EDGES = !(typeof location !== 'undefined' && /[?&]edges=0/.test(location.search));      // (?edges=0: the old straight tree line, for comparing)
+  const WILD = {
+    greenwood: { dens: 1, rock: 0, floor: 1 },
+    gloomweald: { dens: 1, rock: 0.03, floor: 1.35, deco: ['root', 'glowshroom', 'bush', 'web', 'moss'], glade: ['glowshroom', 'moss', 'root'], pond: 'pool' },
+    sporewood: { dens: 0.85, rock: 0.03, floor: 1.2, deco: ['glowshroom', 'shroom', 'shroom', 'moss', 'root'], glade: ['glowshroom', 'shroom', 'moss'], pond: 'pool' },
+    mire: { dens: 0.55, rock: 0.02, floor: 0.9, deco: ['reeds', 'reeds', 'moss', 'log', 'reeds'], glade: ['reeds', 'moss', 'reeds'], pond: 'pool', ponds: 3, scatter: 10 },
+    frostpeak: { dens: 0.92, rock: 0.1, floor: 0.45, deco: ['drift', 'drift', 'stone', 'ice'], glade: ['drift', 'ice'], pond: 'ice' },
+    coast: { dens: 0.5, rock: 0.06, floor: 0.7, deco: ['reeds', 'bush', 'tuft', 'stone', 'flowers'], glade: ['flowers', 'reeds'], pond: 'pool', sea: 1 },
+    steppe: { dens: 0.05, rock: 0.04, floor: 0.2, deco: ['tuft', 'tuft', 'stone', 'bone', 'flowers'], glade: ['bone', 'flowers'], scatter: 34 },
+    barrow: { dens: 0.18, rock: 0.1, floor: 0.8, deco: ['headstone', 'slab', 'bone', 'candle', 'fence'], glade: ['headstone', 'skull', 'candle'], scatter: 10 },
+    ruins: { dens: 0.14, rock: 0.2, floor: 0.6, deco: ['slab', 'stone', 'moss', 'fence', 'cobble'], glade: ['slab', 'cobble', 'moss'], scatter: 14 },
+    ashen: { dens: 0.18, rock: 0.24, floor: 0.9, deco: ['ashpile', 'ashpile', 'crack', 'bone', 'stone'], glade: ['crack', 'ashpile'], pond: 'lavapool', ponds: 1, scatter: 14 },
+    blight: { dens: 0.2, rock: 0.15, floor: 1, deco: ['eyestalk', 'vein', 'crystal', 'vein'], glade: ['vein', 'eyestalk'], pond: 'voidpool', ponds: 2, scatter: 12 },
+    garden: { dens: 0.22, rock: 0.05, floor: 0.45, deco: ['flowers', 'flowers', 'crystal', 'bush'], glade: ['flowers', 'glowshroom', 'flowers'], pond: 'pool', scatter: 14 },
+    dunes: { dens: 0.03, rock: 0.1, floor: 0.12, deco: ['stone', 'bone', 'tuft'], glade: ['bone', 'skull'], ridges: 1, scatter: 12 },
+    peaks: { dens: 0.08, rock: 0.5, rockR: 1.5, floor: 0.5, deco: ['stone', 'stone', 'slab'], glade: ['stone'], scatter: 10 },
+  };
+  function styleOf(b) { return WILD[b && b.id] || WILD[b && b.kin] || WILD.greenwood; }
+  function wideOn(b) { return !!G.EDGES && !!b; }
+  function wild(wy, s) {        // how far from the road's middle the wild begins on side s
+    let d = 445 + (vn(wy * 0.0024 + s * 31.7) - 0.5) * 340 + (vn(wy * 0.0085 + s * 77.3) - 0.5) * 120 + (vn(wy * 0.036 + s * 13.1) - 0.5) * 26;
+    if (d < 425) d = 425 - (425 - d) * 0.35;
+    return Math.max(372, Math.min(670, d));
+  }
+  // glades: open ground inside the wild, a few to a chunk (none in the sea)
+  function gladesOf(ci, runSeed, st) {
+    const out = [], seed = (runSeed ^ Math.imul(ci, 0x3C6EF372)) >>> 0, mid = CFG.W / 2;
+    for (let s = -1; s <= 1; s += 2) for (let i = 0; i < 2; i++) {
+      const q = seed + s * 53 + i * 19; if (U.hash(q) > 0.42 || (st.sea && s > 0)) continue;
+      const wy = ci * 400 + U.hash(q + 1) * 400, w = wild(wy, s), d = w + 70 + U.hash(q + 2) * 150;
+      if (d < mid + EX - 40) out.push({ x: mid + s * d, wy, r: 56 + U.hash(q + 3) * 60, s });
+    }
+    return out;
+  }
+  function inGlade(x, wy, ci, runSeed, st) {
+    for (let dc = -1; dc <= 1; dc++) for (const g of gladesOf(ci + dc, runSeed, st)) { const dx = (x - g.x) / g.r, dy = (wy - g.wy) / (g.r * 0.8); if (dx * dx + dy * dy < 1) return true; }
+    return false;
+  }
+  function wildTrees(ci, runSeed, st) {
+    const out = [], seed = (runSeed ^ Math.imul(ci, 0x6A09E667)) >>> 0, mid = CFG.W / 2;
+    let n = 0; const k = function () { return U.hash(seed + (n++) * 41 + 5); };
+    for (let s = -1; s <= 1; s += 2) for (let gy = 0; gy < 400; gy += 44) {
+      if (st.sea && s > 0) break;
+      const wy0 = ci * 400 + gy;
+      for (let gd = 0; gd < 10; gd++) {
+        const wy = wy0 + k() * 40, w = wild(wy, s), d = w + 6 + gd * 48 + (k() - 0.5) * 26;
+        if (d > mid + EX + 30) break;
+        if (gd === 0 && k() < 0.28) continue;                                        // a ragged front
+        if (gd > 1 && vn(wy * 0.021 + gd * 3.1 + s * 9) > 0.86) continue;           // a small clearing
+        if (gd > 0 && inGlade(mid + s * d, wy, ci, runSeed, st)) continue;          // a glade
+        const isRock = st.rock > 0 && k() < st.rock;
+        if (!isRock && st.dens < 1 && k() > st.dens) continue;
+        const r = isRock ? (11 + k() * 14) * (st.rockR || 1) : 25 + k() * 19 + Math.min(12, gd * 2.5);
+        out.push({ x: mid + s * d, wy, r, tree: !isRock, front: gd === 0, s });
+      }
+      if (k() < 0.16 && (st.dens >= 1 || k() < Math.max(st.dens, st.rock * 1.5))) {                  // a spur standing out from the wild
+        const wy = wy0 + k() * 40, d = wild(wy, s) - 34 - k() * 30, isRock = st.rock > st.dens;
+        if (d > 380) out.push({ x: mid + s * d, wy, r: isRock ? (12 + k() * 10) * (st.rockR || 1) : 22 + k() * 12, tree: !isRock, front: true, s });
+      }
+    }
+    return out;
+  }
+  // the deep wild of one chunk, in two strips (one each side), at the resolution q
+  function crowns(ci, runSeed, b, q, cut) {      // (cut: for beside a stop, everything that would reach its yard left out)
+    const st = styleOf(b), T = wildTrees(ci, runSeed, st), PADY = 64, mid = CFG.W / 2, inner = 330, outer = mid + EX + 24, w = outer - inner, h = 400 + 2 * PADY, L = LOOK[b.id] || LOOK.greenwood;
+    const res = { pad: PADY, w, h, q, strips: [], front: [] };
+    for (let s = -1; s <= 1; s += 2) {
+      const x0 = s < 0 ? mid - outer : mid + inner, cv = mkc(w * q, h * q), g = cv.getContext('2d');
+      g.scale(q, q); g.translate(-x0, PADY - ci * 400);
+      const mine = T.filter(function (o) { return o.s === s; }).sort(function (a, c2) { return a.wy - c2.wy; });
+      for (const o of mine) {
+        if (o.front && !cut) { res.front.push(o); continue; }
+        if (cut && (s < 0 ? o.x + o.r * 0.7 > -16 : o.x - o.r * 0.7 < CFG.W + 16)) continue;
+        const seed = (o.x * 0.37 + o.wy * 0.011) % 6.283;
+        if (o.tree) tree(g, L.tree, b, o.x, o.wy, o.r * 1.12, 0, seed); else boulder(g, o, b, o.x, o.wy, 0, seed);
+      }
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop';      // the deeper, the darker
+      const gr = g.createLinearGradient(s < 0 ? w * q : 0, 0, s < 0 ? 0 : w * q, 0);
+      gr.addColorStop(0, 'rgba(8,14,10,0)'); gr.addColorStop(0.35, 'rgba(8,14,10,0.08)'); gr.addColorStop(1, 'rgba(8,14,10,0.42)');
+      g.fillStyle = gr; g.fillRect(0, 0, w * q, h * q); g.globalCompositeOperation = 'source-over';
+      res.strips.push({ cv, x0 });
+    }
+    return res;
+  }
+  // the sea beside the coast road: a beach, the surf, the water deepening outwards
+  function sea(c, y0, H) {
+    const mid = CFG.W / 2, far = CFG.W + EX + 10, line = function (off, wob) { c.beginPath(); for (let y = -8; y <= H + 8; y += 8) { const x = mid + wild(y0 + y, 1) + off + (wob ? Math.sin((y0 + y) * 0.05) * wob : 0); if (y < 0) c.moveTo(x, y); else c.lineTo(x, y); } c.lineTo(far, H + 8); c.lineTo(far, -8); c.closePath(); };
+    line(-40, 0); c.fillStyle = 'rgba(214,196,150,0.5)'; c.fill();
+    line(-22, 3); c.fillStyle = '#d8c69a'; c.fill();
+    line(18, 5); c.fillStyle = '#c2b088'; c.fill();
+    line(30, 6); const gr = c.createLinearGradient(mid + 380, 0, far, 0); gr.addColorStop(0, '#5a9aa4'); gr.addColorStop(0.35, '#3a7488'); gr.addColorStop(1, '#1e4a62'); c.fillStyle = gr; c.fill();
+    c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = 2.2; c.beginPath(); for (let y = -8; y <= H + 8; y += 8) { const x = mid + wild(y0 + y, 1) + 31 + Math.sin((y0 + y) * 0.05) * 6; if (y < 0) c.moveTo(x, y); else c.lineTo(x, y); } c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,0.22)'; c.lineWidth = 1.4;
+    for (let j = 0; j < 4; j++) { c.beginPath(); for (let y = -8; y <= H + 8; y += 8) { const x = mid + wild(y0 + y, 1) + 52 + j * 30 + Math.sin((y0 + y) * 0.04 + j * 1.7) * 9; if (y < 0) c.moveTo(x, y); else c.lineTo(x, y); } c.stroke(); }
+  }
+  // the floor of the wild on one tile: its shade and shadows, its glades and ponds, and what grows along its edge
+  function wildFloor(c, b, ci, runSeed, k, P) {
+    const H = 400, y0 = ci * 400, mid = CFG.W / 2, st = styleOf(b), paint = function (nm, x, y, kk) { const f = PAINT[nm]; if (f) f(c, x, y, kk || k, b, P); };
+    for (let s = -1; s <= 1; s += 2) for (const ga of [[46, 0.12], [24, 0.18], [8, 0.3]]) {
+      if (st.sea && s > 0) continue;
+      c.beginPath();
+      for (let y = -8; y <= H + 8; y += 8) { const x = mid + s * (wild(y0 + y, s) - ga[0]); if (y < 0) c.moveTo(x, y); else c.lineTo(x, y); }
+      c.lineTo(mid + s * (mid + EX + 10), H + 8); c.lineTo(mid + s * (mid + EX + 10), -8); c.closePath();
+      c.fillStyle = 'rgba(' + rgbOf(sh(b.ground, -0.55)) + ',' + (ga[1] * st.floor).toFixed(3) + ')'; c.fill();
+    }
+    if (st.sea) sea(c, y0, H);
+    if (st.ridges) for (let i = 0; i < 16; i++) {                                    // ridges of sand, the wind's way
+      const s = i % 2 ? -1 : 1, y = k() * H, d = wild(y0 + y, s) + 10 + k() * 260, x = mid + s * d;
+      softBlob(c, x, y, 70 + k() * 60, 10 + k() * 8, sh(b.ground, 0.16), 0.5, 0.25 * s); softBlob(c, x + 6, y + 9, 70 + k() * 50, 7, sh(b.ground, -0.2), 0.35, 0.25 * s);
+    }
+    for (let dc = -1; dc <= 1; dc++) for (const gl of gladesOf(ci + dc, runSeed, st)) {      // a glade's open ground and what is in it
+      const y = gl.wy - y0; if (y < -gl.r - 40 || y > H + gl.r + 40) continue;
+      softBlob(c, gl.x, y, gl.r * 1.05, gl.r * 0.85, b.ground, 0.75); softBlob(c, gl.x, y, gl.r * 0.8, gl.r * 0.62, b.ground2, 0.6);
+      const kk = (function () { let m = 0; const sd2 = (gl.x * 13 + gl.wy * 7) | 0; return function () { return U.hash(sd2 + (m++) * 29); }; })();
+      for (let j = 0; j < 14; j++) { const a = kk() * TAU, rr = Math.sqrt(kk()) * gl.r * 0.8; tuft2(c, gl.x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.8, kk, b, kk() < 0.3); }
+      if (!st.glade) {
+        for (let j = 0; j < 3; j++) { const a = kk() * TAU, rr = Math.sqrt(kk()) * gl.r * 0.6; PAINT.flowers(c, gl.x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.8, kk, b); }
+        if (kk() < 0.35) PAINT.pool(c, gl.x, y, kk, b, P); else if (kk() < 0.5) PAINT.stump(c, gl.x + 10, y, kk, b);
+      } else {
+        for (let j = 0; j < 4; j++) { const a = kk() * TAU, rr = Math.sqrt(kk()) * gl.r * 0.6; paint(st.glade[(kk() * st.glade.length) | 0], gl.x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.8, kk); }
+        if (st.pond && kk() < 0.4) paint(st.pond, gl.x, y, kk);
+      }
+    }
+    for (let dc = -1; dc <= 1; dc++) for (const o of wildTrees(ci + dc, runSeed, st)) {      // (a shadow may fall on the next tile)
+      const y = o.wy - y0, r = o.r * (o.tree ? 1.12 : 1); if (y < -90 || y > H + 90) continue;
+      softSh(c, o.x + r * 0.34, y + r * 0.42, r * 1.08, r * 0.94, o.front ? 0.4 : 0.28);
+    }
+    for (let i = 0; i < 18; i++) {                                                    // what grows where the wild meets the open
+      const s = i % 2 ? -1 : 1, y = 6 + k() * (H - 12), d = wild(y0 + y, s) - 4 - k() * 26, x = mid + s * d, f = k();
+      if (d < 360 || (st.sea && s > 0)) continue;
+      if (st.deco) { paint(st.deco[(f * st.deco.length) | 0], x, y); continue; }
+      if (f < 0.55) PAINT.bush(c, x, y, k, b); else if (f < 0.85) { for (let j = 0; j < 5; j++) tuft2(c, x + (k() - 0.5) * 22, y + (k() - 0.5) * 22, k, b, true); } else PAINT.stump(c, x, y, k, b);
+    }
+    for (let i = 0; i < (st.scatter || 0); i++) {                                     // and here and there through it
+      const s = i % 2 ? -1 : 1, y = 6 + k() * (H - 12), d = wild(y0 + y, s) + 10 + k() * 300;
+      if (st.sea && s > 0) continue;
+      paint(st.deco[(k() * st.deco.length) | 0], mid + s * d, y);
+    }
+    if (k() < 0.4) {                                                                 // an outcrop of rock at the wild's edge
+      const s = k() < 0.5 || st.sea ? -1 : 1, y = 60 + k() * (H - 120), d = wild(y0 + y, s) - 10, n = 2 + ((k() * 3) | 0);
+      for (let j = 0; j < n; j++) { const r = 8 + k() * 12, x = mid + s * (d + (k() - 0.3) * 40), yy = y + (k() - 0.5) * 50; shadow(c, x, yy, r, r * 0.8); rock(c, x, yy, r, b.rock, (seed0(ci) + j * 31) | 0, (b.kin || b.id) === 'frostpeak' ? '#f0f6fa' : null); }
+    }
+    for (let i = 0; i < (st.ponds || 1); i++) for (let s = -1; s <= 1; s += 2) {     // a pond in the deep
+      if (st.sea && s > 0) continue;
+      const y = 60 + k() * 280, w = wild(y0 + y, s), f = k();
+      if ((w > 560 || st.ponds) && f < 0.5) paint(st.pond || 'pool', mid + s * (w - 70 + (st.ponds ? 140 + k() * 120 : -k() * 30)), y);
+    }
+  }
+  function seed0(ci) { return Math.abs(ci * 7919) % 100000; }
+
   // ---------------- one 400px chunk of ground ----------------
   function tile(c, b, ci, runSeed) {
     const W = CFG.W, H = 400, y0 = ci * H, mid = W / 2, L = LOOK[b.id] || LOOK.greenwood, P = [], id = b.kin || b.id;
-    const seed = (runSeed ^ Math.imul(ci, 0x51ED270B)) >>> 0;
+    const seed = (runSeed ^ Math.imul(ci, 0x51ED270B)) >>> 0, wide = wideOn(b), X0 = wide ? -EX : 0, WW = W - 2 * X0;
     let n = 0; const k = function () { return U.hash(seed + (n++) * 37 + 11); };
     const snow = L.road === 'snow', paved = L.road === 'flag' || L.road === 'basalt' || L.road === 'warp';
     // ---- the ground: its colour, broad soft patches of its other colours, then the weave
-    c.fillStyle = b.ground; c.fillRect(0, 0, W, H);
+    c.fillStyle = b.ground; c.fillRect(X0, 0, WW, H);
     for (let dc = -1; dc <= 1; dc++) {                    // neighbours are painted too, so a patch can cross from one tile to the next
       const sd = (runSeed ^ Math.imul(ci + dc, 0x51ED270B)) >>> 0, oy = dc * H;
-      for (let i = 0; i < 26; i++) {
+      for (let i = 0; i < (wide ? 46 : 26); i++) {
         const q = sd + i * 155;
-        softBlob(c, U.hash(q + 7) * W, U.hash(q + 38) * H + oy, 50 + U.hash(q + 69) * 110, 30 + U.hash(q + 131) * 60, i % 3 === 0 ? b.deco[2] : i % 2 ? b.ground2 : b.deco[0], 0.4 + U.hash(q + 100) * 0.36, U.hash(q + 69) * 3);
+        softBlob(c, X0 + U.hash(q + 7) * WW, U.hash(q + 38) * H + oy, 50 + U.hash(q + 69) * 110, 30 + U.hash(q + 131) * 60, i % 3 === 0 ? b.deco[2] : i % 2 ? b.ground2 : b.deco[0], 0.4 + U.hash(q + 100) * 0.36, U.hash(q + 69) * 3);
       }
     }
     const wv = weave(b), wo = ((y0 % 256) + 256) % 256;
-    c.save(); c.translate(0, -wo); c.fillStyle = c.createPattern(wv, 'repeat'); c.fillRect(0, wo, W, H); c.restore();
-    const off = function (m) { const s = k() < 0.5 ? -1 : 1, y = m + k() * (H - 2 * m), half = edge(y0 + y, s) * s - mid * s; return [mid + s * (half + m * 0.5 + 8 + k() * (mid - half - m - 12)), y]; };
-    const groundPass = function (list, big) { for (const it of list) { const fn = PAINT[it[0]]; if ((it[1] <= 12) !== big) continue; for (let i = 0; i < it[1]; i++) { const p = off(big ? 26 : 5); fn(c, p[0], p[1], k, b, P); } } };
+    c.save(); c.translate(0, -wo); c.fillStyle = c.createPattern(wv, 'repeat'); c.fillRect(X0, wo, WW, H); c.restore();
+    const off = function (m) { const s = k() < 0.5 ? -1 : 1, y = m + k() * (H - 2 * m), half = edge(y0 + y, s) * s - mid * s, far = wide ? wild(y0 + y, s) - 12 : mid; return [mid + s * (half + m * 0.5 + 8 + k() * (far - half - m - 12)), y]; };
+    const groundPass = function (list, big) { for (const it of list) { const fn = PAINT[it[0]]; if ((it[1] <= 12) !== big) continue; for (let i = 0; i < (wide ? Math.round(it[1] * 1.8) : it[1]); i++) { const p = off(big ? 26 : 5); fn(c, p[0], p[1], k, b, P); } } };
     groundPass(L.ground, false);
 
     // ---- the road
@@ -23003,11 +23161,12 @@ drum() { /* the drum is part of the music now */ },
     for (let i = 0; i < 46; i++) { const s = i % 2 ? -1 : 1, y = k() * H, x = edge2(y0 + y, s); softBlob(c, x + s * (2 - k() * 12), y, 9 + k() * 15, 6 + k() * 10, i % 3 ? b.ground : b.deco[0], 0.6, k() * 3); }
     for (let i = 0; i < (L.verge === 'tuft' || L.verge === 'reeds' ? 70 : 20); i++) { const s = i % 2 ? -1 : 1, y = 6 + k() * (H - 12); PAINT[L.verge](c, edge2(y0 + y, s) + s * (k() * 18 - 7), y, k, b, P); }
     groundPass(L.ground, true);
+    if (wide) wildFloor(c, b, ci, runSeed, k, P);
     // ---- grain over all of it: broad first, then fine
     const gr = grain();
     c.save(); c.globalCompositeOperation = 'soft-light';
-    c.globalAlpha = 0.4; for (let gy = -(((y0 % 768) + 768) % 768); gy < H; gy += 768) for (let gx = 0; gx < W; gx += 768) c.drawImage(gr, gx, gy, 768, 768);
-    c.globalAlpha = 0.26; for (let gy = -(((y0 % 256) + 256) % 256); gy < H; gy += 256) for (let gx = 0; gx < W; gx += 256) c.drawImage(gr, gx, gy, 256, 256);
+    c.globalAlpha = 0.4; for (let gy = -(((y0 % 768) + 768) % 768); gy < H; gy += 768) for (let gx = X0; gx < X0 + WW; gx += 768) c.drawImage(gr, gx, gy, 768, 768);
+    c.globalAlpha = 0.26; for (let gy = -(((y0 % 256) + 256) % 256); gy < H; gy += 256) for (let gx = X0; gx < X0 + WW; gx += 256) c.drawImage(gr, gx, gy, 256, 256);
     c.restore();
     return P;
   }
@@ -23505,7 +23664,7 @@ drum() { /* the drum is part of the music now */ },
     }
   }
 
-  G.Scene = { ROAD: ROAD, edge: edge, tile: tile, props: props, obstacle: obstacle, border: border, weather: weather, LOOK: LOOK, frame: frame, frameEnd: frameEnd, flush: flush, kept: kept };
+  G.Scene = { EX: EX, wideOn: wideOn, wild: wild, crowns: crowns, ROAD: ROAD, edge: edge, tile: tile, props: props, obstacle: obstacle, border: border, weather: weather, LOOK: LOOK, frame: frame, frameEnd: frameEnd, flush: flush, kept: kept };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -25934,14 +26093,16 @@ drum() { /* the drum is part of the music now */ },
       let t = this.tiles[key];
       if (t) return t;
       const q = this.q, W = CFG.W, H = 400;
+      const EX = t_ex(b);         // (the land painted beyond the field's sides, for the wild: G.Scene.wideOn)
       t = document.createElement('canvas');
-      t.width = Math.round(W * q); t.height = Math.round(H * q);
+      t.width = Math.round((W + 2 * EX) * q); t.height = Math.round(H * q);
       const c = t.getContext('2d');
-      c.scale(q, q);
+      c.scale(q, q); c.translate(EX, 0);
       t.props = G.Scene.tile(c, b, ci, this.game.run.seed);          // paints the ground; returns what glows and bubbles on it
-      t.border = G.Scene.border(ci, this.game.run.seed);
+      t.ex = EX;
+      if (EX) { t.crowns = G.Scene.crowns(ci, this.game.run.seed, b, q * 0.8); t.border = t.crowns.front; } else t.border = G.Scene.border(ci, this.game.run.seed);
       this.tiles[key] = t; this.tileOrder.push(key);
-      if (this.tileOrder.length > 9) { const old = this.tileOrder.shift(); delete this.tiles[old]; }
+      if (this.tileOrder.length > (EX ? 7 : 9)) { const old = this.tileOrder.shift(); delete this.tiles[old]; }
       return t;
     }
 
@@ -25981,8 +26142,9 @@ drum() { /* the drum is part of the music now */ },
       // ground (a flat fill underneath hides the hairline between two tiles at fractional offsets)
       gx.fillStyle = biome.ground; gx.fillRect(vl - 20, camY - 20, CFG.W / z + 40, vh + 40);
       const c0 = Math.floor((camY - 20 - scroll) / 400), c1 = Math.floor((camY + vh + 20 - scroll) / 400);
-      for (let ci = c0; ci <= c1; ci++) gx.drawImage(this.tile(ci), 0, ci * 400 + scroll, CFG.W, 400.6);
-      if (z < 1) {                              // beyond the field's edges: the same land, mirrored and in shadow
+      for (let ci = c0; ci <= c1; ci++) { const t = this.tile(ci); gx.drawImage(t, -t.ex, ci * 400 + scroll, CFG.W + 2 * t.ex, 400.6); }
+      const wide = G.Scene.wideOn(biome);
+      if (z < 1 && !wide) {                              // beyond the field's edges: the same land, mirrored and in shadow
         for (let k = 0; k < 2; k++) {
           gx.save(); gx.translate(k ? 2 * CFG.W : 0, 0); gx.scale(-1, 1);
           for (let ci = c0; ci <= c1; ci++) gx.drawImage(this.tile(ci), 0, ci * 400 + scroll, CFG.W, 400.6);
@@ -26035,7 +26197,8 @@ drum() { /* the drum is part of the music now */ },
       L.sort(byY);
       for (let i = 0; i < L.length; i++) { const o = L[i]; if (o.def) { if (o.down) this.drawDowned(ctx, o); else { G.Vfx.aura(ctx, o, sim, this, false); this.drawUnit(ctx, o, sim); G.Vfx.aura(ctx, o, sim, this, true); } } else this.drawObstacle(ctx, o, biome, o.wy + scroll); }
 
-      // the tree line at the field's edges stands over whatever walks beneath it
+      // the tree line at the field's edges stands over whatever walks beneath it (and the deep wood, where there is one)
+      if (wide) for (let ci = c0 - 1; ci <= c1 + 1; ci++) this.drawCrowns(ctx, this.tile(ci), ci, scroll);
       for (let ci = c0 - 1; ci <= c1; ci++) { const bd = this.tile(ci).border; for (let i = 0; i < bd.length; i++) { const o = bd[i], oy = o.wy + scroll; if (oy > top - 20 && oy < bot + 20 && !this.inSite(o.wy, o.r)) G.Scene.obstacle(ctx, o, biome, oy, this.time); } }
       this.drawPoi(ctx, g, leg, true);
 
@@ -26044,7 +26207,7 @@ drum() { /* the drum is part of the music now */ },
       G.Vfx.hazards(ctx, sim, this, dt);
       this.drawParts(ctx, dt, false);
       this.drawBars(ctx, L, sim);
-      if (z < 0.999) {                          // beyond the field's edges the land is lost in fog: it thickens outwards and nothing ends in a hard line
+      if (z < 0.999 && !wide) {                          // beyond the field's edges the land is lost in fog: it thickens outwards and nothing ends in a hard line
         const m = -vl + 20, y0 = camY - 20, hh = vh + 40, IN = 46;
         const fs = Math.min(1, (1 - z) / 0.06); ctx.globalAlpha = fs * fs * (3 - 2 * fs);      // the fog gathers and thins with the zoom, so it never pops in or out
         for (let k = 0; k < 2; k++) {
@@ -26057,6 +26220,7 @@ drum() { /* the drum is part of the music now */ },
 
       G.Fig.frameEnd(); G.Scene.frameEnd();
       ctx.setTransform(q, 0, 0, q, 0, 0);
+      if (wide) this.edgeMist(ctx);
       this.drawAmbience(ctx, dt, biome, leg);
       this.drawLord();
       this.drawCard(dt);
@@ -26087,22 +26251,38 @@ drum() { /* the drum is part of the music now */ },
         const layer = this.siteLayer(s.type, s.biome);
         if (!over) ctx.drawImage(layer, 0, y - S.HALF, CFG.W, S.HALF * 2);
         S.anim(ctx, layer.anim, CFG.W / 2, y, this.time, over);
-        if (over && s.leg === leg) {                  // its name, shown as it comes into view and gone by the time the column arrives
-          // (never while a battle is on: it fades out as one starts and back in when it is won. User, 2026-12-19)
-          const fight = !!(g.sim && g.sim.combat), dtn = Math.min(0.1, Math.max(0, this.time - (this.nameT || 0))); this.nameT = this.time;
-          this.nameK = Math.max(0, Math.min(1, (this.nameK == null ? (fight ? 0 : 1) : this.nameK) + (fight ? -4 : 2.5) * dtn));
-          const left = leg.length - leg.dist, al = Math.max(0, Math.min(1, (left - 60) / 200)) * this.nameK;
-          if (al > 0.01) {
-            const P = G.POI[s.type] || G.POI.event, ly = y - S.HALF + 2;
-            ctx.globalAlpha = al; ctx.font = '700 16px ' + SERIF; ctx.textAlign = 'center';
-            const w = ctx.measureText(P.name).width + 28; ctx.fillStyle = 'rgba(14,10,7,0.78)'; ctx.fillRect(CFG.W / 2 - w / 2, ly, w, 26);
-            ctx.fillStyle = 'rgba(201,160,88,0.55)'; ctx.fillRect(CFG.W / 2 - w / 2 + 4, ly + 3, w - 8, 1); ctx.fillRect(CFG.W / 2 - w / 2 + 4, ly + 22, w - 8, 1);
-            ctx.fillStyle = '#f4e6c4'; ctx.fillText(P.name, CFG.W / 2, ly + 18); ctx.globalAlpha = 1;
-          }
-        }
+        // (no name tag over a stop as it comes into view: only the banner when the column halts there. User, 2026-12-20)
       }
     }
 
+    // the deep wood of one chunk, left out where a stop stands
+    drawCrowns(ctx, t, ci, scroll) {
+      const cr = t.crowns; if (!cr) return;
+      const a0 = ci * 400 - cr.pad, a1 = a0 + cr.h, cut = [];
+      for (const s of this.sites) { const lo = s.wy - G.Sites.HALF - 30, hi = s.wy + G.Sites.HALF + 30; if (hi > a0 && lo < a1) cut.push([lo, hi]); }
+      cut.sort(function (p, q2) { return p[0] - q2[0]; });
+      const segs = []; let y = a0;
+      for (const p of cut) { if (p[0] > y) segs.push([y, Math.min(p[0], a1)]); y = Math.max(y, p[1]); }
+      if (y < a1) segs.push([y, a1]);
+      const piece = function (C, lo, hi) { if (hi - lo < 1) return; for (const st of C.strips) ctx.drawImage(st.cv, 0, (lo - a0) * C.q, st.cv.width, (hi - lo) * C.q, st.x0, lo + scroll, C.w, hi - lo); };
+      for (const sg of segs) piece(cr, sg[0], sg[1]);
+      if (cut.length) {      // beside a stop the wood stands on, but no tree of it reaches into the stop's yard
+        const cc = t.crownsCut || (t.crownsCut = G.Scene.crowns(ci, this.game.run.seed, this.game.leg ? this.game.leg.biome : this.game.biome, cr.q, true));
+        for (const p of cut) piece(cc, Math.max(a0, p[0]), Math.min(a1, p[1]));
+      }
+    }
+    // a soft mist at the view's two side edges, at any zoom
+    edgeMist(ctx) {
+      const W = CFG.W, H = CFG.H, M = 90;
+      if (!this.mistG) {
+        const mk = function (x0, x1) { const g = ctx.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, 'rgba(196,204,196,0.34)'); g.addColorStop(0.18, 'rgba(150,162,152,0.2)'); g.addColorStop(1, 'rgba(150,162,152,0)'); return g; };
+        const dk = function (x0, x1) { const g = ctx.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, 'rgba(10,16,12,0.5)'); g.addColorStop(1, 'rgba(10,16,12,0)'); return g; };
+        this.mistG = [mk(0, M), mk(W, W - M), dk(0, M * 0.7), dk(W, W - M * 0.7)];
+      }
+      const m = this.mistG;
+      ctx.fillStyle = m[2]; ctx.fillRect(0, 0, M * 0.7, H); ctx.fillStyle = m[3]; ctx.fillRect(W - M * 0.7, 0, M * 0.7, H);
+      ctx.fillStyle = m[0]; ctx.fillRect(0, 0, M, H); ctx.fillStyle = m[1]; ctx.fillRect(W - M, 0, M, H);
+    }
     inSite(wy, r) { const L = this.sites; for (let i = 0; i < L.length; i++) if (Math.abs(wy - L[i].wy) < G.Sites.HALF + r) return true; return false; }
     drawObstacle(ctx, o, b, y) {
       return G.Scene.obstacle(ctx, o, b, y, this.time);
@@ -26603,6 +26783,7 @@ drum() { /* the drum is part of the music now */ },
   }
 
   function byY(a, b) { return a.y - b.y; }
+  function t_ex(b) { return G.Scene.wideOn(b) ? G.Scene.EX : 0; }
   function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath(); }
 
   G.Renderer = Renderer;
