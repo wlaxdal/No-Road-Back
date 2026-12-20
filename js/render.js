@@ -284,8 +284,11 @@
       for (let i = 0; i < L.length; i++) { const o = L[i]; if (o.def) { if (o.down) this.drawDowned(ctx, o); else { G.Vfx.aura(ctx, o, sim, this, false); this.drawUnit(ctx, o, sim); G.Vfx.aura(ctx, o, sim, this, true); } } else this.drawObstacle(ctx, o, biome, o.wy + scroll); }
 
       // the tree line at the field's edges stands over whatever walks beneath it (and the deep wood, where there is one)
-      if (wide) for (let ci = c0 - 1; ci <= c1 + 1; ci++) this.drawCrowns(ctx, this.tile(ci), ci, scroll);
-      for (let ci = c0 - 1; ci <= c1; ci++) { const bd = this.tile(ci).border; for (let i = 0; i < bd.length; i++) { const o = bd[i], oy = o.wy + scroll; if (oy > top - 20 && oy < bot + 20 && !this.inSite(o.wy, o.r)) G.Scene.obstacle(ctx, o, biome, oy, this.time); } }
+      // ...but thins to a glimpse over anyone standing under it, so a fight at the road's edge is never hidden (user, 2026-12-20)
+      const holes = this.canopyHoles(L), cx = holes.length ? this.canopyCtx(ctx) : ctx;
+      if (wide) for (let ci = c0 - 1; ci <= c1 + 1; ci++) this.drawCrowns(cx, this.tile(ci), ci, scroll);
+      for (let ci = c0 - 1; ci <= c1; ci++) { const bd = this.tile(ci).border; for (let i = 0; i < bd.length; i++) { const o = bd[i], oy = o.wy + scroll; if (oy > top - 20 && oy < bot + 20 && !this.inSite(o.wy, o.r)) G.Scene.obstacle(cx, o, biome, oy, this.time); } }
+      if (holes.length) this.canopyCut(ctx, cx, holes);
       this.drawPoi(ctx, g, leg, true);
 
       G.Vfx.beams(ctx, sim, this);
@@ -342,6 +345,30 @@
       }
     }
 
+    // Who stands where the trees reach over the field: only near its two sides, where the wood and its front row stand
+    canopyHoles(L) {
+      const H = this.holes || (this.holes = []); H.length = 0; const W = CFG.W, E = 190;
+      for (let i = 0; i < L.length; i++) { const u = L[i]; if (!u.def || (u.x > E && u.x < W - E)) continue; H.push(u); }
+      return H;
+    }
+    // the canopy is painted apart (same view), then a soft hole is taken out of it over each of them, and it is laid on
+    canopyCtx(ctx) {
+      const cv = ctx.canvas; let oc = this.canopyCv;
+      if (!oc) { oc = this.canopyCv = document.createElement('canvas'); this.canopyX = oc.getContext('2d'); }
+      if (oc.width !== cv.width || oc.height !== cv.height) { oc.width = cv.width; oc.height = cv.height; }
+      const c = this.canopyX; c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.clearRect(0, 0, oc.width, oc.height); c.setTransform(ctx.getTransform());
+      return c;
+    }
+    canopyCut(ctx, c, holes) {
+      c.globalCompositeOperation = 'destination-out';
+      for (let i = 0; i < holes.length; i++) {
+        const u = holes[i], R = Math.max(46, u.r * 2.6 + 22), x = u.x, y = u.y - u.r * 0.3 - (u.flying ? 18 : 0), g = c.createRadialGradient(x, y, R * 0.3, x, y, R);
+        g.addColorStop(0, 'rgba(0,0,0,0.8)'); g.addColorStop(0.55, 'rgba(0,0,0,0.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = g; c.beginPath(); c.arc(x, y, R, 0, TAU); c.fill();
+      }
+      c.globalCompositeOperation = 'source-over';
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(this.canopyCv, 0, 0); ctx.restore();
+    }
     // the deep wood of one chunk, left out where a stop stands
     drawCrowns(ctx, t, ci, scroll) {
       const cr = t.crowns; if (!cr) return;
