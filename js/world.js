@@ -591,8 +591,11 @@
       this.run.downs = (this.run.downs || 0) + 1;
       this.toast(u.name + ' is down', 'bad');
       this.fire('down', u);
+      this.martyr();
       this.sim.recalcTeam();
     }
+    // a Martyr's Reliquary: whenever a soldier goes down or falls, the rest are healed and fight harder for a while (user, 2026-12-20: it waited for a death before)
+    martyr() { if (this.g('martyr')) for (const v of this.run.roster) { if (v.dead) continue; this.sim.heal(null, v, v.maxHp * 0.03); this.sim.might(v, 1.08, 3); } }
     onUnitUp(u, clean) {
       if (!clean) this.sim.afflict(u, G.INJURIES[Math.floor(G.rng.next() * G.INJURIES.length)]);
       this.fire('up', u);
@@ -605,7 +608,7 @@
       this.removeUnit(u);
       this.toast(u.name + ' the ' + u.def.name + ' has fallen', 'bad');
       this.fire('lost', u);
-      if (this.g('martyr')) for (const v of run.roster) { if (v.dead) continue; this.sim.heal(null, v, v.maxHp * 0.15); this.sim.might(v, 1.2, 6); }
+      this.martyr();
       this.sim.recalcTeam();
     }
     onWaveCleared(w) {

@@ -427,9 +427,9 @@
           const fa = host.g('fallen'); if (fa) m.dmg += Math.min(0.24, fa * host.run.fallen.length);      // Cairn of the Fallen
           u.holy = host.g('holy');
           if (!u.summon || u.called) {      // a summons fights as one of the squad
-            const vt = host.g('veteran'); if (vt) { const v = Math.min(0.24, vt * (u.legs || 0)); m.dmg += v; m.hp += v; }
+            const vt = host.g('veteran'); if (vt) { const v = Math.min(0.16, vt * (u.legs || 0)); m.dmg += v; m.hp += v; }
             const mx = host.g('mixed'); if (mx) { const seen = {}, ro = host.run.roster; let c = 0; for (let i = 0; i < ro.length; i++) if (!seen[ro[i].def.id]) { seen[ro[i].def.id] = 1; c++; } m.dmg += Math.min(0.24, mx * c); }
-            const kn = host.g('kin'); if (kn) { const ro = host.run.roster; let c = 0; for (let i = 0; i < ro.length; i++) if (ro[i] !== u && !ro[i].temp && ro[i].def.id === d.id) c++; m.dmg += Math.min(0.15, kn * c); }      // an Old Muster Roll: more of the same kind
+            const kn = host.g('kin'); if (kn) { const ro = host.run.roster; let c = 0; for (let i = 0; i < ro.length; i++) if (ro[i] !== u && !ro[i].temp && ro[i].def.id === d.id) c++; m.dmg += Math.min(0.3, kn * c); }      // an Old Muster Roll: more of the same kind
           }
           if (d.avenge && u.avN) { m.dmg += d.avenge.dmg * u.avN; m.as += d.avenge.as * u.avN; }
           if (d.pack) { let c = 0; const ro = host.run.roster; for (let i = 0; i < ro.length; i++) if (ro[i] !== u && !ro[i].dead && !ro[i].temp) c++; m.dmg += Math.min(d.pack.max, d.pack.per * c); }
