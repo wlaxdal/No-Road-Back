@@ -11,7 +11,7 @@
     W: 880, H: 720,        // the battlefield (the canvas); the sidebars sit left and right of it
     STAGE_W: 1280, STAGE_MAX: 1640, SIDE: 200,
     ANCHOR_SY: 510,        // screen y of the squad anchor (the middle rank): the column marches low on the screen, a giant on the rear rank still whole
-    ZOOM_MIN: 0.64, SLOT: 121.3, SLOT_X: 78, COLS: 7, ROWS: 3,   // posts are 78 apart across and 121.3 apart down the column; columns run 0..COLS-1
+    ZOOM_MIN: 0.4, SLOT: 121.3, SLOT_X: 78, COLS: 7, ROWS: 3,   // posts are 78 apart across and 121.3 apart down the column; columns run 0..COLS-1
     ZOOM_SQUAD: 0.85, ZOOM_N: [8, 18],     // the march view draws back as the squad grows: as close as ever up to 8 soldiers, to 0.85 at 18 (Sim.squadZoom)
     ROW_MIN: 0, ROW_MAX: 3, ROW_MID: 1.875,   // presets fill ranks 0-2; the rear rank (3) takes the overflow. Seven posts across and four ranks
                                              // cover the ground the eight by five grid did: rank 0 stands where its forward rank stood
@@ -244,7 +244,8 @@
     // The view follows the squad. On the march it keeps the column low on the screen, the road ahead above it, drawn
     // back for a big squad (squadZoom; at a stop, stop: true, it comes in close again). In a fight it slides up the
     // road to keep your soldiers in the middle (pan: how far its middle has moved from the closest march view's), and
-    // draws back further, as far as ZOOM_MIN, when they spread too wide or too deep to fit. It shows no empty ground
+    // draws back further, as far as it takes (ZOOM_MIN, 0.4, is only a floor nothing should reach; 0.64 until 2026-12-19:
+    // user), when they spread too wide or too deep to fit. It shows no empty ground
     // below the field that nobody stands on. Your own move it, and the foes they can strike (so a fight at the view's edge
     // is seen whole); no other enemy does, and once the fight is over it
     // settles back to the march view. How far the march view is drawn back is only reconsidered out of a fight, so a
@@ -279,24 +280,26 @@
             if (r > side) side = r;
           }
           // ...and every foe one of your soldiers can strike from where it stands (user, 2026-12-19: before, only your
-          // own moved the view, and a foe being fought at its edge was cut off). A foe that has counted goes on counting
-          // for a second after, and until it is a little farther off than it came in, so one stepping in and out of
-          // reach does not rock the view. Its margin is smaller than a soldier's: it has only to be seen whole.
+          // own moved the view, and a foe being fought at its edge was cut off), and every foe one of them is going for.
+          // A foe that has counted goes on counting for three seconds after, and until it is a good way farther off than
+          // it came in: the soldier fighting it falling, or stepping back out of reach, must not send the view straight
+          // home while the foe is still there (user, 2026-12-19). Its margin is smaller than a soldier's.
           if (bot > top) {
             const D = M - 22;
             for (let i = 0; i < us.length; i++) {
               const e = us[i];
               if (e.team === 0) continue;
               if (e.dead || e.invisT > 0) { e.camIn = 0; continue; }
-              const slack = e.camIn > 0 ? 44 : 0;
+              const slack = e.camIn > 0 ? 90 : 0;
               let hit = false;
               for (let j = 0; j < us.length && !hit; j++) {
                 const p = us[j];
                 if (p.team !== 0 || p.dead || p.down) continue;
+                if (p.target === e || e.target === p && !(e.range > 0)) { hit = true; break; }      // the one it is going for, or one coming at it hand to hand
                 const dx = e.x - p.x, dy = e.y - p.y, ad = (p.range > 0 ? p.range : p.def.reach || 0) + p.r + e.r + slack;
                 if (dx * dx + dy * dy <= ad * ad) hit = true;
               }
-              if (hit) e.camIn = 5; else if (e.camIn > 0) e.camIn--;
+              if (hit) e.camIn = 15; else if (e.camIn > 0) e.camIn--;
               if (!(e.camIn > 0)) continue;
               const t = shotTop(e) + D, b = shotBot(e) - D;
               if (t < top) top = t;
@@ -311,7 +314,7 @@
         }
         if (z > this.zoomWant) {                 // coming back in: only after the edges have been clear for a moment
           this.zoomHold += 0.2;
-          if (this.zoomHold < 1.4 || z - this.zoomWant < 0.04 && z < zb) z = this.zoomWant;
+          if (this.zoomHold < (this.combat ? 3 : 1.4) || z - this.zoomWant < 0.04 && z < zb) z = this.zoomWant;      // (in a fight: not for three seconds)
           else this.zoomHold = 1;
         } else this.zoomHold = 0;
         this.zoomWant = z;
@@ -319,7 +322,7 @@
           // the squad in the middle, but the view's lower edge no lower than the field's (or the lowest soldier's)
           const c = Math.min((top + bot) / 2, Math.max(bot0, bot + M) - CFG.H / (2 * z)) - mid;
           this.panHold = 0;
-          if (Math.abs(c - this.panWant) > 6) this.panWant = c;        // not after every shuffle of a foot
+          if (Math.abs(c - this.panWant) > 14) this.panWant = c;        // not after every shuffle of a foot
         } else if ((this.panHold += 0.2) >= 1.2) this.panWant = this.marchPan(this.zoomWant);      // the fight is over: back to the march view
       }
       // The view glides: it eases into a move and out of it again (a damped spring carrying its own speed), so a
@@ -329,7 +332,7 @@
         if (Math.abs(this.zoomWant - this.zoom) < 0.0005 && Math.abs(GV) < 0.002) { this.zoom = this.zoomWant; this.zoomV = 0; }
       }
       if (this.pan !== this.panWant || this.panV) {
-        this.pan = this.glide(this.pan, this.panWant, this.panV || 0, 0.75, dt); this.panV = GV;
+        this.pan = this.glide(this.pan, this.panWant, this.panV || 0, this.combat ? 1.15 : 0.75, dt); this.panV = GV;      // (slower in a fight: what it frames changes often there)
         if (Math.abs(this.panWant - this.pan) < 0.05 && Math.abs(GV) < 0.5) { this.pan = this.panWant; this.panV = 0; }
       }
     }
