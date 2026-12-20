@@ -144,6 +144,7 @@
     if (d.proj && d.proj.pierce) t.push(['Piercing shot', 'passes through several foes' + (d.proj.apierce ? ', ignores ' + pct(d.proj.apierce) + ' armor' : '')]);
     if (longReach(d)) t.push(REACH_T.slice());
     if (d.brace) t.push(['Brace', 'stops charges dead']);
+    if (d.antiLarge) t.push(['Giant-killer', '+' + pct(d.antiLarge - 1) + ' damage to large soldiers and riders']);      // (enemies only: sim.js)
     if (d.vsTag) t.push(['Bane', Object.keys(d.vsTag).map(function (k) { return '+' + pct(d.vsTag[k] - 1) + ' vs ' + (k === 'summon' ? 'summoned' : k); }).join(', ')]);
     if (d.riposte) t.push(['Riposte', pct(d.riposte) + ' chance to strike back in melee']);
     if (d.frenzy) t.push(['Frenzy', 'faster the more it is hurt (up to +' + pct(d.frenzy) + ')']);

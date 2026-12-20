@@ -245,7 +245,8 @@
     // back for a big squad (squadZoom; at a stop, stop: true, it comes in close again). In a fight it slides up the
     // road to keep your soldiers in the middle (pan: how far its middle has moved from the closest march view's), and
     // draws back further, as far as ZOOM_MIN, when they spread too wide or too deep to fit. It shows no empty ground
-    // below the field that nobody stands on. Only your own move it, never the enemy, and once the fight is over it
+    // below the field that nobody stands on. Your own move it, and the foes they can strike (so a fight at the view's edge
+    // is seen whole); no other enemy does, and once the fight is over it
     // settles back to the march view. How far the march view is drawn back is only reconsidered out of a fight, so a
     // soldier falling never pulls the view in mid-battle.
     updateCam(dt, stop) {
@@ -276,6 +277,34 @@
             const l = M - (u.x - u.r), r = u.x + u.r - (CFG.W - M);
             if (l > side) side = l;
             if (r > side) side = r;
+          }
+          // ...and every foe one of your soldiers can strike from where it stands (user, 2026-12-19: before, only your
+          // own moved the view, and a foe being fought at its edge was cut off). A foe that has counted goes on counting
+          // for a second after, and until it is a little farther off than it came in, so one stepping in and out of
+          // reach does not rock the view. Its margin is smaller than a soldier's: it has only to be seen whole.
+          if (bot > top) {
+            const D = M - 22;
+            for (let i = 0; i < us.length; i++) {
+              const e = us[i];
+              if (e.team === 0) continue;
+              if (e.dead || e.invisT > 0) { e.camIn = 0; continue; }
+              const slack = e.camIn > 0 ? 44 : 0;
+              let hit = false;
+              for (let j = 0; j < us.length && !hit; j++) {
+                const p = us[j];
+                if (p.team !== 0 || p.dead || p.down) continue;
+                const dx = e.x - p.x, dy = e.y - p.y, ad = (p.range > 0 ? p.range : p.def.reach || 0) + p.r + e.r + slack;
+                if (dx * dx + dy * dy <= ad * ad) hit = true;
+              }
+              if (hit) e.camIn = 5; else if (e.camIn > 0) e.camIn--;
+              if (!(e.camIn > 0)) continue;
+              const t = shotTop(e) + D, b = shotBot(e) - D;
+              if (t < top) top = t;
+              if (b > bot) bot = b;
+              const l = M - D - (e.x - e.r), r = e.x + e.r - (CFG.W - M + D);
+              if (l > side) side = l;
+              if (r > side) side = r;
+            }
           }
           const fit = bot > top ? Math.min(CFG.H / (bot - top + 2 * M), CFG.W / (CFG.W + 2 * side)) : zb;
           if (fit < zb) z = Math.max(CFG.ZOOM_MIN, Math.floor(fit * 50 + 1e-6) / 50);
@@ -591,7 +620,9 @@
         if (src.mightT > 0) mul *= src.mightF;
         if (src.team === 0) mul *= 1 + this.bDmg;
         const sd = src.def, tt = t.def.tags;
-        // (no Giant-killer: nobody hits large foes or riders harder; user, 2026-12-18)
+        // Giant-killer: an enemy with a long arm hits large soldiers and riders harder. Never one of the player's (user,
+        // 2026-12-18: taken from everyone; 2026-12-19: given back to the enemy's melee units that had it)
+        if (sd.antiLarge && src.team !== 0 && !(sd.range > 0) && (tt.indexOf('large') >= 0 || tt.indexOf('cav') >= 0)) mul *= sd.antiLarge;
         if (sd.vsTag) { for (const k in sd.vsTag) { if (tt.indexOf(k) >= 0 || (k === 'summon' && t.summon)) { mul *= sd.vsTag[k]; break; } } }
         if (src.m.exec && t.hp < t.maxHp * 0.35) mul *= 1 + src.m.exec;
         if (src.holy && (tt.indexOf('undead') >= 0 || tt.indexOf('demon') >= 0)) mul *= 1 + src.holy;

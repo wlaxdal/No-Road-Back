@@ -36,7 +36,16 @@
     const c0 = c.charCodeAt(0);
     if (c0 === 35) return c.length === 7 ? hexRgb(c) : c.length === 4 ? hexRgb('#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3]) : null;
     if (c0 === 114) { const m = c.match(/\d+/g); return m && m.length >= 3 ? m[0] + ',' + m[1] + ',' + m[2] : null; }
-    return c.indexOf(',') > 0 ? c : null;
+    // an hsl() colour (the rainbow sparks off a prism bolt): turned into its red, green and blue. Passed on as it was,
+    // it made a colour no canvas can read, and the error stopped every picture after it: the game froze wherever a
+    // prism bolt flew, as in the Glass Garden (user, 2026-12-19)
+    if (c0 === 104) {
+      const m = c.match(/-?[\d.]+/g); if (!m || m.length < 3) return null;
+      const h = ((+m[0] % 360) + 360) % 360 / 60, sa = Math.min(1, +m[1] / 100), l = Math.min(1, +m[2] / 100), ch = (1 - Math.abs(2 * l - 1)) * sa, x = ch * (1 - Math.abs(h % 2 - 1)), b = l - ch / 2;
+      const p = h < 1 ? [ch, x, 0] : h < 2 ? [x, ch, 0] : h < 3 ? [0, ch, x] : h < 4 ? [0, x, ch] : h < 5 ? [x, 0, ch] : [ch, 0, x];
+      return Math.round((p[0] + b) * 255) + ',' + Math.round((p[1] + b) * 255) + ',' + Math.round((p[2] + b) * 255);
+    }
+    return /^\d+\s*,\s*\d+\s*,\s*\d+$/.test(c) ? c : null;      // only "r,g,b" itself: anything else is drawn without a soft picture
   }
   function sprite(col, kind) {
     const key = kind + col; let s = SPR[key];
@@ -59,7 +68,7 @@
     const s = sprite(col, kind || 0), ry = r * (sq || 1);
     ctx.globalAlpha = a > 1 ? 1 : a;
     if (s) ctx.drawImage(s, x - r, y - ry, r * 2, ry * 2);
-    else { const c0 = col.charCodeAt(0); ctx.fillStyle = c0 === 35 || c0 === 114 ? col : 'rgb(' + col + ')'; ctx.globalAlpha *= 0.7; ctx.beginPath(); ctx.ellipse(x, y, r * 0.66, ry * 0.66, 0, 0, TAU); ctx.fill(); }
+    else { const c0 = col.charCodeAt(0); ctx.fillStyle = c0 === 35 || c0 === 114 || c0 === 104 ? col : 'rgb(' + col + ')'; ctx.globalAlpha *= 0.7; ctx.beginPath(); ctx.ellipse(x, y, r * 0.66, ry * 0.66, 0, 0, TAU); ctx.fill(); }
     ctx.globalAlpha = 1;
   }
 

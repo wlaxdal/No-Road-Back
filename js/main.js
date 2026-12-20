@@ -146,7 +146,10 @@
     const t1 = performance.now();
     R.consumeFx();
     R.acc = game.state === 'march' && !ui.paused && !ui.halt && !ui.grip ? Math.min(acc, STEP) : 0;   // time the world still owes the screen: the ground glides on by that much
-    R.draw((ui.paused || ui.halt || ui.grip) && game.state === 'march' ? 0 : dt);
+    // one picture that cannot be drawn must never stop the game: the frame is given up, the canvas set right, and the
+    // next one drawn (a colour no canvas could read froze the Glass Garden: user, 2026-12-19)
+    try { R.draw((ui.paused || ui.halt || ui.grip) && game.state === 'march' ? 0 : dt); }
+    catch (e) { if (!frame.warned) { frame.warned = 1; console.error(e); } const c = R.ctx; if (c) { if (c.reset) c.reset(); else { for (let i = 0; i < 40; i++) c.restore(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; } } }
     ui.update(dt);
     const t2 = performance.now();
     perf.sim += t1 - t0; perf.draw += t2 - t1; perf.n++;

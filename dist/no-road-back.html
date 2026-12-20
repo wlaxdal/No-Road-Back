@@ -1801,7 +1801,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   def('hyena', { name: 'Hyena', grp: 'flank', u: 1, hp: 46, dmg: 6, cd: 0.7, speed: 112, r: 8.5, mass: 0.8, shape: 'beast', color: '#9a8a5a', prefer: 'weak', lifesteal: 0.25, tags: ['beast'] });
   def('bone_reader', { name: 'Bone Reader', grp: 'support', u: 1, hp: 60, dmg: 6, cd: 1.5, range: 180, speed: 66, r: 9, mass: 0.9, dtype: 'magic', shape: 'staff', color: '#d8c8a0', proj: { kind: 'orb', speed: 400 }, tags: ['gnoll', 'caster'],
     abil: { id: 'warsong', name: 'Blood Howl', cd: 11, r: 150, haste: 1.3, dur: 4 } });
-  def('steppe_pikeman', { name: 'Steppe Pikeman', grp: 'line', u: 1, hp: 90, dmg: 13, cd: 1.25, reach: 26, speed: 64, armor: 12, r: 11, mass: 1.2, shape: 'spear', color: '#8a5a3a', tags: ['gnoll'] });
+  def('steppe_pikeman', { name: 'Steppe Pikeman', grp: 'line', u: 1, hp: 90, dmg: 12, cd: 1.25, reach: 26, speed: 64, armor: 12, r: 11, mass: 1.2, shape: 'spear', color: '#8a5a3a', antiLarge: 1.6, tags: ['gnoll'] });      // Giant-killer, back for the enemy only (user, 2026-12-19): it had +50% before
   def('horse_archer', { name: 'Horse Archer', grp: 'ranged', u: 2, hp: 115, dmg: 10, cd: 1.3, range: 195, speed: 100, armor: 5, r: 13, mass: 2.2, shape: 'bow', color: '#a8523a', proj: { kind: 'arrow', speed: 560 }, tags: ['cav'] });
   def('steppe_lancer', { name: 'Steppe Lancer', grp: 'flank', u: 2, hp: 130, dmg: 14, cd: 1.2, speed: 100, armor: 8, r: 13, mass: 2.4, shape: 'lance', color: '#b83a2a', tags: ['cav'],
     abil: { id: 'charge', cd: 7, speed: 400, dist: 300, mul: 2.0, knock: 240, min: 90, max: 360 } });
@@ -2533,7 +2533,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     // back for a big squad (squadZoom; at a stop, stop: true, it comes in close again). In a fight it slides up the
     // road to keep your soldiers in the middle (pan: how far its middle has moved from the closest march view's), and
     // draws back further, as far as ZOOM_MIN, when they spread too wide or too deep to fit. It shows no empty ground
-    // below the field that nobody stands on. Only your own move it, never the enemy, and once the fight is over it
+    // below the field that nobody stands on. Your own move it, and the foes they can strike (so a fight at the view's edge
+    // is seen whole); no other enemy does, and once the fight is over it
     // settles back to the march view. How far the march view is drawn back is only reconsidered out of a fight, so a
     // soldier falling never pulls the view in mid-battle.
     updateCam(dt, stop) {
@@ -2564,6 +2565,34 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
             const l = M - (u.x - u.r), r = u.x + u.r - (CFG.W - M);
             if (l > side) side = l;
             if (r > side) side = r;
+          }
+          // ...and every foe one of your soldiers can strike from where it stands (user, 2026-12-19: before, only your
+          // own moved the view, and a foe being fought at its edge was cut off). A foe that has counted goes on counting
+          // for a second after, and until it is a little farther off than it came in, so one stepping in and out of
+          // reach does not rock the view. Its margin is smaller than a soldier's: it has only to be seen whole.
+          if (bot > top) {
+            const D = M - 22;
+            for (let i = 0; i < us.length; i++) {
+              const e = us[i];
+              if (e.team === 0) continue;
+              if (e.dead || e.invisT > 0) { e.camIn = 0; continue; }
+              const slack = e.camIn > 0 ? 44 : 0;
+              let hit = false;
+              for (let j = 0; j < us.length && !hit; j++) {
+                const p = us[j];
+                if (p.team !== 0 || p.dead || p.down) continue;
+                const dx = e.x - p.x, dy = e.y - p.y, ad = (p.range > 0 ? p.range : p.def.reach || 0) + p.r + e.r + slack;
+                if (dx * dx + dy * dy <= ad * ad) hit = true;
+              }
+              if (hit) e.camIn = 5; else if (e.camIn > 0) e.camIn--;
+              if (!(e.camIn > 0)) continue;
+              const t = shotTop(e) + D, b = shotBot(e) - D;
+              if (t < top) top = t;
+              if (b > bot) bot = b;
+              const l = M - D - (e.x - e.r), r = e.x + e.r - (CFG.W - M + D);
+              if (l > side) side = l;
+              if (r > side) side = r;
+            }
           }
           const fit = bot > top ? Math.min(CFG.H / (bot - top + 2 * M), CFG.W / (CFG.W + 2 * side)) : zb;
           if (fit < zb) z = Math.max(CFG.ZOOM_MIN, Math.floor(fit * 50 + 1e-6) / 50);
@@ -2879,7 +2908,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         if (src.mightT > 0) mul *= src.mightF;
         if (src.team === 0) mul *= 1 + this.bDmg;
         const sd = src.def, tt = t.def.tags;
-        // (no Giant-killer: nobody hits large foes or riders harder; user, 2026-12-18)
+        // Giant-killer: an enemy with a long arm hits large soldiers and riders harder. Never one of the player's (user,
+        // 2026-12-18: taken from everyone; 2026-12-19: given back to the enemy's melee units that had it)
+        if (sd.antiLarge && src.team !== 0 && !(sd.range > 0) && (tt.indexOf('large') >= 0 || tt.indexOf('cav') >= 0)) mul *= sd.antiLarge;
         if (sd.vsTag) { for (const k in sd.vsTag) { if (tt.indexOf(k) >= 0 || (k === 'summon' && t.summon)) { mul *= sd.vsTag[k]; break; } } }
         if (src.m.exec && t.hp < t.maxHp * 0.35) mul *= 1 + src.m.exec;
         if (src.holy && (tt.indexOf('undead') >= 0 || tt.indexOf('demon') >= 0)) mul *= 1 + src.holy;
@@ -17844,7 +17875,16 @@ drum() { /* the drum is part of the music now */ },
     const c0 = c.charCodeAt(0);
     if (c0 === 35) return c.length === 7 ? hexRgb(c) : c.length === 4 ? hexRgb('#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3]) : null;
     if (c0 === 114) { const m = c.match(/\d+/g); return m && m.length >= 3 ? m[0] + ',' + m[1] + ',' + m[2] : null; }
-    return c.indexOf(',') > 0 ? c : null;
+    // an hsl() colour (the rainbow sparks off a prism bolt): turned into its red, green and blue. Passed on as it was,
+    // it made a colour no canvas can read, and the error stopped every picture after it: the game froze wherever a
+    // prism bolt flew, as in the Glass Garden (user, 2026-12-19)
+    if (c0 === 104) {
+      const m = c.match(/-?[\d.]+/g); if (!m || m.length < 3) return null;
+      const h = ((+m[0] % 360) + 360) % 360 / 60, sa = Math.min(1, +m[1] / 100), l = Math.min(1, +m[2] / 100), ch = (1 - Math.abs(2 * l - 1)) * sa, x = ch * (1 - Math.abs(h % 2 - 1)), b = l - ch / 2;
+      const p = h < 1 ? [ch, x, 0] : h < 2 ? [x, ch, 0] : h < 3 ? [0, ch, x] : h < 4 ? [0, x, ch] : h < 5 ? [x, 0, ch] : [ch, 0, x];
+      return Math.round((p[0] + b) * 255) + ',' + Math.round((p[1] + b) * 255) + ',' + Math.round((p[2] + b) * 255);
+    }
+    return /^\d+\s*,\s*\d+\s*,\s*\d+$/.test(c) ? c : null;      // only "r,g,b" itself: anything else is drawn without a soft picture
   }
   function sprite(col, kind) {
     const key = kind + col; let s = SPR[key];
@@ -17867,7 +17907,7 @@ drum() { /* the drum is part of the music now */ },
     const s = sprite(col, kind || 0), ry = r * (sq || 1);
     ctx.globalAlpha = a > 1 ? 1 : a;
     if (s) ctx.drawImage(s, x - r, y - ry, r * 2, ry * 2);
-    else { const c0 = col.charCodeAt(0); ctx.fillStyle = c0 === 35 || c0 === 114 ? col : 'rgb(' + col + ')'; ctx.globalAlpha *= 0.7; ctx.beginPath(); ctx.ellipse(x, y, r * 0.66, ry * 0.66, 0, 0, TAU); ctx.fill(); }
+    else { const c0 = col.charCodeAt(0); ctx.fillStyle = c0 === 35 || c0 === 114 || c0 === 104 ? col : 'rgb(' + col + ')'; ctx.globalAlpha *= 0.7; ctx.beginPath(); ctx.ellipse(x, y, r * 0.66, ry * 0.66, 0, 0, TAU); ctx.fill(); }
     ctx.globalAlpha = 1;
   }
 
@@ -20359,6 +20399,7 @@ drum() { /* the drum is part of the music now */ },
     if (d.proj && d.proj.pierce) t.push(['Piercing shot', 'passes through several foes' + (d.proj.apierce ? ', ignores ' + pct(d.proj.apierce) + ' armor' : '')]);
     if (longReach(d)) t.push(REACH_T.slice());
     if (d.brace) t.push(['Brace', 'stops charges dead']);
+    if (d.antiLarge) t.push(['Giant-killer', '+' + pct(d.antiLarge - 1) + ' damage to large soldiers and riders']);      // (enemies only: sim.js)
     if (d.vsTag) t.push(['Bane', Object.keys(d.vsTag).map(function (k) { return '+' + pct(d.vsTag[k] - 1) + ' vs ' + (k === 'summon' ? 'summoned' : k); }).join(', ')]);
     if (d.riposte) t.push(['Riposte', pct(d.riposte) + ' chance to strike back in melee']);
     if (d.frenzy) t.push(['Frenzy', 'faster the more it is hurt (up to +' + pct(d.frenzy) + ')']);
@@ -22882,7 +22923,10 @@ drum() { /* the drum is part of the music now */ },
     const t1 = performance.now();
     R.consumeFx();
     R.acc = game.state === 'march' && !ui.paused && !ui.halt && !ui.grip ? Math.min(acc, STEP) : 0;   // time the world still owes the screen: the ground glides on by that much
-    R.draw((ui.paused || ui.halt || ui.grip) && game.state === 'march' ? 0 : dt);
+    // one picture that cannot be drawn must never stop the game: the frame is given up, the canvas set right, and the
+    // next one drawn (a colour no canvas could read froze the Glass Garden: user, 2026-12-19)
+    try { R.draw((ui.paused || ui.halt || ui.grip) && game.state === 'march' ? 0 : dt); }
+    catch (e) { if (!frame.warned) { frame.warned = 1; console.error(e); } const c = R.ctx; if (c) { if (c.reset) c.reset(); else { for (let i = 0; i < 40; i++) c.restore(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; } } }
     ui.update(dt);
     const t2 = performance.now();
     perf.sim += t1 - t0; perf.draw += t2 - t1; perf.n++;
