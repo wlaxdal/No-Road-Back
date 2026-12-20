@@ -1186,7 +1186,7 @@
         const sp = this.slotPos(u, TMP); u.sx = sp.x; u.sy = sp.y;
         if (!this.combat) { u.target = null; u.idleT = 0; u.leashL = 1e9; u.abGoal = null; return; }
       }
-      const d = u.def, pref = d.prefer, foes = this.teams[1 - u.side];
+      const d = u.def, pref = d.prefer, foes = this.teams[1 - u.side], mr = d.minRange ? d.minRange + 8 : 0;
       // While enemies are on the field nobody walks back to their post: every soldier presses toward the nearest
       // foe. What keeps the formation's shape is a leash from the post - short for guardians, longer for fighters,
       // and for marksmen just enough to bring a target into range. A soldier with nothing in reach has the leash
@@ -1216,6 +1216,7 @@
         else if (pref === 'weak') s += (e.hp / e.maxHp) * 180;
         else if (pref === 'busy') { if (e.target && e.target !== u && !e.target.dead) s -= 90; }
         if (e === cur) s -= 45;
+        if (mr && dx * dx + dy * dy < mr * mr) s += 900;      // a siege engine cannot fire at a foe this close: any it can hit comes first (user, 2026-12-20)
         if (s < bs) { bs = s; best = e; bestIn = inBase; }
       }
       u.target = best;
@@ -1286,7 +1287,20 @@
         if (d <= ad && u.inF) {                           // nobody strikes from beyond the edge of the field
           u.face = Math.atan2(dy, dx);
           if (u.def.suicide) { this.detonate(u); return; }
-          if (u.atkT <= 0 && u.def.dmg > 0 && !(u.def.minRange && d < u.def.minRange)) this.attack(u, t);
+          const close = u.def.minRange && d < u.def.minRange;
+          if (u.atkT <= 0 && u.def.dmg > 0 && !close) this.attack(u, t);
+          else if (close && u.root <= 0 && u.charmT <= 0) {      // too close to fire: back off (still facing it) until it can (user, 2026-12-20)
+            const want = u.def.minRange - d + 10;
+            let gx = u.x - dx / d * want, gy = u.y - dy / d * want;
+            if (isP && !u.summon) {                            // no farther from its post than its leash, and never off the field
+              const sdx = gx - u.sx, sdy = gy - u.sy, sd = Math.sqrt(sdx * sdx + sdy * sdy), lim = Math.max(u.leashL < 1e8 ? u.leashL : 220, 120);
+              if (sd > lim) { gx = u.sx + sdx / sd * lim; gy = u.sy + sdy / sd * lim; }
+            }
+            gx = Math.max(u.r + 12, Math.min(CFG.W - u.r - 12, gx));
+            // (pinned at the end of its leash it stands its ground rather than circle)
+            const bx = gx - u.x, by = gy - u.y, bd = Math.sqrt(bx * bx + by * by), gain = Math.hypot(t.x - gx, t.y - gy) - d;
+            if (bd > 3 && gain > 6) { const step = Math.min(spd * 0.85, bd / dt); mvx = bx / bd * step; mvy = by / bd * step; }
+          }
         } else if (u.root <= 0) {
           if (isP && !u.summon && u.leashL < 1e8) {       // press toward the enemy, as far as the leash allows
             const want = Math.max(0, d - ad + 6);

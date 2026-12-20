@@ -1,4 +1,4 @@
-# No Road Back II
+# No Road Back
 
 A single-player medieval-fantasy squad builder: a roguelike, real-time auto-battler about an endless march north.
 Plain HTML5 canvas + JavaScript, no dependencies, no build step. Designed for 16:9 (it letterboxes on anything else) and works with mouse, keyboard or touch.

@@ -373,6 +373,7 @@
       });
       g.on('leg', function (leg) { self.hideOverlay(); self.buildMarks(leg); });
       g.on('boss', function (u) { R.lordEnter(u, 'Lord of ' + g.leg.biome.name.replace(/^The /, 'the '), (g.leg.biome.lord || LORD_COL[g.leg.biome.id]), function () { A.play('boss', 0); }); });
+      g.on('wild', function (side) { A.play('wild', 1.5, { x: side === 'left' ? 0 : 880 }); });      // a rustle on the side they come from
       g.on('champion', function (u) { self.toast('Champion: ' + u.champ.name + ' ' + u.def.name, 'bad'); A.play('champion', 0.5); });
       g.on('toast', function (t, k) { self.toast(t, k); });
       g.on('lost', function () { A.play('lost', 0.3); });

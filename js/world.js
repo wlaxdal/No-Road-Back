@@ -485,6 +485,7 @@
     spawnGroup(w, g) {
       const sim = this.sim, leg = this.leg, rng = this.run.rng, an = sim.anchor;
       g.spawned = true;
+      if (g.side !== 'top' && !g.units.some(s => s.boss)) this.fire('wild', g.side);      // foes from the side: heard in the wild before they are seen (user, 2026-12-20)
       const defs = g.units.map(s => G.ENEMIES[s.type]);
       let minSpd = 999;
       for (const d of defs) if (d.speed < minSpd) minSpd = d.speed;
@@ -525,6 +526,7 @@
     reinforce(src, types, n) {
       const sim = this.sim, rng = this.run.rng, an = sim.anchor, leg = this.leg;
       const side = rng.pick(['left', 'right', 'top']);
+      if (side !== 'top') this.fire('wild', side);
       const grp = { rel: true, spd: 999 };
       for (let i = 0; i < n; i++) {
         const type = types[i % types.length];

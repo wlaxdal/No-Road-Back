@@ -1,6 +1,6 @@
 {
-  "name": "No Road Back II",
-  "short_name": "No Road Back II",
+  "name": "No Road Back",
+  "short_name": "No Road Back",
   "start_url": "./index.html",
   "display": "fullscreen",
   "orientation": "landscape",
