@@ -2301,7 +2301,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     STAGE_W: 1280, STAGE_MAX: 1640, SIDE: 200,
     ANCHOR_SY: 510,        // screen y of the squad anchor (the middle rank): the column marches low on the screen, a giant on the rear rank still whole
     ZOOM_MIN: 0.4, SLOT: 121.3, SLOT_X: 78, COLS: 7, ROWS: 3,   // posts are 78 apart across and 121.3 apart down the column; columns run 0..COLS-1
-    ZOOM_SQUAD: 0.85, ZOOM_N: [8, 18],     // the march view draws back as the squad grows: as close as ever up to 8 soldiers, to 0.85 at 18 (Sim.squadZoom)
+    ZOOM_SQUAD: 0.85, ZOOM_N: [8, 18],     // the march view draws back as the squad grows: as close as ever up to 8 soldiers, to 0.85 at 18 (Sim.squadZoom). A fight keeps that distance: the view only slides (user, 2026-12-19; a fixed 0.75 and 0.82 were tried and sent back)
     ROW_MIN: 0, ROW_MAX: 3, ROW_MID: 1.875,   // presets fill ranks 0-2; the rear rank (3) takes the overflow. Seven posts across and four ranks
                                              // cover the ground the eight by five grid did: rank 0 stands where its forward rank stood
     WIDE: 50,              // a soldier this big (radius) stands across two posts side by side: slot.c is the left one (set as the data loads: d.wide)
@@ -2555,7 +2555,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         this.camT = 0.2;
         if (!this.combat) this.zoomBase = stop ? 1 : this.squadZoom();
         const zb = this.zoomBase, mid = this.anchor.y - CFG.ANCHOR_SY + CFG.H / 2, bot0 = mid + CFG.H / 2, M = SHOT_M;
-        let z = zb, top = 1e9, bot = -1e9, side = 0;
+        let z = zb, top = 1e9, bot = -1e9, side = 0, sTop = 1e9, sBot = -1e9;      // (sTop, sBot: your own soldiers alone)
         if (this.combat) {
           const us = this.units;
           for (let i = 0; i < us.length; i++) {
@@ -2573,6 +2573,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
           // A foe that has counted goes on counting for three seconds after, and until it is a good way farther off than
           // it came in: the soldier fighting it falling, or stepping back out of reach, must not send the view straight
           // home while the foe is still there (user, 2026-12-19). Its margin is smaller than a soldier's.
+          sTop = top; sBot = bot;
           if (bot > top) {
             const D = M - 22;
             for (let i = 0; i < us.length; i++) {
@@ -2598,8 +2599,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
               if (r > side) side = r;
             }
           }
-          const fit = bot > top ? Math.min(CFG.H / (bot - top + 2 * M), CFG.W / (CFG.W + 2 * side)) : zb;
-          if (fit < zb) z = Math.max(CFG.ZOOM_MIN, Math.floor(fit * 50 + 1e-6) / 50);
+          // (the view no longer draws back to fit them: it keeps its distance and only slides to follow. User, 2026-12-19)
         }
         if (z > this.zoomWant) {                 // coming back in: only after the edges have been clear for a moment
           this.zoomHold += 0.2;
@@ -2609,7 +2609,13 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         this.zoomWant = z;
         if (this.combat && bot > top) {
           // the squad in the middle, but the view's lower edge no lower than the field's (or the lowest soldier's)
-          const c = Math.min((top + bot) / 2, Math.max(bot0, bot + M) - CFG.H / (2 * z)) - mid;
+          let c = Math.min((top + bot) / 2, Math.max(bot0, bot + M) - CFG.H / (2 * z)) - mid;
+          // your own soldiers come first: the foes they fight never slide one of them out of the view (if they are
+          // spread deeper than it shows, it sits on their middle)
+          if (sBot > sTop) {
+            const hv = CFG.H / (2 * z), lo = sBot + 8 - hv - mid, hi = sTop - 8 + hv - mid;
+            c = lo > hi ? (sTop + sBot) / 2 - mid : Math.max(lo, Math.min(hi, c));
+          }
           this.panHold = 0;
           if (Math.abs(c - this.panWant) > 14) this.panWant = c;        // not after every shuffle of a foot
         } else if ((this.panHold += 0.2) >= 1.2) this.panWant = this.marchPan(this.zoomWant);      // the fight is over: back to the march view
