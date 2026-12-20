@@ -259,7 +259,7 @@
     });
   };
   // A squad place won from a lord (user, 2026-12-19, in place of the relic that was offered): a soldier's mark comes up
-  // large over the field in time with the sanctuary's three bells (audio.js s_sanctuary: 0s, 0.4s, 0.8s): its body on
+  // large over the field in time with the three beats of the lord's ground on arrival (audio.js s_lord_*: 0s, 0.4s, 0.8s): its body on
   // the first, its head on the second, and on the third it flies to the squad count, which only then shows the new place.
   P.placeFx = function (n) {
     const self = this, cv = this.el.cv, b = cv && cv.getBoundingClientRect();
@@ -342,7 +342,7 @@
     if (!g.panels.length && !g.roads) { g.closePanel(); return; }
     if (this.stopLeg !== g.run.legsDone) {            // the sound of the place, once, as the column rolls up
       this.stopLeg = g.run.legsDone; this.stopAnnounce = true;
-      const site = g.siteOf && g.leg ? g.siteOf(g.leg) : null, sting = site ? 's_' + site.type : null;
+      const site = g.siteOf && g.leg ? g.siteOf(g.leg) : null, lord = site && site.type === 'sanctuary' && site.biome ? 's_lord_' + site.biome.id : null, sting = lord && A.SOUNDS[lord] ? lord : site ? 's_' + site.type : null;
       A.play(sting && A.SOUNDS[sting] ? sting : 'arrive', 0.6);
     }
     this.stopSel = null;

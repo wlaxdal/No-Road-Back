@@ -118,6 +118,27 @@
     event: { retired: true, name: 'Something on the Road', icon: 'question', desc: 'Who can say?' },
     sanctuary: { name: 'Sanctuary', icon: 'star', desc: 'Peace, and a place for one more soldier.' },
   };
+  // after a lord falls the column rests on the lord's own ground, one for each land (user, 2026-12-20): its name and line
+  // follow the land the column stands in (sites.js paints it; a land without one would still have the Sanctuary)
+  G.LORD_STOPS = {
+    greenwood: { name: "Garrick's Stockade", desc: "The Robber Baron's gate is down. Rest, and one more soldier." },
+    frostpeak: { name: "The Jarl's Longhall", desc: "The jarl's fire burns for you now. Rest, and one more soldier." },
+    coast: { name: "The Wreckers' Cove", desc: "The false light guides no ship now. Rest, and one more soldier." },
+    gloomweald: { name: 'The Hollow of Webs', desc: "The Weaver Queen's web hangs empty. Rest, and one more soldier." },
+    mire: { name: "The Troll King's Causeway", desc: 'No toll on the causeway now. Rest, and one more soldier.' },
+    barrow: { name: 'The Opened Barrow', desc: 'The Barrow King sleeps again. Rest, and one more soldier.' },
+    ashen: { name: 'The Sealed Pit', desc: 'The pit is sealed, its fires low. Rest, and one more soldier.' },
+    blight: { name: "The Titan's Shell", desc: 'Only the husk remains. Rest, and one more soldier.' },
+    sporewood: { name: 'The Withered Ring', desc: 'The ring is dead and grey. Rest, and one more soldier.' },
+    steppe: { name: "The Khan's Camp", desc: "The Khan's camp is yours tonight. Rest, and one more soldier." },
+    ruins: { name: "The Magister's Foundry", desc: 'The furnace cools. Rest, and one more soldier.' },
+    dunes: { name: 'The Tomb Gate', desc: 'The Buried King is buried again. Rest, and one more soldier.' },
+    peaks: { name: 'The Stormspire', desc: 'The storm has broken. Rest, and one more soldier.' },
+    garden: { name: 'The Shattered Court', desc: "The Glass Queen's court lies in pieces. Rest, and one more soldier." },
+  };
+  function lordStop() { const g = typeof window !== 'undefined' && window.EM && window.EM.game, b = g && (g.leg ? g.leg.biome : g.biome); return b ? G.LORD_STOPS[b.id] : null; }
+  Object.defineProperty(G.POI.sanctuary, 'name', { get: function () { const L = lordStop(); return L ? L.name : 'Sanctuary'; } });
+  Object.defineProperty(G.POI.sanctuary, 'desc', { get: function () { const L = lordStop(); return L ? L.desc : 'Peace, and a place for one more soldier.'; } });
 
   P.poiWeights = function () {
     const run = this.run, n = run.legsDone;

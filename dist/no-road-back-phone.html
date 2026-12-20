@@ -5838,6 +5838,27 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     event: { retired: true, name: 'Something on the Road', icon: 'question', desc: 'Who can say?' },
     sanctuary: { name: 'Sanctuary', icon: 'star', desc: 'Peace, and a place for one more soldier.' },
   };
+  // after a lord falls the column rests on the lord's own ground, one for each land (user, 2026-12-20): its name and line
+  // follow the land the column stands in (sites.js paints it; a land without one would still have the Sanctuary)
+  G.LORD_STOPS = {
+    greenwood: { name: "Garrick's Stockade", desc: "The Robber Baron's gate is down. Rest, and one more soldier." },
+    frostpeak: { name: "The Jarl's Longhall", desc: "The jarl's fire burns for you now. Rest, and one more soldier." },
+    coast: { name: "The Wreckers' Cove", desc: "The false light guides no ship now. Rest, and one more soldier." },
+    gloomweald: { name: 'The Hollow of Webs', desc: "The Weaver Queen's web hangs empty. Rest, and one more soldier." },
+    mire: { name: "The Troll King's Causeway", desc: 'No toll on the causeway now. Rest, and one more soldier.' },
+    barrow: { name: 'The Opened Barrow', desc: 'The Barrow King sleeps again. Rest, and one more soldier.' },
+    ashen: { name: 'The Sealed Pit', desc: 'The pit is sealed, its fires low. Rest, and one more soldier.' },
+    blight: { name: "The Titan's Shell", desc: 'Only the husk remains. Rest, and one more soldier.' },
+    sporewood: { name: 'The Withered Ring', desc: 'The ring is dead and grey. Rest, and one more soldier.' },
+    steppe: { name: "The Khan's Camp", desc: "The Khan's camp is yours tonight. Rest, and one more soldier." },
+    ruins: { name: "The Magister's Foundry", desc: 'The furnace cools. Rest, and one more soldier.' },
+    dunes: { name: 'The Tomb Gate', desc: 'The Buried King is buried again. Rest, and one more soldier.' },
+    peaks: { name: 'The Stormspire', desc: 'The storm has broken. Rest, and one more soldier.' },
+    garden: { name: 'The Shattered Court', desc: "The Glass Queen's court lies in pieces. Rest, and one more soldier." },
+  };
+  function lordStop() { const g = typeof window !== 'undefined' && window.EM && window.EM.game, b = g && (g.leg ? g.leg.biome : g.biome); return b ? G.LORD_STOPS[b.id] : null; }
+  Object.defineProperty(G.POI.sanctuary, 'name', { get: function () { const L = lordStop(); return L ? L.name : 'Sanctuary'; } });
+  Object.defineProperty(G.POI.sanctuary, 'desc', { get: function () { const L = lordStop(); return L ? L.desc : 'Peace, and a place for one more soldier.'; } });
 
   P.poiWeights = function () {
     const run = this.run, n = run.legsDone;
@@ -7353,6 +7374,22 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     s_moneylender: { label: 'Arrive: moneylender', grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { for (let i = 0; i < 4; i++) A.metal(2800 + (i % 2) * 600, 0.08, 0.03, i * 0.08); A.tone(330, 0.25, 'triangle', 0.08, 0, 0.36); A.tone(311, 0.5, 'triangle', 0.08, 0, 0.58); } },
     s_event: { label: 'Arrive: crossroads', grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { A.sweep(0.7, 0.06, 500, 1200, 'bandpass', 0, 2); A.tone(392, 0.3, 'triangle', 0.07, 0, 0.1); A.tone(523, 0.6, 'triangle', 0.07, 0, 0.32); } },
     s_sanctuary: { label: 'Arrive: sanctuary', grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { A.metal(220, 2.4, 0.1, 0, 1); A.metal(330, 2.0, 0.06, 0.4, 1); A.metal(440, 1.8, 0.05, 0.8, 1); A.sweep(1.4, 0.04, 3000, 9000, 'highpass', 0.3); } },
+    // ---- arriving at a lord's own ground, one for each land (user, 2026-12-20): three beats, at 0s, 0.4s and 0.8s, as the
+    // Sanctuary's bells were, for the squad place's mark (ui_stop.js placeFx) keeps time with them
+    s_lord_greenwood: { label: "Arrive: Garrick's Stockade", grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { [0, 0.4, 0.8].forEach(function (t, i) { A.noise(0.09, 0.16, 500, 'lowpass', t); A.tone(160 - i * 12, 0.2, 'triangle', 0.09, 120, t); }); A.tone(294, 0.5, 'sawtooth', 0.035, 294, 0.85); A.tone(392, 0.9, 'sawtooth', 0.035, 392, 1.25); } },
+    s_lord_gloomweald: { label: 'Arrive: Hollow of Webs', grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { [880, 740, 622].forEach(function (f, i) { A.tone(f, 0.5, 'triangle', 0.06, f * 0.98, i * 0.4); A.tone(f * 2.01, 0.25, 'sine', 0.02, 0, i * 0.4); }); A.tone(98, 1.8, 'sine', 0.06, 92); A.sweep(1.4, 0.03, 2000, 600, 'bandpass', 0.2, 6); } },
+    s_lord_mire: { label: "Arrive: Troll King's Causeway", grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { [0, 0.4, 0.8].forEach(function (t, i) { A.tone(180 + i * 30, 0.14, 'sine', 0.09, 320 + i * 40, t); A.noise(0.12, 0.05, 700, 'bandpass', t + 0.04, 3); }); A.tone(82, 1.4, 'triangle', 0.07, 70, 0.1); } },
+    s_lord_barrow: { label: 'Arrive: Opened Barrow', grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { A.metal(110, 2.6, 0.09, 0, 1); A.metal(147, 2.2, 0.06, 0.4, 1); A.metal(98, 2.4, 0.07, 0.8, 1); A.sweep(1.8, 0.035, 1800, 500, 'bandpass', 0.3, 5); } },
+    s_lord_frostpeak: { label: "Arrive: Jarl's Longhall", grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { [0, 0.4, 0.8].forEach(function (t, i) { A.tone(72, 0.45, 'sine', 0.13, 48, t); A.noise(0.06, 0.08, 300, 'lowpass', t); A.metal(2093 + i * 300, 0.6, 0.02, t + 0.05, 1); }); A.sweep(1.6, 0.03, 4000, 9000, 'highpass', 0.6); } },
+    s_lord_ashen: { label: 'Arrive: Sealed Pit', grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { [0, 0.4, 0.8].forEach(function (t) { A.tone(55, 0.6, 'sawtooth', 0.06, 38, t); A.noise(0.15, 0.1, 200, 'lowpass', t); }); for (let i = 0; i < 6; i++) A.noise(0.02, 0.06, 3000 + Math.random() * 3000, 'highpass', 0.2 + Math.random() * 1.2); A.sweep(1.2, 0.04, 6000, 2000, 'highpass', 0.9); } },
+    s_lord_blight: { label: "Arrive: Titan's Shell", grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { [0, 0.4, 0.8].forEach(function (t, i) { A.tone(146 + i * 9, 1.1, 'sine', 0.06, 140 + i * 9, t); A.tone(155 + i * 9, 1.1, 'sine', 0.05, 150 + i * 9, t); }); A.sweep(1.6, 0.04, 400, 1600, 'bandpass', 0.2, 8); } },
+    s_lord_coast: { label: "Arrive: Wreckers' Cove", grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { A.metal(392, 1.6, 0.07, 0, 1); A.metal(330, 1.6, 0.06, 0.4, 1); A.metal(392, 1.8, 0.06, 0.8, 1); A.sweep(1.6, 0.05, 300, 1400, 'lowpass', 0, 1); A.sweep(1.4, 0.04, 1400, 300, 'lowpass', 1.1, 1); } },
+    s_lord_sporewood: { label: 'Arrive: Withered Ring', grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { [0, 0.4, 0.8].forEach(function (t, i) { A.tone(520 - i * 60, 0.1, 'sine', 0.08, 1100 - i * 120, t); A.noise(0.3, 0.03, 6000, 'highpass', t + 0.05); }); A.tone(130, 1.6, 'triangle', 0.05, 123, 0.1); } },
+    s_lord_steppe: { label: "Arrive: Khan's Camp", grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { [0, 0.4, 0.8].forEach(function (t) { A.tone(84, 0.28, 'sine', 0.14, 52, t); A.noise(0.08, 0.1, 400, 'lowpass', t); }); A.tone(220, 1.1, 'sawtooth', 0.045, 222, 0.82); A.tone(330, 0.7, 'sawtooth', 0.03, 331, 1.0); } },
+    s_lord_ruins: { label: "Arrive: Magister's Foundry", grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { [0, 0.4, 0.8].forEach(function (t, i) { A.metal(1150 - i * 120, 0.45, 0.06, t); A.noise(0.03, 0.08, 3000, 'highpass', t); }); A.sweep(0.9, 0.07, 6000, 2500, 'highpass', 1.0); } },
+    s_lord_dunes: { label: 'Arrive: Tomb Gate', grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { A.metal(196, 2.2, 0.08, 0, 1); A.metal(147, 2.2, 0.06, 0.4, 1); A.metal(131, 2.6, 0.07, 0.8, 1); A.sweep(1.8, 0.04, 2500, 5000, 'bandpass', 0.2, 2); } },
+    s_lord_peaks: { label: 'Arrive: Stormspire', grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { [0, 0.4, 0.8].forEach(function (t) { A.sweep(0.12, 0.08, 8000, 2000, 'highpass', t); A.tone(1400, 0.08, 'square', 0.02, 300, t); }); A.noise(2.0, 0.09, 160, 'lowpass', 0.2); } },
+    s_lord_garden: { label: 'Arrive: Shattered Court', grp: 'Sites: arrival', pv: 0, max: 1, flat: 1, fn: function (A) { A.metal(1568, 1.4, 0.05, 0, 1); A.metal(1319, 1.4, 0.05, 0.4, 1); A.metal(2093, 1.8, 0.05, 0.8, 1); for (let i = 0; i < 5; i++) A.metal(2600 + Math.random() * 1600, 0.2, 0.02, 0.9 + i * 0.07); } },
     // ---- what a place sounds like while you are stopped there
     p_murmur: { label: 'Voices', grp: 'Sites: ambience', bus: 'amb', pv: 0.2, max: 2, fn: function (A) { for (let i = 0; i < 5; i++) { const f = 300 + Math.random() * 300; A.sweep(0.12, 0.11, f, f + (Math.random() - 0.5) * 300, 'bandpass', i * 0.13 + Math.random() * 0.05, 4); } } },
     p_flag: { label: 'A flag snaps', grp: 'Sites: ambience', bus: 'amb', pv: 0.2, max: 1, fn: function (A) { A.sweep(0.2, 0.1, 600, 1300, 'bandpass', 0, 1.5); A.sweep(0.16, 0.08, 700, 1100, 'bandpass', 0.24, 1.5); } },
@@ -24384,7 +24421,7 @@ drum() { /* the drum is part of the music now */ },
       line([[-r * 0.3, -r * 0.2], [r * 0.2, 0], [-r * 0.1, r * 0.4]], '#c02a40', Math.max(1.2, r * 0.06));
     });
   }
-  function folkAt(x, y, ang, who, r, id) { folk(x, y, ang, FOLK[who], r || 21, id); }
+  function folkAt(x, y, ang, who, r, id) { folk(x, y, ang, typeof who === 'string' ? FOLK[who] : who, r || 21, id); }
   Object.assign(BIGB, {
     // the Trading Post: a striped stall of wares, a carpet of goods, the trader's wagon; across the road a pavilion and a second stall
     merchant: function (Y) {
@@ -24621,11 +24658,448 @@ drum() { /* the drum is part of the music now */ },
     },
   };
 
+  // ---------------- the lords' own stops (user, 2026-12-20): where the column rests after a lord falls, in place of the
+  // Sanctuary, each the fallen lord's own ground. A land with none here still has the Sanctuary.
+  function hull(x, y, L, W, rot, col, broken) {          // a boat from above: its hull, deck planks, gunwale; a wreck stove in at the stern
+    at(x, y, rot, function () {
+      const shape = function () { c.beginPath(); c.moveTo(-L / 2, 0); c.quadraticCurveTo(-L / 2 + L * 0.08, -W / 2, -L * 0.22, -W / 2); c.lineTo(L * 0.22, -W / 2); c.quadraticCurveTo(L * 0.47, -W * 0.42, L / 2, 0); c.quadraticCurveTo(L * 0.47, W * 0.42, L * 0.22, W / 2); c.lineTo(-L * 0.22, W / 2); c.quadraticCurveTo(-L / 2 + L * 0.08, W / 2, -L / 2, 0); c.closePath(); };
+      cast(broken ? 12 : 8, 0.44, shape, 3);
+      shape(); const L2 = sunL(), g = c.createLinearGradient(L2[0] * W, L2[1] * W, -L2[0] * W, -L2[1] * W); g.addColorStop(0, sh(col, 0.14)); g.addColorStop(1, sh(col, -0.26)); c.fillStyle = g; c.fill();
+      c.save(); shape(); c.clip();
+      c.fillStyle = sh(col, -0.12); c.fillRect(-L / 2, -W / 2 + 5, L, W - 10);
+      c.strokeStyle = 'rgba(20,12,6,0.32)'; c.lineWidth = 0.9 * LWK; for (let yy = -W / 2 + 7; yy < W / 2 - 5; yy += 5.5) { c.beginPath(); c.moveTo(-L / 2, yy); c.lineTo(L / 2, yy); c.stroke(); }
+      c.fillStyle = 'rgba(255,240,205,0.1)'; for (let yy = -W / 2 + 8; yy < W / 2 - 5; yy += 5.5) c.fillRect(-L / 2, yy, L, 0.8);
+      if (broken) {
+        c.fillStyle = '#140e0a'; c.beginPath(); c.ellipse(-L * 0.3, W * 0.06, L * 0.14, W * 0.36, 0.25, 0, TAU); c.fill();
+        c.strokeStyle = '#5a3e24'; c.lineWidth = 3.4 * LWK; for (let i = 0; i < 5; i++) { const xx = -L * 0.42 + i * L * 0.055; c.beginPath(); c.moveTo(xx, -W * 0.4); c.quadraticCurveTo(xx - 3, 0, xx, W * 0.4); c.stroke(); }
+      }
+      c.restore();
+      shape(); c.strokeStyle = sh(col, -0.42); c.lineWidth = 3.4 * LWK; c.stroke(); c.strokeStyle = ink(col); c.lineWidth = 1.1 * LWK; c.stroke();
+      if (broken) { line([[L * 0.06, 2], [L * 0.62, W * 0.95]], 'rgba(12,8,22,0.3)', 6); line([[L * 0.06, 0], [L * 0.6, W * 0.9]], '#5a4028', 5); line([[L * 0.06, -1], [L * 0.6, W * 0.9 - 1]], '#8a6a48', 1.4); }
+      disc(L * 0.06, 0, 4.6, '#3e2c1c');
+    });
+  }
+  function net(x, y, rx, ry, rot) {                       // a fishing net spread to dry, its corks along the edge
+    at(x, y, rot, function () {
+      c.save(); c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, TAU); c.clip();
+      c.strokeStyle = 'rgba(60,46,30,0.75)'; c.lineWidth = 0.8 * LWK; c.beginPath();
+      for (let d = -rx - ry; d < rx + ry; d += 5) { c.moveTo(d, -ry); c.lineTo(d + ry * 2, ry); c.moveTo(d, ry); c.lineTo(d + ry * 2, -ry); }
+      c.stroke(); c.restore();
+      for (let i = 0; i < 14; i++) { const a = i * TAU / 14; disc(Math.cos(a) * rx, Math.sin(a) * ry, 2, '#c8a060'); }
+    });
+  }
+  function fishRack(x, y, len, rot) {                     // a line between two posts, fish hung along it to dry
+    at(x, y, rot, function () {
+      const L = sunL(); line([[-len / 2 - L[0] * 4, -L[1] * 4], [len / 2 - L[0] * 4, -L[1] * 4]], 'rgba(12,8,22,0.24)', 3);
+      line([[-len / 2, 0], [len / 2, 0]], '#4a3826', 2.2);
+      for (let i = 0; i < len / 9; i++) { const fx = -len / 2 + 6 + i * 9; lell(fx, 4.6, 2.2, 5, i % 3 ? '#b8c0c4' : '#c8b48a', 0, 'rgba(40,40,50,0.5)'); }
+      disc(-len / 2, 0, 3.4, '#5a4028'); disc(len / 2, 0, 3.4, '#5a4028');
+    });
+  }
+  function cage(x, y, rot, open) {                        // a cage for captives, its door hanging open
+    at(x, y, rot, function () {
+      cast(10, 0.42, function () { c.rect(-24, -18, 48, 36); }, 2.4);
+      c.fillStyle = 'rgba(30,20,12,0.5)'; c.fillRect(-24, -18, 48, 36); c.fillStyle = '#8a7a5a'; for (let i = 0; i < 10; i++) c.fillRect(-20 + rnd() * 36, -14 + rnd() * 26, 4, 2);
+      c.strokeStyle = '#3e4248'; c.lineWidth = 1.6 * LWK; c.beginPath(); for (let xx = -18; xx <= 18; xx += 6) { c.moveTo(xx, -18); c.lineTo(xx, 18); } c.stroke();
+      c.strokeStyle = '#4a3424'; c.lineWidth = 3.4 * LWK; c.strokeRect(-24, -18, 48, 36);
+      if (open) at(24, -18, 0.9, function () { c.strokeStyle = '#3e4248'; c.lineWidth = 1.6 * LWK; c.beginPath(); for (let yy = 4; yy <= 32; yy += 6) { c.moveTo(0, yy); c.lineTo(14, yy); } c.stroke(); c.strokeStyle = '#4a3424'; c.lineWidth = 3 * LWK; c.strokeRect(0, 0, 14, 36); });
+    });
+  }
+  function shield(x, y, r, col, col2) { drop(x, y, r, r, 2.4, 0.4); disc(x, y, r, col, ink(col)); c.save(); c.beginPath(); c.arc(x, y, r - 1, 0, TAU); c.clip(); c.fillStyle = col2; c.fillRect(x - r * 0.25, y - r, r * 0.5, r * 2); c.restore(); disc(x, y, r * 0.32, '#9a9aa0', 'rgba(0,0,0,0.5)'); ring(x, y, r - 1.2, 'rgba(60,50,40,0.8)', 1.4); }
+  function dragonHead(x, y, rot) { at(x, y, rot, function () { drop(6, 0, 12, 5, 3, 0.4); poly([[0, -5], [10, -6], [20, -2], [24, 0], [20, 2], [10, 6], [0, 5]], '#3a2a1c'); poly([[4, -3], [14, -3.4], [18, 0], [14, 3.4], [4, 3]], '#5a4028', 0); poly([[8, -6], [4, -11], [12, -6.4]], '#3a2a1c'); poly([[8, 6], [4, 11], [12, 6.4]], '#3a2a1c'); disc(17, -1.6, 1.2, '#c8402e', 0); disc(17, 1.6, 1.2, '#c8402e', 0); }); }
+  function runestone(x, y, r) { stone(x, y, r, '#7a7c82'); c.lineCap = 'round'; line([[x - r * 0.3, y - r * 0.4], [x - r * 0.3, y + r * 0.35], [x + r * 0.15, y - r * 0.05], [x - r * 0.3, y - r * 0.05]], '#a8261e', 1.8); line([[x + r * 0.25, y - r * 0.4], [x + r * 0.25, y + r * 0.4]], '#a8261e', 1.8); c.lineCap = 'butt'; }
+  function coins(x, y, rx, ry, n) { for (let i = 0; i < n; i++) { const a = rnd() * TAU, d = Math.sqrt(rnd()), cx = x + Math.cos(a) * d * rx, cy = y + Math.sin(a) * d * ry; c.fillStyle = '#7a5a10'; c.beginPath(); c.ellipse(cx + 0.6, cy + 0.8, 3, 2.4, 0, 0, TAU); c.fill(); c.fillStyle = i % 4 ? '#e8c048' : '#fff0a0'; c.beginPath(); c.ellipse(cx, cy, 2.8, 2.2, 0, 0, TAU); c.fill(); } }
+  function web(x, y, r, a0) {                             // a spider web, strung flat: spokes and a sagging spiral
+    const n = 9, P = []; for (let i = 0; i < n; i++) { const a = (a0 || 0) + i * TAU / n + (rnd() - 0.5) * 0.3, q = r * (0.78 + rnd() * 0.3); P.push([x + Math.cos(a) * q, y + Math.sin(a) * q]); }
+    for (const pass of [0, 1]) {
+      const ox = pass ? 0 : 5, oy = pass ? 0 : 7; c.strokeStyle = pass ? 'rgba(232,234,240,0.62)' : 'rgba(10,8,16,0.2)'; c.lineWidth = (pass ? 0.9 : 1.4) * LWK; c.beginPath();
+      for (const p of P) { c.moveTo(x + ox, y + oy); c.lineTo(p[0] + ox, p[1] + oy); }
+      for (let k = 1; k <= 7; k++) { const t = k / 8; for (let i = 0; i <= n; i++) { const p = P[i % n], q = P[(i + 1) % n], ax = x + (p[0] - x) * t, ay = y + (p[1] - y) * t, bx = x + (q[0] - x) * t, by = y + (q[1] - y) * t; if (i === 0) c.moveTo(ax + ox, ay + oy); if (i < n) c.quadraticCurveTo((ax + bx) / 2 * 0.92 + x * 0.08 + ox, (ay + by) / 2 * 0.92 + y * 0.08 + oy, bx + ox, by + oy); } }
+      c.stroke();
+    }
+  }
+  function cocoon(x, y, rot, cut) {                       // a bundle wrapped in silk; cut open, it lies empty
+    at(x, y, rot, function () {
+      drop(0, 0, 15, 7, 3, 0.4); lell(0, 0, 15, 7, '#e4e0d4');
+      c.strokeStyle = 'rgba(120,116,104,0.5)'; c.lineWidth = 0.8 * LWK; c.beginPath(); for (let i = -12; i <= 12; i += 3.4) { c.moveTo(i, -6); c.quadraticCurveTo(i + 3, 0, i - 1, 6); } c.stroke();
+      if (cut) { lell(2, 0, 9, 4, '#2a2420', 0, 0); line([[-7, -4], [11, -6]], '#f4f0e8', 1.2); line([[-7, 4], [11, 6]], '#f4f0e8', 1.2); }
+    });
+  }
+  function pool(x, y, rx, ry, col, rot) {                 // still water in a hollow: a dark rim, the water, the sky in it
+    sblob(x, y, rx * 1.2, ry * 1.25, '#14120e', 0.5, rot); lell(x, y, rx, ry, sh(col, -0.25), rot, 'rgba(10,8,6,0.5)');
+    c.save(); c.globalAlpha = 0.5; ell(x - rx * 0.12, y - ry * 0.14, rx * 0.7, ry * 0.6, sh(col, 0.1), rot); c.globalAlpha = 0.35; ell(x - rx * 0.3, y - ry * 0.34, rx * 0.3, ry * 0.16, '#e0ecf0', rot); c.restore();
+    A.push({ k: 'ripple', x: x + (rnd() - 0.5) * rx * 0.6, y: y + (rnd() - 0.5) * ry * 0.4, r: Math.min(rx, ry) * 0.8 });
+  }
+  function reeds(x, y, n) { const D = ['#5a6a34', '#7a8a44', '#46562a']; for (let i = 0; i < n; i++) big(x + (rnd() - 0.5) * 26, y + (rnd() - 0.5) * 18, 1.8, function () { tuft(0, 0, D); }); }
+  function planks(pts, w) {                               // a boardwalk on posts: planks laid across its way
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1], d = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = Math.atan2(b[1] - a[1], b[0] - a[0]), n = Math.round(d / 9);
+      at(a[0], a[1], ang, function () {
+        cast(5, 0.36, function () { c.rect(0, -w / 2, d, w); }, 2);
+        for (let j = 0; j < n; j++) { if (rnd() < 0.06) continue; box(j * d / n + 0.4, -w / 2 + (rnd() - 0.5) * 2, d / n - 1.2, w, sh('#6a5236', (rnd() - 0.5) * 0.24)); }
+        for (const sy of [-1, 1]) for (let j = 0; j <= 2; j++) disc(j * d / 2, sy * (w / 2 + 1), 3.2, '#3a2a1c');
+      });
+    }
+  }
+  function menhir(x, y, r, a, col) {                      // a standing stone, grey and lichened
+    col = col || '#8a8a8e';
+    at(x, y, a, function () {
+      const P = [[-r, 0], [-r * 0.5, -r * 0.62], [r * 0.5, -r * 0.5], [r, r * 0.1], [r * 0.3, r * 0.6], [-r * 0.6, r * 0.5]];
+      cast(r * 1.2, 0.44, function () { c.moveTo(P[0][0], P[0][1]); for (const p of P) c.lineTo(p[0], p[1]); c.closePath(); }, 3);
+      poly(P, col); poly(P.map(function (p) { return [p[0] * 0.6 - r * 0.12, p[1] * 0.6 - r * 0.12]; }), sh(col, 0.14), 0);
+      for (let i = 0; i < 3; i++) sblob((rnd() - 0.5) * r, (rnd() - 0.5) * r * 0.6, r * 0.24, r * 0.16, '#8aa060', 0.5);
+    });
+  }
+  function slab(x, y, w, h, rot, col, crack) {            // a great dressed stone laid flat
+    at(x, y, rot, function () {
+      cast(6, 0.42, function () { c.rect(-w / 2, -h / 2, w, h); }, 2.4); box(-w / 2, -h / 2, w, h, col);
+      c.strokeStyle = 'rgba(12,8,14,0.35)'; c.lineWidth = 1 * LWK; c.strokeRect(-w / 2 + 4, -h / 2 + 4, w - 8, h - 8);
+      if (crack) { const P = [[-w * 0.3, -h / 2], [-w * 0.1, -h * 0.1], [w * 0.05, h * 0.05], [w * 0.2, h / 2]]; line(P, '#1a1010', 3.4); if (crack !== 1) { line(P, crack, 1.6); } }
+    });
+  }
+  function chainLine(a, b) { const d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(d / 7), ang = Math.atan2(b[1] - a[1], b[0] - a[0]); line([[a[0] + 3, a[1] + 4], [b[0] + 3, b[1] + 4]], 'rgba(12,8,22,0.25)', 3.6); for (let i = 0; i <= n; i++) at(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, ang + (i % 2 ? 0 : 1.57), function () { c.strokeStyle = '#3a3a40'; c.lineWidth = 2.2 * LWK; c.beginPath(); c.ellipse(0, 0, 4, 2.2, 0, 0, TAU); c.stroke(); c.strokeStyle = 'rgba(200,200,210,0.45)'; c.lineWidth = 0.7 * LWK; c.beginPath(); c.ellipse(-0.4, -0.5, 3.6, 1.8, 0, 3.4, 5.6); c.stroke(); }); }
+  function lavaLine(pts, w) { line(pts, '#120a08', w + 3); line(pts, '#c8380e', w); line(pts, '#ffb040', w * 0.36); }
+  function urn(x, y, r, col) { drop(x, y, r, r, 3, 0.44); disc(x, y, r, col || '#a8683a'); disc(x, y, r * 0.55, sh(col || '#a8683a', -0.5), 0); ring(x, y, r * 0.78, sh(col || '#a8683a', 0.2), 1.2); }
+  function gear(x, y, r, col) {
+    const n = Math.max(8, Math.round(r * 0.6)); drop(x, y, r, r, 3, 0.42); c.fillStyle = col; c.beginPath();
+    for (let i = 0; i < n * 2; i++) { const a = i * Math.PI / n, q = i % 2 ? r * 0.82 : r; c.lineTo(x + Math.cos(a - 0.12) * q, y + Math.sin(a - 0.12) * q); c.lineTo(x + Math.cos(a + 0.12) * q, y + Math.sin(a + 0.12) * q); }
+    c.closePath(); c.fill(); c.strokeStyle = ink(col); c.lineWidth = 1.1 * LWK; c.stroke();
+    disc(x, y, r * 0.66, sh(col, 0.08), 0); disc(x, y, r * 0.22, '#1a1816');
+    for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + 0.4; disc(x + Math.cos(a) * r * 0.44, y + Math.sin(a) * r * 0.44, r * 0.11, sh(col, -0.4), 0); }
+  }
+  function shroom(x, y, r, cap, dead) {                   // a great toadstool from above: its cap, its spots or its rot
+    cast(r * 0.7, 0.44, function () { c.moveTo(x + r, y); c.arc(x, y, r, 0, TAU); }, 3);
+    if (dead) { c.fillStyle = sh(cap, -0.2); c.beginPath(); for (let i = 0; i <= 20; i++) { const a = i * TAU / 20, q = r * (0.82 + rnd() * 0.2); c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fill(); c.strokeStyle = ink(cap); c.lineWidth = 1.1 * LWK; c.stroke(); }
+    else disc(x, y, r, cap);
+    const L = sunL(); sblob(x + L[0] * r * 0.3, y + L[1] * r * 0.3, r * 0.5, r * 0.4, '#ffffff', dead ? 0.12 : 0.3);
+    for (let i = 0; i < Math.round(r / 4); i++) { const a = rnd() * TAU, d = Math.sqrt(rnd()) * r * 0.72; disc(x + Math.cos(a) * d, y + Math.sin(a) * d, r * (0.06 + rnd() * 0.07), dead ? sh(cap, -0.42) : sh(cap, 0.6), 0); }
+    if (dead) for (let i = 0; i < 3; i++) { const a = rnd() * TAU; line([[x, y], [x + Math.cos(a) * r * 0.9, y + Math.sin(a) * r * 0.9]], 'rgba(12,8,14,0.45)', 1.4); }
+  }
+  function crystal(x, y, r, col, n) {                     // shards of crystal, standing out of the ground
+    n = n || 5; const L = sunL();
+    for (let i = 0; i < n; i++) {
+      const a = -1.57 + (i - (n - 1) / 2) * 0.5 + (rnd() - 0.5) * 0.3, len = r * (0.6 + rnd() * 0.6), w = r * 0.18, ex = x + Math.cos(a) * len, ey = y + Math.sin(a) * len, nx = -Math.sin(a) * w, ny = Math.cos(a) * w;
+      drop(x + Math.cos(a) * len * 0.5, y + Math.sin(a) * len * 0.5, len * 0.5, w * 1.3, len * 0.3, 0.34);
+      poly([[x + nx, y + ny], [ex + nx * 0.4, ey + ny * 0.4], [ex + Math.cos(a) * w * 1.5, ey + Math.sin(a) * w * 1.5], [ex - nx * 0.4, ey - ny * 0.4], [x - nx, y - ny]], col);
+      poly([[x, y], [ex, ey], [ex + Math.cos(a) * w * 1.5, ey + Math.sin(a) * w * 1.5], [ex - nx * 0.4, ey - ny * 0.4], [x - nx, y - ny]], sh(col, (Math.cos(a) * L[0] + Math.sin(a) * L[1]) > 0 ? 0.28 : -0.2), 0);
+    }
+  }
+  function shards(x, y, rx, ry, n, col) { for (let i = 0; i < n; i++) { const a = rnd() * TAU, d = Math.sqrt(rnd()), px = x + Math.cos(a) * d * rx, py = y + Math.sin(a) * d * ry, s = 2 + rnd() * 4; at(px, py, rnd() * 6, function () { poly([[-s, -s * 0.4], [s, 0], [-s * 0.3, s * 0.6]], sh(col, (rnd() - 0.3) * 0.4), 0); }); } }
+  function scorch(x, y, r) { sblob(x, y, r, r * 0.86, '#0e0c10', 0.7); for (let i = 0; i < 12; i++) { const a = rnd() * TAU, q = r * (0.9 + rnd() * 0.7); c.strokeStyle = 'rgba(14,12,16,0.4)'; c.lineWidth = 2 + rnd() * 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(x + Math.cos(a) * r * 0.3, y + Math.sin(a) * r * 0.3); c.lineTo(x + Math.cos(a + (rnd() - 0.5) * 0.3) * q, y + Math.sin(a + (rnd() - 0.5) * 0.3) * q); c.stroke(); c.lineCap = 'butt'; } }
+  const LORD = {
+    // Garrick's Stockade: the Robber Baron's hold, its palisade round both yards and its gate thrown down across the road;
+    // his hall and his hoard on the right, the bandits' empty tents, their fire and the captives' cage (open) on the left
+    greenwood: function (Y) {
+      court(sh(Y, -0.1));
+      for (let i = 0; i < 3; i++) sblob((rnd() - 0.5) * 300, -180 + rnd() * 360, 22 + rnd() * 14, 14 + rnd() * 8, '#1a1410', 0.14, rnd() * 3);
+      yards(Y);
+      // the gate, thrown down: its two leaves lie flat across the way in
+      for (const q of [[-122, -232, 0.18], [118, -224, -0.26]]) at(q[0], q[1], q[2], function () { cast(4, 0.4, function () { c.rect(-74, -14, 148, 28); }, 2); for (let i = 0; i < 9; i++) { box(-74 + i * 16.4, -14, 15, 28, sh('#6a4c2e', (rnd() - 0.5) * 0.18)); disc(-66 + i * 16.4, -14, 4, sh('#6a4c2e', -0.1)); } box(-74, -4, 148, 8, '#4a3424'); });
+      // the stockade round both yards: stakes set by hand, never straight, and breached where the column broke in
+      for (const sx of [-1, 1]) {
+        const run = function (a, b) { const P = []; for (let i = 0; i <= 6; i++) { const t = i / 6; P.push([a[0] + (b[0] - a[0]) * t + (i && i < 6 ? (rnd() - 0.5) * 12 : 0), a[1] + (b[1] - a[1]) * t + (i && i < 6 ? (rnd() - 0.5) * 12 : 0)]); } return P; };
+        const top = run([sx * 268, -258], [sx * 462, -248]), side = run([sx * 462, -248], [sx * 470, 256]), bot = run([sx * 470, 256], [sx * 268, 262]);
+        palisade(top); palisade(side.slice(0, sx > 0 ? 3 : 4)); palisade(side.slice(sx > 0 ? 4 : 5)); palisade(bot.slice(0, 3)); palisade(bot.slice(4));
+        for (let i = 0; i < 4; i++) { const p = side[sx > 0 ? 3 : 4], q = bot[3], o = i < 2 ? p : q; at(o[0] + (rnd() - 0.5) * 40, o[1] + (rnd() - 0.5) * 30, rnd() * 3, function () { line([[-15, 1.6], [15, 1.6]], 'rgba(12,8,22,0.28)', 7); line([[-15, 0], [15, 0]], '#6a4c2e', 8); line([[-15, -1.4], [15, -1.4]], '#8a6a48', 2); poly([[15, -4], [21, 0], [15, 4]], '#b08c60'); }); }
+      }
+      for (const sx of [-1, 1]) { tower(sx * 282, -262, 24, '#6a4c2e', '#4a3826'); tower(sx * 282, 262, 18, '#6a4c2e', '#4a3826'); }
+      // the right: the baron's hall, his hoard spilled out before it, horses in the lines
+      big(372, -118, 1.25, function () { house(0, 0, 128, 76, Math.PI / 2, '#5a3a24', { wall: '#6a5236', plank: 1, chim: 1 }); });
+      flag(300, -214, '#1e1a18', 34); flag(300, -24, '#1e1a18', 34);
+      big(318, 52, 2.5, function () { chest(0, 0, 0.3, 1); }); big(404, 70, 2.4, function () { chest(0, 0, -0.4, 1); }); big(360, 104, 2.2, function () { chest(0, 0, 1.2, 0); });
+      coins(360, 70, 70, 40, 60); A.push({ k: 'glint', x: 360, y: 66 }); A.push({ k: 'glow', x: 360, y: 70, r: 70, col: '#ffd060', a: 0.1, rate: 1.4 });
+      big(434, 18, 2.3, function () { sack(0, 0, '#c8b88a'); sack(-9, 6); }); big(296, 112, 2.2, function () { barrel(0, 0, 6); });
+      folkAt(318, -40, 0.4, 'debtor', 21, 6);
+      big(330, 200, 2.0, function () { horse(0, 0, 0.2, '#5a3a28'); }); big(414, 214, 2.0, function () { horse(0, 0, -0.2, '#2e2a26'); }); big(436, 150, 2.2, function () { hay(0, 0, 0.5); });
+      // the left: the bandits' tents, their fire, the cage they kept their captives in
+      bigTent(-362, -176, 140, 86, 0.04, '#7a6a52');
+      big(-300, -84, 2.3, function () { rack(0, 0, Math.PI / 2, 5); }); big(-420, -84, 2.3, function () { crate(0, 0, 11, 0.4); crate(10, 8, 9, 1.1); });
+      bigFire(-360, 20, 22); bigLog(-360, -32, 0.04, 30, 8); bigLog(-412, 34, 1.6, 26, 8); bigLog(-306, 40, 1.5, 26, 8);
+      big(-370, 170, 2.0, function () { cage(0, 0, 0.06, 1); });
+      folkAt(-300, 140, -2.2, 'hand', 21, 3); folkAt(-430, 210, -0.6, 'debtor', 20, 8);
+      big(-290, 230, 2.3, function () { barrel(0, 0, 6); barrel(10, 6, 5.4, '#7a2e26'); });
+      bush(-490, -120, 20, B.tree); bush(490, 140, 22, B.tree);
+    },
+    // the Jarl's Longhall: his hall of carved timber on the right, its door posts burning, shields along its wall; on the
+    // left the great fire relit, benches round it, a runestone, the sled and its furs
+    frostpeak: function (Y) {
+      court(sh(Y, -0.06));
+      yards(Y);
+      big(366, -46, 1.3, function () { house(0, 0, 176, 76, Math.PI / 2, '#4a3a2c', { wall: '#5a4630', plank: 1, chim: 1 }); });
+      dragonHead(366, -166, -Math.PI / 2); dragonHead(366, 74, Math.PI / 2);
+      for (let i = 0; i < 6; i++) shield(296, -146 + i * 38, 11, ['#a8261e', '#3a5a8a', '#e8e0cc'][i % 3], ['#e8e0cc', '#e8e0cc', '#a8261e'][i % 3]);
+      big(330, 104, 2.1, function () { brazier(0, 0); }); big(402, 104, 2.1, function () { brazier(0, 0); });
+      big(440, -190, 2.2, function () { barrel(0, 0, 6); barrel(4, 12, 6); }); big(430, 140, 2.3, function () { rack(0, 0, 0.2, 4); });
+      big(332, 176, 2.0, function () { bigLog(0, 0, 0.05, 24, 6); bigLog(0, 10, -0.03, 22, 6); bigLog(4, 5, 0.02, 20, 6); });
+      runestone(420, 204, 24);
+      folkAt(296, 142, Math.PI, { cloth: '#5a6a7a', trim: '#c8b890', armor: 'leather', head: 'hair', hair: '#c8a060', weapon: 'fist' }, 22, 4);
+      flag(290, -196, '#3a5a8a', 34); flag(290, 140, '#3a5a8a', 34);
+      // the left
+      bigFire(-360, -70, 30);
+      bigLog(-360, -138, 0.05, 40, 9); bigLog(-360, -2, -0.04, 40, 9); bigLog(-428, -70, 1.57, 34, 9); bigLog(-292, -70, 1.6, 34, 9);
+      folkAt(-300, -120, 2.6, { cloth: '#6a4a3a', trim: '#d8c8a0', armor: 'leather', head: 'hair', hair: '#e0c080', weapon: 'fist' }, 22, 7);
+      folkAt(-418, -12, -0.7, { cloth: '#3a4a5a', trim: '#b8c0c8', armor: 'mail', head: 'kettle', weapon: 'fist' }, 22, 9);
+      big(-430, -200, 2.2, function () { barrel(0, 0, 6); barrel(12, 4, 6); }); big(-300, -210, 2.3, function () { rack(0, 0, 0.1, 4); });
+      big(-372, 118, 2.0, function () { wagon(0, 0, 0.04, '#5a4028', null, 1); });
+      big(-372, 118, 2.0, function () { rug(-4, 0, 44, 20, 0, '#7a6a5a', '#c8b8a0'); });
+      runestone(-302, 214, 22); big(-430, 214, 2.1, function () { horse(0, 0, -1.2, '#7a6a5a'); });
+      for (let i = 0; i < 6; i++) { const L = 18 + rnd() * 10; sblob(-450 + rnd() * 180, -250 + rnd() * 500, L, L * 0.45, '#f4f9fc', 0.7, rnd() * 3); }
+    },
+    // the Wreckers' Cove: on the sea side the false light the wreckers kept, a ship they drew onto the rocks and stripped,
+    // their salvage and nets; on the land side their shacks, fish drying, a rowboat turned over, a driftwood fire
+    coast: function (Y) {
+      const sand = '#d4c090';
+      court(sh(Y, -0.04));
+      yards(sand);
+      tower(404, -198, 36, '#8a8478'); disc(404, -198, 10, '#2e2a27'); sblob(404, -198, 10, 10, '#ff9a40', 0.6); A.push({ k: 'fire', x: 404, y: -198, s: 0.8 }); A.push({ k: 'glow', x: 404, y: -198, r: 110, col: '#ffb060', a: 0.14, rate: 1.1 }); A.push({ k: 'smoke', x: 404, y: -198, o: 1 });
+      hull(362, 40, 206, 62, Math.PI / 2 + 0.16, '#6a4a30', 1);
+      for (const q of [[300, -102], [316, -78], [426, -64]]) big(q[0], q[1], 2.2, function () { crate(0, 0, 11, rnd() * 2); });
+      big(298, 186, 2.3, function () { barrel(0, 0, 6); barrel(11, 6, 6); }); big(430, 196, 2.4, function () { chest(0, 0, -0.3, 1); });
+      big(350, 232, 1.9, function () { net(0, 0, 30, 14, 0.1); });
+      for (const q of [[470, -60, 26], [486, 70, 34], [462, 160, 22]]) stone(q[0], q[1], q[2], B.rock);
+      flag(296, -230, '#2a1a1a', 32);
+      folkAt(300, -20, 0.5, 'hand', 21, 5);
+      // the land side
+      big(-366, -176, 1.2, function () { house(0, 0, 104, 68, 0.04, '#6a5a48', { wall: '#7a6a50', plank: 1, door: 1 }); });
+      big(-352, -56, 1.15, function () { house(0, 0, 84, 58, -0.05, '#5a4a3a', { wall: '#6a5a44', plank: 1, chim: 1 }); });
+      big(-372, 30, 2.1, function () { fishRack(0, 0, 58, 0.02); }); big(-366, 78, 2.1, function () { fishRack(0, 0, 54, -0.03); });
+      hull(-372, 158, 92, 36, 0.1, '#7a5a3a', 0);
+      big(-322, 226, 2.0, function () { firepit(0, 0, 0.8); }); big(-420, 236, 2.2, function () { barrel(0, 0, 6, '#8a6a40'); sack(-12, 4, '#c8b88a'); });
+      folkAt(-300, 120, -2.6, { cloth: '#3a5a6a', trim: '#d8c8a0', armor: 'tunic', head: 'coif', weapon: 'fist' }, 21, 8);
+      flag(-290, -232, '#2a1a1a', 30);
+    },
+    // the Hollow of Webs: the Weaver Queen's nest, a black hollow under her web, the wrapped dead round it; on the left her
+    // captives cut free and warming at a fire, the silk they were bound in heaped by it
+    gloomweald: function (Y) {
+      court(sh(Y, -0.08));
+      yards(Y);
+      sblob(362, -112, 120, 104, '#0a080c', 0.7); ell(362, -112, 78, 66, '#120e14'); ell(356, -118, 54, 44, '#060408');
+      for (let i = 0; i < 9; i++) { const a = i * TAU / 9 + rnd() * 0.3; line([[362 + Math.cos(a) * 60, -112 + Math.sin(a) * 52], [362 + Math.cos(a) * (96 + rnd() * 30), -112 + Math.sin(a) * (84 + rnd() * 24)]], '#2a2018', 5); }
+      A.push({ k: 'eyes', x: 350, y: -118, small: 1 }); A.push({ k: 'glow', x: 358, y: -114, r: 70, col: '#6a8a5a', a: 0.08, rate: 0.6 });
+      web(362, -112, 132, 0.3);
+      for (const q of [[296, 0, 0.4, 0], [424, -6, -0.5, 1], [318, 82, 1.2, 0], [414, 96, 2.4, 0], [300, -234, 0.1, 1]]) big(q[0], q[1], 2.0, function () { cocoon(0, 0, q[2], q[3]); });
+      for (let i = 0; i < 3; i++) big(430 + i * 10, -228 + i * 14, 1.9, function () { for (let j = 0; j < 5; j++) lell((rnd() - 0.5) * 12, (rnd() - 0.5) * 10, 4, 3.4, '#ece6d2'); });
+      for (let i = 0; i < 6; i++) big(300 + rnd() * 140, 140 + rnd() * 110, 2.1, function () { i % 2 ? skull(0, 0, 1) : bone(0, 0); });
+      web(452, 200, 70, 1.1);
+      // the left
+      web(-372, -168, 96, 0.7);
+      big(-420, -96, 2.0, function () { cocoon(0, 0, 0.3, 1); }); big(-312, -92, 2.0, function () { cocoon(0, 0, -0.6, 1); });
+      bigFire(-360, 60, 20); bigLog(-360, 8, 0.05, 30, 8); bigLog(-412, 66, 1.6, 26, 8); bigLog(-306, 72, 1.5, 26, 8);
+      folkAt(-412, 28, 0.6, 'debtor', 21, 4); folkAt(-310, 30, 2.5, { cloth: '#5a5a4a', trim: '#a8a890', armor: 'tunic', head: 'hair', hair: '#3a2a1c', weapon: 'fist' }, 21, 9);
+      big(-392, 176, 2.1, function () { for (let j = 0; j < 7; j++) lell((rnd() - 0.5) * 30, (rnd() - 0.5) * 16, 8, 4, '#e0dccf', rnd() * 3); });
+      big(-300, 214, 2.2, function () { lamp(0, 0, '#c8e8a0'); }); big(-440, 236, 2.2, function () { sack(0, 0, '#8a8a70'); });
+      web(-272, 236, 50, 0.2); web(272, -250, 46, 0.9);
+    },
+    // the Troll King's Causeway: his mound of bones and his seat of stone on the right, his pot over the fire; on the left a
+    // causeway of planks across the bog to his door, a stilt hut, the black pools
+    mire: function (Y) {
+      court(sh(Y, -0.06));
+      yards(Y);
+      pool(-372, -150, 74, 50, '#3a4a3a', 0.2); pool(-380, 132, 70, 56, '#3a4a3a', -0.3); pool(410, 196, 52, 40, '#3a4a3a', 0.4);
+      reeds(-310, -196, 5); reeds(-440, -96, 4); reeds(-318, 182, 5); reeds(-450, 190, 4); reeds(450, 140, 4); reeds(360, 238, 4);
+      planks([[-264, -14], [-330, -6], [-400, 10], [-470, 4]], 22); planks([[-400, 10], [-404, -70], [-420, -230]], 18);
+      big(-332, 70, 1.6, function () { for (const p of [[-20, -16], [20, -16], [-20, 16], [20, 16]]) disc(p[0], p[1], 3.6, '#3a2a1c'); house(0, 0, 56, 40, 0.1, '#5a5038', { plank: 1 }); });
+      // the right: the mound, the seat, the pot
+      sblob(372, -110, 104, 96, '#2a2a1c', 0.6); lell(372, -110, 82, 72, '#4a4a32');
+      for (let i = 0; i < 18; i++) { const a = rnd() * TAU, d = 20 + rnd() * 56; big(372 + Math.cos(a) * d, -110 + Math.sin(a) * d * 0.86, 2.0, function () { rnd() < 0.3 ? skull(0, 0, 1.1) : bone(0, 0); }); }
+      big(372, -118, 1.6, function () { at(0, 0, 0, function () { cast(10, 0.5, function () { c.rect(-22, -24, 44, 48); }, 2.4); box(-22, -24, 18, 48, '#6a6a5a'); box(-6, -22, 26, 44, '#7a7a68'); box(-22, -30, 44, 10, '#5a5a4a'); skull(-14, -26, 1.2); skull(12, -26, 1.2); }); });
+      big(318, 38, 2.0, function () { firepit(0, 0, 0.7); cauldron(0, 0, 11, '#6a7a3a'); }); A.push({ k: 'smoke', x: 318, y: 38, o: 1, col: '150,170,110' });
+      for (const p of [[290, -230], [448, -40], [296, 120]]) big(p[0], p[1], 2.2, function () { line([[0, -4], [0, 7]], '#3a2a1c', 2.6); skull(0, -6, 1.1); });
+      big(420, 70, 2.2, function () { barrel(0, 0, 6, '#4a4a30'); sack(-11, 6, '#7a7a5a'); });
+      bigLog(330, 176, 0.5, 46, 10); big(440, -200, 2.0, function () { wagon(0, 0, 1.2, '#5a4630', null, 1); });
+      at(300, -60, 0.3, function () { cast(6, 0.4, function () { c.rect(-30, -6, 60, 12); }, 2); box(-30, -4, 40, 8, '#5a4028'); disc(18, 0, 10, '#4a3420'); for (let j = 0; j < 4; j++) disc(12 + j * 4, -6 + (j % 2) * 12, 2.4, '#9a9a9a', 0); });
+      folkAt(-300, -60, -0.4, { cloth: '#4a5a3a', trim: '#8a9a6a', armor: 'leather', head: 'hood', weapon: 'spear' }, 21, 6);
+    },
+    // the Opened Barrow: the Barrow King's mound, its kerb of stones, the way in broken open and his grave goods dragged out
+    // onto the grass; on the left a ring of standing stones round a cairn, candles, the old graves
+    barrow: function (Y) {
+      court(sh(Y, -0.06));
+      yards(Y);
+      sblob(378, -40, 120, 210, '#1a1a1e', 0.55); lell(378, -40, 92, 180, '#56624a'); lell(386, -50, 70, 150, '#62704f', 0, 0);
+      for (let i = 0; i < 26; i++) { const a = i * TAU / 26; stone(378 + Math.cos(a) * 96, -40 + Math.sin(a) * 186, 9 + rnd() * 4, '#8a8a90'); }
+      at(330, -40, 0, function () { box(-60, -14, 76, 28, '#0c0a0c', 0); box(-60, -20, 12, 40, '#6a6a70'); });
+      slab(282, -84, 40, 18, 0.5, '#7a7a80', 1); slab(296, 14, 44, 20, -0.4, '#7a7a80');
+      A.push({ k: 'glow', x: 300, y: -40, r: 50, col: '#9ac8e0', a: 0.1, rate: 0.7 });
+      big(304, 70, 2.2, function () { shield(0, 0, 8, '#4a3a2a', '#8a7a4a'); }); big(296, -150, 2.4, function () { chest(0, 0, 0.6, 1); });
+      for (const p of [[318, 120, '#8a6a3a'], [290, 160, '#5a6a4a'], [330, 176, '#8a6a3a']]) big(p[0], p[1], 2.0, function () { urn(0, 0, 5, p[2]); });
+      bigSword(326, -196, 2.6); coins(300, 110, 24, 40, 18);
+      for (let i = 0; i < 4; i++) big(300 + rnd() * 40, 220 + rnd() * 30, 2.1, function () { skull(0, 0, 1); });
+      A.push({ k: 'wisp', x: 360, y: -60 });
+      // the left
+      for (let i = 0; i < 9; i++) { const a = i * TAU / 9; menhir(-360 + Math.cos(a) * 86, -80 + Math.sin(a) * 110, 18, a + 1.57); }
+      big(-360, -80, 1.8, function () { for (let j = 0; j < 9; j++) stone((rnd() - 0.5) * 22, (rnd() - 0.5) * 20, 6 + rnd() * 4, '#7a7a80'); });
+      for (const p of [[-392, -112], [-330, -50], [-330, -116], [-392, -48]]) big(p[0], p[1], 2.0, function () { drop(0, 0, 3, 3, 2, 0.4); disc(0, 0, 2.6, '#e8e0c8'); }), A.push({ k: 'lamp', x: p[0], y: p[1], col: '#ffd890', small: 1 });
+      for (let i = 0; i < 5; i++) big(-430 + (i % 3) * 56, 120 + Math.floor(i / 3) * 70 + rnd() * 10, 2.0, function () { at(0, 0, (rnd() - 0.5) * 0.3, function () { cast(5, 0.4, function () { c.rect(-8, -3, 16, 6); }, 2); box(-8, -3, 16, 6, '#7a7a80'); }); });
+      A.push({ k: 'wisp', x: -380, y: 160 });
+      folkAt(-300, 60, 2.8, { cloth: '#4a4a52', trim: '#a8a8b0', armor: 'robe', head: 'hood', weapon: 'fist' }, 21, 5);
+    },
+    // the Sealed Pit: the Pit Lord's hole in the world, capped again with slabs and chained down, fire still in its cracks;
+    // on the left the anchors the chains run to, the ash and the black glass
+    ashen: function (Y) {
+      court(sh(Y, -0.06));
+      yards(Y);
+      sblob(368, -86, 120, 114, '#ff5a10', 0.22); disc(368, -86, 88, '#2a201e');
+      for (let i = 0; i < 14; i++) { const a = i * TAU / 14; stone(368 + Math.cos(a) * 92, -86 + Math.sin(a) * 92, 12 + rnd() * 5, '#3a302e'); }
+      slab(340, -118, 60, 50, 0.12, '#4a403c', '#ff7a20'); slab(400, -116, 54, 52, -0.08, '#4a403c', 1); slab(342, -56, 56, 50, -0.1, '#463c38', 1); slab(398, -52, 56, 54, 0.14, '#4a403c', '#ff7a20');
+      lavaLine([[368, -160], [370, -86], [366, -10]], 3); lavaLine([[300, -86], [368, -88], [440, -80]], 3);
+      A.push({ k: 'glow', x: 368, y: -86, r: 120, col: '#ff6a20', a: 0.18, rate: 1.3 }); A.push({ k: 'smoke', x: 370, y: -90, o: 1, dark: 1 }); A.push({ k: 'spark', x: 368, y: -86 });
+      for (const a of [[290, -200], [450, -190], [290, 30], [452, 26]]) { chainLine([a[0], a[1]], [368 + (a[0] - 368) * 0.3, -86 + (a[1] + 86) * 0.3]); disc(a[0], a[1], 7, '#2a2626'); }
+      for (let i = 0; i < 3; i++) big(310 + i * 60, 132 + (i % 2) * 30, 2.1, function () { brazier(0, 0, '#ff6a20'); });
+      for (let i = 0; i < 5; i++) big(300 + rnd() * 150, 190 + rnd() * 60, 2.1, function () { i % 2 ? skull(0, 0, 1) : bone(0, 0); });
+      // the left
+      for (const p of [[-300, -180], [-420, -120], [-330, 60]]) { big(p[0], p[1], 2.2, function () { disc(0, 0, 9, '#3a3432'); ring(0, 0, 6, '#6a6266', 2); }); chainLine([p[0], p[1]], [p[0] + 50, p[1] + 40]); }
+      for (const p of [[-420, -40, 44], [-300, 120, 36], [-430, 210, 40], [-360, -230, 30]]) crystal(p[0], p[1], p[2], '#241e2a', 5);
+      big(-290, -60, 2.1, function () { brazier(0, 0, '#ff6a20'); }); big(-440, 100, 2.1, function () { brazier(0, 0, '#ff6a20'); });
+      lavaLine([[-458, 40], [-400, 70], [-360, 120], [-300, 140], [-262, 190]], 2.4);
+      for (let i = 0; i < 5; i++) { const ax = -440 + rnd() * 170, ay = -240 + rnd() * 480; sblob(ax, ay, 30, 20, '#8a8480', 0.6, rnd() * 3); lell(ax, ay, 12, 8, '#7a7470', rnd() * 3, 0); }
+      folkAt(-380, -20, 0.4, { cloth: '#3a2a2a', trim: '#c8602e', armor: 'mail', head: 'kettle', weapon: 'spear' }, 22, 4);
+    },
+    // the Titan's Shell: what the Hollow Titan left, its great husk split open on the right, the void still glowing in it;
+    // on the left plates shed from it, and pools of the dark it was full of
+    blight: function (Y) {
+      court(sh(Y, -0.06));
+      yards(Y);
+      const cx = 368, cy = -74;
+      sblob(cx, cy, 120, 200, '#0a0810', 0.6);
+      at(cx, cy, 0.08, function () {
+        cast(30, 0.5, function () { c.ellipse(0, 0, 86, 176, 0, 0, TAU); }, 5);
+        for (let i = 0; i < 9; i++) { const yy = -160 + i * 40, w = 86 * Math.sqrt(1 - Math.pow(yy / 180, 2)); lell(0, yy, w, 30, sh('#4a3a62', (i % 2) * 0.06), 0); line([[-w * 0.9, yy + 18], [w * 0.9, yy + 18]], 'rgba(12,8,20,0.5)', 2.4); }
+        c.fillStyle = '#120a1e'; c.beginPath(); c.moveTo(-30, -150); c.lineTo(12, -80); c.lineTo(-14, -10); c.lineTo(20, 60); c.lineTo(-6, 150); c.lineTo(-40, 70); c.lineTo(-18, -10); c.lineTo(-48, -86); c.closePath(); c.fill();
+        c.fillStyle = '#8a4ae0'; c.globalAlpha = 0.5; c.beginPath(); c.moveTo(-26, -120); c.lineTo(4, -80); c.lineTo(-16, -10); c.lineTo(10, 60); c.lineTo(-8, 120); c.lineTo(-30, 66); c.lineTo(-24, -10); c.lineTo(-40, -84); c.closePath(); c.fill(); c.globalAlpha = 1;
+        for (let i = 0; i < 8; i++) { const yy = -150 + i * 42; for (const s of [-1, 1]) disc(s * (50 + rnd() * 20), yy, 5, '#6a5a8a'); }
+      });
+      A.push({ k: 'glow', x: cx - 16, y: cy, r: 120, col: '#9a5af0', a: 0.16, rate: 0.8 }); A.push({ k: 'smoke', x: cx - 14, y: cy - 40, o: 1, col: '150,100,220' });
+      for (let i = 0; i < 4; i++) big(300 + rnd() * 140, 160 + rnd() * 80, 2.0, function () { crystal(0, 0, 12, '#9a6ae0', 4); });
+      // the left
+      for (const p of [[-380, -170, 0.6], [-310, 20, -0.4], [-420, 150, 1.8]]) at(p[0], p[1], p[2], function () { cast(10, 0.44, function () { c.ellipse(0, 0, 40, 22, 0, 0, TAU); }, 3); lell(0, 0, 40, 22, '#4a3a62'); line([[-30, 8], [30, 8]], 'rgba(12,8,20,0.5)', 2); for (const s of [-1, 1]) disc(s * 22, -4, 4, '#6a5a8a'); });
+      for (const p of [[-410, -50, 46, 30], [-320, 190, 40, 28]]) { sblob(p[0], p[1], p[2] * 1.5, p[3] * 1.5, '#6a2ad0', 0.3); lell(p[0], p[1], p[2], p[3], '#140a24', 0, '#2a1a40'); A.push({ k: 'glow', x: p[0], y: p[1], r: p[2] * 1.4, col: '#8a4ae0', a: 0.14, rate: 1.1 }); A.push({ k: 'bubble', x: p[0], y: p[1], r: p[2] * 0.6, col: '#c8a0ff' }); }
+      crystal(-300, -120, 34, '#7a5ac8', 5); crystal(-440, 60, 28, '#7a5ac8', 4); crystal(-360, 250, 24, '#7a5ac8', 4);
+      folkAt(-300, -230, 0.8, { cloth: '#3a2a4a', trim: '#a88ae0', armor: 'robe', head: 'hood', weapon: 'fist' }, 21, 7);
+    },
+    // the Withered Ring: the Spore Tyrant's ring of toadstools, every one of them dead now and grey, the ground inside burnt
+    // bare; on the left the wood's own toadstools, glowing again, a rotten log and a forager's basket
+    sporewood: function (Y) {
+      court(sh(Y, -0.06));
+      yards(Y);
+      sblob(364, -60, 110, 150, '#1a1418', 0.5); lell(364, -60, 80, 120, '#3a3236', 0, 0);
+      for (let i = 0; i < 11; i++) { const a = i * TAU / 11 + rnd() * 0.2; shroom(364 + Math.cos(a) * 84, -60 + Math.sin(a) * 136, 16 + rnd() * 10, '#8a8278', true); }
+      shroom(368, -60, 40, '#7a7068', true);
+      for (let i = 0; i < 60; i++) { const a = rnd() * TAU, d = Math.sqrt(rnd()); c.fillStyle = 'rgba(210,200,180,0.35)'; c.beginPath(); c.arc(364 + Math.cos(a) * d * 110, -60 + Math.sin(a) * d * 160, 1 + rnd() * 1.6, 0, TAU); c.fill(); }
+      for (let i = 0; i < 4; i++) big(300 + rnd() * 140, 140 + rnd() * 100, 2.1, function () { rnd() < 0.5 ? skull(0, 0, 1) : bone(0, 0); });
+      // the left
+      bigLog(-370, -150, 0.3, 64, 13);
+      for (const p of [[-420, -200, 14], [-320, -110, 12], [-430, -110, 10]]) shroom(p[0], p[1], p[2], '#c84aa0');
+      for (const p of [[-330, 30, 22, '#5ac8b8'], [-420, 60, 26, '#a05ad8'], [-360, 110, 16, '#5ac8b8'], [-300, 200, 20, '#e86aa0'], [-430, 200, 18, '#a05ad8']]) { shroom(p[0], p[1], p[2], p[3]); A.push({ k: 'glow', x: p[0], y: p[1], r: p[2] * 2, col: p[3], a: 0.14, rate: 0.9 }); }
+      big(-300, -40, 2.2, function () { sack(0, 0, '#a89878'); }); folkAt(-290, 120, 2.8, { cloth: '#5a4a3a', trim: '#c8b890', armor: 'tunic', head: 'hood', weapon: 'fist' }, 21, 3);
+      A.push({ k: 'wisp', x: -380, y: 40 });
+    },
+    // the Khan's Camp: the Steppe Khan's great tent of white felt, his horse-tail standards and his carpets on the right;
+    // on the left his riders' tents, their horse lines and a cookfire
+    steppe: function (Y) {
+      court(sh(Y, -0.06));
+      yards(Y);
+      big(366, -120, 1.5, function () { tent(0, 0, 60, '#ece4cc', '#d8ccb0', 14); }); disc(366, -120, 12, '#c8a040');
+      for (const p of [[290, -230], [290, -20]]) { disc(p[0], p[1], 3, '#4a3a28'); big(p[0], p[1], 3, function () { for (let j = 0; j < 7; j++) line([[0, 0], [Math.cos(j * 0.9) * 9, 5 + Math.sin(j * 0.9) * 4]], j % 2 ? '#2a2420' : '#4a3a2a', 1.4); disc(0, 0, 2, '#c8a040'); }); flag(p[0], p[1], '#a8261e', 30); }
+      big(330, 40, 2.0, function () { rug(0, 0, 48, 30, 0.1, '#8a2e2a', '#e8c060'); }); big(410, 52, 2.0, function () { rug(0, 0, 44, 28, -0.1, '#2e4a6a', '#e8c060'); });
+      big(372, 120, 2.4, function () { chest(0, 0, 0.1, 1); });
+      folkAt(300, 100, Math.PI, { cloth: '#7a3a2a', trim: '#e8c060', armor: 'leather', head: 'hood', weapon: 'spear' }, 22, 5);
+      big(340, 210, 2.0, function () { horse(0, 0, -0.1, '#8a6a40'); }); big(420, 236, 2.0, function () { horse(0, 0, 0.2, '#e8e0d0'); });
+      // the left
+      big(-404, -176, 1.25, function () { tent(0, 0, 50, '#c8bc9c', '#b8ac8c', 12); }); big(-320, -96, 1.1, function () { tent(0, 0, 46, '#d0c4a4', '#c0b494', 12); });
+      bigFire(-372, 30, 18); big(-372, 30, 1.6, function () { cauldron(0, 0, 8, '#8a6a3a'); });
+      bigLog(-372, -12, 0.05, 26, 7);
+      line([[-450, 130], [-300, 130]], '#4a3a28', 2.4); disc(-450, 130, 3.4, '#3a2a1c'); disc(-300, 130, 3.4, '#3a2a1c');
+      for (let i = 0; i < 3; i++) big(-430 + i * 56, 160, 1.9, function () { horse(0, 0, -1.57 + (rnd() - 0.5) * 0.4, ['#6a4a30', '#2e2a26', '#a88a5a'][i]); });
+      big(-310, 240, 2.2, function () { hay(0, 0, 0.3); }); big(-430, 240, 2.2, function () { sack(0, 0); sack(10, 5, '#c8b88a'); });
+      folkAt(-310, 40, 2.8, { cloth: '#5a4a3a', trim: '#c8a060', armor: 'leather', head: 'hood', weapon: 'fist' }, 21, 8);
+    },
+    // the Magister's Foundry: the Iron Magister's furnace, still hot, his crucible and his moulds on the right; on the left the
+    // pieces of the iron men he was making, wheels and plates, the coal heap and the quenching trough
+    ruins: function (Y) {
+      court(sh(Y, -0.1));
+      for (let i = 0; i < 8; i++) sblob((rnd() - 0.5) * 460, (rnd() - 0.5) * 420, 30 + rnd() * 30, 20 + rnd() * 16, '#141210', 0.18, rnd() * 3);
+      yards(Y);
+      tower(380, -150, 52, '#6a5e54'); disc(380, -150, 26, '#1a0e08'); sblob(380, -150, 24, 24, '#ff7a20', 0.8);
+      A.push({ k: 'glow', x: 380, y: -150, r: 90, col: '#ff7a20', a: 0.2, rate: 1.6 }); A.push({ k: 'smoke', x: 380, y: -150, o: 1, dark: 1 }); A.push({ k: 'spark', x: 380, y: -150 });
+      big(312, -70, 2.0, function () { disc(0, 0, 10, '#3a3432'); disc(0, 0, 7, '#ffb040', 0); }); A.push({ k: 'glow', x: 312, y: -70, r: 30, col: '#ffb040', a: 0.25, rate: 2 });
+      for (let i = 0; i < 4; i++) at(340 + i * 30, 10, 0, function () { box(-10, -18, 20, 36, '#3a3634'); box(-6, -14, 12, 28, i < 2 ? '#ff9a30' : '#5a524e', 0); });
+      A.push({ k: 'glow', x: 355, y: 10, r: 36, col: '#ff8a20', a: 0.16, rate: 1.4 });
+      big(330, 110, 2.2, function () { anvil(0, 0, 0.2); }); big(410, 110, 2.2, function () { anvil(0, 0, -0.4); });
+      big(380, 200, 2.0, function () { for (let r = 0; r < 3; r++) for (let j = 0; j < 4 - r; j++) box(-16 + j * 9 + r * 4.5, -4 - r * 3, 8, 5, '#8a8e96'); });
+      folkAt(300, 170, Math.PI, { cloth: '#3a3632', trim: '#c8a060', armor: 'leather', head: 'bald', weapon: 'fist' }, 22, 6);
+      // the left
+      gear(-380, -170, 42, '#6a6e76'); gear(-310, -110, 24, '#7a6a5a');
+      for (const p of [[-420, -40, 0.5], [-330, 20, -0.3]]) at(p[0], p[1], p[2], function () { cast(6, 0.44, function () { c.rect(-28, -18, 56, 36); }, 2.4); box(-28, -18, 56, 36, '#5a5e66'); for (const s of [-1, 1]) for (const t of [-1, 1]) disc(s * 22, t * 12, 2.4, '#3a3c40', 0); });
+      big(-400, 60, 1.8, function () { lell(0, 0, 12, 10, '#5a5e66'); disc(-4, -2, 2.2, '#ff7a20', 0); disc(4, -2, 2.2, '#ff7a20', 0); });
+      sblob(-360, 150, 56, 40, '#141210', 0.9); for (let i = 0; i < 40; i++) disc(-360 + (rnd() - 0.5) * 80, 150 + (rnd() - 0.5) * 52, 2 + rnd() * 2.6, '#1e1c1a', 0);
+      big(-310, 236, 1.8, function () { box(-30, -10, 60, 20, '#5a4630'); box(-26, -6, 52, 12, '#3a5a6a', 0); }); A.push({ k: 'ripple', x: -310, y: 236, r: 20 });
+      chainLine([-450, -260], [-430, -100]);
+    },
+    // the Tomb Gate: the Buried King's gate, two pylons and the stair between them going down into the dark, his coffin
+    // dragged up into the sun and broken open, the jars of his court about it; on the left the diggers' tents and obelisks
+    dunes: function (Y) {
+      court(sh(Y, -0.04));
+      yards(Y);
+      at(392, -120, 0, function () { cast(4, 0.4, function () { c.rect(-60, -60, 120, 120); }, 3); c.fillStyle = '#0a0806'; c.fillRect(-60, -46, 112, 92); for (let i = 0; i < 6; i++) { c.fillStyle = sh('#c8a870', -0.12 * i - 0.1); c.fillRect(-60 + i * 12, -46, 12, 92); } });
+      for (const sy of [-1, 1]) at(352, -120 + sy * 74, 0, function () { cast(30, 0.5, function () { c.rect(-34, -22, 68, 44); }, 4); box(-34, -22, 68, 44, '#c8a870'); box(-28, -16, 56, 32, '#d8b880', 0); for (let r = 0; r < 4; r++) for (let j = 0; j < 5; j++) { c.fillStyle = 'rgba(80,50,20,0.5)'; c.fillRect(-22 + j * 10, -11 + r * 7, 5, 3); } });
+      big(296, -120, 1.8, function () { for (const s of [-1, 1]) { lell(0, s * 20, 9, 7, '#c8a870'); lell(4, s * 20, 5, 5, '#b89860'); } });
+      at(330, 40, 0.3, function () { cast(8, 0.44, function () { c.rect(-42, -16, 84, 32); }, 2.4); box(-42, -16, 84, 32, '#a89060'); box(-34, -10, 68, 20, '#140e08', 0); });
+      at(346, 84, -0.5, function () { cast(6, 0.44, function () { c.rect(-42, -16, 84, 32); }, 2.4); box(-42, -16, 84, 32, '#c8a040'); lell(-26, 0, 9, 11, '#e8c060'); box(-16, -8, 50, 16, '#3a6a8a', 0); });
+      for (let i = 0; i < 6; i++) big(400 + (rnd() - 0.5) * 80, 40 + rnd() * 160, 2.1, function () { urn(0, 0, 5, rnd() < 0.5 ? '#a8683a' : '#c8a870'); });
+      coins(380, 150, 40, 30, 20); A.push({ k: 'glint', x: 380, y: 150 });
+      for (let i = 0; i < 6; i++) sblob(300 + rnd() * 150, -250 + rnd() * 500, 40, 18, '#e8d098', 0.7, rnd() * 3);
+      // the left
+      for (const p of [[-420, -190], [-300, -190]]) at(p[0], p[1], 0, function () { cast(60, 0.46, function () { c.rect(-17, -17, 34, 34); }, 3); box(-17, -17, 34, 34, '#c8a870'); poly([[-17, -17], [0, 0], [17, -17]], '#dcc088', 0); poly([[-17, -17], [0, 0], [-17, 17]], '#d8b880', 0); disc(0, 0, 3, '#c8a040', 0); });
+      big(-372, -60, 1.0, function () { atent(0, 0, 112, 66, 0.04, '#e8dcc0'); }); big(-372, 90, 1.0, function () { atent(0, 0, 100, 60, -0.06, '#d8c8a8'); });
+      big(-300, 200, 2.1, function () { for (let j = 0; j < 3; j++) { disc(j * 9, (j % 2) * 7, 5, '#8a6a3a'); disc(j * 9, (j % 2) * 7, 3, '#c8a060', 0); } });
+      big(-430, 220, 2.1, function () { line([[-8, -8], [10, 8]], '#5a4630', 2.2); poly([[8, 6], [14, 6], [14, 12], [8, 12]], '#8a8e96'); });
+      folkAt(-300, 20, 2.8, { cloth: '#e8dcc0', trim: '#a87a4a', armor: 'robe', head: 'hood', weapon: 'fist' }, 21, 5);
+      folkAt(-430, 10, 0.4, { cloth: '#c8b08a', trim: '#7a5a3a', armor: 'tunic', head: 'bald', weapon: 'fist' }, 20, 9);
+      for (let i = 0; i < 5; i++) sblob(-440 + rnd() * 180, -250 + rnd() * 500, 40, 18, '#e8d098', 0.6, rnd() * 3);
+    },
+    // the Stormspire: the Storm Tyrant's tower, its iron rod still sparking, the ground about it burnt into a star and the
+    // circle he called the storm down in; on the left cairns, split boulders and prayer flags torn by the wind
+    peaks: function (Y) {
+      court(sh(Y, -0.06));
+      yards(Y);
+      scorch(370, -110, 96);
+      ring(370, -110, 88, 'rgba(120,200,255,0.4)', 2.4); ring(370, -110, 76, 'rgba(120,200,255,0.25)', 1.2);
+      for (let i = 0; i < 8; i++) { const a = i * TAU / 8; big(370 + Math.cos(a) * 82, -110 + Math.sin(a) * 82, 1.8, function () { disc(0, 0, 3, '#9ad8ff', 0); }); }
+      tower(370, -110, 44, '#5a5e6c', '#4a6a7a'); disc(370, -110, 6, '#c87a3a', '#3a2a1a');
+      A.push({ k: 'beam', x: 370, y: -110, r: 90, col: '140,200,255', o: 1 }); A.push({ k: 'spark', x: 370, y: -110 }); A.push({ k: 'rune', x: 370, y: -110, r: 92, col: '140,200,255' });
+      for (const p of [[300, 40, 30], [430, 70, 38], [350, 140, 26]]) { stone(p[0] - 6, p[1], p[2] * 0.7, B.rock); stone(p[0] + p[2] * 0.6, p[1] + 4, p[2] * 0.6, B.rock); line([[p[0] + p[2] * 0.1, p[1] - p[2] * 0.6], [p[0] + p[2] * 0.2, p[1] + p[2] * 0.6]], '#1a1a20', 3); }
+      for (let i = 0; i < 3; i++) big(310 + i * 60, 230 - (i % 2) * 20, 2.1, function () { line([[-10, 0], [12, -3]], '#3a3c44', 2.4); disc(12, -3, 2, '#c87a3a', 0); });
+      // the left
+      for (const p of [[-420, -180], [-310, -60], [-410, 160]]) big(p[0], p[1], 1.8, function () { for (let j = 0; j < 7; j++) stone((rnd() - 0.5) * 18, (rnd() - 0.5) * 16, 5 + rnd() * 4, '#8a8e9a'); stone(0, 0, 7, '#9a9eaa'); });
+      A.push({ k: 'pennants', x1: -420, y1: -180, x2: -310, y2: -60, pray: 1, o: 1 }); A.push({ k: 'pennants', x1: -310, y1: -60, x2: -410, y2: 160, pray: 1, o: 1 });
+      for (const p of [[-330, 120, 40], [-440, 40, 30], [-300, 240, 28]]) { stone(p[0], p[1], p[2], B.rock); line([[p[0] - p[2] * 0.6, p[1] - p[2] * 0.3], [p[0], p[1]], [p[0] + p[2] * 0.4, p[1] + p[2] * 0.6]], '#18181e', 2.6); }
+      folkAt(-360, -130, 0.9, { cloth: '#4a5a6a', trim: '#a8c8e0', armor: 'robe', head: 'hood', weapon: 'fist' }, 21, 6);
+    },
+    // the Shattered Court: the Glass Queen's hall of crystal, its pillars broken, her throne split on its dais, glass all over
+    // the floor; on the left her mirror pool, cracked, and the glass trees of her garden
+    garden: function (Y) {
+      court('#6e8e90', 'pave');
+      shards(0, 0, 250, 220, 50, '#c8f0f4');
+      yards(Y);
+      at(380, -120, 0, function () { cast(10, 0.44, function () { c.rect(-50, -50, 100, 100); }, 3); box(-50, -50, 100, 100, '#c8e0e4'); box(-36, -36, 72, 72, '#b0d0d6', 0); });
+      big(380, -120, 2.0, function () { box(-12, -14, 24, 28, '#8ad8e8'); box(-16, -18, 8, 36, '#6ac0d8'); line([[-4, -14], [4, 0], [-2, 14]], '#e8ffff', 1.4); });
+      A.push({ k: 'glow', x: 380, y: -120, r: 80, col: '#a0f0ff', a: 0.12, rate: 0.7 });
+      for (let i = 0; i < 4; i++) { const yy = -210 + i * 90; pillar(302, yy, 12, '#d8f0f4'); if (i % 2) shards(320, yy + 10, 30, 20, 10, '#d8f8ff'); }
+      crystal(440, 40, 30, '#7ad0e0', 5); crystal(318, 30, 22, '#7ad0e0', 4);
+      shards(370, 160, 70, 60, 40, '#c8f0f4'); A.push({ k: 'glint', x: 370, y: 160 }); A.push({ k: 'glint', x: 330, y: -120 });
+      // the left
+      big(-372, -100, 1.3, function () { cast(4, 0.4, function () { c.moveTo(70, 0); c.arc(0, 0, 70, 0, TAU); }, 2.4); disc(0, 0, 70, '#c8e0e4'); disc(0, 0, 58, '#3a7a8a', 0); disc(-10, -10, 34, '#5aa0b0', 0); line([[-50, -20], [0, 4], [44, 30]], '#e8ffff', 1.6); line([[0, 4], [12, -50]], '#e8ffff', 1.2); A.push({ k: 'ripple', x: 0, y: 0, r: 46 }); });
+      for (const p of [[-420, 110, 40], [-310, 70, 30], [-380, 220, 34]]) { crystal(p[0], p[1], p[2], '#5ab8c8', 6); A.push({ k: 'glow', x: p[0], y: p[1] - p[2] * 0.4, r: p[2] * 1.4, col: '#a0f0ff', a: 0.1, rate: 1 }); }
+      shards(-370, 160, 80, 100, 30, '#c8f0f4');
+      folkAt(-300, -230, 1.4, { cloth: '#d8e8ec', trim: '#6ac0d8', armor: 'robe', head: 'hood', weapon: 'fist' }, 21, 4);
+    },
+  };
+
   // paint the unmoving part of a site into c (origin at the site's centre); returns the list of things that move
   function paint(ctx, type, biome) {
     c = ctx; B = biome; SNOW = (biome.kin || biome.id) === 'frostpeak';
     let seed = 977; for (let i = 0; i < type.length; i++) seed = (seed * 31 + type.charCodeAt(i)) >>> 0;
-    const Y = (biome.kin || biome.id) === 'frostpeak' ? '#c4ced6' : sh(biome.road, -0.05), build = BIGB[type] || BUILD[type] || BUILD.event, m = musterAt(type);
+    const Y = (biome.kin || biome.id) === 'frostpeak' ? '#c4ced6' : sh(biome.road, -0.05), build = (type === 'sanctuary' && LORD[biome.id]) || BIGB[type] || BUILD[type] || BUILD.event, m = musterAt(type);
     const run = function () { rs = seed; A = []; begin(); build(Y); finish(); return A; };
     if (!m) { const all = run(); c = null; A = null; return all; }
     const split = MG[type], out = [];
@@ -24727,7 +25201,7 @@ drum() { /* the drum is part of the music now */ },
     }
   }
 
-  G.Sites = { PADX: 170, musterAt: musterAt, paint: paint, anim: anim, HALF: HALF, OFF: OFF, TYPES: Object.keys(BIGB).concat(Object.keys(BUILD)) };
+  G.Sites = { LORD: Object.keys(LORD), PADX: 170, musterAt: musterAt, paint: paint, anim: anim, HALF: HALF, OFF: OFF, TYPES: Object.keys(BIGB).concat(Object.keys(BUILD)) };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -28615,7 +29089,7 @@ drum() { /* the drum is part of the music now */ },
     });
   };
   // A squad place won from a lord (user, 2026-12-19, in place of the relic that was offered): a soldier's mark comes up
-  // large over the field in time with the sanctuary's three bells (audio.js s_sanctuary: 0s, 0.4s, 0.8s): its body on
+  // large over the field in time with the three beats of the lord's ground on arrival (audio.js s_lord_*: 0s, 0.4s, 0.8s): its body on
   // the first, its head on the second, and on the third it flies to the squad count, which only then shows the new place.
   P.placeFx = function (n) {
     const self = this, cv = this.el.cv, b = cv && cv.getBoundingClientRect();
@@ -28698,7 +29172,7 @@ drum() { /* the drum is part of the music now */ },
     if (!g.panels.length && !g.roads) { g.closePanel(); return; }
     if (this.stopLeg !== g.run.legsDone) {            // the sound of the place, once, as the column rolls up
       this.stopLeg = g.run.legsDone; this.stopAnnounce = true;
-      const site = g.siteOf && g.leg ? g.siteOf(g.leg) : null, sting = site ? 's_' + site.type : null;
+      const site = g.siteOf && g.leg ? g.siteOf(g.leg) : null, lord = site && site.type === 'sanctuary' && site.biome ? 's_lord_' + site.biome.id : null, sting = lord && A.SOUNDS[lord] ? lord : site ? 's_' + site.type : null;
       A.play(sting && A.SOUNDS[sting] ? sting : 'arrive', 0.6);
     }
     this.stopSel = null;
