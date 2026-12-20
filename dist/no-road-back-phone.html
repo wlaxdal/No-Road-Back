@@ -23806,6 +23806,42 @@ drum() { /* the drum is part of the music now */ },
   }
 
   // ---------------- the ground of a stop ----------------
+  // A yard's edge is ragged and worn, never a box, and a trodden path or two leads off it into the wild (user,
+  // 2026-12-20). All of this draws its own numbers (hz), not rnd(): what stands in a stop is placed as it always was.
+  function hz(i) { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+  function ragged(cx, cy, hx, hy, grow, sd) {      // a rounded box with a wandering edge, grown outwards by grow
+    const p = [hz(sd) * 6, hz(sd + 1) * 6, hz(sd + 2) * 6];
+    c.beginPath();
+    for (let i = 0; i <= 96; i++) {
+      const a = i / 96 * TAU, ca = Math.cos(a), sa = Math.sin(a);
+      const n = Math.sin(a * 2 + p[0]) * 9 + Math.sin(a * 5 + p[1]) * 7 + Math.sin(a * 11 + p[2]) * 4 + Math.sin(a * 23 + p[0] * 2) * 2, g = grow + n;
+      const x = cx + (hx + g) * Math.sign(ca) * Math.pow(Math.abs(ca), 0.48), y = cy + (hy + g) * Math.sign(sa) * Math.pow(Math.abs(sa), 0.48);
+      if (i) c.lineTo(x, y); else c.moveTo(x, y);
+    }
+    c.closePath();
+  }
+  function paths(col, s, ya, yb, sd) {             // trodden paths from a yard's outer edge off into the wild
+    const n = 1 + (hz(sd) < 0.5 ? 1 : 0), x0 = s * 452;
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    for (let j = 0; j < n; j++) {
+      const py = ya + 60 + hz(sd + j * 7 + 1) * (yb - ya - 120), bend = (hz(sd + j * 7 + 2) - 0.5) * 120, len = 120 + hz(sd + j * 7 + 3) * 50;
+      const tr = function () { c.beginPath(); c.moveTo(x0, py); c.quadraticCurveTo(x0 + s * len * 0.5, py + bend * 0.3, x0 + s * len, py + bend); };
+      c.globalAlpha = 0.35; c.strokeStyle = col; c.lineWidth = 30; tr(); c.stroke();
+      c.globalAlpha = 0.7; c.lineWidth = 18; tr(); c.stroke();
+      c.globalAlpha = 0.25; c.strokeStyle = sh(col, 0.12); c.lineWidth = 7; tr(); c.stroke();
+      c.globalAlpha = 1;
+    }
+    c.lineCap = 'butt'; c.lineJoin = 'miter';
+  }
+  // a paved court's two ends, where the road runs on: stones gone, earth and grass between them
+  function courtEnds(y0, y1) {
+    const col = sh(B.road, -0.03), D = B.deco || [B.ground, B.ground, B.ground];
+    for (const e of [y0, y1]) for (let i = 0; i < 22; i++) {
+      const q = hz(e * 3 + i * 13), x = -262 + q * 524, y = e + (hz(e + i * 17) - 0.5) * 18;
+      ell(x, y, 10 + hz(i * 29 + e) * 22, 5 + hz(i * 31 + e) * 7, col);
+      if (i % 3 === 0) { c.globalAlpha = 0.6; ell(x + 6, y + (e < 0 ? -4 : 4), 5 + hz(i * 37) * 6, 3, SNOW ? '#f4f9fc' : D[i % D.length]); c.globalAlpha = 1; }
+    }
+  }
   function yards(col, side, y0, y1) {
     if (y0 == null && (!side || side < 0)) YCOL = col;
     if (GROUND && COURT) wear(COURT);
@@ -23817,7 +23853,10 @@ drum() { /* the drum is part of the music now */ },
         const q = rnd(), e = (rnd() * 4) | 0, px = e < 2 ? xa + q * 200 : (e === 2 ? xa : xb), py = e < 2 ? (e ? yb : ya) : ya + q * H;
         sblob(px + (rnd() - 0.5) * 14, py + (rnd() - 0.5) * 14, 16 + rnd() * 16, 12 + rnd() * 14, col, 0.85, rnd() * 3);
       }
-      c.fillStyle = col; rr(xa + 4, ya + 4, 192, H - 8, 14); c.fill();
+      const sd = (s > 0 ? 71 : 13) + ya * 0.37;
+      paths(col, s, ya, yb, sd);
+      c.fillStyle = col; c.globalAlpha = 0.3; ragged(xa + 100, ya + H / 2, 100, H / 2, 10, sd); c.fill(); c.globalAlpha = 0.6; ragged(xa + 100, ya + H / 2, 100, H / 2, 2, sd); c.fill(); c.globalAlpha = 1;
+      ragged(xa + 100, ya + H / 2, 96, H / 2 - 4, -6, sd); c.fill();
       for (let i = 0; i < 36; i++) sblob(xa + rnd() * 200, ya + rnd() * H, 12 + rnd() * 30, 8 + rnd() * 18, sh(col, i % 2 ? 0.09 : -0.1), 0.26, rnd() * 3);
       for (let i = 0; i < 9; i++) sblob(s > 0 ? xa + 16 + rnd() * 20 : xb - 16 - rnd() * 20, ya + (i + rnd()) * H / 9, 20 + rnd() * 10, 34 + rnd() * 14, sh(col, 0.12), 0.3);      // where feet go most
       speck(xa, ya, 200, H, 170);
@@ -23831,7 +23870,7 @@ drum() { /* the drum is part of the music now */ },
   }
   function court(col, kind, y0, y1) {
     y0 = y0 == null ? -232 : y0; y1 = y1 == null ? 232 : y1; COURT = [-264, y0, 528, y1 - y0];
-    if (kind === 'pave') { pave(-264, y0, 528, y1 - y0, col, 24); return; }
+    if (kind === 'pave') { pave(-264, y0, 528, y1 - y0, col, 24); courtEnds(y0, y1); return; }
     const H = y1 - y0;
     for (let x = -264; x <= 264; x += 22) { sblob(x, y0, 22 + rnd() * 10, 12 + rnd() * 12, col, 0.85); sblob(x, y1, 22 + rnd() * 10, 12 + rnd() * 12, col, 0.85); }
     c.fillStyle = col; c.fillRect(-264, y0, 528, H);
@@ -24688,7 +24727,7 @@ drum() { /* the drum is part of the music now */ },
     }
   }
 
-  G.Sites = { musterAt: musterAt, paint: paint, anim: anim, HALF: HALF, OFF: OFF, TYPES: Object.keys(BIGB).concat(Object.keys(BUILD)) };
+  G.Sites = { PADX: 170, musterAt: musterAt, paint: paint, anim: anim, HALF: HALF, OFF: OFF, TYPES: Object.keys(BIGB).concat(Object.keys(BUILD)) };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -26238,8 +26277,9 @@ drum() { /* the drum is part of the music now */ },
       const key = type + ':' + biome.id + ':' + this.q, C = this.siteCache || (this.siteCache = {}), O = this.siteOrder || (this.siteOrder = []);
       let t = C[key]; if (t) return t;
       const q = this.q, S = G.Sites;
-      t = document.createElement('canvas'); t.width = Math.round(CFG.W * q); t.height = Math.round(S.HALF * 2 * q);
-      const c = t.getContext('2d'); c.scale(q, q); c.translate(CFG.W / 2, S.HALF);
+      const PX = S.PADX;      // (a stop's yards and the paths off them reach past the field's sides)
+      t = document.createElement('canvas'); t.width = Math.round((CFG.W + 2 * PX) * q); t.height = Math.round(S.HALF * 2 * q);
+      const c = t.getContext('2d'); c.scale(q, q); c.translate(CFG.W / 2 + PX, S.HALF);
       t.anim = S.paint(c, type, biome);
       C[key] = t; O.push(key); if (O.length > 4) delete C[O.shift()];
       return t;
@@ -26250,7 +26290,7 @@ drum() { /* the drum is part of the music now */ },
         const s = L[i], y = s.wy + this.scroll;
         if (y < this.camY - S.HALF - 40 || y > this.camY + this.viewH + S.HALF + 40) continue;
         const layer = this.siteLayer(s.type, s.biome);
-        if (!over) ctx.drawImage(layer, 0, y - S.HALF, CFG.W, S.HALF * 2);
+        if (!over) ctx.drawImage(layer, -S.PADX, y - S.HALF, CFG.W + 2 * S.PADX, S.HALF * 2);
         S.anim(ctx, layer.anim, CFG.W / 2, y, this.time, over);
         // (no name tag over a stop as it comes into view: only the banner when the column halts there. User, 2026-12-20)
       }

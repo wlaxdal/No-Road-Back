@@ -323,8 +323,9 @@
       const key = type + ':' + biome.id + ':' + this.q, C = this.siteCache || (this.siteCache = {}), O = this.siteOrder || (this.siteOrder = []);
       let t = C[key]; if (t) return t;
       const q = this.q, S = G.Sites;
-      t = document.createElement('canvas'); t.width = Math.round(CFG.W * q); t.height = Math.round(S.HALF * 2 * q);
-      const c = t.getContext('2d'); c.scale(q, q); c.translate(CFG.W / 2, S.HALF);
+      const PX = S.PADX;      // (a stop's yards and the paths off them reach past the field's sides)
+      t = document.createElement('canvas'); t.width = Math.round((CFG.W + 2 * PX) * q); t.height = Math.round(S.HALF * 2 * q);
+      const c = t.getContext('2d'); c.scale(q, q); c.translate(CFG.W / 2 + PX, S.HALF);
       t.anim = S.paint(c, type, biome);
       C[key] = t; O.push(key); if (O.length > 4) delete C[O.shift()];
       return t;
@@ -335,7 +336,7 @@
         const s = L[i], y = s.wy + this.scroll;
         if (y < this.camY - S.HALF - 40 || y > this.camY + this.viewH + S.HALF + 40) continue;
         const layer = this.siteLayer(s.type, s.biome);
-        if (!over) ctx.drawImage(layer, 0, y - S.HALF, CFG.W, S.HALF * 2);
+        if (!over) ctx.drawImage(layer, -S.PADX, y - S.HALF, CFG.W + 2 * S.PADX, S.HALF * 2);
         S.anim(ctx, layer.anim, CFG.W / 2, y, this.time, over);
         // (no name tag over a stop as it comes into view: only the banner when the column halts there. User, 2026-12-20)
       }
