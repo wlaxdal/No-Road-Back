@@ -179,9 +179,9 @@
     onHit: { knock: 120 } });
   def('corsair', { name: 'Corsair', grp: 'flank', u: 2, hp: 100, dmg: 13, cd: 0.9, speed: 96, r: 10, mass: 1, dodge: 0.15, shape: 'dagger', color: '#8a2a3a', prefer: 'back', tags: ['raider'],
     abil: { id: 'backstab', cd: 7, crit: 2.0, flank: 1.5 } });
-  def('tide_witch', { name: 'Tide Witch', grp: 'support', u: 3, hp: 160, dmg: 12, cd: 1.5, range: 220, speed: 56, r: 10, mass: 1, dtype: 'magic', shape: 'staff', color: '#3a9ab8', proj: { kind: 'ice', speed: 440 }, onHit: { slow: [0.2, 1] }, tags: ['raider', 'caster'],
+  def('tide_witch', { name: 'Tide Witch', grp: 'support', u: 3, cm: 1.4, hp: 160, dmg: 12, cd: 1.5, range: 220, speed: 56, r: 10, mass: 1, dtype: 'magic', shape: 'staff', color: '#3a9ab8', proj: { kind: 'ice', speed: 440 }, onHit: { slow: [0.2, 1] }, tags: ['raider', 'caster'],
     abil: { id: 'frost', name: 'Riptide', cd: 9, dmg: 12, aoe: 80, slow: [0.4, 3], range: 250 } });
-  def('wrecker_queen', { name: 'Mara Blacktide, the Wrecker Queen', boss: true, bm: 0.9, hp: 1450, dmg: 26, cd: 1.25, speed: 74, armor: 20, r: 24, mass: 11, shape: 'sword', color: '#1e3a4a', cleave: 40, tags: ['raider', 'large'], immune: ['charm', 'fear'],
+  def('wrecker_queen', { name: 'Mara Blacktide, the Wrecker Queen', boss: true, bm: 1.1, hp: 1450, dmg: 26, cd: 1.25, speed: 74, armor: 20, r: 24, mass: 11, shape: 'sword', color: '#1e3a4a', cleave: 40, tags: ['raider', 'large'], immune: ['charm', 'fear'],
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'dive', name: 'Boarding Leap', cd: 11, mul: 1.3, aoe: 60, stun: 0.4, range: 380, knock: 180 },
       { id: 'callhelp', cd: 15, types: ['wrecker', 'wrecker', 'smuggler', 'mastiff', 'wrecker'], n: 5 },
@@ -189,7 +189,7 @@
 
   // ============ The Sporewood (fungus) - for the Gloomweald ============
   def('sporeling', { name: 'Sporeling', grp: 'swarm', u: 0, hp: 17, dmg: 3, cd: 0.7, speed: 94, r: 6, mass: 0.5, shape: 'beast', color: '#c8a0d8', tags: ['fungus'] });
-  def('myconid', { name: 'Myconid', grp: 'line', u: 0, hp: 82, dmg: 8, cd: 1.1, speed: 70, r: 11, mass: 1.3, shape: 'fist', color: '#b87a9a', regen: 0.015, tags: ['fungus'] });
+  def('myconid', { name: 'Myconid', grp: 'line', u: 0, cm: 0.9, hp: 82, dmg: 11, cd: 1.1, speed: 70, r: 11, mass: 1.3, shape: 'fist', color: '#b87a9a', regen: 0.015, tags: ['fungus'] });
   def('puffcap', { name: 'Puffcap', grp: 'ranged', u: 0, hp: 34, dmg: 5, cd: 1.3, range: 205, speed: 66, r: 8.5, mass: 0.8, shape: 'sling', color: '#d8c86a', proj: { kind: 'thorn', speed: 460 }, onHit: { poison: [2, 3] }, tags: ['fungus'] });
   def('gas_bloat', { name: 'Gas Bloat', grp: 'ranged', u: 1, hp: 56, dmg: 7, cd: 1.9, range: 220, speed: 60, r: 11, mass: 1.2, shape: 'bomb', color: '#9ab84a', proj: { kind: 'acid', speed: 300, lob: true, aoe: 30 }, tags: ['fungus'],
     abil: { id: 'acid', name: 'Spore Burst', cd: 10, aoe: 65, dur: 4, vuln: 1.2, dmg: 8, poison: [3, 4], range: 250 } });
@@ -230,7 +230,7 @@
   def('scrap_walker', { name: 'Scrap Walker', grp: 'swarm', u: 0, hp: 38, dmg: 7, cd: 1.0, speed: 62, armor: 10, r: 9, mass: 1, shape: 'sword', color: '#9a7a5a', tags: ['construct'] });
   def('bolt_thrower', { name: 'Bolt Thrower', grp: 'ranged', u: 0, hp: 32, dmg: 8, cd: 1.9, range: 250, speed: 54, r: 9.5, mass: 1, shape: 'xbow', color: '#7a8a8a', proj: { kind: 'bolt', speed: 640 }, tags: ['construct'] });
   def('rust_legionary', { name: 'Rusted Legionary', grp: 'line', u: 0, hp: 120, dmg: 10, cd: 1.4, speed: 44, armor: 30, r: 11, mass: 1.8, shape: 'shield', color: '#8a5a3a', tags: ['construct'] });
-  def('blade_spinner', { name: 'Blade Spinner', grp: 'flank', u: 1, hp: 84, dmg: 8, cd: 0.6, speed: 102, r: 10, mass: 1, shape: 'dagger', color: '#b8c0c8', cleave: 18, prefer: 'back', tags: ['construct'] });
+  def('blade_spinner', { name: 'Blade Spinner', grp: 'flank', u: 1, cm: 0.7, hp: 115, dmg: 13, cd: 0.6, speed: 102, r: 10, mass: 1, shape: 'dagger', color: '#b8c0c8', cleave: 18, prefer: 'back', tags: ['construct'] });
   def('mad_artificer', { name: 'Mad Artificer', grp: 'support', u: 1, hp: 100, dmg: 10, cd: 1.5, range: 230, speed: 52, r: 10, mass: 1, dtype: 'magic', shape: 'staff', color: '#c8862a', proj: { kind: 'spark', speed: 500 }, tags: ['caster'],
     abil: { id: 'summon', cd: 6, type: 'scrap_walker', n: 2, max: 8, life: 60 } });
   def('arc_spark', { name: 'Arc Spark', grp: 'flank', u: 2, hp: 100, dmg: 15, cd: 1.3, speed: 80, r: 9, mass: 0.6, flying: true, dtype: 'magic', dodge: 0.2, shape: 'wing', color: '#7ad0ff', prefer: 'back', onHit: { stun: [0.15, 0.5] }, tags: ['construct'] });
@@ -271,14 +271,14 @@
   def('spark_sprite', { name: 'Spark Sprite', grp: 'ranged', u: 0, cm: 1.15, hp: 48, dmg: 10, cd: 1.3, range: 200, speed: 92, r: 8, mass: 0.5, flying: true, dtype: 'magic', shape: 'wing', color: '#a8d0ff', proj: { kind: 'spark', speed: 560 }, tags: ['storm'] });
   def('cliff_lynx', { name: 'Cliff Lynx', grp: 'flank', u: 0, cm: 1.1, hp: 112, dmg: 13, cd: 0.75, speed: 120, r: 10, mass: 1, shape: 'beast', color: '#a8a8b8', prefer: 'back', tags: ['beast'],
     abil: { id: 'dive', cd: 9, mul: 1.4, aoe: 24, stun: 0.3, range: 240, knock: 40 } });
-  def('gale_elemental', { name: 'Gale Elemental', grp: 'line', u: 1, cm: 1.2, hp: 180, dmg: 14, cd: 1.1, speed: 74, r: 12, mass: 1.4, dtype: 'magic', dodge: 0.2, shape: 'golem', color: '#b8d8f0', onHit: { knock: 120 }, immune: ['poison'], tags: ['storm'] });
-  def('storm_shaman', { name: 'Storm Shaman', grp: 'support', u: 1, hp: 140, dmg: 15, cd: 1.5, range: 240, speed: 54, r: 10, mass: 1, dtype: 'magic', shape: 'staff', color: '#3a5ac8', proj: { kind: 'spark', speed: 520 }, tags: ['cultist', 'caster'],
+  def('gale_elemental', { name: 'Gale Elemental', grp: 'line', u: 1, cm: 0.55, hp: 260, dmg: 24, cd: 1.1, speed: 74, r: 12, mass: 1.4, dtype: 'magic', dodge: 0.2, shape: 'golem', color: '#b8d8f0', onHit: { knock: 120 }, immune: ['poison'], tags: ['storm'] });
+  def('storm_shaman', { name: 'Storm Shaman', grp: 'support', u: 1, cm: 1.3, hp: 140, dmg: 15, cd: 1.5, range: 240, speed: 54, r: 10, mass: 1, dtype: 'magic', shape: 'staff', color: '#3a5ac8', proj: { kind: 'spark', speed: 520 }, tags: ['cultist', 'caster'],
     abil: { id: 'chain', cd: 8, dmg: 22, n: 4, jump: 120, fall: 0.85, range: 280 } });
   def('sky_siren', { name: 'Sky Siren', grp: 'support', u: 2, hp: 165, dmg: 14, cd: 1.4, range: 220, speed: 84, r: 10, mass: 0.9, flying: true, dtype: 'magic', shape: 'wing', color: '#d8e8ff', proj: { kind: 'note', speed: 440 }, tags: ['storm', 'caster'],
     abil: { id: 'scream', name: 'Siren Song', cd: 11, r: 130, fear: 1.5, silence: 3 } });
   def('cloud_giant', { name: 'Cloud Giant', grp: 'heavy', u: 2, hp: 760, dmg: 42, cd: 1.8, speed: 52, armor: 25, r: 23, mass: 9, shape: 'giant', color: '#8a9ac8', cleave: 42, onHit: { knock: 220 }, tags: ['large'],
     abil: { id: 'lobshot', cd: 9, dmg: 34, aoe: 64, range: 360, knock: 220 } });
-  def('thunderbird', { name: 'Thunderbird', grp: 'heavy', u: 3, hp: 900, dmg: 44, cd: 1.6, speed: 96, armor: 20, r: 24, mass: 7, flying: true, shape: 'wing', color: '#3a4a8a', cleave: 36, tags: ['beast', 'large', 'storm'],
+  def('thunderbird', { name: 'Thunderbird', grp: 'heavy', u: 3, cm: 2.1, hp: 820, dmg: 36, cd: 1.6, speed: 96, armor: 20, r: 24, mass: 7, flying: true, shape: 'wing', color: '#3a4a8a', cleave: 36, tags: ['beast', 'large', 'storm'],
     abil: { id: 'dive', name: 'Thunderclap', cd: 8, mul: 1.5, aoe: 80, stun: 0.8, range: 400, knock: 220 } });
   def('storm_tyrant', { name: 'Vael, the Storm Tyrant', boss: true, bm: 0.66, hp: 8200, dmg: 74, cd: 1.5, speed: 66, armor: 35, r: 34, mass: 15, shape: 'wing', color: '#2a3a8a', cleave: 58, onHit: { stun: [0.2, 0.6], knock: 180 }, tags: ['storm', 'large'], immune: ['charm', 'fear'],
     enrage: { at: 0.4, as: 1.4 },
@@ -292,7 +292,7 @@
   def('briar_archer', { name: 'Briar Archer', grp: 'ranged', u: 0, hp: 105, dmg: 16, cd: 1.7, range: 270, speed: 58, r: 10.5, mass: 1, shape: 'bow', color: '#5aa86a', proj: { kind: 'thorn', speed: 540 }, tags: ['fey'],
     abil: { id: 'volley', cd: 8, n: 3 } });
   def('mirror_knight', { name: 'Mirror Knight', grp: 'line', u: 0, hp: 500, dmg: 28, cd: 1.2, speed: 64, armor: 45, r: 12.5, mass: 2.2, shape: 'sword', color: '#d0e8f0', thorns: 0.3, tags: ['fey'] });
-  def('dream_stalker', { name: 'Dream Stalker', grp: 'flank', u: 1, hp: 145, dmg: 21, cd: 0.9, speed: 102, r: 10, mass: 0.9, dodge: 0.25, shape: 'dagger', color: '#b87ad8', prefer: 'back', tags: ['fey'],
+  def('dream_stalker', { name: 'Dream Stalker', grp: 'flank', u: 1, hp: 165, dmg: 25, cd: 0.9, speed: 102, r: 10, mass: 0.9, dodge: 0.25, shape: 'dagger', color: '#b87ad8', prefer: 'back', tags: ['fey'],
     abil: { id: 'backstab', cd: 7, crit: 2.2, flank: 1.4 } });
   def('enchantress', { name: 'Enchantress', grp: 'support', u: 1, hp: 175, dmg: 16, cd: 1.5, range: 240, speed: 60, r: 10.5, mass: 1, dtype: 'magic', shape: 'staff', color: '#f0a0d8', proj: { kind: 'arcane', speed: 460 }, tags: ['fey', 'caster'],
     abils: [{ id: 'charm', cd: 13, dur: 4, range: 270 }, { id: 'heal', cd: 5, amt: 90, range: 240 }] });
@@ -328,6 +328,11 @@
     if (d.onHit) p *= 1.06;
     return p * (d.cm || 1);
   };
+  // what the bare stats miss, weighed in staged fights (2026-12-20): foes who shoot or cast from behind the line are worth
+  // more than their numbers say, and the cheap melee crowding in at the front less (they get in each other's way and die
+  // to every sweep). A foe's own cm (in powerOf) settles what is left of it.
+  const PRICE = { swarm: 0.6, line: 0.8, flank: 0.85, heavy: 1 };
+  function priceOf(d) { return d.range > 60 ? 1.2 : (PRICE[d.grp] || 1); }
   for (const id in E) {
     const d = E[id];
     d.abils = d.abils || (d.abil ? [d.abil] : []);
@@ -339,7 +344,7 @@
     d.range = d.range || 0;
     d.armor = d.armor || 0;
     d.role = d.range > 60 ? (d.tags.indexOf('caster') >= 0 ? 'caster' : 'ranged') : (d.grp === 'flank' ? 'skirm' : 'melee');
-    d.cost = Math.max(0.8, Math.round(G.powerOf(d) * 0.128 * (d.boss ? 1 : Math.sqrt(FOE.hp * FOE.dmg)) * 10) / 10);
+    d.cost = Math.max(0.8, Math.round(G.powerOf(d) * 0.128 * (d.boss ? 1 : Math.sqrt(FOE.hp * FOE.dmg) * priceOf(d)) * 10) / 10);
   }
 
   // ---------------- champion affixes (procedural mini-bosses) ----------------
