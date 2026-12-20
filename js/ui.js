@@ -156,7 +156,7 @@
     if (d.resurrect) t.push(['Intercession', 'once a battle, saves a dying ally']);
     if (d.rebirth) t.push(['Rebirth', 'once a battle, rises again in flame']);
     if (d.noHeal) t.push(['Unliving', 'cannot be healed']);
-    if (d.minRange) t.push([d.role === 'siege' ? 'Siege engine' : 'Lobbed', 'cannot fire closer than ' + d.minRange]);
+    if (d.minRange) t.push([d.role === 'siege' && d.shape !== 'sling' ? 'Siege engine' : 'Lobbed', 'cannot fire closer than ' + d.minRange]);
     if (d.mpierce) t.push(['Armor-breaker', 'blows ignore ' + pct(d.mpierce) + ' armor']);
     if (d.cull) t.push(['Finisher', '+' + pct(d.cull[1] - 1) + ' damage to enemies below ' + pct(d.cull[0]) + ' health']);
     if (d.pavise) t.push(['Pavise', 'takes ' + pct(d.pavise) + ' less damage from shots']);

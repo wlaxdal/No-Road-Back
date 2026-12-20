@@ -289,8 +289,9 @@
     desc: 'The marsh pays her in favours.', adesc: 'Mire: enemies in an area are slowed 30% for 3s and poisoned.' });
   def('ratcatcher', { tier: 1, name: 'Ratcatcher', cost: 30, role: 'skirm', hp: 52, dmg: 6, cd: 0.6, speed: 92, armor: 0, r: 9.5, mass: 0.9, shape: 'dagger', color: '#6a5a4a', prefer: 'back', onHit: { poison: [3, 3] },
     desc: 'The poison was for the rats. Mostly.', adesc: 'Fast daggers that poison. Hunts the enemy back rank.' });
-  def('rocklobber', { tier: 1, name: 'Rock Lobber', cost: 38, role: 'ranged', hp: 46, dmg: 11, cd: 2.0, range: 190, minRange: 45, speed: 58, armor: 0, r: 9.5, mass: 0.9, shape: 'sling', color: '#8a7a5a', proj: { kind: 'stone', speed: 250, lob: true, aoe: 30 },
-    desc: 'A staff sling and a sack of the heaviest stones he could carry.', adesc: 'Lobs a stone that hits a small area. Cannot hit an enemy right beside him.' });
+  // (the Onager came down to common in the Rock Lobber's place, and he went up to an uncommon 2x1: user, 2026-12-20)
+  def('onager', { tier: 1, name: 'Onager', cost: 44, role: 'siege', hp: 70, dmg: 17, cd: 3.6, range: 340, minRange: 90, speed: 36, armor: 4, r: 11.5, mass: 2, shape: 'ballista', color: '#8a6a44', proj: { kind: 'boulder', speed: 290, lob: true, aoe: 34, knock: 50 },
+    desc: 'Named for the wild ass, for the way it kicks.', adesc: 'Lobs a stone a long way onto a small area. Slow.' });
   // ---------------- Uncommon ----------------
   def('longbowman', { tier: 2, name: 'Longbowman', cost: 78, role: 'ranged', hp: 58, dmg: 13, cd: 1.5, range: 310, speed: 56, armor: 2, r: 10, mass: 1, shape: 'bow', color: '#5a7a3a', proj: { kind: 'arrow', speed: 660 }, abil: { id: 'aimed', cd: 8, mul: 1.6, range: 330, root: 1.5, name: 'Pinning Shot' },
     desc: 'A bow as tall as he is, and the shoulders it gave him.', adesc: 'Very long range. Pinning Shot: 160% attack damage; the target is held for 1.5s.' });
@@ -300,8 +301,8 @@
     desc: 'A doll, a pin, and somebody else\'s bad day.', adesc: 'Hex: the hardest-hitting enemy in range deals 30% less damage for 5s.' });
   def('timberwolf', { tier: 2, name: 'Timber Wolf', cost: 66, role: 'melee', hp: 100, dmg: 11, cd: 0.85, speed: 100, armor: 4, r: 11, mass: 1.2, shape: 'beast', color: '#7a7468', crit: 0.2, cull: [0.5, 1.25], tags: ['beast'],
     desc: 'It can smell which one is bleeding.', adesc: '20% critical chance. +25% damage to enemies below half health.' });
-  def('onager', { tier: 2, name: 'Onager', cost: 85, role: 'siege', hp: 90, dmg: 34, cd: 4.2, range: 400, minRange: 110, speed: 32, armor: 6, r: 15, mass: 3, shape: 'ballista', color: '#8a6a44', proj: { kind: 'boulder', speed: 300, lob: true, aoe: 40, knock: 80 },
-    desc: 'Named for the wild ass, for the way it kicks.', adesc: 'Lobs a stone a long way onto a small area. Very slow.' });
+  def('rocklobber', { tier: 2, name: 'Rock Lobber', cost: 92, role: 'siege', hp: 240, dmg: 32, cd: 3.4, range: 370, minRange: 90, speed: 50, armor: 6, r: 22, mass: 6, wide: true, shape: 'sling', color: '#8a7a5a', proj: { kind: 'boulder', speed: 280, lob: true, aoe: 48, knock: 100 },
+    desc: 'The biggest man in three valleys, and a sling cut from a ship\'s cable.', adesc: 'Hurls a boulder onto an area, knocking enemies back. Cannot hit an enemy right beside him.' });
   def('lancer', { tier: 2, name: 'Lancer', cost: 80, role: 'cav', hp: 128, dmg: 15, cd: 1.2, speed: 100, armor: 18, r: 12.5, mass: 2.4, shape: 'lance', color: '#4a6aa8', tags: ['cav'], abil: { id: 'charge', cd: 9, speed: 420, dist: 310, mul: 2.2, knock: 200, min: 90, max: 380, stun1: 0.8 },
     desc: 'One good lance, one good horse, one good hit.', adesc: 'Charge: 220% attack damage through a line; the first enemy struck is stunned for 0.8s.' });
   // ---------------- Rare ----------------

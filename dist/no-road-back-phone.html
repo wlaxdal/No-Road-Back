@@ -1404,8 +1404,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     desc: 'The marsh pays her in favours.', adesc: 'Mire: enemies in an area are slowed 30% for 3s and poisoned.' });
   def('ratcatcher', { tier: 1, name: 'Ratcatcher', cost: 30, role: 'skirm', hp: 52, dmg: 6, cd: 0.6, speed: 92, armor: 0, r: 9.5, mass: 0.9, shape: 'dagger', color: '#6a5a4a', prefer: 'back', onHit: { poison: [3, 3] },
     desc: 'The poison was for the rats. Mostly.', adesc: 'Fast daggers that poison. Hunts the enemy back rank.' });
-  def('rocklobber', { tier: 1, name: 'Rock Lobber', cost: 38, role: 'ranged', hp: 46, dmg: 11, cd: 2.0, range: 190, minRange: 45, speed: 58, armor: 0, r: 9.5, mass: 0.9, shape: 'sling', color: '#8a7a5a', proj: { kind: 'stone', speed: 250, lob: true, aoe: 30 },
-    desc: 'A staff sling and a sack of the heaviest stones he could carry.', adesc: 'Lobs a stone that hits a small area. Cannot hit an enemy right beside him.' });
+  // (the Onager came down to common in the Rock Lobber's place, and he went up to an uncommon 2x1: user, 2026-12-20)
+  def('onager', { tier: 1, name: 'Onager', cost: 44, role: 'siege', hp: 70, dmg: 17, cd: 3.6, range: 340, minRange: 90, speed: 36, armor: 4, r: 11.5, mass: 2, shape: 'ballista', color: '#8a6a44', proj: { kind: 'boulder', speed: 290, lob: true, aoe: 34, knock: 50 },
+    desc: 'Named for the wild ass, for the way it kicks.', adesc: 'Lobs a stone a long way onto a small area. Slow.' });
   // ---------------- Uncommon ----------------
   def('longbowman', { tier: 2, name: 'Longbowman', cost: 78, role: 'ranged', hp: 58, dmg: 13, cd: 1.5, range: 310, speed: 56, armor: 2, r: 10, mass: 1, shape: 'bow', color: '#5a7a3a', proj: { kind: 'arrow', speed: 660 }, abil: { id: 'aimed', cd: 8, mul: 1.6, range: 330, root: 1.5, name: 'Pinning Shot' },
     desc: 'A bow as tall as he is, and the shoulders it gave him.', adesc: 'Very long range. Pinning Shot: 160% attack damage; the target is held for 1.5s.' });
@@ -1415,8 +1416,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     desc: 'A doll, a pin, and somebody else\'s bad day.', adesc: 'Hex: the hardest-hitting enemy in range deals 30% less damage for 5s.' });
   def('timberwolf', { tier: 2, name: 'Timber Wolf', cost: 66, role: 'melee', hp: 100, dmg: 11, cd: 0.85, speed: 100, armor: 4, r: 11, mass: 1.2, shape: 'beast', color: '#7a7468', crit: 0.2, cull: [0.5, 1.25], tags: ['beast'],
     desc: 'It can smell which one is bleeding.', adesc: '20% critical chance. +25% damage to enemies below half health.' });
-  def('onager', { tier: 2, name: 'Onager', cost: 85, role: 'siege', hp: 90, dmg: 34, cd: 4.2, range: 400, minRange: 110, speed: 32, armor: 6, r: 15, mass: 3, shape: 'ballista', color: '#8a6a44', proj: { kind: 'boulder', speed: 300, lob: true, aoe: 40, knock: 80 },
-    desc: 'Named for the wild ass, for the way it kicks.', adesc: 'Lobs a stone a long way onto a small area. Very slow.' });
+  def('rocklobber', { tier: 2, name: 'Rock Lobber', cost: 92, role: 'siege', hp: 240, dmg: 32, cd: 3.4, range: 370, minRange: 90, speed: 50, armor: 6, r: 22, mass: 6, wide: true, shape: 'sling', color: '#8a7a5a', proj: { kind: 'boulder', speed: 280, lob: true, aoe: 48, knock: 100 },
+    desc: 'The biggest man in three valleys, and a sling cut from a ship\'s cable.', adesc: 'Hurls a boulder onto an area, knocking enemies back. Cannot hit an enemy right beside him.' });
   def('lancer', { tier: 2, name: 'Lancer', cost: 80, role: 'cav', hp: 128, dmg: 15, cd: 1.2, speed: 100, armor: 18, r: 12.5, mass: 2.4, shape: 'lance', color: '#4a6aa8', tags: ['cav'], abil: { id: 'charge', cd: 9, speed: 420, dist: 310, mul: 2.2, knock: 200, min: 90, max: 380, stun1: 0.8 },
     desc: 'One good lance, one good horse, one good hit.', adesc: 'Charge: 220% attack damage through a line; the first enemy struck is stunned for 0.8s.' });
   // ---------------- Rare ----------------
@@ -2392,27 +2393,27 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   // investments, called wagers wherever the player reads it (the gold put in with the moneylender stays an Investment): weak now, strong later. Only the moneylender sells them. All grow with every road
   // carried, as INVEST_GROW (below) says (or, the quill, with every champion and lord slain).
   relic('world_seed', { name: 'Seed of the World Tree', kind: 'invest', desc: '-10% max health now. Grows +2.5% max health every road (to +50%).', grows: 1 });
-  relic('dwarven_vault', { name: 'Twin-Headed Flail', kind: 'invest', desc: '+1% chance to strike twice every road (to +20%).', grows: 1 });
+  relic('dwarven_vault', { name: 'Twin-Headed Flail', kind: 'invest', desc: '+2% chance to strike twice every road (to +30%).', grows: 1 });      // (user, 2026-12-20: was 1% to 20%, behind the Jackal's Grin at the same price)
   relic('usurer_abacus', { name: 'Stalker\'s Cloak', kind: 'invest', desc: '+2% damage to enemies attacking another soldier every road (to +40%).', grows: 1 });
   relic('grimoire', { name: 'Grimoire of Slow Mastery', kind: 'invest', desc: '-15% spell power now. Grows +3% every road (to +60%).', grows: 1 });
   relic('whetstone_ages', { name: 'Whetstone of Ages', kind: 'invest', desc: '-10% attack damage now. +3% every road (to +50%).', grows: 1 });
   relic('drill_metronome', { name: 'Drillmaster\'s Metronome', kind: 'invest', desc: '-10% attack speed now. +2.5% every road (to +40%).', grows: 1 });
   relic('loaded_dice', { name: 'Loaded Dice', kind: 'invest', desc: '+1% critical chance on attacks every road (to +20%).', grows: 1 });
   relic('cutthroat_razor', { name: 'Cutthroat\'s Razor', kind: 'invest', desc: '+5% critical damage every road (to +100%: triple damage).', grows: 1 });
-  relic('sapper_auger', { name: 'Sapper\'s Auger', kind: 'invest', desc: 'Attacks ignore 2% more armor every road (to 40%).', grows: 1 });
-  relic('leech_jar', { name: 'Leech Jar', kind: 'invest', desc: '+0.5% life steal on attacks every road (to 12%).', grows: 1 });
+  relic('sapper_auger', { name: 'Sapper\'s Auger', kind: 'invest', desc: 'Attacks ignore 3% more armor every road (to 50%).', grows: 1 });
+  relic('leech_jar', { name: 'Leech Jar', kind: 'invest', desc: '+0.8% life steal on attacks every road (to 16%).', grows: 1 });
   relic('crownbreaker', { name: 'Ember Maul', kind: 'invest', desc: '+2% damage to burning or poisoned enemies every road (to +40%).', grows: 1 });
   relic('giant_harpoon', { name: 'Ambusher\'s Harpoon', kind: 'invest', desc: '+2% damage to enemies at full health every road (to +40%).', grows: 1 });
-  relic('reaper_glass', { name: 'Reaper\'s Hourglass', kind: 'invest', desc: '+2% damage to enemies below 35% health every road (to +40%).', grows: 1 });
+  relic('reaper_glass', { name: 'Reaper\'s Hourglass', kind: 'invest', desc: '+3% damage to enemies below 35% health every road (to +60%).', grows: 1 });
   relic('trapper_jaws', { name: 'Trapper\'s Jaws', kind: 'invest', desc: '+1.5% damage to stunned, rooted, slowed or terrified enemies every road (to +35%).', grows: 1 });
   relic('fletcher_quiver', { name: 'Fletcher\'s Quiver', kind: 'invest', desc: 'Ranged attacks slow enemies by 1.5% more every road (to 30%).', grows: 1 });
   relic('duelist_gauntlet', { name: 'Duelist\'s Gauntlet', kind: 'invest', desc: 'Melee soldiers: +1.5% critical chance on attacks every road (to +30%).', grows: 1 });
-  relic('summoner_censer', { name: 'Phalanx Censer', kind: 'invest', desc: 'Spears, halberds and other long arms mark targets: +1% damage taken every road (to +20%).', grows: 1 });
-  relic('herbal_mortar', { name: 'Herbalist\'s Mortar', kind: 'invest', desc: '-10% healing now. +2.5% every road (to +45%).', grows: 1 });
+  relic('summoner_censer', { name: 'Phalanx Censer', kind: 'invest', desc: 'Spears, halberds and other long arms mark targets: +1.5% damage taken every road (to +30%).', grows: 1 });
+  relic('herbal_mortar', { name: 'Herbalist\'s Mortar', kind: 'invest', desc: '-10% healing now. +4% every road (to +60%).', grows: 1 });
   relic('clockwork_heart', { name: 'Clockwork Heart', kind: 'invest', desc: 'Ability cooldowns 10% longer now. 2% shorter every road (to 30% shorter).', grows: 1 });
-  relic('plague_brazier', { name: 'Plague Brazier', kind: 'invest', desc: 'Burn and poison 3% stronger every road (to +60%).', grows: 1 });
-  relic('quartermaster_keys', { name: 'Avenger\'s Dagger', kind: 'invest', desc: '+3% damage to enemies that have struck down a soldier every road (to +60%).', grows: 1 });
-  relic('recruiter_tankard', { name: 'Berserker\'s Horn', kind: 'invest', desc: '+0.75% life steal on attacks below half health every road (to 15%).', grows: 1 });
+  relic('plague_brazier', { name: 'Plague Brazier', kind: 'invest', desc: 'Burn and poison 4% stronger every road (to +80%).', grows: 1 });
+  relic('quartermaster_keys', { name: 'Avenger\'s Dagger', kind: 'invest', desc: '+4% damage to enemies that have struck down a soldier every road (to +80%).', grows: 1 });
+  relic('recruiter_tankard', { name: 'Berserker\'s Horn', kind: 'invest', desc: '+1.5% life steal on attacks below half health every road (to 30%).', grows: 1 });
   relic('chronicler_quill', { name: 'Chronicler\'s Quill', kind: 'invest', desc: '+1% attack damage for every champion or lord slain while carried (to +25%).', grows: 1 });
   relic('long_road_banner', { name: 'Banner of the Long Road', kind: 'invest', desc: '-6% attack damage and max health now. +1.5% every road (to +20%).', grows: 1 });      // (nothing lost at first before: user, 2026-12-19)
   // pacts (from the Altar of Pacts): a burden for some legs, then a permanent boon
@@ -2444,20 +2445,20 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     drill_metronome: ['mod', 'as', -0.10, 0.025, 0.40, null, '% attack speed'],
     loaded_dice: ['mod', 'crit', 0, 0.01, 0.20, null, '% critical chance'],
     cutthroat_razor: ['g', 'critDmg', 0, 0.05, 1.00, null, '% critical damage'],
-    sapper_auger: ['g', 'pierce', 0, 0.02, 0.40, null, '# of armor ignored'],
-    leech_jar: ['mod', 'ls', 0, 0.005, 0.12, null, '% life steal'],
+    sapper_auger: ['g', 'pierce', 0, 0.03, 0.50, null, '# of armor ignored'],
+    leech_jar: ['mod', 'ls', 0, 0.008, 0.16, null, '% life steal'],
     crownbreaker: ['g', 'dotDmg', 0, 0.02, 0.40, null, '% damage to burning or poisoned enemies'],
     giant_harpoon: ['g', 'freshDmg', 0, 0.02, 0.40, null, '% damage to enemies at full health'],
-    reaper_glass: ['mod', 'exec', 0, 0.02, 0.40, null, '% damage to the badly wounded'],
+    reaper_glass: ['mod', 'exec', 0, 0.03, 0.60, null, '% damage to the badly wounded'],
     trapper_jaws: ['g', 'preyDmg', 0, 0.015, 0.35, null, '% damage to disabled enemies'],
     duelist_gauntlet: ['mod', 'crit', 0, 0.015, 0.30, 'melee', '% melee critical chance'],      // (was melee attack speed: the Metronome's, for fewer. User, 2026-12-19)
-    herbal_mortar: ['mod', 'heal', -0.10, 0.025, 0.45, null, '% healing'],
+    herbal_mortar: ['mod', 'heal', -0.10, 0.04, 0.60, null, '% healing'],
     clockwork_heart: ['mod', 'acd', -0.10, 0.02, 0.30, null, '% ability cooldowns', 1],
-    plague_brazier: ['g', 'dotAmp', 0, 0.03, 0.60, null, '% burn and poison'],
-    dwarven_vault: ['g', 'twice', 0, 0.01, 0.20, null, '% chance to strike twice'],
+    plague_brazier: ['g', 'dotAmp', 0, 0.04, 0.80, null, '% burn and poison'],
+    dwarven_vault: ['g', 'twice', 0, 0.02, 0.30, null, '% chance to strike twice'],
     usurer_abacus: ['g', 'ambush', 0, 0.02, 0.40, null, '% damage to enemies attacking another soldier'],
-    quartermaster_keys: ['g', 'wanted', 0, 0.03, 0.60, null, '% damage to enemies that struck down a soldier'],
-    recruiter_tankard: ['g', 'bloodlust', 0, 0.0075, 0.15, null, '% life steal below half health'],
+    quartermaster_keys: ['g', 'wanted', 0, 0.04, 0.80, null, '% damage to enemies that struck down a soldier'],
+    recruiter_tankard: ['g', 'bloodlust', 0, 0.015, 0.30, null, '% life steal below half health'],
     long_road_banner: ['mod', 'dmg+hp', -0.06, 0.015, 0.20, null, '% attack damage and max health'],
   };
   const growLive = function (gr, c, sg) {
@@ -2479,7 +2480,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     switch (inst.id) {
       // (these two were the Whetstone's attack damage for fewer soldiers; now what their attacks do to the enemy. User, 2026-12-19)
       case 'fletcher_quiver': { const v = Math.min(0.30, 0.015 * c), o = { cond: 'ranged', now: 'Ranged attacks slow by ' + Math.round(v * 1000) / 10 + '%' }; if (v > 0) o.onHit = { slow: [v, 1.5] }; return o; }
-      case 'summoner_censer': { const v = Math.min(0.20, 0.01 * c), o = { cond: 'reach', now: 'Long arms mark for +' + Math.round(v * 100) + '% damage taken' }; if (v > 0) o.onHit = { vuln: [1 + v, 3] }; return o; }
+      case 'summoner_censer': { const v = Math.min(0.30, 0.015 * c), o = { cond: 'reach', now: 'Long arms mark for +' + Math.round(v * 100) + '% damage taken' }; if (v > 0) o.onHit = { vuln: [1 + v, 3] }; return o; }
       case 'chronicler_quill': { const v = Math.min(0.25, 0.01 * (inst.k || 0)); return { mod: { dmg: v }, now: '+' + Math.round(v * 100) + '% attack damage' }; }      // k: champions and lords slain while carried
       case 'iron_rations': return { mod: { dmg: Math.min(0.3, 0.02 * c) }, now: '+' + Math.round(Math.min(0.3, 0.02 * c) * 100) + '% attack damage' };
       case 'mercy_bell': return { mod: { as: Math.min(0.27, 0.015 * c) }, now: '+' + (Math.min(0.27, 0.015 * c) * 100).toFixed(1).replace('.0', '') + '% attack speed' };
@@ -2711,7 +2712,10 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         for (let i = 0; i < this.units.length; i++) { const u = this.units[i]; if (!u.dead && u.y - 13 < top) top = u.y - 13; }
         return this.fTop = Math.max(this.fTop, top);
       }
-      const vis = this.anchor.y - CFG.ANCHOR_SY + CFG.H / 2 + this.pan - CFG.H / (2 * this.zoom);
+      // the view as the game holds it, not as far out as the player has turned it: zooming out only shows more road, it
+      // does not bring the fight on sooner (user, 2026-12-20: a lord met the squad early with the view zoomed out)
+      // (gPan: where the view's middle would be without the player's zoom, kept by updateCam)
+      const vz = G.viewZoom || 1, zg = this.zoom / vz, pg = vz === 1 || this.gPan == null ? this.pan : this.gPan, vis = this.anchor.y - CFG.ANCHOR_SY + CFG.H / 2 + pg - CFG.H / (2 * zg);
       return this.fTop = Math.min(vt, vis, this.fTop == null ? vt : this.fTop);
     }
     // where foes come in unseen: above the field, and above as much of the road as the view shows (now, or once it settles)
@@ -2747,6 +2751,15 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     // how far past the field's side edges the view reaches (now, or once it settles): foes coming in from a side start
     // out beyond it, unseen, as those from the top start out above it (spawnTop)
     spawnSide() { const z = Math.min(this.zoom, this.zoomWant); return Math.max(0, CFG.W / (2 * z) - CFG.W / 2); }
+    // How much farther out than the game's own view the player's zoom puts those spawn lines (top, side): a foe set down
+    // that much farther off hurries it back, so zooming out never makes a fight come later (user, 2026-12-20)
+    spawnExtra() {
+      const vz = G.viewZoom || 1;
+      if (vz === 1) return { top: 0, side: 0 };
+      const z = Math.min(this.zoom, this.zoomWant) / vz, pg = this.gPan == null ? this.pan : Math.min(this.gPan, this.gPanWant == null ? this.gPan : this.gPanWant);
+      const gTop = Math.min(this.viewTop(), this.anchor.y - CFG.ANCHOR_SY + CFG.H / 2 + pg - CFG.H / (2 * z)), gSide = Math.max(0, CFG.W / (2 * z) - CFG.W / 2);
+      return { top: Math.max(0, gTop - this.spawnTop()), side: Math.max(0, this.spawnSide() - gSide) };
+    }
     // The view follows the squad. On the march it keeps the column low on the screen, the road ahead above it, drawn
     // back for a big squad (squadZoom; at a stop, stop: true, it comes in close again). In a fight it slides up the
     // road to keep your soldiers in the middle (pan: how far its middle has moved from the closest march view's), and
@@ -2839,7 +2852,12 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
           }
           this.panHold = 0;
           if (Math.abs(c - this.panWant) > 14) this.panWant = c;        // not after every shuffle of a foot
-        } else if ((this.panHold += 0.2) >= 1.2) this.panWant = this.marchPan(this.zoomWant);      // the fight is over: back to the march view
+          // the same, for the view as the game holds it without the player's zoom (only the fight's edge uses it: fightTop)
+          const gz = z / (G.viewZoom || 1);
+          let gc = Math.min((top + bot) / 2, Math.max(bot0, bot + M) - CFG.H / (2 * gz)) - mid;
+          if (sBot > sTop) { const hv = CFG.H / (2 * gz), lo = sBot + 8 - hv - mid, hi = sTop - 8 + hv - mid; gc = lo > hi ? (sTop + sBot) / 2 - mid : Math.max(lo, Math.min(hi, gc)); }
+          if (this.gPanWant == null || Math.abs(gc - this.gPanWant) > 14) this.gPanWant = gc;
+        } else if ((this.panHold += 0.2) >= 1.2) { this.panWant = this.marchPan(this.zoomWant); this.gPanWant = this.marchPan(this.zoomWant / (G.viewZoom || 1)); }      // the fight is over: back to the march view
       }
       // The view glides: it eases into a move and out of it again (a damped spring carrying its own speed), so a
       // target that shifts in steps never shows as a jerk.
@@ -2851,6 +2869,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         this.pan = this.glide(this.pan, this.panWant, this.panV || 0, this.combat ? 1.15 : 0.75, dt); this.panV = GV;      // (slower in a fight: what it frames changes often there)
         if (Math.abs(this.panWant - this.pan) < 0.05 && Math.abs(GV) < 0.5) { this.pan = this.panWant; this.panV = 0; }
       }
+      if ((G.viewZoom || 1) === 1 || this.gPan == null || this.gPanWant == null) { this.gPan = this.pan; this.gPanV = this.panV || 0; if ((G.viewZoom || 1) === 1) this.gPanWant = this.panWant; }      // (the same as the view's own at the player's nearest)
+      else { this.gPan = this.glide(this.gPan, this.gPanWant, this.gPanV || 0, this.combat ? 1.15 : 0.75, dt); this.gPanV = GV; }
     }
     // the player turns the zoom: d steps out (below 0) or in. True if it moved
     userZoom(d) {
@@ -3753,7 +3773,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       let spd = u.speed;
       if (u.slowT > 0) spd *= u.slowF;
       if (u.team === 0) spd *= 1 + this.bSpd;
-      else { if (u.grp && !u.grp.rel && u.grp.spd < spd) spd = u.grp.spd; if (u.farT > 4) spd *= 1.8; }
+      else { if (u.grp && !u.grp.rel && u.grp.spd < spd) spd = u.grp.spd; if (u.farT > 4) spd *= 1.8; if (u.hurry > 0) { u.hurry -= spd * 2 * dt; spd *= 3; } }      // (hurry: the extra road the player's zoom set it down on)
       let t = u.target;
       if (t && (t.dead || t.invisT > 0)) { t = u.target = null; }
       let mvx = 0, mvy = 0;
@@ -5486,6 +5506,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
           if (w.scale) { o.hpMul *= w.scale; o.dmgMul *= w.scale; }
           if (s.boss) { o.hpMul *= leg.bossHp || 1; o.dmgMul *= leg.bossDmg || 1; o.grp = null; x = CFG.W / 2; y = sim.spawnTop() - 190; }
           const u = sim.spawnEnemy(s.type, x, y, o);
+          { const ex = sim.spawnExtra(); u.hurry = g.side === 'top' || s.boss ? ex.top : ex.side; }
           u.goldVal = w.collect ? 0 : d.cost * (s.champ ? BAL.CHAMP_COST : 1) * leg.goldPer;
           if (s.lead) this.fire('collectors', u);
           if (s.boss) { leg.bossUnit = u; this.fire('boss', u); }
@@ -5504,7 +5525,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         if (side === 'top') { x = rng.range(160, CFG.W - 160); y = sim.spawnTop() - 110 - rng.range(0, 60); }
         else { const r = (G.ENEMIES[type] || { r: 30 }).r, off = Math.max(r + 20 + rng.range(0, 50), sim.spawnSide() + r + 14); x = side === 'left' ? -off : CFG.W + off; y = an.y + rng.range(-260, 40); }
         const u = sim.spawnEnemy(type, x, y, { hpMul: leg.hpMul, dmgMul: leg.dmgMul, wave: src.wave, grp, summon: true });
-        u.goldVal = 0;
+        u.goldVal = 0; { const ex = sim.spawnExtra(); u.hurry = side === 'top' ? ex.top : ex.side; }
       }
     }
     spawnHazard() {
@@ -9722,7 +9743,7 @@ drum() { /* the drum is part of the music now */ },
       hv: h === 'great' || h === 'hood' || h === 'mask' || h === 'hat' || h === 'feather' || h === 'topknot' || h === 'circlet' || h === 'wild' ? 1 : plain ? 4 : 0,
       hu: !!k.beard || h !== 'great',      // whether anything lies under it,
       ho: h === 'great' || h === 'hood' || h === 'mask' || h === 'circlet' || !!(k.ears || k.tusks || k.horns || k.crown || k.eyes),      // and over it
-      tm: (a === 'bare' || a === 'sash' || a === 'bone' ? 1 : 0) | (a === 'mail' || a === 'plate' ? 4 : 0),
+      tm: (a === 'bare' || a === 'sash' || a === 'bone' || k.jerkin ? 1 : 0) | (a === 'mail' || a === 'plate' ? 4 : 0),
     };
   }
 
@@ -10132,7 +10153,7 @@ drum() { /* the drum is part of the music now */ },
 
   // ---------------- torsos ----------------
   function torso(ctx, S, k) {
-    const P = S.P, T2 = TORSO2[k.armor || 'robe'];
+    const P = S.P, T2 = k.jerkin ? JERKIN : TORSO2[k.armor || 'robe'];
     if (T2) T2(ctx, S, k, P);
     else switch (k.armor) {
       case 'mail':
@@ -10177,6 +10198,19 @@ drum() { /* the drum is part of the music now */ },
     else if (k.back === 'pack') {
       ctx.beginPath(); ctx.rect(-6.6, -4, 4.6, 8); FS(ctx, P.leather); line(ctx, -6.6, 0, -2, 0, P.leatherD, 1); ell(ctx, -4.3, -5.4, 1.6, 1.6, P.trim);
     } else if (k.back === 'pouch') { ell(ctx, -3, 5, 2.2, 2, P.leather); }
+    else if (k.back === 'rocksack') rocksack(ctx, S, k);
+  }
+  // the Rock Lobber's sack of stones, slung on his back by a strap over the left shoulder
+  function rocksack(ctx, S, k) {
+    const P = S.P, sk = S.T('#b4935c'), st = tones(sk), rk = T8(S), r8 = tones(rk);
+    castSh(ctx, -5.8, 1.8, 3.2, 3.6, 0.8, 0.3);
+    // the stones press out through the sacking: a lumpy bag, its neck tied off toward his left shoulder
+    for (const q of [[-5.0, 3.4, 2.2, 2.0], [-6.8, 1.4, 2.1, 2.3], [-4.7, 0.1, 1.9, 1.8]]) ell(ctx, q[0], q[1], q[2], q[3], sk);
+    curve(ctx, -6.0, 3.0, -5.4, 2.2, -4.8, 1.9, st.lo, 0.45, 0.7); curve(ctx, -7.9, 2.6, -8.5, 1.3, -7.9, -0.2, st.lo, 0.4, 0.6);   // its creases
+    dot(ctx, -7.4, 0.7, 0.5, st.hi); dot(ctx, -5.3, 2.8, 0.45, st.hi);
+    ell(ctx, -4.3, -1.9, 1.2, 1.05, rk); dot(ctx, -4.05, -2.25, 0.34, r8.hi);     // a stone at the neck
+    band(ctx, -3.6, -2.8, -2.7, -4.0, P.leatherD, 0.6);                   // the tie, and the strap from it over the shoulder
+    curve(ctx, -2.8, -3.9, -0.6, -7.4, 2.6, -6.8, tones(P.leatherD).out, 1.3); curve(ctx, -2.8, -3.9, -0.6, -7.4, 2.6, -6.8, P.leatherD, 0.8);
   }
 
   // ---------------- the pieces a soldier is put together from ----------------
@@ -10433,6 +10467,24 @@ drum() { /* the drum is part of the music now */ },
     },
   };
   TORSO2.fur = TORSO2.leather; TORSO2.sash = TORSO2.bare;
+  // a sleeveless jerkin of rough hide over a strongman's bare shoulders, and a wide belt (the Rock Lobber's)
+  function JERKIN(ctx, S, k, P) {
+    const sk = tones(P.skin), cl = tones(P.cloth), lt = tones(P.leatherD);
+    ell(ctx, 0, 0, 5.5, 9.3, P.skin);                                       // the back and the great slope of the shoulders
+    for (const s of [-1, 1]) {
+      ell(ctx, 0.5, s * 7.7, 3.3, 3.0, P.skin);                             // shoulders, round with muscle
+      curve(ctx, -1.6, s * 6.3, 0.6, s * 8.9, 2.6, s * 7.4, sk.lo, 0.5, 0.6);
+      dot(ctx, -0.2, s * 7.3, 0.9, sk.hi);
+    }
+    ctx.beginPath(); ctx.moveTo(4.2, -4.8); ctx.quadraticCurveTo(5.4, 0, 4.2, 4.8); ctx.quadraticCurveTo(0.2, 6.4, -4.6, 5.6);   // the jerkin: cut away at the shoulders
+    ctx.quadraticCurveTo(-6.0, 0, -4.6, -5.6); ctx.quadraticCurveTo(0.2, -6.4, 4.2, -4.8); ctx.closePath(); FS(ctx, P.cloth);
+    for (const s of [-1, 1]) curve(ctx, 3.6, s * 4.6, 0.6, s * 6.0, -3.8, s * 5.3, cl.hi, 0.45, 0.6);          // its rough edges at the armholes
+    curve(ctx, -2.2, -3.6, -3.4, 0, -2.2, 3.6, cl.lo, 0.5, 0.6); curve(ctx, 1.8, -3.9, 0.8, 0, 1.8, 3.9, cl.lo, 0.4, 0.5);     // the seams of the hide
+    dashes(ctx, -0.2, 0, 3.6, 4.6, cl.deep, 0.28, 0.4, 0.9, 0.5);
+    ell(ctx, 3.9, 0, 1.3, 2.2, P.skin);                                       // the open neck
+    // the wide belt shows round the small of his back
+    ctx.beginPath(); ctx.ellipse(0.2, 0, 5.0, 8.2, 0, Math.PI - 0.62, Math.PI + 0.62); ctx.strokeStyle = lt.out; ctx.lineWidth = 2.2; ctx.stroke(); ctx.strokeStyle = P.leatherD; ctx.lineWidth = 1.5; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW;
+  }
   function quiver2(ctx, S, k) {
     const P = S.P, le = tones(P.leatherD), up = side();
     SV(ctx); ctx.translate(-2.6, 3.6); RT(ctx, 0.55);
@@ -10455,6 +10507,14 @@ drum() { /* the drum is part of the music now */ },
     const ex = sh[0] + dx * 0.5 - dy / d * bend * s, ey = sh[1] + dy * 0.5 + dx / d * bend * s;
     const at = function (f) { return [ex + (h[0] - ex) * f, ey + (h[1] - ey) * f]; };
     const robe = !a || a === 'robe';
+    if (k.jerkin) {                                                          // a strongman's bare arm: thick, the forearm wrapped in cloth strips
+      const br = k.brawn || 1, w0 = at(0.4), w1 = at(0.86), wr = tones(P.trim);
+      limb(ctx, sh[0], sh[1], ex, ey, 3.3 * br, P.skin); limb(ctx, ex, ey, h[0], h[1], 2.9 * br, P.skin);
+      limb(ctx, w0[0], w0[1], w1[0], w1[1], 3.0 * br, P.trim);
+      ctx.beginPath(); for (const f of [0.22, 0.5, 0.78]) { const p = [w0[0] + (w1[0] - w0[0]) * f, w0[1] + (w1[1] - w0[1]) * f], q = 1.5 * br; ctx.moveTo(p[0] - dy / d * q + dx / d * 0.5, p[1] + dx / d * q + dy / d * 0.5); ctx.lineTo(p[0] + dy / d * q - dx / d * 0.5, p[1] - dx / d * q - dy / d * 0.5); }
+      ctx.strokeStyle = wr.deep; ctx.lineWidth = 0.35; ctx.globalAlpha = BASEA * 0.6; ctx.stroke(); ctx.globalAlpha = BASEA; ctx.strokeStyle = OUT; ctx.lineWidth = PW;
+      return;
+    }
     limb(ctx, sh[0], sh[1], ex, ey, robe ? 3.5 : 3.2, sleeve);
     if (robe) {                                                              // a wide sleeve, trimmed at the cuff
       const c0 = at(0.84), c1 = at(0.72);
@@ -10757,6 +10817,13 @@ drum() { /* the drum is part of the music now */ },
       if (ready || atk >= 0) { twist = 0.3; rh = [4.6, 3.4]; lh = [9.6, 0.6]; wAng = -0.12; if (atk >= 0) { const k2 = Math.sin(Math.min(1, atk * 2.4) * Math.PI); lunge = -k2 * (w === 'gun' ? 2.6 : 1.4); burst = 1 - atk; } }
       else { rh = [3.4, 6.2]; wAng = -0.95 + walk * 0.06; lh = [rh[0] + Math.cos(wAng) * 6, rh[1] + Math.sin(wAng) * 6]; }
       twoHand = true;
+    } else if (w === 'sling' && k.cable) {
+      // the cable sling: the right hand high over his head, turning the whirl; the left points the way the stone will go.
+      // On the throw the arm comes over and through, and he steps into it
+      const cs = S.cab = cableState(S);
+      rh = [3 + walk * 2.4, 9.4]; lh = [2.6 - walk * 2.4, -9.2];
+      if (atk >= 0) { const e = atk < 0.3 ? easeOut(atk / 0.3) : 1 - smooth((atk - 0.3) / 0.7); rh = [lerp(-1.4, 11.4, e), lerp(5.4, 5.6, e)]; lh = [lerp(9.4, 3.4, e), lerp(-5.6, -9.4, e)]; twist = lerp(0.42, -0.5, e); lunge = e * 3.4; }
+      else if (cs.q > 0) { const q = smooth(cs.q); rh = [lerp(rh[0], 1.6 + Math.cos(cs.a) * 1.2, q), lerp(rh[1], 3.4 + Math.sin(cs.a) * 1.2, q)]; lh = [lerp(lh[0], 9.4, q), lerp(lh[1], -5.6, q)]; twist = q * (0.18 + wind * 0.24); lunge = -wind * 1.2; }
     } else if (w === 'sling') {
       rh = [3 + walk * 2.6, 8.4];
       if (atk >= 0) { const e = atk < 0.3 ? easeOut(atk / 0.3) : 1 - smooth((atk - 0.3) / 0.7); rh = [lerp(0, 10, e), lerp(9.6, 5.4, e)]; twist = lerp(0.4, -0.4, e); lunge = e * 2; }
@@ -10871,6 +10938,8 @@ drum() { /* the drum is part of the music now */ },
       if (w === 'gun' && burst > 0 && burst <= 0.75) { glow(ctx, 14 + (1 - burst) * 5, -1, 2.2 + (1 - burst) * 3.4, '#d8d8d8', burst * 0.5); }
       RS(ctx);
       hand(rh); hand(lh); leftDone = true;
+    } else if (w === 'sling' && k.cable) {
+      // (the cable sling is drawn over his head: below)
     } else if (w === 'sling') {
       // the pouch whirls on its cords before the cast
       if (!down) {
@@ -10908,6 +10977,7 @@ drum() { /* the drum is part of the music now */ },
     }
     // ---- head
     SV(ctx); RT(ctx, S.look + twist * 0.35); headPart(ctx, S, k, kn); RS(ctx);
+    if (w === 'sling' && k.cable) { if (!S.noGear) cableSling(ctx, S, k, rh); hand(rh); }
     if (w === 'boulder') {                               // the rock: at the hip, then hoisted over the head
       if (showItem) {
         const bx = down ? 6 : rh[0] + 0.5, by = down ? 13 : lerp(rh[1] + 1.2, 0, wind), rs = down ? 0.8 : 0.72 + wind * 0.28;
@@ -10917,6 +10987,64 @@ drum() { /* the drum is part of the music now */ },
     }
   }
   function T8(S) { return S.T(S.k.rock || '#8a8a86'); }
+
+  // ---------------- the Rock Lobber's cable sling ----------------
+  // How far into the whirl he is (q: 0 the pouch hangs at his side, 1 it flies round over his head), where the pouch is
+  // in its round (a: kept on the unit and run on at the whirl's own pace, so a change of pace never jumps it) and how
+  // long the cable is let out (len: wider as the throw comes). He fetches a stone and starts it turning once the last is away.
+  function cableState(S) {
+    const u = S.u, cd = (u.def && u.def.cd) || 3;
+    let q = 0;
+    if (!S.down && S.atk < 0) q = S.cast > 0 ? smooth(clamp01(S.cast * 2.2)) : S.ready ? clamp01((cd * 0.8 - (u.atkT || 0)) / 0.45) : 0;
+    const rate = 4.6 + S.wind * 7 + S.cast * 4, dt = S.t - (u._cabT === undefined ? S.t : u._cabT);
+    u._cabA = (u._cabA === undefined ? S.id * 1.7 : u._cabA) + (dt >= 0 && dt < 0.5 ? dt : 0) * rate; u._cabT = S.t;
+    return { q, a: u._cabA, len: lerp(12.5, 18, Math.max(S.wind, S.cast)) };
+  }
+  function cableSling(ctx, S, k, h) {
+    const P = S.P, cs = S.cab || cableState(S), atk = S.atk, rope = S.T('#b8a070'), ro = tones(rope);
+    let px = h[0] - 4.6 - S.walk * 1.4, py = h[1] + 3.4, cx = h[0] - 1.4, cy = h[1] + 3.6, full = true, trail = null, ta = 0;      // hanging at his side, a stone in it
+    if (S.down) { px = h[0] + 8.6; py = h[1] + 4.2; cx = h[0] + 3.4; cy = h[1] + 7.2; full = false; }                                // slack where it fell
+    else if (atk >= 0) {
+      const L = 17.5, fx = h[0] + 15.4, fy = h[1] - 4.4;
+      if (atk < 0.32) {                              // over the top from behind him, and let go
+        const e = easeOut(atk / 0.32), ph = lerp(Math.PI * 1.05, -0.28, e), at = function (p) { return [h[0] + Math.cos(p) * L, h[1] + 1 + Math.sin(p) * L * 0.3]; };
+        const p0 = at(ph); px = p0[0]; py = p0[1]; const c0 = at(ph + 0.45); cx = lerp(h[0], c0[0], 0.55); cy = lerp(h[1], c0[1], 0.55);
+        full = e < 0.72; trail = []; for (let i = 0; i <= 5; i++) trail.push(at(ph + i * 0.22)); ta = 0.5 * (1 - e * 0.6);
+      } else {                                       // the empty pouch snaps out ahead, then drops back to his side
+        const e = smooth((atk - 0.32) / 0.68);
+        px = lerp(fx, px, e); py = lerp(fy, py, e); cx = lerp(h[0] + 8, cx, e); cy = lerp(h[1] - 2.4, cy, e); full = false;
+      }
+    } else if (cs.q > 0) {                           // the whirl: the cable lags behind the pouch, and a pale wake follows it round
+      const q = smooth(cs.q), a = cs.a, L = cs.len;
+      px = lerp(px, h[0] + Math.cos(a) * L, q); py = lerp(py, h[1] + Math.sin(a) * L, q);
+      cx = lerp(cx, h[0] + Math.cos(a - 0.32) * L * 0.55, q); cy = lerp(cy, h[1] + Math.sin(a - 0.32) * L * 0.55, q);
+      full = cs.q > 0.04 || S.cast > 0;
+      if (q > 0.4) { ctx.beginPath(); ctx.arc(h[0], h[1], L, a - 0.8 - S.wind * 0.9, a - 0.15); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.6; ctx.globalAlpha = BASEA * (q - 0.4) * (0.32 + S.wind * 0.4); ctx.stroke(); ctx.globalAlpha = BASEA; ctx.strokeStyle = OUT; ctx.lineWidth = PW; }
+    }
+    if (trail) { ctx.beginPath(); ctx.moveTo(trail[0][0], trail[0][1]); for (let i = 1; i < trail.length; i++) ctx.lineTo(trail[i][0], trail[i][1]); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4; ctx.globalAlpha = BASEA * ta; ctx.stroke(); ctx.globalAlpha = BASEA; ctx.strokeStyle = OUT; ctx.lineWidth = PW; }
+    // the cable to where it parts into the pouch's two cords
+    let dx = px - cx, dy = py - cy; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
+    const mx = px - dx * 2.6, my = py - dy * 2.6, nx = -dy * 1.5, ny = dx * 1.5;
+    const rope3 = function (x0, y0, x1, y1, x2, y2, w) {
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(x1, y1, x2, y2);
+      ctx.strokeStyle = ro.out; ctx.lineWidth = w + 0.75; ctx.stroke(); ctx.strokeStyle = rope; ctx.lineWidth = w; ctx.stroke();
+    };
+    rope3(h[0], h[1], cx, cy, mx, my, 1.15);
+    ctx.setLineDash([0.55, 0.75]); ctx.strokeStyle = ro.lo; ctx.lineWidth = 0.55; ctx.stroke(); ctx.setLineDash([]);          // the lay of the cable
+    for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(px + nx * s * 0.9, py + ny * s * 0.9); ctx.strokeStyle = ro.out; ctx.lineWidth = 1.2; ctx.stroke(); ctx.strokeStyle = rope; ctx.lineWidth = 0.6; ctx.stroke(); }
+    ctx.strokeStyle = OUT; ctx.lineWidth = PW;
+    // the pouch, and the stone in it
+    SV(ctx); ctx.translate(px, py); RT(ctx, Math.atan2(dy, dx));
+    if (full) {
+      ell(ctx, -0.3, 0, 2.0, 2.9, P.leatherD);
+      const rk = T8(S), r8 = tones(rk);
+      ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * TAU / 8, rr = 2.5 + ((i * 37 + S.id) % 5) * 0.16; ctx.lineTo(0.6 + Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); FS(ctx, rk);
+      curve(ctx, -0.4, -1.2, 0.8, -0.2, 0.4, 1.4, r8.lo, 0.4, 0.6); dot(ctx, 0.0, -0.9, 0.55, r8.hi);
+    } else { ell(ctx, 0, 0, 1.3, 2.6, P.leatherD); curve(ctx, 0, -1.8, 0.6, 0, 0, 1.8, tones(P.leatherD).hi, 0.35, 0.6); }
+    RS(ctx);
+    if (S.down) { ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * TAU / 8, rr = 2.6 + ((i * 37 + S.id) % 5) * 0.16; ctx.lineTo(h[0] + 13 + Math.cos(a) * rr, h[1] - 2 + Math.sin(a) * rr); } ctx.closePath(); FS(ctx, T8(S)); }      // the stone rolled away
+    ring(ctx, h[0], h[1], 1.9, 1.9, rope, 0.8);                               // the cable's end, wound round his fist
+  }
 
   // ---------------- creatures, mounts and machines ----------------
   function qtail(ctx, L, col, ph) {
@@ -11628,7 +11756,8 @@ drum() { /* the drum is part of the music now */ },
     herbalist: { cloth: '#6a8a4a', trim: '#e0d8a0', armor: 'robe', head: 'hood', weapon: 'staff', top: 'leaf', glow: '#b8f080', back: 'pack' },
     bogwitch: { cloth: '#4a4a2e', trim: '#a8c060', armor: 'robe', head: 'hat', weapon: 'staff', top: 'orb', glow: '#a8e060', hair: '#6a7a4a', skin: '#b8c8a0' },
     ratcatcher: { cloth: '#5a4a3a', trim: '#a89a7a', armor: 'leather', head: 'cap', weapon: 'daggers', back: 'pouch' },
-    rocklobber: { cloth: '#8a7a5a', trim: '#d8c8a0', armor: 'tunic', head: 'hair', weapon: 'sling', back: 'pouch', build: 1.04 },
+    // a strongman, not a giant: bare arms (brawn: how thick), a sleeveless jerkin (the portrait shows his tunic), a ship's cable for a sling (cable) and a sack of rocks
+    rocklobber: { cloth: '#94744c', trim: '#ddd0b0', armor: 'tunic', jerkin: 1, head: 'hair', hair: '#4a3020', beard: 1, weapon: 'sling', cable: 1, back: 'rocksack', build: 1.14, brawn: 1.3, rock: '#8e8a82' },
     longbowman: { cloth: '#4a6a3a', trim: '#d8c890', armor: 'leather', head: 'feather', weapon: 'bow', back: 'quiver', long: 1 },
     retiarius: { cloth: '#b88a4a', trim: '#e8d8a0', armor: 'sash', head: 'bald', weapon: 'spear', off: 'round', build: 1.04 },
     hexer: { cloth: '#5a2a6a', trim: '#c890e0', armor: 'robe', head: 'hood', weapon: 'staff', top: 'skull', glow: '#c070f0', dark: 1, eyes: '#e0a0ff' },
@@ -27045,7 +27174,7 @@ drum() { /* the drum is part of the music now */ },
     if (d.resurrect) t.push(['Intercession', 'once a battle, saves a dying ally']);
     if (d.rebirth) t.push(['Rebirth', 'once a battle, rises again in flame']);
     if (d.noHeal) t.push(['Unliving', 'cannot be healed']);
-    if (d.minRange) t.push([d.role === 'siege' ? 'Siege engine' : 'Lobbed', 'cannot fire closer than ' + d.minRange]);
+    if (d.minRange) t.push([d.role === 'siege' && d.shape !== 'sling' ? 'Siege engine' : 'Lobbed', 'cannot fire closer than ' + d.minRange]);
     if (d.mpierce) t.push(['Armor-breaker', 'blows ignore ' + pct(d.mpierce) + ' armor']);
     if (d.cull) t.push(['Finisher', '+' + pct(d.cull[1] - 1) + ' damage to enemies below ' + pct(d.cull[0]) + ' health']);
     if (d.pavise) t.push(['Pavise', 'takes ' + pct(d.pavise) + ' less damage from shots']);

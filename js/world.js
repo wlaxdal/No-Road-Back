@@ -513,6 +513,7 @@
           if (w.scale) { o.hpMul *= w.scale; o.dmgMul *= w.scale; }
           if (s.boss) { o.hpMul *= leg.bossHp || 1; o.dmgMul *= leg.bossDmg || 1; o.grp = null; x = CFG.W / 2; y = sim.spawnTop() - 190; }
           const u = sim.spawnEnemy(s.type, x, y, o);
+          { const ex = sim.spawnExtra(); u.hurry = g.side === 'top' || s.boss ? ex.top : ex.side; }
           u.goldVal = w.collect ? 0 : d.cost * (s.champ ? BAL.CHAMP_COST : 1) * leg.goldPer;
           if (s.lead) this.fire('collectors', u);
           if (s.boss) { leg.bossUnit = u; this.fire('boss', u); }
@@ -531,7 +532,7 @@
         if (side === 'top') { x = rng.range(160, CFG.W - 160); y = sim.spawnTop() - 110 - rng.range(0, 60); }
         else { const r = (G.ENEMIES[type] || { r: 30 }).r, off = Math.max(r + 20 + rng.range(0, 50), sim.spawnSide() + r + 14); x = side === 'left' ? -off : CFG.W + off; y = an.y + rng.range(-260, 40); }
         const u = sim.spawnEnemy(type, x, y, { hpMul: leg.hpMul, dmgMul: leg.dmgMul, wave: src.wave, grp, summon: true });
-        u.goldVal = 0;
+        u.goldVal = 0; { const ex = sim.spawnExtra(); u.hurry = side === 'top' ? ex.top : ex.side; }
       }
     }
     spawnHazard() {

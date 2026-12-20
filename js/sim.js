@@ -208,7 +208,10 @@
         for (let i = 0; i < this.units.length; i++) { const u = this.units[i]; if (!u.dead && u.y - 13 < top) top = u.y - 13; }
         return this.fTop = Math.max(this.fTop, top);
       }
-      const vis = this.anchor.y - CFG.ANCHOR_SY + CFG.H / 2 + this.pan - CFG.H / (2 * this.zoom);
+      // the view as the game holds it, not as far out as the player has turned it: zooming out only shows more road, it
+      // does not bring the fight on sooner (user, 2026-12-20: a lord met the squad early with the view zoomed out)
+      // (gPan: where the view's middle would be without the player's zoom, kept by updateCam)
+      const vz = G.viewZoom || 1, zg = this.zoom / vz, pg = vz === 1 || this.gPan == null ? this.pan : this.gPan, vis = this.anchor.y - CFG.ANCHOR_SY + CFG.H / 2 + pg - CFG.H / (2 * zg);
       return this.fTop = Math.min(vt, vis, this.fTop == null ? vt : this.fTop);
     }
     // where foes come in unseen: above the field, and above as much of the road as the view shows (now, or once it settles)
@@ -244,6 +247,15 @@
     // how far past the field's side edges the view reaches (now, or once it settles): foes coming in from a side start
     // out beyond it, unseen, as those from the top start out above it (spawnTop)
     spawnSide() { const z = Math.min(this.zoom, this.zoomWant); return Math.max(0, CFG.W / (2 * z) - CFG.W / 2); }
+    // How much farther out than the game's own view the player's zoom puts those spawn lines (top, side): a foe set down
+    // that much farther off hurries it back, so zooming out never makes a fight come later (user, 2026-12-20)
+    spawnExtra() {
+      const vz = G.viewZoom || 1;
+      if (vz === 1) return { top: 0, side: 0 };
+      const z = Math.min(this.zoom, this.zoomWant) / vz, pg = this.gPan == null ? this.pan : Math.min(this.gPan, this.gPanWant == null ? this.gPan : this.gPanWant);
+      const gTop = Math.min(this.viewTop(), this.anchor.y - CFG.ANCHOR_SY + CFG.H / 2 + pg - CFG.H / (2 * z)), gSide = Math.max(0, CFG.W / (2 * z) - CFG.W / 2);
+      return { top: Math.max(0, gTop - this.spawnTop()), side: Math.max(0, this.spawnSide() - gSide) };
+    }
     // The view follows the squad. On the march it keeps the column low on the screen, the road ahead above it, drawn
     // back for a big squad (squadZoom; at a stop, stop: true, it comes in close again). In a fight it slides up the
     // road to keep your soldiers in the middle (pan: how far its middle has moved from the closest march view's), and
@@ -336,7 +348,12 @@
           }
           this.panHold = 0;
           if (Math.abs(c - this.panWant) > 14) this.panWant = c;        // not after every shuffle of a foot
-        } else if ((this.panHold += 0.2) >= 1.2) this.panWant = this.marchPan(this.zoomWant);      // the fight is over: back to the march view
+          // the same, for the view as the game holds it without the player's zoom (only the fight's edge uses it: fightTop)
+          const gz = z / (G.viewZoom || 1);
+          let gc = Math.min((top + bot) / 2, Math.max(bot0, bot + M) - CFG.H / (2 * gz)) - mid;
+          if (sBot > sTop) { const hv = CFG.H / (2 * gz), lo = sBot + 8 - hv - mid, hi = sTop - 8 + hv - mid; gc = lo > hi ? (sTop + sBot) / 2 - mid : Math.max(lo, Math.min(hi, gc)); }
+          if (this.gPanWant == null || Math.abs(gc - this.gPanWant) > 14) this.gPanWant = gc;
+        } else if ((this.panHold += 0.2) >= 1.2) { this.panWant = this.marchPan(this.zoomWant); this.gPanWant = this.marchPan(this.zoomWant / (G.viewZoom || 1)); }      // the fight is over: back to the march view
       }
       // The view glides: it eases into a move and out of it again (a damped spring carrying its own speed), so a
       // target that shifts in steps never shows as a jerk.
@@ -348,6 +365,8 @@
         this.pan = this.glide(this.pan, this.panWant, this.panV || 0, this.combat ? 1.15 : 0.75, dt); this.panV = GV;      // (slower in a fight: what it frames changes often there)
         if (Math.abs(this.panWant - this.pan) < 0.05 && Math.abs(GV) < 0.5) { this.pan = this.panWant; this.panV = 0; }
       }
+      if ((G.viewZoom || 1) === 1 || this.gPan == null || this.gPanWant == null) { this.gPan = this.pan; this.gPanV = this.panV || 0; if ((G.viewZoom || 1) === 1) this.gPanWant = this.panWant; }      // (the same as the view's own at the player's nearest)
+      else { this.gPan = this.glide(this.gPan, this.gPanWant, this.gPanV || 0, this.combat ? 1.15 : 0.75, dt); this.gPanV = GV; }
     }
     // the player turns the zoom: d steps out (below 0) or in. True if it moved
     userZoom(d) {
@@ -1250,7 +1269,7 @@
       let spd = u.speed;
       if (u.slowT > 0) spd *= u.slowF;
       if (u.team === 0) spd *= 1 + this.bSpd;
-      else { if (u.grp && !u.grp.rel && u.grp.spd < spd) spd = u.grp.spd; if (u.farT > 4) spd *= 1.8; }
+      else { if (u.grp && !u.grp.rel && u.grp.spd < spd) spd = u.grp.spd; if (u.farT > 4) spd *= 1.8; if (u.hurry > 0) { u.hurry -= spd * 2 * dt; spd *= 3; } }      // (hurry: the extra road the player's zoom set it down on)
       let t = u.target;
       if (t && (t.dead || t.invisT > 0)) { t = u.target = null; }
       let mvx = 0, mvy = 0;

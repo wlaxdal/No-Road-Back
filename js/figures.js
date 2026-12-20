@@ -232,7 +232,7 @@
       hv: h === 'great' || h === 'hood' || h === 'mask' || h === 'hat' || h === 'feather' || h === 'topknot' || h === 'circlet' || h === 'wild' ? 1 : plain ? 4 : 0,
       hu: !!k.beard || h !== 'great',      // whether anything lies under it,
       ho: h === 'great' || h === 'hood' || h === 'mask' || h === 'circlet' || !!(k.ears || k.tusks || k.horns || k.crown || k.eyes),      // and over it
-      tm: (a === 'bare' || a === 'sash' || a === 'bone' ? 1 : 0) | (a === 'mail' || a === 'plate' ? 4 : 0),
+      tm: (a === 'bare' || a === 'sash' || a === 'bone' || k.jerkin ? 1 : 0) | (a === 'mail' || a === 'plate' ? 4 : 0),
     };
   }
 
@@ -642,7 +642,7 @@
 
   // ---------------- torsos ----------------
   function torso(ctx, S, k) {
-    const P = S.P, T2 = TORSO2[k.armor || 'robe'];
+    const P = S.P, T2 = k.jerkin ? JERKIN : TORSO2[k.armor || 'robe'];
     if (T2) T2(ctx, S, k, P);
     else switch (k.armor) {
       case 'mail':
@@ -687,6 +687,19 @@
     else if (k.back === 'pack') {
       ctx.beginPath(); ctx.rect(-6.6, -4, 4.6, 8); FS(ctx, P.leather); line(ctx, -6.6, 0, -2, 0, P.leatherD, 1); ell(ctx, -4.3, -5.4, 1.6, 1.6, P.trim);
     } else if (k.back === 'pouch') { ell(ctx, -3, 5, 2.2, 2, P.leather); }
+    else if (k.back === 'rocksack') rocksack(ctx, S, k);
+  }
+  // the Rock Lobber's sack of stones, slung on his back by a strap over the left shoulder
+  function rocksack(ctx, S, k) {
+    const P = S.P, sk = S.T('#b4935c'), st = tones(sk), rk = T8(S), r8 = tones(rk);
+    castSh(ctx, -5.8, 1.8, 3.2, 3.6, 0.8, 0.3);
+    // the stones press out through the sacking: a lumpy bag, its neck tied off toward his left shoulder
+    for (const q of [[-5.0, 3.4, 2.2, 2.0], [-6.8, 1.4, 2.1, 2.3], [-4.7, 0.1, 1.9, 1.8]]) ell(ctx, q[0], q[1], q[2], q[3], sk);
+    curve(ctx, -6.0, 3.0, -5.4, 2.2, -4.8, 1.9, st.lo, 0.45, 0.7); curve(ctx, -7.9, 2.6, -8.5, 1.3, -7.9, -0.2, st.lo, 0.4, 0.6);   // its creases
+    dot(ctx, -7.4, 0.7, 0.5, st.hi); dot(ctx, -5.3, 2.8, 0.45, st.hi);
+    ell(ctx, -4.3, -1.9, 1.2, 1.05, rk); dot(ctx, -4.05, -2.25, 0.34, r8.hi);     // a stone at the neck
+    band(ctx, -3.6, -2.8, -2.7, -4.0, P.leatherD, 0.6);                   // the tie, and the strap from it over the shoulder
+    curve(ctx, -2.8, -3.9, -0.6, -7.4, 2.6, -6.8, tones(P.leatherD).out, 1.3); curve(ctx, -2.8, -3.9, -0.6, -7.4, 2.6, -6.8, P.leatherD, 0.8);
   }
 
   // ---------------- the pieces a soldier is put together from ----------------
@@ -943,6 +956,24 @@
     },
   };
   TORSO2.fur = TORSO2.leather; TORSO2.sash = TORSO2.bare;
+  // a sleeveless jerkin of rough hide over a strongman's bare shoulders, and a wide belt (the Rock Lobber's)
+  function JERKIN(ctx, S, k, P) {
+    const sk = tones(P.skin), cl = tones(P.cloth), lt = tones(P.leatherD);
+    ell(ctx, 0, 0, 5.5, 9.3, P.skin);                                       // the back and the great slope of the shoulders
+    for (const s of [-1, 1]) {
+      ell(ctx, 0.5, s * 7.7, 3.3, 3.0, P.skin);                             // shoulders, round with muscle
+      curve(ctx, -1.6, s * 6.3, 0.6, s * 8.9, 2.6, s * 7.4, sk.lo, 0.5, 0.6);
+      dot(ctx, -0.2, s * 7.3, 0.9, sk.hi);
+    }
+    ctx.beginPath(); ctx.moveTo(4.2, -4.8); ctx.quadraticCurveTo(5.4, 0, 4.2, 4.8); ctx.quadraticCurveTo(0.2, 6.4, -4.6, 5.6);   // the jerkin: cut away at the shoulders
+    ctx.quadraticCurveTo(-6.0, 0, -4.6, -5.6); ctx.quadraticCurveTo(0.2, -6.4, 4.2, -4.8); ctx.closePath(); FS(ctx, P.cloth);
+    for (const s of [-1, 1]) curve(ctx, 3.6, s * 4.6, 0.6, s * 6.0, -3.8, s * 5.3, cl.hi, 0.45, 0.6);          // its rough edges at the armholes
+    curve(ctx, -2.2, -3.6, -3.4, 0, -2.2, 3.6, cl.lo, 0.5, 0.6); curve(ctx, 1.8, -3.9, 0.8, 0, 1.8, 3.9, cl.lo, 0.4, 0.5);     // the seams of the hide
+    dashes(ctx, -0.2, 0, 3.6, 4.6, cl.deep, 0.28, 0.4, 0.9, 0.5);
+    ell(ctx, 3.9, 0, 1.3, 2.2, P.skin);                                       // the open neck
+    // the wide belt shows round the small of his back
+    ctx.beginPath(); ctx.ellipse(0.2, 0, 5.0, 8.2, 0, Math.PI - 0.62, Math.PI + 0.62); ctx.strokeStyle = lt.out; ctx.lineWidth = 2.2; ctx.stroke(); ctx.strokeStyle = P.leatherD; ctx.lineWidth = 1.5; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW;
+  }
   function quiver2(ctx, S, k) {
     const P = S.P, le = tones(P.leatherD), up = side();
     SV(ctx); ctx.translate(-2.6, 3.6); RT(ctx, 0.55);
@@ -965,6 +996,14 @@
     const ex = sh[0] + dx * 0.5 - dy / d * bend * s, ey = sh[1] + dy * 0.5 + dx / d * bend * s;
     const at = function (f) { return [ex + (h[0] - ex) * f, ey + (h[1] - ey) * f]; };
     const robe = !a || a === 'robe';
+    if (k.jerkin) {                                                          // a strongman's bare arm: thick, the forearm wrapped in cloth strips
+      const br = k.brawn || 1, w0 = at(0.4), w1 = at(0.86), wr = tones(P.trim);
+      limb(ctx, sh[0], sh[1], ex, ey, 3.3 * br, P.skin); limb(ctx, ex, ey, h[0], h[1], 2.9 * br, P.skin);
+      limb(ctx, w0[0], w0[1], w1[0], w1[1], 3.0 * br, P.trim);
+      ctx.beginPath(); for (const f of [0.22, 0.5, 0.78]) { const p = [w0[0] + (w1[0] - w0[0]) * f, w0[1] + (w1[1] - w0[1]) * f], q = 1.5 * br; ctx.moveTo(p[0] - dy / d * q + dx / d * 0.5, p[1] + dx / d * q + dy / d * 0.5); ctx.lineTo(p[0] + dy / d * q - dx / d * 0.5, p[1] - dx / d * q - dy / d * 0.5); }
+      ctx.strokeStyle = wr.deep; ctx.lineWidth = 0.35; ctx.globalAlpha = BASEA * 0.6; ctx.stroke(); ctx.globalAlpha = BASEA; ctx.strokeStyle = OUT; ctx.lineWidth = PW;
+      return;
+    }
     limb(ctx, sh[0], sh[1], ex, ey, robe ? 3.5 : 3.2, sleeve);
     if (robe) {                                                              // a wide sleeve, trimmed at the cuff
       const c0 = at(0.84), c1 = at(0.72);
@@ -1267,6 +1306,13 @@
       if (ready || atk >= 0) { twist = 0.3; rh = [4.6, 3.4]; lh = [9.6, 0.6]; wAng = -0.12; if (atk >= 0) { const k2 = Math.sin(Math.min(1, atk * 2.4) * Math.PI); lunge = -k2 * (w === 'gun' ? 2.6 : 1.4); burst = 1 - atk; } }
       else { rh = [3.4, 6.2]; wAng = -0.95 + walk * 0.06; lh = [rh[0] + Math.cos(wAng) * 6, rh[1] + Math.sin(wAng) * 6]; }
       twoHand = true;
+    } else if (w === 'sling' && k.cable) {
+      // the cable sling: the right hand high over his head, turning the whirl; the left points the way the stone will go.
+      // On the throw the arm comes over and through, and he steps into it
+      const cs = S.cab = cableState(S);
+      rh = [3 + walk * 2.4, 9.4]; lh = [2.6 - walk * 2.4, -9.2];
+      if (atk >= 0) { const e = atk < 0.3 ? easeOut(atk / 0.3) : 1 - smooth((atk - 0.3) / 0.7); rh = [lerp(-1.4, 11.4, e), lerp(5.4, 5.6, e)]; lh = [lerp(9.4, 3.4, e), lerp(-5.6, -9.4, e)]; twist = lerp(0.42, -0.5, e); lunge = e * 3.4; }
+      else if (cs.q > 0) { const q = smooth(cs.q); rh = [lerp(rh[0], 1.6 + Math.cos(cs.a) * 1.2, q), lerp(rh[1], 3.4 + Math.sin(cs.a) * 1.2, q)]; lh = [lerp(lh[0], 9.4, q), lerp(lh[1], -5.6, q)]; twist = q * (0.18 + wind * 0.24); lunge = -wind * 1.2; }
     } else if (w === 'sling') {
       rh = [3 + walk * 2.6, 8.4];
       if (atk >= 0) { const e = atk < 0.3 ? easeOut(atk / 0.3) : 1 - smooth((atk - 0.3) / 0.7); rh = [lerp(0, 10, e), lerp(9.6, 5.4, e)]; twist = lerp(0.4, -0.4, e); lunge = e * 2; }
@@ -1381,6 +1427,8 @@
       if (w === 'gun' && burst > 0 && burst <= 0.75) { glow(ctx, 14 + (1 - burst) * 5, -1, 2.2 + (1 - burst) * 3.4, '#d8d8d8', burst * 0.5); }
       RS(ctx);
       hand(rh); hand(lh); leftDone = true;
+    } else if (w === 'sling' && k.cable) {
+      // (the cable sling is drawn over his head: below)
     } else if (w === 'sling') {
       // the pouch whirls on its cords before the cast
       if (!down) {
@@ -1418,6 +1466,7 @@
     }
     // ---- head
     SV(ctx); RT(ctx, S.look + twist * 0.35); headPart(ctx, S, k, kn); RS(ctx);
+    if (w === 'sling' && k.cable) { if (!S.noGear) cableSling(ctx, S, k, rh); hand(rh); }
     if (w === 'boulder') {                               // the rock: at the hip, then hoisted over the head
       if (showItem) {
         const bx = down ? 6 : rh[0] + 0.5, by = down ? 13 : lerp(rh[1] + 1.2, 0, wind), rs = down ? 0.8 : 0.72 + wind * 0.28;
@@ -1427,6 +1476,64 @@
     }
   }
   function T8(S) { return S.T(S.k.rock || '#8a8a86'); }
+
+  // ---------------- the Rock Lobber's cable sling ----------------
+  // How far into the whirl he is (q: 0 the pouch hangs at his side, 1 it flies round over his head), where the pouch is
+  // in its round (a: kept on the unit and run on at the whirl's own pace, so a change of pace never jumps it) and how
+  // long the cable is let out (len: wider as the throw comes). He fetches a stone and starts it turning once the last is away.
+  function cableState(S) {
+    const u = S.u, cd = (u.def && u.def.cd) || 3;
+    let q = 0;
+    if (!S.down && S.atk < 0) q = S.cast > 0 ? smooth(clamp01(S.cast * 2.2)) : S.ready ? clamp01((cd * 0.8 - (u.atkT || 0)) / 0.45) : 0;
+    const rate = 4.6 + S.wind * 7 + S.cast * 4, dt = S.t - (u._cabT === undefined ? S.t : u._cabT);
+    u._cabA = (u._cabA === undefined ? S.id * 1.7 : u._cabA) + (dt >= 0 && dt < 0.5 ? dt : 0) * rate; u._cabT = S.t;
+    return { q, a: u._cabA, len: lerp(12.5, 18, Math.max(S.wind, S.cast)) };
+  }
+  function cableSling(ctx, S, k, h) {
+    const P = S.P, cs = S.cab || cableState(S), atk = S.atk, rope = S.T('#b8a070'), ro = tones(rope);
+    let px = h[0] - 4.6 - S.walk * 1.4, py = h[1] + 3.4, cx = h[0] - 1.4, cy = h[1] + 3.6, full = true, trail = null, ta = 0;      // hanging at his side, a stone in it
+    if (S.down) { px = h[0] + 8.6; py = h[1] + 4.2; cx = h[0] + 3.4; cy = h[1] + 7.2; full = false; }                                // slack where it fell
+    else if (atk >= 0) {
+      const L = 17.5, fx = h[0] + 15.4, fy = h[1] - 4.4;
+      if (atk < 0.32) {                              // over the top from behind him, and let go
+        const e = easeOut(atk / 0.32), ph = lerp(Math.PI * 1.05, -0.28, e), at = function (p) { return [h[0] + Math.cos(p) * L, h[1] + 1 + Math.sin(p) * L * 0.3]; };
+        const p0 = at(ph); px = p0[0]; py = p0[1]; const c0 = at(ph + 0.45); cx = lerp(h[0], c0[0], 0.55); cy = lerp(h[1], c0[1], 0.55);
+        full = e < 0.72; trail = []; for (let i = 0; i <= 5; i++) trail.push(at(ph + i * 0.22)); ta = 0.5 * (1 - e * 0.6);
+      } else {                                       // the empty pouch snaps out ahead, then drops back to his side
+        const e = smooth((atk - 0.32) / 0.68);
+        px = lerp(fx, px, e); py = lerp(fy, py, e); cx = lerp(h[0] + 8, cx, e); cy = lerp(h[1] - 2.4, cy, e); full = false;
+      }
+    } else if (cs.q > 0) {                           // the whirl: the cable lags behind the pouch, and a pale wake follows it round
+      const q = smooth(cs.q), a = cs.a, L = cs.len;
+      px = lerp(px, h[0] + Math.cos(a) * L, q); py = lerp(py, h[1] + Math.sin(a) * L, q);
+      cx = lerp(cx, h[0] + Math.cos(a - 0.32) * L * 0.55, q); cy = lerp(cy, h[1] + Math.sin(a - 0.32) * L * 0.55, q);
+      full = cs.q > 0.04 || S.cast > 0;
+      if (q > 0.4) { ctx.beginPath(); ctx.arc(h[0], h[1], L, a - 0.8 - S.wind * 0.9, a - 0.15); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.6; ctx.globalAlpha = BASEA * (q - 0.4) * (0.32 + S.wind * 0.4); ctx.stroke(); ctx.globalAlpha = BASEA; ctx.strokeStyle = OUT; ctx.lineWidth = PW; }
+    }
+    if (trail) { ctx.beginPath(); ctx.moveTo(trail[0][0], trail[0][1]); for (let i = 1; i < trail.length; i++) ctx.lineTo(trail[i][0], trail[i][1]); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4; ctx.globalAlpha = BASEA * ta; ctx.stroke(); ctx.globalAlpha = BASEA; ctx.strokeStyle = OUT; ctx.lineWidth = PW; }
+    // the cable to where it parts into the pouch's two cords
+    let dx = px - cx, dy = py - cy; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
+    const mx = px - dx * 2.6, my = py - dy * 2.6, nx = -dy * 1.5, ny = dx * 1.5;
+    const rope3 = function (x0, y0, x1, y1, x2, y2, w) {
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(x1, y1, x2, y2);
+      ctx.strokeStyle = ro.out; ctx.lineWidth = w + 0.75; ctx.stroke(); ctx.strokeStyle = rope; ctx.lineWidth = w; ctx.stroke();
+    };
+    rope3(h[0], h[1], cx, cy, mx, my, 1.15);
+    ctx.setLineDash([0.55, 0.75]); ctx.strokeStyle = ro.lo; ctx.lineWidth = 0.55; ctx.stroke(); ctx.setLineDash([]);          // the lay of the cable
+    for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(px + nx * s * 0.9, py + ny * s * 0.9); ctx.strokeStyle = ro.out; ctx.lineWidth = 1.2; ctx.stroke(); ctx.strokeStyle = rope; ctx.lineWidth = 0.6; ctx.stroke(); }
+    ctx.strokeStyle = OUT; ctx.lineWidth = PW;
+    // the pouch, and the stone in it
+    SV(ctx); ctx.translate(px, py); RT(ctx, Math.atan2(dy, dx));
+    if (full) {
+      ell(ctx, -0.3, 0, 2.0, 2.9, P.leatherD);
+      const rk = T8(S), r8 = tones(rk);
+      ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * TAU / 8, rr = 2.5 + ((i * 37 + S.id) % 5) * 0.16; ctx.lineTo(0.6 + Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); FS(ctx, rk);
+      curve(ctx, -0.4, -1.2, 0.8, -0.2, 0.4, 1.4, r8.lo, 0.4, 0.6); dot(ctx, 0.0, -0.9, 0.55, r8.hi);
+    } else { ell(ctx, 0, 0, 1.3, 2.6, P.leatherD); curve(ctx, 0, -1.8, 0.6, 0, 0, 1.8, tones(P.leatherD).hi, 0.35, 0.6); }
+    RS(ctx);
+    if (S.down) { ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * TAU / 8, rr = 2.6 + ((i * 37 + S.id) % 5) * 0.16; ctx.lineTo(h[0] + 13 + Math.cos(a) * rr, h[1] - 2 + Math.sin(a) * rr); } ctx.closePath(); FS(ctx, T8(S)); }      // the stone rolled away
+    ring(ctx, h[0], h[1], 1.9, 1.9, rope, 0.8);                               // the cable's end, wound round his fist
+  }
 
   // ---------------- creatures, mounts and machines ----------------
   function qtail(ctx, L, col, ph) {
@@ -2138,7 +2245,8 @@
     herbalist: { cloth: '#6a8a4a', trim: '#e0d8a0', armor: 'robe', head: 'hood', weapon: 'staff', top: 'leaf', glow: '#b8f080', back: 'pack' },
     bogwitch: { cloth: '#4a4a2e', trim: '#a8c060', armor: 'robe', head: 'hat', weapon: 'staff', top: 'orb', glow: '#a8e060', hair: '#6a7a4a', skin: '#b8c8a0' },
     ratcatcher: { cloth: '#5a4a3a', trim: '#a89a7a', armor: 'leather', head: 'cap', weapon: 'daggers', back: 'pouch' },
-    rocklobber: { cloth: '#8a7a5a', trim: '#d8c8a0', armor: 'tunic', head: 'hair', weapon: 'sling', back: 'pouch', build: 1.04 },
+    // a strongman, not a giant: bare arms (brawn: how thick), a sleeveless jerkin (the portrait shows his tunic), a ship's cable for a sling (cable) and a sack of rocks
+    rocklobber: { cloth: '#94744c', trim: '#ddd0b0', armor: 'tunic', jerkin: 1, head: 'hair', hair: '#4a3020', beard: 1, weapon: 'sling', cable: 1, back: 'rocksack', build: 1.14, brawn: 1.3, rock: '#8e8a82' },
     longbowman: { cloth: '#4a6a3a', trim: '#d8c890', armor: 'leather', head: 'feather', weapon: 'bow', back: 'quiver', long: 1 },
     retiarius: { cloth: '#b88a4a', trim: '#e8d8a0', armor: 'sash', head: 'bald', weapon: 'spear', off: 'round', build: 1.04 },
     hexer: { cloth: '#5a2a6a', trim: '#c890e0', armor: 'robe', head: 'hood', weapon: 'staff', top: 'skull', glow: '#c070f0', dark: 1, eyes: '#e0a0ff' },
