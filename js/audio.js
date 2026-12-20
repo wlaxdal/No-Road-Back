@@ -146,8 +146,18 @@
     st_eat: { label: 'A meal by the fire', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, fn: function (A) {
       for (let i = 0; i < 14; i++) A.noise(0.03, 0.03 + Math.random() * 0.03, 2500 + Math.random() * 3000, 'bandpass', Math.random() * 1.2, 4);   // the fire crackles
       A.noise(1.3, 0.03, 400, 'lowpass', 0);
-      A.metal(1800, 0.2, 0.03, 0.2); A.metal(1650, 0.2, 0.025, 0.42);                          // a spoon on a bowl
-      [261.63, 329.63, 392].forEach(function (f, i) { A.note('flute', f, 0.3 + i * 0.12, 0.7, 0.03); }); } },
+      A.metal(1800, 0.2, 0.03, 0.1);                                                           // a spoon on a bowl
+      // soldiers munching (user, 2026-12-19, in place of the flute): three of them, each biting once - a bright crack -
+      // and then chewing at a pace of their own, every chew a dull crunch with a soft wet close after it
+      [[0.25, 0.34, 1150], [0.42, 0.29, 950], [0.6, 0.38, 1350]].forEach(function (m, k) {
+        A.noise(0.045, 0.085, 2600 + k * 300, 'bandpass', m[0] - 0.12, 1.2);
+        for (let i = 0; i < 6; i++) {
+          const at = m[0] + i * m[1] * (0.92 + Math.random() * 0.16), v = 0.075 * (1 - i * 0.09);
+          A.noise(0.06, v, m[2] * (0.9 + Math.random() * 0.2), 'bandpass', at, 1.6);
+          A.noise(0.05, v * 0.6, 420, 'lowpass', at + 0.085);
+        }
+      });
+      A.tone(150, 0.32, 'sine', 0.03, -18, 2.3); } },      // and a contented grunt
     st_drill: { label: 'A drill', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, fn: function (A) {
       for (let i = 0; i < 3; i++) {
         const t = i * 0.28;

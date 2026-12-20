@@ -532,11 +532,13 @@
     for (const u of this.run.roster) this.fullMend(u);
     return true;
   };
+  G.CAMP_MEND = 0.3;          // the share of each soldier's scars that a meal at the campsite takes away
   P.campAction = function (poi, a) {
     if (poi.used) return 'used';
     const run = this.run, b = run.bless;
-    if (a === 'eat') {
-      b.hp = (b.hp || 0) + 0.03; this.refreshRelics(); this.healUp();
+    if (a === 'eat') {                                // the meal mends scars (user, 2026-12-19: it was +3% max health, and the camp mended a fifth on arrival)
+      for (const u of run.roster) { this.sim.mend(u, G.CAMP_MEND); this.sim.recalc(u); u.hp = u.maxHp; }
+      this.healUp();
       this.sim.emit({ t: 'stopfx', k: 'eat' });
     } else if (a === 'drill') {                       // attack damage, for good (attack speed until 2026-12-18: user)
       b.dmg = (b.dmg || 0) + 0.03; this.refreshRelics();
@@ -554,7 +556,7 @@
   // Cleanse, free: every affliction lifted. Restore, for a little less than a Surgeon's Kit costs there, and dearer
   // farther north as the kit is: every scar and every affliction, gone.
   G.HOLY = ['mend', 'cleanse', 'restore'];
-  G.HOLY_MEND = 0.4;          // the share of each soldier's scars that Mend takes away (a campsite: 0.2)
+  G.HOLY_MEND = 0.4;          // the share of each soldier's scars that Mend takes away (a campsite's meal: 0.3)
   // the soldiers one of them would help now (none: it would do nothing)
   P.holyWho = function (k) {
     return this.run.roster.filter(u => k === 'mend' ? u.scar > 0 : k === 'cleanse' ? u.affl.length > 0 : u.scar > 0 || u.affl.length > 0);
@@ -681,7 +683,7 @@
     } else {
       this.panels.push(this.makePoi(leg.road.poi));
       // (the Holy Shrine mends nothing by itself: its Sisters offer one of three kindnesses, see holyAction)
-      if (leg.road.poi === 'camp') { for (const u of run.roster) { sim.mend(u, 0.2); u.hp = u.maxHp; } sim.emit({ t: 'sitefx', c: '#7dfa8a', s: '\u271A' }); }
+      // (nor does the campsite any more: its meal does, if that is what is chosen there. User, 2026-12-19)
     }
     run.lastPoi = [leg.road.poi];
     this.fire('poi');

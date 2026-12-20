@@ -786,7 +786,9 @@
       const u = us[i]; if (u.dead) continue;
       if (u.y < cam - 150 || u.y > cam + H + 150) continue;
       if (u.team !== 0) { hole(u.x, u.y, u.r * 3 + 16, u.def.boss ? 0.7 : 0.4); continue; }
-      const bearer = !u.summon && (u.id % 3 === 0 || !any); any = true;
+      // one in three carries a torch, and always the first who can: never a beast, which has no hand for one (user, 2026-12-19)
+      const d = u.def, hands = !u.summon && !(d.shape === 'beast' || d.shape === 'dragon' || d.shape === 'wing' || (d.tags && d.tags.indexOf('beast') >= 0));
+      const bearer = hands && (u.id % 3 === 0 || !any); if (hands) any = true;
       if (bearer) { const fl = 1 + Math.sin(t * 9 + u.id) * 0.035 + Math.sin(t * 23 + u.id * 2) * 0.02; hole(u.x, u.y, 150 * fl, 1); hole(u.x, u.y, 80, 0.7); T.push(u); }
       else hole(u.x, u.y, 62 + u.r, 0.85);
     }

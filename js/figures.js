@@ -1342,7 +1342,9 @@
       SV(ctx);
       if (down) { ctx.translate(7.5, 12.5); RT(ctx, 1.1); } else { ctx.translate(rh[0], rh[1]); RT(ctx, wAng); }
       if (!S.noGear) part(ctx, kn, P_WEAP, gpv, 0, 0, 0, weapon, S, k, w);
-      if (k.flameBlade && !down) for (let i = 0; i < 4; i++) flame(ctx, 4.5 + i * 4.6, 0, 0.75, t, id + i * 3);
+      // a blade aflame along its length, or ('tip') a torch: fire at the head of the club only (user, 2026-12-19: it ran the whole length)
+      if (k.flameBlade === 'tip' && !down) for (let i = 0; i < 2; i++) flame(ctx, 14.2 + i * 3.6, 0, 0.75, t, id + i * 3);
+      else if (k.flameBlade && !down) for (let i = 0; i < 4; i++) flame(ctx, 4.5 + i * 4.6, 0, 0.75, t, id + i * 3);
       RS(ctx);
       if (w === 'daggers' && !down) { SV(ctx); ctx.translate(lh[0], lh[1]); RT(ctx, lAng); part(ctx, kn, P_WEAP, gpv, 0, 0, 0, weapon, S, k, w); RS(ctx); hand(lh); leftDone = true; }
       hand(rh); if (twoHand) { hand(lh); leftDone = true; }
@@ -1995,7 +1997,7 @@
   });
   Object.assign(KITS, {
     levy: { cloth: '#7a8a5a', trim: '#c8b880', armor: 'tunic', head: 'cap', weapon: 'short', off: 'kite' },
-    torchbearer: { cloth: '#a85a2a', trim: '#f0c860', armor: 'tunic', head: 'hair', weapon: 'club', flameBlade: 1 },
+    torchbearer: { cloth: '#a85a2a', trim: '#f0c860', armor: 'tunic', head: 'hair', weapon: 'club', flameBlade: 'tip' },
     hedgemage: { cloth: '#6a5aa8', trim: '#d8c8f0', armor: 'robe', head: 'hood', weapon: 'staff', top: 'orb', glow: '#b8a0ff' },
     outrider: { custom: 'mount', fit: 0.84, cloth: '#8a6a3a', trim: '#e0d0a0', mount: { hide: '#9a7a5a', mane: '#4a3424', rider: 'outriderRider' } },
     chirurgeon: { cloth: '#d8e0d8', trim: '#a83a3a', armor: 'robe', head: 'cap', weapon: 'short', off: 'book', back: 'pack' },

@@ -367,7 +367,7 @@
   const DOES = {
     healer: { t: '#ff9a94', s: 'Mends scars and afflictions', p: 'cross' },
     shrine: { t: '#7fe0d8', s: 'Blessing for a sacrifice', p: 'star' },
-    camp: { t: '#ffb07a', s: 'Train', p: 'flame', also: { t: '#ff9a94', s: 'Mends some scars', p: 'drop' } },
+    camp: { t: '#ffb07a', s: 'Train', p: 'flame', also: { t: '#ff9a94', s: 'Or mend some scars', p: 'drop' } },
     altar: { t: '#c0a0f4', s: 'Pacts', p: 'drop' },
     moneylender: { t: '#9ce0a4', s: 'Invest or borrow', p: 'coin' },
   };
@@ -629,8 +629,8 @@
         if (!p.used) {
           okind = 'camp';
           const camp = function (k, pic, name, text, snd) {
-            opts += fb('camp' + k, 'act', act(pic, name, fx({ eat: '+3% max health, all soldiers, permanent', drill: '+3% attack damage, all soldiers, permanent', meditate: '+3% spell power, all soldiers, permanent' }[k])), { pop: '<h4>' + name + '</h4><p>' + text + '</p>', go: name.toLowerCase(), one: 1,
-              act: function (el) { const from = medal(el, true); if (self.did(g.campAction(p, k), snd)) self.flyFx(from, 'bless:all', pic); } });      // a drill is for good: into the blessings
+            opts += fb('camp' + k, 'act', act(pic, name, fx({ eat: 'Mends ' + Math.round(G.CAMP_MEND * 100) + '% of every soldier\'s scars', drill: '+3% attack damage, all soldiers, permanent', meditate: '+3% spell power, all soldiers, permanent' }[k])), { pop: '<h4>' + name + '</h4><p>' + text + '</p>', go: name.toLowerCase(), one: 1,
+              act: function (el) { const from = medal(el, true); if (self.did(g.campAction(p, k), snd) && k !== 'eat') self.flyFx(from, 'bless:all', pic); } });      // a drill is for good: into the blessings (a meal leaves nothing in effect)
           };
           camp('eat', 'heart', 'Eat', 'A hot meal and a long sleep.', 'st_eat');
           camp('drill', 'swords', 'Drill', 'Drill until the arms ache.', 'st_drill');

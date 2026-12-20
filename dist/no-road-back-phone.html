@@ -119,7 +119,7 @@ b { font-weight: 700; }
 
 /* ---- the squad at a glance: a grid of sockets, one per place in the banner */
 #squadbox { flex: 0 1 calc(var(--srows, 10) * 61px + 14px); min-height: 0; padding: 6px; }
-#roster { height: 100%; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(var(--srows, 10), minmax(0, 1fr)); gap: 4px; }
+#roster { height: 100%; display: grid; grid-auto-flow: row dense; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(var(--srows, 10), minmax(0, 1fr)); gap: 4px; }
 .sc { position: relative; min-height: 0; border-radius: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; user-select: none;
   background: linear-gradient(180deg, #2f251b, #1d1712); border: 1px solid var(--edge); box-shadow: inset 0 1px 0 rgba(255, 230, 180, .1), 0 1px 2px rgba(0, 0, 0, .5); transition: filter .1s; }
 .sc:hover { filter: brightness(1.25); }
@@ -129,9 +129,9 @@ b { font-weight: 700; }
 .sc em b { position: absolute; left: 0; top: 0; height: 100%; background: linear-gradient(180deg, #9be884, #4fae45); }
 .sc em s { position: absolute; right: 0; top: 0; height: 100%; background: repeating-linear-gradient(90deg, #6e1a12 0 2px, #b43b2a 2px 3px); }
 .sc.none { cursor: default; filter: none; background: rgba(0, 0, 0, .22); border: 1px dashed rgba(201, 160, 88, .22); box-shadow: inset 0 2px 5px rgba(0, 0, 0, .5); }
-/* the second place of a soldier that takes two: part of the cell before it */
-.sc.pair { cursor: pointer; border-style: dashed; border-color: rgba(201, 160, 88, .4); background: linear-gradient(180deg, rgba(74, 58, 40, .55), rgba(40, 31, 22, .55)); }
-.sc.pair .cico { width: 15px; height: 15px; opacity: .45; color: var(--brass2); }
+/* a soldier that takes two places: one cell two rows high, its portrait as wide as the cell; these come first, so everything packs */
+.sc.tall { grid-row: span 2; order: -1; gap: 4px; }
+.sc.tall img { height: auto; width: calc(100% - 4px); max-height: calc(100% - 13px); aspect-ratio: 1; object-fit: contain; }
 .sc.lock { cursor: default; filter: none; background: rgba(0, 0, 0, .3); border: 1px solid rgba(0, 0, 0, .5); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .45); }
 .sc.lock::before { content: ''; width: 11px; height: 11px; opacity: .14; background: var(--dim);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M7 10.2V7.6a5 5 0 0 1 10 0v2.6h.8c.9 0 1.6.7 1.6 1.6v8.1c0 .9-.7 1.6-1.6 1.6H6.2c-.9 0-1.6-.7-1.6-1.6v-8.1c0-.9.7-1.6 1.6-1.6zm2.5 0h5V7.6a2.5 2.5 0 0 0-5 0z'/%3E%3C/svg%3E") center / contain no-repeat;
@@ -4585,7 +4585,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     // spent on them. Always at least one who can hold a line.
     static rollCompanies(seed) {
       const rng = new U.RNG(((seed >>> 0) ^ 0x51ed270b) >>> 0);
-      const pool = G.RECRUITABLE.filter(id => G.UNITS[id].tier === 1);
+      // only these five march in a starting company (user, 2026-12-19: any Common soldier before)
+      const pool = ['militia', 'spearman', 'slinger', 'hound', 'torchbearer'].filter(id => G.UNITS[id]);
       const front = pool.filter(id => G.UNITS[id].role === 'tank' || G.UNITS[id].role === 'melee');
       const out = [];
       for (let k = 0; k < 3; k++) {
@@ -5698,11 +5699,13 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     for (const u of this.run.roster) this.fullMend(u);
     return true;
   };
+  G.CAMP_MEND = 0.3;          // the share of each soldier's scars that a meal at the campsite takes away
   P.campAction = function (poi, a) {
     if (poi.used) return 'used';
     const run = this.run, b = run.bless;
-    if (a === 'eat') {
-      b.hp = (b.hp || 0) + 0.03; this.refreshRelics(); this.healUp();
+    if (a === 'eat') {                                // the meal mends scars (user, 2026-12-19: it was +3% max health, and the camp mended a fifth on arrival)
+      for (const u of run.roster) { this.sim.mend(u, G.CAMP_MEND); this.sim.recalc(u); u.hp = u.maxHp; }
+      this.healUp();
       this.sim.emit({ t: 'stopfx', k: 'eat' });
     } else if (a === 'drill') {                       // attack damage, for good (attack speed until 2026-12-18: user)
       b.dmg = (b.dmg || 0) + 0.03; this.refreshRelics();
@@ -5720,7 +5723,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   // Cleanse, free: every affliction lifted. Restore, for a little less than a Surgeon's Kit costs there, and dearer
   // farther north as the kit is: every scar and every affliction, gone.
   G.HOLY = ['mend', 'cleanse', 'restore'];
-  G.HOLY_MEND = 0.4;          // the share of each soldier's scars that Mend takes away (a campsite: 0.2)
+  G.HOLY_MEND = 0.4;          // the share of each soldier's scars that Mend takes away (a campsite's meal: 0.3)
   // the soldiers one of them would help now (none: it would do nothing)
   P.holyWho = function (k) {
     return this.run.roster.filter(u => k === 'mend' ? u.scar > 0 : k === 'cleanse' ? u.affl.length > 0 : u.scar > 0 || u.affl.length > 0);
@@ -5847,7 +5850,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     } else {
       this.panels.push(this.makePoi(leg.road.poi));
       // (the Holy Shrine mends nothing by itself: its Sisters offer one of three kindnesses, see holyAction)
-      if (leg.road.poi === 'camp') { for (const u of run.roster) { sim.mend(u, 0.2); u.hp = u.maxHp; } sim.emit({ t: 'sitefx', c: '#7dfa8a', s: '\u271A' }); }
+      // (nor does the campsite any more: its meal does, if that is what is chosen there. User, 2026-12-19)
     }
     run.lastPoi = [leg.road.poi];
     this.fire('poi');
@@ -6914,8 +6917,18 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     st_eat: { label: 'A meal by the fire', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, fn: function (A) {
       for (let i = 0; i < 14; i++) A.noise(0.03, 0.03 + Math.random() * 0.03, 2500 + Math.random() * 3000, 'bandpass', Math.random() * 1.2, 4);   // the fire crackles
       A.noise(1.3, 0.03, 400, 'lowpass', 0);
-      A.metal(1800, 0.2, 0.03, 0.2); A.metal(1650, 0.2, 0.025, 0.42);                          // a spoon on a bowl
-      [261.63, 329.63, 392].forEach(function (f, i) { A.note('flute', f, 0.3 + i * 0.12, 0.7, 0.03); }); } },
+      A.metal(1800, 0.2, 0.03, 0.1);                                                           // a spoon on a bowl
+      // soldiers munching (user, 2026-12-19, in place of the flute): three of them, each biting once - a bright crack -
+      // and then chewing at a pace of their own, every chew a dull crunch with a soft wet close after it
+      [[0.25, 0.34, 1150], [0.42, 0.29, 950], [0.6, 0.38, 1350]].forEach(function (m, k) {
+        A.noise(0.045, 0.085, 2600 + k * 300, 'bandpass', m[0] - 0.12, 1.2);
+        for (let i = 0; i < 6; i++) {
+          const at = m[0] + i * m[1] * (0.92 + Math.random() * 0.16), v = 0.075 * (1 - i * 0.09);
+          A.noise(0.06, v, m[2] * (0.9 + Math.random() * 0.2), 'bandpass', at, 1.6);
+          A.noise(0.05, v * 0.6, 420, 'lowpass', at + 0.085);
+        }
+      });
+      A.tone(150, 0.32, 'sine', 0.03, -18, 2.3); } },      // and a contented grunt
     st_drill: { label: 'A drill', grp: 'Stops: choices', pv: 0, max: 1, flat: 1, fn: function (A) {
       for (let i = 0; i < 3; i++) {
         const t = i * 0.28;
@@ -10280,7 +10293,9 @@ drum() { /* the drum is part of the music now */ },
       SV(ctx);
       if (down) { ctx.translate(7.5, 12.5); RT(ctx, 1.1); } else { ctx.translate(rh[0], rh[1]); RT(ctx, wAng); }
       if (!S.noGear) part(ctx, kn, P_WEAP, gpv, 0, 0, 0, weapon, S, k, w);
-      if (k.flameBlade && !down) for (let i = 0; i < 4; i++) flame(ctx, 4.5 + i * 4.6, 0, 0.75, t, id + i * 3);
+      // a blade aflame along its length, or ('tip') a torch: fire at the head of the club only (user, 2026-12-19: it ran the whole length)
+      if (k.flameBlade === 'tip' && !down) for (let i = 0; i < 2; i++) flame(ctx, 14.2 + i * 3.6, 0, 0.75, t, id + i * 3);
+      else if (k.flameBlade && !down) for (let i = 0; i < 4; i++) flame(ctx, 4.5 + i * 4.6, 0, 0.75, t, id + i * 3);
       RS(ctx);
       if (w === 'daggers' && !down) { SV(ctx); ctx.translate(lh[0], lh[1]); RT(ctx, lAng); part(ctx, kn, P_WEAP, gpv, 0, 0, 0, weapon, S, k, w); RS(ctx); hand(lh); leftDone = true; }
       hand(rh); if (twoHand) { hand(lh); leftDone = true; }
@@ -10933,7 +10948,7 @@ drum() { /* the drum is part of the music now */ },
   });
   Object.assign(KITS, {
     levy: { cloth: '#7a8a5a', trim: '#c8b880', armor: 'tunic', head: 'cap', weapon: 'short', off: 'kite' },
-    torchbearer: { cloth: '#a85a2a', trim: '#f0c860', armor: 'tunic', head: 'hair', weapon: 'club', flameBlade: 1 },
+    torchbearer: { cloth: '#a85a2a', trim: '#f0c860', armor: 'tunic', head: 'hair', weapon: 'club', flameBlade: 'tip' },
     hedgemage: { cloth: '#6a5aa8', trim: '#d8c8f0', armor: 'robe', head: 'hood', weapon: 'staff', top: 'orb', glow: '#b8a0ff' },
     outrider: { custom: 'mount', fit: 0.84, cloth: '#8a6a3a', trim: '#e0d0a0', mount: { hide: '#9a7a5a', mane: '#4a3424', rider: 'outriderRider' } },
     chirurgeon: { cloth: '#d8e0d8', trim: '#a83a3a', armor: 'robe', head: 'cap', weapon: 'short', off: 'book', back: 'pack' },
@@ -16732,7 +16747,9 @@ drum() { /* the drum is part of the music now */ },
       const u = us[i]; if (u.dead) continue;
       if (u.y < cam - 150 || u.y > cam + H + 150) continue;
       if (u.team !== 0) { hole(u.x, u.y, u.r * 3 + 16, u.def.boss ? 0.7 : 0.4); continue; }
-      const bearer = !u.summon && (u.id % 3 === 0 || !any); any = true;
+      // one in three carries a torch, and always the first who can: never a beast, which has no hand for one (user, 2026-12-19)
+      const d = u.def, hands = !u.summon && !(d.shape === 'beast' || d.shape === 'dragon' || d.shape === 'wing' || (d.tags && d.tags.indexOf('beast') >= 0));
+      const bearer = hands && (u.id % 3 === 0 || !any); if (hands) any = true;
       if (bearer) { const fl = 1 + Math.sin(t * 9 + u.id) * 0.035 + Math.sin(t * 23 + u.id * 2) * 0.02; hole(u.x, u.y, 150 * fl, 1); hole(u.x, u.y, 80, 0.7); T.push(u); }
       else hole(u.x, u.y, 62 + u.r, 0.85);
     }
@@ -21655,7 +21672,7 @@ drum() { /* the drum is part of the music now */ },
   const DOES = {
     healer: { t: '#ff9a94', s: 'Mends scars and afflictions', p: 'cross' },
     shrine: { t: '#7fe0d8', s: 'Blessing for a sacrifice', p: 'star' },
-    camp: { t: '#ffb07a', s: 'Train', p: 'flame', also: { t: '#ff9a94', s: 'Mends some scars', p: 'drop' } },
+    camp: { t: '#ffb07a', s: 'Train', p: 'flame', also: { t: '#ff9a94', s: 'Or mend some scars', p: 'drop' } },
     altar: { t: '#c0a0f4', s: 'Pacts', p: 'drop' },
     moneylender: { t: '#9ce0a4', s: 'Invest or borrow', p: 'coin' },
   };
@@ -21917,8 +21934,8 @@ drum() { /* the drum is part of the music now */ },
         if (!p.used) {
           okind = 'camp';
           const camp = function (k, pic, name, text, snd) {
-            opts += fb('camp' + k, 'act', act(pic, name, fx({ eat: '+3% max health, all soldiers, permanent', drill: '+3% attack damage, all soldiers, permanent', meditate: '+3% spell power, all soldiers, permanent' }[k])), { pop: '<h4>' + name + '</h4><p>' + text + '</p>', go: name.toLowerCase(), one: 1,
-              act: function (el) { const from = medal(el, true); if (self.did(g.campAction(p, k), snd)) self.flyFx(from, 'bless:all', pic); } });      // a drill is for good: into the blessings
+            opts += fb('camp' + k, 'act', act(pic, name, fx({ eat: 'Mends ' + Math.round(G.CAMP_MEND * 100) + '% of every soldier\'s scars', drill: '+3% attack damage, all soldiers, permanent', meditate: '+3% spell power, all soldiers, permanent' }[k])), { pop: '<h4>' + name + '</h4><p>' + text + '</p>', go: name.toLowerCase(), one: 1,
+              act: function (el) { const from = medal(el, true); if (self.did(g.campAction(p, k), snd) && k !== 'eat') self.flyFx(from, 'bless:all', pic); } });      // a drill is for good: into the blessings (a meal leaves nothing in effect)
           };
           camp('eat', 'heart', 'Eat', 'A hot meal and a long sleep.', 'st_eat');
           camp('drill', 'swords', 'Drill', 'Drill until the arms ache.', 'st_drill');
@@ -22398,8 +22415,9 @@ drum() { /* the drum is part of the music now */ },
   };
 
   // ================================================================ the squad: twelve cells, three wide (more while sellswords march with it)
-  // A cell for every squad place. A soldier that stands across two posts takes two places (user, 2026-12-19): its own
-  // cell and the one after it, drawn as part of it. A place just won from a lord stays shut until its mark lands (capHold)
+  // A cell for every squad place. A soldier that stands across two posts takes two places (user, 2026-12-19): one tall
+  // cell, two rows high, its portrait as wide as the cell. The tall ones are laid out first (CSS order), so that any
+  // twelve places always pack into the four rows. A place just won from a lord stays shut until its mark lands (capHold)
   P.renderRoster = function () {
     const g = this.g, ro = g.run.roster, cap = Math.max(1, g.cap - (this.capHold || 0));
     let hired = 0, sig = cap + ':';
@@ -22409,15 +22427,14 @@ drum() { /* the drum is part of the music now */ },
       let h = '', used = 0;
       for (const u of ro) {
         const f = face(u.def.id, 48), two = !u.temp && G.placesOf(u.def) > 1;
-        h += '<div class="sc" data-u="' + u.id + '" data-tk="unit:' + u.id + '">' + (f ? '<img alt="" src="' + f + '">' : '<i style="background:' + u.def.color + '"></i>') + '<em><b></b><s></s></em></div>';
-        if (two) h += '<div class="sc pair" data-u="' + u.id + '" data-pair="1" data-tk="unit:' + u.id + '">' + G.icon('person', 'cico') + '</div>';
+        h += '<div class="sc' + (two ? ' tall' : '') + '" data-u="' + u.id + '" data-tk="unit:' + u.id + '">' + (f ? '<img alt="" src="' + (two ? face(u.def.id, 96) || f : f) + '">' : '<i style="background:' + u.def.color + '"></i>') + '<em><b></b><s></s></em></div>';
         used += two ? 2 : 1;
       }
       const n = Math.max(BAL.MAX_CAP, used);
       for (let i = used; i < n; i++) h += '<div class="sc ' + (i < cap + hired ? 'none' : 'lock') + '"></div>';
       this.el.roster.innerHTML = h;
       this.el.roster.parentNode.style.setProperty('--srows', Math.ceil(n / 3));
-      this.rosterEls = Array.prototype.slice.call(this.el.roster.querySelectorAll('.sc[data-u]:not([data-pair])'));
+      this.rosterEls = Array.prototype.slice.call(this.el.roster.querySelectorAll('.sc[data-u]'));
       this.rosterState = [];
     }
     const rui = this.R.ui;
@@ -22426,7 +22443,7 @@ drum() { /* the drum is part of the music now */ },
       if (!el) continue;
       const base = u.baseMaxHp || u.maxHp || 1;
       const hp = u.down ? 0 : Math.round(Math.max(0, Math.min(1, u.hp / base)) * 20), sc = Math.round(Math.min(1, u.scar) * 20);
-      const cls = 'sc' + (u.down ? ' down' : '') + (u.scar >= CFG.DOWN_SCAR ? ' grave' : '') + (u.affl.length ? ' affl' : '') + (u.temp ? ' temp' : '') + (u === this.sel ? ' sel' : '') +
+      const cls = 'sc' + (!u.temp && G.placesOf(u.def) > 1 ? ' tall' : '') + (u.down ? ' down' : '') + (u.scar >= CFG.DOWN_SCAR ? ' grave' : '') + (u.affl.length ? ' affl' : '') + (u.temp ? ' temp' : '') + (u === this.sel ? ' sel' : '') +
         (rui.dropU === u || rui.dropAll ? ' drop' : '') + (rui.sac && !u.temp ? ' sac' : '');      // an item from the backpack is held over this portrait (or over the list, for one that works on all)
       const st = hp + '|' + sc + '|' + cls;
       if (this.rosterState[i] === st) continue;
@@ -22595,8 +22612,7 @@ drum() { /* the drum is part of the music now */ },
   const FX_MAX = 26, FX_MIN = 16;
   const fxFit = function (n, w, h) {      // the largest tiles at which n fit in w x h, or as many as fit at the smallest
     let best = null;
-    const top = Math.max(FX_MAX, Math.floor((w + 4) / 4) - 4);      // at their largest, four to a row (user, 2026-12-19: five at 26px before)
-    for (let s = top; s >= FX_MIN; s--) {
+    for (let s = FX_MAX; s >= FX_MIN; s--) {      // (four to a row at 33px was tried and sent back as too large: user, 2026-12-19)
       const g = s > 20 ? 4 : 3, cap = Math.max(1, Math.floor((w + g) / (s + g))) * Math.max(1, Math.floor((h + g) / (s + g)));
       if (!best || cap > best.n) best = { s: s, g: g, n: cap };
       if (cap >= n) break;

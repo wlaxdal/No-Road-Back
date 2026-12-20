@@ -144,7 +144,8 @@
     // spent on them. Always at least one who can hold a line.
     static rollCompanies(seed) {
       const rng = new U.RNG(((seed >>> 0) ^ 0x51ed270b) >>> 0);
-      const pool = G.RECRUITABLE.filter(id => G.UNITS[id].tier === 1);
+      // only these five march in a starting company (user, 2026-12-19: any Common soldier before)
+      const pool = ['militia', 'spearman', 'slinger', 'hound', 'torchbearer'].filter(id => G.UNITS[id]);
       const front = pool.filter(id => G.UNITS[id].role === 'tank' || G.UNITS[id].role === 'melee');
       const out = [];
       for (let k = 0; k < 3; k++) {
