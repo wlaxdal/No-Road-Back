@@ -275,7 +275,7 @@
       if (roads.length === 1) return 0;
       const sc = this.avgScar(), full = g.headcount() / g.cap;
       const grave = run.roster.filter(u => u.scar >= 0.3).length;
-      const shop = run.gold > 250 ? 1.2 : 0;        // gold to spare: the altar and the moneylender's (relics and wagers at the shrines too, but those are sought for their own sake)
+      const shop = run.gold > 250 ? 1.2 : 0;        // gold to spare: the altar and the moneylender's (relics and vintages at the shrines too, but those are sought for their own sake)
       const want = { recruit: full < 0.9 ? 3 : (run.gold > 150 ? 2 : 0.6), merchant: full < 0.9 ? 3 : run.gold > 110 ? 2 : 0.6, healer: (sc > 0.2 ? 3.5 : sc > 0.1 ? 1.5 : 0.2) + grave * 0.8 + (run.roster.some(u => u.affl.length > 0) ? 1.5 : 0), camp: (sc > 0.15 ? 3 : 1.6) + grave * 0.5, 
         shrine: 1.6, event: 1.4, altar: 1.2 + shop, moneylender: 1 + shop };
       let bi = 0, bs = -1e9;

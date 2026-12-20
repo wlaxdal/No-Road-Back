@@ -356,7 +356,7 @@
     return '<div class="efc ' + cls + '" data-k="' + k + '"' + (tk ? ' data-tk="' + tk + '"' : '') + '><div class="efp">' + pic + '</div><div class="eft"><h4>' + name + '</h4>' + (text ? '<p>' + text + '</p>' : '') + (note ? '<div class="efn">' + note + '</div>' : '') + '</div>' +
       (left ? '<b class="efd">' + left + '</b>' : '') + (bar != null ? '<i class="efb" style="width:' + (Math.max(0, Math.min(1, bar)) * 100).toFixed(0) + '%"></i>' : '') + '</div>';
   };
-  const EFSEC = { now: 'Right now', stop: 'Until the next stop', soon: 'Next few roads', bless: 'Blessings/Trainings', relic: 'Relics', wager: 'Wagers', sum: 'Summons', squad: 'Squad', fallen: 'Fallen' };
+  const EFSEC = { now: 'Right now', stop: 'Until the next stop', soon: 'Next few roads', bless: 'Blessings/Trainings', relic: 'Relics', wager: 'Vintages', sum: 'Summons', squad: 'Squad', fallen: 'Fallen' };
   P.openEffects = function (focus) {
     const g = this.g, self = this;
     if (!g.run || g.state === 'menu' || g.state === 'over') return;

@@ -249,6 +249,10 @@
     spawnSide() { const z = Math.min(this.zoom, this.zoomWant); return Math.max(0, CFG.W / (2 * z) - CFG.W / 2); }
     // How much farther out than the game's own view the player's zoom puts those spawn lines (top, side): a foe set down
     // that much farther off hurries it back, so zooming out never makes a fight come later (user, 2026-12-20)
+    // Where foes from a side are set down (user, 2026-12-20): just past the game's own view, however far the player has
+    // zoomed out, so with the view drawn back they step out of the wild beside the road, fading in, rather than walking in
+    // from farther off. At the closest view that is still out of sight, as before.
+    spawnSideG() { return this.spawnSide() - this.spawnExtra().side; }
     spawnExtra() {
       const vz = G.viewZoom || 1;
       if (vz === 1) return { top: 0, side: 0 };

@@ -53,6 +53,9 @@
     p_bellows: { label: 'Bellows', grp: 'Sites: ambience', bus: 'amb', pv: 0.1, max: 1, fn: function (A) { A.rise = 1; A.sweep(0.6, 0.07, 200, 700, 'lowpass', 0, 1); A.rise = 0; A.sweep(0.5, 0.06, 700, 250, 'lowpass', 0.58, 1); } },
     p_quench: { label: 'Hot iron quenched', grp: 'Sites: ambience', bus: 'amb', pv: 0.1, max: 1, fn: function (A) { A.sweep(0.9, 0.08, 6000, 2500, 'highpass'); } },
     p_bubble: { label: 'A cauldron bubbles', grp: 'Sites: ambience', bus: 'amb', pv: 0.2, max: 2, fn: function (A) { for (let i = 0; i < 4; i++) { const f = 300 + Math.random() * 400; A.tone(f, 0.05, 'sine', 0.05, f * 1.9, Math.random() * 0.4); } } },
+    p_surf: { label: 'Waves on the shore', grp: 'Sites: ambience', bus: 'amb', pv: 0.15, max: 1, fn: function (A) { A.sweep(1.5, 0.05, 250, 1300, 'lowpass', 0, 1); A.sweep(1.9, 0.045, 1300, 220, 'lowpass', 1.2, 1); A.noise(1.2, 0.012, 5000, 'highpass', 1.3); } },
+    p_zap: { label: 'Stored lightning crackles', grp: 'Sites: ambience', bus: 'amb', pv: 0.15, max: 1, fn: function (A) { for (let i = 0; i < 3; i++) A.sweep(0.07, 0.04, 9000, 2500, 'highpass', i * 0.06 + Math.random() * 0.04); A.tone(1300, 0.06, 'square', 0.01, 280, 0.02); } },
+    p_horse: { label: 'Horses snort and stamp', grp: 'Sites: ambience', bus: 'amb', pv: 0.15, max: 1, fn: function (A) { A.noise(0.26, 0.06, 700, 'bandpass', 0, 2); A.noise(0.2, 0.045, 520, 'bandpass', 0.3, 2); for (let i = 0; i < 2; i++) A.noise(0.05, 0.06, 260, 'lowpass', 0.7 + i * 0.22); } },
     p_glass: { label: 'Glass clinks', grp: 'Sites: ambience', bus: 'amb', pv: 0.15, max: 1, fn: function (A) { A.metal(2600, 0.2, 0.025); A.metal(3100, 0.2, 0.02, 0.12); } },
     p_hum: { label: 'A choir hums', grp: 'Sites: ambience', bus: 'amb', pv: 0.02, max: 1, fn: function (A) { A.rise = 1; A.tone(220, 1.2, 'sine', 0.03); A.tone(330, 1.2, 'sine', 0.02); A.tone(277, 1.2, 'sine', 0.015); A.rise = 0; A.tone(220, 1.4, 'sine', 0.03, 0, 1.15); A.tone(330, 1.4, 'sine', 0.02, 0, 1.15); } },
     p_darkhum: { label: 'A dark hum', grp: 'Sites: ambience', bus: 'amb', pv: 0.04, max: 1, fn: function (A) { A.tone(82, 2.2, 'sawtooth', 0.02, 78); A.tone(116, 2.2, 'sine', 0.035, 112); } },
@@ -401,7 +404,15 @@
   // what is heard at each kind of stop: name, seconds between
   const SITE = { recruit: ['p_murmur', 2.5, 'a_gear', 3, 'p_flag', 6], merchant: ['p_murmur', 2.2, 'p_coins', 4, 'p_cart', 11], healer: ['p_chime', 4, 'p_water', 2.5], camp: ['p_fire', 1.6, 'a_crackle', 2.4],
     apothecary: ['p_bubble', 1.8, 'p_glass', 5, 'p_fire', 6], shrine: ['p_fire', 2.2, 'a_crackle', 3, 'p_anvil', 9, 'p_hum', 8], altar: ['p_darkhum', 5, 'a_whisper', 4],
-    moneylender: ['p_coins', 3, 'p_quill', 4], event: [], sanctuary: ['p_hum', 5, 'p_chime', 5, 'a_bell', 14] };
+    moneylender: ['p_coins', 3, 'p_quill', 4], event: [], sanctuary: ['p_hum', 5, 'p_chime', 5, 'a_bell', 14],
+    // each lord's own ground (user, 2026-12-20), heard in place of the Sanctuary's when the column stops there
+    lord_greenwood: ['p_fire', 2, 'a_crackle', 3, 'p_murmur', 5, 'p_coins', 7], lord_gloomweald: ['p_fire', 2.4, 'a_creak', 6, 'a_whisper', 8, 'a_drip', 4],
+    lord_mire: ['p_bubble', 2.5, 'a_frog', 3, 'a_plop', 4, 'p_fire', 5], lord_barrow: ['a_moan', 8, 'a_whisper', 6, 'a_crow', 12],
+    lord_frostpeak: ['p_fire', 1.6, 'a_crackle', 2.4, 'p_murmur', 6, 'a_gust', 9], lord_ashen: ['a_lava', 2, 'a_crackle', 2.2, 'a_quake', 12, 'p_darkhum', 7],
+    lord_blight: ['a_throb', 3, 'a_whisper', 5, 'p_darkhum', 6], lord_coast: ['p_surf', 3.5, 'p_fire', 3, 'a_creak', 8],
+    lord_sporewood: ['a_drip', 3, 'a_whisper', 9, 'a_ping', 6], lord_steppe: ['p_fire', 2, 'p_horse', 6, 'p_flag', 5, 'p_murmur', 6],
+    lord_ruins: ['p_fire', 2, 'p_bellows', 6, 'p_anvil', 9, 'p_quench', 12], lord_dunes: ['a_gust', 6, 'a_whisper', 9, 'a_crow', 16],
+    lord_peaks: ['p_zap', 3, 'a_gust', 6, 'a_quake', 16], lord_garden: ['p_glass', 4, 'a_ping', 3, 'a_whisper', 10] };
   const STEP = { dirt: 'st_dirt', mud: 'st_mud', flag: 'st_stone', basalt: 'st_stone', snow: 'st_snow', warp: 'st_stone' };
   // ---------------- the band's instruments (what it plays, and when, is in music.js) ----------------
   // w - the waves that make the tone [shape, pitch ratio, level]; a/r - attack and release in seconds; lp - a low-pass filter
@@ -634,7 +645,7 @@
       set('drone', (P.drone || 0) * bd);
       if (st.paused) return;
       // the small sounds: each has its own clock
-      const site = st.site && SITE[st.site] ? st.site : null, key = st.biome + ':' + wx + ':' + night + ':' + site; if (M.key !== key) { M.key = key; M.T = {}; }
+      const sk = st.site === 'sanctuary' && SITE['lord_' + st.biome] ? 'lord_' + st.biome : st.site, site = sk && SITE[sk] ? sk : null, key = st.biome + ':' + wx + ':' + night + ':' + site; if (M.key !== key) { M.key = key; M.T = {}; }
       const V = night && P.night ? P.night : P.day, self = this;
       const tick = function (list, quiet) {
         for (let i = 0; i < list.length; i += 2) {

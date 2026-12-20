@@ -184,7 +184,10 @@
   G.INVEST_POOL = Object.keys(R).filter(id => R[id].kind === 'invest');
   G.PACT_POOL = Object.keys(R).filter(id => R[id].kind === 'pact');
   G.PACT_HP = ['pact_flesh', 'pact_stone', 'pact_bone'];      // the pacts that pay in max health: an altar offers exactly one of them (user, 2026-12-18)
-  G.RELIC_SHOPS = { altar: G.RELIC_POOL, healer: G.RELIC_POOL, moneylender: G.INVEST_POOL, shrine: G.INVEST_POOL };       // the stops that sell them: relics at the altar and the Holy Shrine, wagers at the moneylender's and the War Shrine
+  // relics and vintages (kind 'invest', called wagers until 2026-12-20) are sold together, mixed, at every stop that sells
+  // either: the altar, the Holy Shrine, the moneylender's and the War Shrine (user, 2026-12-20)
+  G.MIX_POOL = G.RELIC_POOL.concat(G.INVEST_POOL);
+  G.RELIC_SHOPS = { altar: G.MIX_POOL, healer: G.MIX_POOL, moneylender: G.MIX_POOL, shrine: G.MIX_POOL };
 
   // Investments whose bonus grows with every stage carried, all read the same way:
   //   [mod: each soldier's or g: the company's, stat ('a+b': both), value now, gain per stage, up to, whom (cond),

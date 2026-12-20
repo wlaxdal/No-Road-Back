@@ -242,16 +242,23 @@
   // soldiers on the roll (a sellsword hired for one stage does not take up a place)
   P.headcount = function () { let c = 0; for (const u of this.run.roster) if (!u.temp) c += G.placesOf(u.def); return c; };      // places taken: two for a soldier across two posts
   P.makeReward = function (title, text, options) { return { type: 'reward', title, text, options, taken: false }; };
-  // Four stops sell relics (G.RELIC_SHOPS): the altar and the Holy Shrine lay out relics, the moneylender and the War
-  // Shrine wagers (user, 2026-12-18: the shrines sold items before).
+  // Four stops sell relics and vintages, mixed (G.RELIC_SHOPS): the altar, the Holy Shrine, the moneylender's and the War
+  // Shrine (user, 2026-12-20; each sold one kind or the other before). Every shelf laid out is half of each.
   // Each lays out four, never one the company already carries, and a fresh look costs what new wares do (rerollRelics).
   // One of the four may be bought; then the rest of the shelf is shut. A relic's price rises along the road on the same curve as the items do,
   // less a fifth through the first land, that discount shrinking over the second to none from the tenth road on (user,
   // 2026-12-18: at the first land's altar a summons and a relic are both within reach). About 100 after the first road,
-  // 150 after the fourth, 248 after the eighth, 294 after the tenth and 415 after the twentieth; wagers cost the same
+  // 150 after the fourth, 248 after the eighth, 294 after the tenth and 415 after the twentieth; vintages cost the same
   P.relicOff = function (legs) { const N = G.BAL.LEGS_PER_BIOME; return 0.2 * Math.max(0, Math.min(1, (2 * N - legs) / N)); };
   P.relicBase = function (legs) { return 173 * G.BAL.itemCost(legs) * (1 - this.relicOff(legs)); };
   P.relicOffers = function (n, pool, avoid) {        // avoid: the ones just shown, not shown again while there are others
+    if (pool === G.MIX_POOL) {                        // half relics, half vintages, the one making up for the other if it runs short; their places mixed
+      const h = Math.ceil(n / 2), have = p => p.filter(id => !this.hasRelic(id)).length;
+      let a = Math.min(h, have(G.RELIC_POOL)), b = Math.min(n - a, have(G.INVEST_POOL)); a = Math.min(n - b, have(G.RELIC_POOL));
+      const out = this.relicOffers(a, G.RELIC_POOL, avoid).concat(this.relicOffers(b, G.INVEST_POOL, avoid));
+      return this.run.rng.sample(out, out.length);
+    }
+    if (n <= 0) return [];
     const run = this.run, c = pool.filter(id => !this.hasRelic(id)), fresh = avoid ? c.filter(id => avoid.indexOf(id) < 0) : c;
     let ids = run.rng.sample(fresh, Math.min(n, fresh.length));
     if (ids.length < n && c.length > ids.length) ids = ids.concat(run.rng.sample(c.filter(id => ids.indexOf(id) < 0), Math.min(n, c.length) - ids.length));
@@ -325,10 +332,9 @@
     calls.push(id); paid.push(0);
     return true;
   };
-  // A fresh look at a shelf of relics (or wagers), for what new wares or recruits cost: more with every look at this
+  // A fresh look at a shelf of relics and vintages, for what new wares or recruits cost: more with every look at this
   // shelf (user, 2026-12-17). None once one has been bought from it, its shelf being shut
   P.relicPool = function (poi) { return poi ? G.RELIC_SHOPS[poi.relicFrom] || G.RELIC_SHOPS[poi.ev] || G.RELIC_SHOPS[poi.type] || null : null; };
-  P.wagerShelf = function (poi) { return this.relicPool(poi) === G.INVEST_POOL; };      // wagers laid out, not relics
   P.canRerollRelics = function (poi) {      // until one is bought from the shelf (user, 2026-12-20; never from 2026-12-19 to then)
     const pool = this.relicPool(poi);
     return !!pool && !!poi.relicShelf && !this.relicBought(poi) && pool.filter(id => !this.hasRelic(id)).length > poi.relicShelf.length;
@@ -367,7 +373,7 @@
       case 'merchant': return { type, shop: 'mix', cons: this.shopCons('mix') };
       case 'healer': return { type };      // (its relics: makePoi; user 2026-12-18, no more items)
       case 'camp': return { type, used: false };
-      case 'shrine': return this.makeEventPoi('shrine_war');      // (its wagers: makePoi)
+      case 'shrine': return this.makeEventPoi('shrine_war');      // (its relics and vintages: makePoi)
       case 'altar': return this.makeEventPoi('altar');
       case 'moneylender': return this.makeEventPoi('moneylender');
       case 'sanctuary': {
@@ -825,7 +831,7 @@
     for (const p of this.panels) {                                         // ...and any still on offer
       if (p.type === 'smith') { p.type = 'merchant'; p.shop = 'mix'; }
       if (p.cons) p.cons = p.cons.filter(o => G.CONSUMABLES[o.id]);
-      { const k = p.type === 'healer' ? 'healer' : p.type === 'event' && p.ev === 'shrine_war' ? 'shrine' : null;      // a shrine's items, from before it sold relics or wagers
+      { const k = p.type === 'healer' ? 'healer' : p.type === 'event' && p.ev === 'shrine_war' ? 'shrine' : null;      // a shrine's items, from before it sold relics and vintages
         if (k && p.cons) { delete p.cons; delete p.shop; delete p.rr; if (!p.relicShelf) { p.relicShelf = this.relicOffers(4, G.RELIC_SHOPS[k]); p.relicFrom = k; } } }
       if (p.relic) { if (G.RELIC_SHOPS[p.ev] && !p.relicShelf && G.RELICS[p.relic.id]) p.relicShelf = [p.relic]; delete p.relic; }     // a save from when most stops sold a relic
       if (p.relicShelf) {

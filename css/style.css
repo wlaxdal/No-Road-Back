@@ -346,7 +346,6 @@ b { font-weight: 700; }
 .swares::before { content: ''; position: absolute; left: -7px; right: -7px; top: -5px; height: 7px; border-radius: 4px; background: var(--brassg); box-shadow: 0 0 0 1px #2a1806, 0 2px 3px rgba(0, 0, 0, .5); }
 .swares::after { content: ''; position: absolute; left: 3px; right: 3px; bottom: -6px; height: 6px; background: repeating-linear-gradient(90deg, var(--c2) 0 2px, transparent 2px 4px); opacity: .9; }
 .swares.hire { --c1: #2e4466; --c2: #22324e; --c3: #162036; }
-.swares.relic.inv { --c1: #2c5a40; --c2: #1f4430; --c3: #132c1f; }      /* the moneylender's counting cloth */
 .swares.relic { --c1: #4e3470; --c2: #3a2656; --c3: #261838; margin-top: 8px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35), 0 0 16px rgba(236, 200, 120, .3), 0 8px 16px rgba(0, 0, 0, .45); }
 
 /* ---- a ware: a tile on the cloth with its price; recruits are tiles too */

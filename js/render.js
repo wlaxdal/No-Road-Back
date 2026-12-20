@@ -492,7 +492,13 @@
       ctx.strokeStyle = '#ff5a4a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(u.x - 6, u.y - u.r - 12); ctx.lineTo(u.x + 6, u.y - u.r - 12); ctx.moveTo(u.x, u.y - u.r - 18); ctx.lineTo(u.x, u.y - u.r - 6); ctx.stroke();
     }
 
+    // a foe stepping out of the wild beside the road fades in (world.js: set down within the player's wider view)
     drawUnit(ctx, u, sim) {
+      const f = u.emerge ? Math.min(1, (u.born || 0) / 0.9) : 1;
+      if (f >= 1) { if (u.emerge) u.emerge = 0; this.drawUnit0(ctx, u, sim); return; }
+      ctx.save(); ctx.globalAlpha *= f * f; this.drawUnit0(ctx, u, sim); ctx.restore();
+    }
+    drawUnit0(ctx, u, sim) {
       if (u.invisT > 0) return;        // gone from sight (a Phantom's Shadowstep)
       if (this.ui.sac && u.team === 0 && !u.summon && !u.dead && !u.temp) {        // a soldier who could be given at the shrine glows red
         const k = 0.5 + 0.5 * Math.sin(this.time * 5), cy = u.y - u.r * 0.4, r = u.r * (2.3 + 0.3 * k), gr = ctx.createRadialGradient(u.x, cy, 0, u.x, cy, r);

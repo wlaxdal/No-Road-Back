@@ -360,7 +360,6 @@ b { font-weight: 700; }
 .swares::before { content: ''; position: absolute; left: -7px; right: -7px; top: -5px; height: 7px; border-radius: 4px; background: var(--brassg); box-shadow: 0 0 0 1px #2a1806, 0 2px 3px rgba(0, 0, 0, .5); }
 .swares::after { content: ''; position: absolute; left: 3px; right: 3px; bottom: -6px; height: 6px; background: repeating-linear-gradient(90deg, var(--c2) 0 2px, transparent 2px 4px); opacity: .9; }
 .swares.hire { --c1: #2e4466; --c2: #22324e; --c3: #162036; }
-.swares.relic.inv { --c1: #2c5a40; --c2: #1f4430; --c3: #132c1f; }      /* the moneylender's counting cloth */
 .swares.relic { --c1: #4e3470; --c2: #3a2656; --c3: #261838; margin-top: 8px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35), 0 0 16px rgba(236, 200, 120, .3), 0 8px 16px rgba(0, 0, 0, .45); }
 
 /* ---- a ware: a tile on the cloth with its price; recruits are tiles too */
@@ -2431,7 +2430,10 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   G.INVEST_POOL = Object.keys(R).filter(id => R[id].kind === 'invest');
   G.PACT_POOL = Object.keys(R).filter(id => R[id].kind === 'pact');
   G.PACT_HP = ['pact_flesh', 'pact_stone', 'pact_bone'];      // the pacts that pay in max health: an altar offers exactly one of them (user, 2026-12-18)
-  G.RELIC_SHOPS = { altar: G.RELIC_POOL, healer: G.RELIC_POOL, moneylender: G.INVEST_POOL, shrine: G.INVEST_POOL };       // the stops that sell them: relics at the altar and the Holy Shrine, wagers at the moneylender's and the War Shrine
+  // relics and vintages (kind 'invest', called wagers until 2026-12-20) are sold together, mixed, at every stop that sells
+  // either: the altar, the Holy Shrine, the moneylender's and the War Shrine (user, 2026-12-20)
+  G.MIX_POOL = G.RELIC_POOL.concat(G.INVEST_POOL);
+  G.RELIC_SHOPS = { altar: G.MIX_POOL, healer: G.MIX_POOL, moneylender: G.MIX_POOL, shrine: G.MIX_POOL };
 
   // Investments whose bonus grows with every stage carried, all read the same way:
   //   [mod: each soldier's or g: the company's, stat ('a+b': both), value now, gain per stage, up to, whom (cond),
@@ -2753,6 +2755,10 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     spawnSide() { const z = Math.min(this.zoom, this.zoomWant); return Math.max(0, CFG.W / (2 * z) - CFG.W / 2); }
     // How much farther out than the game's own view the player's zoom puts those spawn lines (top, side): a foe set down
     // that much farther off hurries it back, so zooming out never makes a fight come later (user, 2026-12-20)
+    // Where foes from a side are set down (user, 2026-12-20): just past the game's own view, however far the player has
+    // zoomed out, so with the view drawn back they step out of the wild beside the road, fading in, rather than walking in
+    // from farther off. At the closest view that is still out of sight, as before.
+    spawnSideG() { return this.spawnSide() - this.spawnExtra().side; }
     spawnExtra() {
       const vz = G.viewZoom || 1;
       if (vz === 1) return { top: 0, side: 0 };
@@ -5073,7 +5079,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       const d = G.RELICS[id], inst = { id, c: 0 };
       this.run.relics.push(inst);
       this.refreshRelics();
-      if (!quiet) this.toast((d.kind === 'invest' ? 'Wager: ' : 'Relic: ') + d.name, 'gold');
+      if (!quiet) this.toast((d.kind === 'invest' ? 'Vintage: ' : 'Relic: ') + d.name, 'gold');
       this.fire('relic', id);
       return inst;
     }
@@ -5497,7 +5503,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
             x = U.clamp(cx + (k - (m - 1) / 2) * sp + rng.range(-6, 6), 20 + d.r, CFG.W - 20 - d.r);
             y = sim.spawnTop() - 130 - r * 69 - rng.range(0, 20) - Math.floor(k / 18) * 45;      // rows as far apart as the bodies are big
           } else {
-            const off = Math.max(30 + d.r + r * 66 + rng.range(0, 18), sim.spawnSide() + d.r + 14 + r * 66);      // wholly off the field and out of sight, however big
+            const off = Math.max(30 + d.r + r * 66 + rng.range(0, 18), sim.spawnSideG() + d.r + 14 + r * 66);      // off the field, out of the game's own sight, however big
             x = g.side === 'left' ? -off : CFG.W + off;
             y = cy + (k - (m - 1) / 2) * sp + rng.range(-6, 6);
           }
@@ -5506,7 +5512,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
           if (w.scale) { o.hpMul *= w.scale; o.dmgMul *= w.scale; }
           if (s.boss) { o.hpMul *= leg.bossHp || 1; o.dmgMul *= leg.bossDmg || 1; o.grp = null; x = CFG.W / 2; y = sim.spawnTop() - 190; }
           const u = sim.spawnEnemy(s.type, x, y, o);
-          { const ex = sim.spawnExtra(); u.hurry = g.side === 'top' || s.boss ? ex.top : ex.side; }
+          { const ex = sim.spawnExtra(); if (g.side === 'top' || s.boss) u.hurry = ex.top; else if (ex.side > 0) { u.emerge = 1; u.born = 0; } }
           u.goldVal = w.collect ? 0 : d.cost * (s.champ ? BAL.CHAMP_COST : 1) * leg.goldPer;
           if (s.lead) this.fire('collectors', u);
           if (s.boss) { leg.bossUnit = u; this.fire('boss', u); }
@@ -5523,9 +5529,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         const type = types[i % types.length];
         let x, y;
         if (side === 'top') { x = rng.range(160, CFG.W - 160); y = sim.spawnTop() - 110 - rng.range(0, 60); }
-        else { const r = (G.ENEMIES[type] || { r: 30 }).r, off = Math.max(r + 20 + rng.range(0, 50), sim.spawnSide() + r + 14); x = side === 'left' ? -off : CFG.W + off; y = an.y + rng.range(-260, 40); }
+        else { const r = (G.ENEMIES[type] || { r: 30 }).r, off = Math.max(r + 20 + rng.range(0, 50), sim.spawnSideG() + r + 14); x = side === 'left' ? -off : CFG.W + off; y = an.y + rng.range(-260, 40); }
         const u = sim.spawnEnemy(type, x, y, { hpMul: leg.hpMul, dmgMul: leg.dmgMul, wave: src.wave, grp, summon: true });
-        u.goldVal = 0; { const ex = sim.spawnExtra(); u.hurry = side === 'top' ? ex.top : ex.side; }
+        u.goldVal = 0; { const ex = sim.spawnExtra(); if (side === 'top') u.hurry = ex.top; else if (ex.side > 0) { u.emerge = 1; u.born = 0; } }
       }
     }
     spawnHazard() {
@@ -5962,16 +5968,23 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   // soldiers on the roll (a sellsword hired for one stage does not take up a place)
   P.headcount = function () { let c = 0; for (const u of this.run.roster) if (!u.temp) c += G.placesOf(u.def); return c; };      // places taken: two for a soldier across two posts
   P.makeReward = function (title, text, options) { return { type: 'reward', title, text, options, taken: false }; };
-  // Four stops sell relics (G.RELIC_SHOPS): the altar and the Holy Shrine lay out relics, the moneylender and the War
-  // Shrine wagers (user, 2026-12-18: the shrines sold items before).
+  // Four stops sell relics and vintages, mixed (G.RELIC_SHOPS): the altar, the Holy Shrine, the moneylender's and the War
+  // Shrine (user, 2026-12-20; each sold one kind or the other before). Every shelf laid out is half of each.
   // Each lays out four, never one the company already carries, and a fresh look costs what new wares do (rerollRelics).
   // One of the four may be bought; then the rest of the shelf is shut. A relic's price rises along the road on the same curve as the items do,
   // less a fifth through the first land, that discount shrinking over the second to none from the tenth road on (user,
   // 2026-12-18: at the first land's altar a summons and a relic are both within reach). About 100 after the first road,
-  // 150 after the fourth, 248 after the eighth, 294 after the tenth and 415 after the twentieth; wagers cost the same
+  // 150 after the fourth, 248 after the eighth, 294 after the tenth and 415 after the twentieth; vintages cost the same
   P.relicOff = function (legs) { const N = G.BAL.LEGS_PER_BIOME; return 0.2 * Math.max(0, Math.min(1, (2 * N - legs) / N)); };
   P.relicBase = function (legs) { return 173 * G.BAL.itemCost(legs) * (1 - this.relicOff(legs)); };
   P.relicOffers = function (n, pool, avoid) {        // avoid: the ones just shown, not shown again while there are others
+    if (pool === G.MIX_POOL) {                        // half relics, half vintages, the one making up for the other if it runs short; their places mixed
+      const h = Math.ceil(n / 2), have = p => p.filter(id => !this.hasRelic(id)).length;
+      let a = Math.min(h, have(G.RELIC_POOL)), b = Math.min(n - a, have(G.INVEST_POOL)); a = Math.min(n - b, have(G.RELIC_POOL));
+      const out = this.relicOffers(a, G.RELIC_POOL, avoid).concat(this.relicOffers(b, G.INVEST_POOL, avoid));
+      return this.run.rng.sample(out, out.length);
+    }
+    if (n <= 0) return [];
     const run = this.run, c = pool.filter(id => !this.hasRelic(id)), fresh = avoid ? c.filter(id => avoid.indexOf(id) < 0) : c;
     let ids = run.rng.sample(fresh, Math.min(n, fresh.length));
     if (ids.length < n && c.length > ids.length) ids = ids.concat(run.rng.sample(c.filter(id => ids.indexOf(id) < 0), Math.min(n, c.length) - ids.length));
@@ -6045,10 +6058,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     calls.push(id); paid.push(0);
     return true;
   };
-  // A fresh look at a shelf of relics (or wagers), for what new wares or recruits cost: more with every look at this
+  // A fresh look at a shelf of relics and vintages, for what new wares or recruits cost: more with every look at this
   // shelf (user, 2026-12-17). None once one has been bought from it, its shelf being shut
   P.relicPool = function (poi) { return poi ? G.RELIC_SHOPS[poi.relicFrom] || G.RELIC_SHOPS[poi.ev] || G.RELIC_SHOPS[poi.type] || null : null; };
-  P.wagerShelf = function (poi) { return this.relicPool(poi) === G.INVEST_POOL; };      // wagers laid out, not relics
   P.canRerollRelics = function (poi) {      // until one is bought from the shelf (user, 2026-12-20; never from 2026-12-19 to then)
     const pool = this.relicPool(poi);
     return !!pool && !!poi.relicShelf && !this.relicBought(poi) && pool.filter(id => !this.hasRelic(id)).length > poi.relicShelf.length;
@@ -6087,7 +6099,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       case 'merchant': return { type, shop: 'mix', cons: this.shopCons('mix') };
       case 'healer': return { type };      // (its relics: makePoi; user 2026-12-18, no more items)
       case 'camp': return { type, used: false };
-      case 'shrine': return this.makeEventPoi('shrine_war');      // (its wagers: makePoi)
+      case 'shrine': return this.makeEventPoi('shrine_war');      // (its relics and vintages: makePoi)
       case 'altar': return this.makeEventPoi('altar');
       case 'moneylender': return this.makeEventPoi('moneylender');
       case 'sanctuary': {
@@ -6545,7 +6557,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     for (const p of this.panels) {                                         // ...and any still on offer
       if (p.type === 'smith') { p.type = 'merchant'; p.shop = 'mix'; }
       if (p.cons) p.cons = p.cons.filter(o => G.CONSUMABLES[o.id]);
-      { const k = p.type === 'healer' ? 'healer' : p.type === 'event' && p.ev === 'shrine_war' ? 'shrine' : null;      // a shrine's items, from before it sold relics or wagers
+      { const k = p.type === 'healer' ? 'healer' : p.type === 'event' && p.ev === 'shrine_war' ? 'shrine' : null;      // a shrine's items, from before it sold relics and vintages
         if (k && p.cons) { delete p.cons; delete p.shop; delete p.rr; if (!p.relicShelf) { p.relicShelf = this.relicOffers(4, G.RELIC_SHOPS[k]); p.relicFrom = k; } } }
       if (p.relic) { if (G.RELIC_SHOPS[p.ev] && !p.relicShelf && G.RELICS[p.relic.id]) p.relicShelf = [p.relic]; delete p.relic; }     // a save from when most stops sold a relic
       if (p.relicShelf) {
@@ -7327,7 +7339,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       if (roads.length === 1) return 0;
       const sc = this.avgScar(), full = g.headcount() / g.cap;
       const grave = run.roster.filter(u => u.scar >= 0.3).length;
-      const shop = run.gold > 250 ? 1.2 : 0;        // gold to spare: the altar and the moneylender's (relics and wagers at the shrines too, but those are sought for their own sake)
+      const shop = run.gold > 250 ? 1.2 : 0;        // gold to spare: the altar and the moneylender's (relics and vintages at the shrines too, but those are sought for their own sake)
       const want = { recruit: full < 0.9 ? 3 : (run.gold > 150 ? 2 : 0.6), merchant: full < 0.9 ? 3 : run.gold > 110 ? 2 : 0.6, healer: (sc > 0.2 ? 3.5 : sc > 0.1 ? 1.5 : 0.2) + grave * 0.8 + (run.roster.some(u => u.affl.length > 0) ? 1.5 : 0), camp: (sc > 0.15 ? 3 : 1.6) + grave * 0.5, 
         shrine: 1.6, event: 1.4, altar: 1.2 + shop, moneylender: 1 + shop };
       let bi = 0, bs = -1e9;
@@ -7402,6 +7414,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     p_bellows: { label: 'Bellows', grp: 'Sites: ambience', bus: 'amb', pv: 0.1, max: 1, fn: function (A) { A.rise = 1; A.sweep(0.6, 0.07, 200, 700, 'lowpass', 0, 1); A.rise = 0; A.sweep(0.5, 0.06, 700, 250, 'lowpass', 0.58, 1); } },
     p_quench: { label: 'Hot iron quenched', grp: 'Sites: ambience', bus: 'amb', pv: 0.1, max: 1, fn: function (A) { A.sweep(0.9, 0.08, 6000, 2500, 'highpass'); } },
     p_bubble: { label: 'A cauldron bubbles', grp: 'Sites: ambience', bus: 'amb', pv: 0.2, max: 2, fn: function (A) { for (let i = 0; i < 4; i++) { const f = 300 + Math.random() * 400; A.tone(f, 0.05, 'sine', 0.05, f * 1.9, Math.random() * 0.4); } } },
+    p_surf: { label: 'Waves on the shore', grp: 'Sites: ambience', bus: 'amb', pv: 0.15, max: 1, fn: function (A) { A.sweep(1.5, 0.05, 250, 1300, 'lowpass', 0, 1); A.sweep(1.9, 0.045, 1300, 220, 'lowpass', 1.2, 1); A.noise(1.2, 0.012, 5000, 'highpass', 1.3); } },
+    p_zap: { label: 'Stored lightning crackles', grp: 'Sites: ambience', bus: 'amb', pv: 0.15, max: 1, fn: function (A) { for (let i = 0; i < 3; i++) A.sweep(0.07, 0.04, 9000, 2500, 'highpass', i * 0.06 + Math.random() * 0.04); A.tone(1300, 0.06, 'square', 0.01, 280, 0.02); } },
+    p_horse: { label: 'Horses snort and stamp', grp: 'Sites: ambience', bus: 'amb', pv: 0.15, max: 1, fn: function (A) { A.noise(0.26, 0.06, 700, 'bandpass', 0, 2); A.noise(0.2, 0.045, 520, 'bandpass', 0.3, 2); for (let i = 0; i < 2; i++) A.noise(0.05, 0.06, 260, 'lowpass', 0.7 + i * 0.22); } },
     p_glass: { label: 'Glass clinks', grp: 'Sites: ambience', bus: 'amb', pv: 0.15, max: 1, fn: function (A) { A.metal(2600, 0.2, 0.025); A.metal(3100, 0.2, 0.02, 0.12); } },
     p_hum: { label: 'A choir hums', grp: 'Sites: ambience', bus: 'amb', pv: 0.02, max: 1, fn: function (A) { A.rise = 1; A.tone(220, 1.2, 'sine', 0.03); A.tone(330, 1.2, 'sine', 0.02); A.tone(277, 1.2, 'sine', 0.015); A.rise = 0; A.tone(220, 1.4, 'sine', 0.03, 0, 1.15); A.tone(330, 1.4, 'sine', 0.02, 0, 1.15); } },
     p_darkhum: { label: 'A dark hum', grp: 'Sites: ambience', bus: 'amb', pv: 0.04, max: 1, fn: function (A) { A.tone(82, 2.2, 'sawtooth', 0.02, 78); A.tone(116, 2.2, 'sine', 0.035, 112); } },
@@ -7750,7 +7765,15 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   // what is heard at each kind of stop: name, seconds between
   const SITE = { recruit: ['p_murmur', 2.5, 'a_gear', 3, 'p_flag', 6], merchant: ['p_murmur', 2.2, 'p_coins', 4, 'p_cart', 11], healer: ['p_chime', 4, 'p_water', 2.5], camp: ['p_fire', 1.6, 'a_crackle', 2.4],
     apothecary: ['p_bubble', 1.8, 'p_glass', 5, 'p_fire', 6], shrine: ['p_fire', 2.2, 'a_crackle', 3, 'p_anvil', 9, 'p_hum', 8], altar: ['p_darkhum', 5, 'a_whisper', 4],
-    moneylender: ['p_coins', 3, 'p_quill', 4], event: [], sanctuary: ['p_hum', 5, 'p_chime', 5, 'a_bell', 14] };
+    moneylender: ['p_coins', 3, 'p_quill', 4], event: [], sanctuary: ['p_hum', 5, 'p_chime', 5, 'a_bell', 14],
+    // each lord's own ground (user, 2026-12-20), heard in place of the Sanctuary's when the column stops there
+    lord_greenwood: ['p_fire', 2, 'a_crackle', 3, 'p_murmur', 5, 'p_coins', 7], lord_gloomweald: ['p_fire', 2.4, 'a_creak', 6, 'a_whisper', 8, 'a_drip', 4],
+    lord_mire: ['p_bubble', 2.5, 'a_frog', 3, 'a_plop', 4, 'p_fire', 5], lord_barrow: ['a_moan', 8, 'a_whisper', 6, 'a_crow', 12],
+    lord_frostpeak: ['p_fire', 1.6, 'a_crackle', 2.4, 'p_murmur', 6, 'a_gust', 9], lord_ashen: ['a_lava', 2, 'a_crackle', 2.2, 'a_quake', 12, 'p_darkhum', 7],
+    lord_blight: ['a_throb', 3, 'a_whisper', 5, 'p_darkhum', 6], lord_coast: ['p_surf', 3.5, 'p_fire', 3, 'a_creak', 8],
+    lord_sporewood: ['a_drip', 3, 'a_whisper', 9, 'a_ping', 6], lord_steppe: ['p_fire', 2, 'p_horse', 6, 'p_flag', 5, 'p_murmur', 6],
+    lord_ruins: ['p_fire', 2, 'p_bellows', 6, 'p_anvil', 9, 'p_quench', 12], lord_dunes: ['a_gust', 6, 'a_whisper', 9, 'a_crow', 16],
+    lord_peaks: ['p_zap', 3, 'a_gust', 6, 'a_quake', 16], lord_garden: ['p_glass', 4, 'a_ping', 3, 'a_whisper', 10] };
   const STEP = { dirt: 'st_dirt', mud: 'st_mud', flag: 'st_stone', basalt: 'st_stone', snow: 'st_snow', warp: 'st_stone' };
   // ---------------- the band's instruments (what it plays, and when, is in music.js) ----------------
   // w - the waves that make the tone [shape, pitch ratio, level]; a/r - attack and release in seconds; lp - a low-pass filter
@@ -7983,7 +8006,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       set('drone', (P.drone || 0) * bd);
       if (st.paused) return;
       // the small sounds: each has its own clock
-      const site = st.site && SITE[st.site] ? st.site : null, key = st.biome + ':' + wx + ':' + night + ':' + site; if (M.key !== key) { M.key = key; M.T = {}; }
+      const sk = st.site === 'sanctuary' && SITE['lord_' + st.biome] ? 'lord_' + st.biome : st.site, site = sk && SITE[sk] ? sk : null, key = st.biome + ':' + wx + ':' + night + ':' + site; if (M.key !== key) { M.key = key; M.T = {}; }
       const V = night && P.night ? P.night : P.day, self = this;
       const tick = function (list, quiet) {
         for (let i = 0; i < list.length; i += 2) {
@@ -26920,7 +26943,13 @@ drum() { /* the drum is part of the music now */ },
       ctx.strokeStyle = '#ff5a4a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(u.x - 6, u.y - u.r - 12); ctx.lineTo(u.x + 6, u.y - u.r - 12); ctx.moveTo(u.x, u.y - u.r - 18); ctx.lineTo(u.x, u.y - u.r - 6); ctx.stroke();
     }
 
+    // a foe stepping out of the wild beside the road fades in (world.js: set down within the player's wider view)
     drawUnit(ctx, u, sim) {
+      const f = u.emerge ? Math.min(1, (u.born || 0) / 0.9) : 1;
+      if (f >= 1) { if (u.emerge) u.emerge = 0; this.drawUnit0(ctx, u, sim); return; }
+      ctx.save(); ctx.globalAlpha *= f * f; this.drawUnit0(ctx, u, sim); ctx.restore();
+    }
+    drawUnit0(ctx, u, sim) {
       if (u.invisT > 0) return;        // gone from sight (a Phantom's Shadowstep)
       if (this.ui.sac && u.team === 0 && !u.summon && !u.dead && !u.temp) {        // a soldier who could be given at the shrine glows red
         const k = 0.5 + 0.5 * Math.sin(this.time * 5), cy = u.y - u.r * 0.4, r = u.r * (2.3 + 0.3 * k), gr = ctx.createRadialGradient(u.x, cy, 0, u.x, cy, r);
@@ -28553,7 +28582,7 @@ drum() { /* the drum is part of the music now */ },
   const G = root.G, CFG = G.CFG, BAL = G.BAL, A = G.Audio, H = G.uih;
   const P = G.UI.prototype;
   const TC = H.TC, pct = H.pct, coin = H.coin, dot = H.dot, ic = H.ic, unitName = H.unitName, woes = H.woes, defStats = H.defStats;
-  const KIND = { boon: 'Relic', order: 'Relic', invest: 'Wager', pact: 'Pact' };
+  const KIND = { boon: 'Relic', order: 'Relic', invest: 'Vintage', pact: 'Pact' };
   const I = function (k) { return G.icon(k); };
 
   // ------------------------------------------------------------------ overlay plumbing
@@ -28736,7 +28765,7 @@ drum() { /* the drum is part of the music now */ },
       sect('person', 'Posts', ['Out of battle, drag a soldier to a post. Drop on a soldier to swap.', 'In battle the ranks are locked.']) +
       sect('heart', 'Wounds', ['Health returns after a battle. ' + ii('drop') + '<b>Scars</b> cut max health until mended.', 'Struck down: rises after the battle, badly scarred.', 'Struck down at 60% scars (red edge): <b>dies</b>.', 'Mend at Holy Shrines, camps and sanctuaries, or with items.']) +
       sect('coin', 'Stops', ['Wares and recruits hang at the sides; roads are the signs.', 'Click once to look, again to buy, hire or go.', 'Dots on a sign: danger. More danger, more gold.', 'Sell a soldier or a summons from its card.']) +
-      sect('star', 'Growing', ['No levels: hire, and gather relics.', 'Every <b>lord</b> slain: +1 squad place, to 12.', 'Pacts and wagers: pay now, gain later.']) +
+      sect('star', 'Growing', ['No levels: hire, and gather relics.', 'Every <b>lord</b> slain: +1 squad place, to 12.', 'Pacts and vintages: pay now, gain later.']) +
       sect('swords', 'Boosts', [ii('swords') + '<b>Attack damage</b>: attacks and weapon abilities.', ii('spark') + '<b>Spell power</b>: spells and heals. Plain <b>damage</b>: everything.', ii('bolt') + '<b>Attack speed</b>: attacks only, not abilities.', 'Crits and life steal: never spells. Ranged hits steal half.', 'Cards tag each ability ' + ii('swords') + 'or ' + ii('spark') + 'by what it uses.']) +
       sect('scroll', 'Controls', ['<kbd>Space</kbd> pause &middot; <kbd>S</kbd> slower &middot; <kbd>F</kbd> faster', '<kbd>Tab</kbd> status &middot; <kbd>D</kbd> metrics &middot; <kbd>M</kbd> mute &middot; <kbd>Esc</kbd> menu', 'Click any unit to see all about it.', 'Its card: ' + key + '.']) +
       '</div></div><div class="pfoot"><span class="sp"></span><button class="btn primary" data-a="close">Onward</button></div></div>';
@@ -28837,7 +28866,7 @@ drum() { /* the drum is part of the music now */ },
   const G = root.G, CFG = G.CFG, BAL = G.BAL, A = G.Audio, H = G.uih;
   const P = G.UI.prototype;
   const TC = H.TC, pct = H.pct, coin = H.coin, itemCard = H.itemCard, defStats = H.defStats;
-  const KIND = { boon: 'Relic', order: 'Relic', invest: 'Wager', pact: 'Pact' };
+  const KIND = { boon: 'Relic', order: 'Relic', invest: 'Vintage', pact: 'Pact' };
   const KCOL = { boon: '#e3a94a', order: '#e3a94a', invest: '#62c46e', pact: '#b672ea' };
   const FOES = ['Few enemies', 'More enemies', 'Many enemies'];
   const DCOL = ['#6fd47a', '#e3a94a', '#ff6a5a'];
@@ -29435,7 +29464,7 @@ drum() { /* the drum is part of the music now */ },
           go: 'buy', cost: o.price, why: full || (run.gold < o.price ? 'Not enough gold.' : ''), act: buyCons(i), dim: !can,
         });
       });
-      // ---- relics at the altar and the Holy Shrine, wagers (kind 'invest') at the moneylender's and the War Shrine: one may be bought, and then the rest of the shelf is shut
+      // ---- relics and vintages (kind 'invest'), mixed, at the altar, the Holy Shrine, the moneylender's and the War Shrine: one may be bought, and then the rest of the shelf is shut
       // (the shut ones still open their cards, which then end on nothing to do)
       const shut = !!p.relicShelf && g.relicBought(p);
       if (p.relicShelf) p.relicShelf.forEach(function (o, i) {
@@ -29446,9 +29475,9 @@ drum() { /* the drum is part of the music now */ },
           go: 'buy', cost: rp, why: shut || can ? '' : 'Not enough gold.', shut: shut, act: buyRelic(i), dim: shut || !can,
         });
       });
-      if (p.relicShelf && g.canRerollRelics(p)) {      // new relics (or wagers) for twice what new wares cost, until one is bought
+      if (p.relicShelf && g.canRerollRelics(p)) {      // new relics and vintages for twice what new wares cost, until one is bought
         const rc = g.relicRerollCost(p);
-        relicRe = '<button class="fb reroll shop' + (run.gold >= rc ? '' : ' dim') + '" data-a="rerollrelic" title="' + (g.wagerShelf(p) ? 'New wagers' : 'New relics') + '"><em>' + G.icon('reroll') + '</em>' + price(rc, run.gold >= rc) + '</button>';
+        relicRe = '<button class="fb reroll shop' + (run.gold >= rc ? '' : ' dim') + '" data-a="rerollrelic" title="New relics and vintages"><em>' + G.icon('reroll') + '</em>' + price(rc, run.gold >= rc) + '</button>';
       }
       if (p.cons) {
         const rc = g.shopRerollCost(p);
@@ -29610,7 +29639,7 @@ drum() { /* the drum is part of the music now */ },
       roads.forEach(function (r, i) {
         const D = G.POI[r.poi] || G.POI.event, dc = boss ? '#ff6a5a' : DCOL[r.danger];
         const sells = !boss && r.known && !!G.SELLS[r.poi];
-        const shop = !boss && r.known ? G.RELIC_SHOPS[r.poi] : null, rel = !!shop && shop.some(id => !g.hasRelic(id)), inv = rel && shop === G.INVEST_POOL;      // relics (or wagers) for sale
+        const shop = !boss && r.known ? G.RELIC_SHOPS[r.poi] : null, rel = !!shop && shop.some(id => !g.hasRelic(id));      // relics and vintages for sale
         // what the stop itself does is in its picture (the Holy Shrine's cross, the War Shrine's star, the camp's fire...) and
         // on its card, line by line: nothing on the sign's corners (user, 2026-12-18)
         const dz = !boss && r.known ? DOES[r.poi] : null;
@@ -29622,7 +29651,7 @@ drum() { /* the drum is part of the music now */ },
             '<h4>' + G.DANGER_NAME[r.danger] + '</h4><div class="k" style="color:' + dc + '" title="' + FOES[r.danger] + '"><span class="foes">' + '<i></i>'.repeat(r.danger + 1) + '</span></div><p>' + G.icon('arrow', 'ii') + '<b>' + (r.known ? D.name : 'Unknown') + '</b></p>' + (dz && dz.s ? '<div class="s doesl" style="color:' + dz.t + '">' + G.icon(dz.p, 'ii') + dz.s + '</div>' : '')
               + (dz && dz.also ? '<div class="s doesl" style="color:' + dz.also.t + '">' + G.icon(dz.also.p, 'ii') + dz.also.s + '</div>' : '')
               + (sells ? '<div class="s selll">' + G.icon('flask', 'ii') + 'Sells items</div>' : '')
-              + (rel ? (inv ? '<div class="s doesl" style="color:#9ef0c8">' + G.icon('leaf', 'ii') + 'Sells wagers</div>' : '<div class="s doesl" style="color:' + KCOL.boon + '">' + G.icon('gem', 'ii') + 'Sells relics</div>') : ''),
+              + (rel ? '<div class="s doesl" style="color:' + KCOL.boon + '">' + G.icon('gem', 'ii') + 'Sells relics and vintages</div>' : ''),
           go: boss ? 'face them' : 'march', act: function () { self.takeRoad(i); },
         });
       });
@@ -29633,7 +29662,7 @@ drum() { /* the drum is part of the music now */ },
 
     // who can be hired down the left side, what is for sale down the right, the roads and any choice at the top
     let h = muster ? '<div class="scol left">' + muster + '</div>' : '';
-    if (wares || acts || relicW) h += '<div class="scol right">' + (wares ? '<div class="swares">' + wares + '</div>' + shopRe : '') + (relicW ? '<div class="swares relic' + (g.wagerShelf(p) ? ' inv' : '') + '">' + relicW + '</div>' + relicRe : '') + (acts ? '<div class="sacts">' + acts + '</div>' : '') + '</div>';
+    if (wares || acts || relicW) h += '<div class="scol right">' + (wares ? '<div class="swares">' + wares + '</div>' + shopRe : '') + (relicW ? '<div class="swares relic">' + relicW + '</div>' + relicRe : '') + (acts ? '<div class="sacts">' + acts + '</div>' : '') + '</div>';
     const here = p && p.type === 'reward' && g.leg ? G.POI[g.leg.isBoss ? 'sanctuary' : g.leg.road && g.leg.road.poi] : null;      // a prize waiting on arrival: the place is still named
     if (this.stopAnnounce && title) { this.stopAnnounce = false; const lb = document.getElementById('stoplabel'); lb.textContent = (here ? here.name : title).replace(/&amp;/g, '&').replace(/&#39;/g, "'"); lb.classList.remove('show'); void lb.offsetWidth; lb.classList.add('show'); }
     if (signs || chest) h += '<div class="sroads' + (chest ? ' chestrow' : '') + '">' + (signs || chest) + '</div>';
@@ -30183,7 +30212,7 @@ drum() { /* the drum is part of the music now */ },
     return '<div class="efc ' + cls + '" data-k="' + k + '"' + (tk ? ' data-tk="' + tk + '"' : '') + '><div class="efp">' + pic + '</div><div class="eft"><h4>' + name + '</h4>' + (text ? '<p>' + text + '</p>' : '') + (note ? '<div class="efn">' + note + '</div>' : '') + '</div>' +
       (left ? '<b class="efd">' + left + '</b>' : '') + (bar != null ? '<i class="efb" style="width:' + (Math.max(0, Math.min(1, bar)) * 100).toFixed(0) + '%"></i>' : '') + '</div>';
   };
-  const EFSEC = { now: 'Right now', stop: 'Until the next stop', soon: 'Next few roads', bless: 'Blessings/Trainings', relic: 'Relics', wager: 'Wagers', sum: 'Summons', squad: 'Squad', fallen: 'Fallen' };
+  const EFSEC = { now: 'Right now', stop: 'Until the next stop', soon: 'Next few roads', bless: 'Blessings/Trainings', relic: 'Relics', wager: 'Vintages', sum: 'Summons', squad: 'Squad', fallen: 'Fallen' };
   P.openEffects = function (focus) {
     const g = this.g, self = this;
     if (!g.run || g.state === 'menu' || g.state === 'over') return;
