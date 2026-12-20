@@ -8,11 +8,12 @@
 
   const PROJ_COL = {
     arrow: '#e8dcb0', bolt: '#d8d8d8', stone: '#b8b0a0', orb: '#fff2b0', fire: '#ff8a30', fireball: '#ff7a20', ice: '#9fe0ff', arcane: '#c79bff', spark: '#9fc4ff', shadow: '#8a5ad0', thorn: '#9fd060',
-    bomb: '#3a3a3a', ballista: '#e0d0a0', javelin: '#d0c090', shot: '#ffe9a0', rune: '#6fe0d8', note: '#ff9fd8', holy: '#fff6c0', boulder: '#8a8272', shell: '#444', web: '#e8e8f0', acid: '#b8e040', hex: '#b060e0',
+    bomb: '#3a3a3a', rocket: '#c8503a', dart: '#f0d040', spine: '#e8e0c8', mire: '#8a9a3a', ballista: '#e0d0a0', javelin: '#d0c090', shot: '#ffe9a0', rune: '#6fe0d8', note: '#ff9fd8', holy: '#fff6c0', boulder: '#8a8272', shell: '#444', web: '#e8e8f0', acid: '#b8e040', hex: '#b060e0',
   };
   const ZONE_COL = {
     fire: [255, 120, 40], acid: [160, 220, 60], web: [225, 225, 235], holy: [255, 236, 150], time: [90, 230, 220], vortex: [150, 80, 220], meteor: [255, 90, 40],
     blizzard: [190, 225, 255], gas: [150, 185, 60], grave: [120, 120, 140], vent: [255, 110, 30], rift: [130, 50, 200],
+    arrows: [235, 220, 180], star: [190, 180, 255],
     spores: [190, 140, 220], grassfire: [255, 140, 50], wards: [120, 235, 225], sinkhole: [214, 184, 120], lightning: [190, 215, 255], glamour: [255, 160, 230],
   };
   // how each kind of blast looks: style, core colour, ring colour, smoke colour, what it leaves on the ground
@@ -21,7 +22,9 @@
     slam: ['slam', '#e8dcc0', '#d8c8a0', '150,134,110', '#3a3024'], frost: ['frost', '#ffffff', '#a8e4ff', '220,238,250', '#cfeaf8'], blizzard: ['frost', '#ffffff', '#c8ecff', '225,240,252', '#d8eefa'],
     roots: ['roots', '#b8e080', '#7fbf50', '90,120,60', '#34481e'], holy: ['holy', '#ffffff', '#fff0a0', '255,246,200', null], gold: ['holy', '#fff6c8', '#ffc83c', '255,214,110', null], grave: ['grave', '#c8c8d8', '#9a9ab0', '60,60,72', '#1e1e26'],
     vortex: ['void', '#e0c0ff', '#a060e0', '70,30,110', '#1c0c2c'], rift: ['void', '#e0c0ff', '#8a40d0', '60,20,100', '#180828'], acid: ['splash', '#e8ff90', '#b8e040', '150,200,60', '#4a5a14'],
-    gas: ['splash', '#d8f080', '#a8c850', '150,185,60', null], web: ['web', '#ffffff', '#e8e8f0', '230,230,240', null], time: ['time', '#d8fffa', '#7fe6dc', '120,230,220', null],
+    gas: ['splash', '#d8f080', '#a8c850', '150,185,60', null], mire: ['splash', '#c8d890', '#7a8a3a', '90,100,50', '#3a4220'],
+    rocket: ['fire', '#fff0b0', '#ff7a30', '80,70,64', '#221c18'], dream: ['void', '#e8dcff', '#8a70e0', '60,40,110', null],
+    arrows: ['slam', '#f0e4c8', '#c8b890', '150,134,110', null], star: ['holy', '#ffffff', '#b8b0ff', '200,190,255', null], web: ['web', '#ffffff', '#e8e8f0', '230,230,240', null], time: ['time', '#d8fffa', '#7fe6dc', '120,230,220', null],
     // the six lands that strike with their own things: spores, grass fire, old wards, sinkholes, lightning, glamours
     spores: ['spore', '#f0e0ff', '#c890f0', '160,110,190', null], grassfire: ['grass', '#ffe080', '#ff7a20', '74,62,50', '#2a1e0e'], wards: ['ward', '#e8fffc', '#7ff0e8', '110,120,120', null],
     sinkhole: ['sink', '#f4e2b0', '#8a6430', '170,134,82', null], lightning: ['storm', '#ffffff', '#cfe2ff', '120,130,150', '#18181e'], glamour: ['glamour', '#fff4fe', '#ff9ae0', '255,200,240', null],
@@ -108,6 +111,10 @@
       burst(Math.ceil(n / 2), x, y, r * 0.3, r * 0.9, function (vx, vy) { add({ k: 'smoke', x: x + vx * 0.2, y: y + vy * 0.2, vx: vx * 0.4, vy: vy * 0.4 - 26, life: 0.8 + rnd() * 0.6, r: r * (0.18 + rnd() * 0.16), c: B[3], a: 0.5, delay: 0.1 }); });
       burst(n, x, y, r * 1.2, r * 3.4, function (vx, vy) { add({ k: 'dot', x, y, vx, vy, life: 0.4 + rnd() * 0.4, c: rnd() < 0.5 ? '#ffd060' : '#ff8a30', r: 1.6 + rnd() * 1.4 }); });
       if (big) burst(6, x, y, r * 0.8, r * 1.8, function (vx, vy) { add({ k: 'debris', x, y, vx, vy, h: 2, vh: 90 + rnd() * 110, life: 0.9, c: '#3a302a', s: 2.4 + rnd() * 2.4 }); });
+      if (kind === 'rocket') burst(5, x, y, r * 0.8, r * 2, function (vx, vy) { add({ k: 'dot', x, y, vx, vy, life: 0.5, c: rnd() < 0.5 ? '#e0b050' : '#b8402a', r: 1.4 }); });      // shreds of its paper
+    } else if (st === 'slam' && kind === 'arrows') {      // a flight of arrows comes down: streaks from above, shafts standing in the ground
+      for (let i = 0; i < 9; i++) { const a = rnd() * TAU, d = Math.sqrt(rnd()) * r * 0.9; add({ k: 'streak', x: x + Math.cos(a) * d, y: y + Math.sin(a) * d - 70, vy: 420, len: 16, life: 0.17, c: '#f0e4c8' }); add({ k: 'debris', x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, vx: 0, vy: 0, h: 0, vh: 0, life: 1.2, c: '#8a6a44', s: 1.6, bone: 1, delay: 0.16 }); }
+      burst(6, x, y, 20, 60, function (vx, vy) { add({ k: 'smoke', x, y, vx, vy: vy * 0.5, life: 0.4, r: 5, c: '170,150,120', a: 0.35, delay: 0.16 }); });
     } else if (st === 'slam') {
       add({ k: 'cracks', g: 1, x, y, r: r * 0.9, life: 5, seed: rnd() * 100 });
       burst(n, x, y, r * 0.8, r * 1.8, function (vx, vy) { add({ k: 'smoke', x: x + vx * 0.25, y: y + vy * 0.25, vx: vx * 0.5, vy: vy * 0.5, life: 0.5 + rnd() * 0.4, r: r * (0.14 + rnd() * 0.12), c: B[3], a: 0.5 }); });
@@ -119,6 +126,9 @@
     } else if (st === 'roots') {
       for (let i = 0; i < n; i++) { const a = i * TAU / n + rnd() * 0.4; add({ k: 'tendril', x, y, ang: a, len: r * (0.7 + rnd() * 0.35), life: 0.6 + rnd() * 0.2, c: i % 2 ? '#5a9a3a' : '#7fbf50', curl: (rnd() - 0.5) * 1.6 }); }
       burst(n, x, y, r * 0.8, r * 2, function (vx, vy, a) { add({ k: 'shard', x, y, vx, vy, rot: a, spin: 8, life: 0.5, c: '#8ac850', s: 4 + rnd() * 3 }); });
+    } else if (st === 'holy' && kind === 'star') {      // a falling star: a streak of pale violet from on high, and a burst of motes
+      add({ k: 'streak', x: x + 30, y: y - 130, vy: 900, len: 60, life: 0.14, c: '#e8e4ff' });
+      burst(8, x, y, r * 0.8, r * 2.4, function (vx, vy) { add({ k: 'sparkle', x, y, vx, vy, life: 0.5 + rnd() * 0.3, c: rnd() < 0.5 ? '#ffffff' : '#b8b0ff', s: 3 }); });
     } else if (st === 'holy') {
       add({ k: 'pillar', x, y, w: r * 0.9, h: 220, life: 0.5, c: '255,244,190' }); add({ k: 'rays', x, y, r: r * 1.2, n: 10, life: 0.5, c: '#fff6c0', spin: 0.6 });
       burst(n, x, y, r * 0.2, r, function (vx, vy) { add({ k: 'sparkle', x: x + vx, y: y + vy * 0.9, vx: 0, vy: -30 - rnd() * 40, life: 0.6 + rnd() * 0.5, c: '#fff6c0', s: 3 + rnd() * 4 }); });
@@ -555,12 +565,26 @@
       }
       case 'slash': add({ k: 'slashfx', x: e.x, y: e.y - 4, x2: e.x2, y2: e.y2 - 4, life: 0.22 }); add({ k: 'crescent', x: e.x2, y: e.y2, ang: Math.atan2(e.y2 - e.y, e.x2 - e.x) - 1.2, r: 24, life: 0.2, c: '#ffffff' }); return true;
       case 'beamfire': {
-        const c = e.k === 'ice' ? '#bfeaff' : e.k === 'void' ? '#c080ff' : '#e8a0ff';
+        if (e.k === 'spikes') {      // stone spikes burst up along the line, one after another, and the dust they throw
+          const dx = e.x2 - e.x, dy = e.y2 - e.y, d = Math.hypot(dx, dy) || 1, n = Math.max(4, Math.round(d / 34));
+          for (let i = 1; i <= n; i++) { const q = i / n, px = e.x + dx * q + (rnd() - 0.5) * e.w * 0.5, py = e.y + dy * q + (rnd() - 0.5) * e.w * 0.5;
+            add({ k: 'spike', x: px, y: py, s: 12 + rnd() * 7, rot: rnd() * TAU, life: 1.1, delay: q * 0.18, c: '#b8a07a' });
+            add({ k: 'smoke', x: px, y: py, vx: (rnd() - 0.5) * 40, vy: -20 - rnd() * 20, life: 0.6, r: 7, c: '160,140,110', a: 0.45, delay: q * 0.18 }); }
+          add({ k: 'cracks', g: 1, x: e.x + dx * 0.5, y: e.y + dy * 0.5, r: d * 0.5, life: 4, seed: rnd() * 100 });
+          R.shake = Math.max(R.shake, 5);
+          return true;
+        }
+        const c = e.k === 'ice' ? '#bfeaff' : e.k === 'void' ? '#c080ff' : e.k === 'sun' ? '#fff0a0' : '#e8a0ff';
         add({ k: 'beamfx', x: e.x, y: e.y, x2: e.x2, y2: e.y2, life: 0.4, c, w: e.w, heavy: 1 });
         add({ k: 'flash', x: e.x, y: e.y, r: e.w * 1.2, life: 0.3, c: '#ffffff', grow: 0.4 });
         const dx = e.x2 - e.x, dy = e.y2 - e.y, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d;
         for (let i = 0; i < 16; i++) { const q = rnd(), s = (rnd() < 0.5 ? -1 : 1) * (40 + rnd() * 90); add({ k: 'dot', x: e.x + dx * q, y: e.y + dy * q, vx: nx * s, vy: ny * s, life: 0.3 + rnd() * 0.3, c, r: 1.6 + rnd() * 1.6 }); }
         R.shake = Math.max(R.shake, 7);
+        return true;
+      }
+      case 'dash': {
+        add({ k: 'slashfx', x: e.x, y: e.y - 4, x2: e.x2, y2: e.y2 - 4, life: 0.2 });
+        add({ k: 'smoke', x: e.x, y: e.y, vx: 0, vy: -10, life: 0.35, r: 8, c: '220,235,230', a: 0.4 });
         return true;
       }
       case 'blink':
@@ -638,6 +662,13 @@
         p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.88; p.vy *= 0.88;
         const r = p.r * (0.5 + f * 0.7);
         spr(ctx, p.x, p.y, r * 1.8, f > 0.6 ? '#ffd860' : f > 0.32 ? '#ff8a2a' : '#c8381c', Math.min(1, f * 2.4), f > 0.32 ? 1 : 0); break;
+      }
+      case 'spike': {      // a stone spike out of the ground: it shoots up, stands, crumbles
+        const up = Math.min(1, (p.max - p.life) * 9), s = p.s * up * (f < 0.3 ? f / 0.3 : 1);
+        ctx.globalAlpha = Math.min(1, f * 3); ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 1, s * 0.7, s * 0.3, 0, 0, TAU); ctx.fill();
+        ctx.fillStyle = p.c; ctx.strokeStyle = 'rgba(30,24,18,0.8)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p.x - s * 0.5, p.y); ctx.lineTo(p.x + Math.cos(p.rot) * s * 0.15, p.y - s * 1.6); ctx.lineTo(p.x + s * 0.5, p.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,245,225,0.3)'; ctx.beginPath(); ctx.moveTo(p.x - s * 0.5, p.y); ctx.lineTo(p.x + Math.cos(p.rot) * s * 0.15, p.y - s * 1.6); ctx.lineTo(p.x - s * 0.1, p.y); ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = 1; break;
       }
       case 'shard': {
         p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.9; p.vy *= 0.9; p.rot += (p.spin || 0) * dt;
@@ -827,6 +858,7 @@
     const ps = sim.projs, t = R.time;
     for (let i = 0; i < ps.length; i++) {
       const p = ps[i], c = PROJ_COL[p.kind] || '#fff', k = p.kind;
+      if (p.wait > 0) continue;
       if (!R.all && (p.y < R.camY - 60 || p.y > R.camY + R.viewH + 80)) continue;
       let h = 15, vx = p.vx, vy = p.vy;      // shot from the height of the bigger bodies
       if (p.lob) { const f = p.tt / p.T; h = p.h + 4; vx = (p.tx - p.sx) / p.T; vy = (p.ty - p.sy) / p.T - Math.PI * Math.cos(Math.PI * f) * p.arcH / p.T; }
@@ -835,6 +867,24 @@
       ctx.fillStyle = 'rgba(0,0,0,' + Math.max(0.08, 0.26 - h * 0.0016).toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, big * (1 + h * 0.004), big * 0.5 * (1 + h * 0.004), 0, 0, TAU); ctx.fill();
       ctx.save(); ctx.translate(x, y); ctx.scale(1.8, 1.8); ctx.translate(-x, -y);      // missiles are drawn to the scale of the bigger bodies
       switch (k) {
+        case 'dart': case 'spine': {      // a blowpipe dart (bright fletch) or a long bone spine
+          const len = k === 'spine' ? 17 : 9;
+          ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+          ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-len - 12, 0); ctx.lineTo(-len, 0); ctx.stroke();
+          ctx.fillStyle = k === 'spine' ? '#e8e0c8' : '#3a3428'; ctx.strokeStyle = 'rgba(20,18,16,0.7)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(3, 0); ctx.lineTo(-len, -(k === 'spine' ? 2.2 : 0.9)); ctx.lineTo(-len, k === 'spine' ? 2.2 : 0.9); ctx.closePath(); ctx.fill(); ctx.stroke();
+          if (k === 'dart') { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-len + 2, 0); ctx.lineTo(-len - 3, -2.6); ctx.lineTo(-len - 1.5, 0); ctx.lineTo(-len - 3, 2.6); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#2a6ad8'; ctx.fillRect(-len - 1, -0.7, 2, 1.4); spr(ctx, 3, 0, 3, '#a8f040', 0.9, 1); }
+          else { ctx.fillStyle = '#b8a888'; ctx.fillRect(-len + 2, -0.5, len - 4, 1); }
+          ctx.restore(); break;
+        }
+        case 'rocket': {      // a paper-wrapped rocket: red body, pointed cap, a hissing tail of fire and smoke
+          trail(ctx, x, y, nx, ny, 'rgb(170,160,150)', 4.4, 6, 6); trail(ctx, x, y, nx, ny, '#ff8a2a', 2.6, 3, 4);
+          ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+          ctx.fillStyle = '#b8402a'; ctx.strokeStyle = 'rgba(20,14,12,0.8)'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.rect(-7, -2.1, 9, 4.2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#e0b050'; ctx.fillRect(-4.5, -2.1, 1.6, 4.2);
+          ctx.fillStyle = '#e8dcc0'; ctx.beginPath(); ctx.moveTo(2, -2.1); ctx.lineTo(6, 0); ctx.lineTo(2, 2.1); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.restore();
+          spr(ctx, x - nx * 8, y - ny * 8, 4 + Math.sin(t * 50 + i) * 1.2, '#ffd060', 1, 1); break;
+        }
         case 'arrow': case 'bolt': case 'javelin': case 'ballista': case 'thorn': {
           const len = k === 'ballista' ? 30 : k === 'javelin' ? 20 : k === 'bolt' ? 11 : k === 'thorn' ? 10 : 15, w = k === 'ballista' ? 3 : 1.7;
           ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
@@ -882,6 +932,9 @@
         }
         case 'web': {
           ctx.strokeStyle = 'rgba(240,240,248,0.8)'; ctx.lineWidth = 1; ctx.beginPath(); for (let j = 0; j < 6; j++) { const a = t * 5 + j * TAU / 6; ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * 8, y + Math.sin(a) * 8); } ctx.stroke(); ctx.beginPath(); ctx.arc(x, y, 5, 0, TAU); ctx.stroke(); ctx.fillStyle = '#f4f4fa'; ctx.beginPath(); ctx.arc(x, y, 2.6, 0, TAU); ctx.fill(); break;
+        }
+        case 'mire': {      // a gob of bog mud, dripping
+          trail(ctx, x, y, nx, ny, '#5a6428', 3.2, 4, 5); ctx.fillStyle = '#4a5224'; ctx.beginPath(); ctx.arc(x, y, 5.4, 0, TAU); ctx.fill(); ctx.fillStyle = '#8a9a3a'; ctx.beginPath(); ctx.arc(x - 1.2, y - 1.4, 3, 0, TAU); ctx.fill(); ctx.fillStyle = '#c8e070'; ctx.beginPath(); ctx.arc(x - 2, y - 2.2, 1.1, 0, TAU); ctx.fill(); break;
         }
         case 'acid': {
           spr(ctx, x, y, 11, '#b8e040', 0.45, 0); trail(ctx, x, y, nx, ny, '#8ab820', 3.4, 4, 6); ctx.fillStyle = '#8ab820'; ctx.beginPath(); ctx.arc(x, y, 5, 0, TAU); ctx.fill(); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x - 1, y - 1, 3.4, 0, TAU); ctx.fill(); ctx.fillStyle = '#f0ffb0'; ctx.beginPath(); ctx.arc(x - 1.6, y - 1.8, 1.3, 0, TAU); ctx.fill(); break;
@@ -1148,7 +1201,7 @@
     const bs = sim.beams, t = R.time;
     for (let i = 0; i < bs.length; i++) {
       const b = bs[i]; if (b.fired) continue;
-      const f = Math.min(1, b.t / b.delay), cs = b.kind === 'ice' ? '170,225,255' : b.kind === 'void' ? '180,110,255' : '255,90,90', w = b.width;
+      const f = Math.min(1, b.t / b.delay), cs = b.kind === 'ice' ? '170,225,255' : b.kind === 'void' ? '180,110,255' : b.kind === 'sun' ? '255,230,140' : b.kind === 'spikes' ? '200,170,120' : '255,90,90', w = b.width;
       ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.ang);
       ctx.fillStyle = 'rgba(' + cs + ',' + (0.08 + 0.16 * f).toFixed(3) + ')'; ctx.fillRect(0, -w / 2, b.len, w);
       ctx.strokeStyle = 'rgba(' + cs + ',' + (0.4 + 0.5 * f).toFixed(3) + ')'; ctx.lineWidth = 1.6; ctx.setLineDash([10, 7]); ctx.lineDashOffset = -t * 60;

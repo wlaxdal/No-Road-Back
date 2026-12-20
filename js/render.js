@@ -127,7 +127,7 @@
             if (e.big) this.shake = Math.max(this.shake, e.team === 0 ? (e.crit ? 6 : 4.5) : (e.crit ? 4 : 2.6));       // a heavy blow is felt
             break;
           case 'heal': if (e.n >= 4) P.push({ k: 'text', x: e.x + (Math.random() - 0.5) * 8, y: e.y - 4, vy: -30, life: 0.85, max: 0.85, s: '+' + Math.round(e.n), c: '#7dfa8a', size: Math.min(16, 11 + Math.sqrt(e.n) * 0.25) }); break;
-          case 'miss': P.push({ k: 'text', x: e.x, y: e.y - 4, vy: -26, life: 0.5, max: 0.5, s: 'miss', c: '#c8c8c8', size: 10 }); break;
+          case 'miss': P.push({ k: 'text', x: e.x, y: e.y - 12, vy: -22, life: 0.8, max: 0.8, s: 'DODGE', c: '#d8f0ff', size: 10 }); break;      // a dodged blow or shot, above the dodger's head
           case 'coin': P.push({ k: 'text', x: e.x, y: e.y - 8, vy: -30, life: 0.9, max: 0.9, s: '+' + e.n, c: '#ffd75a', size: 12 }); break;
           case 'loot': P.push({ k: 'ring', x: e.x, y: e.y, r0: 4, r1: 26, life: 0.6, max: 0.6, c: '#ffe9a0', w: 2 }); P.push({ k: 'text', x: e.x, y: e.y - 12, vy: -22, life: 1.0, max: 1.0, s: 'loot!', c: '#ffe9a0', size: 12 }); break;
           case 'death':
@@ -149,6 +149,7 @@
           case 'cast': P.push({ k: 'ring', x: e.x, y: e.y, r0: e.r + 2, r1: e.r + 14, life: 0.3, max: 0.3, c: e.team === 0 ? '#bfe4ff' : '#ffb4b4', w: 2 }); break;
           case 'beam': case 'bolt': case 'slash': P.push({ k: 'line', x: e.x, y: e.y, x2: e.x2, y2: e.y2, life: 0.22, max: 0.22, c: e.c || (e.t === 'bolt' ? '#bcd8ff' : '#ffffff'), w: e.t === 'bolt' ? 3 : 2, jag: e.t === 'bolt' }); break;
           case 'beamfire': P.push({ k: 'line', x: e.x, y: e.y, x2: e.x2, y2: e.y2, life: 0.35, max: 0.35, c: e.k === 'ice' ? '#bfeaff' : e.k === 'void' ? '#c080ff' : '#d8a0ff', w: e.w }); this.shake = Math.max(this.shake, 6); break;
+          case 'eclipse': this.eclT = e.off ? Math.min(this.eclT || 0, 0.6) : e.dur; break;
           case 'blink': P.push({ k: 'ring', x: e.x, y: e.y, r0: 16, r1: 2, life: 0.25, max: 0.25, c: '#b8a0ff', w: 2 }); break;
           case 'poof': for (let j = 0; j < 5; j++) { const a = Math.random() * TAU; P.push({ k: 'dot', x: e.x, y: e.y, vx: Math.cos(a) * 30, vy: Math.sin(a) * 30, life: 0.35, max: 0.35, c: e.c, r: 2.5 }); } break;
           case 'charge': P.push({ k: 'ring', x: e.x, y: e.y, r0: 6, r1: 24, life: 0.3, max: 0.3, c: '#e8d8b0', w: 2 }); break;
@@ -161,7 +162,7 @@
             break;
           }
           case 'status': {
-            const s = { brace: 'BRACED', prison: 'BOUND', afflict: 'AFFLICTED', charm: 'CHARMED', net: 'NETTED', peril: '!' }[e.k];
+            const s = { brace: 'BRACED', prison: 'BOUND', afflict: 'AFFLICTED', charm: 'CHARMED', net: 'NETTED', peril: '!', pin: 'PINNED', curse: 'HEXED' }[e.k];
             if (s) P.push({ k: 'text', x: e.x, y: e.y - (e.r || 10) - 8, vy: -18, life: 0.9, max: 0.9, s, c: e.k === 'afflict' || e.k === 'peril' ? '#ff6a5a' : '#e0c0ff', size: e.k === 'peril' ? 16 : 10 });
             break;
           }
@@ -470,6 +471,7 @@
     }
 
     drawUnit(ctx, u, sim) {
+      if (u.invisT > 0) return;        // gone from sight (a Phantom's Shadowstep)
       if (this.ui.sac && u.team === 0 && !u.summon && !u.dead && !u.temp) {        // a soldier who could be given at the shrine glows red
         const k = 0.5 + 0.5 * Math.sin(this.time * 5), cy = u.y - u.r * 0.4, r = u.r * (2.3 + 0.3 * k), gr = ctx.createRadialGradient(u.x, cy, 0, u.x, cy, r);
         gr.addColorStop(0, 'rgba(255,50,30,' + (0.6 + 0.25 * k).toFixed(3) + ')'); gr.addColorStop(0.55, 'rgba(255,50,30,' + (0.3 + 0.12 * k).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(255,50,30,0)');
@@ -756,6 +758,17 @@
     // ------------------------------------------------------------------ screen-space layers
     drawAmbience(ctx, dt, biome, leg) {
       G.Scene.weather(this, ctx, dt, biome, leg, this.game);
+      if (this.eclT > 0 || this.eclA > 0) {      // an Eclipse: the field goes dark and violet while it lasts (eased in and out)
+        this.eclA = Math.max(0, Math.min(1, (this.eclA || 0) + (this.eclT > 0.5 ? dt * 2.5 : -dt * 2)));
+        if (this.eclT > 0) this.eclT -= dt;
+        if (this.eclA > 0) {
+          ctx.fillStyle = 'rgba(14,8,34,' + (0.42 * this.eclA).toFixed(3) + ')'; ctx.fillRect(0, 0, CFG.W, CFG.H);
+          const cx = CFG.W * 0.78, cy = 70, a = this.eclA, gr = ctx.createRadialGradient(cx, cy, 26, cx, cy, 80);
+          gr.addColorStop(0, 'rgba(230,225,255,' + (0.9 * a).toFixed(3) + ')'); gr.addColorStop(0.3, 'rgba(180,170,255,' + (0.35 * a).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(120,100,220,0)');
+          ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(cx, cy, 80, 0, TAU); ctx.fill();
+          ctx.fillStyle = 'rgba(8,4,16,' + a.toFixed(3) + ')'; ctx.beginPath(); ctx.arc(cx, cy, 28, 0, TAU); ctx.fill();
+        }
+      }
       if (this.flashT > 0) {                   // a thrown flask, a thunderstone: the whole field lights up for a moment
         ctx.fillStyle = rgba(this.flashC, 0.42 * (this.flashT / 0.45)); ctx.fillRect(0, 0, CFG.W, CFG.H);
         this.flashT -= dt;

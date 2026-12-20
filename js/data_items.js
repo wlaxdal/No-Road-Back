@@ -123,14 +123,14 @@
   relic('monocle', { name: 'Marking Dye', desc: 'Ranged attacks mark targets: +12% damage taken for 3s.', onHit: { vuln: [1.12, 3] }, cond: 'ranged' });
   relic('ironclad_wagon', { name: 'Last Stand Standard', desc: 'Once half your soldiers are down in a battle, the rest attack 25% faster and their attacks heal 15% of the damage dealt.', g: { lastStand: 1 } });
   relic('trophy_rack', { name: 'Trophy Rack', desc: '+4% attack damage for every boss slain.', g: { trophy: 0.04 } });
-  relic('mercy_bell', { name: 'Chronicle of the March', desc: 'Nothing now. Soldiers attack 1.5% faster for every road you carry it (to +27%).', grows: 1 });
+  relic('mercy_bell', { name: 'Chronicle of the March', desc: 'Soldiers attack 1.5% faster for every road you carry it (to +27%).', grows: 1 });
   relic('blackpowder', { name: 'Alchemist\'s Bellows', desc: 'Burn and poison dealt by your soldiers are 40% stronger.', g: { dotAmp: 0.4 } });
   relic('kings_coin', { name: 'Witchfire Brand', desc: 'Soldiers deal +20% damage to burning or poisoned enemies.', g: { dotDmg: 0.2 } });
   relic('second_standard', { name: 'Second Standard', desc: 'All units gain +8% max health and +8% attack damage.', mod: { hp: 0.08, dmg: 0.08 } });
   relic('beast_totem', { name: 'Totem of the Pack', desc: '+6% damage for each other soldier attacking the same enemy (to +24%).', g: { pack: 0.06 } });
   relic('pilgrim_staff', { name: 'Pilgrim\'s Staff', desc: 'Units regenerate 0.6% health per second in battle.', mod: { regen: 0.006 } });
   relic('bounty_board', { name: 'Bounty Board', desc: '+40% damage to enemies that have struck down a soldier.', g: { wanted: 0.4 } });
-  relic('iron_rations', { name: 'Whetted by War', desc: 'Nothing now. Soldiers gain +2% attack damage for every road you carry it (to +30%).', grows: 1 });
+  relic('iron_rations', { name: 'Whetted by War', desc: 'Soldiers gain +2% attack damage for every road you carry it (to +30%).', grows: 1 });
   relic('steel_nerves', { name: 'Mixed Arms Manual', desc: '+2% attack damage per different kind of soldier in the squad (max +24%).', g: { mixed: 0.02 } });
   // relics of desperate hours, and of the satchel
   relic('horn_thunder', { name: 'Grudge-Keeper\'s Tally', desc: 'Soldiers deal +25% damage to the last enemy that struck them.', g: { grudge: 0.25 } });
@@ -146,28 +146,28 @@
   // investments, called wagers wherever the player reads it (the gold put in with the moneylender stays an Investment): weak now, strong later. Only the moneylender sells them. All grow with every road
   // carried, as INVEST_GROW (below) says (or, the quill, with every champion and lord slain).
   relic('world_seed', { name: 'Seed of the World Tree', kind: 'invest', desc: '-10% max health now. Grows +2.5% max health every road (to +50%).', grows: 1 });
-  relic('dwarven_vault', { name: 'Twin-Headed Flail', kind: 'invest', desc: 'Nothing now. +1% chance to strike twice every road (to +20%).', grows: 1 });
-  relic('usurer_abacus', { name: 'Stalker\'s Cloak', kind: 'invest', desc: 'Nothing now. +2% damage to enemies attacking another soldier every road (to +40%).', grows: 1 });
+  relic('dwarven_vault', { name: 'Twin-Headed Flail', kind: 'invest', desc: '+1% chance to strike twice every road (to +20%).', grows: 1 });
+  relic('usurer_abacus', { name: 'Stalker\'s Cloak', kind: 'invest', desc: '+2% damage to enemies attacking another soldier every road (to +40%).', grows: 1 });
   relic('grimoire', { name: 'Grimoire of Slow Mastery', kind: 'invest', desc: '-15% spell power now. Grows +3% every road (to +60%).', grows: 1 });
   relic('whetstone_ages', { name: 'Whetstone of Ages', kind: 'invest', desc: '-10% attack damage now. +3% every road (to +50%).', grows: 1 });
   relic('drill_metronome', { name: 'Drillmaster\'s Metronome', kind: 'invest', desc: '-10% attack speed now. +2.5% every road (to +40%).', grows: 1 });
-  relic('loaded_dice', { name: 'Loaded Dice', kind: 'invest', desc: 'Nothing now. +1% critical chance on attacks every road (to +20%).', grows: 1 });
-  relic('cutthroat_razor', { name: 'Cutthroat\'s Razor', kind: 'invest', desc: 'Nothing now. +5% critical damage every road (to +100%: triple damage).', grows: 1 });
-  relic('sapper_auger', { name: 'Sapper\'s Auger', kind: 'invest', desc: 'Nothing now. Attacks ignore 2% more armor every road (to 40%).', grows: 1 });
-  relic('leech_jar', { name: 'Leech Jar', kind: 'invest', desc: 'Nothing now. +0.5% life steal on attacks every road (to 12%).', grows: 1 });
-  relic('crownbreaker', { name: 'Ember Maul', kind: 'invest', desc: 'Nothing now. +2% damage to burning or poisoned enemies every road (to +40%).', grows: 1 });
-  relic('giant_harpoon', { name: 'Ambusher\'s Harpoon', kind: 'invest', desc: 'Nothing now. +2% damage to enemies at full health every road (to +40%).', grows: 1 });
-  relic('reaper_glass', { name: 'Reaper\'s Hourglass', kind: 'invest', desc: 'Nothing now. +2% damage to enemies below 35% health every road (to +40%).', grows: 1 });
-  relic('trapper_jaws', { name: 'Trapper\'s Jaws', kind: 'invest', desc: 'Nothing now. +1.5% damage to stunned, rooted, slowed or terrified enemies every road (to +35%).', grows: 1 });
-  relic('fletcher_quiver', { name: 'Fletcher\'s Quiver', kind: 'invest', desc: 'Nothing now. Ranged attacks slow enemies by 1.5% more every road (to 30%).', grows: 1 });
-  relic('duelist_gauntlet', { name: 'Duelist\'s Gauntlet', kind: 'invest', desc: 'Melee soldiers: nothing now. +1.5% critical chance on attacks every road (to +30%).', grows: 1 });
-  relic('summoner_censer', { name: 'Phalanx Censer', kind: 'invest', desc: 'Nothing now. Spears, halberds and other long arms mark targets: +1% damage taken every road (to +20%).', grows: 1 });
+  relic('loaded_dice', { name: 'Loaded Dice', kind: 'invest', desc: '+1% critical chance on attacks every road (to +20%).', grows: 1 });
+  relic('cutthroat_razor', { name: 'Cutthroat\'s Razor', kind: 'invest', desc: '+5% critical damage every road (to +100%: triple damage).', grows: 1 });
+  relic('sapper_auger', { name: 'Sapper\'s Auger', kind: 'invest', desc: 'Attacks ignore 2% more armor every road (to 40%).', grows: 1 });
+  relic('leech_jar', { name: 'Leech Jar', kind: 'invest', desc: '+0.5% life steal on attacks every road (to 12%).', grows: 1 });
+  relic('crownbreaker', { name: 'Ember Maul', kind: 'invest', desc: '+2% damage to burning or poisoned enemies every road (to +40%).', grows: 1 });
+  relic('giant_harpoon', { name: 'Ambusher\'s Harpoon', kind: 'invest', desc: '+2% damage to enemies at full health every road (to +40%).', grows: 1 });
+  relic('reaper_glass', { name: 'Reaper\'s Hourglass', kind: 'invest', desc: '+2% damage to enemies below 35% health every road (to +40%).', grows: 1 });
+  relic('trapper_jaws', { name: 'Trapper\'s Jaws', kind: 'invest', desc: '+1.5% damage to stunned, rooted, slowed or terrified enemies every road (to +35%).', grows: 1 });
+  relic('fletcher_quiver', { name: 'Fletcher\'s Quiver', kind: 'invest', desc: 'Ranged attacks slow enemies by 1.5% more every road (to 30%).', grows: 1 });
+  relic('duelist_gauntlet', { name: 'Duelist\'s Gauntlet', kind: 'invest', desc: 'Melee soldiers: +1.5% critical chance on attacks every road (to +30%).', grows: 1 });
+  relic('summoner_censer', { name: 'Phalanx Censer', kind: 'invest', desc: 'Spears, halberds and other long arms mark targets: +1% damage taken every road (to +20%).', grows: 1 });
   relic('herbal_mortar', { name: 'Herbalist\'s Mortar', kind: 'invest', desc: '-10% healing now. +2.5% every road (to +45%).', grows: 1 });
   relic('clockwork_heart', { name: 'Clockwork Heart', kind: 'invest', desc: 'Ability cooldowns 10% longer now. 2% shorter every road (to 30% shorter).', grows: 1 });
-  relic('plague_brazier', { name: 'Plague Brazier', kind: 'invest', desc: 'Nothing now. Burn and poison 3% stronger every road (to +60%).', grows: 1 });
-  relic('quartermaster_keys', { name: 'Avenger\'s Dagger', kind: 'invest', desc: 'Nothing now. +3% damage to enemies that have struck down a soldier every road (to +60%).', grows: 1 });
-  relic('recruiter_tankard', { name: 'Berserker\'s Horn', kind: 'invest', desc: 'Nothing now. +0.75% life steal on attacks below half health every road (to 15%).', grows: 1 });
-  relic('chronicler_quill', { name: 'Chronicler\'s Quill', kind: 'invest', desc: 'Nothing now. +1% attack damage for every champion or lord slain while carried (to +25%).', grows: 1 });
+  relic('plague_brazier', { name: 'Plague Brazier', kind: 'invest', desc: 'Burn and poison 3% stronger every road (to +60%).', grows: 1 });
+  relic('quartermaster_keys', { name: 'Avenger\'s Dagger', kind: 'invest', desc: '+3% damage to enemies that have struck down a soldier every road (to +60%).', grows: 1 });
+  relic('recruiter_tankard', { name: 'Berserker\'s Horn', kind: 'invest', desc: '+0.75% life steal on attacks below half health every road (to 15%).', grows: 1 });
+  relic('chronicler_quill', { name: 'Chronicler\'s Quill', kind: 'invest', desc: '+1% attack damage for every champion or lord slain while carried (to +25%).', grows: 1 });
   relic('long_road_banner', { name: 'Banner of the Long Road', kind: 'invest', desc: '-6% attack damage and max health now. +1.5% every road (to +20%).', grows: 1 });      // (nothing lost at first before: user, 2026-12-19)
   // pacts (from the Altar of Pacts): a burden for some legs, then a permanent boon
   relic('pact_iron', { name: 'Pact of Iron', kind: 'pact', desc: 'Burden (4 roads): -15% attack damage. Then: +14% attack damage, permanent.', timer: 4 });

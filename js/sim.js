@@ -11,6 +11,7 @@
     W: 880, H: 720,        // the battlefield (the canvas); the sidebars sit left and right of it
     STAGE_W: 1280, STAGE_MAX: 1640, SIDE: 200,
     ANCHOR_SY: 510,        // screen y of the squad anchor (the middle rank): the column marches low on the screen, a giant on the rear rank still whole
+    VIEW_MIN: 0.6,      // how far out the player may turn the view: 0.6 of where it stands (two thirds as much road again, top to bottom)
     ZOOM_MIN: 0.4, SLOT: 121.3, SLOT_X: 78, COLS: 7, ROWS: 3,   // posts are 78 apart across and 121.3 apart down the column; columns run 0..COLS-1
     ZOOM_SQUAD: 0.85, ZOOM_N: [8, 18],     // the march view draws back as the squad grows: as close as ever up to 8 soldiers, to 0.85 at 18 (Sim.squadZoom). A fight keeps that distance: the view only slides (user, 2026-12-19; a fixed 0.75 and 0.82 were tried and sent back)
     ROW_MIN: 0, ROW_MAX: 3, ROW_MID: 1.875,   // presets fill ranks 0-2; the rear rank (3) takes the overflow. Seven posts across and four ranks
@@ -33,6 +34,7 @@
   const FIXED = { fixed: true };      // damage dealt as it is (see damage)
   G.isBackline = function (u) { return !!BACK[u.def.role]; };
   // what of a soldier the view must show: its body, and the bars and badges riding over it; and the room kept round them
+  G.viewZoom = 1;      // the player's own zoom (Sim.userZoom): 1, where the view stands, down to CFG.VIEW_MIN; kept from road to road
   const shotTop = function (u) { return u.y - u.r - (u.h || 0) - (u.flying ? 18 : 0) - 30; };
   const shotBot = function (u) { return u.y + u.r + 6; };
   const SHOT_M = 46;
@@ -86,6 +88,7 @@
         stun: 0, root: 0, slowT: 0, slowF: 1, burnT: 0, burnD: 0, burnSrc: null, burnFix: false, poisT: 0, poisD: 0, poisSrc: null, fearT: 0, silT: 0,
         hasteT: 0, hasteF: 1, mightT: 0, mightF: 1, vulnT: 0, vulnF: 1, tauntT: 0, tauntBy: null, charmT: 0,
         guardT: 0, guardF: 1, invisT: 0, chanT: 0,
+        weakT: 0, weakF: 1, chillT: 0, chillF: 1, ecl: null,      // weakened (deals less), a cold guard (those who strike it are slowed), an Eclipse it is holding up
         charge: null, leap: null,
         summon: false, owner: null, life: 0, sumMul: 1,
         hpMul: 1, dmgMul: 1, champ: null, wave: null, grp: null, enraged: false,
@@ -256,16 +259,19 @@
       if (it) {
         it.t += dt;
         const f = Math.max(0, Math.min(1, (it.t - it.hold) / it.dur)), e = f * f * f * (f * (f * 6 - 15) + 10);
-        const zb = this.zoomBase = this.squadZoom(), pb = this.marchPan(zb);
+        const zb = (this.zoomBase = this.squadZoom()) * G.viewZoom, pb = this.marchPan(zb);
         this.zoom = this.zoomWant = it.z0 + (zb - it.z0) * e; this.pan = this.panWant = it.p0 + (pb - it.p0) * e; this.zoomV = 0; this.panV = 0;
         if (f >= 1) this.intro = null;
         return;
       }
+      if (this.zoomUserT > 0) this.zoomUserT -= dt;
       this.camT -= dt;
       if (this.camT <= 0) {
         this.camT = 0.2;
         if (!this.combat) this.zoomBase = stop ? 1 : this.squadZoom();
-        const zb = this.zoomBase, mid = this.anchor.y - CFG.ANCHOR_SY + CFG.H / 2, bot0 = mid + CFG.H / 2, M = SHOT_M;
+        // the player's own hand on it (G.viewZoom, 1 down to VIEW_MIN: the wheel, or - and =): further out than the
+        // view would stand, never nearer; not at a stop, which is laid out at its own size, unless a fight is on there
+        const zb = Math.round(this.zoomBase * (stop && !this.combat ? 1 : G.viewZoom) * 1000) / 1000, mid = this.anchor.y - CFG.ANCHOR_SY + CFG.H / 2, bot0 = mid + CFG.H / 2, M = SHOT_M;
         let z = zb, top = 1e9, bot = -1e9, side = 0, sTop = 1e9, sBot = -1e9;      // (sTop, sBot: your own soldiers alone)
         if (this.combat) {
           const us = this.units;
@@ -312,7 +318,8 @@
           }
           // (the view no longer draws back to fit them: it keeps its distance and only slides to follow. User, 2026-12-19)
         }
-        if (z > this.zoomWant) {                 // coming back in: only after the edges have been clear for a moment
+        if (this.zoomUserT > 0) this.zoomHold = 0;      // the player's own zoom: at once
+        else if (z > this.zoomWant) {                 // coming back in: only after the edges have been clear for a moment
           this.zoomHold += 0.2;
           if (this.zoomHold < (this.combat ? 3 : 1.4) || z - this.zoomWant < 0.04 && z < zb) z = this.zoomWant;      // (in a fight: not for three seconds)
           else this.zoomHold = 1;
@@ -334,13 +341,20 @@
       // The view glides: it eases into a move and out of it again (a damped spring carrying its own speed), so a
       // target that shifts in steps never shows as a jerk.
       if (this.zoom !== this.zoomWant || this.zoomV) {
-        this.zoom = this.glide(this.zoom, this.zoomWant, this.zoomV || 0, this.zoomWant < this.zoom ? 0.45 : 0.9, dt); this.zoomV = GV;
+        this.zoom = this.glide(this.zoom, this.zoomWant, this.zoomV || 0, this.zoomUserT > 0 ? 0.26 : this.zoomWant < this.zoom ? 0.45 : 0.9, dt); this.zoomV = GV;
         if (Math.abs(this.zoomWant - this.zoom) < 0.0005 && Math.abs(GV) < 0.002) { this.zoom = this.zoomWant; this.zoomV = 0; }
       }
       if (this.pan !== this.panWant || this.panV) {
         this.pan = this.glide(this.pan, this.panWant, this.panV || 0, this.combat ? 1.15 : 0.75, dt); this.panV = GV;      // (slower in a fight: what it frames changes often there)
         if (Math.abs(this.panWant - this.pan) < 0.05 && Math.abs(GV) < 0.5) { this.pan = this.panWant; this.panV = 0; }
       }
+    }
+    // the player turns the zoom: d steps out (below 0) or in. True if it moved
+    userZoom(d) {
+      const z = Math.max(CFG.VIEW_MIN, Math.min(1, Math.round((G.viewZoom + d * 0.08) * 100) / 100));
+      if (z === G.viewZoom) return false;
+      G.viewZoom = z; this.zoomUserT = 1.2; this.camT = 0;
+      return true;
     }
     glide(cur, to, vel, time, dt) {
       const w = 2 / time, x = w * dt, e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
@@ -488,6 +502,8 @@
     }
     haste(t, f, dur) { if (t.dead) return; if (t.hasteT <= 0 || f > t.hasteF) t.hasteF = f; if (dur > t.hasteT) t.hasteT = dur; }
     might(t, f, dur) { if (t.dead) return; if (t.mightT <= 0 || f > t.mightF) t.mightF = f; if (dur > t.mightT) t.mightT = dur; }
+    // weakened: deals a share less damage for a while (f is what it still deals). The deeper weakness wins.
+    weak(t, f, dur) { if (t.dead) return; if (t.weakT <= 0 || f < t.weakF) t.weakF = f; if (dur > t.weakT) t.weakT = dur; }
     vuln(t, f, dur) { if (t.dead) return; if (t.vulnT <= 0 || f > t.vulnF) t.vulnF = f; if (dur > t.vulnT) t.vulnT = dur; }
     // braced: takes a share less damage for a while (f is what still gets through). The stronger guard wins; nothing absorbs damage outright.
     guard(t, f, dur) { if (t.dead) return; if (t.guardT > 0 && t.guardF < f) return; t.guardF = f; if (dur > t.guardT || t.guardT <= 0) t.guardT = dur; }
@@ -506,7 +522,7 @@
       t.kx += nx * f; t.ky += ny * f;
       if (t.charge) t.charge = null;
     }
-    cleanse(t) { t.stun = 0; t.root = 0; t.slowT = 0; t.fearT = 0; t.silT = 0; t.charmT = 0; t.burnT = 0; t.poisT = 0; t.vulnT = 0; }
+    cleanse(t) { t.stun = 0; t.root = 0; t.slowT = 0; t.fearT = 0; t.silT = 0; t.charmT = 0; t.burnT = 0; t.poisT = 0; t.vulnT = 0; t.weakT = 0; }
     afflict(t, id) {
       if (t.dead || t.team !== 0 || t.summon || this.isImmune(t, 'afflict')) return false;
       if (!G.AFFLICTIONS[id] || t.affl.indexOf(id) >= 0 || t.affl.length >= 3) return false;
@@ -627,6 +643,7 @@
       if (src && !fixed) {
         let mul = 1 + src.aDmg;
         if (src.mightT > 0) mul *= src.mightF;
+        if (src.weakT > 0) mul *= src.weakF;
         if (src.team === 0) mul *= 1 + this.bDmg;
         const sd = src.def, tt = t.def.tags;
         // Giant-killer: an enemy with a long arm hits large soldiers and riders harder. Never one of the player's (user,
@@ -634,6 +651,7 @@
         if (sd.antiLarge && src.team !== 0 && !(sd.range > 0) && (tt.indexOf('large') >= 0 || tt.indexOf('cav') >= 0)) mul *= sd.antiLarge;
         if (sd.vsTag) { for (const k in sd.vsTag) { if (tt.indexOf(k) >= 0 || (k === 'summon' && t.summon)) { mul *= sd.vsTag[k]; break; } } }
         if (src.m.exec && t.hp < t.maxHp * 0.35) mul *= 1 + src.m.exec;
+        if (sd.cull && t.hp < t.maxHp * sd.cull[0]) mul *= sd.cull[1];      // a Timber Wolf: harder on what is already failing
         if (src.holy && (tt.indexOf('undead') >= 0 || tt.indexOf('demon') >= 0)) mul *= 1 + src.holy;
         if (src.team === 0) {                    // relics that reward how, when and whom the company strikes
           const H = this.host; let k;
@@ -662,6 +680,7 @@
         taken = t.taken;
         if (t.vulnT > 0) taken *= t.vulnF;
         if (t.guardT > 0) taken *= t.guardF;
+        if (t.def.pavise && o && o.proj) taken *= 1 - t.def.pavise;      // an Arbalester behind the pavise: shots do less
         if (t.team === 0) taken *= this.bTaken;
         if (dtype === 'phys') {
           let ar = t.armor + t.aArmor;
@@ -693,6 +712,7 @@
           const cls = crit && src.team === 0 ? this.host.g('critLs') : 0;        // a Bloodletter's Chalice: a critical hit heals a share of itself, ranged or not
           if ((ls > 0 || cls > 0) && amt > 0 && !src.def.noHeal) { const h0 = src.hp; src.hp = Math.min(src.maxHp, src.hp + amt * (ls * (o.melee ? 1 : 0.5) + cls) * this.healMul(src)); if (src.team === 0 && src.hp > h0) this.mHeal(src, src.hp - h0); }
           if (o.melee && t.thorns > 0) this.damage(t, src, dealt * t.thorns, 'phys', { thorn: true });
+          if (o.melee && t.chillT > 0 && !src.dead) this.slow(src, t.chillF, 2);      // a Frozen Aegis: whoever strikes it is slowed
           const list = o.onHit || src.onHit;
           if (list && !t.dead) this.applyOnHit(src, t, list, o);
           if (src.team === 0 && t.team === 1 && !t.dead && amt > 0) {   // Fire Flasks and Frost Bomb: the squad's weapons burn and chill
@@ -857,10 +877,11 @@
       let total = 0;
       if (d.cleave) {
         const list = this.enemiesNear(u.side, t.x, t.y, d.cleave * (1 + (u.m.aoe || 0)));
-        for (let i = 0; i < list.length; i++) total += this.damage(u, list[i], list[i] === t ? dmg : dmg * 0.7, d.dtype, { melee: true });
-        if (list.indexOf(t) < 0) total += this.damage(u, t, dmg, d.dtype, { melee: true });
+        for (let i = 0; i < list.length; i++) total += this.damage(u, list[i], list[i] === t ? dmg : dmg * 0.7, d.dtype, { melee: true, apierce: d.mpierce });
+        if (list.indexOf(t) < 0) total += this.damage(u, t, dmg, d.dtype, { melee: true, apierce: d.mpierce });
         this.emit({ t: 'swing', x: t.x, y: t.y, r: d.cleave, team: u.team });
-      } else total = this.damage(u, t, dmg, d.dtype, { melee: true });
+      } else total = this.damage(u, t, dmg, d.dtype, { melee: true, apierce: d.mpierce });
+      if (d.flit && !u.dead && !t.dead && !u.leap && !(o && o.rip) && u.root <= 0) this.flit(u, t);      // the Hollow Wind: through its target and out the other side
       if (!(o && o.rip) && t.def.riposte && !t.dead && t.stun <= 0 && !u.dead && rand() < t.def.riposte) {
         const dx = u.x - t.x, dy = u.y - t.y;
         if (dx * dx + dy * dy < (u.r + t.r + 21) * (u.r + t.r + 21)) { t.anim = 0.2; this.melee(t, u, 1, { rip: true }); }
@@ -871,6 +892,7 @@
       const p = {
         kind: pd.kind, x: u.x, y: u.y, side: u.side, src: u, dmg, dtype: u.def.dtype, r: pd.r || 4, pierce: pd.pierce || 0, apierce: pd.apierce || 0,
         knock: pd.knock || 0, life: 2, hit: null, target: t, onHit: u.onHit, arc: !!(o && o.arc), crit: !!(o && o.crit), silence: (o && o.silence) || 0, afflict: (o && o.afflict) || null,
+        root: (o && o.root) || 0, slow: (o && o.slow) || null, stun: (o && o.stun) || 0,
         lob: false, vx: 0, vy: 0, speed: pd.speed, h: 0, burn: pd.burn || null, poison: pd.poison || null, splash: pd.lob ? 0 : (pd.aoe || 0) * (1 + (u.m.aoe || 0)),
       };
       const dx = t.x - u.x, dy = t.y - u.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
@@ -917,6 +939,9 @@
       if (e.dead) return;
       if (p.knock) { const s = Math.sqrt(p.vx * p.vx + p.vy * p.vy) || 1; this.knock(e, p.vx / s, p.vy / s, p.knock, p.src); }
       if (p.silence) this.silence(e, p.silence);
+      if (p.root) { this.root(e, p.root, p.src); this.emit({ t: 'status', x: e.x, y: e.y, r: e.r, k: 'pin' }); }
+      if (p.slow) this.slow(e, p.slow[0], p.slow[1]);
+      if (p.stun) this.stun(e, p.stun, p.src);
       if (p.afflict && rand() < p.afflict[1]) this.afflict(e, p.afflict[0]);
     }
     updateProjs(dt) {
@@ -924,6 +949,7 @@
       for (let i = ps.length - 1; i >= 0; i--) {
         const p = ps[i];
         let done = false;
+        if (p.wait > 0) { p.wait -= dt; continue; }      // (one of a barrage, not loosed yet)
         if (p.lob) {
           p.tt += dt;
           const f = p.tt / p.T;
@@ -1012,7 +1038,7 @@
             if (e.dead || e.leap) continue;
             if (segDist(e.x, e.y, b.x, b.y, ex, ey) <= b.width * 0.5 + e.r) {
               this.damage(b.src, e, b.dmg, 'magic', null);
-              if (!e.dead) { if (b.slow) this.slow(e, b.slow[0], b.slow[1]); if (b.burn) this.burn(e, b.burn[0], b.burn[1], b.src); }
+              if (!e.dead) { if (b.slow) this.slow(e, b.slow[0], b.slow[1]); if (b.burn) this.burn(e, b.burn[0], b.burn[1], b.src); if (b.stun) this.stun(e, b.stun, b.src); }
             }
           }
           this.emit({ t: 'beamfire', x: b.x, y: b.y, x2: ex, y2: ey, w: b.width, k: b.kind });
@@ -1048,7 +1074,7 @@
     addBoon(id, dur) { if (!(this.boons[id] > dur)) this.boons[id] = dur; this.calcBoons(); }
     clearBoons() { this.boons = {}; this.calcBoons(); for (const u of this.units) u.tonicT = 0; }
     // a Mending Tonic: one soldier regenerates rate of their health a second, for dur seconds
-    tonic(u, rate, dur) { u.tonicR = rate; u.tonicT = Math.max(u.tonicT || 0, dur); }
+    tonic(u, rate, dur, src) { u.tonicR = rate; u.tonicT = Math.max(u.tonicT || 0, dur); u.tonicS = src || null; }      // src: who gets the credit in the Metrics (none for the Mending Tonic)
     calcBoons() {
       let dmg = 0, taken = 1, as = 0, spd = 0, ls = 0, dodge = 0, regen = 0, burn = 0, chill = 0;
       for (const id in this.boons) {
@@ -1105,6 +1131,7 @@
       let a = u.asMul * (1 + u.aAs);
       if (u.hasteT > 0) a *= u.hasteF;
       if (u.def.frenzy) a *= 1 + u.def.frenzy * (1 - u.hp / u.maxHp);
+      if (u.def.grit && u.hp < u.maxHp * 0.5) a *= 1 + u.def.grit;      // a War Badger's Grit
       if (u.team === 0) { a *= 1 + this.bAs; if (this.lastStand) a *= 1.25; if (u.wind) a *= 1 + this.host.g('secondWind'); }      // a Charm of Second Wind
       if (u.enraged) a *= u.def.enrage.as;
       return a;
@@ -1314,10 +1341,53 @@
       if (c.dead) return;
       this.damage(c, t, dmg, 'phys', { melee: true });
       this.knock(t, nx, ny, ch.knock, c);
+      if (!t.dead) {
+        if (ch.stun1 && ch.hit.length === 1) this.stun(t, ch.stun1, c);      // a Lancer: the first one struck
+        if (ch.fear) this.fear(t, ch.fear, c);
+        if (ch.slow) this.slow(t, ch.slow[0], ch.slow[1]);
+      }
+      if (ch.shock) { this.emit({ t: 'bolt', x: c.x, y: c.y, x2: t.x, y2: t.y }); if (!t.dead) this.damage(c, t, ch.shock, 'magic', null); }      // a Storm Rider: lightning along its path
       if (c.charge) {
         c.charge.t -= 0.1 * (t.mass / c.mass);
-        if (t.mass > c.mass * 1.6) c.charge = null;
+        if (t.mass > c.mass * 1.6) { c.charge = null; this.chargeEnd(c, ch); }
       }
+    }
+
+    // a charge has run its course: what some chargers do as they pull up
+    chargeEnd(u, ch) {
+      if (u.dead) return;
+      if (ch.shock) this.emit({ t: 'bolt', x: ch.sx, y: ch.sy, x2: u.x, y2: u.y });
+      const a = ch.after;
+      if (!a) return;
+      if (a.haste) { this.haste(u, a.haste, a.dur); this.emit({ t: 'ring', x: u.x, y: u.y, r: u.r + 18, c: '#fc8', q: 1 }); }
+      if (a.slam) { u.anim = 0.3; this.blast(u, u.side, u.x, u.y, a.slam.r, u.dmg * a.slam.mul, u.def.dtype, { stun: a.slam.stun, knock: a.slam.knock, kind: 'slam' }); }
+    }
+    // the Hollow Wind's blow carries it through its target to the far side (a short, low dash)
+    flit(u, t) {
+      const dx = t.x - u.x, dy = t.y - u.y, d = Math.sqrt(dx * dx + dy * dy) || 1, far = t.r + u.r + 6;
+      const tx = t.x + dx / d * far, ty = t.y + dy / d * far;
+      if (tx < u.r || tx > CFG.W - u.r) return;
+      this.emit({ t: 'dash', x: u.x, y: u.y, x2: tx, y2: ty, c: u.def.color });
+      u.leap = { sx: u.x, sy: u.y, tx: tx, ty: ty, t: 0, T: 0.12, H: 0, drag: true, land: null };
+    }
+    // an Eclipse held over the field: while it lasts every enemy on the field is slowed and hurt once a second
+    eclipse(u, dt) {
+      const e = u.ecl;
+      if (u.dead || u.down || !this.combat) { u.ecl = null; this.emit({ t: 'eclipse', off: 1 }); return; }
+      e.t -= dt; e.tick -= dt;
+      if (e.tick <= 0) {
+        e.tick += 1;
+        const foes = this.teams[1 - u.side];
+        this.kind = 'abil';
+        for (let i = foes.length - 1; i >= 0; i--) {
+          const f = foes[i];
+          if (!f || f.dead || f.leap || !f.inF) continue;
+          this.slow(f, e.slow, 1.3);
+          this.damage(u, f, e.dmg, 'magic', null);
+        }
+        this.kind = 'atk';
+      }
+      if (e.t <= 0) { u.ecl = null; this.emit({ t: 'eclipse', off: 1 }); }
     }
 
     // ------------------------------------------------------------------ per-unit update
@@ -1332,10 +1402,14 @@
       u.wind = this.combat && u.team === 0 && !u.down && u.hp < u.maxHp / 3 && (!u.summon || u.called) && this.host.g('secondWind') > 0;      // a Charm of Second Wind, while below a third
       if (u.mightT > 0) u.mightT -= dt;
       if (u.vulnT > 0) u.vulnT -= dt;
+      if (u.weakT > 0) u.weakT -= dt;
+      if (u.chillT > 0) u.chillT -= dt;
+      if (u.ecl) this.eclipse(u, dt);
       if (u.tauntT > 0) u.tauntT -= dt;
       if (u.charmT > 0) { u.charmT -= dt; if (u.charmT <= 0) u.target = null; }
       if (u.guardT > 0) u.guardT -= dt;
       if (u.ghostT > 0) u.ghostT -= dt;
+      if (u.invisT > 0) u.invisT -= dt;
       if (u.riseT > 0) u.riseT -= dt;
       if (u.root > 0) u.root -= dt;
       if (u.born !== undefined && u.born < 2) u.born += dt;
@@ -1354,7 +1428,7 @@
         if (u.burnT > 0) { u.burnT -= 0.5; this.kind = 'dot'; this.damage(u.burnSrc && u.burnSrc.team !== u.team ? u.burnSrc : null, u, u.burnD * 0.5, 'magic', u.burnFix ? FIXED : null); this.kind = 'atk'; if (u.dead) return; }
         if (u.poisT > 0) { u.poisT -= 0.5; this.kind = 'dot'; this.damage(u.poisSrc && u.poisSrc.team !== u.team ? u.poisSrc : null, u, u.poisD * 0.5, 'magic', null); this.kind = 'atk'; if (u.dead) return; }
         if (u.team === 0 && this.bRegen > 0 && !u.def.noHeal && u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.baseMaxHp * this.bRegen * 0.5 * this.healMul(u));   // Mending Scroll: in a fight or on the march
-        if (u.tonicT > 0) { u.tonicT -= 0.5; if (!u.def.noHeal && u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.baseMaxHp * u.tonicR * 0.5 * this.healMul(u)); }    // Mending Tonic: the same, for one
+        if (u.tonicT > 0) { u.tonicT -= 0.5; if (!u.def.noHeal && u.hp < u.maxHp) { const b = u.hp; u.hp = Math.min(u.maxHp, u.hp + u.baseMaxHp * u.tonicR * 0.5 * this.healMul(u)); if (u.team === 0 && this.combat) this.mHeal(u.tonicS, u.hp - b); } }    // Mending Tonic: the same, for one
         if (this.combat) {
           const rg = u.regen + (u.def.noHeal ? 0 : u.aRegen);
           if (rg > 0 && u.hp < u.maxHp) { const ir = Math.min(rg, u.iRegen || 0); u.hp = Math.min(u.maxHp, u.hp + (u.maxHp * (rg - ir) + u.baseMaxHp * ir) * 0.5 * this.healMul(u)); }
@@ -1368,7 +1442,7 @@
         u.x = L.sx + (L.tx - L.sx) * f; u.y = L.sy + (L.ty - L.sy) * f; u.h = L.drag ? 0 : Math.sin(Math.PI * f) * L.H;
         if (f >= 1) {
           u.leap = null; u.h = 0;
-          if (L.land) this.blast(u, u.side, u.x, u.y, L.land.aoe, L.land.dmg, u.def.dtype, { stun: L.land.stun, knock: L.land.knock, kind: 'slam' });
+          if (L.land) this.blast(u, u.side, u.x, u.y, L.land.aoe, L.land.dmg, u.def.dtype, { stun: L.land.stun, knock: L.land.knock, silence: L.land.silence, kind: L.land.kind || 'slam' });
         }
         return;
       }
@@ -1377,7 +1451,7 @@
       if (u.charge) {
         const c = u.charge;
         c.t -= dt; u.x += c.vx * dt; u.y += c.vy * dt; u.moving = true;
-        if (c.t <= 0) u.charge = null;
+        if (c.t <= 0) { u.charge = null; this.chargeEnd(u, c); }
         return;
       }
       u.thinkT -= dt;
@@ -1569,9 +1643,10 @@
   const TMP = { x: 0, y: 0 };
   // skills a soldier will walk into reach for: the healing ones (with how hurt a comrade must be), the ones aimed at
   // an enemy, and the ones that lift the comrades around
-  const AB_HEAL = { heal: 0.88, healpulse: 0.8, chainheal: 0.9, purify: 0.8, divine: 0.75, runeshield: 0.97 };
-  const AB_FOE = { volley: 1, aimed: 1, silence: 1, fireball: 1, frost: 1, chain: 1, roots: 1, acid: 1, meteor: 1, timewarp: 1, firerain: 1, mark: 1, drain: 1, vortex: 1, charm: 1, hex: 1, prison: 1 };
-  const AB_RALLY = { warsong: 1, bulwark: 1 };
+  const AB_HEAL = { heal: 0.88, healpulse: 0.8, chainheal: 0.9, purify: 0.8, divine: 0.75, runeshield: 0.97, poultice: 0.85, benediction: 0.8, moonlight: 0.8 };
+  const AB_FOE = { volley: 1, missiles: 1, aimed: 1, silence: 1, fireball: 1, frost: 1, chain: 1, roots: 1, acid: 1, meteor: 1, timewarp: 1, firerain: 1, mark: 1, drain: 1, vortex: 1, charm: 1, hex: 1, prison: 1,
+    pinshot: 1, curse: 1, mire: 1, barrage: 1, spikes: 1, thunderclap: 1, arrowstorm: 1, enfeeble: 1 };
+  const AB_RALLY = { warsong: 1, bulwark: 1, rally: 1 };
   let GV = 0;      // the speed glide() leaves the view with
   function segDist(px, py, ax, ay, bx, by) {
     const vx = bx - ax, vy = by - ay, wx = px - ax, wy = py - ay;

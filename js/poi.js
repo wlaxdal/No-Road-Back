@@ -259,7 +259,7 @@
   // user set them out, 2026-12-17)
   G.CALL_TIERS = [[1], [1, 2], [2, 3], [3], [3, 4], [4, 5], [5], [5, 6], [6]];
   P.callTiers = function () { const T = G.CALL_TIERS; return T[Math.max(0, Math.min(T.length - 1, this.run.biome || 0))]; };
-  P.callSlots = function () { const b = this.run.bosses || 0; return 1 + (b >= 3 ? 1 : 0) + (b >= 6 ? 1 : 0); };
+  P.callSlots = function () { return 3; };      // all three from the start (user, 2026-12-20: before, one, then a second and third at 3 and 6 lords slain)
   P.callOffers = function (k, avoid) {        // avoid: the tokens just shown, not shown again while there are others
     const run = this.run, rng = run.rng, tiers = this.callTiers(), out = [];      // the land the column is in (run.biome: lords slain)
     for (let i = 0; i < k; i++) {
@@ -272,6 +272,7 @@
     }
     return out;
   };
+  // (Three summons since 2026-12-20: user.)
   // The offer as a lord's road begins (user, 2026-12-18): two summons of the land's rarity, of different kinds, and a
   // purse of gold, one of the three to take, free. Rolled once for each land and kept with the run (run.gift: a reload
   // shows the same). A summons needs a free slot; the gold can always be taken. The purse holds what a soldier of the
@@ -282,15 +283,18 @@
   P.giftGold = function () { return Math.max(60, Math.round(this.hireAvg() / 5) * 5); };
   P.giftOffer = function () {
     const run = this.run; let gf = run.gift;
-    if (!gf || gf.land !== run.biome) gf = run.gift = { land: run.biome, ids: this.callOffers(2).map(o => o.id), gold: this.giftGold(), done: false };
-    else if (gf.gold == null) { gf.ids = gf.ids.slice(0, 2); gf.gold = this.giftGold(); }      // one rolled when it was three summons
+    // (No purse of gold in it any more: three summons, one to take. User, 2026-12-20.)
+    if (!gf || gf.land !== run.biome) gf = run.gift = { land: run.biome, ids: this.callOffers(3).map(o => o.id), done: false };
+    else if (gf.ids.length < 3) { const more = this.callOffers(3, gf.ids).map(o => o.id); for (let i = 0; gf.ids.length < 3 && i < more.length; i++) if (gf.ids.indexOf(more[i]) < 0) gf.ids.push(more[i]); }      // one rolled when it was two summons and gold
     return gf;
   };
+  // (With every slot full the chest comes all the same: a summons can be dismissed to make room, or the offer marched
+  // past, leaveGift. User, 2026-12-20.)
   P.giftDue = function (road) { const gf = this.run.gift; return !!(road && road.boss) && !(gf && gf.land === this.run.biome && gf.done); };
-  P.takeGift = function (i) {      // i: a summons, or ids.length for the gold
+  P.leaveGift = function () { const gf = this.giftOffer(); if (gf.done) return false; gf.done = true; gf.took = 'none'; return true; };
+  P.takeGift = function (i) {      // i: which of the summons
     const run = this.run, gf = this.giftOffer();
     if (gf.done) return 'sold';
-    if (i === gf.ids.length) { gf.done = true; gf.took = 'gold'; run.gold += gf.gold; run.goldEarned = (run.goldEarned || 0) + gf.gold; return true; }
     const id = gf.ids[i];
     if (!id || !G.UNITS[id]) return 'sold';
     if ((run.calls || []).length >= this.callSlots()) return 'slots';
@@ -304,11 +308,11 @@
   // shelf (user, 2026-12-17). None once one has been bought from it, its shelf being shut
   P.relicPool = function (poi) { return poi ? G.RELIC_SHOPS[poi.relicFrom] || G.RELIC_SHOPS[poi.ev] || G.RELIC_SHOPS[poi.type] || null : null; };
   P.wagerShelf = function (poi) { return this.relicPool(poi) === G.INVEST_POOL; };      // wagers laid out, not relics
-  P.canRerollRelics = function (poi) {      // never (user, 2026-12-19: only a shop's items can be sent away for others)
+  P.canRerollRelics = function (poi) {      // until one is bought from the shelf (user, 2026-12-20; never from 2026-12-19 to then)
     const pool = this.relicPool(poi);
-    return false && !!pool && !!poi.relicShelf && !this.relicBought(poi) && pool.filter(id => !this.hasRelic(id)).length > poi.relicShelf.length;
+    return !!pool && !!poi.relicShelf && !this.relicBought(poi) && pool.filter(id => !this.hasRelic(id)).length > poi.relicShelf.length;
   };
-  P.relicRerollCost = function (poi) { return this.rerollBase(poi.rrRelic || 0); };
+  P.relicRerollCost = function (poi) { return 2 * this.rerollBase(poi.rrRelic || 0); };      // twice what new wares cost, rising the same way (user, 2026-12-20)
   P.rerollRelics = function (poi) {
     const pool = this.relicPool(poi);
     if (!pool || !poi.relicShelf || !this.canRerollRelics(poi)) return 'sold';

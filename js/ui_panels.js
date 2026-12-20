@@ -58,6 +58,18 @@
       march: function () { self.closeModal(true); self.takeRoad(i, true); },
     };
   };
+  // the chest on a lord's road with every summons slot full: the same red word, and the way back (to dismiss a summons
+  // and take one after all). User, 2026-12-20
+  P.askGift = function (i) {
+    const self = this, g = this.g;
+    this.openModal(); A.play('ui_open', 0);
+    this.el.modal.innerHTML = '<div class="panel ask"><p class="askq">Offer not yet taken, march anyways?</p>' +
+      '<div class="pfoot"><button class="btn primary" data-a="stay">Take an offer</button><button class="btn danger" data-a="march">March anyways</button></div></div>';
+    this.mhandlers = {
+      stay: function () { self.stopSel = null; self.closeModal(); },
+      march: function () { self.closeModal(true); if (g.leaveGift()) { self.stopSel = null; self.stopView(); self.marchLord(i, 0.1); } },
+    };
+  };
   P.takeRoad = function (i, sure) {
     const g = this.g, self = this, road = g.roads && g.roads[i];
     if (!road || this.leaving) return;
@@ -255,10 +267,11 @@
         st(sum.leagues, 'Leagues') + st(sum.legs, 'Roads') + st(sum.bosses, 'Lords slain') + st(mins + ' min', 'Time') +
         st(sum.kills, 'Kills') + st(sum.champs || 0, 'Champions') + st(sum.recruited, 'Enlisted') + st(sum.lost, 'Buried') + '</div>' +
         '<p class="overrec ' + (isBest ? 'g' : 'dim') + '">' + (isBest ? 'New record!' : prev ? 'Best: ' + prev.leagues + ' leagues' : '') + '</p></div>' +
-        '<div class="pfoot">' + (back ? '<button class="btn" data-a="goback">Back to road ' + back.road + '</button>' : '') + '<span class="sp"></span><button class="btn" data-a="menu">Title</button><button class="btn primary" data-a="again">March again</button></div>';
+        '<div class="pfoot">' + (back ? '<button class="btn" data-a="goback">Back to road ' + back.road + '</button>' : '') + '<button class="btn" data-a="meters">Metrics</button><span class="sp"></span><button class="btn" data-a="menu">Title</button><button class="btn primary" data-a="again">March again</button></div>';
       self.render('over', h, {
         menu: function () { self.g.state = 'menu'; self.showMenu(); },
         goback: function () { self.devGoBack(); },
+        meters: function () { self.openMeters(); },
         again: function () { self.g.state = 'menu'; self.showMenu(); self.showWarbands(); },
       }, 'narrow');
     }, 1600);

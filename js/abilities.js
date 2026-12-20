@@ -22,6 +22,16 @@
     for (let i = 0; i < a.n; i++) S.fire(u, list[Math.floor(rand() * list.length)], pd, u.dmg * 0.8, null);
     return true;
   };
+  // Arcane Missiles (the Hedge Mage): n bolts of its own kind at the enemies in range, each for a.dmg by its spell
+  // power, not by its attack (user, 2026-12-20). They carry none of what its attacks do on a hit.
+  A.missiles = function (S, u, a) {
+    const pd = u.def.proj;
+    if (!pd) return false;
+    const list = S.enemiesNear(u.side, u.x, u.y, u.range + u.r);
+    if (!list.length) return false;
+    for (let i = 0; i < a.n; i++) { const p = S.fire(u, list[Math.floor(rand() * list.length)], pd, a.dmg * u.ap, null); if (p) { p.onHit = null; p.dtype = 'magic'; } }
+    return true;
+  };
   A.aimed = function (S, u, a) {
     let best = null, bs = -1e9;
     for (const e of foesOf(S, u)) {
@@ -32,7 +42,7 @@
       if (s > bs) { bs = s; best = e; }
     }
     if (!best) return false;
-    S.fire(u, best, { kind: 'arrow', speed: 780 }, u.dmg * a.mul, { arc: true, crit: true });
+    S.fire(u, best, { kind: a.kind || 'arrow', speed: 780 }, u.dmg * a.mul, { arc: true, crit: true, root: a.root, slow: a.slow, stun: a.stun });
     return true;
   };
   A.silence = function (S, u, a) {
@@ -54,9 +64,10 @@
   A.shieldwall = function (S, u, a) {
     const list = S.enemiesNear(u.side, u.x, u.y, a.r);
     if (!list.length) return false;
-    S.guard(u, 0.4, a.dur);
+    S.guard(u, 1 - (a.cut || 0.6), a.dur);
+    if (a.chill) { u.chillT = a.dur; u.chillF = a.chill; }      // a Frozen Aegis: whoever strikes it meanwhile is slowed
     for (const e of list) if (!e.def.boss) { e.tauntT = a.taunt; e.tauntBy = u; e.target = u; }
-    S.emit({ t: 'ring', x: u.x, y: u.y, r: a.r, c: '#9bd' });
+    S.emit({ t: 'ring', x: u.x, y: u.y, r: a.r, c: a.chill ? '#bfeaff' : '#9bd' });
     return true;
   };
   A.slam = function (S, u, a) {
@@ -299,7 +310,8 @@
     if (!t || t.dead || u.root > 0) return false;
     const dx = t.x - u.x, dy = t.y - u.y, d = Math.sqrt(dx * dx + dy * dy);
     if (d < a.min + t.r || d > a.max) return false;
-    u.charge = { vx: dx / d * a.speed, vy: dy / d * a.speed, t: Math.min(a.dist, d + 165) / a.speed, dmg: u.dmg * a.mul, knock: a.knock, hit: [] };
+    u.charge = { vx: dx / d * a.speed, vy: dy / d * a.speed, t: Math.min(a.dist, d + 165) / a.speed, dmg: u.dmg * a.mul, knock: a.knock, hit: [], sx: u.x, sy: u.y,
+      stun1: a.stun1, fear: a.fear, slow: a.slow, shock: a.shock ? u.dmg * a.shock : 0, after: a.after };
     u.face = Math.atan2(dy, dx);
     S.emit({ t: 'charge', x: u.x, y: u.y, r: u.r, team: u.team });
     return true;
@@ -317,7 +329,8 @@
     if (!t) return false;
     const d = dist(u, t), gap = Math.min(d * 0.9, (u.r + t.r) * 0.9);      // it lands against its prey, not on top of it
     const tx = t.x - (t.x - u.x) / (d || 1) * gap, ty = t.y - (t.y - u.y) / (d || 1) * gap;
-    u.leap = { sx: u.x, sy: u.y, tx: tx, ty: ty, t: 0, T: Math.max(0.3, d / 560), H: 40 + d * 0.12, land: { aoe: a.aoe * am(u), dmg: u.dmg * a.mul, stun: a.stun, knock: a.knock } };
+    u.leap = { sx: u.x, sy: u.y, tx: tx, ty: ty, t: 0, T: Math.max(0.3, d / 560), H: a.low ? 0 : 40 + d * 0.12, drag: !!a.low, land: { aoe: a.aoe * am(u), dmg: u.dmg * a.mul, stun: a.stun, knock: a.knock, silence: a.silence, kind: a.low ? 'grave' : 'slam' } };
+    if (a.low) { S.emit({ t: 'poof', x: u.x, y: u.y, r: u.r, c: '#3a3a5a' }); u.invisT = u.leap.T; }      // it goes unseen, not up
     u.target = t;
     return true;
   };
@@ -369,7 +382,7 @@
     let fighting = 0;
     for (const v of list) if (v.target) fighting++;
     if (fighting < 2) return false;
-    for (const v of list) { S.haste(v, a.haste, a.dur); if (a.might) S.might(v, a.might, a.dur); }
+    for (const v of list) { if (a.haste) S.haste(v, a.haste, a.dur); if (a.might) S.might(v, a.might, a.dur); }
     S.emit({ t: 'ring', x: u.x, y: u.y, r: a.r, c: u.team === 0 ? '#fc8' : '#f66' });
     return true;
   };
@@ -460,7 +473,7 @@
   A.scream = function (S, u, a) {
     const en = S.enemiesNear(u.side, u.x, u.y, a.r);
     if (en.length < 2) return false;
-    for (const e of en) { S.fear(e, a.fear, u); S.silence(e, a.silence); }
+    for (const e of en) { S.fear(e, a.fear, u); if (a.silence) S.silence(e, a.silence); }
     S.emit({ t: 'ring', x: u.x, y: u.y, r: a.r, c: '#c9f' });
     return true;
   };
@@ -503,7 +516,7 @@
     const t = S.pickCluster(u, a.len * 0.9, 105) || u.target;
     if (!t || t.dead) return false;
     const ang = Math.atan2(t.y - u.y, t.x - u.x);
-    S.addBeam({ x: u.x, y: u.y, ang, len: a.len, width: a.width, delay: a.delay, dmg: a.dmg * u.ap, side: u.side, src: u, slow: a.slow, burn: a.burn, kind: a.kind || 'death' });
+    S.addBeam({ x: u.x, y: u.y, ang, len: a.len, width: a.width, delay: a.delay, dmg: a.dmg * u.ap, side: u.side, src: u, slow: a.slow, burn: a.burn, stun: a.stun, kind: a.kind || 'death' });
     u.chanT = a.delay + 0.15; u.face = ang;
     return true;
   };
@@ -532,14 +545,189 @@
     return true;
   };
 
+  // ---------------------------------------------------------------- the recruits and summons of 2026-12-20
+  // a poultice: one hurt soldier mends a.amt (by spell power) over a.dur seconds
+  A.poultice = function (S, u, a) {
+    const t = S.hurtAlly(u, a.range, 0.85);
+    if (!t || t.tonicT > 1) return false;
+    S.tonic(t, a.amt * u.ap / a.dur / t.baseMaxHp, a.dur, u);
+    S.emit({ t: 'beam', x: u.x, y: u.y, x2: t.x, y2: t.y, c: '#a8e070' });
+    S.emit({ t: 'status', x: t.x, y: t.y, r: t.r, k: 'mend' });
+    return true;
+  };
+  // the mire: no damage of its own; those caught are slowed and poisoned
+  A.mire = function (S, u, a) {
+    const t = S.pickCluster(u, a.range, a.aoe);
+    if (!t) return false;
+    S.lob(u, t.x, t.y, { kind: 'mire', speed: 300, aoe: a.aoe, dmg: 0, dtype: 'magic', slow: a.slow, poison: a.poison });
+    return true;
+  };
+  // a curse: the hardest-hitting enemy in range deals a share less damage for a while
+  A.curse = function (S, u, a) {
+    let t = null, bs = -1;
+    for (const e of foesOf(S, u)) {
+      if (!valid(u, e) || e.weakT > 1 || e.team === u.team) continue;
+      if (dist(u, e) > a.range + e.r) continue;
+      const s = e.dmg / e.def.cd + rand() * 3;
+      if (s > bs) { bs = s; t = e; }
+    }
+    if (!t) return false;
+    S.weak(t, 1 - a.weak, a.dur);
+    S.emit({ t: 'beam', x: u.x, y: u.y, x2: t.x, y2: t.y, c: '#b060e0' });
+    S.emit({ t: 'status', x: t.x, y: t.y, r: t.r, k: 'curse' });
+    return true;
+  };
+  // every enemy in an area is weakened (deals a share less damage)
+  A.enfeeble = function (S, u, a) {
+    const t = S.pickCluster(u, a.range, a.aoe);
+    if (!t) return false;
+    const r = a.aoe * am(u);
+    for (const e of S.enemiesNear(u.side, t.x, t.y, r)) S.weak(e, 1 - a.weak, a.dur);
+    S.emit({ t: 'beam', x: u.x, y: u.y, x2: t.x, y2: t.y, c: '#8a70e0' });
+    S.emit({ t: 'boom', x: t.x, y: t.y, r: r, k: 'dream' });
+    return true;
+  };
+  // several shots lobbed at once (by attack damage): scattered over one area, or (a.line) one each at different enemies
+  A.barrage = function (S, u, a) {
+    const c = a.line ? null : (S.pickCluster(u, a.range, a.spread, a.min) || S.pickCluster(u, a.range, a.spread));
+    const pool = [];
+    if (a.line) { for (const e of foesOf(S, u)) { if (!valid(u, e)) continue; const d = dist(u, e); if (d <= a.range + e.r && d >= (a.min || 0)) pool.push(e); } }
+    if (a.line ? !pool.length : !c) return false;
+    u.anim = 0.3;
+    for (let i = 0; i < a.n; i++) {
+      let tx, ty;
+      if (a.line) { const k = Math.floor(rand() * pool.length), e = pool[k]; if (pool.length > 1) pool.splice(k, 1); tx = e.x + (rand() - 0.5) * 30; ty = e.y + (rand() - 0.5) * 30; }
+      else { const ang = rand() * 6.283, rr = Math.sqrt(rand()) * a.spread; tx = c.x + Math.cos(ang) * rr; ty = c.y + Math.sin(ang) * rr; }
+      const p = S.lob(u, tx, ty, { kind: a.kind || 'rocket', speed: (a.speed || 360) * (0.85 + 0.3 * rand()), aoe: a.aoe, dmg: u.dmg * a.mul, dtype: 'phys', knock: a.knock || 0, burn: a.burn });
+      if (p) p.wait = i * (a.gap || 0.12);      // one after another, not all in the same breath
+    }
+    return true;
+  };
+  // stone spikes: after a moment, a line of them bursts up and stuns
+  A.spikes = function (S, u, a) {
+    const t = S.pickCluster(u, a.len * 0.85, 90) || u.target;
+    if (!t || t.dead || dist(u, t) > a.len) return false;
+    const ang = Math.atan2(t.y - u.y, t.x - u.x);
+    S.addBeam({ x: u.x, y: u.y, ang, len: a.len, width: a.width, delay: a.delay, dmg: a.dmg * u.ap, side: u.side, src: u, stun: a.stun, kind: 'spikes' });
+    u.chanT = a.delay + 0.1; u.face = ang;
+    return true;
+  };
+  // the drum: soldiers around shake off stuns, fear and slows (nothing else)
+  A.rally = function (S, u, a) {
+    if (u.team === 0 && !S.combat) return false;
+    const list = S.alliesNear(u.side, u.x, u.y, a.r);
+    let need = 0;
+    for (const v of list) if (v.stun > 0 || v.fearT > 0 || v.slowT > 0) need++;
+    if (!need) return false;
+    for (const v of list) { v.stun = 0; v.fearT = 0; v.slowT = 0; }
+    S.emit({ t: 'ring', x: u.x, y: u.y, r: a.r, c: '#fc8' });
+    return true;
+  };
+  // the weakest soldier in range is healed a share of their health (by spell power) and cleansed
+  A.benediction = function (S, u, a) {
+    const t = S.hurtAlly(u, a.range, 0.8);
+    if (!t) return false;
+    S.cleanse(t);
+    S.heal(u, t, t.maxHp * a.heal * u.ap);
+    S.emit({ t: 'beam', x: u.x, y: u.y, x2: t.x, y2: t.y, c: '#fff6c0' });
+    S.emit({ t: 'ring', x: t.x, y: t.y, r: t.r + 18, c: '#fff6c0', q: 1 });
+    return true;
+  };
+  // a clap of thunder over a cluster: damage and a stun
+  A.thunderclap = function (S, u, a) {
+    const t = S.pickCluster(u, a.range, a.aoe);
+    if (!t) return false;
+    S.emit({ t: 'bolt', x: u.x, y: u.y - 20, x2: t.x, y2: t.y });
+    S.blast(u, u.side, t.x, t.y, a.aoe * am(u), a.dmg * u.ap, 'magic', { stun: a.stun, kind: 'lightning' });
+    return true;
+  };
+  // arrows rain on one area in waves, each a single burst (by attack damage)
+  A.arrowstorm = function (S, u, a) {
+    const t = S.pickCluster(u, a.range, a.aoe);
+    if (!t) return false;
+    for (let i = 0; i < a.n; i++) S.addZone({ kind: 'arrows', x: t.x, y: t.y, r: a.aoe * am(u), side: u.side, src: u, warn: a.delay + i * a.gap, burst: { dmg: u.dmg * a.mul, dtype: 'phys', kind: 'arrows' } });
+    return true;
+  };
+  // a sting: a blow that stuns and poisons
+  A.sting = function (S, u, a) {
+    const t = u.target;
+    if (!t || t.dead) return false;
+    const dx = t.x - u.x, dy = t.y - u.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+    if (d > u.r + t.r + u.def.reach + 9) return false;
+    u.anim = 0.25; u.face = Math.atan2(dy, dx);
+    S.emit({ t: 'slash', x: u.x, y: u.y, x2: t.x, y2: t.y });
+    S.damage(u, t, u.dmg * a.mul, 'phys', { melee: true });
+    if (!t.dead) { if (a.stun) S.stun(t, a.stun, u); if (a.poison) S.poison(t, a.poison[0] * u.ap, a.poison[1], u); }
+    return true;
+  };
+  // the Eclipse: for a.dur seconds every enemy on the field is slowed and hurt once a second (S.eclipse)
+  A.eclipse = function (S, u, a) {
+    if (u.ecl) return false;
+    let any = false;
+    for (const e of foesOf(S, u)) if (valid(u, e)) { any = true; break; }
+    if (!any) return false;
+    u.ecl = { t: a.dur, tick: 0.2, dmg: a.dmg * u.ap, slow: a.slow };
+    S.emit({ t: 'eclipse', dur: a.dur });
+    return true;
+  };
+  // the hearth: every soldier, wherever they stand, is cleansed and mends a share of their health a second
+  A.hearthfire = function (S, u, a) {
+    if (u.team === 0 && !S.combat) return false;
+    let need = 0;
+    const list = [];
+    for (const v of S.teams[u.side]) {
+      if (v.dead || v.leap || (v.summon && !v.called)) continue;
+      list.push(v);
+      if (v.hp < v.maxHp * 0.85 || v.stun > 0 || v.fearT > 0 || v.burnT > 0 || v.poisT > 0) need++;
+    }
+    if (!need) return false;
+    for (const v of list) { S.cleanse(v); S.tonic(v, a.rate * u.ap, a.dur, u); S.emit({ t: 'status', x: v.x, y: v.y, r: v.r, k: 'hearth' }); }
+    S.emit({ t: 'ring', x: u.x, y: u.y, r: 260, c: '#ffb060' });
+    return true;
+  };
+  // heals those around it (by spell power) and quickens them
+  A.moonlight = function (S, u, a) {
+    if (u.team === 0 && !S.combat) return false;
+    const r = a.r * am(u), list = S.alliesNear(u.side, u.x, u.y, r);
+    let need = 0;
+    for (const v of list) if (v.target || v.hp < v.maxHp * 0.8) need++;
+    if (need < 2) return false;
+    for (const v of list) { S.heal(u, v, a.amt * u.ap); S.haste(v, a.haste, a.dur); }
+    S.emit({ t: 'ring', x: u.x, y: u.y, r, c: '#dfe8ff' });
+    return true;
+  };
+  // a run of dashes: through one enemy after another, a blow each (by attack damage), ending beside the last
+  A.gale = function (S, u, a) {
+    if (u.root > 0) return false;
+    const en = S.enemiesNear(u.side, u.x, u.y, a.range);
+    if (!en.length) return false;
+    let px = u.x, py = u.y, last = null;
+    const hit = [];
+    for (let i = 0; i < a.n; i++) {
+      let t = null, bd = 1e12;
+      for (const e of en) { if (e.dead || e === last || (hit.indexOf(e) >= 0 && en.length > hit.length)) continue; const dx = e.x - px, dy = e.y - py, d2 = dx * dx + dy * dy; if (d2 < bd) { bd = d2; t = e; } }
+      if (!t) break;
+      S.emit(a.fx === 'bolt' ? { t: 'bolt', x: px, y: py, x2: t.x, y2: t.y, c: '#ffe890' } : { t: 'dash', x: px, y: py, x2: t.x, y2: t.y, c: u.def.color });
+      S.damage(u, t, u.dmg * a.mul, u.def.dtype, { melee: true, apierce: u.def.mpierce });
+      if (hit.indexOf(t) < 0) hit.push(t);
+      px = t.x; py = t.y; last = t;
+    }
+    if (!last) return false;
+    const dx = px - u.x, dy = py - u.y, d = Math.sqrt(dx * dx + dy * dy) || 1, gap = last.r + u.r + 4;
+    u.leap = { sx: u.x, sy: u.y, tx: Math.max(u.r, Math.min(G.CFG.W - u.r, px - dx / d * gap)), ty: py - dy / d * gap, t: 0, T: 0.18, H: 0, drag: true, land: null };
+    u.target = last.dead ? null : last;
+    return true;
+  };
+
   // ---------------------------------------------------------------- what each ability does, in words (for tooltips)
   const pc = function (f) { return Math.round(f * 100) + '%'; };
   const sec = function (v) { return (Math.round(v * 10) / 10) + 's'; };
   G.ABIL_INFO = {
     volley: ['Volley', a => 'Looses ' + a.n + ' shots at once into the enemies in range.'],
-    aimed: ['Aimed Shot', a => 'A sure hit for ' + pc(a.mul) + ' attack damage on the most valuable target.'],
+    missiles: ['Arcane Missiles', a => 'Looses ' + a.n + ' bolts at once into the enemies in range.'],
+    aimed: ['Aimed Shot', a => 'A sure hit for ' + pc(a.mul) + ' attack damage on the most valuable target' + (a.root ? ', held for ' + sec(a.root) : '') + (a.slow ? ', slowed ' + pc(a.slow[0]) + ' for ' + sec(a.slow[1]) : '') + (a.stun ? ', stunned for ' + sec(a.stun) : '') + '.'],
     silence: ['Silencing Shot', a => 'Hits a caster for ' + pc(a.mul) + ' attack damage and silences them for ' + sec(a.dur) + '.'],
-    shieldwall: ['Shield Wall', a => 'Taunts nearby enemies for ' + sec(a.taunt) + ' and takes 60% less damage for ' + sec(a.dur) + '.'],
+    shieldwall: ['Shield Wall', a => 'Taunts nearby enemies for ' + sec(a.taunt) + ' and takes ' + pc(a.cut || 0.6) + ' less damage for ' + sec(a.dur) + (a.chill ? '; those who strike it are slowed ' + pc(a.chill) : '') + '.'],
     slam: ['Slam', a => 'Smashes the ground: ' + pc(a.mul) + ' attack damage around itself' + (a.stun ? ', stunning for ' + sec(a.stun) : '') + (a.knock ? ' and hurling foes back' : '') + '.'],
     nova: ['Nova', a => 'A burst of ' + (a.dtype === 'phys' ? 'force' : 'magic') + ' around itself' + (a.burn ? ' that sets foes burning' : a.poison ? ' that poisons' : a.slow ? ' that slows' : '') + '.'],
     consecrate: ['Consecrate', a => 'A burst of holy light: heals allies around it for ' + pc(a.heal) + ' and smites the enemies there.'],
@@ -557,12 +745,12 @@
     timewarp: ['Time Warp', a => 'Enemies caught in it are slowed ' + pc(a.slow) + ', allies hastened ' + pc(a.haste - 1) + ', for ' + sec(a.dur) + '.'],
     firerain: [a => (a.kind === 'blizzard' ? 'Ice Storm' : a.self ? 'Eruption' : 'Rain of Fire'), a => 'After a ' + sec(a.delay) + ' warning, ' + (a.self ? 'the ground around it erupts' : (a.n > 1 ? a.n + ' areas are' : 'an area is') + ' struck from above') + ': one burst' + (a.burn ? ' that sets its victims burning' : '') + (a.slow ? ' that slows by ' + pc(a.slow[0]) : '') + '.'],
     summon: ['Summon', a => 'Calls up to ' + a.max + ' ' + ((G.ENEMIES[a.type] || G.UNITS[a.type] || { name: 'minion' }).name) + 's to fight.'],
-    charge: ['Charge', a => 'Thunders through enemies in a line for ' + pc(a.mul) + ' attack damage, hurling them aside.'],
-    dive: ['Pounce', a => 'Leaps onto a distant enemy - by choice a marksman or caster - for ' + pc(a.mul) + ' attack damage' + (a.stun ? ', stunning for ' + sec(a.stun) : '') + '.'],
+    charge: ['Charge', a => 'Thunders through enemies in a line for ' + pc(a.mul) + ' attack damage, hurling them aside' + (a.stun1 ? '; the first struck is stunned for ' + sec(a.stun1) : '') + (a.fear ? '; those struck are terrified for ' + sec(a.fear) : '') + (a.slow ? '; those struck are slowed ' + pc(a.slow[0]) + ' for ' + sec(a.slow[1]) : '') + (a.shock ? '; lightning strikes each for ' + pc(a.shock) + ' more' : '') + (a.after && a.after.haste ? '. Then attacks ' + pc(a.after.haste - 1) + ' faster for ' + sec(a.after.dur) : '') + (a.after && a.after.slam ? '. Then slams the ground, stunning for ' + sec(a.after.slam.stun) : '') + '.'],
+    dive: ['Pounce', a => 'Leaps onto a distant enemy - by choice a marksman or caster - for ' + pc(a.mul) + ' attack damage' + (a.stun ? ', stunning for ' + sec(a.stun) : '') + (a.silence ? ', silencing for ' + sec(a.silence) : '') + '.'],
     backstab: [a => (a.reset ? 'Execute' : 'Backstab'), a => 'A vicious strike for ' + pc(a.crit) + ' attack damage' + (a.flank ? ' - ' + pc(a.crit * a.flank) + ' if the victim is fighting someone else' : '') + (a.exec ? ' - doubled against enemies below ' + pc(a.exec) + ' health' : '') + (a.reset ? '. A kill readies it again at once' : '') + '.'],
     bladedance: ['Blade Dance', a => 'A storm of ' + a.hits + ' cuts shared among the enemies around it.'],
     palm: ['Stunning Blow', a => 'A blow for ' + pc(a.mul) + ' attack damage that stuns for ' + sec(a.stun) + ' and knocks back.'],
-    warsong: ['War Song', a => 'Nearby allies attack ' + pc(a.haste - 1) + ' faster' + (a.might ? ' and hit ' + pc(a.might - 1) + ' harder' : '') + ' for ' + sec(a.dur) + '.'],
+    warsong: ['War Song', a => 'Nearby allies ' + (a.haste ? 'attack ' + pc(a.haste - 1) + ' faster' : '') + (a.haste && a.might ? ' and ' : '') + (a.might ? 'deal ' + pc(a.might - 1) + ' more damage' : '') + ' for ' + sec(a.dur) + '.'],
     warcry: ['War Cry', a => 'Terrifies nearby enemies for ' + sec(a.fear) + '; allies hit ' + pc(a.might - 1) + ' harder for ' + sec(a.dur) + '.'],
     bloodrage: ['Blood Rage', a => 'Spends ' + pc(a.cost) + ' of its health to attack faster and hit harder for ' + sec(a.dur) + '.'],
     breath: [a => (a.poison ? 'Venom Breath' : 'Breath'), a => (a.poison ? 'Breathes a cone of venom that leaves its victims poisoned.' : 'Breathes a cone of flame' + (a.burn ? ' that sets its victims burning' : '') + '.')],
@@ -574,7 +762,7 @@
     webshot: ['Web Shot', a => 'Spits ' + (a.n > 1 ? a.n + ' webs' : 'a web') + ': those caught are held fast for ' + sec(a.root) + ' and slowed ' + pc(a.slow[0]) + ' for ' + sec(a.slow[1]) + '.'],
     tongue: ['Tongue Lash', a => 'Drags a distant soldier out of the formation and into its jaws.'],
     hex: ['Hex', a => 'A curse that wounds, and may leave a lasting affliction.'],
-    scream: ['Scream', a => 'Terrifies nearby soldiers for ' + sec(a.fear) + ' and silences them for ' + sec(a.silence) + '.'],
+    scream: ['Scream', a => 'Terrifies nearby enemies for ' + sec(a.fear) + (a.silence ? ' and silences them for ' + sec(a.silence) : '') + '.'],
     charm: ['Charm', a => 'Turns a soldier against their own side for ' + sec(a.dur) + '.'],
     drown: ['Drowning Song', a => 'Drags the most dangerous enemy in reach under: it is hurt and stunned for ' + sec(a.dur) + '.'],
     vortex: ['Implosion', a => 'After a short warning, space folds: everything in a wide area is wrenched to its centre and hurt.'],
@@ -582,13 +770,28 @@
     callhelp: ['Call to Arms', a => 'Summons ' + a.n + ' reinforcements from beyond the field.'],
     prison: ['Bone Prison', a => 'Roots and silences ' + a.n + ' soldiers for ' + sec(a.dur) + '.'],
     lobshot: ['Hurl Boulder', a => 'Hurls a boulder that crushes an area and knocks its victims down the road.'],
+    poultice: ['Poultice', a => 'A hurt ally mends ' + a.amt + ' health over ' + sec(a.dur) + '.'],
+    mire: ['Mire', a => 'Enemies in an area are slowed ' + pc(a.slow[0]) + ' for ' + sec(a.slow[1]) + ' and poisoned.'],
+    curse: ['Hex', a => 'The hardest-hitting enemy in range deals ' + pc(a.weak) + ' less damage for ' + sec(a.dur) + '.'],
+    enfeeble: ['Enfeeble', a => 'Enemies in an area deal ' + pc(a.weak) + ' less damage for ' + sec(a.dur) + '.'],
+    barrage: ['Barrage', a => 'Looses ' + a.n + ' shots ' + (a.line ? 'at different enemies' : 'over an area') + ', ' + pc(a.mul) + ' attack damage each' + (a.burn ? ', setting their victims burning' : '') + '.'],
+    spikes: ['Stone Spikes', a => 'After ' + sec(a.delay) + ', spikes burst up along a line: damage and a ' + sec(a.stun) + ' stun.'],
+    rally: ['Rally', a => 'Nearby allies shake off stuns, fear and slows.'],
+    benediction: ['Benediction', a => 'Heals the most badly hurt ally in range for ' + pc(a.heal) + ' of their health and cleanses them.'],
+    thunderclap: ['Thunderclap', a => 'Thunder strikes an area: damage and a ' + sec(a.stun) + ' stun.'],
+    arrowstorm: ['Arrow Storm', a => a.n + ' waves of arrows fall on an area, ' + pc(a.mul) + ' attack damage each.'],
+    sting: ['Sting', a => 'A blow for ' + pc(a.mul) + ' attack damage' + (a.stun ? ' that stuns for ' + sec(a.stun) : '') + (a.poison ? (a.stun ? ' and poisons' : ' that poisons') : '') + '.'],
+    eclipse: ['Eclipse', a => 'For ' + sec(a.dur) + ', every enemy is slowed ' + pc(a.slow) + ' and hurt each second.'],
+    hearthfire: ['Hearthfire', a => 'Every ally is cleansed and mends ' + pc(a.rate) + ' health a second for ' + sec(a.dur) + '.'],
+    moonlight: ['Moonlight', a => 'Heals nearby allies; they attack ' + pc(a.haste - 1) + ' faster for ' + sec(a.dur) + '.'],
+    gale: ['Gale', a => 'Dashes through up to ' + a.n + ' enemies, ' + pc(a.mul) + ' attack damage each.'],
   };
   // the stat an ability's numbers grow with, as soldier cards name it: attack damage (u.dmg: weapon abilities) or spell
   // power (u.ap: spells and heals). Abilities that deal no damage and heal no one have neither.
   G.ABIL_USES = {};
-  ['volley', 'aimed', 'silence', 'slam', 'charge', 'dive', 'backstab', 'bladedance', 'palm'].forEach(function (k) { G.ABIL_USES[k] = 'attack damage'; });
+  ['volley', 'aimed', 'silence', 'slam', 'charge', 'dive', 'backstab', 'bladedance', 'palm', 'barrage', 'arrowstorm', 'sting', 'gale'].forEach(function (k) { G.ABIL_USES[k] = 'attack damage'; });
   ['nova', 'consecrate', 'heal', 'healpulse', 'chainheal', 'divine', 'fireball', 'frost', 'chain', 'roots', 'acid', 'meteor', 'firerain', 'purify', 'drain',
-    'breath', 'tongue', 'hex', 'vortex', 'beam', 'lobshot', 'drown'].forEach(function (k) { G.ABIL_USES[k] = 'spell power'; });
+    'breath', 'tongue', 'hex', 'vortex', 'beam', 'lobshot', 'drown', 'missiles', 'poultice', 'mire', 'spikes', 'benediction', 'thunderclap', 'eclipse', 'hearthfire', 'moonlight'].forEach(function (k) { G.ABIL_USES[k] = 'spell power'; });
   G.abilInfo = function (a) {
     const e = G.ABIL_INFO[a.id];
     if (!e) return { name: a.id, text: '' };

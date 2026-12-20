@@ -2127,6 +2127,41 @@
     glass_queen: { custom: 'winged', fit: 0.8, cloth: '#e0f4ff', trim: '#70e0ff', armor: 'robe', head: 'circlet', weapon: 'staff', top: 'star', glow: '#a8f0ff', skin: '#f0f8ff', hair: '#ffffff', crown: 1, eyes: '#70e0ff', build: 1.08, wings: { len: 28, cols: ['#70c8e0', '#e0ffff'] } },
   });
 
+  // ---------------- the recruits of 2026-12-20 (those drawn as people, or people on horses) ----------------
+  Object.assign(SUB, {
+    lancerRider: { cloth: '#4a6aa8', trim: '#e0e0e8', armor: 'mail', head: 'helm', weapon: 'lance', off: 'kite', mounted: 1 },
+    hussarRider: { cloth: '#a83a3a', trim: '#f0c860', armor: 'plate', head: 'feather', weapon: 'sword', back: 'cloak', mounted: 1 },
+    stormRiderK: { cloth: '#3a5ab8', trim: '#e0ecff', armor: 'plate', head: 'horned', weapon: 'lance', back: 'cloak', eyes: '#a8e0ff', mounted: 1 },
+    wildHuntRider: { cloth: '#3a6a4a', trim: '#c8e0a0', armor: 'fur', head: 'antler', weapon: 'spear', back: 'cloak', eyes: '#c8ffb0', skin: '#c8d0b8', mounted: 1 },
+  });
+  Object.assign(KITS, {
+    herbalist: { cloth: '#6a8a4a', trim: '#e0d8a0', armor: 'robe', head: 'hood', weapon: 'staff', top: 'leaf', glow: '#b8f080', back: 'pack' },
+    bogwitch: { cloth: '#4a4a2e', trim: '#a8c060', armor: 'robe', head: 'hat', weapon: 'staff', top: 'orb', glow: '#a8e060', hair: '#6a7a4a', skin: '#b8c8a0' },
+    ratcatcher: { cloth: '#5a4a3a', trim: '#a89a7a', armor: 'leather', head: 'cap', weapon: 'daggers', back: 'pouch' },
+    rocklobber: { cloth: '#8a7a5a', trim: '#d8c8a0', armor: 'tunic', head: 'hair', weapon: 'sling', back: 'pouch', build: 1.04 },
+    longbowman: { cloth: '#4a6a3a', trim: '#d8c890', armor: 'leather', head: 'feather', weapon: 'bow', back: 'quiver', long: 1 },
+    retiarius: { cloth: '#b88a4a', trim: '#e8d8a0', armor: 'sash', head: 'bald', weapon: 'spear', off: 'round', build: 1.04 },
+    hexer: { cloth: '#5a2a6a', trim: '#c890e0', armor: 'robe', head: 'hood', weapon: 'staff', top: 'skull', glow: '#c070f0', dark: 1, eyes: '#e0a0ff' },
+    timberwolf: { custom: 'wolf', cloth: '#7a7468', trim: '#3a3630', eye: '#f0c040' },
+    lancer: { custom: 'mount', fit: 0.84, cloth: '#4a6aa8', trim: '#e0e0e8', mount: { hide: '#8a6a4a', mane: '#2a1e14', rider: 'lancerRider' } },
+    hussar: { custom: 'mount', fit: 0.84, cloth: '#a83a3a', trim: '#f0c860', mount: { hide: '#3a2a20', mane: '#120c0a', capa: 1, rider: 'hussarRider' } },
+    geomancer: { cloth: '#8a6a3a', trim: '#d8b870', armor: 'robe', head: 'circlet', weapon: 'staff', top: 'rune', glow: '#e8c070' },
+    warchanter: { cloth: '#7a2a22', trim: '#e8c860', armor: 'mail', head: 'tonsure', weapon: 'mace', off: 'book' },
+    zweihander: { cloth: '#8a3a3a', trim: '#e8d8b0', armor: 'plate', head: 'feather', weapon: 'great' },
+    arbalester: { cloth: '#5a6a8a', trim: '#d8d8e0', armor: 'mail', head: 'kettle', weapon: 'xbow', off: 'tower', back: 'quiver' },
+    abbess: { cloth: '#f0e8d8', trim: '#3a3a5a', armor: 'robe', head: 'hood', weapon: 'staff', top: 'sun', glow: '#fff0b0', halo: 1 },
+    stormbow: { cloth: '#2a4a6a', trim: '#a8d8ff', armor: 'leather', head: 'hood', weapon: 'bow', back: 'cloakquiver', long: 1 },
+    headsman: { cloth: '#2a2228', trim: '#5a4a4a', armor: 'leather', head: 'mask', weapon: 'axe2', build: 1.1, dark: 1 },
+    glacierwarden: { cloth: '#9ad0e8', trim: '#f0faff', armor: 'plate', head: 'great', weapon: 'mace', off: 'tower', glow: '#bfeaff', build: 1.16, spikes: '#e0f6ff', eyes: '#bfeaff' },
+    phantom: { cloth: '#3a3a5a', trim: '#c0c0e8', armor: 'leather', head: 'hood', weapon: 'daggers', back: 'cloak', dark: 1, eyes: '#e0e8ff', ghostly: 0.8 },
+    stormrider: { custom: 'mount', fit: 0.84, cloth: '#3a5ab8', trim: '#e0ecff', mount: { hide: '#2a2e3a', mane: '#a8c8ff', chamfron: 1, eye: '#a8e0ff', rider: 'stormRiderK' } },
+    astromancer: { cloth: '#2a2a6a', trim: '#f0e0a0', armor: 'robe', head: 'hat', weapon: 'staff', top: 'star', glow: '#c8c0ff', beard: 1, hair: '#e0e0e8' },
+    paleastronomer: { cloth: '#d8d8e8', trim: '#3a3a6a', armor: 'robe', head: 'circlet', weapon: 'staff', top: 'orb', glow: '#a8a8ff', skin: '#f0f0f8', hair: '#ffffff', eyes: '#c8c8ff', back: 'cloak', crown: 1 },
+    hearthmother: { cloth: '#c86a2a', trim: '#ffe0a0', armor: 'robe', head: 'circlet', weapon: 'staff', top: 'flame', glow: '#ffb060', hair: '#e8e0d0', back: 'cloak' },
+    hollowwind: { cloth: '#a8c8c0', trim: '#f0fff8', armor: 'plate', head: 'great', weapon: 'katana', back: 'cloak', eyes: '#c8fff0', ghostly: 0.72 },
+    wildhunt: { custom: 'mount', fit: 0.84, cloth: '#3a6a4a', trim: '#c8e0a0', mount: { hide: '#2a3a2a', mane: '#6aa87a', eye: '#a8ffb0', rider: 'wildHuntRider' } },
+  });
+
   // a small portrait of a unit type, for the sidebars and panels (cached as an image)
   const icons = {};
   function icon(defId, px) {
@@ -2176,7 +2211,7 @@
     icon: icon, KITS: KITS, SUB: SUB,
     // for the summons' bodies, drawn in js/sumfig.js: the table of creature shapes and the brushes they are drawn with
     CUSTOM: CUSTOM,
-    lib: { TAU: TAU, OUT: OUT, mix: mix, lerp: lerp, clamp01: clamp01, easeOut: easeOut, smooth: smooth, ell: ell, line: line, limb: limb, poly: poly, glow: glow, flame: flame, FS: FS, SV: SV, RS: RS, RT: RT, inkOf: inkOf, pw: function () { return PW; }, pk: function () { return PK; }, wing: wing, quadruped: quadruped,
+    lib: { TAU: TAU, OUT: OUT, mix: mix, lerp: lerp, clamp01: clamp01, easeOut: easeOut, smooth: smooth, ell: ell, line: line, limb: limb, poly: poly, glow: glow, flame: flame, FS: FS, SV: SV, RS: RS, RT: RT, inkOf: inkOf, pw: function () { return PW; }, pk: function () { return PK; }, wing: wing, quadruped: quadruped, human: human, rider: rider,
       alpha: function () { return BASEA; } },
   };
 })(typeof window !== 'undefined' ? window : globalThis);

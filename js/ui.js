@@ -147,6 +147,7 @@
     if (d.antiLarge) t.push(['Giant-killer', '+' + pct(d.antiLarge - 1) + ' damage to large soldiers and riders']);      // (enemies only: sim.js)
     if (d.vsTag) t.push(['Bane', Object.keys(d.vsTag).map(function (k) { return '+' + pct(d.vsTag[k] - 1) + ' vs ' + (k === 'summon' ? 'summoned' : k); }).join(', ')]);
     if (d.riposte) t.push(['Riposte', pct(d.riposte) + ' chance to strike back in melee']);
+    if (d.grit) t.push(['Grit', '+' + pct(d.grit) + ' attack speed below half health']);
     if (d.frenzy) t.push(['Frenzy', 'faster the more it is hurt (up to +' + pct(d.frenzy) + ')']);
     if (d.pack) t.push(['Shoulder to shoulder', '+' + pct(d.pack.per) + ' attack damage per other soldier (max +' + pct(d.pack.max) + ')']);
     if (d.avenge) t.push(['Take up the sword', '+' + pct(d.avenge.dmg) + ' attack damage, +' + pct(d.avenge.as) + ' attack speed per ally fallen this battle' + (u.avN ? ' (now ' + u.avN + '/' + d.avenge.max + ')' : ' (max ' + d.avenge.max + ')')]);
@@ -155,7 +156,11 @@
     if (d.resurrect) t.push(['Intercession', 'once a battle, saves a dying ally']);
     if (d.rebirth) t.push(['Rebirth', 'once a battle, rises again in flame']);
     if (d.noHeal) t.push(['Unliving', 'cannot be healed']);
-    if (d.minRange) t.push(['Siege engine', 'cannot fire closer than ' + d.minRange]);
+    if (d.minRange) t.push([d.role === 'siege' ? 'Siege engine' : 'Lobbed', 'cannot fire closer than ' + d.minRange]);
+    if (d.mpierce) t.push(['Armor-breaker', 'blows ignore ' + pct(d.mpierce) + ' armor']);
+    if (d.cull) t.push(['Finisher', '+' + pct(d.cull[1] - 1) + ' damage to enemies below ' + pct(d.cull[0]) + ' health']);
+    if (d.pavise) t.push(['Pavise', 'takes ' + pct(d.pavise) + ' less damage from shots']);
+    if (d.flit) t.push(['Hollow', 'its attacks carry it through its target']);
     if (d.scarRate && d.scarRate < 1) t.push(['Hardy', 'wounds scar ' + pct(1 - d.scarRate) + ' less']);
     if (d.suicide) t.push(['Volatile', 'runs at the line and blows itself up']);
     if (d.onDeath) {
@@ -303,7 +308,13 @@
       $('bpause').onclick = function () { self.togglePause(); };
       $('blog').onclick = function () { self.openLog(); };
       $('bmeter').onclick = function () { self.openMeters(); };
+      $('bfull').onclick = function () { self.fullscreen(); };
       document.addEventListener('keydown', function (e) { A.init(); self.key(e); });
+      // the wheel over the field turns the view out and in (not over the sidebars, or a panel with its own scrolling)
+      st.addEventListener('wheel', function (e) {
+        if (self.modalOpen || !e.deltaY || (e.target.closest && e.target.closest('.side, .panel, .pop'))) return;
+        e.preventDefault(); self.viewZoom(e.deltaY > 0 ? -1 : 1);
+      }, { passive: false });
       document.addEventListener('pointerdown', function () { A.init(); }, { passive: true });
       document.addEventListener('pointerup', function () { A.init(); }, { passive: true });      // some phones only let sound start as a finger lifts
       document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('button,.click,.sc')) A.play('click', 0.03); }, true);
@@ -396,7 +407,10 @@
       if (k === ' ' || k === 'p') { e.preventDefault(); this.togglePause(); }
       else if (k === 'f') this.cyclePace(1);
       else if (k === 's') this.cyclePace(-1);
+      else if (k === '-' || k === '_') this.viewZoom(-1);      // the view: out, and back in (never nearer than it stands)
+      else if (k === '=' || k === '+') this.viewZoom(1);
     }
+    viewZoom(d) { const g = this.g; if (g.run && g.sim && (g.state === 'march' || g.fight)) g.sim.userZoom(d); }
     fullscreen() {
       try {
         if (document.fullscreenElement) document.exitFullscreen();

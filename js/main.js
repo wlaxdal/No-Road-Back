@@ -142,6 +142,8 @@
       }
     }
     const t0 = performance.now();
+    // the player's zoom answers while the game is held, too (nothing else of the view moves then)
+    if (game.run && game.state === 'march' && (ui.paused || ui.halt || ui.grip) && game.sim && game.sim.zoomUserT > 0) game.sim.updateCam(dt);
     advance(dt);
     const t1 = performance.now();
     R.consumeFx();

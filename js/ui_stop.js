@@ -616,7 +616,7 @@
           go: 'buy', cost: rp, why: shut || can ? '' : 'Not enough gold.', shut: shut, act: buyRelic(i), dim: shut || !can,
         });
       });
-      if (p.relicShelf && g.canRerollRelics(p)) {      // (never now: only a shop's items can be sent away for others. User, 2026-12-19)
+      if (p.relicShelf && g.canRerollRelics(p)) {      // new relics (or wagers) for twice what new wares cost, until one is bought
         const rc = g.relicRerollCost(p);
         relicRe = '<button class="fb reroll shop' + (run.gold >= rc ? '' : ' dim') + '" data-a="rerollrelic" title="' + (g.wagerShelf(p) ? 'New wagers' : 'New relics') + '"><em>' + G.icon('reroll') + '</em>' + price(rc, run.gold >= rc) + '</button>';
       }
@@ -729,8 +729,9 @@
           const d = G.UNITS[id]; if (!d) return;
           const pf = H.face(id, 52);
           opts += fb('gf' + i, 'act', act('<img class="iic" alt="" style="width:46px;height:46px;--tc:' + TC(d.tier) + '" src="' + pf + '">', d.name, fx(G.SUM_ROLE[d.sum].name, fullC ? 'Summons slots full' : '')), {
-            pop: H.callCard(d), go: 'take', why: fullC ? 'Summons slots full.' : '', dim: fullC,
+            pop: H.callCard(d), go: 'take', dim: fullC,
             act: function (el) {
+              if ((run.calls || []).length >= g.callSlots()) { self.askGift(gr); return; }      // no room: march past it, or go back and make some
               const r = medal(el);
               if (!self.did(g.takeGift(i), 'calltoken')) return;
               self.callSig = null; self.renderCalls();
@@ -740,16 +741,7 @@
             },
           });
         });
-        const k = gift.ids.length, amt = gift.gold;
-        opts += fb('gf' + k, 'act', act('coin', 'Gold', fx('+' + amt + ' gold')), {
-          pop: '<h4>Gold</h4><p>+' + amt + ' gold.</p>', go: 'take', one: 1,
-          act: function (el) {
-            const r = medal(el);
-            if (!self.did(g.takeGift(k), 'coin')) return;
-            self.coinFly(r, self.purseEl(), self.coinsFor(amt));      // out of the purse on the card, into the purse
-            self.marchLord(gr, 0.8);
-          },
-        });
+        // (no purse of gold beside them any more: user, 2026-12-20)
       }
     }
 
@@ -757,7 +749,7 @@
     let chest = '';
     if (gift) {
       const open = !!self.giftOpen || gift.done, oa = G.OfferArt;
-      chest = fb('chest', 'chest' + (open ? ' open' : self.giftOpening ? ' shake' : ''), '<img class="chi" alt="" src="' + (oa ? oa.icon(open ? 'chest_open' : 'chest_shut', 120) : '') + '">', { one: 1, pop: '<h4>The Lord\'s Road</h4>', go: 'open', act: function () { self.openChest(); } });
+      chest = fb('chest', 'chest' + (open ? ' open' : self.giftOpening ? ' shake' : ''), '<img class="chi" alt="" src="' + (oa ? oa.icon(open ? 'chest_open' : 'chest_shut', 120) : '') + '">', { one: 1, pop: '<h4>The Lord\'s Road</h4>', go: 'open', act: function () { if (open && !gift.done && (run.calls || []).length >= g.callSlots()) self.askGift(gr); else self.openChest(); } });
     }
 
     // ---- whoever waits to be hired

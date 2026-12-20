@@ -641,6 +641,7 @@
       case 'hound': case 'wolf': return BEAST.canine(k, P);
       case 'ox': case 'mammoth': case 'boar': case 'bear': case 'tiger': case 'toad': case 'wisp': case 'elemental': case 'golem': case 'treant': case 'eye': case 'dragon': case 'phoenix': case 'griffin': case 'ballista': case 'bombard': case 'spider': return BEAST[cu](k, P);
       case 'knight': return human(SUB.knightRider, P);
+      default: if (BEAST[cu]) return BEAST[cu](k, P);      // (the pictures added in js/portraits2.js and after)
       case 'mount': { const rk = SUB[k.mount.rider] || k; P.cloth = rk.cloth; P.trim = rk.trim; return human(rk, P); }
       case 'winged': wings(k, P); return human(k, P, { noGlow: true });
       case 'seraph': glow(32, 30, 32, '#fff6c0', 0.5); wings({ wings: { cols: ['#e8dca8', '#ffffff'] } }, P); return human(k, P);
@@ -677,7 +678,7 @@
   // A face of one's own for every kind of soldier (its shape and features fixed by the unit's name), light from the upper left on
   // skin, steel, hair and cloth, and the whole bust lit as one thing against a backdrop. Painted once per unit, then kept as a picture.
   const IRIS = ['#5a3a1e', '#3e2a16', '#4a6a8a', '#6a7a4a', '#7a8a94', '#2e2418'];
-  const FEM = /priestess|witch|queen|valkyrie|siren|hag|banshee|succubus|harpy|oracle|sprite|seraph|maiden|dryad|huntress|sister|matron|widow/i;
+  const FEM = /priestess|witch|queen|valkyrie|siren|hag|banshee|succubus|harpy|oracle|sprite|seraph|maiden|dryad|huntress|sister|matron|widow|abbess|mother/i;
   const BRIM = { kettle: 0.62, helm: 0.66, horned: 0.66, dwarf: 0.66, hat: 0.7, cap: 0.42, tricorn: 0.55, feather: 0.5, goggles: 0.3, coif: 0.4, hood: 0.5, mask: 0.5 };
   function face(k, P, hooded) {
     if (k.head === 'skull') { face0(k, P, hooded); return; }
@@ -810,11 +811,12 @@
     const F = G.Fig, d = (G.UNITS && G.UNITS[id]) || (G.ENEMIES && G.ENEMIES[id]), k = F && F.KITS && F.KITS[id];
     if (!d || !k) return false;
     if (typeof document === 'undefined') return draw0(ctx, id, x, y, size);
-    const person = !k.custom || /^(knight|mount|winged|seraph|ghost)$/.test(k.custom);
+    const person = !k.custom || /^(knight|mount|winged|seraph|ghost)$/.test(k.custom) || !BEAST[k.custom];
     const m = ctx.getTransform ? ctx.getTransform() : null, sc = m && typeof m.a === 'number' ? Math.hypot(m.a, m.b) : 1, px = Math.max(48, Math.min(512, Math.ceil(size * sc)));
     const fc = frameCol(d), P = { cloth: k.cloth || d.color || '#888888', trim: k.trim || '#dddddd', h: hash(id), foe: d.side !== 0, fem: FEM.test(id + ' ' + (d.name || '')) };
     const off = scratch(0, px);                                                                                           // the bust alone, on its own sheet
-    c = off.getContext('2d'); c.save(); c.scale(px / 64, px / 64); if (tight && person) { c.translate(32, 32); c.scale(1.32, 1.32); c.translate(-32, -28); } c.lineJoin = 'round'; c.lineCap = 'round'; paint(d, k, P); c.restore();
+    c = off.getContext('2d'); c.save(); c.scale(px / 64, px / 64); if (tight && person) { c.translate(32, 32); c.scale(1.32, 1.32); c.translate(-32, -28); } c.lineJoin = 'round'; c.lineCap = 'round';
+    try { paint(d, k, P); } catch (e) { if (typeof console !== 'undefined') console.error('portrait ' + id, e); } finally { c.restore(); }      // one bad picture must not spoil the ones after it
     light(off, px);
     const shd = scratch(2, px), g = shd.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.drawImage(off, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#05030a'; g.fillRect(0, 0, px, px);
     c = ctx; c.save(); c.translate(x, y); c.scale(size / 64, size / 64); c.lineJoin = 'round'; c.lineCap = 'round';
@@ -840,5 +842,10 @@
     const cv = document.createElement('canvas'), q = 2; cv.width = cv.height = px * q;
     return (cache[key] = draw(cv.getContext('2d'), id, 0, 0, px * q, px <= 34) ? cv.toDataURL() : '');
   }
-  G.Portrait = { draw: draw, icon: icon };
+  // BEAST and lib: for the beasts and machines whose pictures are drawn in other files (js/portraits2.js...): the table
+  // they go into, and this file's brushes. The brushes paint on the tile being made, so they are only to be used from
+  // inside a BEAST picture.
+  G.Portrait = { draw: draw, icon: icon, BEAST: BEAST,
+    lib: { TAU: TAU, INK: INK, STEEL: STEEL, STEELD: STEELD, IVORY: IVORY, ctx: function () { return c; }, mix: mix, dk: dk, lt: lt, hash: hash, path: path, poly: poly, circ: circ, oval: oval, rr: rr, line: line, grad: grad, glow: glow, star: star, flame: flame, both: both,
+      rgr: rgr, ivory: ivory, sheen: sheen, within: within, fur: fur, scallops: scallops, eyeBall: eyeBall, eyeSlit: eyeSlit, grain: grain, wheel: wheel, human: human, wings: wings } };
 })(typeof window !== 'undefined' ? window : globalThis);

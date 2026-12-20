@@ -63,7 +63,8 @@
     chest_open: { label: 'A chest opens', grp: 'Interface', pv: 0, max: 1, flat: 1, fn: function (A) {
       A.tone(150, 0.3, 'sawtooth', 0.035, 250); A.sweep(0.3, 0.06, 500, 1300, 'bandpass', 0, 7);                       // the lid creaks up
       A.tone(110, 0.14, 'sine', 0.16, 70, 0.27); A.noise(0.04, 0.08, 700, 'lowpass', 0.27);                            // and falls back on its hinges
-      for (let i = 0; i < 12; i++) A.metal(2700 + Math.random() * 2100, 0.09, 0.03 - i * 0.0015, 0.2 + i * 0.05 + Math.random() * 0.03);      // gold spills and settles
+      [1174.7, 1396.9, 1568, 1760, 2093, 2349.3, 2637, 2793.8, 3136, 3520].forEach(function (f, i) { const at = 0.22 + i * 0.045 + Math.random() * 0.02; A.tone(f, 0.55, 'sine', 0.026 - i * 0.0012, 0, at); A.tone(f * 1.004, 0.45, 'sine', 0.012, 0, at + 0.01); });      // a soft magical shimmer as the summons rise (no gold in it: user, 2026-12-20)
+      A.sweep(0.9, 0.018, 2500, 7000, 'bandpass', 0.2, 4);
       [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach(function (f, i) { A.tone(f, 0.5, 'triangle', 0.055, 0, 0.3 + i * 0.065); A.tone(f * 2, 0.3, 'sine', 0.02, 0, 0.3 + i * 0.065); });      // its light: a run up a bright chord
       A.metal(2093, 1.3, 0.04, 0.7, 1); A.metal(3136, 1.1, 0.025, 0.76, 1); A.tone(261.63, 0.9, 'sine', 0.06, 0, 0.3); A.tone(392, 0.9, 'sine', 0.04, 0, 0.3);
       A.sweep(0.7, 0.025, 4000, 9000, 'highpass', 0.3); } },
@@ -354,7 +355,9 @@
   const CAST_BY = { bard: 'abard' };      // a soldier whose ability has a sound of its own
   const ABIL = { charge: 'acharge', warsong: 'awar', warcry: 'awar', bloodrage: 'awar', summon: 'asummon', roots: 'awhip', webshot: 'awhip', net: 'awhip', tongue: 'awhip', firerain: 'afire', meteor: 'afire', fireball: 'afire', breath: 'afire',
     dive: 'adash', backstab: 'adash', bladedance: 'adash', palm: 'adash', aimed: 'adash', volley: 'adash', heal: 'aheal', healpulse: 'aheal', chainheal: 'aheal', divine: 'aheal', consecrate: 'aheal', purify: 'aheal', frost: 'afrost', nova: 'afrost', chain: 'sspark',
-    vortex: 'adark', timewarp: 'adark', hex: 'adark', silence: 'adark', charm: 'adark', drown: 'adark', scream: 'adark', shieldwall: 'ashield', runeshield: 'ashield', acid: 'sacid', slam: null };
+    vortex: 'adark', timewarp: 'adark', hex: 'adark', silence: 'adark', charm: 'adark', drown: 'adark', scream: 'adark', shieldwall: 'ashield', runeshield: 'ashield', acid: 'sacid', slam: null,
+    poultice: 'aheal', benediction: 'aheal', hearthfire: 'aheal', moonlight: 'aheal', mire: 'sacid', curse: 'adark', enfeeble: 'adark', eclipse: 'adark', barrage: 'afire', spikes: null,
+    thunderclap: 'sspark', arrowstorm: 'adash', rally: 'awar', sting: 'adash', gale: 'adash' };
   // each land's bed (wind level and pitch, low air, hiss, drone) and the small sounds heard there by day and by night: name, seconds between
   const AMB = {
     coast: { wind: 0.075, wf: 560, air: 0.05, day: ['a_bird2', 5, 'a_gust', 14, 'a_crow', 24], night: ['a_cricket', 3, 'a_gust', 12, 'a_owl', 18] },

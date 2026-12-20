@@ -119,7 +119,7 @@
     // the offer as a lord's road begins: the rarer summons while a slot is free, else the gold
     gift() {
       const g = this.g, gf = g.giftOffer();
-      if ((g.run.calls || []).length >= g.callSlots()) { g.takeGift(gf.ids.length); return; }
+      if ((g.run.calls || []).length >= g.callSlots()) { g.leaveGift(); return; }
       let bi = 0;
       gf.ids.forEach(function (id, k) { if (G.UNITS[id].tier > G.UNITS[gf.ids[bi]].tier) bi = k; });
       g.takeGift(bi);

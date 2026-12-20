@@ -811,7 +811,11 @@
     if (!TOKENS[id] || !G.ItemArt || !G.ItemArt.bake) return '';
     return G.ItemArt.bake('sum:' + id, px, function () { brushes(); try { draw(id); } finally { X = null; } });
   }
+  // DRAW, TOKENS and lib: for the tokens drawn in other files (js/sumart2.js...). lib's brushes paint on the token
+  // being baked, so they are only to be used from inside a DRAW function.
   G.SumArt = {
+    DRAW: DRAW, TOKENS: TOKENS,
+    lib: { INK: INK, ctx: function () { return X; }, rgba: rgba, stops: stops, lin: lin, rad: rad, at: at, clip: clip, flat: flat, trace: trace, bez: bez, ribbon: ribbon, rpoly: rpoly, tongue: tongue, bolt: bolt, crescent: crescent },
     has: function (id) { return !!TOKENS[id]; },
     icon: icon,
     img: function (id, px, cls) { const s = icon(id, px); return s ? '<img class="' + (cls || 'iic') + '" alt="" style="width:' + px + 'px;height:' + px + 'px" src="' + s + '">' : ''; },

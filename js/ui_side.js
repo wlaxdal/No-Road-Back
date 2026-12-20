@@ -14,7 +14,7 @@
   P.hook = function () {
     hook0.call(this);
     const self = this;
-    $('blog').innerHTML = ic('scroll'); $('bmeter').innerHTML = ic('meter');
+    $('blog').innerHTML = ic('scroll'); $('bmeter').innerHTML = ic('meter'); $('bfull').innerHTML = ic('full');
     // the box of little pictures under the squad opens everything in effect (on the picture clicked, if one was)
     const box = $('fxbox'); box.dataset.tk = 'fx:all';
     box.addEventListener('click', function (e) { const t = e.target.closest ? e.target.closest('[data-tk]') : null; self.openEffects(t && t !== box ? t.dataset.tk : null); });
@@ -158,7 +158,6 @@
     let h = '';
     for (let i = 0; i < 3; i++) {
       const id = calls[i], d = id && G.UNITS[id];
-      if (i >= open) { const n = i === 1 ? 3 : 6; h += '<div class="cs lock">' + G.icon('crown', 'cico') + '<b>' + n + '</b></div>'; continue; }
       if (!d) { h += '<div class="cs none"></div>'; continue; }
       const f = H.face(id, 52);
       h += '<div class="cs full' + (live ? ' live' : '') + (i === sel ? ' sel' : '') + '" data-slot="' + i + '" style="--tc:' + H.TC(d.tier) + '">' + (f ? '<img alt="" src="' + f + '">' : '<i style="background:' + d.color + '"></i>') + '</div>';
@@ -285,7 +284,7 @@
   // ================================================================ the damage meters ("Metrics"): this battle and the whole march, side by side
   P.openMeters = function () {
     const g = this.g, self = this;
-    if (!g.run || g.state === 'menu' || g.state === 'over') return;
+    if (!g.run || g.state === 'menu') return;      // (also from the defeat screen: user, 2026-12-20)
     this.openModal();
     const b = this.meterRows('b'), r = this.meterRows('r');
     this.el.modal.innerHTML = '<div class="panel" style="width:680px"><div class="phead"><h2>Metrics</h2></div><div class="pbody"><div class="mkey">' + b.head + '</div><div class="meters">' +
