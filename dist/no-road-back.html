@@ -835,6 +835,7 @@ h3.ih { display: flex; align-items: center; gap: 9px; }
 .title .orn b { font: 400 52px/1 var(--serif); letter-spacing: .2em; padding-left: .2em; color: var(--brass2); text-shadow: 0 2px 0 #000; }
 .title .orn::before, .title .orn::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--brass3)); }
 .title .orn::after { background: linear-gradient(90deg, var(--brass3), transparent); }
+.title .orn:empty { gap: 0; }      /* no II under the name now (user, 2026-12-20): one rule, fading at both ends */
 .title .orn .ico { width: 20px; height: 20px; filter: drop-shadow(0 1px 0 #000); }
 .title p { margin-top: 10px; font: italic 20px var(--serif); color: #c8b896; letter-spacing: .02em; text-shadow: 0 2px 4px #000; }
 /* the title's buttons: plain lines of lettering, every letter the same height (user, 2026-12-19) */
@@ -849,8 +850,8 @@ h3.ih { display: flex; align-items: center; gap: 9px; }
 .best { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; font: italic 14px var(--serif); color: var(--dim); text-shadow: 0 1px 2px #000; }
 .best b { font-style: normal; color: var(--brass2); }
 .best .ii { color: var(--brass2); }
-#menu .fsb { position: absolute; right: 18px; top: 16px; z-index: 2; padding: 13px 14px; line-height: 0; font-size: 18px; }
-#menu .fsb .ico { width: 34px; height: 34px; }   /* full screen, in the corner */
+#menu .fsb { position: absolute; right: 18px; bottom: 16px; z-index: 2; padding: 13px 14px; line-height: 0; font-size: 18px; }
+#menu .fsb .ico { width: 34px; height: 34px; }   /* full screen, in the bottom-right corner (user, 2026-12-20) */
 
 /* choosing a company: three banners hung side by side */
 .wbs { display: flex; gap: 22px; justify-content: center; padding: 10px 6px 4px; }
@@ -28804,7 +28805,7 @@ drum() { /* the drum is part of the music now */ },
     this.hideOverlay(); this.exitForm(true); this.showTip(null);
     this.el.left.classList.add('hidden'); this.el.right.classList.add('hidden');
     const save = G.loadSave(), best = G.loadBest();
-    let h = '<div class="title"><h1>NO ROAD BACK</h1><div class="orn"><b>II</b></div></div><div class="mbtns">';
+    let h = '<div class="title"><h1>NO ROAD BACK</h1><div class="orn"></div></div><div class="mbtns">';
     if (save) h += '<button class="btn primary" data-a="cont">Continue<small>Road ' + (save.run.legsDone + 1) + ' &middot; ' + G.icon('person', 'ii') + save.roster.length + '</small></button>';
     h += '<button class="btn' + (save ? '' : ' primary') + '" data-a="new">New march</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '</div>';
     // full screen: a small button in the corner; the best march: a crown and how far it went
