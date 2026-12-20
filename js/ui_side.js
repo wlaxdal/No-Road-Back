@@ -104,23 +104,27 @@
     return '<h4>' + s.land.name + ' <span class="dim">road ' + (s.n + 1) + '</span></h4><div>Lord: ' + away + '</div>';
   };
 
-  // ================================================================ the squad: eighteen cells, three wide (more while sellswords march with it)
+  // ================================================================ the squad: twelve cells, three wide (more while sellswords march with it)
+  // A cell for every squad place. A soldier that stands across two posts takes two places (user, 2026-12-19): its own
+  // cell and the one after it, drawn as part of it. A place just won from a lord stays shut until its mark lands (capHold)
   P.renderRoster = function () {
-    const g = this.g, ro = g.run.roster, cap = g.cap;
+    const g = this.g, ro = g.run.roster, cap = Math.max(1, g.cap - (this.capHold || 0));
     let hired = 0, sig = cap + ':';
     for (const u of ro) { sig += u.id + ','; if (u.temp) hired++; }
-    if (sig !== this.rosterSig) {
+    if (sig !== this.rosterSig) {      // (a sellsword is never one of the wide ones' two places: it counts as one cell)
       this.rosterSig = sig;
-      const n = Math.max(BAL.MAX_CAP, ro.length);
-      let h = '';
-      for (let i = 0; i < n; i++) {
-        const u = ro[i];
-        if (u) { const f = face(u.def.id, 48); h += '<div class="sc" data-u="' + u.id + '" data-tk="unit:' + u.id + '">' + (f ? '<img alt="" src="' + f + '">' : '<i style="background:' + u.def.color + '"></i>') + '<em><b></b><s></s></em></div>'; }
-        else h += '<div class="sc ' + (i < cap + hired ? 'none' : 'lock') + '"></div>';
+      let h = '', used = 0;
+      for (const u of ro) {
+        const f = face(u.def.id, 48), two = !u.temp && G.placesOf(u.def) > 1;
+        h += '<div class="sc" data-u="' + u.id + '" data-tk="unit:' + u.id + '">' + (f ? '<img alt="" src="' + f + '">' : '<i style="background:' + u.def.color + '"></i>') + '<em><b></b><s></s></em></div>';
+        if (two) h += '<div class="sc pair" data-u="' + u.id + '" data-pair="1" data-tk="unit:' + u.id + '">' + G.icon('person', 'cico') + '</div>';
+        used += two ? 2 : 1;
       }
+      const n = Math.max(BAL.MAX_CAP, used);
+      for (let i = used; i < n; i++) h += '<div class="sc ' + (i < cap + hired ? 'none' : 'lock') + '"></div>';
       this.el.roster.innerHTML = h;
       this.el.roster.parentNode.style.setProperty('--srows', Math.ceil(n / 3));
-      this.rosterEls = Array.prototype.slice.call(this.el.roster.children);
+      this.rosterEls = Array.prototype.slice.call(this.el.roster.querySelectorAll('.sc[data-u]:not([data-pair])'));
       this.rosterState = [];
     }
     const rui = this.R.ui;
@@ -229,7 +233,7 @@
   P.squadCount = function () {
     const g = this.g;
     let hired = 0; for (const u of g.run.roster) if (u.temp) hired++;
-    this.html('capv', G.icon('person', 'cico') + '<b>' + g.headcount() + '/' + g.cap + '</b>' + (hired ? ' <i>+' + hired + '</i>' : ''));
+    this.html('capv', G.icon('person', 'cico') + '<b>' + g.headcount() + '/' + Math.max(1, g.cap - (this.capHold || 0)) + '</b>' + (hired ? ' <i>+' + hired + '</i>' : ''));
   };
 
   // ================================================================ dispatches: a line over the field as it happens, the whole roll behind a button
@@ -298,7 +302,8 @@
   const FX_MAX = 26, FX_MIN = 16;
   const fxFit = function (n, w, h) {      // the largest tiles at which n fit in w x h, or as many as fit at the smallest
     let best = null;
-    for (let s = FX_MAX; s >= FX_MIN; s--) {
+    const top = Math.max(FX_MAX, Math.floor((w + 4) / 4) - 4);      // at their largest, four to a row (user, 2026-12-19: five at 26px before)
+    for (let s = top; s >= FX_MIN; s--) {
       const g = s > 20 ? 4 : 3, cap = Math.max(1, Math.floor((w + g) / (s + g))) * Math.max(1, Math.floor((h + g) / (s + g)));
       if (!best || cap > best.n) best = { s: s, g: g, n: cap };
       if (cap >= n) break;

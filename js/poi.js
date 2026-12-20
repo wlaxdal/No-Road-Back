@@ -116,7 +116,7 @@
     altar: { name: 'Altar of Pacts', icon: 'altar', desc: 'Suffer now. Be rewarded later.' },
     moneylender: { name: 'Moneylender', icon: 'coin', desc: 'Gold now, or gold later.' },
     event: { retired: true, name: 'Something on the Road', icon: 'question', desc: 'Who can say?' },
-    sanctuary: { name: 'Sanctuary', icon: 'star', desc: 'Peace, and the spoils of a fallen lord.' },
+    sanctuary: { name: 'Sanctuary', icon: 'star', desc: 'Peace, and a place for one more soldier.' },
   };
 
   P.poiWeights = function () {
@@ -172,19 +172,36 @@
   // set them out, 2026-12-18): Common and Uncommon, then a Rare among them, then Uncommon and Rare, Rare and Epic, a
   // Legendary among those, Epic and Legendary, Legendary alone, and from the eighth land (the second cycle) on, Legendary
   // and Ancient. Summons go by land too (CALL_TIERS).
-  G.HIRE_TIERS = [[1, 2], [1, 2, 3], [2, 3], [3, 4], [3, 4, 5], [4, 5], [5], [5, 6]];
-  P.hireTiers = function () { const T = G.HIRE_TIERS; return T[Math.max(0, Math.min(T.length - 1, this.run.biome || 0))]; };
-  // soldiers for hire, at the trading post and the campsite: of the land's rarities (run.biome: lords slain)
+  // The rarities of the soldiers for hire, by the road just marched (user, 2026-12-19: by the land before). Each row is
+  // the odds, in percent, of Common, Uncommon, Rare, Epic, Legendary and Ancient at the stop that ends that road: the
+  // first row the first road's (the first trading post), the last from the 41st road on. (The 26th's adds up to 95 as
+  // it was given: its odds are shared out in the same proportions.)
+  G.HIRE_ODDS = [[100], [90, 10], [80, 20], [70, 30], [60, 30, 10], [50, 35, 15], [40, 40, 20], [30, 45, 25], [20, 50, 30], [10, 55, 35],
+    [0, 60, 40], [0, 50, 50], [0, 40, 60], [0, 30, 70], [0, 20, 75, 5], [0, 10, 80, 10], [0, 0, 85, 15], [0, 0, 80, 20], [0, 0, 75, 25], [0, 0, 70, 30],
+    [0, 0, 65, 35], [0, 0, 60, 40], [0, 0, 55, 45], [0, 0, 50, 50], [0, 0, 45, 50, 5], [0, 0, 35, 50, 10], [0, 0, 30, 55, 15], [0, 0, 25, 55, 20], [0, 0, 20, 55, 25], [0, 0, 10, 60, 30],
+    [0, 0, 0, 60, 40], [0, 0, 0, 50, 50], [0, 0, 0, 40, 60], [0, 0, 0, 30, 70], [0, 0, 0, 20, 80], [0, 0, 0, 10, 85, 5], [0, 0, 0, 0, 90, 10], [0, 0, 0, 0, 80, 20], [0, 0, 0, 0, 70, 30], [0, 0, 0, 0, 60, 40],
+    [0, 0, 0, 0, 50, 50]];
+  P.hireOdds = function (legs) { const T = G.HIRE_ODDS, n = legs == null ? this.run.legsDone : legs; return T[Math.max(0, Math.min(T.length - 1, n - 1))]; };
+  // what a soldier for hire costs at a stop, on average, after that many roads (the purse on a lord's road goes by it)
+  P.hireAvg = function (legs) {
+    const od = this.hireOdds(legs); let sum = 0, w = 0;
+    od.forEach(function (p, i) { if (!p) return; const ids = G.RECRUITABLE.filter(id => G.UNITS[id].tier === i + 1); if (!ids.length) return; sum += p * ids.reduce((a, id) => a + G.UNITS[id].cost, 0) / ids.length; w += p; });
+    return w ? sum / w * BAL.MUSTER_COST * BAL.hireCost(legs == null ? this.run.legsDone : legs) : 60;
+  };
+  // how many squad places a soldier takes: two for one that stands across two posts (user, 2026-12-19)
+  G.placesOf = function (d) { return d && d.wide ? 2 : 1; };
+  P.roomFor = function (d) { return this.headcount() + G.placesOf(typeof d === 'string' ? G.UNITS[d] : d) <= this.cap; };
+  // soldiers for hire, at every stop but a lord's: of the road's rarities, and dearer with every road (BAL.hireCost)
   P.rollOffers = function (k) {
-    const rng = this.run.rng, tiers = this.hireTiers();
-    const out = [];
+    const rng = this.run.rng, od = this.hireOdds(), tiers = od.map((p, i) => i + 1).filter(t => od[t - 1] > 0 && G.RECRUITABLE.some(id => G.UNITS[id].tier === t));
+    const out = [], up = BAL.hireCost(this.run.legsDone);
     for (let i = 0; i < k; i++) {
-      const tier = rng.pick(tiers);
+      const tier = rng.weighted(tiers, t => od[t - 1]);
       let ids = G.RECRUITABLE.filter(id => G.UNITS[id].tier === tier && !out.some(o => o.unit === id));
       if (!ids.length) ids = G.RECRUITABLE.filter(id => G.UNITS[id].tier === tier);
       const id = rng.pick(ids);
       const level = 1;
-      const price = Math.round(G.UNITS[id].cost * rng.range(0.9, 1.1));
+      const price = Math.round(G.UNITS[id].cost * rng.range(0.9, 1.1) * up);
       out.push({ unit: id, level, price, sold: false });
     }
     return out;
@@ -202,7 +219,7 @@
     return out;
   };
   // soldiers on the roll (a sellsword hired for one stage does not take up a place)
-  P.headcount = function () { let c = 0; for (const u of this.run.roster) if (!u.temp) c++; return c; };
+  P.headcount = function () { let c = 0; for (const u of this.run.roster) if (!u.temp) c += G.placesOf(u.def); return c; };      // places taken: two for a soldier across two posts
   P.makeReward = function (title, text, options) { return { type: 'reward', title, text, options, taken: false }; };
   // Four stops sell relics (G.RELIC_SHOPS): the altar and the Holy Shrine lay out relics, the moneylender and the War
   // Shrine wagers (user, 2026-12-18: the shrines sold items before).
@@ -246,7 +263,7 @@
   P.callOffers = function (k, avoid) {        // avoid: the tokens just shown, not shown again while there are others
     const run = this.run, rng = run.rng, tiers = this.callTiers(), out = [];      // the land the column is in (run.biome: lords slain)
     for (let i = 0; i < k; i++) {
-      const tier = rng.pick(tiers);      // either of the land's two, even odds
+      const tier = i < tiers.length && k >= tiers.length ? tiers[i] : rng.pick(tiers);      // one of each of the land's rarities first (user, 2026-12-19), then either at even odds
       const all0 = G.SUMMONS.filter(id => G.UNITS[id].tier === tier && !out.some(o => o.id === id)), unseen = avoid ? all0.filter(id => avoid.indexOf(id) < 0) : all0;
       const all = unseen.length ? unseen : all0;
       const fresh = all.filter(id => !out.some(o => G.UNITS[o.id].sum === G.UNITS[id].sum));      // four different kinds, where it can
@@ -260,10 +277,9 @@
   // shows the same). A summons needs a free slot; the gold can always be taken. The purse holds what a soldier of the
   // cheapest rarity for hire in this land costs on average (45 in the first two lands, 99 in the third, 191 in the
   // fourth and fifth...). Tokens are never sold.
-  P.giftGold = function () {
-    const t = Math.min.apply(null, this.hireTiers()), ids = G.RECRUITABLE.filter(id => G.UNITS[id].tier === t);
-    return ids.length ? Math.round(ids.reduce((a, id) => a + G.UNITS[id].cost, 0) / ids.length * BAL.MUSTER_COST / 5) * 5 : 50;
-  };
+  // (Now what a soldier for hire costs on average on the road before the lord's, so it is more in every land: user,
+  // 2026-12-19. It was the same 45 in the first two lands, then half of this for a few hours.)
+  P.giftGold = function () { return Math.max(60, Math.round(this.hireAvg() / 5) * 5); };
   P.giftOffer = function () {
     const run = this.run; let gf = run.gift;
     if (!gf || gf.land !== run.biome) gf = run.gift = { land: run.biome, ids: this.callOffers(2).map(o => o.id), gold: this.giftGold(), done: false };
@@ -288,14 +304,14 @@
   // shelf (user, 2026-12-17). None once one has been bought from it, its shelf being shut
   P.relicPool = function (poi) { return poi ? G.RELIC_SHOPS[poi.relicFrom] || G.RELIC_SHOPS[poi.ev] || G.RELIC_SHOPS[poi.type] || null : null; };
   P.wagerShelf = function (poi) { return this.relicPool(poi) === G.INVEST_POOL; };      // wagers laid out, not relics
-  P.canRerollRelics = function (poi) {      // only while there is something else to show: more of its relics not carried than are laid out
+  P.canRerollRelics = function (poi) {      // never (user, 2026-12-19: only a shop's items can be sent away for others)
     const pool = this.relicPool(poi);
-    return !!pool && !!poi.relicShelf && !this.relicBought(poi) && pool.filter(id => !this.hasRelic(id)).length > poi.relicShelf.length;
+    return false && !!pool && !!poi.relicShelf && !this.relicBought(poi) && pool.filter(id => !this.hasRelic(id)).length > poi.relicShelf.length;
   };
   P.relicRerollCost = function (poi) { return this.rerollBase(poi.rrRelic || 0); };
   P.rerollRelics = function (poi) {
     const pool = this.relicPool(poi);
-    if (!pool || !poi.relicShelf) return 'sold';
+    if (!pool || !poi.relicShelf || !this.canRerollRelics(poi)) return 'sold';
     if (this.relicBought(poi)) return 'one';
     const c = this.relicRerollCost(poi);
     if (this.run.gold < c) return 'gold';
@@ -331,7 +347,7 @@
       case 'moneylender': return this.makeEventPoi('moneylender');
       case 'sanctuary': {
         for (const u of run.roster) { this.sim.mend(u, 0.35); if (u.affl.length) { u.affl.shift(); this.sim.recalc(u); } u.hp = u.maxHp; }
-        return { type, relics: this.randomRelic(null, 3), taken: false };      // (no soldier comes with it: user, 2026-12-18)
+        return { type };      // (no soldier comes with it: user, 2026-12-18; nor a relic: user, 2026-12-19. The squad place is the prize: arrive)
       }
       default: return this.makeEventPoi(this.pickEvent());
     }
@@ -341,7 +357,7 @@
   P.buyUnit = function (poi, i) {
     const o = poi.offers[i], run = this.run;
     if (!o || o.sold) return 'sold';
-    if (this.headcount() >= this.cap) return 'full';
+    if (!this.roomFor(o.unit)) return 'full';
     if (run.gold < o.price) return 'gold';
     run.gold -= o.price; o.sold = true;
     this.addRecruit(o.unit, 1, false, { paid: o.price });
@@ -356,6 +372,7 @@
   P.rerollBase = function (k) { return Math.round((5 + 5 * k) * (1 + 0.15 * this.run.legsDone)); };
   P.rerollCost = function (poi) { return this.rerollBase(poi.rerolls); };
   P.reroll = function (poi) {
+    if (poi) return 'sold';      // no fresh look at the soldiers for hire (user, 2026-12-19: only a shop's items)
     const c = this.rerollCost(poi);
     if (this.run.gold < c) return 'gold';
     this.run.gold -= c; poi.rerolls++; poi.offers = poi.n ? this.musterOffers() : this.rollOffers(5);
@@ -567,7 +584,7 @@
     return true;
   };
   P.takeRelic = function (poi, i) {
-    if (poi.taken) return false;
+    if (poi.taken || !poi.relics) return false;
     poi.taken = true; this.addRelic(poi.relics[i]);
     return true;
   };
@@ -575,7 +592,7 @@
     if (poi.taken) return false;
     const o = poi.options[i];
     if (!o) return false;
-    if (o.kind === 'unit' && this.headcount() >= this.cap) return 'full';
+    if (o.kind === 'unit' && !this.roomFor(o.id)) return 'full';
     poi.taken = true;
     if (o.kind === 'relic') this.addRelic(o.id);
     else if (o.kind === 'gold') this.addGold(o.amt);
@@ -651,12 +668,14 @@
     this.healUp();
     if (leg.isBoss) {
       run.bosses++; run.biome++; run.cycle = Math.floor(run.biome / G.BIOMES.length);
-      const was = run.cap;      // every lord slain: one more place in the squad, two for the fourth, fifth and sixth
+      const was = Math.min(BAL.MAX_CAP, run.cap);      // every lord slain: one more place in the squad, to twelve
       run.cap = Math.min(BAL.MAX_CAP, run.cap + (BAL.LORD_PLACE[run.bosses - 1] || 1));
-      if (run.cap > was) this.toast('+' + (run.cap - was) + ' squad place' + (run.cap - was > 1 ? 's' : ''), 'gold');
+      const more = run.cap - was;
+      if (more > 0) this.toast('+' + more + ' squad place' + (more > 1 ? 's' : ''), 'gold');
       const levy = run.relics.find(r => r.id === 'conq_levy');
       if (levy && (levy.k || 0) < 3) { levy.k = (levy.k || 0) + 1; this.refreshRelics(); this.toast('Conqueror\'s Levy: +8% attack speed', 'gold'); }
       this.panels.push(this.makePoi('sanctuary'));      // after a pact's prize, if one is due: nothing waits behind the sanctuary
+      if (more > 0) this.fire('place', more);      // the prize, seen coming: a soldier's mark that flies to the squad count (ui_stop.js placeFx)
       sim.emit({ t: 'sitefx', c: '#fff0a0', s: '\u271A', big: 1 });      // and its healing is seen: light over every soldier
       sim.recalcTeam();
     } else {

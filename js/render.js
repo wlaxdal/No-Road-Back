@@ -655,15 +655,15 @@
           if (u.range > 60 && !u.down) { ctx.strokeStyle = 'rgba(255,228,90,0.25)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 8]); ctx.beginPath(); ctx.arc(u.x, u.y, u.range + u.r, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
         }
         if (u.down) continue;
-        const player = u.team === 0;
-        G.Vfx.status(ctx, u, u.x, u.y - (u.h || 0) - (u.flying ? 18 : 0) - u.r - (d.boss ? 40 : player ? 20 : u.champ ? 28 : 17), this.time);   // just over the health bar, or over the name a lord or champion wears
-        if (d.boss) {                            // the lord of the land wears its health where everyone can see it
+        const player = u.team === 0, chief = !player && G.COLLECTORS && d.id === G.COLLECTORS.chief;      // the Chief Collector wears its name as a lord does (user, 2026-12-19), in the Moneylender's gold
+        G.Vfx.status(ctx, u, u.x, u.y - (u.h || 0) - (u.flying ? 18 : 0) - u.r - (d.boss || chief ? 40 : player ? 20 : u.champ ? 28 : 17), this.time);   // just over the health bar, or over the name a lord or champion wears
+        if (d.boss || chief) {                            // the lord of the land wears its health where everyone can see it
           const w = Math.max(104, Math.round(u.r * 1.8)), x = u.x - w / 2, y = u.y - (u.h || 0) - (u.flying ? 18 : 0) - u.r - 20;
           ctx.fillStyle = 'rgba(10,10,12,0.8)'; ctx.fillRect(x - 1, y - 1, w + 2, 9);
-          ctx.fillStyle = u.enraged ? '#ff7a30' : '#e0402e'; ctx.fillRect(x, y, w * Math.max(0, u.hp / u.maxHp), 7);
+          ctx.fillStyle = chief ? '#d9a530' : u.enraged ? '#ff7a30' : '#e0402e'; ctx.fillRect(x, y, w * Math.max(0, u.hp / u.maxHp), 7);
           ctx.font = '700 13px ' + SERIF; ctx.textAlign = 'center';
           ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.strokeText(d.name, u.x, y - 5);
-          ctx.fillStyle = '#ffb4a0'; ctx.fillText(d.name, u.x, y - 5);
+          ctx.fillStyle = chief ? '#ffdf8a' : '#ffb4a0'; ctx.fillText(d.name, u.x, y - 5);
           continue;
         }
         if (!player && u.hp >= u.maxHp && !u.champ) continue;

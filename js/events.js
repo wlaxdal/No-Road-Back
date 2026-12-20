@@ -201,8 +201,8 @@
     choices: function (g, poi) {
       const d = G.UNITS[poi.d.unit], now = Math.round(d.cost * 0.8), later = Math.round(d.cost * 1.4);
       return [
-        { label: 'Pay now', hint: '-' + now + ' gold (20% off). The ' + d.name + ' joins.', dis: g.run.gold < now ? 'Not enough gold' : space(g) < 1 ? 'No room in the squad' : null, go: function (g) { g.run.gold -= now; const u = g.addRecruit(d.id, 1, true); return u.name + ' the ' + d.name + ' signs on.'; } },
-        { label: 'Hire on credit', hint: 'Joins now. Owe ' + later + ' gold in 4 roads - or the collectors come.', dis: g.run.debt ? 'You already owe a debt' : space(g) < 1 ? 'No room in the squad' : null, go: function (g) { g.run.debt = { amt: later, due: N(g) + 4 }; const u = g.addRecruit(d.id, 1, true); return u.name + ' the ' + d.name + ' signs on. The captain\'s clerk writes your name in a ledger, slowly.'; } },
+        { label: 'Pay now', hint: '-' + now + ' gold (20% off). The ' + d.name + ' joins.', dis: g.run.gold < now ? 'Not enough gold' : space(g) < G.placesOf(d) ? 'No room in the squad' : null, go: function (g) { g.run.gold -= now; const u = g.addRecruit(d.id, 1, true); return u.name + ' the ' + d.name + ' signs on.'; } },
+        { label: 'Hire on credit', hint: 'Joins now. Owe ' + later + ' gold in 4 roads - or the collectors come.', dis: g.run.debt ? 'You already owe a debt' : space(g) < G.placesOf(d) ? 'No room in the squad' : null, go: function (g) { g.run.debt = { amt: later, due: N(g) + 4 }; const u = g.addRecruit(d.id, 1, true); return u.name + ' the ' + d.name + ' signs on. The captain\'s clerk writes your name in a ledger, slowly.'; } },
         leave('Decline'),
       ];
     },
@@ -275,7 +275,7 @@
     choices: function (g) {
       const f = g.run.fallen[g.run.fallen.length - 1], d = G.UNITS[f.type], price = Math.round(40 + (d.cost || 40) * 0.5);
       return [
-        { label: 'Pay the ferryman\'s price', hint: '-' + price + ' gold. ' + f.name + ' returns, badly scarred.', dis: g.run.gold < price ? 'Not enough gold' : space(g) < 1 ? 'No room in the squad' : null, go: function (g) {
+        { label: 'Pay the ferryman\'s price', hint: '-' + price + ' gold. ' + f.name + ' returns, badly scarred.', dis: g.run.gold < price ? 'Not enough gold' : space(g) < G.placesOf(d) ? 'No room in the squad' : null, go: function (g) {
           g.run.gold -= price; g.run.fallen.pop();
           g.addRecruit(f.type, 1, true, { name: f.name, scar: 0.4, forge: f.forge || 0 });
           return f.name + ' draws a long, shuddering breath, and takes their old place in the ranks.';

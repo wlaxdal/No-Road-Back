@@ -17,11 +17,13 @@
     RES_LATE: { frac: null, size: [3, 5], first: [2.5, 4.5], gap: [1.5, 3.5], next: 1 },
     SATCHEL: 12,            // cells in the backpack: each holds one kind of item
     STACK: Infinity,        // how many of one item fit in a cell: no limit, only the cells are counted
-    START_CAP: 8, MAX_CAP: 18, ITEM_COST: 0.07,
+    START_CAP: 8, MAX_CAP: 12, ITEM_COST: 0.07,      // squad places: eight to start, twelve at most (user, 2026-12-19: 18 at most before)
+    HIRE_COST: 0.03,        // a soldier for hire costs this much more with every road marched (hireCost)
     B0: 22, B1: 0.9, B2: 0.07, BG: 1.045, HPG: 1.02, DMGG: 1.012, G0: 60, G1: 11,
     budget: function (n) { return (BAL.B0 + BAL.B1 * n + BAL.B2 * n * n) * Math.pow(BAL.BG, n); },   // enemy threat budget of stage n (more bodies)
     hpMul: function (n) { return Math.pow(BAL.HPG, n); },                 // ...and every body gets a little tougher
     dmgMul: function (n) { return Math.pow(BAL.DMGG, n); },
+    hireCost: function (n) { return 1 + BAL.HIRE_COST * n; },             // ...and so do soldiers for hire (user, 2026-12-19): +3% a road on top of their rarity's price
     itemCost: function (n) { const late = 1 + BAL.ITEM_COST * n; return n >= 8 ? late : 0.6 + (1 + BAL.ITEM_COST * 8 - 0.6) * n / 8; },             // shop prices of items rise with every stage
     gold: function (n) { return BAL.G0 + BAL.G1 * n; },                   // expected gold dropped over stage n
     maxUnits: function (n) { return Math.min(130, 36 + n * 3); },         // body-count cap per leg (excess budget makes each enemy tougher)
@@ -32,8 +34,8 @@
     BOSS_HP: 2.1,          // ...skewed towards toughness, so the fight lasts
     BOSS_ESCORT: 0.1, BOSS_LEAD: [0.14, 0.18],
     CHAMP_COST: 2.1,
-    COLLECT_SHARE: 0.42,    // the collectors' strength, as a share of the road's (a champion's warband is 0.26)
-    LORD_PLACE: [1, 1, 1, 2, 2, 2],      // squad places gained for the first, second... lord slain, then one for each after: the only way the squad grows (see arrive)
+    COLLECT_SHARE: 0.6,     // the collectors' strength, as a share of the road's (a champion's warband is 0.26); 0.42 before (user, 2026-12-19: buffed)
+    LORD_PLACE: [1],      // squad places gained for every lord slain, up to MAX_CAP: the only way the squad grows (see arrive)
     START_VALUE: 160,                                    // worth of every starting company (soldiers + gold)
   };
 
@@ -57,7 +59,7 @@
     fire(ev, a, b) { const h = this.handlers[ev]; if (h) for (let i = 0; i < h.length; i++) h[i](a, b); }
     toast(text, kind) { this.fire('toast', text, kind || ''); }
     g(k) { return this.gsum[k] || 0; }
-    get cap() { return Math.min(BAL.MAX_CAP, this.run.cap); }      // eight to start, and one more for every lord slain
+    get cap() { return Math.min(BAL.MAX_CAP, this.run.cap); }      // eight to start, and one more for every lord slain, to twelve
     get biome() { return G.landAt(this.run.biome, this.run.lands, this.run.landLock); }
     get leagues() { return this.run.dist / CFG.LEAGUE; }
 
@@ -161,6 +163,7 @@
         units.sort((a, b) => G.UNITS[b].cost - G.UNITS[a].cost);
         out.push({ id: 'c' + k, name: 'Company ' + (k + 1), units, gold: BAL.START_VALUE - spent, value: BAL.START_VALUE, relic: null, kit: { sip: 1, bandage: 1 } });      // every company sets out with one draught and one roll of bandages
       }
+      out.sort((a, b) => a.gold - b.gold);      // laid out by the gold they come with, the least on the left (user, 2026-12-19)
       return out;
     }
     newRun(seed, wb) {
@@ -222,13 +225,10 @@
       if (i >= 0) ro.splice(i, 1);
       this.updateFrontRow();
     }
-    // a soldier sold at a stop fetches half of what it was hired for; one who came without pay (the first company, a lord's gift, a
-    // prize, or one hired before pay was kept), half of its kind's price. A sellsword, who leaves anyway, fetches nothing.
-    sellPrice(u) { return u.temp ? 0 : Math.round((u.paid > 0 ? u.paid : (u.def.cost || 20)) * 0.5); }
+    // a soldier can be sent away at a stop, for nothing (user, 2026-12-19: sold for half its price before)
+    sellPrice(u) { return 0; }
     dismiss(u) {
       if (this.run.roster.length <= 1) return false;
-      const p = this.sellPrice(u);
-      if (p > 0) { this.run.gold += p; this.run.goldEarned += p; }
       this.removeUnit(u);
       u.dead = true;
       const us = this.sim.units, i = us.indexOf(u);

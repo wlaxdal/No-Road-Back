@@ -168,7 +168,7 @@
   relic('quartermaster_keys', { name: 'Avenger\'s Dagger', kind: 'invest', desc: 'Nothing now. +3% damage to enemies that have struck down a soldier every road (to +60%).', grows: 1 });
   relic('recruiter_tankard', { name: 'Berserker\'s Horn', kind: 'invest', desc: 'Nothing now. +0.75% life steal on attacks below half health every road (to 15%).', grows: 1 });
   relic('chronicler_quill', { name: 'Chronicler\'s Quill', kind: 'invest', desc: 'Nothing now. +1% attack damage for every champion or lord slain while carried (to +25%).', grows: 1 });
-  relic('long_road_banner', { name: 'Banner of the Long Road', kind: 'invest', desc: 'Nothing now. +1% attack damage and max health every road (to +20%).', grows: 1 });
+  relic('long_road_banner', { name: 'Banner of the Long Road', kind: 'invest', desc: '-6% attack damage and max health now. +1.5% every road (to +20%).', grows: 1 });      // (nothing lost at first before: user, 2026-12-19)
   // pacts (from the Altar of Pacts): a burden for some legs, then a permanent boon
   relic('pact_iron', { name: 'Pact of Iron', kind: 'pact', desc: 'Burden (4 roads): -15% attack damage. Then: +14% attack damage, permanent.', timer: 4 });
   relic('pact_flesh', { name: 'Pact of Flesh', kind: 'pact', desc: 'Burden (4 roads): -15% max health. Then: +17% max health, permanent.', timer: 4 });
@@ -212,7 +212,7 @@
     usurer_abacus: ['g', 'ambush', 0, 0.02, 0.40, null, '% damage to enemies attacking another soldier'],
     quartermaster_keys: ['g', 'wanted', 0, 0.03, 0.60, null, '% damage to enemies that struck down a soldier'],
     recruiter_tankard: ['g', 'bloodlust', 0, 0.0075, 0.15, null, '% life steal below half health'],
-    long_road_banner: ['mod', 'dmg+hp', 0, 0.01, 0.20, null, '% attack damage and max health'],
+    long_road_banner: ['mod', 'dmg+hp', -0.06, 0.015, 0.20, null, '% attack damage and max health'],
   };
   const growLive = function (gr, c, sg) {
     const v = Math.min(gr[4], gr[2] + gr[3] * c), st = {};

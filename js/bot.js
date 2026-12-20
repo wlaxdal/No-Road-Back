@@ -171,7 +171,7 @@
           break;
         }
         case 'sanctuary': {
-          g.takeRelic(p, Math.floor(run.rng.next() * p.relics.length));
+          if (p.relics) g.takeRelic(p, Math.floor(run.rng.next() * p.relics.length));
           break;
         }
         case 'recruit': this.recruit(p); break;
@@ -207,7 +207,7 @@
       let guard = 0;
       while (guard++ < 12) {
         const ro = run.roster.filter(u => !u.temp);
-        if (ro.length >= g.cap) {
+        if (g.headcount() >= g.cap) {
           // full: replace the weakest with a better offer
           if (this.skill >= 1) {
             let wk = ro[0];
@@ -225,7 +225,7 @@
         const ff = front / Math.max(1, ro.length);
         let bi = -1, bs = -1;
         p.offers.forEach((o, i) => {
-          if (o.sold || o.price > run.gold) return;
+          if (o.sold || o.skip || o.price > run.gold) return;
           const d = G.UNITS[o.unit];
           let s = d.cost * (1 + 0.35 * (o.level - 1)) / Math.sqrt(o.price);
           if (this.skill >= 1) {
@@ -237,10 +237,9 @@
           if (s > bs) { bs = s; bi = i; }
         });
         if (bi < 0) {
-          if (this.skill >= 1 && run.gold > 110 + 40 * p.rerolls && p.rerolls < (this.skill >= 2 ? 4 : 2)) { g.reroll(p); continue; }
           break;
         }
-        g.buyUnit(p, bi);
+        if (g.buyUnit(p, bi) !== true) p.offers[bi].skip = 1;      // (no room for one that takes two places)
       }
     }
     merchant(p) {

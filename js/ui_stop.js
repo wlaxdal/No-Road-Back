@@ -258,6 +258,42 @@
       an.onfinish = fin; setTimeout(fin, wait + T + 150);       // (and in time even where the page is not being drawn)
     });
   };
+  // A squad place won from a lord (user, 2026-12-19, in place of the relic that was offered): a soldier's mark comes up
+  // large over the field in time with the sanctuary's three bells (audio.js s_sanctuary: 0s, 0.4s, 0.8s): its body on
+  // the first, its head on the second, and on the third it flies to the squad count, which only then shows the new place.
+  P.placeFx = function (n) {
+    const self = this, cv = this.el.cv, b = cv && cv.getBoundingClientRect();
+    const land = function () {
+      self.capHold = 0; self.rosterSig = null;
+      if (!self.g.run) return;
+      self.renderRoster(); self.squadCount();
+      const el = document.getElementById('capv');
+      if (el) { el.classList.add('got'); setTimeout(function () { el.classList.remove('got'); }, 460); }
+    };
+    if (this.auto || !document.body.animate || !b || !b.width || (root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches)) { land(); return; }
+    this.capHold = n; this.rosterSig = null;
+    const S = Math.round(Math.max(110, Math.min(170, b.width * 0.17))), x = b.left + b.width / 2 - S / 2, y = b.top + b.height * 0.42 - S / 2;
+    const box = document.createElement('div');
+    box.className = 'placeshow';
+    box.style.left = x + 'px'; box.style.top = y + 'px'; box.style.width = box.style.height = S + 'px';
+    box.innerHTML = '<i class="psr"></i><svg viewBox="0 0 24 24"><defs><linearGradient id="plg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c8"/><stop offset=".5" stop-color="#e9c56e"/><stop offset="1" stop-color="#a87a2c"/></linearGradient></defs>' +
+      '<path class="pb" d="M3.5 22c0-5.6 3.6-9.1 8.5-9.1s8.5 3.5 8.5 9.1z"/><circle class="ph" cx="12" cy="7.3" r="4.3"/></svg>' + (n > 1 ? '<b>+' + n + '</b>' : '');
+    document.body.appendChild(box);
+    const t = (document.getElementById('capv') || this.purseEl()).getBoundingClientRect();
+    const dx = t.left + Math.min(t.width / 2, 12) - (x + S / 2), dy = t.top + t.height / 2 - (y + S / 2), s = Math.max(0.1, 20 / S);
+    const pop = [{ transform: 'scale(.2)', opacity: 0, filter: 'brightness(3)' }, { transform: 'scale(1.18)', opacity: 1, filter: 'brightness(1.7)', offset: 0.45 }, { transform: 'scale(1)', opacity: 1, filter: 'brightness(1)' }];
+    const o = { duration: 300, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' };
+    box.querySelector('.pb').animate(pop, o);                                        // the first bell: the body
+    box.querySelector('.ph').animate(pop, Object.assign({ delay: 400 }, o));           // the second: the head
+    box.firstChild.animate([{ opacity: 0 }, { opacity: 1, offset: 0.25 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }], { duration: 1300, fill: 'both' });
+    const an = box.animate([                                                         // the third: away to the squad count
+      { transform: 'translate(0,0) scale(1)', opacity: 1, filter: 'brightness(1.8)', easing: 'cubic-bezier(.4,0,.6,1)' },
+      { transform: 'translate(' + dx * 0.45 + 'px,' + (dy * 0.45 - 60) + 'px) scale(' + (1 + s) / 2 + ')', opacity: 1, filter: 'brightness(1.1)', offset: 0.5, easing: 'cubic-bezier(.3,0,.6,1)' },
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')', opacity: 1, filter: 'brightness(1)' }], { duration: 650, delay: 800, fill: 'forwards' });
+    let done = false;
+    const fin = function () { if (done) return; done = true; box.remove(); land(); };
+    an.onfinish = fin; setTimeout(fin, 1700);      // (and in time even where the page is not being drawn)
+  };
   // and gold that a debt takes away: out of the purse and gone
   P.debtFx = function () {
     const purse = this.purseEl(), r = purse.getBoundingClientRect();
@@ -580,7 +616,7 @@
           go: 'buy', cost: rp, why: shut || can ? '' : 'Not enough gold.', shut: shut, act: buyRelic(i), dim: shut || !can,
         });
       });
-      if (p.relicShelf && g.canRerollRelics(p)) {      // a fresh look, as at any shop (none once one is bought)
+      if (p.relicShelf && g.canRerollRelics(p)) {      // (never now: only a shop's items can be sent away for others. User, 2026-12-19)
         const rc = g.relicRerollCost(p);
         relicRe = '<button class="fb reroll shop' + (run.gold >= rc ? '' : ' dim') + '" data-a="rerollrelic" title="' + (g.wagerShelf(p) ? 'New wagers' : 'New relics') + '"><em>' + G.icon('reroll') + '</em>' + price(rc, run.gold >= rc) + '</button>';
       }
@@ -667,7 +703,7 @@
         });
         if (!p.options.length || p.options.some(function (o) { return o.kind !== 'relic'; })) pills += '<button class="fb pill" data-a="go">Take nothing</button>';      // a pact's prize of relics is taken, not passed up
       } else if (p.type === 'sanctuary') {
-        if (!p.taken) {
+        if (!p.taken && p.relics) {      // (only a save from when a lord left a relic: now the squad place is the prize, see placeFx)
           okind = 'sanct';
           p.relics.forEach(function (id, i) {
             const r = G.RELICS[id];
@@ -727,19 +763,17 @@
     // ---- whoever waits to be hired
     let muster = '';
     if (m) {
-      const full = g.headcount() >= g.cap;
       let row = '';
       m.offers.forEach(function (o, i) {
         if (o.sold) { row += '<div class="fb ware sold"></div>'; return; }
-        const d = G.UNITS[o.unit], tc = TC(d.tier), can = run.gold >= o.price && !full, pf = face(o.unit, 92) || standing(o.unit);
+        const d = G.UNITS[o.unit], tc = TC(d.tier), full = !g.roomFor(d), can = run.gold >= o.price && !full, pf = face(o.unit, 92) || standing(o.unit);
         row += fb('u' + i, 'ware unit', tile(H.tagged('<img class="iic" alt="" style="width:46px;height:46px;--tc:' + tc + '" src="' + pf + '">', d), price(o.price, can)), {
-          pop: '<h4>' + d.name + '</h4><div class="k" style="color:' + tc + '">' + G.ROLE_NAMES[d.role] + '</div><div class="s">' + defStats(d, o.level) + '</div>' + H.abilTags(d) + '<p>' + (d.adesc || d.desc) + '</p>' + H.reachLine(d),
-          go: 'hire', cost: o.price, why: full ? 'Squad full.' : run.gold < o.price ? 'Not enough gold.' : '', dim: !can,
+          pop: '<h4>' + d.name + '</h4><div class="k" style="color:' + tc + '">' + G.ROLE_NAMES[d.role] + '</div><div class="s">' + defStats(d, o.level) + '</div>' + H.abilTags(d) + '<p>' + (d.adesc || d.desc) + '</p>' + H.reachLine(d) + (G.placesOf(d) > 1 ? '<div class="trl"><b>Large</b>: takes 2 squad places</div>' : ''),
+          go: 'hire', cost: o.price, why: full ? (G.placesOf(d) > 1 && g.headcount() < g.cap ? 'Needs 2 squad places.' : 'Squad full.') : run.gold < o.price ? 'Not enough gold.' : '', dim: !can,
           act: function (el) { const r = el ? el.getBoundingClientRect() : null; if (self.did(g.buyUnit(m, i), 'ui_recruit')) { self.flyHire(r, pf); self.payFx(r, o.price); } },
         });
       });
-      const rc = g.rerollCost(m);
-      muster = '<div class="swares hire">' + row + '</div><button class="fb reroll shop' + (run.gold >= rc ? '' : ' dim') + '" data-a="reroll" title="New recruits"><em>' + G.icon('reroll') + '</em>' + price(rc, run.gold >= rc) + '</button>';
+      muster = '<div class="swares hire">' + row + '</div>';      // (no fresh look at them: user, 2026-12-19)
     }
 
     // ---- the roads onward

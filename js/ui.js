@@ -330,10 +330,10 @@
         if (!(e.target.closest && e.target.closest('button'))) return;
         if (self.sac) { self.sacEnd(); if (self.g.state === 'poi') self.stopView(); }
       });
-      const sell = function (e) {      // a soldier's Sell
-        const b = e.target.closest ? e.target.closest('[data-sell]') : null; if (!b) return;
+      const sell = function (e) {      // a soldier's Dismiss, or a summons token's
+        const b = e.target.closest ? e.target.closest('[data-sell],[data-sellc]') : null; if (!b) return;
         e.stopPropagation();
-        self.sellClick(+b.dataset.sell, b);
+        if (b.dataset.sellc != null) self.callDismiss(+b.dataset.sellc); else self.sellClick(+b.dataset.sell, b);
       };
       this.el.info.addEventListener('click', sell); this.el.tip.addEventListener('click', sell);
       this.el.roster.addEventListener('click', function (e) {
@@ -368,6 +368,7 @@
       g.on('poi', function () { self.onPoi(); });
       g.on('payout', function (o) { self.payoutFx(o); });
       g.on('pactdone', function (r) { self.pactFx(r); });
+      g.on('place', function (n) { self.placeFx(n); });
       g.on('debt', function () { self.debtFx(); });
       g.on('unpaid', function () { A.play('st_debt', 0, { at: 0.4 }); });
       // the collectors come on as a lord does, for a moment, with no name across the field
@@ -527,25 +528,40 @@
     clickField(u) {
       if (u && u !== this.sel) { A.play('ui_pick', 0); this.select(u); } else this.select(null);
     }
-    // At a stop one of your own soldiers can be sold from its card (the selected one's, or under a finger the pinned one):
-    // a click asks, a second click sells. Never the last soldier, nor a sellsword, who leaves at the next stop anyway.
+    // At a stop one of your own soldiers can be dismissed from its card (the selected one's, or under a finger the pinned one),
+    // for no gold (user, 2026-12-19: sold before): a click asks, a second click sends it away. Never the last soldier, nor a
+    // sellsword, who leaves at the next stop anyway.
     sellHtml(u) {
       const g = this.g;
       if (!u || g.state !== 'poi' || this.auto || this.modalOpen || u.team !== 0 || u.summon || u.temp || g.run.roster.indexOf(u) < 0 || g.headcount() <= 1) return '';
       const ask = this.sellAsk === u.id;
-      return '<button class="btn small sellb' + (ask ? ' danger' : '') + '" data-sell="' + u.id + '" title="' + (ask ? 'Click again to sell' : 'Sell this soldier') + '">' + (ask ? 'Sure?' : 'Sell') + coin(g.sellPrice(u)) + '</button>';
+      return '<button class="btn small sellb' + (ask ? ' danger' : '') + '" data-sell="' + u.id + '" title="' + (ask ? 'Click again to dismiss' : 'Dismiss this soldier') + '">' + (ask ? 'Sure?' : 'Dismiss') + '</button>';
     }
-    // the card of a picked token, as its card shows anywhere (tokens are never sold: user, 2026-12-18)
-    callCard(i) { const id = (this.g.run.calls || [])[i], d = id && G.UNITS[id]; return d ? callTip(d, '') + CALL_USE : ''; }
+    // the card of a picked token, as its card shows anywhere, with its Dismiss (for no gold: user, 2026-12-19): a click
+    // asks, a second throws the token away. Not while a battle is on, when it could be called up instead
+    callCard(i) {
+      const g = this.g, id = (g.run.calls || [])[i], d = id && G.UNITS[id];
+      if (!d) return '';
+      const ask = this.sellAsk === 'c' + i, can = !this.auto && !this.modalOpen && !(g.state === 'march' && g.sim.combat);
+      return callTip(d, can ? '<button class="btn small sellb' + (ask ? ' danger' : '') + '" data-sellc="' + i + '" title="' + (ask ? 'Click again to dismiss' : 'Dismiss this summons') + '">' + (ask ? 'Sure?' : 'Dismiss') + '</button>' : '') + CALL_USE;
+    }
+    callDismiss(i) {
+      const g = this.g, calls = g.run.calls || [];
+      if (!calls[i] || (g.state === 'march' && g.sim.combat)) return;
+      if (this.sellAsk !== 'c' + i) { this.sellAsk = 'c' + i; A.play('ui_pick', 0); this.selH = null; this.renderSel(); if (this.pinKey) this.showTip(this.pinKey); return; }
+      this.sellAsk = null;
+      calls.splice(i, 1); if (g.run.callPaid) g.run.callPaid.splice(i, 1);
+      A.play('ui_pick', 0);
+      this.callSel = null; this.callSig = null; this.selH = null; this.renderCalls(); this.renderSel(); this.showTip(null);
+      g.save(); if (g.state === 'poi') this.refreshOverlay();
+    }
     sellClick(id, el) {
       const g = this.g, u = this.findUnit(id);
       if (!u || !this.sellHtml(u)) return;
       if (this.sellAsk !== id) { this.sellAsk = id; A.play('ui_pick', 0); this.renderSel(); if (this.pinKey) this.showTip(this.pinKey); return; }
       this.sellAsk = null;
-      const rc = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null, got = g.sellPrice(u);      // taken before the card goes
       if (!g.dismiss(u)) return;
-      A.play('coin', 0);
-      if (rc && got > 0 && this.coinFly) this.coinFly(rc, this.purseEl(), this.coinsFor(got));      // the price, out of the button and into the purse
+      A.play('ui_pick', 0);
       this.select(null); this.showTip(null);
       g.save(); this.refreshOverlay();
     }
@@ -633,7 +649,7 @@
       if (kind === 'call') {        // the token in a summons slot, on its card in everything in effect (the slots themselves have no tooltip)
         const cid = g.run.calls && g.run.calls[+id], d = cid && G.UNITS[cid];
         if (!d) return '';
-        return callTip(d, '') + CALL_USE;
+        return pinned ? this.callCard(+id) : callTip(d, '') + CALL_USE;
       }
       if (kind === 'meter') {
         const f = id.charAt(0) === 'f' ? (g.run.fallen || [])[+id.slice(1)] : null;
