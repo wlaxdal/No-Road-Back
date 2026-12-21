@@ -197,7 +197,7 @@
     shape: 'staff', color: '#a06cf0', proj: { kind: 'arcane', speed: 540 }, abil: { id: 'meteor', cd: 10, dmg: 90, aoe: 110, delay: 1.2, range: 340, burn: [6, 3] },
     desc: 'Calls down the sky itself.', adesc: 'Meteor: after a short delay, obliterates a wide area.' });
   def('golem', { name: 'War Golem', tier: 4, cost: 450, role: 'tank', hp: 620, dmg: 34, cd: 1.8, speed: 44, armor: 50, r: 22, mass: 8,
-    shape: 'golem', color: '#8f9aa0', cleave: 46, onHit: { knock: 200 }, noHeal: true, immune: ['stun', 'fear', 'poison', 'charm', 'root', 'knock'], scarRate: 0.5, tags: ['construct', 'large'],
+    shape: 'golem', color: '#8f9aa0', cleave: 46, onHit: { knock: 200 }, noHeal: true, immune: ['stun', 'fear', 'poison', 'root', 'knock'], scarRate: 0.5, tags: ['construct', 'large'],
     desc: 'A walking siege tower of stone and iron.', adesc: 'Sweeping blows hurl enemies back. Immune to control. Cannot be healed in battle, but scars half as fast.' });
   def('bloodknight', { name: 'Blood Knight', tier: 4, cost: 260, role: 'melee', hp: 285, dmg: 30, cd: 1.0, speed: 66, armor: 25, r: 11.5, mass: 1.8,
     shape: 'sword', color: '#a81f2f', lifesteal: 0.25, abil: { id: 'bloodrage', cd: 12, cost: 0.1, dur: 5, haste: 1.5, might: 1.4 },
@@ -223,7 +223,7 @@
 
   // ---------------- Tier 5: Legendary ----------------
   def('dragon', { name: 'Dragon', tier: 5, cost: 900, role: 'melee', hp: 920, dmg: 50, cd: 1.4, speed: 92, armor: 35, r: 28, mass: 10, flying: true,
-    shape: 'dragon', color: '#d8402a', cleave: 50, immune: ['fear', 'charm', 'knock'], tags: ['large', 'beast'], abil: { id: 'breath', cd: 7, dmg: 70, len: 210, arc: 0.6, burn: [10, 4] },
+    shape: 'dragon', color: '#d8402a', cleave: 50, immune: ['fear', 'knock'], tags: ['large', 'beast'], abil: { id: 'breath', cd: 7, dmg: 70, len: 210, arc: 0.6, burn: [10, 4] },
     desc: 'A living catastrophe.', adesc: 'Flying. Fire Breath: incinerates everything in a wide cone.' });
   def('seraph', { name: 'Seraph', tier: 5, cost: 560, role: 'support', hp: 430, dmg: 15, cd: 1.2, range: 240, speed: 80, armor: 20, r: 13, mass: 2, flying: true, dtype: 'magic',
     shape: 'wing', color: '#fffbe0', proj: { kind: 'holy', speed: 620 }, vsTag: { undead: 1.4, demon: 1.4 }, abil: { id: 'divine', cd: 13, heal: 0.2, dmg: 60, r: 230 },
@@ -238,11 +238,11 @@
     shape: 'wing', color: '#ff9a2a', proj: { kind: 'fire', speed: 540 }, onHit: { burn: [8, 3] }, rebirth: { r: 130, dmg: 90 }, immune: ['burn'], tags: ['beast'], abil: { id: 'firerain', cd: 8, aoe: 90, dmg: 44, burn: [9, 3], range: 270, delay: 0.6 },
     desc: 'Dies in flame. Rises in flame.', adesc: 'Flying. Rebirth: once per battle, explodes on death and returns to life. Rains fire on clustered enemies.' });
 
-  def('wyrm', { tier: 5, name: 'Elder Wyrm', cost: 870, role: 'melee', hp: 1000, dmg: 46, cd: 1.5, speed: 70, armor: 40, r: 28, mass: 12, wide: true, shape: 'dragon', color: '#5a9a3a', cleave: 50, onHit: { poison: [10, 4] }, immune: ['fear', 'charm', 'knock', 'poison'], tags: ['large', 'beast'], abil: { id: 'breath', cd: 7, dmg: 60, len: 200, arc: 0.6, poison: [12, 5] },
+  def('wyrm', { tier: 5, name: 'Elder Wyrm', cost: 870, role: 'melee', hp: 1000, dmg: 46, cd: 1.5, speed: 70, armor: 40, r: 28, mass: 12, wide: true, shape: 'dragon', color: '#5a9a3a', cleave: 50, onHit: { poison: [10, 4] }, immune: ['fear', 'knock', 'poison'], tags: ['large', 'beast'], abil: { id: 'breath', cd: 7, dmg: 60, len: 200, arc: 0.6, poison: [12, 5] },
     desc: 'Wingless, older than the road, and venomous from end to end.', adesc: 'Venom Breath: a cone of poison. Its bite poisons too.' });
   def('titan', { tier: 5, name: 'Titan', cost: 840, role: 'melee', hp: 1150, dmg: 62, cd: 1.8, speed: 52, armor: 35, r: 28, mass: 13, wide: true, shape: 'giant', color: '#c8b890', cleave: 56, immune: ['knock', 'fear'], tags: ['large'], abil: { id: 'slam', cd: 8, r: 110, mul: 1.2, stun: 1.2, knock: 300 },
     desc: 'The last of the builders of the old walls.', adesc: 'Earthshaker: a blow that stuns and scatters everything around it.' });
-  def('brasscolossus', { tier: 5, name: 'Brass Colossus', cost: 840, role: 'tank', hp: 1350, dmg: 36, cd: 1.9, speed: 40, armor: 70, r: 28, mass: 14, wide: true, shape: 'golem', color: '#c8a040', cleave: 44, thorns: 0.25, scarRate: 0.5, aura: { r: 150, armor: 12 }, immune: ['stun', 'fear', 'poison', 'charm', 'root', 'knock'], tags: ['construct', 'large'], abil: { id: 'shieldwall', cd: 12, dur: 5, r: 150, taunt: 4 },
+  def('brasscolossus', { tier: 5, name: 'Brass Colossus', cost: 840, role: 'tank', hp: 1350, dmg: 36, cd: 1.9, speed: 40, armor: 70, r: 28, mass: 14, wide: true, shape: 'golem', color: '#c8a040', cleave: 44, thorns: 0.25, scarRate: 0.5, aura: { r: 150, armor: 12 }, immune: ['stun', 'fear', 'poison', 'root', 'knock'], tags: ['construct', 'large'], abil: { id: 'shieldwall', cd: 12, dur: 5, r: 150, taunt: 4 },
     desc: 'Cast in one pour for a king nobody remembers.', adesc: 'Allies nearby gain +12 armor. Returns 25% of melee damage. Taunts nearby enemies.' });
   def('roc', { tier: 5, name: 'Roc', cost: 855, role: 'cav', hp: 760, dmg: 44, cd: 1.3, speed: 124, armor: 15, r: 26, mass: 8, wide: true, flying: true, shape: 'wing', color: '#a87a4a', prefer: 'back', tags: ['beast', 'large'], abil: { id: 'dive', cd: 7, mul: 2.2, aoe: 100, stun: 1.0, range: 460, knock: 280 },
     desc: 'Carries off oxen. Carries off the men who own them.', adesc: 'Flying. Stoop: falls on the enemy rear, stunning and scattering a wide area.' });
@@ -275,7 +275,7 @@
   def('spiderqueen', { tier: 6, name: 'Spider Queen', cost: 1800, role: 'tank', hp: 2600, dmg: 60, cd: 1.4, speed: 62, armor: 45, r: 30, mass: 14, wide: true, shape: 'beast', color: '#3a2a3a', cleave: 50, onHit: { poison: [16, 5] }, immune: ['poison', 'knock', 'root'], tags: ['large', 'beast'],
     abils: [{ id: 'webshot', cd: 7, aoe: 90, slow: [0.55, 4.5], root: 2, range: 420, n: 3, text: 'Spits 3 webs: enemies caught are held fast for 2s and slowed 55% for 4.5s.' }, { id: 'nova', cd: 6, r: 140, dmg: 120, dtype: 'phys', poison: [18, 5], name: 'Venom Burst', text: 'Sprays venom on every enemy around her: {dmg} damage{dots}.' }],
     desc: 'Older than the roads. Every spider in every cellar is a rumour of her.', adesc: 'Her bite poisons. Web Shot: three webs that hold enemies fast. Venom Burst: sprays every enemy around her with poison.' });
-  def('watcher', { tier: 6, name: 'The Unblinking', cost: 1950, role: 'caster', hp: 1500, dmg: 60, cd: 1.2, range: 300, speed: 60, armor: 30, r: 30, mass: 12, wide: true, flying: true, dtype: 'magic', shape: 'staff', color: '#3a5a8a', proj: { kind: 'arcane', speed: 600 }, immune: ['fear', 'charm', 'knock'], tags: ['large'],
+  def('watcher', { tier: 6, name: 'The Unblinking', cost: 1950, role: 'caster', hp: 1500, dmg: 60, cd: 1.2, range: 300, speed: 60, armor: 30, r: 30, mass: 12, wide: true, flying: true, dtype: 'magic', shape: 'staff', color: '#3a5a8a', proj: { kind: 'arcane', speed: 600 }, immune: ['fear', 'knock'], tags: ['large'],
     abils: [{ id: 'beam', cd: 7, dmg: 260, len: 560, width: 56, delay: 1.0, name: 'Annihilating Gaze' }, { id: 'scream', cd: 10, r: 170, fear: 2.5, silence: 4, name: 'Dread Stare', text: 'Terrifies the enemies around it for 2.5s and silences them for 4s.' }],
     desc: 'It was looking at you before you were born.', adesc: 'Flying. Annihilating Gaze: after a moment, burns everything along a line. Dread Stare: terrifies and silences the enemies around it.' });
   def('primordial', { tier: 6, name: 'Cinder Primordial', cost: 1875, role: 'melee', hp: 2300, dmg: 95, cd: 1.4, speed: 70, armor: 40, r: 30, mass: 15, wide: true, dtype: 'magic', shape: 'beast', color: '#ff7a2a', cleave: 60, onHit: { burn: [16, 4] }, enrage: { at: 0.5, as: 1.5 }, immune: ['burn', 'knock', 'fear'], tags: ['large', 'elemental'],
@@ -290,7 +290,7 @@
   def('winterqueen', { tier: 6, name: 'Rime Empress', cost: 1200, role: 'caster', hp: 700, dmg: 46, cd: 1.1, range: 290, speed: 70, armor: 15, r: 12, mass: 1.2, flying: true, dtype: 'magic', shape: 'staff', color: '#a8d8f0', proj: { kind: 'ice', speed: 520 }, onHit: { slow: [0.4, 2] }, immune: ['fear'],
     abils: [{ id: 'frost', cd: 6, dmg: 110, aoe: 140, slow: [0.7, 4], range: 320, name: 'Blizzard', text: 'A storm of ice on a wide area: {dmg} damage, and everything in it is slowed 70% for 4s.' }, { id: 'prison', cd: 10, n: 4, dur: 3.5, name: 'Ice Tomb', text: 'Freezes 4 enemies solid: held fast for 3.5s, and silenced.' }],
     desc: 'She did not conquer the north. It simply stopped moving when she arrived.', adesc: 'Flying. Her bolts slow. Blizzard: a wide storm that slows by 70%. Ice Tomb: freezes 4 enemies in place.' });
-  def('siren', { tier: 6, name: 'Siren', cost: 1200, role: 'support', hp: 650, dmg: 34, cd: 1.2, range: 280, speed: 60, armor: 10, r: 10.5, mass: 1, dtype: 'magic', shape: 'holy', color: '#5ad0c0', proj: { kind: 'arcane', speed: 540 }, immune: ['charm', 'fear'],
+  def('siren', { tier: 6, name: 'Siren', cost: 1200, role: 'support', hp: 650, dmg: 34, cd: 1.2, range: 280, speed: 60, armor: 10, r: 10.5, mass: 1, dtype: 'magic', shape: 'holy', color: '#5ad0c0', proj: { kind: 'arcane', speed: 540 }, immune: ['fear'],
     abils: [{ id: 'drown', cd: 7, dmg: 90, dur: 3, range: 320, name: 'Drowning Song' }, { id: 'warsong', cd: 10, r: 200, haste: 1.4, might: 1.25, dur: 5, name: 'Siren Song' }],
     desc: 'Sailors drowned to hear her. Soldiers are easier.', adesc: 'Drowning Song: the most dangerous enemy in reach is dragged under, hurt and stunned for 3s. Siren Song: nearby allies attack 40% faster and hit 25% harder.' });
   def('palerider', { tier: 6, name: 'Pale Rider', cost: 1250, role: 'cav', hp: 1400, dmg: 80, cd: 1.1, speed: 112, armor: 50, r: 15, mass: 6, lifesteal: 0.15, shape: 'lance', color: '#e8e8dc', immune: ['knock', 'fear'], tags: ['cav'],
@@ -644,7 +644,7 @@
   summon('quetzal', { name: 'Quetzal', tier: 6, sum: 'marksman', cd: 1.2, range: 310, r: 19, flying: true, color: '#2ab87a', proj: { kind: 'holy', speed: 680 },
     abil: { id: 'beam', cd: 8, dmg: D(6, 4), len: 560, width: 54, delay: 0.9, kind: 'sun', name: 'Sunbeam', text: 'After 0.9s, a beam of sunlight strikes everything along a line for {dmg} damage.' },
     desc: 'The feathered serpent, who taught the sun its road.', adesc: 'Sunbeam: after 0.9s, a beam of sunlight strikes everything along a line for {dmg} damage.' });
-  summon('dreameater', { name: 'Dream Eater', tier: 6, sum: 'caster', cd: 1.4, range: 270, r: 17, color: '#3a3a7a', proj: { kind: 'shadow', speed: 500 }, immune: ['fear', 'charm'],
+  summon('dreameater', { name: 'Dream Eater', tier: 6, sum: 'caster', cd: 1.4, range: 270, r: 17, color: '#3a3a7a', proj: { kind: 'shadow', speed: 500 }, immune: ['fear'],
     abils: [{ id: 'enfeeble', cd: 8, range: 300, aoe: 90, weak: 0.3, dur: 5, name: 'Devour Dreams' }, { id: 'vortex', cd: 11, dmg: D(6, 3), r: 120, pull: 320, delay: 0.9, range: 300, name: 'Inhale', text: 'After a short warning, enemies in a wide area are pulled together for {dmg} damage.' }],
     desc: 'It eats nightmares. It is not particular whose.', adesc: 'Devour Dreams: enemies in an area deal 30% less damage for 5s. Inhale: enemies in a wide area are pulled together for {dmg} damage.' });
   summon('atlasgolem', { name: 'Atlas Golem', tier: 6, sum: 'guardian', r: 25, speed: 44, color: '#a88a5a', immune: ['knock', 'stun', 'fear', 'poison'], cleave: 40,

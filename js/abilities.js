@@ -11,7 +11,7 @@
   function dist(a, b) { const dx = b.x - a.x, dy = b.y - a.y; return Math.sqrt(dx * dx + dy * dy); }
   function isBack(e) { const r = e.def.role; return r === 'ranged' || r === 'caster' || r === 'support' || r === 'siege'; }
   function foesOf(S, u) { return S.teams[1 - u.side]; }
-  function valid(u, e) { return !e.dead && !e.leap && e.inF && e.invisT <= 0 && !(e.charmT > 0 && e.team === u.team); }
+  function valid(u, e) { return !e.dead && !e.leap && e.inF && e.invisT <= 0; }
 
   // ---------------------------------------------------------------- marksmen
   A.volley = function (S, u, a) {
@@ -479,19 +479,6 @@
     S.emit({ t: 'ring', x: u.x, y: u.y, r: a.r, c: '#c9f' });
     return true;
   };
-  A.charm = function (S, u, a) {
-    let t = null, bs = -1;
-    for (const e of foesOf(S, u)) {
-      if (!valid(u, e) || e.summon || e.charmT > 0 || e.def.boss || e.team === u.team || S.isImmune(e, 'charm')) continue;
-      if (dist(u, e) > a.range) continue;
-      const s = e.dmg / e.def.cd + rand() * 4;
-      if (s > bs) { bs = s; t = e; }
-    }
-    if (!t) return false;
-    if (!S.charm(t, a.dur)) return false;
-    S.emit({ t: 'beam', x: u.x, y: u.y, x2: t.x, y2: t.y, c: '#f6b' });
-    return true;
-  };
   // the Siren's song: the most dangerous enemy in reach is dragged under, hurt and held stunned
   A.drown = function (S, u, a) {
     let t = null, bs = -1;
@@ -796,7 +783,6 @@
     tongue: ['Tongue Lash', (a, v) => 'Drags a distant soldier out of the formation and into its jaws: ' + v.sp(a.dmg) + ' damage.'],
     hex: ['Hex', (a, v) => 'A curse for ' + v.sp(a.dmg) + ' damage' + (a.afflict ? ', with a ' + pc(a.afflict[1]) + ' chance to leave a lasting affliction' : '') + '.'],
     scream: ['Scream', a => 'Terrifies nearby enemies for ' + sec(a.fear) + (a.silence ? ' and silences them for ' + sec(a.silence) : '') + '.'],
-    charm: ['Charm', a => 'Turns a soldier against their own side for ' + sec(a.dur) + '.'],
     drown: ['Drowning Song', (a, v) => 'Drags the most dangerous enemy in reach under: ' + v.sp(a.dmg) + ' damage, stunned for ' + sec(a.dur) + '.'],
     vortex: ['Implosion', (a, v) => 'After a short warning, space folds: everything in a wide area is wrenched to its centre for ' + v.sp(a.dmg) + ' damage.'],
     beam: ['Death Ray', (a, v) => 'Charges for ' + sec(a.delay) + ', then strikes everything along a line for ' + v.sp(a.dmg) + ' damage' + (a.burn ? ', burning for ' + v.raw(a.burn) : '') + (a.slow ? ', slowed ' + pc(a.slow[0]) + ' for ' + sec(a.slow[1]) : '') + '.'],

@@ -1220,31 +1220,58 @@
     if (o.eye && !S.down) { glow(ctx, 1.2, -1.75 * hs, 1.3, o.eye, 0.5); glow(ctx, 1.2, 1.75 * hs, 1.3, o.eye, 0.5); glow(ctx, 1.2, -1.75 * hs, 0.5, o.eye, 1); glow(ctx, 1.2, 1.75 * hs, 0.5, o.eye, 1); }
     if (o.horns) for (const s of [-1, 1]) { curve(ctx, -0.6, s * 3 * hs, 0.4, s * 7 * hs, 4.6 * hs, s * 6.2 * hs, OUT, 2.2); curve(ctx, -0.6, s * 3 * hs, 0.4, s * 7 * hs, 4.6 * hs, s * 6.2 * hs, S.T('#f0ead0'), 1.2); }
   }
+  // How it goes (user, 2026-12-21: no more boards on sliding paws). 'run': dogs and cats trot on the march and bound in a
+  // fight, gathering up and letting go; 'roll': bears and boars swing their weight from side to side; 'tread': oxen and the
+  // mammoth set down one foot at a time and nod. The body is still stamped from its picture, only leaned and drawn out a little.
   function quadruped(ctx, S, o) {
-    const P = S.P, walk = S.walk, atk = S.atk, t = S.t, id = S.id, old = qold(o);
+    const P = S.P, walk = S.walk, atk = S.atk, t = S.t, id = S.id, old = qold(o), down = S.down, g = o.gait || 'run';
     const bite = atk >= 0 ? Math.sin(Math.min(1, atk * 1.6) * Math.PI) : 0, crouch = S.wind;
-    const L = o.len, W = o.wid, fur = P.cloth, dark = P.clothD;
+    const L = o.len, W = o.wid, fur = P.cloth, dark = P.clothD, m = L / 7.6;
     const kn = (BAKE || ISO) && BASEA === 1 ? kitN(S.k) : 0;
+    const amp = down ? 0 : Math.min(1, Math.hypot(walk, S.bounce)), ph = S.step || 0, bound = g === 'run' && S.u.moving ? amp : 0;
+    const beat = ph * 1.25, gather = Math.max(bound * (0.5 + 0.5 * Math.sin(beat)), crouch * 0.6), reach = Math.max(bound * (0.5 - 0.5 * Math.sin(beat)), bite * 0.7);
+    let sx = 1 + reach * 0.11 - gather * 0.15, sy = 1 - reach * 0.05 + gather * 0.1, by = walk * 0.4, yaw = 0, nod = reach * 0.5 - gather * 0.3, hy = 0;
+    if (g === 'roll') { const h = o.heavy || 1; by = Math.sin(ph - 0.6) * amp * 1.1 * h; yaw = Math.sin(ph + 0.9) * amp * 0.075 * h; hy = -by * 0.7; nod = Math.cos(ph * 2) * amp * 0.5; }
+    else if (g === 'tread') { by = Math.sin(ph * 0.75 + 0.8) * amp * 0.6; yaw = Math.cos(ph * 0.75) * amp * 0.03; nod = Math.sin(ph * 1.5) * amp * 1.0; }
     ctx.translate(bite * 3.4 - crouch * 1.4, 0);
-    // legs: diagonal pairs move together; each reaches from the body to its paw
-    for (const s of [-1, 1]) {
-      const fx = L * 0.62 + walk * s * 2.8, bx = -L * 0.62 - walk * s * 2.8;
-      if (old) { part(ctx, kn, P_PAW, TN, 0, fx, s * (W + 0.6), paw, 2.5 * o.paw, 1.7 * o.paw, dark); part(ctx, kn, P_PAW, TN, 0, bx, s * (W + 0.4), paw, 2.5 * o.paw, 1.7 * o.paw, dark); continue; }
-      limb(ctx, L * 0.42, s * W * 0.7, fx - 0.6, s * (W + 0.3), 2.1 * o.paw, dark);
-      limb(ctx, -L * 0.48, s * W * 0.72, bx + 0.3, s * (W + 0.2), 2.4 * o.paw, dark);
-      part(ctx, kn, P_PAW, TN, 0, fx, s * (W + 0.6), paw2, o.paw, dark); part(ctx, kn, P_PAW, TN, 0, bx, s * (W + 0.4), paw2, o.paw, dark);
+    // legs: each reaches from the body to its paw
+    let mf = 0, mb = 0;                                      // how far the right fore and hind paws are out, for the muscles over them
+    for (const s of [-1, 1]) for (const e of [1, -1]) {
+      let d, up = 0;
+      if (down) d = e * 1.5;
+      else if (bound > 0) d = m * ((e > 0 ? 0.6 + reach * 3.4 - gather * 2.6 : gather * 3.4 - reach * 3.4) + s * 0.55 * bound);
+      else if (g === 'roll') { const q = o.heavy < 1 ? (s * e > 0 ? 0 : Math.PI) : s > 0 ? 0 : Math.PI, w = ph + q - (e < 0 ? 0.7 : 0); d = Math.sin(w) * amp * 2.9; up = Math.max(0, Math.cos(w)) * amp; }
+      else if (g === 'tread') {                              // three feet on the ground, one coming forward
+        let w = (ph * 0.75 / TAU + (e > 0 ? 0.25 : 0) + (s > 0 ? 0.5 : 0)) % 1; if (w < 0) w += 1;
+        d = (w < 0.7 ? 1 - w / 0.35 : -1 + 2 * smooth((w - 0.7) / 0.3)) * amp * 2.6; up = w > 0.7 ? Math.sin((w - 0.7) / 0.3 * Math.PI) * amp : 0;
+      } else d = walk * s * e * 2.8;
+      if (s > 0) { if (e > 0) mf = d; else mb = d; }
+      const px = e * L * 0.62 + d, wy = W + (e > 0 ? 0.6 : 0.4) + (down ? 1.2 : bound > 0 ? gather * (e > 0 ? -0.3 : 0.6) - reach * 0.7 : 0), py = s * wy, p = o.paw * (1 + up * 0.1);
+      if (old) { limb(ctx, e * L * 0.5, s * W * 0.6, px - e * 0.5, py - s * 0.6, 2.6 * o.paw, dark); part(ctx, kn, P_PAW, TN, 0, px, py, paw, 2.5 * o.paw, 1.7 * o.paw, dark); continue; }
+      limb(ctx, (e > 0 ? L * 0.42 : -L * 0.48) * sx, by + s * W * 0.7, px - e * 0.5, py - s * 0.3, (e > 0 ? 2.1 : 2.4) * o.paw, dark);
+      if (up > 0.05 && p !== o.paw) { SV(ctx); ctx.translate(px, py); ctx.scale(p / o.paw, p / o.paw); part(ctx, kn, P_PAW, TN, 0, 0, 0, paw2, o.paw, dark); RS(ctx); }
+      else part(ctx, kn, P_PAW, TN, 0, px, py, paw2, o.paw, dark);
     }
-    if (o.tail) {                                           // (wagging: painted)
-      if (old) qtail(ctx, L, fur, t * 8 + id);
-      else {
-        const ty = Math.sin(t * 8 + id) * 2, ty2 = Math.sin(t * 8 + id + 1) * 3.2;
-        curve(ctx, -L + 1, 0, -L - 3, ty, -L - 5.8, ty2, tones(fur).out, 2.5); curve(ctx, -L + 1, 0, -L - 3, ty, -L - 5.8, ty2, fur, 1.5); curve(ctx, -L - 2.6, ty * 0.75, -L - 4.2, ty * 0.9, -L - 5.7, ty2, P.clothL, 0.7);
-      }
+    if (o.tail) {                                           // out behind at a run, level at a trot, slack when down; only a hound at rest wags
+      const b = -L * sx, wag = o.wags && !S.ready && amp < 0.05;
+      const ty = down ? 1.4 : bound > 0 ? Math.sin(beat) * 0.35 : amp > 0.05 ? walk * 0.7 : wag ? Math.sin(t * 8 + id) * 1.8 : Math.sin(t * 1.9 + id) * 0.8;
+      const ty2 = down ? 4 : bound > 0 ? Math.sin(beat - 1) * 0.9 : amp > 0.05 ? Math.sin(ph - 0.9) * amp * 1.3 : wag ? Math.sin(t * 8 + id + 1) * 3 : Math.sin(t * 1.9 + id - 0.8) * 1.8;
+      const x1 = b - 3 - reach * 0.6, x2 = b - 5.8 - reach * 1.6 + gather * 0.8;
+      curve(ctx, b + 1, by, x1, by * 0.6 + ty, x2, ty2, tones(fur).out, 2.5); curve(ctx, b + 1, by, x1, by * 0.6 + ty, x2, ty2, fur, 1.5); curve(ctx, b - 2.6, by * 0.6 + ty * 0.75, x1 - 1, ty * 0.9 + by * 0.3, x2 + 0.1, ty2, P.clothL, 0.7);
     }
-    part(ctx, kn, P_QBODY, TN, 0, 0, walk * 0.4, qbody, S, o);
+    SV(ctx); ctx.translate(0, by); if (yaw) RT(ctx, yaw); ctx.scale(sx, sy);
+    part(ctx, kn, P_QBODY, TN, 0, 0, 0, qbody, S, o);
+    if (amp > 0.05) {                                       // shoulder blades and haunches work under the coat
+      ctx.globalAlpha = BASEA * 0.3 * amp; ctx.fillStyle = dark; ctx.beginPath();
+      const o2 = bound > 0 ? 1 : -1;
+      for (const s of [-1, 1]) { const f = L * 0.5 + mf * (s > 0 ? 1 : o2) * 0.36, h = -L * 0.56 + mb * (s > 0 ? 1 : o2) * 0.32; ctx.moveTo(f + L * 0.23, s * W * 0.56); ctx.ellipse(f, s * W * 0.56, L * 0.23, W * 0.27, 0, 0, TAU); ctx.moveTo(h + L * 0.26, s * W * 0.52); ctx.ellipse(h, s * W * 0.52, L * 0.26, W * 0.3, 0, 0, TAU); }
+      ctx.fill(); ctx.globalAlpha = BASEA;
+    }
     if (!old || o.collar || o.bristle) part(ctx, kn, P_QBACK, TN, 0, 0, 0, qback, S, o);
+    RS(ctx);
+    ctx.translate(0, by + yaw * L + hy);
     // head, ears, muzzle
-    const hx = L + 2.2 + bite * 1.2;
+    const hx = (L + 2.2) * (1 + (sx - 1) * 0.8) + bite * 1.2 + nod;
     if (kn && bite > 0) {                                   // the jaws gape: the muzzle is painted between the pictures of what lies under it and over it
       const teeth = bite > 0.3 ? 1 : 0;
       part(ctx, kn, P_QHEADU, TN, 0, hx, 0, qhead, S, o, 0, 1);
@@ -1253,7 +1280,7 @@
     } else part(ctx, kn, P_QHEAD, TN, 0, hx, 0, qhead, S, o, bite, 0);
     if (o.flame && !S.down) { flame(ctx, -L * 0.2, 0, 0.9, t, id); flame(ctx, L * 0.4, 0, 0.6, t, id + 2); flame(ctx, -L - 3, 0, 0.7, t, id + 4); }
     if (o.trunk) { const sw = Math.sin(t * 3 + id) * 1.6 + bite * 2; limb(ctx, hx + 3.6 * o.head, 0, hx + 7.4 * o.head, sw * 0.5, 2.6 * o.head, fur); limb(ctx, hx + 7.4 * o.head, sw * 0.5, hx + 10.4 * o.head, sw, 1.9 * o.head, fur); const lo = tones(fur).lo; for (let i = 0; i < 4; i++) { const q = i / 3, tx = hx + (4.4 + q * 5.2) * o.head, ty = sw * (0.1 + q * 0.8), hw = (1.15 - q * 0.4) * o.head; seg(ctx, tx, ty - hw, tx, ty + hw, lo, 0.3, 0.6); } }
-    if (o.rider) rider(ctx, S, o.rider, -1, 0, o.rs || 0.62);
+    if (o.rider) rider(ctx, S, o.rider, -1, -yaw * L - hy, o.rs || 0.62);
   }
 
   // ---------------- a soldier on foot (also riders and crews) ----------------
@@ -1545,10 +1572,6 @@
   }
 
   // ---------------- creatures, mounts and machines ----------------
-  function qtail(ctx, L, col, ph) {
-    ctx.beginPath(); ctx.moveTo(-L + 1, 0); ctx.quadraticCurveTo(-L - 3, Math.sin(ph) * 2, -L - 5.5, Math.sin(ph + 1) * 3.2);
-    ctx.strokeStyle = OUT; ctx.lineWidth = 2.6; ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW;
-  }
   function qbody0(ctx, S, o) {
     const P = S.P, L = o.len, W = o.wid;
     ell(ctx, 0, 0, L, W, P.cloth);
@@ -1613,8 +1636,8 @@
   }
 
   const CUSTOM = {
-    hound: function (ctx, S) { quadruped(ctx, S, { len: 7.4, wid: 3.6, head: 0.85, paw: 0.85, tail: 1, collar: 1 }); },
-    bear: function (ctx, S) { quadruped(ctx, S, { len: 9, wid: 5.6, head: 1.15, paw: 1.3, round: 1 }); },
+    hound: function (ctx, S) { quadruped(ctx, S, { len: 7.4, wid: 3.6, head: 0.85, paw: 0.85, tail: 1, wags: 1, collar: 1 }); },
+    bear: function (ctx, S) { quadruped(ctx, S, { len: 9, wid: 5.6, head: 1.15, paw: 1.3, round: 1, gait: 'roll' }); },
     knight: function (ctx, S) {
       const P = S.P, T = S.T, walk = S.walk, t = S.t, id = S.id, charge = S.atk >= 0 ? Math.sin(S.atk * Math.PI) : 0;
       const hide = T('#7a5a3c'), mane = T('#3a2a1c');
@@ -1883,9 +1906,9 @@
   CUSTOM.mount = function (ctx, S) { mount(ctx, S, S.k.mount); };
   CUSTOM.tiger = function (ctx, S) { quadruped(ctx, S, { len: 9.2, wid: 4.4, head: 1.08, paw: 1.1, tail: 1, round: 1, stripes: 1, eye: S.k.eye }); };
   CUSTOM.wolf = function (ctx, S) { const k = S.k, b = k.big ? 1.25 : 1; quadruped(ctx, S, { len: 7.8 * b, wid: 3.7 * b, head: 0.9 * b, paw: 0.9 * b, tail: 1, eye: k.eye, flame: k.flame, bristle: k.big, rider: k.riderKit && SUB[k.riderKit] }); };
-  CUSTOM.ox = function (ctx, S) { quadruped(ctx, S, { len: 9.4, wid: 5.4, head: 1.1, paw: 1.1, round: 1, tail: 1, horns: 1, collar: 1 }); };
-  CUSTOM.mammoth = function (ctx, S) { const k = S.k; quadruped(ctx, S, { len: 9.6, wid: 6.2, head: 1.2, paw: 1.35, round: 1, tusks: 1, trunk: 1, flap: 1, bristle: 1, rider: k.riderKit && SUB[k.riderKit], rs: 0.56 }); };
-  CUSTOM.boar = function (ctx, S) { const k = S.k; quadruped(ctx, S, { len: 8.4, wid: 5, head: 1.05, paw: 0.9, tusks: 1, bristle: 1, round: 1, rider: k.riderKit && SUB[k.riderKit], rs: 0.6 }); };
+  CUSTOM.ox = function (ctx, S) { quadruped(ctx, S, { len: 9.4, wid: 5.4, head: 1.1, paw: 1.1, round: 1, tail: 1, horns: 1, collar: 1, gait: 'tread' }); };
+  CUSTOM.mammoth = function (ctx, S) { const k = S.k; quadruped(ctx, S, { len: 9.6, wid: 6.2, head: 1.2, paw: 1.35, round: 1, tusks: 1, trunk: 1, flap: 1, bristle: 1, gait: 'tread', rider: k.riderKit && SUB[k.riderKit], rs: 0.56 }); };
+  CUSTOM.boar = function (ctx, S) { const k = S.k; quadruped(ctx, S, { len: 8.4, wid: 5, head: 1.05, paw: 0.9, tusks: 1, bristle: 1, round: 1, gait: 'roll', heavy: 0.55, rider: k.riderKit && SUB[k.riderKit], rs: 0.6 }); };
 
   // a spider's leg is one stiff bent piece, turned about the hip: here pointing along +x, on the right side
   function sleg(ctx, L, col) {
@@ -1941,21 +1964,6 @@
     if (o.mark === 'web') glow(ctx, -10.6 * a, 0, 1.6 + cast * 3 + rear * 1.5, '#ffffff', 0.5);      // silk gathers at the spinnerets as it works
   };
 
-  CUSTOM.toad = function (ctx, S) {
-    const P = S.P, T = S.T, t = S.t, id = S.id, walk = S.walk;
-    const snap = S.atk >= 0 ? (S.atk < 0.3 ? easeOut(S.atk / 0.3) : 1 - smooth((S.atk - 0.3) / 0.7)) : 0, puff = S.down ? 0 : Math.sin(t * 2.4 + id) * 0.3 + S.wind * 0.6;
-    const hop = Math.abs(walk) * 1.6;
-    for (const s of [-1, 1]) {
-      limb(ctx, -4, s * 5, -7 - hop, s * 9.4, 3.2, P.clothD); ell(ctx, -5.4 - hop * 1.4, s * 10.4, 3.4, 1.9, P.clothD);
-      limb(ctx, 3.4, s * 5.4, 6.4 + hop, s * 8, 2.4, P.clothD); ell(ctx, 7.6 + hop, s * 8.4, 2.3, 1.6, P.clothD);
-    }
-    ell(ctx, -1.4, 0, 7.6, 7.4 + puff, P.cloth);
-    for (const q of [[-4, -3, 1.4], [-2, 3.4, 1.7], [-6, 1.2, 1.1], [1, -4.6, 1.2], [-0.6, 0.2, 1]]) { ctx.beginPath(); ctx.arc(q[0], q[1], q[2], 0, TAU); ctx.fillStyle = P.clothD; ctx.fill(); }
-    ell(ctx, 5.4, 0, 4.6, 5.8, P.clothL);
-    ell(ctx, 7.6, 0, 2.2, 3.8 + puff, T('#d8e0b0'));                                  // throat
-    if (snap > 0) { line(ctx, 9, 0, 9 + snap * 13, 0, OUT, 2.4); line(ctx, 9, 0, 9 + snap * 13, 0, T('#e87a8a'), 1.5); ell(ctx, 9.6 + snap * 13, 0, 1.7, 1.7, T('#e87a8a')); }
-    for (const s of [-1, 1]) { ell(ctx, 5.6, s * 3.9, 2, 2, P.trim); ell(ctx, 6.1, s * 3.9, 0.8, 1.3, '#10140c'); }
-  };
 
   CUSTOM.wisp = function (ctx, S) {
     const k = S.k, t = S.t, id = S.id, T = S.T;
@@ -2054,7 +2062,7 @@
     const walk = going ? Math.sin(step) * amp : 0;
     const S = {
       u, k, t, id, down, T, P: palette(k, T, id, u.forge),
-      walk, bounce: going ? Math.abs(Math.cos(step)) * amp : 0,
+      walk, step, bounce: going ? Math.abs(Math.cos(step)) * amp : 0,
       atk, ready, cast, wind: atk < 0 && ready ? smooth(clamp01(1 - u.atkT / windLen)) : 0,
       breathe: Math.sin(t * 2.2 + id) * 0.25, look: 0, loaded: false, noGear: !!u.noGear,
     };
@@ -2065,7 +2073,7 @@
     let turn = 0;
     if (!going && !down && !ready && atk < 0 && cast <= 0 && !plain && u.team === 0 && sim && sim.combat && !(u.stun > 0)) {
       const c = (t * 0.3 + id * 0.377) % 1, sh = c < 0.24 ? Math.sin(c / 0.24 * Math.PI) : 0, st = t * 8.4 + id * 1.7;      // sh: the moment they shift their feet
-      S.walk = Math.sin(st) * 0.55 * sh; S.bounce = Math.abs(Math.cos(st)) * 0.5 * sh;
+      S.walk = Math.sin(st) * 0.55 * sh; S.bounce = Math.abs(Math.cos(st)) * 0.5 * sh; S.step = st;
       S.look = Math.sin(t * 1.25 + id * 2.3) * 0.5 + Math.sin(t * 0.47 + id) * 0.3;
       turn = Math.sin(t * 0.62 + id * 1.9) * 0.26 + Math.sin(t * 1.7 + id * 0.7) * 0.07;
       const rr = Math.min(1.6, r / 10); x += Math.sin(t * 1.05 + id * 1.3) * 1.5 * rr; y += Math.cos(t * 0.8 + id * 2.1) * 0.9 * rr;
@@ -2133,7 +2141,7 @@
     wyrm: { custom: 'dragon', noWings: 1, fit: 0.7, cloth: '#4a8a34', trim: '#d8f070' },
     titan: { cloth: '#b8a878', trim: '#f0d878', armor: 'plate', head: 'great', weapon: 'hammer', build: 1.16 },
     brasscolossus: { custom: 'golem', fit: 0.8, cloth: '#b88a34', trim: '#fff0a0', rune: '#fff0a0' },
-    roc: { custom: 'griffin', noRider: 1, fit: 0.72, cloth: '#8a5a34', trim: '#f0e0c0' },
+    roc: { custom: 'raptor', bird: 'roc', fit: 0.64, cloth: '#8a5a34', trim: '#f0e0c0', quill: '#5a3820', head: '#fbf4e2', beak: '#e8a82a' },
     lich: { cloth: '#2a4a4a', trim: '#7af0d8', armor: 'robe', head: 'skull', weapon: 'staff', top: 'skull', glow: '#7af0d8', skin: '#e4e4d0', crown: 1, eyes: '#7af0d8', back: 'cloak' },
     archon: { custom: 'seraph', fit: 0.85, cloth: '#a8c8f0', trim: '#f0f6ff', armor: 'plate', head: 'helm', weapon: 'sword', off: 'kite', glow: '#c8e0ff', halo: 1 },
     marshal: { cloth: '#7a1e2a', trim: '#f0c860', armor: 'plate', head: 'feather', weapon: 'sword', off: 'banner', back: 'cloak' },
@@ -2172,7 +2180,7 @@
     wrecker: { cloth: '#3a6a7a', trim: '#e0d0a0', armor: 'tunic', head: 'cap', weapon: 'axe' },
     smuggler: { cloth: '#5a5a4a', trim: '#c8b070', armor: 'leather', head: 'tricorn', weapon: 'gun' },
     mastiff: { custom: 'hound', cloth: '#4a3a2a', trim: '#8a8a8a' },
-    rock_crab: { custom: 'spider', fit: 0.86, cloth: '#c8663a', trim: '#f0d0a0', sp: { abd: 0.7 } },
+    rock_crab: { custom: 'crab', fit: 0.84, cloth: '#c8663a', trim: '#f0d0a0', leg: '#8a4024', edge: '#f4d8b0', eye: '#ffe070' },
     harpooner: { cloth: '#4a7a8a', trim: '#e0d8c0', armor: 'bare', head: 'cap', weapon: 'javelin', back: 'quiver' },
     bosun: { cloth: '#2a4a5a', trim: '#d8c890', armor: 'leather', head: 'bald', weapon: 'hammer', build: 1.14, beard: 1 },
     corsair: { cloth: '#8a2a3a', trim: '#f0d890', armor: 'sash', head: 'mask', weapon: 'daggers' },
@@ -2214,22 +2222,22 @@
     dune_raider: { cloth: '#c8a05a', trim: '#7a3a2a', armor: 'tunic', head: 'hood', weapon: 'sword', off: 'round' },
     javelineer: { cloth: '#b88a4a', trim: '#f0e0b0', armor: 'tunic', head: 'hood', weapon: 'javelin', back: 'quiver' },
     jackal: { custom: 'wolf', cloth: '#c8a868', trim: '#6a5030' },
-    scorpion: { custom: 'spider', fit: 0.84, cloth: '#8a5a2a', trim: '#f0c040', sp: { abd: 1.1, mark: 'stripe', fang: 1.4 } },
-    vulture: { custom: 'griffin', noRider: 1, fit: 0.9, cloth: '#5a4a3a', trim: '#d8c8b0' },
+    scorpion: { custom: 'giantscorpion', fit: 0.8, cloth: '#7a4a24', trim: '#2e1a10', claw: '#9a6a30', bulb: '#d8a83a', venom: '#c8f040' },
+    vulture: { custom: 'raptor', bird: 'vulture', fit: 0.74, cloth: '#4c3e32', trim: '#e6d9c4', quill: '#2a221c', head: '#d88a7c', beak: '#d8c090' },
     dune_lancer: { custom: 'mount', fit: 0.84, cloth: '#d8b060', trim: '#7a3a2a', mount: { hide: '#c8a878', mane: '#6a5030', rider: 'duneLancer' } },
     sun_priest: { cloth: '#f0c040', trim: '#ffffff', armor: 'robe', head: 'circlet', weapon: 'staff', top: 'sun', glow: '#fff0a0', halo: 1 },
     sandstone_colossus: { custom: 'golem', fit: 0.8, cloth: '#c8a870', trim: '#f0e0b0', rune: '#40d0c0' },
-    dune_wurm: { custom: 'dragon', noWings: 1, fit: 0.7, cloth: '#b8905a', trim: '#f0e0b0' },
+    dune_wurm: { custom: 'wurm', fit: 0.92, cloth: '#b8905a', trim: '#e8d4a4', sand: '#d2b078' },
     buried_king: { cloth: '#d8b040', trim: '#2a7a8a', armor: 'bone', head: 'skull', weapon: 'great', skin: '#d8d0b0', crown: 1, eyes: '#ffd040', back: 'cloak', build: 1.14 },
     // the shattered peaks
     storm_zealot: { cloth: '#4a5aa8', trim: '#f0f6ff', armor: 'robe', head: 'hood', weapon: 'mace' },
     spark_sprite: { custom: 'wisp', cloth: '#a8d0ff', trim: '#ffffff' },
-    cliff_lynx: { custom: 'wolf', cloth: '#a8a8b8', trim: '#5a5a6a', eye: '#a8e0ff' },
+    cliff_lynx: { custom: 'redlynx', port: 'lynx', fit: 1.12, cloth: '#9a9aac', trim: '#eef0f8', belly: '#eceef6', spot: '#4a4a5a', paw: '#c2c2d0', sheen: '#d0d0e0', ear: '#eef0f8', nose: '#c87a84', eye: '#a8e0ff' },
     gale_elemental: { custom: 'elemental', cloth: '#b8d8f0', trim: '#ffffff' },
     storm_shaman: { cloth: '#2a4ab8', trim: '#d0e4ff', armor: 'robe', head: 'antler', weapon: 'staff', top: 'spark', glow: '#9fc4ff' },
     sky_siren: { custom: 'winged', fit: 0.9, cloth: '#b8c8f0', trim: '#ffffff', armor: 'tunic', head: 'circlet', weapon: 'claw', skin: '#e0e8f8', hair: '#f0f6ff', wings: { len: 22, cols: ['#8a9ac8', '#e0e8ff'] } },
     cloud_giant: { cloth: '#7a8ab8', trim: '#f0f6ff', armor: 'fur', head: 'wild', weapon: 'boulder', skin: '#b8c4e0', hair: '#f0f6ff', beard: 1, rock: '#8a8e9e' },
-    thunderbird: { custom: 'griffin', noRider: 1, fit: 0.76, cloth: '#3a4a8a', trim: '#a8d0ff' },
+    thunderbird: { custom: 'tbird', fit: 0.7, cloth: '#3a4a8a', trim: '#a8d0ff', head: '#c8d8f4', beak: '#e8b84a', bolt: '#c8b0ff', eye: '#e8d0ff' },
     storm_tyrant: { custom: 'winged', fit: 0.8, cloth: '#2a3a8a', trim: '#f0c040', armor: 'plate', head: 'horned', weapon: 'great', skin: '#a8b8e0', eyes: '#a8e0ff', build: 1.12, wings: { len: 28, cols: ['#2a3460', '#7a9ae0'] } },
     // the glass garden
     shardling: { cloth: '#a8e8f0', trim: '#ffffff', armor: 'bare', head: 'bald', weapon: 'claw', skin: GLASS, eyes: '#ff70c0', ears: 1, build: 0.9, spikes: '#ffffff', clawCol: '#ffffff' },
@@ -2239,7 +2247,7 @@
     enchantress: { cloth: '#e080c0', trim: '#fff0f8', armor: 'robe', head: 'circlet', weapon: 'staff', top: 'star', glow: '#ffb0e0', skin: '#f8e8f0', hair: '#fff0a0', ears: 1 },
     briar_hulk: { custom: 'treant', cloth: '#3a8a5a', trim: '#f070a0', bark: '#2a4a3a' },
     hour_weaver: { cloth: '#3aa898', trim: '#f0e0a0', armor: 'robe', head: 'antler', weapon: 'staff', top: 'hourglass', glow: '#7ff0e0', skin: '#d8f0e8', ears: 1, build: 1.1 },
-    glass_stag: { custom: 'ox', fit: 0.9, cloth: '#c8f0f8', trim: '#70e0ff' },
+    glass_stag: { custom: 'stag', port: 'greatelk', v: 'bramble', moss: '#8adcf0', leaf: '#d8fbff', fit: 0.76, cloth: '#bfe6f2', trim: '#70e0ff', rump: '#f2fdff', antler: '#eafcff', vine: '#7ad8f0', hoof: '#4a8aa0', legC: '#86bccc', eye: '#70e0ff', glow: '#c8f8ff' },
     glass_queen: { custom: 'winged', fit: 0.8, cloth: '#e0f4ff', trim: '#70e0ff', armor: 'robe', head: 'circlet', weapon: 'staff', top: 'star', glow: '#a8f0ff', skin: '#f0f8ff', hair: '#ffffff', crown: 1, eyes: '#70e0ff', build: 1.08, wings: { len: 28, cols: ['#70c8e0', '#e0ffff'] } },
   });
 
@@ -2319,7 +2327,7 @@
     },
     drawGear: function (ctx, u, R, x, y, rot, which) {
       const k = KITS[u.def.id], s = u.r / 10 * (k.fit || 1);
-      const S = { u: u, k: k, t: R.time, id: u.id, down: true, T: tDown, P: palette(k, tDown, u.id, u.forge), walk: 0, bounce: 0, atk: -1, ready: false, cast: 0, wind: 0, breathe: 0, look: 0, loaded: false };
+      const S = { u: u, k: k, t: R.time, id: u.id, down: true, T: tDown, P: palette(k, tDown, u.id, u.forge), walk: 0, step: 0, bounce: 0, atk: -1, ready: false, cast: 0, wind: 0, breathe: 0, look: 0, loaded: false };
       SV(ctx); ctx.translate(x, y); RT(ctx, rot); ctx.scale(s, s);
       ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = OUT; ctx.lineWidth = PW;
       if (which === 'w') { ctx.translate(-6, 0); weapon(ctx, S, k, k.weapon, 0); } else shield(ctx, S, k, k.off);

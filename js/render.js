@@ -162,7 +162,7 @@
             break;
           }
           case 'status': {
-            const s = { brace: 'BRACED', prison: 'BOUND', afflict: 'AFFLICTED', charm: 'CHARMED', net: 'NETTED', peril: '!', pin: 'PINNED', curse: 'HEXED' }[e.k];
+            const s = { brace: 'BRACED', prison: 'BOUND', afflict: 'AFFLICTED', net: 'NETTED', peril: '!', pin: 'PINNED', curse: 'HEXED' }[e.k];
             if (s) P.push({ k: 'text', x: e.x, y: e.y - (e.r || 10) - 8, vy: -18, life: 0.9, max: 0.9, s, c: e.k === 'afflict' || e.k === 'peril' ? '#ff6a5a' : '#e0c0ff', size: e.k === 'peril' ? 16 : 10 });
             break;
           }
@@ -562,13 +562,13 @@
         ctx.fillStyle = 'rgba(0,0,0,0.26)';
         ctx.beginPath(); ctx.ellipse(u.x, u.y + r * 0.55, r * (lift || u.h ? 0.8 : 1), r * 0.45, 0, 0, TAU); ctx.fill();
       }
-      const player = u.team === 0, charmed = u.charmT > 0;
+      const player = u.team === 0;
       let col = d.color;
       const face = u.face, fx = Math.cos(face), fy = Math.sin(face);
       const atk = u.anim > 0 ? Math.sin(Math.max(0, 1 - u.anim / 0.34) * Math.PI) : 0;
       const bob = u.moving ? Math.sin(this.time * 11 + u.id * 1.7) * 0.9 : 0;      // a soldier at their post stands still: the march is smooth
       const by = y + bob;
-      const outline = player ? (charmed ? '#ff60c0' : '#f6f2e4') : (charmed ? '#ff60c0' : u.champ ? '#ffd040' : d.boss ? '#ff4030' : '#2a0c0c');
+      const outline = player ? '#f6f2e4' : u.champ ? '#ffd040' : d.boss ? '#ff4030' : '#2a0c0c';
       ctx.lineWidth = d.boss || u.champ ? 3 : player ? 2 : 1.8;
       ctx.strokeStyle = outline;
       const shape = d.shape;
@@ -579,7 +579,7 @@
         if (ar < 1) { ctx.save(); ctx.globalAlpha *= ar * ar; const s = 0.45 + 0.55 * ar; ctx.translate(u.x, u.y); ctx.scale(s, s); ctx.translate(-u.x, -u.y); }
         G.Fig.draw(ctx, u, this, sim, x, y);
         if (ar < 1) ctx.restore();
-        if (charmed) { ctx.strokeStyle = '#ff60c0'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(u.x, u.y, r * 1.16, 0, TAU); ctx.stroke(); } }
+      }
       else if (shape === 'beast') {
         ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, by, r * 1.25, r * 0.82, face, 0, TAU); ctx.fill(); ctx.stroke();
         ctx.fillStyle = sh(d.color, -0.25); ctx.beginPath(); ctx.arc(x + fx * r * (0.95 + atk * 0.3), by + fy * r * (0.95 + atk * 0.3), r * 0.5, 0, TAU); ctx.fill(); ctx.stroke();

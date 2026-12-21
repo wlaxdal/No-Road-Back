@@ -638,7 +638,7 @@
   // ------------------------------------------------------------------ which picture for which unit
   function paint(d, k, P) {
     const F = G.Fig, SUB = (F && F.SUB) || {};
-    const cu = k.custom;
+    const cu = k.port || k.custom;      // (port: a foe in a drawing made for another, with a face of its own)
     if (!cu) return human(k, P);
     switch (cu) {
       case 'hound': case 'wolf': return BEAST.canine(k, P);
@@ -814,7 +814,7 @@
     const F = G.Fig, d = (G.UNITS && G.UNITS[id]) || (G.ENEMIES && G.ENEMIES[id]), k = F && F.KITS && F.KITS[id];
     if (!d || !k) return false;
     if (typeof document === 'undefined') return draw0(ctx, id, x, y, size);
-    const person = !k.custom || /^(knight|mount|winged|seraph|ghost)$/.test(k.custom) || !BEAST[k.custom];
+    const cu = k.port || k.custom, person = !cu || /^(knight|mount|winged|seraph|ghost)$/.test(cu) || !BEAST[cu];
     const m = ctx.getTransform ? ctx.getTransform() : null, sc = m && typeof m.a === 'number' ? Math.hypot(m.a, m.b) : 1, px = Math.max(48, Math.min(512, Math.ceil(size * sc)));
     const fc = frameCol(d), P = { cloth: k.cloth || d.color || '#888888', trim: k.trim || '#dddddd', h: hash(id), foe: d.side !== 0, fem: FEM.test(id + ' ' + (d.name || '')) };
     const off = scratch(0, px);                                                                                           // the bust alone, on its own sheet

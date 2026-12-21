@@ -42,7 +42,7 @@
     fight() {
       const g = this.g, s = g.sim, run = g.run, sk = this.skill;
       let hp = 0, mx = 0, cc = 0, alive = 0;
-      for (const u of run.roster) { if (u.dead) continue; alive++; hp += u.hp; mx += u.maxHp; if (u.stun > 0 || u.fearT > 0 || u.charmT > 0) cc++; }
+      for (const u of run.roster) { if (u.dead) continue; alive++; hp += u.hp; mx += u.maxHp; if (u.stun > 0 || u.fearT > 0) cc++; }
       const f = mx ? hp / mx : 1, downed = s.downed.length;
       let ehp = 0, big = false, unholy = 0, fc = 0;
       for (const e of s.units) {

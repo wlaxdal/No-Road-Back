@@ -100,7 +100,7 @@
       if (u.summon) { const ow = u.owner && !u.owner.dead ? u.owner : null; if (!ow) continue; gx = ow.x + 32; gy = ow.y - 12; }
       else { sim.slotPos(u, p); gx = p.x; gy = p.y; }
       const dx = gx - u.x, dy = gy - u.y, d = Math.sqrt(dx * dx + dy * dy);
-      u.moving = d > 2; u.target = null; u.kx = 0; u.ky = 0; u.stun = 0; u.fearT = 0; u.charmT = 0; u.root = 0; u.leap = null; u.charge = null; u.h = 0;
+      u.moving = d > 2; u.target = null; u.kx = 0; u.ky = 0; u.stun = 0; u.fearT = 0; u.root = 0; u.leap = null; u.charge = null; u.h = 0;
       if (d > 2) { const s = Math.min(d, 260 * dt); u.x += dx / d * s; u.y += dy / d * s; u.face = Math.atan2(dy, dx); } else u.face = -Math.PI / 2;
       if (u.flash > 0) u.flash -= dt;
     }

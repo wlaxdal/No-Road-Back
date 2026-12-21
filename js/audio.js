@@ -350,7 +350,7 @@
   const CAST_BY = { bard: 'abard' };      // a soldier whose ability has a sound of its own
   const ABIL = { charge: 'acharge', warsong: 'awar', warcry: 'awar', bloodrage: 'awar', summon: 'asummon', roots: 'awhip', webshot: 'awhip', net: 'awhip', tongue: 'awhip', firerain: 'afire', meteor: 'afire', fireball: 'afire', breath: 'afire',
     dive: 'adash', backstab: 'adash', bladedance: 'adash', palm: 'adash', aimed: 'adash', volley: 'adash', heal: 'aheal', healpulse: 'aheal', chainheal: 'aheal', divine: 'aheal', consecrate: 'aheal', purify: 'aheal', frost: 'afrost', nova: 'afrost', chain: 'sspark',
-    vortex: 'adark', timewarp: 'adark', hex: 'adark', silence: 'adark', charm: 'adark', drown: 'adark', scream: 'adark', shieldwall: 'ashield', runeshield: 'ashield', acid: 'sacid', slam: null,
+    vortex: 'adark', timewarp: 'adark', hex: 'adark', silence: 'adark', drown: 'adark', scream: 'adark', shieldwall: 'ashield', runeshield: 'ashield', acid: 'sacid', slam: null,
     poultice: 'aheal', benediction: 'aheal', hearthfire: 'aheal', moonlight: 'aheal', mire: 'sacid', curse: 'adark', enfeeble: 'adark', eclipse: 'adark', barrage: 'afire', spikes: null,
     thunderclap: 'sspark', arrowstorm: 'adash', rally: 'awar', sting: 'adash', gale: 'adash' };
   // each land's bed (wind level and pitch, low air, hiss, drone) and the small sounds heard there by day and by night: name, seconds between

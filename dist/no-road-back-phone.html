@@ -1304,7 +1304,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     shape: 'staff', color: '#a06cf0', proj: { kind: 'arcane', speed: 540 }, abil: { id: 'meteor', cd: 10, dmg: 90, aoe: 110, delay: 1.2, range: 340, burn: [6, 3] },
     desc: 'Calls down the sky itself.', adesc: 'Meteor: after a short delay, obliterates a wide area.' });
   def('golem', { name: 'War Golem', tier: 4, cost: 450, role: 'tank', hp: 620, dmg: 34, cd: 1.8, speed: 44, armor: 50, r: 22, mass: 8,
-    shape: 'golem', color: '#8f9aa0', cleave: 46, onHit: { knock: 200 }, noHeal: true, immune: ['stun', 'fear', 'poison', 'charm', 'root', 'knock'], scarRate: 0.5, tags: ['construct', 'large'],
+    shape: 'golem', color: '#8f9aa0', cleave: 46, onHit: { knock: 200 }, noHeal: true, immune: ['stun', 'fear', 'poison', 'root', 'knock'], scarRate: 0.5, tags: ['construct', 'large'],
     desc: 'A walking siege tower of stone and iron.', adesc: 'Sweeping blows hurl enemies back. Immune to control. Cannot be healed in battle, but scars half as fast.' });
   def('bloodknight', { name: 'Blood Knight', tier: 4, cost: 260, role: 'melee', hp: 285, dmg: 30, cd: 1.0, speed: 66, armor: 25, r: 11.5, mass: 1.8,
     shape: 'sword', color: '#a81f2f', lifesteal: 0.25, abil: { id: 'bloodrage', cd: 12, cost: 0.1, dur: 5, haste: 1.5, might: 1.4 },
@@ -1330,7 +1330,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
 
   // ---------------- Tier 5: Legendary ----------------
   def('dragon', { name: 'Dragon', tier: 5, cost: 900, role: 'melee', hp: 920, dmg: 50, cd: 1.4, speed: 92, armor: 35, r: 28, mass: 10, flying: true,
-    shape: 'dragon', color: '#d8402a', cleave: 50, immune: ['fear', 'charm', 'knock'], tags: ['large', 'beast'], abil: { id: 'breath', cd: 7, dmg: 70, len: 210, arc: 0.6, burn: [10, 4] },
+    shape: 'dragon', color: '#d8402a', cleave: 50, immune: ['fear', 'knock'], tags: ['large', 'beast'], abil: { id: 'breath', cd: 7, dmg: 70, len: 210, arc: 0.6, burn: [10, 4] },
     desc: 'A living catastrophe.', adesc: 'Flying. Fire Breath: incinerates everything in a wide cone.' });
   def('seraph', { name: 'Seraph', tier: 5, cost: 560, role: 'support', hp: 430, dmg: 15, cd: 1.2, range: 240, speed: 80, armor: 20, r: 13, mass: 2, flying: true, dtype: 'magic',
     shape: 'wing', color: '#fffbe0', proj: { kind: 'holy', speed: 620 }, vsTag: { undead: 1.4, demon: 1.4 }, abil: { id: 'divine', cd: 13, heal: 0.2, dmg: 60, r: 230 },
@@ -1345,11 +1345,11 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     shape: 'wing', color: '#ff9a2a', proj: { kind: 'fire', speed: 540 }, onHit: { burn: [8, 3] }, rebirth: { r: 130, dmg: 90 }, immune: ['burn'], tags: ['beast'], abil: { id: 'firerain', cd: 8, aoe: 90, dmg: 44, burn: [9, 3], range: 270, delay: 0.6 },
     desc: 'Dies in flame. Rises in flame.', adesc: 'Flying. Rebirth: once per battle, explodes on death and returns to life. Rains fire on clustered enemies.' });
 
-  def('wyrm', { tier: 5, name: 'Elder Wyrm', cost: 870, role: 'melee', hp: 1000, dmg: 46, cd: 1.5, speed: 70, armor: 40, r: 28, mass: 12, wide: true, shape: 'dragon', color: '#5a9a3a', cleave: 50, onHit: { poison: [10, 4] }, immune: ['fear', 'charm', 'knock', 'poison'], tags: ['large', 'beast'], abil: { id: 'breath', cd: 7, dmg: 60, len: 200, arc: 0.6, poison: [12, 5] },
+  def('wyrm', { tier: 5, name: 'Elder Wyrm', cost: 870, role: 'melee', hp: 1000, dmg: 46, cd: 1.5, speed: 70, armor: 40, r: 28, mass: 12, wide: true, shape: 'dragon', color: '#5a9a3a', cleave: 50, onHit: { poison: [10, 4] }, immune: ['fear', 'knock', 'poison'], tags: ['large', 'beast'], abil: { id: 'breath', cd: 7, dmg: 60, len: 200, arc: 0.6, poison: [12, 5] },
     desc: 'Wingless, older than the road, and venomous from end to end.', adesc: 'Venom Breath: a cone of poison. Its bite poisons too.' });
   def('titan', { tier: 5, name: 'Titan', cost: 840, role: 'melee', hp: 1150, dmg: 62, cd: 1.8, speed: 52, armor: 35, r: 28, mass: 13, wide: true, shape: 'giant', color: '#c8b890', cleave: 56, immune: ['knock', 'fear'], tags: ['large'], abil: { id: 'slam', cd: 8, r: 110, mul: 1.2, stun: 1.2, knock: 300 },
     desc: 'The last of the builders of the old walls.', adesc: 'Earthshaker: a blow that stuns and scatters everything around it.' });
-  def('brasscolossus', { tier: 5, name: 'Brass Colossus', cost: 840, role: 'tank', hp: 1350, dmg: 36, cd: 1.9, speed: 40, armor: 70, r: 28, mass: 14, wide: true, shape: 'golem', color: '#c8a040', cleave: 44, thorns: 0.25, scarRate: 0.5, aura: { r: 150, armor: 12 }, immune: ['stun', 'fear', 'poison', 'charm', 'root', 'knock'], tags: ['construct', 'large'], abil: { id: 'shieldwall', cd: 12, dur: 5, r: 150, taunt: 4 },
+  def('brasscolossus', { tier: 5, name: 'Brass Colossus', cost: 840, role: 'tank', hp: 1350, dmg: 36, cd: 1.9, speed: 40, armor: 70, r: 28, mass: 14, wide: true, shape: 'golem', color: '#c8a040', cleave: 44, thorns: 0.25, scarRate: 0.5, aura: { r: 150, armor: 12 }, immune: ['stun', 'fear', 'poison', 'root', 'knock'], tags: ['construct', 'large'], abil: { id: 'shieldwall', cd: 12, dur: 5, r: 150, taunt: 4 },
     desc: 'Cast in one pour for a king nobody remembers.', adesc: 'Allies nearby gain +12 armor. Returns 25% of melee damage. Taunts nearby enemies.' });
   def('roc', { tier: 5, name: 'Roc', cost: 855, role: 'cav', hp: 760, dmg: 44, cd: 1.3, speed: 124, armor: 15, r: 26, mass: 8, wide: true, flying: true, shape: 'wing', color: '#a87a4a', prefer: 'back', tags: ['beast', 'large'], abil: { id: 'dive', cd: 7, mul: 2.2, aoe: 100, stun: 1.0, range: 460, knock: 280 },
     desc: 'Carries off oxen. Carries off the men who own them.', adesc: 'Flying. Stoop: falls on the enemy rear, stunning and scattering a wide area.' });
@@ -1382,7 +1382,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   def('spiderqueen', { tier: 6, name: 'Spider Queen', cost: 1800, role: 'tank', hp: 2600, dmg: 60, cd: 1.4, speed: 62, armor: 45, r: 30, mass: 14, wide: true, shape: 'beast', color: '#3a2a3a', cleave: 50, onHit: { poison: [16, 5] }, immune: ['poison', 'knock', 'root'], tags: ['large', 'beast'],
     abils: [{ id: 'webshot', cd: 7, aoe: 90, slow: [0.55, 4.5], root: 2, range: 420, n: 3, text: 'Spits 3 webs: enemies caught are held fast for 2s and slowed 55% for 4.5s.' }, { id: 'nova', cd: 6, r: 140, dmg: 120, dtype: 'phys', poison: [18, 5], name: 'Venom Burst', text: 'Sprays venom on every enemy around her: {dmg} damage{dots}.' }],
     desc: 'Older than the roads. Every spider in every cellar is a rumour of her.', adesc: 'Her bite poisons. Web Shot: three webs that hold enemies fast. Venom Burst: sprays every enemy around her with poison.' });
-  def('watcher', { tier: 6, name: 'The Unblinking', cost: 1950, role: 'caster', hp: 1500, dmg: 60, cd: 1.2, range: 300, speed: 60, armor: 30, r: 30, mass: 12, wide: true, flying: true, dtype: 'magic', shape: 'staff', color: '#3a5a8a', proj: { kind: 'arcane', speed: 600 }, immune: ['fear', 'charm', 'knock'], tags: ['large'],
+  def('watcher', { tier: 6, name: 'The Unblinking', cost: 1950, role: 'caster', hp: 1500, dmg: 60, cd: 1.2, range: 300, speed: 60, armor: 30, r: 30, mass: 12, wide: true, flying: true, dtype: 'magic', shape: 'staff', color: '#3a5a8a', proj: { kind: 'arcane', speed: 600 }, immune: ['fear', 'knock'], tags: ['large'],
     abils: [{ id: 'beam', cd: 7, dmg: 260, len: 560, width: 56, delay: 1.0, name: 'Annihilating Gaze' }, { id: 'scream', cd: 10, r: 170, fear: 2.5, silence: 4, name: 'Dread Stare', text: 'Terrifies the enemies around it for 2.5s and silences them for 4s.' }],
     desc: 'It was looking at you before you were born.', adesc: 'Flying. Annihilating Gaze: after a moment, burns everything along a line. Dread Stare: terrifies and silences the enemies around it.' });
   def('primordial', { tier: 6, name: 'Cinder Primordial', cost: 1875, role: 'melee', hp: 2300, dmg: 95, cd: 1.4, speed: 70, armor: 40, r: 30, mass: 15, wide: true, dtype: 'magic', shape: 'beast', color: '#ff7a2a', cleave: 60, onHit: { burn: [16, 4] }, enrage: { at: 0.5, as: 1.5 }, immune: ['burn', 'knock', 'fear'], tags: ['large', 'elemental'],
@@ -1397,7 +1397,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   def('winterqueen', { tier: 6, name: 'Rime Empress', cost: 1200, role: 'caster', hp: 700, dmg: 46, cd: 1.1, range: 290, speed: 70, armor: 15, r: 12, mass: 1.2, flying: true, dtype: 'magic', shape: 'staff', color: '#a8d8f0', proj: { kind: 'ice', speed: 520 }, onHit: { slow: [0.4, 2] }, immune: ['fear'],
     abils: [{ id: 'frost', cd: 6, dmg: 110, aoe: 140, slow: [0.7, 4], range: 320, name: 'Blizzard', text: 'A storm of ice on a wide area: {dmg} damage, and everything in it is slowed 70% for 4s.' }, { id: 'prison', cd: 10, n: 4, dur: 3.5, name: 'Ice Tomb', text: 'Freezes 4 enemies solid: held fast for 3.5s, and silenced.' }],
     desc: 'She did not conquer the north. It simply stopped moving when she arrived.', adesc: 'Flying. Her bolts slow. Blizzard: a wide storm that slows by 70%. Ice Tomb: freezes 4 enemies in place.' });
-  def('siren', { tier: 6, name: 'Siren', cost: 1200, role: 'support', hp: 650, dmg: 34, cd: 1.2, range: 280, speed: 60, armor: 10, r: 10.5, mass: 1, dtype: 'magic', shape: 'holy', color: '#5ad0c0', proj: { kind: 'arcane', speed: 540 }, immune: ['charm', 'fear'],
+  def('siren', { tier: 6, name: 'Siren', cost: 1200, role: 'support', hp: 650, dmg: 34, cd: 1.2, range: 280, speed: 60, armor: 10, r: 10.5, mass: 1, dtype: 'magic', shape: 'holy', color: '#5ad0c0', proj: { kind: 'arcane', speed: 540 }, immune: ['fear'],
     abils: [{ id: 'drown', cd: 7, dmg: 90, dur: 3, range: 320, name: 'Drowning Song' }, { id: 'warsong', cd: 10, r: 200, haste: 1.4, might: 1.25, dur: 5, name: 'Siren Song' }],
     desc: 'Sailors drowned to hear her. Soldiers are easier.', adesc: 'Drowning Song: the most dangerous enemy in reach is dragged under, hurt and stunned for 3s. Siren Song: nearby allies attack 40% faster and hit 25% harder.' });
   def('palerider', { tier: 6, name: 'Pale Rider', cost: 1250, role: 'cav', hp: 1400, dmg: 80, cd: 1.1, speed: 112, armor: 50, r: 15, mass: 6, lifesteal: 0.15, shape: 'lance', color: '#e8e8dc', immune: ['knock', 'fear'], tags: ['cav'],
@@ -1751,7 +1751,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   summon('quetzal', { name: 'Quetzal', tier: 6, sum: 'marksman', cd: 1.2, range: 310, r: 19, flying: true, color: '#2ab87a', proj: { kind: 'holy', speed: 680 },
     abil: { id: 'beam', cd: 8, dmg: D(6, 4), len: 560, width: 54, delay: 0.9, kind: 'sun', name: 'Sunbeam', text: 'After 0.9s, a beam of sunlight strikes everything along a line for {dmg} damage.' },
     desc: 'The feathered serpent, who taught the sun its road.', adesc: 'Sunbeam: after 0.9s, a beam of sunlight strikes everything along a line for {dmg} damage.' });
-  summon('dreameater', { name: 'Dream Eater', tier: 6, sum: 'caster', cd: 1.4, range: 270, r: 17, color: '#3a3a7a', proj: { kind: 'shadow', speed: 500 }, immune: ['fear', 'charm'],
+  summon('dreameater', { name: 'Dream Eater', tier: 6, sum: 'caster', cd: 1.4, range: 270, r: 17, color: '#3a3a7a', proj: { kind: 'shadow', speed: 500 }, immune: ['fear'],
     abils: [{ id: 'enfeeble', cd: 8, range: 300, aoe: 90, weak: 0.3, dur: 5, name: 'Devour Dreams' }, { id: 'vortex', cd: 11, dmg: D(6, 3), r: 120, pull: 320, delay: 0.9, range: 300, name: 'Inhale', text: 'After a short warning, enemies in a wide area are pulled together for {dmg} damage.' }],
     desc: 'It eats nightmares. It is not particular whose.', adesc: 'Devour Dreams: enemies in an area deal 30% less damage for 5s. Inhale: enemies in a wide area are pulled together for {dmg} damage.' });
   summon('atlasgolem', { name: 'Atlas Golem', tier: 6, sum: 'guardian', r: 25, speed: 44, color: '#a88a5a', immune: ['knock', 'stun', 'fear', 'poison'], cleave: 40,
@@ -1851,7 +1851,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     abil: { id: 'charge', cd: 8, speed: 400, dist: 300, mul: 2.0, knock: 240, min: 90, max: 360 } });
   def('bandit_captain', { name: 'Bandit Captain', grp: 'support', u: 3, hp: 190, dmg: 14, cd: 1.2, speed: 58, armor: 20, r: 12, mass: 1.8, shape: 'banner', color: '#a03a2a', aura: { r: 150, dmg: 0.2, as: 0.1 }, tags: ['bandit'],
     abil: { id: 'warsong', cd: 12, r: 170, haste: 1.35, dur: 4 } });
-  def('robber_baron', { name: 'Black Garrick, the Robber Baron', boss: true, bm: 1.1, hp: 1500, dmg: 30, cd: 1.3, speed: 84, armor: 25, r: 26, mass: 12, shape: 'lance', color: '#3a2a2a', cleave: 46, tags: ['bandit', 'cav', 'large'], immune: ['charm', 'fear'],
+  def('robber_baron', { name: 'Black Garrick, the Robber Baron', boss: true, bm: 1.25, hp: 1500, dmg: 30, cd: 1.3, speed: 84, armor: 25, r: 26, mass: 12, shape: 'lance', color: '#3a2a2a', cleave: 46, tags: ['bandit', 'cav', 'large'], immune: ['fear'],
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'charge', cd: 8, speed: 460, dist: 380, mul: 1.8, knock: 320, min: 100, max: 420 },
       { id: 'callhelp', cd: 15, types: ['thug', 'thug', 'bandit_archer', 'wolf', 'thug'], n: 5 },
@@ -1880,7 +1880,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     abil: { id: 'summon', cd: 6, type: 'spiderling', n: 3, max: 9, life: 60 }, onDeath: { split: { type: 'spiderling', n: 5 } } });
   def('treant_e', { name: 'Gloom Treant', grp: 'heavy', u: 3, hp: 420, dmg: 22, cd: 2.2, speed: 36, armor: 30, r: 22, mass: 8, shape: 'tree', color: '#3a4a2a', cleave: 40, tags: ['fey', 'large'],
     abil: { id: 'roots', cd: 10, dmg: 10, aoe: 80, dur: 2.2, range: 220 } });
-  def('weaver_queen', { name: 'Arachne, the Weaver Queen', boss: true, bm: 1.06, hp: 2400, dmg: 34, cd: 1.4, speed: 60, armor: 20, r: 30, mass: 14, shape: 'spider', color: '#6a1a5a', cleave: 44, onHit: { poison: [6, 4] }, tags: ['beast', 'spider', 'large'], immune: ['charm', 'fear', 'root'],
+  def('weaver_queen', { name: 'Arachne, the Weaver Queen', boss: true, bm: 1.06, hp: 2400, dmg: 34, cd: 1.4, speed: 60, armor: 20, r: 30, mass: 14, shape: 'spider', color: '#6a1a5a', cleave: 44, onHit: { poison: [6, 4] }, tags: ['beast', 'spider', 'large'], immune: ['fear', 'root'],
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'webshot', cd: 7, aoe: 80, slow: [0.55, 4.5], root: 1.2, range: 420, n: 3 },
       { id: 'summon', cd: 9, type: 'spiderling', n: 6, max: 18, life: 60 },
@@ -1900,7 +1900,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     abil: { id: 'hex', cd: 7, dmg: 20, afflict: ['cursed', 0.5], range: 260 } });
   def('mire_lurker', { name: 'Mire Lurker', grp: 'line', u: 1, hp: 95, dmg: 13, cd: 1.2, speed: 68, armor: 10, r: 11.5, mass: 1.5, shape: 'claw', color: '#3a5a4a', onHit: { slow: [0.3, 1.5] }, tags: ['beast'] });
   def('bog_troll', { name: 'Bog Troll', grp: 'heavy', u: 3, hp: 520, dmg: 26, cd: 1.8, speed: 48, armor: 10, r: 20, mass: 6, shape: 'giant', color: '#4a6a4a', cleave: 34, regen: 0.025, onHit: { knock: 160 }, tags: ['troll', 'large'] });
-  def('troll_king', { name: 'Gorbag, the Troll King', boss: true, bm: 0.66, hp: 3600, dmg: 46, cd: 1.7, speed: 56, armor: 20, r: 32, mass: 16, shape: 'giant', color: '#2a5a3a', cleave: 50, regen: 0.01, onHit: { knock: 220 }, tags: ['troll', 'large'], immune: ['charm', 'fear'],
+  def('troll_king', { name: 'Gorbag, the Troll King', boss: true, bm: 0.59, hp: 3600, dmg: 46, cd: 1.7, speed: 56, armor: 20, r: 32, mass: 16, shape: 'giant', color: '#2a5a3a', cleave: 50, regen: 0.01, onHit: { knock: 220 }, tags: ['troll', 'large'], immune: ['fear'],
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'lobshot', cd: 6, dmg: 60, aoe: 72, range: 440, knock: 220 },
       { id: 'slam', cd: 9, r: 115, mul: 1.2, knock: 340, stun: 0.8 },
@@ -1921,7 +1921,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     abil: { id: 'charge', cd: 8, speed: 420, dist: 320, mul: 2.0, knock: 280, min: 90, max: 380 } });
   def('bone_colossus', { name: 'Bone Colossus', grp: 'heavy', u: 3, hp: 800, dmg: 40, cd: 2.2, speed: 40, armor: 30, r: 26, mass: 12, shape: 'giant', color: '#e8e8d0', cleave: 48, tags: ['undead', 'large'],
     abil: { id: 'slam', cd: 9, r: 100, mul: 1.0, knock: 260, stun: 0.6 }, onDeath: { split: { type: 'skeleton', n: 4 } } });
-  def('barrow_king', { name: 'The Barrow King', boss: true, bm: 0.8, hp: 4600, dmg: 40, cd: 1.5, range: 300, speed: 50, armor: 25, r: 28, mass: 14, dtype: 'magic', shape: 'staff', color: '#5a3a8a', proj: { kind: 'shadow', speed: 480, r: 6 }, tags: ['undead', 'caster', 'large'], immune: ['charm', 'fear', 'silence'],
+  def('barrow_king', { name: 'The Barrow King', boss: true, bm: 0.8, hp: 4600, dmg: 40, cd: 1.5, range: 300, speed: 50, armor: 25, r: 28, mass: 14, dtype: 'magic', shape: 'staff', color: '#5a3a8a', proj: { kind: 'shadow', speed: 480, r: 6 }, tags: ['undead', 'caster', 'large'], immune: ['fear', 'silence'],
     enrage: { at: 0.4, as: 1.35 },
     abils: [{ id: 'summon', cd: 9, type: 'skeleton', n: 5, max: 16, life: 90 },
       { id: 'prison', cd: 12, n: 4, dur: 3 },
@@ -1941,7 +1941,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     abil: { id: 'slam', cd: 10, r: 95, mul: 1.0, knock: 300, stun: 0.7 } });
   def('frost_giant', { name: 'Frost Giant', grp: 'heavy', u: 4, hp: 1300, dmg: 60, cd: 2.4, range: 280, speed: 44, armor: 25, r: 30, mass: 14, shape: 'giant', color: '#a8d0e8', proj: { kind: 'boulder', speed: 280, lob: true, aoe: 62, knock: 220 }, onHit: { slow: [0.3, 2] }, tags: ['large'],
     abil: { id: 'slam', cd: 8, r: 100, mul: 0.8, knock: 320, stun: 0.6 } });
-  def('frost_jarl', { name: 'Hrimgar, Jarl of the White Waste', boss: true, bm: 0.61, hp: 6200, dmg: 62, cd: 1.5, speed: 70, armor: 30, r: 32, mass: 16, shape: 'giant', color: '#d8f0ff', cleave: 52, onHit: { slow: [0.3, 2], knock: 160 }, tags: ['large'], immune: ['charm', 'fear'],
+  def('frost_jarl', { name: 'Hrimgar, Jarl of the White Waste', boss: true, bm: 0.61, hp: 6200, dmg: 62, cd: 1.5, speed: 70, armor: 30, r: 32, mass: 16, shape: 'giant', color: '#d8f0ff', cleave: 52, onHit: { slow: [0.3, 2], knock: 160 }, tags: ['large'], immune: ['fear'],
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'dive', cd: 9, mul: 1.6, aoe: 105, stun: 1.0, range: 400, knock: 260 },
       { id: 'firerain', cd: 12, aoe: 150, dmg: 42, slow: [0.5, 4], range: 500, delay: 1.4, kind: 'blizzard' },
@@ -1950,19 +1950,19 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   // ============ Biome 6: The Ashen Wastes (demons & cultists) ============
   def('cultist', { name: 'Cultist', grp: 'swarm', u: 0, hp: 80, dmg: 11, cd: 1.0, speed: 66, r: 10, mass: 1, shape: 'dagger', color: '#7a2a3a', tags: ['cultist'],
     onDeath: { buff: { r: 120, haste: 1.3, might: 1.2, dur: 4 } } });
-  def('imp', { name: 'Imp', grp: 'ranged', u: 0, cm: 1.15, hp: 50, dmg: 10, cd: 1.3, range: 200, speed: 90, r: 8, mass: 0.5, flying: true, dtype: 'magic', shape: 'wing', color: '#e05a3a', proj: { kind: 'fire', speed: 480 }, onHit: { burn: [4, 3] }, tags: ['demon'] });
+  def('imp', { name: 'Imp', grp: 'ranged', u: 0, cm: 1.25, hp: 50, dmg: 10, cd: 1.3, range: 200, speed: 90, r: 8, mass: 0.5, flying: true, dtype: 'magic', shape: 'wing', color: '#e05a3a', proj: { kind: 'fire', speed: 480 }, onHit: { burn: [4, 3] }, tags: ['demon'] });
   def('hellhound', { name: 'Hellhound', grp: 'flank', u: 0, cm: 1.1, hp: 120, dmg: 13, cd: 0.75, speed: 118, r: 10, mass: 1.1, shape: 'beast', color: '#a82a1a', prefer: 'back', onHit: { burn: [5, 3] }, tags: ['demon', 'beast'] });
-  def('flame_elemental', { name: 'Flame Elemental', grp: 'line', u: 1, cm: 1.3, hp: 190, dmg: 14, cd: 1.2, speed: 64, r: 12, mass: 1.6, dtype: 'magic', shape: 'orb', color: '#ff8a2a', immune: ['burn'], tags: ['demon'],
+  def('flame_elemental', { name: 'Flame Elemental', grp: 'line', u: 1, cm: 1.7, hp: 190, dmg: 14, cd: 1.2, speed: 64, r: 12, mass: 1.6, dtype: 'magic', shape: 'orb', color: '#ff8a2a', immune: ['burn'], tags: ['demon'],
     abil: { id: 'nova', cd: 3.2, r: 60, dmg: 8, dtype: 'magic', burn: [4, 2], quiet: true }, onDeath: { explode: { r: 68, dmg: 30, dtype: 'magic', burn: [5, 3] } } });
   def('warlock', { name: 'Warlock', grp: 'support', u: 1, hp: 140, dmg: 15, cd: 1.5, range: 240, speed: 54, r: 10, mass: 1, dtype: 'magic', shape: 'staff', color: '#5a1a4a', proj: { kind: 'fire', speed: 460 }, tags: ['cultist', 'caster'],
     abil: { id: 'firerain', cd: 9, aoe: 90, dmg: 28, burn: [6, 3], range: 300, delay: 1.1 } });
   def('succubus', { name: 'Succubus', grp: 'support', u: 2, hp: 170, dmg: 14, cd: 1.4, range: 220, speed: 80, r: 10, mass: 0.9, flying: true, dtype: 'magic', shape: 'wing', color: '#e03a8a', proj: { kind: 'shadow', speed: 460 }, tags: ['demon', 'caster'],
-    abil: { id: 'charm', cd: 12, dur: 4, range: 270 } });
+    abil: { id: 'drain', name: 'Stolen Kiss', cd: 7, dmg: 40, heal: 1.5, range: 240, self: true } });
   def('demon_brute', { name: 'Demon Brute', grp: 'heavy', u: 2, hp: 760, dmg: 44, cd: 1.7, speed: 56, armor: 30, r: 22, mass: 8, shape: 'giant', color: '#8a1a1a', cleave: 42, tags: ['demon', 'large'],
     abil: { id: 'charge', cd: 9, speed: 380, dist: 300, mul: 1.6, knock: 320, min: 90, max: 360 } });
   def('magma_golem', { name: 'Magma Golem', grp: 'heavy', u: 3, hp: 1000, dmg: 46, cd: 2.2, speed: 38, armor: 70, r: 25, mass: 12, shape: 'golem', color: '#c84a1a', cleave: 44, immune: ['burn', 'poison'], tags: ['demon', 'large', 'construct'],
     abil: { id: 'firerain', cd: 7, aoe: 70, dmg: 40, burn: [6, 3], range: 60, delay: 0.8, self: true } });
-  def('pit_lord', { name: 'Azgoroth, the Pit Lord', boss: true, bm: 0.62, hp: 8200, dmg: 76, cd: 1.5, speed: 64, armor: 35, r: 34, mass: 18, shape: 'dragon', color: '#6a0a0a', cleave: 60, onHit: { burn: [8, 3], knock: 180 }, tags: ['demon', 'large'], immune: ['charm', 'fear', 'burn'],
+  def('pit_lord', { name: 'Azgoroth, the Pit Lord', boss: true, bm: 0.84, hp: 8200, dmg: 76, cd: 1.5, speed: 64, armor: 35, r: 34, mass: 18, shape: 'dragon', color: '#6a0a0a', cleave: 60, onHit: { burn: [8, 3], knock: 180 }, tags: ['demon', 'large'], immune: ['fear', 'burn'],
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'nova', cd: 9, r: 175, dmg: 60, dtype: 'magic', burn: [8, 4], knock: 240 },
       { id: 'firerain', cd: 11, aoe: 95, dmg: 55, burn: [9, 3], range: 520, delay: 1.2, n: 3 },
@@ -1977,14 +1977,14 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   def('void_stalker', { name: 'Void Stalker', grp: 'flank', u: 1, hp: 150, dmg: 22, cd: 0.9, speed: 100, r: 10, mass: 1, dodge: 0.2, shape: 'dagger', color: '#1a0a3a', prefer: 'back', tags: ['void'],
     abil: { id: 'dive', cd: 9, range: 240, aoe: 26, mul: 1.8, stun: 0.5, knock: 40 } });
   def('whisperer', { name: 'Whisperer', grp: 'support', u: 1, hp: 180, dmg: 16, cd: 1.5, range: 240, speed: 60, r: 10.5, mass: 0.8, flying: true, dtype: 'magic', shape: 'ghost', color: '#d8a8ff', proj: { kind: 'shadow', speed: 460 }, tags: ['void', 'caster'],
-    abils: [{ id: 'scream', cd: 10, r: 140, fear: 1.5, silence: 4 }, { id: 'charm', cd: 14, dur: 4, range: 270 }] });
+    abils: [{ id: 'scream', cd: 10, r: 140, fear: 1.5, silence: 4 }, { id: 'enfeeble', name: 'Dread Whispers', cd: 10, aoe: 90, weak: 0.3, dur: 5, range: 270 }] });
   def('abomination', { name: 'Abomination', grp: 'heavy', u: 2, hp: 900, dmg: 40, cd: 1.8, speed: 50, armor: 15, r: 24, mass: 9, shape: 'giant', color: '#6a4a7a', cleave: 44, regen: 0.01, tags: ['void', 'large'],
     onDeath: { split: { type: 'blightling', n: 5 } } });
   def('rift_horror', { name: 'Rift Horror', grp: 'support', u: 3, hp: 700, dmg: 30, cd: 1.6, range: 200, speed: 44, armor: 20, r: 22, mass: 8, dtype: 'magic', shape: 'orb', color: '#5a1a8a', proj: { kind: 'shadow', speed: 440, r: 6 }, tags: ['void', 'large', 'caster'],
     abil: { id: 'vortex', cd: 10, r: 150, dmg: 26, pull: 480, range: 320, delay: 0.9 } });
   def('blight_hulk', { name: 'Blight Hulk', grp: 'heavy', u: 3, hp: 1500, dmg: 64, cd: 2.1, speed: 46, armor: 40, r: 28, mass: 14, shape: 'giant', color: '#4a2a6a', cleave: 50, onHit: { knock: 280 }, tags: ['void', 'large'],
     abil: { id: 'slam', cd: 9, r: 105, mul: 1.0, knock: 320, stun: 0.8 } });
-  def('hollow_titan', { name: 'The Hollow Titan', boss: true, bm: 0.7, hp: 11000, dmg: 90, cd: 1.6, speed: 58, armor: 40, r: 36, mass: 20, shape: 'golem', color: '#2a0a4a', cleave: 62, onHit: { knock: 220 }, tags: ['void', 'large'], immune: ['charm', 'fear', 'root'],
+  def('hollow_titan', { name: 'The Hollow Titan', boss: true, bm: 0.7, hp: 11000, dmg: 90, cd: 1.6, speed: 58, armor: 40, r: 36, mass: 20, shape: 'golem', color: '#2a0a4a', cleave: 62, onHit: { knock: 220 }, tags: ['void', 'large'], immune: ['fear', 'root'],
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'beam', cd: 7, dmg: 110, len: 560, width: 50, delay: 1.0, kind: 'void' },
       { id: 'vortex', cd: 12, r: 170, dmg: 48, pull: 560, range: 420, delay: 1.0 },
@@ -2008,7 +2008,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     abil: { id: 'backstab', cd: 7, crit: 2.0, flank: 1.5 } });
   def('tide_witch', { name: 'Tide Witch', grp: 'support', u: 3, cm: 1.4, hp: 160, dmg: 12, cd: 1.5, range: 220, speed: 56, r: 10, mass: 1, dtype: 'magic', shape: 'staff', color: '#3a9ab8', proj: { kind: 'ice', speed: 440 }, onHit: { slow: [0.2, 1] }, tags: ['raider', 'caster'],
     abil: { id: 'frost', name: 'Riptide', cd: 9, dmg: 12, aoe: 80, slow: [0.4, 3], range: 250 } });
-  def('wrecker_queen', { name: 'Mara Blacktide, the Wrecker Queen', boss: true, bm: 1.1, hp: 1450, dmg: 26, cd: 1.25, speed: 74, armor: 20, r: 24, mass: 11, shape: 'sword', color: '#1e3a4a', cleave: 40, tags: ['raider', 'large'], immune: ['charm', 'fear'],
+  def('wrecker_queen', { name: 'Mara Blacktide, the Wrecker Queen', boss: true, bm: 0.98, hp: 1450, dmg: 26, cd: 1.25, speed: 74, armor: 20, r: 24, mass: 11, shape: 'sword', color: '#1e3a4a', cleave: 40, tags: ['raider', 'large'], immune: ['fear'],
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'dive', name: 'Boarding Leap', cd: 11, mul: 1.3, aoe: 60, stun: 0.4, range: 380, knock: 180 },
       { id: 'callhelp', cd: 15, types: ['wrecker', 'wrecker', 'smuggler', 'mastiff', 'wrecker'], n: 5 },
@@ -2027,7 +2027,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     onDeath: { split: { type: 'sporeling', n: 6 } } });
   def('elder_cap', { name: 'Elder Cap', grp: 'heavy', u: 3, hp: 400, dmg: 20, cd: 2.1, speed: 38, armor: 25, r: 22, mass: 7, shape: 'tree', color: '#a83a5a', cleave: 38, tags: ['fungus', 'large'],
     abil: { id: 'nova', name: 'Spore Cloud', text: 'A choking cloud around it: {dmg} damage{dots}.', cd: 9, r: 90, dmg: 12, dtype: 'magic', poison: [5, 4] } });
-  def('spore_tyrant', { name: 'Old Rot, the Spore Tyrant', boss: true, bm: 1.14, hp: 2500, dmg: 32, cd: 1.5, speed: 52, armor: 25, r: 30, mass: 13, shape: 'tree', color: '#8a2a5a', cleave: 44, tags: ['fungus', 'large'], immune: ['charm', 'fear', 'poison'],
+  def('spore_tyrant', { name: 'Old Rot, the Spore Tyrant', boss: true, bm: 1.14, hp: 2500, dmg: 32, cd: 1.5, speed: 52, armor: 25, r: 30, mass: 13, shape: 'tree', color: '#8a2a5a', cleave: 44, tags: ['fungus', 'large'], immune: ['fear', 'poison'],
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'roots', name: 'Mycelium', cd: 12, dmg: 12, aoe: 90, dur: 1.5, range: 400 },
       { id: 'summon', cd: 9, type: 'sporeling', n: 6, max: 18, life: 60 },
@@ -2047,7 +2047,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     abil: { id: 'chain', cd: 8, dmg: 14, n: 4, jump: 120, fall: 0.85, range: 250 } });
   def('thunderhorn', { name: 'Thunderhorn', grp: 'heavy', u: 3, hp: 540, dmg: 27, cd: 1.9, speed: 60, armor: 25, r: 21, mass: 8, shape: 'beast', color: '#7a6a5a', onHit: { knock: 200 }, tags: ['beast', 'large'],
     abil: { id: 'charge', name: 'Stampede', cd: 10, speed: 340, dist: 300, mul: 1.8, knock: 340, min: 80, max: 360 } });
-  def('steppe_khan', { name: 'Tolgan, Khan of the Red Steppe', boss: true, bm: 0.9, hp: 3400, dmg: 42, cd: 1.4, speed: 90, armor: 25, r: 30, mass: 13, shape: 'lance', color: '#8a1e1a', cleave: 48, onHit: { knock: 180 }, tags: ['cav', 'large'], immune: ['charm', 'fear'],
+  def('steppe_khan', { name: 'Tolgan, Khan of the Red Steppe', boss: true, bm: 1, hp: 3400, dmg: 42, cd: 1.4, speed: 90, armor: 25, r: 30, mass: 13, shape: 'lance', color: '#8a1e1a', cleave: 48, onHit: { knock: 180 }, tags: ['cav', 'large'], immune: ['fear'],
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'charge', cd: 8, speed: 460, dist: 380, mul: 1.7, knock: 340, min: 100, max: 420 },
       { id: 'warcry', cd: 12, r: 150, fear: 1.5, might: 1.25, dur: 5 },
@@ -2067,7 +2067,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     abil: { id: 'charge', cd: 8, speed: 420, dist: 320, mul: 2.0, knock: 280, min: 90, max: 380 } });
   def('siege_automaton', { name: 'Siege Automaton', grp: 'heavy', u: 3, hp: 800, dmg: 38, cd: 2.3, speed: 38, armor: 45, r: 26, mass: 10, shape: 'golem', color: '#6a6a5a', cleave: 46, immune: ['poison'], tags: ['construct', 'large'],
     abil: { id: 'lobshot', name: 'Catapult Arm', cd: 9, dmg: 30, aoe: 60, range: 380, knock: 200 } });
-  def('iron_magister', { name: 'The Iron Magister', boss: true, bm: 0.76, hp: 4600, dmg: 40, cd: 1.5, range: 300, speed: 48, armor: 35, r: 28, mass: 13, dtype: 'magic', shape: 'golem', color: '#4a5a6a', proj: { kind: 'spark', speed: 560, r: 6 }, tags: ['construct', 'caster', 'large'], immune: ['charm', 'fear', 'silence', 'poison'],
+  def('iron_magister', { name: 'The Iron Magister', boss: true, bm: 0.76, hp: 4600, dmg: 40, cd: 1.5, range: 300, speed: 48, armor: 35, r: 28, mass: 13, dtype: 'magic', shape: 'golem', color: '#4a5a6a', proj: { kind: 'spark', speed: 560, r: 6 }, tags: ['construct', 'caster', 'large'], immune: ['fear', 'silence', 'poison'],
     enrage: { at: 0.4, as: 1.35 },
     abils: [{ id: 'summon', cd: 9, type: 'scrap_walker', n: 5, max: 16, life: 90 },
       { id: 'firerain', name: 'Bombardment', cd: 12, aoe: 85, dmg: 30, range: 480, delay: 1.2, n: 3 },
@@ -2087,7 +2087,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     abil: { id: 'slam', cd: 10, r: 95, mul: 1.0, knock: 300, stun: 0.7 } });
   def('dune_wurm', { name: 'Dune Wurm', grp: 'heavy', u: 4, hp: 1350, dmg: 62, cd: 2.2, speed: 56, armor: 20, r: 30, mass: 13, shape: 'dragon', color: '#b8905a', cleave: 50, tags: ['beast', 'large'],
     abil: { id: 'dive', name: 'Burrow', text: 'Dives under the sand and bursts up beneath a distant soldier: {hit} damage, stunning those above for 0.8s.', cd: 9, mul: 1.2, aoe: 90, stun: 0.8, range: 360, knock: 240 } });
-  def('buried_king', { name: 'Amun-Sek, the Buried King', boss: true, bm: 0.5, hp: 6200, dmg: 60, cd: 1.5, speed: 62, armor: 30, r: 32, mass: 14, shape: 'sword', color: '#d8b040', cleave: 52, onHit: { burn: [7, 3], knock: 160 }, tags: ['undead', 'large'], immune: ['charm', 'fear', 'burn'],
+  def('buried_king', { name: 'Amun-Sek, the Buried King', boss: true, bm: 0.5, hp: 6200, dmg: 60, cd: 1.5, speed: 62, armor: 30, r: 32, mass: 14, shape: 'sword', color: '#d8b040', cleave: 52, onHit: { burn: [7, 3], knock: 160 }, tags: ['undead', 'large'], immune: ['fear', 'burn'],
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'firerain', name: 'Wrath of the Sun', cd: 11, aoe: 95, dmg: 44, burn: [7, 3], range: 500, delay: 1.3, n: 3 },
       { id: 'callhelp', cd: 14, types: ['dune_raider', 'dune_raider', 'javelineer', 'jackal', 'scorpion', 'dune_raider'], n: 6 },
@@ -2107,7 +2107,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     abil: { id: 'lobshot', cd: 9, dmg: 34, aoe: 64, range: 360, knock: 220 } });
   def('thunderbird', { name: 'Thunderbird', grp: 'heavy', u: 3, cm: 2.1, hp: 820, dmg: 36, cd: 1.6, speed: 96, armor: 20, r: 24, mass: 7, flying: true, shape: 'wing', color: '#3a4a8a', cleave: 36, tags: ['beast', 'large', 'storm'],
     abil: { id: 'dive', name: 'Thunderclap', cd: 8, mul: 1.5, aoe: 80, stun: 0.8, range: 400, knock: 220 } });
-  def('storm_tyrant', { name: 'Vael, the Storm Tyrant', boss: true, bm: 0.55, hp: 8200, dmg: 74, cd: 1.5, speed: 66, armor: 35, r: 34, mass: 15, shape: 'wing', color: '#2a3a8a', cleave: 58, onHit: { stun: [0.2, 0.6], knock: 180 }, tags: ['storm', 'large'], immune: ['charm', 'fear'],
+  def('storm_tyrant', { name: 'Vael, the Storm Tyrant', boss: true, bm: 0.53, hp: 8200, dmg: 74, cd: 1.5, speed: 66, armor: 35, r: 34, mass: 15, shape: 'wing', color: '#2a3a8a', cleave: 58, onHit: { stun: [0.2, 0.6], knock: 180 }, tags: ['storm', 'large'], immune: ['fear'],
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'chain', name: 'Tempest', cd: 7, dmg: 62, n: 8, jump: 170, fall: 0.9, range: 440 },
       { id: 'nova', name: 'Thunderclap', text: 'A shockwave for {dmg} damage that hurls back everything around and slows it 40% for 3s.', cd: 9, r: 170, dmg: 56, dtype: 'magic', slow: [0.4, 3], knock: 260 },
@@ -2121,15 +2121,15 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   def('mirror_knight', { name: 'Mirror Knight', grp: 'line', u: 0, hp: 500, dmg: 28, cd: 1.2, speed: 64, armor: 45, r: 12.5, mass: 2.2, shape: 'sword', color: '#d0e8f0', thorns: 0.3, tags: ['fey'] });
   def('dream_stalker', { name: 'Dream Stalker', grp: 'flank', u: 1, hp: 165, dmg: 25, cd: 0.9, speed: 102, r: 10, mass: 0.9, dodge: 0.25, shape: 'dagger', color: '#b87ad8', prefer: 'back', tags: ['fey'],
     abil: { id: 'backstab', cd: 7, crit: 2.2, flank: 1.4 } });
-  def('enchantress', { name: 'Enchantress', grp: 'support', u: 1, hp: 175, dmg: 16, cd: 1.5, range: 240, speed: 60, r: 10.5, mass: 1, dtype: 'magic', shape: 'staff', color: '#f0a0d8', proj: { kind: 'arcane', speed: 460 }, tags: ['fey', 'caster'],
-    abils: [{ id: 'charm', cd: 13, dur: 4, range: 270 }, { id: 'heal', cd: 5, amt: 90, range: 240 }] });
+  def('enchantress', { name: 'Enchantress', grp: 'support', u: 1, hp: 200, dmg: 20, cd: 1.5, range: 240, speed: 60, r: 10.5, mass: 1, dtype: 'magic', shape: 'staff', color: '#f0a0d8', proj: { kind: 'arcane', speed: 460 }, tags: ['fey', 'caster'],
+    abils: [{ id: 'curse', name: 'Bewitch', cd: 8, weak: 0.6, dur: 5, range: 270 }, { id: 'heal', cd: 5, amt: 90, range: 240 }] });
   def('briar_hulk', { name: 'Briar Hulk', grp: 'heavy', u: 2, hp: 860, dmg: 38, cd: 1.8, speed: 50, armor: 20, r: 24, mass: 9, shape: 'tree', color: '#3a8a5a', cleave: 44, thorns: 0.3, regen: 0.008, tags: ['fey', 'large'],
     abil: { id: 'roots', cd: 11, dmg: 20, aoe: 90, dur: 2, range: 240 } });
   def('hour_weaver', { name: 'Hour Weaver', grp: 'support', u: 3, hp: 660, dmg: 28, cd: 1.6, range: 220, speed: 46, armor: 15, r: 20, mass: 5, dtype: 'magic', shape: 'staff', color: '#70e0d0', proj: { kind: 'arcane', speed: 440, r: 6 }, tags: ['fey', 'large', 'caster'],
     abil: { id: 'timewarp', cd: 12, r: 140, dur: 4, slow: 0.45, haste: 1.3, range: 300 } });
   def('glass_stag', { name: 'Glass Stag', grp: 'heavy', u: 3, hp: 1400, dmg: 60, cd: 1.9, speed: 80, armor: 35, r: 26, mass: 10, shape: 'beast', color: '#c8f0f8', cleave: 46, onHit: { knock: 260 }, tags: ['fey', 'beast', 'large'],
     abil: { id: 'charge', cd: 9, speed: 400, dist: 340, mul: 1.6, knock: 340, min: 90, max: 400 } });
-  def('glass_queen', { name: 'Ysolde, the Glass Queen', boss: true, bm: 0.8, hp: 11500, dmg: 90, cd: 1.5, range: 280, speed: 56, armor: 35, r: 32, mass: 14, dtype: 'magic', shape: 'wing', color: '#e0f4ff', proj: { kind: 'arcane', speed: 520, r: 6 }, thorns: 0.2, tags: ['fey', 'caster', 'large'], immune: ['charm', 'fear', 'silence'],
+  def('glass_queen', { name: 'Ysolde, the Glass Queen', boss: true, bm: 0.8, hp: 11500, dmg: 90, cd: 1.5, range: 280, speed: 56, armor: 35, r: 32, mass: 14, dtype: 'magic', shape: 'wing', color: '#e0f4ff', proj: { kind: 'arcane', speed: 520, r: 6 }, thorns: 0.2, tags: ['fey', 'caster', 'large'], immune: ['fear', 'silence'],
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'beam', name: 'Prism Ray', cd: 7, dmg: 105, len: 560, width: 50, delay: 1.0, kind: 'ice' },
       { id: 'prison', name: 'Glass Cage', cd: 12, n: 5, dur: 3 },
@@ -2217,7 +2217,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       hazard: { kind: 'blizzard', every: [12, 20], r: 165, warn: 1.8, dmg: 5, pct: 0.08, slow: [0.35, 5], air: true } },
     { id: 'ashen', name: 'The Ashen Wastes', sub: 'The ground smokes. The sky has forgotten blue.',
       ground: '#3a2c2a', ground2: '#463430', road: '#5a4a44', deco: ['#2a1e1c', '#6a3a2a', '#1e1614'], tree: '#241a18', rock: '#4a3e3c',
-      enemies: ['cultist', 'imp', 'hellhound', 'flame_elemental', 'warlock', 'succubus', 'demon_brute', 'magma_golem'], boss: 'pit_lord',
+      enemies: ['cultist', 'imp', 'hellhound', 'flame_elemental', 'warlock', 'succubus', 'demon_brute', 'magma_golem'], boss: 'pit_lord', tm: 0.82,
       hazard: { kind: 'vent', every: [8, 14], r: 72, warn: 1.7, dmg: 10, pct: 0.14, burn: [3, 3, 0.03] } },
     { id: 'blight', name: 'The Blight', sub: 'Where the world ends, and something else begins.',
       ground: '#2c2438', ground2: '#362c44', road: '#4a4058', deco: ['#201a2a', '#5a3a7a', '#18121e'], tree: '#3a2a52', rock: '#4a4460',
@@ -2641,7 +2641,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         atkT: rand() * 0.6, abT: new Array(n), thinkT: rand() * 0.3, dotT: rand() * 0.5,
         target: null, idleT: 0,
         stun: 0, root: 0, slowT: 0, slowF: 1, burnT: 0, burnD: 0, burnSrc: null, poisT: 0, poisD: 0, poisSrc: null, fearT: 0, silT: 0,
-        hasteT: 0, hasteF: 1, mightT: 0, mightF: 1, vulnT: 0, vulnF: 1, tauntT: 0, tauntBy: null, charmT: 0,
+        hasteT: 0, hasteF: 1, mightT: 0, mightF: 1, vulnT: 0, vulnF: 1, tauntT: 0, tauntBy: null,
         guardT: 0, guardF: 1, invisT: 0, chanT: 0,
         weakT: 0, weakF: 1, chillT: 0, chillF: 1, ecl: null,      // weakened (deals less), a cold guard (those who strike it are slowed), an Eclipse it is holding up
         charge: null, leap: null,
@@ -3098,13 +3098,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     vuln(t, f, dur) { if (!t.dead) this.timed(t, 'vulnF', 'vulnT', f, dur, 1); }
     // braced: takes a share less damage for a while (f is what still gets through). The stronger guard wins; nothing absorbs damage outright.
     guard(t, f, dur) { if (!t.dead) this.timed(t, 'guardF', 'guardT', f, dur, -1); }
-    charm(t, dur) {
-      if (t.dead || t.def.boss || t.summon || this.isImmune(t, 'charm')) return false;
-      dur *= this.tenacity(t);
-      t.charmT = dur; t.target = null; t.charge = null;
-      this.emit({ t: 'status', x: t.x, y: t.y, r: t.r, k: 'charm' });
-      return true;
-    }
     knock(t, nx, ny, force, src) {
       if (t.dead || t.leap || this.isImmune(t, 'knock')) return;
       if (src && src.m.knock) force *= 1 + src.m.knock;
@@ -3113,7 +3106,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       t.kx += nx * f; t.ky += ny * f;
       if (t.charge) t.charge = null;
     }
-    cleanse(t) { t.stun = 0; t.root = 0; t.slowT = 0; t.fearT = 0; t.silT = 0; t.charmT = 0; t.burnT = 0; t.poisT = 0; t.vulnT = 0; t.weakT = 0; }
+    cleanse(t) { t.stun = 0; t.root = 0; t.slowT = 0; t.fearT = 0; t.silT = 0; t.burnT = 0; t.poisT = 0; t.vulnT = 0; t.weakT = 0; }
     afflict(t, id) {
       if (t.dead || t.team !== 0 || t.summon || this.isImmune(t, 'afflict')) return false;
       if (!G.AFFLICTIONS[id] || t.affl.indexOf(id) >= 0 || t.affl.length >= 3) return false;
@@ -3169,7 +3162,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       for (let i = 0; i < foes.length; i++) {
         const e = foes[i];
         if (e.dead || e.invisT > 0 || e.leap || !e.inF || (skip && skip.indexOf(e) >= 0)) continue;
-        if (e.charmT > 0 && e.team === u.team) continue;
         const dx = e.x - u.x, dy = e.y - u.y, d2 = dx * dx + dy * dy;
         if (d2 < bd) { bd = d2; best = e; }
       }
@@ -3194,7 +3186,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       for (let i = 0; i < foes.length; i++) {
         const e = foes[i];
         if (e.dead || e.invisT > 0 || e.leap || !e.inF) continue;
-        if (e.charmT > 0 && e.team === u.team) continue;
         const dx = e.x - u.x, dy = e.y - u.y, d2 = dx * dx + dy * dy, rr = range + e.r;      // in reach if its near edge is: as the caster walks up to it (abilGoal)
         if (d2 > rr * rr || d2 < md2) continue;
         let n = 0;
@@ -3228,7 +3219,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     // ------------------------------------------------------------------ damage
     damage(src, t, amt, dtype, o) {
       if (t.dead || amt <= 0 || t.leap) return 0;
-      if (src && src.team === t.team && src !== t && src.charmT <= 0) return 0;   // never hurt your own (a charmed friend is spared too)
+      if (src && src.team === t.team && src !== t) return 0;   // never hurt your own
       let crit = false;
       if (src) {
         let mul = 1 + src.aDmg;
@@ -3758,7 +3749,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         if (d2 > 1800 * 1800 || u.farT > 45) { this.kill(u, null, true); return; }
       }
       if (u.tauntT > 0 && u.tauntBy && !u.tauntBy.dead && u.tauntBy.side !== u.side) { u.target = u.tauntBy; return; }
-      const isP = u.team === 0 && u.charmT <= 0 && !u.summon;
+      const isP = u.team === 0 && !u.summon;
       if (isP) {
         const sp = this.slotPos(u, TMP); u.sx = sp.x; u.sy = sp.y;
         if (!this.combat) { u.target = null; u.idleT = 0; u.leashL = 1e9; u.abGoal = null; return; }
@@ -3775,13 +3766,12 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         else { L0 = role === 'tank' ? 147 : role === 'melee' ? 247 : this.joined ? 1e9 : 247; reach = (d.reach || 0) + u.r; }
         L = L0 < 1e8 ? L0 + Math.max(0, u.idleT - 0.9) * 126 : L0;      // a third more than when the posts were closer together
         u.leashL = L;
-      } else if (u.summon && u.team === 0 && u.charmT <= 0) u.leashL = 1e9;
+      } else if (u.summon && u.team === 0) u.leashL = 1e9;
       const cur = u.target;
       let best = null, bs = 1e12, bestIn = false;
       for (let i = 0; i < foes.length; i++) {
         const e = foes[i];
         if (e.dead || e.invisT > 0 || e.leap || !e.inF) continue;
-        if (e.charmT > 0 && e.team === u.team) continue;
         const dx = e.x - u.x, dy = e.y - u.y;
         let s = Math.sqrt(dx * dx + dy * dy) - e.r, inBase = true;
         if (L < 1e8) {
@@ -3797,7 +3787,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         if (s < bs) { bs = s; best = e; bestIn = inBase; }
       }
       u.target = best;
-      if (isP || (u.called && u.charmT <= 0)) {
+      if (isP || (u.called)) {
         if (!best || bestIn) u.idleT = 0; else u.idleT += 0.3;
         // a skill that is ready comes before another plain blow: whoever is out of its reach walks into it
         const ab = d.abils;
@@ -3847,7 +3837,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
 
     act(u, dt) {
       const an = this.anchor;
-      const isP = u.team === 0 && u.charmT <= 0;
+      const isP = u.team === 0;
       let spd = u.speed;
       if (u.slowT > 0) spd *= u.slowF;
       if (u.team === 0) spd *= 1 + this.bSpd;
@@ -3866,7 +3856,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
           if (u.def.suicide) { this.detonate(u); return; }
           const close = u.def.minRange && d < u.def.minRange;
           if (u.atkT <= 0 && u.def.dmg > 0 && !close) this.attack(u, t);
-          else if (close && u.root <= 0 && u.charmT <= 0) {      // too close to fire: back off (still facing it) until it can (user, 2026-12-20)
+          else if (close && u.root <= 0) {      // too close to fire: back off (still facing it) until it can (user, 2026-12-20)
             const want = u.def.minRange - d + 10;
             let gx = u.x - dx / d * want, gy = u.y - dy / d * want;
             if (isP && !u.summon) {                            // no farther from its post than its leash, and never off the field
@@ -3904,11 +3894,11 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
             if (u.sideT > 0 && d > 22) { u.sideT -= dt; const a = 1.15 * u.sideDir, c = Math.cos(a), s = Math.sin(a); const rx = mvx * c - mvy * s; mvy = mvx * s + mvy * c; mvx = rx; }
           }
         }
-      } else if (u.called && u.charmT <= 0) {
+      } else if (u.called) {
         // a summons with no foe in sight waits where it was called up
         const dx = u.hx - u.x, dy = u.hy - u.y, d = Math.sqrt(dx * dx + dy * dy);
         if (d > 40) { const s = Math.max(spd, 70); mvx = dx / d * s; mvy = dy / d * s; }
-      } else if (u.team === 0 && u.charmT <= 0) {
+      } else if (u.team === 0) {
         const ow = u.owner && !u.owner.dead ? u.owner : null;
         const gx = ow ? ow.x + 32 : an.x, gy = ow ? ow.y - 12 : an.y - 40;
         const dx = gx - u.x, dy = gy - u.y, d = Math.sqrt(dx * dx + dy * dy);
@@ -3919,7 +3909,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       }
       const gl = u.abGoal;
       if (gl) {
-        if (!this.combat || gl.dead || u.abT[0] > 0.4 || u.fearT > 0 || u.charmT > 0) u.abGoal = null;
+        if (!this.combat || gl.dead || u.abT[0] > 0.4 || u.fearT > 0) u.abGoal = null;
         else {
           const dx = gl.x - u.x, dy = gl.y - u.y, d = Math.sqrt(dx * dx + dy * dy);
           if (d > u.abNeed) { mvx = dx / d * spd; mvy = dy / d * spd; }
@@ -4020,7 +4010,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       if (u.chillT > 0) u.chillT -= dt;
       if (u.ecl) this.eclipse(u, dt);
       if (u.tauntT > 0) u.tauntT -= dt;
-      if (u.charmT > 0) { u.charmT -= dt; if (u.charmT <= 0) u.target = null; }
       if (u.guardT > 0) u.guardT -= dt;
       if (u.ghostT > 0) u.ghostT -= dt;
       if (u.invisT > 0) u.invisT -= dt;
@@ -4183,7 +4172,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       for (let i = 0; i < us.length; i++) {
         const u = us[i];
         if (u.dead) continue;
-        u.side = u.charmT > 0 ? 1 - u.team : u.team;
+        u.side = u.team;
         (u.side === 0 ? t0 : t1).push(u);
         if (!u.leap) this.grid.insert(u);
         if (u.team === 1) { ec++; if (u.inF) fc++; } else if (!u.summon) oc++;
@@ -4269,7 +4258,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   // skills a soldier will walk into reach for: the healing ones (with how hurt a comrade must be), the ones aimed at
   // an enemy, and the ones that lift the comrades around
   const AB_HEAL = { heal: 0.88, healpulse: 0.8, chainheal: 0.9, purify: 0.8, divine: 0.75, runeshield: 0.97, poultice: 0.85, benediction: 0.8, moonlight: 0.8 };
-  const AB_FOE = { volley: 1, missiles: 1, aimed: 1, silence: 1, fireball: 1, frost: 1, chain: 1, roots: 1, acid: 1, meteor: 1, timewarp: 1, firerain: 1, mark: 1, drain: 1, vortex: 1, charm: 1, hex: 1, prison: 1,
+  const AB_FOE = { volley: 1, missiles: 1, aimed: 1, silence: 1, fireball: 1, frost: 1, chain: 1, roots: 1, acid: 1, meteor: 1, timewarp: 1, firerain: 1, mark: 1, drain: 1, vortex: 1, hex: 1, prison: 1,
     pinshot: 1, curse: 1, mire: 1, barrage: 1, spikes: 1, thunderclap: 1, arrowstorm: 1, enfeeble: 1 };
   const AB_RALLY = { warsong: 1, bulwark: 1, rally: 1 };
   let GV = 0;      // the speed glide() leaves the view with
@@ -4301,7 +4290,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   function dist(a, b) { const dx = b.x - a.x, dy = b.y - a.y; return Math.sqrt(dx * dx + dy * dy); }
   function isBack(e) { const r = e.def.role; return r === 'ranged' || r === 'caster' || r === 'support' || r === 'siege'; }
   function foesOf(S, u) { return S.teams[1 - u.side]; }
-  function valid(u, e) { return !e.dead && !e.leap && e.inF && e.invisT <= 0 && !(e.charmT > 0 && e.team === u.team); }
+  function valid(u, e) { return !e.dead && !e.leap && e.inF && e.invisT <= 0; }
 
   // ---------------------------------------------------------------- marksmen
   A.volley = function (S, u, a) {
@@ -4769,19 +4758,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     S.emit({ t: 'ring', x: u.x, y: u.y, r: a.r, c: '#c9f' });
     return true;
   };
-  A.charm = function (S, u, a) {
-    let t = null, bs = -1;
-    for (const e of foesOf(S, u)) {
-      if (!valid(u, e) || e.summon || e.charmT > 0 || e.def.boss || e.team === u.team || S.isImmune(e, 'charm')) continue;
-      if (dist(u, e) > a.range) continue;
-      const s = e.dmg / e.def.cd + rand() * 4;
-      if (s > bs) { bs = s; t = e; }
-    }
-    if (!t) return false;
-    if (!S.charm(t, a.dur)) return false;
-    S.emit({ t: 'beam', x: u.x, y: u.y, x2: t.x, y2: t.y, c: '#f6b' });
-    return true;
-  };
   // the Siren's song: the most dangerous enemy in reach is dragged under, hurt and held stunned
   A.drown = function (S, u, a) {
     let t = null, bs = -1;
@@ -5086,7 +5062,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     tongue: ['Tongue Lash', (a, v) => 'Drags a distant soldier out of the formation and into its jaws: ' + v.sp(a.dmg) + ' damage.'],
     hex: ['Hex', (a, v) => 'A curse for ' + v.sp(a.dmg) + ' damage' + (a.afflict ? ', with a ' + pc(a.afflict[1]) + ' chance to leave a lasting affliction' : '') + '.'],
     scream: ['Scream', a => 'Terrifies nearby enemies for ' + sec(a.fear) + (a.silence ? ' and silences them for ' + sec(a.silence) : '') + '.'],
-    charm: ['Charm', a => 'Turns a soldier against their own side for ' + sec(a.dur) + '.'],
     drown: ['Drowning Song', (a, v) => 'Drags the most dangerous enemy in reach under: ' + v.sp(a.dmg) + ' damage, stunned for ' + sec(a.dur) + '.'],
     vortex: ['Implosion', (a, v) => 'After a short warning, space folds: everything in a wide area is wrenched to its centre for ' + v.sp(a.dmg) + ' damage.'],
     beam: ['Death Ray', (a, v) => 'Charges for ' + sec(a.delay) + ', then strikes everything along a line for ' + v.sp(a.dmg) + ' damage' + (a.burn ? ', burning for ' + v.raw(a.burn) : '') + (a.slow ? ', slowed ' + pc(a.slow[0]) + ' for ' + sec(a.slow[1]) : '') + '.'],
@@ -6004,7 +5979,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       if (u.summon) { const ow = u.owner && !u.owner.dead ? u.owner : null; if (!ow) continue; gx = ow.x + 32; gy = ow.y - 12; }
       else { sim.slotPos(u, p); gx = p.x; gy = p.y; }
       const dx = gx - u.x, dy = gy - u.y, d = Math.sqrt(dx * dx + dy * dy);
-      u.moving = d > 2; u.target = null; u.kx = 0; u.ky = 0; u.stun = 0; u.fearT = 0; u.charmT = 0; u.root = 0; u.leap = null; u.charge = null; u.h = 0;
+      u.moving = d > 2; u.target = null; u.kx = 0; u.ky = 0; u.stun = 0; u.fearT = 0; u.root = 0; u.leap = null; u.charge = null; u.h = 0;
       if (d > 2) { const s = Math.min(d, 260 * dt); u.x += dx / d * s; u.y += dy / d * s; u.face = Math.atan2(dy, dx); } else u.face = -Math.PI / 2;
       if (u.flash > 0) u.flash -= dt;
     }
@@ -7228,7 +7203,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     fight() {
       const g = this.g, s = g.sim, run = g.run, sk = this.skill;
       let hp = 0, mx = 0, cc = 0, alive = 0;
-      for (const u of run.roster) { if (u.dead) continue; alive++; hp += u.hp; mx += u.maxHp; if (u.stun > 0 || u.fearT > 0 || u.charmT > 0) cc++; }
+      for (const u of run.roster) { if (u.dead) continue; alive++; hp += u.hp; mx += u.maxHp; if (u.stun > 0 || u.fearT > 0) cc++; }
       const f = mx ? hp / mx : 1, downed = s.downed.length;
       let ehp = 0, big = false, unholy = 0, fc = 0;
       for (const e of s.units) {
@@ -7792,7 +7767,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   const CAST_BY = { bard: 'abard' };      // a soldier whose ability has a sound of its own
   const ABIL = { charge: 'acharge', warsong: 'awar', warcry: 'awar', bloodrage: 'awar', summon: 'asummon', roots: 'awhip', webshot: 'awhip', net: 'awhip', tongue: 'awhip', firerain: 'afire', meteor: 'afire', fireball: 'afire', breath: 'afire',
     dive: 'adash', backstab: 'adash', bladedance: 'adash', palm: 'adash', aimed: 'adash', volley: 'adash', heal: 'aheal', healpulse: 'aheal', chainheal: 'aheal', divine: 'aheal', consecrate: 'aheal', purify: 'aheal', frost: 'afrost', nova: 'afrost', chain: 'sspark',
-    vortex: 'adark', timewarp: 'adark', hex: 'adark', silence: 'adark', charm: 'adark', drown: 'adark', scream: 'adark', shieldwall: 'ashield', runeshield: 'ashield', acid: 'sacid', slam: null,
+    vortex: 'adark', timewarp: 'adark', hex: 'adark', silence: 'adark', drown: 'adark', scream: 'adark', shieldwall: 'ashield', runeshield: 'ashield', acid: 'sacid', slam: null,
     poultice: 'aheal', benediction: 'aheal', hearthfire: 'aheal', moonlight: 'aheal', mire: 'sacid', curse: 'adark', enfeeble: 'adark', eclipse: 'adark', barrage: 'afire', spikes: null,
     thunderclap: 'sspark', arrowstorm: 'adash', rally: 'awar', sting: 'adash', gale: 'adash' };
   // each land's bed (wind level and pitch, low air, hiss, drone) and the small sounds heard there by day and by night: name, seconds between
@@ -10849,31 +10824,58 @@ drum() { /* the drum is part of the music now */ },
     if (o.eye && !S.down) { glow(ctx, 1.2, -1.75 * hs, 1.3, o.eye, 0.5); glow(ctx, 1.2, 1.75 * hs, 1.3, o.eye, 0.5); glow(ctx, 1.2, -1.75 * hs, 0.5, o.eye, 1); glow(ctx, 1.2, 1.75 * hs, 0.5, o.eye, 1); }
     if (o.horns) for (const s of [-1, 1]) { curve(ctx, -0.6, s * 3 * hs, 0.4, s * 7 * hs, 4.6 * hs, s * 6.2 * hs, OUT, 2.2); curve(ctx, -0.6, s * 3 * hs, 0.4, s * 7 * hs, 4.6 * hs, s * 6.2 * hs, S.T('#f0ead0'), 1.2); }
   }
+  // How it goes (user, 2026-12-21: no more boards on sliding paws). 'run': dogs and cats trot on the march and bound in a
+  // fight, gathering up and letting go; 'roll': bears and boars swing their weight from side to side; 'tread': oxen and the
+  // mammoth set down one foot at a time and nod. The body is still stamped from its picture, only leaned and drawn out a little.
   function quadruped(ctx, S, o) {
-    const P = S.P, walk = S.walk, atk = S.atk, t = S.t, id = S.id, old = qold(o);
+    const P = S.P, walk = S.walk, atk = S.atk, t = S.t, id = S.id, old = qold(o), down = S.down, g = o.gait || 'run';
     const bite = atk >= 0 ? Math.sin(Math.min(1, atk * 1.6) * Math.PI) : 0, crouch = S.wind;
-    const L = o.len, W = o.wid, fur = P.cloth, dark = P.clothD;
+    const L = o.len, W = o.wid, fur = P.cloth, dark = P.clothD, m = L / 7.6;
     const kn = (BAKE || ISO) && BASEA === 1 ? kitN(S.k) : 0;
+    const amp = down ? 0 : Math.min(1, Math.hypot(walk, S.bounce)), ph = S.step || 0, bound = g === 'run' && S.u.moving ? amp : 0;
+    const beat = ph * 1.25, gather = Math.max(bound * (0.5 + 0.5 * Math.sin(beat)), crouch * 0.6), reach = Math.max(bound * (0.5 - 0.5 * Math.sin(beat)), bite * 0.7);
+    let sx = 1 + reach * 0.11 - gather * 0.15, sy = 1 - reach * 0.05 + gather * 0.1, by = walk * 0.4, yaw = 0, nod = reach * 0.5 - gather * 0.3, hy = 0;
+    if (g === 'roll') { const h = o.heavy || 1; by = Math.sin(ph - 0.6) * amp * 1.1 * h; yaw = Math.sin(ph + 0.9) * amp * 0.075 * h; hy = -by * 0.7; nod = Math.cos(ph * 2) * amp * 0.5; }
+    else if (g === 'tread') { by = Math.sin(ph * 0.75 + 0.8) * amp * 0.6; yaw = Math.cos(ph * 0.75) * amp * 0.03; nod = Math.sin(ph * 1.5) * amp * 1.0; }
     ctx.translate(bite * 3.4 - crouch * 1.4, 0);
-    // legs: diagonal pairs move together; each reaches from the body to its paw
-    for (const s of [-1, 1]) {
-      const fx = L * 0.62 + walk * s * 2.8, bx = -L * 0.62 - walk * s * 2.8;
-      if (old) { part(ctx, kn, P_PAW, TN, 0, fx, s * (W + 0.6), paw, 2.5 * o.paw, 1.7 * o.paw, dark); part(ctx, kn, P_PAW, TN, 0, bx, s * (W + 0.4), paw, 2.5 * o.paw, 1.7 * o.paw, dark); continue; }
-      limb(ctx, L * 0.42, s * W * 0.7, fx - 0.6, s * (W + 0.3), 2.1 * o.paw, dark);
-      limb(ctx, -L * 0.48, s * W * 0.72, bx + 0.3, s * (W + 0.2), 2.4 * o.paw, dark);
-      part(ctx, kn, P_PAW, TN, 0, fx, s * (W + 0.6), paw2, o.paw, dark); part(ctx, kn, P_PAW, TN, 0, bx, s * (W + 0.4), paw2, o.paw, dark);
+    // legs: each reaches from the body to its paw
+    let mf = 0, mb = 0;                                      // how far the right fore and hind paws are out, for the muscles over them
+    for (const s of [-1, 1]) for (const e of [1, -1]) {
+      let d, up = 0;
+      if (down) d = e * 1.5;
+      else if (bound > 0) d = m * ((e > 0 ? 0.6 + reach * 3.4 - gather * 2.6 : gather * 3.4 - reach * 3.4) + s * 0.55 * bound);
+      else if (g === 'roll') { const q = o.heavy < 1 ? (s * e > 0 ? 0 : Math.PI) : s > 0 ? 0 : Math.PI, w = ph + q - (e < 0 ? 0.7 : 0); d = Math.sin(w) * amp * 2.9; up = Math.max(0, Math.cos(w)) * amp; }
+      else if (g === 'tread') {                              // three feet on the ground, one coming forward
+        let w = (ph * 0.75 / TAU + (e > 0 ? 0.25 : 0) + (s > 0 ? 0.5 : 0)) % 1; if (w < 0) w += 1;
+        d = (w < 0.7 ? 1 - w / 0.35 : -1 + 2 * smooth((w - 0.7) / 0.3)) * amp * 2.6; up = w > 0.7 ? Math.sin((w - 0.7) / 0.3 * Math.PI) * amp : 0;
+      } else d = walk * s * e * 2.8;
+      if (s > 0) { if (e > 0) mf = d; else mb = d; }
+      const px = e * L * 0.62 + d, wy = W + (e > 0 ? 0.6 : 0.4) + (down ? 1.2 : bound > 0 ? gather * (e > 0 ? -0.3 : 0.6) - reach * 0.7 : 0), py = s * wy, p = o.paw * (1 + up * 0.1);
+      if (old) { limb(ctx, e * L * 0.5, s * W * 0.6, px - e * 0.5, py - s * 0.6, 2.6 * o.paw, dark); part(ctx, kn, P_PAW, TN, 0, px, py, paw, 2.5 * o.paw, 1.7 * o.paw, dark); continue; }
+      limb(ctx, (e > 0 ? L * 0.42 : -L * 0.48) * sx, by + s * W * 0.7, px - e * 0.5, py - s * 0.3, (e > 0 ? 2.1 : 2.4) * o.paw, dark);
+      if (up > 0.05 && p !== o.paw) { SV(ctx); ctx.translate(px, py); ctx.scale(p / o.paw, p / o.paw); part(ctx, kn, P_PAW, TN, 0, 0, 0, paw2, o.paw, dark); RS(ctx); }
+      else part(ctx, kn, P_PAW, TN, 0, px, py, paw2, o.paw, dark);
     }
-    if (o.tail) {                                           // (wagging: painted)
-      if (old) qtail(ctx, L, fur, t * 8 + id);
-      else {
-        const ty = Math.sin(t * 8 + id) * 2, ty2 = Math.sin(t * 8 + id + 1) * 3.2;
-        curve(ctx, -L + 1, 0, -L - 3, ty, -L - 5.8, ty2, tones(fur).out, 2.5); curve(ctx, -L + 1, 0, -L - 3, ty, -L - 5.8, ty2, fur, 1.5); curve(ctx, -L - 2.6, ty * 0.75, -L - 4.2, ty * 0.9, -L - 5.7, ty2, P.clothL, 0.7);
-      }
+    if (o.tail) {                                           // out behind at a run, level at a trot, slack when down; only a hound at rest wags
+      const b = -L * sx, wag = o.wags && !S.ready && amp < 0.05;
+      const ty = down ? 1.4 : bound > 0 ? Math.sin(beat) * 0.35 : amp > 0.05 ? walk * 0.7 : wag ? Math.sin(t * 8 + id) * 1.8 : Math.sin(t * 1.9 + id) * 0.8;
+      const ty2 = down ? 4 : bound > 0 ? Math.sin(beat - 1) * 0.9 : amp > 0.05 ? Math.sin(ph - 0.9) * amp * 1.3 : wag ? Math.sin(t * 8 + id + 1) * 3 : Math.sin(t * 1.9 + id - 0.8) * 1.8;
+      const x1 = b - 3 - reach * 0.6, x2 = b - 5.8 - reach * 1.6 + gather * 0.8;
+      curve(ctx, b + 1, by, x1, by * 0.6 + ty, x2, ty2, tones(fur).out, 2.5); curve(ctx, b + 1, by, x1, by * 0.6 + ty, x2, ty2, fur, 1.5); curve(ctx, b - 2.6, by * 0.6 + ty * 0.75, x1 - 1, ty * 0.9 + by * 0.3, x2 + 0.1, ty2, P.clothL, 0.7);
     }
-    part(ctx, kn, P_QBODY, TN, 0, 0, walk * 0.4, qbody, S, o);
+    SV(ctx); ctx.translate(0, by); if (yaw) RT(ctx, yaw); ctx.scale(sx, sy);
+    part(ctx, kn, P_QBODY, TN, 0, 0, 0, qbody, S, o);
+    if (amp > 0.05) {                                       // shoulder blades and haunches work under the coat
+      ctx.globalAlpha = BASEA * 0.3 * amp; ctx.fillStyle = dark; ctx.beginPath();
+      const o2 = bound > 0 ? 1 : -1;
+      for (const s of [-1, 1]) { const f = L * 0.5 + mf * (s > 0 ? 1 : o2) * 0.36, h = -L * 0.56 + mb * (s > 0 ? 1 : o2) * 0.32; ctx.moveTo(f + L * 0.23, s * W * 0.56); ctx.ellipse(f, s * W * 0.56, L * 0.23, W * 0.27, 0, 0, TAU); ctx.moveTo(h + L * 0.26, s * W * 0.52); ctx.ellipse(h, s * W * 0.52, L * 0.26, W * 0.3, 0, 0, TAU); }
+      ctx.fill(); ctx.globalAlpha = BASEA;
+    }
     if (!old || o.collar || o.bristle) part(ctx, kn, P_QBACK, TN, 0, 0, 0, qback, S, o);
+    RS(ctx);
+    ctx.translate(0, by + yaw * L + hy);
     // head, ears, muzzle
-    const hx = L + 2.2 + bite * 1.2;
+    const hx = (L + 2.2) * (1 + (sx - 1) * 0.8) + bite * 1.2 + nod;
     if (kn && bite > 0) {                                   // the jaws gape: the muzzle is painted between the pictures of what lies under it and over it
       const teeth = bite > 0.3 ? 1 : 0;
       part(ctx, kn, P_QHEADU, TN, 0, hx, 0, qhead, S, o, 0, 1);
@@ -10882,7 +10884,7 @@ drum() { /* the drum is part of the music now */ },
     } else part(ctx, kn, P_QHEAD, TN, 0, hx, 0, qhead, S, o, bite, 0);
     if (o.flame && !S.down) { flame(ctx, -L * 0.2, 0, 0.9, t, id); flame(ctx, L * 0.4, 0, 0.6, t, id + 2); flame(ctx, -L - 3, 0, 0.7, t, id + 4); }
     if (o.trunk) { const sw = Math.sin(t * 3 + id) * 1.6 + bite * 2; limb(ctx, hx + 3.6 * o.head, 0, hx + 7.4 * o.head, sw * 0.5, 2.6 * o.head, fur); limb(ctx, hx + 7.4 * o.head, sw * 0.5, hx + 10.4 * o.head, sw, 1.9 * o.head, fur); const lo = tones(fur).lo; for (let i = 0; i < 4; i++) { const q = i / 3, tx = hx + (4.4 + q * 5.2) * o.head, ty = sw * (0.1 + q * 0.8), hw = (1.15 - q * 0.4) * o.head; seg(ctx, tx, ty - hw, tx, ty + hw, lo, 0.3, 0.6); } }
-    if (o.rider) rider(ctx, S, o.rider, -1, 0, o.rs || 0.62);
+    if (o.rider) rider(ctx, S, o.rider, -1, -yaw * L - hy, o.rs || 0.62);
   }
 
   // ---------------- a soldier on foot (also riders and crews) ----------------
@@ -11174,10 +11176,6 @@ drum() { /* the drum is part of the music now */ },
   }
 
   // ---------------- creatures, mounts and machines ----------------
-  function qtail(ctx, L, col, ph) {
-    ctx.beginPath(); ctx.moveTo(-L + 1, 0); ctx.quadraticCurveTo(-L - 3, Math.sin(ph) * 2, -L - 5.5, Math.sin(ph + 1) * 3.2);
-    ctx.strokeStyle = OUT; ctx.lineWidth = 2.6; ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.stroke(); ctx.strokeStyle = OUT; ctx.lineWidth = PW;
-  }
   function qbody0(ctx, S, o) {
     const P = S.P, L = o.len, W = o.wid;
     ell(ctx, 0, 0, L, W, P.cloth);
@@ -11242,8 +11240,8 @@ drum() { /* the drum is part of the music now */ },
   }
 
   const CUSTOM = {
-    hound: function (ctx, S) { quadruped(ctx, S, { len: 7.4, wid: 3.6, head: 0.85, paw: 0.85, tail: 1, collar: 1 }); },
-    bear: function (ctx, S) { quadruped(ctx, S, { len: 9, wid: 5.6, head: 1.15, paw: 1.3, round: 1 }); },
+    hound: function (ctx, S) { quadruped(ctx, S, { len: 7.4, wid: 3.6, head: 0.85, paw: 0.85, tail: 1, wags: 1, collar: 1 }); },
+    bear: function (ctx, S) { quadruped(ctx, S, { len: 9, wid: 5.6, head: 1.15, paw: 1.3, round: 1, gait: 'roll' }); },
     knight: function (ctx, S) {
       const P = S.P, T = S.T, walk = S.walk, t = S.t, id = S.id, charge = S.atk >= 0 ? Math.sin(S.atk * Math.PI) : 0;
       const hide = T('#7a5a3c'), mane = T('#3a2a1c');
@@ -11512,9 +11510,9 @@ drum() { /* the drum is part of the music now */ },
   CUSTOM.mount = function (ctx, S) { mount(ctx, S, S.k.mount); };
   CUSTOM.tiger = function (ctx, S) { quadruped(ctx, S, { len: 9.2, wid: 4.4, head: 1.08, paw: 1.1, tail: 1, round: 1, stripes: 1, eye: S.k.eye }); };
   CUSTOM.wolf = function (ctx, S) { const k = S.k, b = k.big ? 1.25 : 1; quadruped(ctx, S, { len: 7.8 * b, wid: 3.7 * b, head: 0.9 * b, paw: 0.9 * b, tail: 1, eye: k.eye, flame: k.flame, bristle: k.big, rider: k.riderKit && SUB[k.riderKit] }); };
-  CUSTOM.ox = function (ctx, S) { quadruped(ctx, S, { len: 9.4, wid: 5.4, head: 1.1, paw: 1.1, round: 1, tail: 1, horns: 1, collar: 1 }); };
-  CUSTOM.mammoth = function (ctx, S) { const k = S.k; quadruped(ctx, S, { len: 9.6, wid: 6.2, head: 1.2, paw: 1.35, round: 1, tusks: 1, trunk: 1, flap: 1, bristle: 1, rider: k.riderKit && SUB[k.riderKit], rs: 0.56 }); };
-  CUSTOM.boar = function (ctx, S) { const k = S.k; quadruped(ctx, S, { len: 8.4, wid: 5, head: 1.05, paw: 0.9, tusks: 1, bristle: 1, round: 1, rider: k.riderKit && SUB[k.riderKit], rs: 0.6 }); };
+  CUSTOM.ox = function (ctx, S) { quadruped(ctx, S, { len: 9.4, wid: 5.4, head: 1.1, paw: 1.1, round: 1, tail: 1, horns: 1, collar: 1, gait: 'tread' }); };
+  CUSTOM.mammoth = function (ctx, S) { const k = S.k; quadruped(ctx, S, { len: 9.6, wid: 6.2, head: 1.2, paw: 1.35, round: 1, tusks: 1, trunk: 1, flap: 1, bristle: 1, gait: 'tread', rider: k.riderKit && SUB[k.riderKit], rs: 0.56 }); };
+  CUSTOM.boar = function (ctx, S) { const k = S.k; quadruped(ctx, S, { len: 8.4, wid: 5, head: 1.05, paw: 0.9, tusks: 1, bristle: 1, round: 1, gait: 'roll', heavy: 0.55, rider: k.riderKit && SUB[k.riderKit], rs: 0.6 }); };
 
   // a spider's leg is one stiff bent piece, turned about the hip: here pointing along +x, on the right side
   function sleg(ctx, L, col) {
@@ -11570,21 +11568,6 @@ drum() { /* the drum is part of the music now */ },
     if (o.mark === 'web') glow(ctx, -10.6 * a, 0, 1.6 + cast * 3 + rear * 1.5, '#ffffff', 0.5);      // silk gathers at the spinnerets as it works
   };
 
-  CUSTOM.toad = function (ctx, S) {
-    const P = S.P, T = S.T, t = S.t, id = S.id, walk = S.walk;
-    const snap = S.atk >= 0 ? (S.atk < 0.3 ? easeOut(S.atk / 0.3) : 1 - smooth((S.atk - 0.3) / 0.7)) : 0, puff = S.down ? 0 : Math.sin(t * 2.4 + id) * 0.3 + S.wind * 0.6;
-    const hop = Math.abs(walk) * 1.6;
-    for (const s of [-1, 1]) {
-      limb(ctx, -4, s * 5, -7 - hop, s * 9.4, 3.2, P.clothD); ell(ctx, -5.4 - hop * 1.4, s * 10.4, 3.4, 1.9, P.clothD);
-      limb(ctx, 3.4, s * 5.4, 6.4 + hop, s * 8, 2.4, P.clothD); ell(ctx, 7.6 + hop, s * 8.4, 2.3, 1.6, P.clothD);
-    }
-    ell(ctx, -1.4, 0, 7.6, 7.4 + puff, P.cloth);
-    for (const q of [[-4, -3, 1.4], [-2, 3.4, 1.7], [-6, 1.2, 1.1], [1, -4.6, 1.2], [-0.6, 0.2, 1]]) { ctx.beginPath(); ctx.arc(q[0], q[1], q[2], 0, TAU); ctx.fillStyle = P.clothD; ctx.fill(); }
-    ell(ctx, 5.4, 0, 4.6, 5.8, P.clothL);
-    ell(ctx, 7.6, 0, 2.2, 3.8 + puff, T('#d8e0b0'));                                  // throat
-    if (snap > 0) { line(ctx, 9, 0, 9 + snap * 13, 0, OUT, 2.4); line(ctx, 9, 0, 9 + snap * 13, 0, T('#e87a8a'), 1.5); ell(ctx, 9.6 + snap * 13, 0, 1.7, 1.7, T('#e87a8a')); }
-    for (const s of [-1, 1]) { ell(ctx, 5.6, s * 3.9, 2, 2, P.trim); ell(ctx, 6.1, s * 3.9, 0.8, 1.3, '#10140c'); }
-  };
 
   CUSTOM.wisp = function (ctx, S) {
     const k = S.k, t = S.t, id = S.id, T = S.T;
@@ -11683,7 +11666,7 @@ drum() { /* the drum is part of the music now */ },
     const walk = going ? Math.sin(step) * amp : 0;
     const S = {
       u, k, t, id, down, T, P: palette(k, T, id, u.forge),
-      walk, bounce: going ? Math.abs(Math.cos(step)) * amp : 0,
+      walk, step, bounce: going ? Math.abs(Math.cos(step)) * amp : 0,
       atk, ready, cast, wind: atk < 0 && ready ? smooth(clamp01(1 - u.atkT / windLen)) : 0,
       breathe: Math.sin(t * 2.2 + id) * 0.25, look: 0, loaded: false, noGear: !!u.noGear,
     };
@@ -11694,7 +11677,7 @@ drum() { /* the drum is part of the music now */ },
     let turn = 0;
     if (!going && !down && !ready && atk < 0 && cast <= 0 && !plain && u.team === 0 && sim && sim.combat && !(u.stun > 0)) {
       const c = (t * 0.3 + id * 0.377) % 1, sh = c < 0.24 ? Math.sin(c / 0.24 * Math.PI) : 0, st = t * 8.4 + id * 1.7;      // sh: the moment they shift their feet
-      S.walk = Math.sin(st) * 0.55 * sh; S.bounce = Math.abs(Math.cos(st)) * 0.5 * sh;
+      S.walk = Math.sin(st) * 0.55 * sh; S.bounce = Math.abs(Math.cos(st)) * 0.5 * sh; S.step = st;
       S.look = Math.sin(t * 1.25 + id * 2.3) * 0.5 + Math.sin(t * 0.47 + id) * 0.3;
       turn = Math.sin(t * 0.62 + id * 1.9) * 0.26 + Math.sin(t * 1.7 + id * 0.7) * 0.07;
       const rr = Math.min(1.6, r / 10); x += Math.sin(t * 1.05 + id * 1.3) * 1.5 * rr; y += Math.cos(t * 0.8 + id * 2.1) * 0.9 * rr;
@@ -11762,7 +11745,7 @@ drum() { /* the drum is part of the music now */ },
     wyrm: { custom: 'dragon', noWings: 1, fit: 0.7, cloth: '#4a8a34', trim: '#d8f070' },
     titan: { cloth: '#b8a878', trim: '#f0d878', armor: 'plate', head: 'great', weapon: 'hammer', build: 1.16 },
     brasscolossus: { custom: 'golem', fit: 0.8, cloth: '#b88a34', trim: '#fff0a0', rune: '#fff0a0' },
-    roc: { custom: 'griffin', noRider: 1, fit: 0.72, cloth: '#8a5a34', trim: '#f0e0c0' },
+    roc: { custom: 'raptor', bird: 'roc', fit: 0.64, cloth: '#8a5a34', trim: '#f0e0c0', quill: '#5a3820', head: '#fbf4e2', beak: '#e8a82a' },
     lich: { cloth: '#2a4a4a', trim: '#7af0d8', armor: 'robe', head: 'skull', weapon: 'staff', top: 'skull', glow: '#7af0d8', skin: '#e4e4d0', crown: 1, eyes: '#7af0d8', back: 'cloak' },
     archon: { custom: 'seraph', fit: 0.85, cloth: '#a8c8f0', trim: '#f0f6ff', armor: 'plate', head: 'helm', weapon: 'sword', off: 'kite', glow: '#c8e0ff', halo: 1 },
     marshal: { cloth: '#7a1e2a', trim: '#f0c860', armor: 'plate', head: 'feather', weapon: 'sword', off: 'banner', back: 'cloak' },
@@ -11801,7 +11784,7 @@ drum() { /* the drum is part of the music now */ },
     wrecker: { cloth: '#3a6a7a', trim: '#e0d0a0', armor: 'tunic', head: 'cap', weapon: 'axe' },
     smuggler: { cloth: '#5a5a4a', trim: '#c8b070', armor: 'leather', head: 'tricorn', weapon: 'gun' },
     mastiff: { custom: 'hound', cloth: '#4a3a2a', trim: '#8a8a8a' },
-    rock_crab: { custom: 'spider', fit: 0.86, cloth: '#c8663a', trim: '#f0d0a0', sp: { abd: 0.7 } },
+    rock_crab: { custom: 'crab', fit: 0.84, cloth: '#c8663a', trim: '#f0d0a0', leg: '#8a4024', edge: '#f4d8b0', eye: '#ffe070' },
     harpooner: { cloth: '#4a7a8a', trim: '#e0d8c0', armor: 'bare', head: 'cap', weapon: 'javelin', back: 'quiver' },
     bosun: { cloth: '#2a4a5a', trim: '#d8c890', armor: 'leather', head: 'bald', weapon: 'hammer', build: 1.14, beard: 1 },
     corsair: { cloth: '#8a2a3a', trim: '#f0d890', armor: 'sash', head: 'mask', weapon: 'daggers' },
@@ -11843,22 +11826,22 @@ drum() { /* the drum is part of the music now */ },
     dune_raider: { cloth: '#c8a05a', trim: '#7a3a2a', armor: 'tunic', head: 'hood', weapon: 'sword', off: 'round' },
     javelineer: { cloth: '#b88a4a', trim: '#f0e0b0', armor: 'tunic', head: 'hood', weapon: 'javelin', back: 'quiver' },
     jackal: { custom: 'wolf', cloth: '#c8a868', trim: '#6a5030' },
-    scorpion: { custom: 'spider', fit: 0.84, cloth: '#8a5a2a', trim: '#f0c040', sp: { abd: 1.1, mark: 'stripe', fang: 1.4 } },
-    vulture: { custom: 'griffin', noRider: 1, fit: 0.9, cloth: '#5a4a3a', trim: '#d8c8b0' },
+    scorpion: { custom: 'giantscorpion', fit: 0.8, cloth: '#7a4a24', trim: '#2e1a10', claw: '#9a6a30', bulb: '#d8a83a', venom: '#c8f040' },
+    vulture: { custom: 'raptor', bird: 'vulture', fit: 0.74, cloth: '#4c3e32', trim: '#e6d9c4', quill: '#2a221c', head: '#d88a7c', beak: '#d8c090' },
     dune_lancer: { custom: 'mount', fit: 0.84, cloth: '#d8b060', trim: '#7a3a2a', mount: { hide: '#c8a878', mane: '#6a5030', rider: 'duneLancer' } },
     sun_priest: { cloth: '#f0c040', trim: '#ffffff', armor: 'robe', head: 'circlet', weapon: 'staff', top: 'sun', glow: '#fff0a0', halo: 1 },
     sandstone_colossus: { custom: 'golem', fit: 0.8, cloth: '#c8a870', trim: '#f0e0b0', rune: '#40d0c0' },
-    dune_wurm: { custom: 'dragon', noWings: 1, fit: 0.7, cloth: '#b8905a', trim: '#f0e0b0' },
+    dune_wurm: { custom: 'wurm', fit: 0.92, cloth: '#b8905a', trim: '#e8d4a4', sand: '#d2b078' },
     buried_king: { cloth: '#d8b040', trim: '#2a7a8a', armor: 'bone', head: 'skull', weapon: 'great', skin: '#d8d0b0', crown: 1, eyes: '#ffd040', back: 'cloak', build: 1.14 },
     // the shattered peaks
     storm_zealot: { cloth: '#4a5aa8', trim: '#f0f6ff', armor: 'robe', head: 'hood', weapon: 'mace' },
     spark_sprite: { custom: 'wisp', cloth: '#a8d0ff', trim: '#ffffff' },
-    cliff_lynx: { custom: 'wolf', cloth: '#a8a8b8', trim: '#5a5a6a', eye: '#a8e0ff' },
+    cliff_lynx: { custom: 'redlynx', port: 'lynx', fit: 1.12, cloth: '#9a9aac', trim: '#eef0f8', belly: '#eceef6', spot: '#4a4a5a', paw: '#c2c2d0', sheen: '#d0d0e0', ear: '#eef0f8', nose: '#c87a84', eye: '#a8e0ff' },
     gale_elemental: { custom: 'elemental', cloth: '#b8d8f0', trim: '#ffffff' },
     storm_shaman: { cloth: '#2a4ab8', trim: '#d0e4ff', armor: 'robe', head: 'antler', weapon: 'staff', top: 'spark', glow: '#9fc4ff' },
     sky_siren: { custom: 'winged', fit: 0.9, cloth: '#b8c8f0', trim: '#ffffff', armor: 'tunic', head: 'circlet', weapon: 'claw', skin: '#e0e8f8', hair: '#f0f6ff', wings: { len: 22, cols: ['#8a9ac8', '#e0e8ff'] } },
     cloud_giant: { cloth: '#7a8ab8', trim: '#f0f6ff', armor: 'fur', head: 'wild', weapon: 'boulder', skin: '#b8c4e0', hair: '#f0f6ff', beard: 1, rock: '#8a8e9e' },
-    thunderbird: { custom: 'griffin', noRider: 1, fit: 0.76, cloth: '#3a4a8a', trim: '#a8d0ff' },
+    thunderbird: { custom: 'tbird', fit: 0.7, cloth: '#3a4a8a', trim: '#a8d0ff', head: '#c8d8f4', beak: '#e8b84a', bolt: '#c8b0ff', eye: '#e8d0ff' },
     storm_tyrant: { custom: 'winged', fit: 0.8, cloth: '#2a3a8a', trim: '#f0c040', armor: 'plate', head: 'horned', weapon: 'great', skin: '#a8b8e0', eyes: '#a8e0ff', build: 1.12, wings: { len: 28, cols: ['#2a3460', '#7a9ae0'] } },
     // the glass garden
     shardling: { cloth: '#a8e8f0', trim: '#ffffff', armor: 'bare', head: 'bald', weapon: 'claw', skin: GLASS, eyes: '#ff70c0', ears: 1, build: 0.9, spikes: '#ffffff', clawCol: '#ffffff' },
@@ -11868,7 +11851,7 @@ drum() { /* the drum is part of the music now */ },
     enchantress: { cloth: '#e080c0', trim: '#fff0f8', armor: 'robe', head: 'circlet', weapon: 'staff', top: 'star', glow: '#ffb0e0', skin: '#f8e8f0', hair: '#fff0a0', ears: 1 },
     briar_hulk: { custom: 'treant', cloth: '#3a8a5a', trim: '#f070a0', bark: '#2a4a3a' },
     hour_weaver: { cloth: '#3aa898', trim: '#f0e0a0', armor: 'robe', head: 'antler', weapon: 'staff', top: 'hourglass', glow: '#7ff0e0', skin: '#d8f0e8', ears: 1, build: 1.1 },
-    glass_stag: { custom: 'ox', fit: 0.9, cloth: '#c8f0f8', trim: '#70e0ff' },
+    glass_stag: { custom: 'stag', port: 'greatelk', v: 'bramble', moss: '#8adcf0', leaf: '#d8fbff', fit: 0.76, cloth: '#bfe6f2', trim: '#70e0ff', rump: '#f2fdff', antler: '#eafcff', vine: '#7ad8f0', hoof: '#4a8aa0', legC: '#86bccc', eye: '#70e0ff', glow: '#c8f8ff' },
     glass_queen: { custom: 'winged', fit: 0.8, cloth: '#e0f4ff', trim: '#70e0ff', armor: 'robe', head: 'circlet', weapon: 'staff', top: 'star', glow: '#a8f0ff', skin: '#f0f8ff', hair: '#ffffff', crown: 1, eyes: '#70e0ff', build: 1.08, wings: { len: 28, cols: ['#70c8e0', '#e0ffff'] } },
   });
 
@@ -11948,7 +11931,7 @@ drum() { /* the drum is part of the music now */ },
     },
     drawGear: function (ctx, u, R, x, y, rot, which) {
       const k = KITS[u.def.id], s = u.r / 10 * (k.fit || 1);
-      const S = { u: u, k: k, t: R.time, id: u.id, down: true, T: tDown, P: palette(k, tDown, u.id, u.forge), walk: 0, bounce: 0, atk: -1, ready: false, cast: 0, wind: 0, breathe: 0, look: 0, loaded: false };
+      const S = { u: u, k: k, t: R.time, id: u.id, down: true, T: tDown, P: palette(k, tDown, u.id, u.forge), walk: 0, step: 0, bounce: 0, atk: -1, ready: false, cast: 0, wind: 0, breathe: 0, look: 0, loaded: false };
       SV(ctx); ctx.translate(x, y); RT(ctx, rot); ctx.scale(s, s);
       ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = OUT; ctx.lineWidth = PW;
       if (which === 'w') { ctx.translate(-6, 0); weapon(ctx, S, k, k.weapon, 0); } else shield(ctx, S, k, k.off);
@@ -17619,20 +17602,21 @@ drum() { /* the drum is part of the music now */ },
     const k = S.k, P = S.P, T = S.T, t = S.t, id = S.id, down = S.down;
     gait(S);
     const bite = jab(S.atk, 0.25), wind = S.wind, cast = S.cast, dodge = cast > 0 ? sin(cast * PI) : 0;
-    const go = GAMP > 0, ph = go ? GSTEP : t * 2.6 + id, amp = down ? 0 : go ? 1.25 : 0.4, side = id & 1 ? 1 : -1;
+    const run = down ? 0 : Math.min(1, GAMP), beat = t * 12.4 + id * 1.7, side = id & 1 ? 1 : -1;
+    const gather = Math.max(run * (0.5 + 0.5 * sin(beat)), wind * 0.8), reach = run * (0.5 - 0.5 * sin(beat)), lk = down ? 0 : S.look;
     const pale = T(k.belly), dark = T(k.band), paw = T(k.paw);
     const n = 9;
-    // the body never holds still: it weaves from nose to tail, and bows clean aside when it dodges
+    // it bounds straight ahead, back arched up short and let go long (no weaving: user, 2026-12-21), and bows clean aside when it dodges
     for (let i = 0; i < n; i++) {
       const s = i / (n - 1);
-      MG.x[i] = 5.2 - s * 10.6 + bite * 3.2 * (1 - s * 0.6) - wind * 1.5 * (1 - s);
-      MG.y[i] = sin(ph - s * 4.2) * amp * (0.25 + s * 0.75) + side * dodge * (4.4 * sin(s * PI * 0.85 + 0.25) - 1) + (down ? sin(s * 3 + id) * 1.6 : 0);
-      MG.w[i] = 1.45 + 1.25 * sin(PI * Math.min(1, s * 1.12 + 0.04));
+      MG.x[i] = (5.2 - s * 10.6) * (1 + reach * 0.12 - gather * 0.2) + bite * 3.2 * (1 - s * 0.6) - wind * 1.5 * (1 - s);
+      MG.y[i] = lk * 1.5 * (1 - s) * (1 - s) + side * dodge * (4.4 * sin(s * PI * 0.85 + 0.25) - 1) + (down ? sin(s * 3 + id) * 1.6 : 0);
+      MG.w[i] = 1.45 + 1.25 * sin(PI * Math.min(1, s * 1.12 + 0.04)) * (1 + gather * 0.26 - reach * 0.08) + (s > 0.6 && s < 0.95 ? 0.3 : 0);
     }
     MG.n = n;
     for (let i = 0; i < 8; i++) {
       const s = i / 7;
-      MT.x[i] = MG.x[n - 1] - 0.4 - s * 11.4; MT.y[i] = MG.y[n - 1] * (1 - s) + sin(ph - 4.2 - s * 2.6) * amp * 1.5 * (0.4 + s) - side * dodge * 4 * s * s + (down ? sin(s * 2.4 + id) * 2.6 * s : 0);
+      MT.x[i] = MG.x[n - 1] - 0.4 - s * (11 + reach * 1.2 - gather * 1.4); MT.y[i] = MG.y[n - 1] * (1 - s) + (run ? sin(beat - s * 1.4) * 0.7 * run : sin(t * 1.7 + id - s * 1.6) * 1.1) * s - side * dodge * 4 * s * s + (down ? sin(s * 2.4 + id) * 2.6 * s : 0);
       MT.w[i] = MTW[i];
     }
     MT.n = 8;
@@ -17645,10 +17629,10 @@ drum() { /* the drum is part of the music now */ },
     ribbon(ctx, MT, P.cloth);
     bands(ctx, MT, 1, 5, 1, dark, 0.95, 0.9);
     ctx.beginPath(); dirAt(MT, 7); ctx.ellipse(MT.x[7] + FX * 0.9, MT.y[7] + FY * 0.9, 1.7, 0.85, Math.atan2(FY, FX), 0, TAU); ctx.fillStyle = paw; ctx.fill();
-    // short quick legs
+    // short quick legs, the pairs together: hind feet landing by the fore, then the fore reaching
     for (let j = 0; j < 4; j++) {
       const s = j & 1 ? 1 : -1, hind = j > 1, i = hind ? 7 : 2; dirAt(MG, i);
-      const st = down ? 0 : (hind ? -S.walk : S.walk) * s * 1.9 + (hind ? -0.6 : 0.7) + (hind ? -bite : bite) * 1.4;
+      const st = down ? 0 : (hind ? gather * 2.8 - reach * 2.8 : reach * 3 - gather * 1.8) + s * run * 0.4 + (hind ? -0.6 : 0.7) + (hind ? -bite : bite) * 1.4;
       const bx = MG.x[i] - FY * s * 1.2, by = MG.y[i] + FX * s * 1.2, o = down ? 4.2 : 3.4, px = MG.x[i] - FY * s * o + FX * st, py = MG.y[i] + FX * s * o + FY * st;
       limb(ctx, bx, by, px, py, 1.1, P.clothD); ell(ctx, px + FX * 0.3, py + FY * 0.3, 0.95, 0.72, paw, Math.atan2(FY, FX));
     }
@@ -21398,6 +21382,183 @@ drum() { /* the drum is part of the music now */ },
 
 </script>
 <script>
+// NO ROAD BACK - beasts that used to go about in another's body (2026-12-21): the Giant Crab, the Dune Wurm, the Carrion
+// Vulture and the Roc, and the leap of the toads. The Giant Scorpion, Thunderbird, Glass Stag and Cliff Lynx among the foes
+// wear drawings made for others, in colours of their own (their kits are in js/figures.js).
+// Same space as js/figures.js: body radius 10, facing +x, +y on the right.
+(function (root) {
+  'use strict';
+  const G = root.G;
+  if (!G || !G.Fig || !G.Fig.lib) return;
+  const CUSTOM = G.Fig.CUSTOM, lib = G.Fig.lib;
+  const TAU = lib.TAU, OUT = lib.OUT, mix = lib.mix, lerp = lib.lerp, easeOut = lib.easeOut, smooth = lib.smooth;
+  const ell = lib.ell, limb = lib.limb, poly = lib.poly, FS = lib.FS, SV = lib.SV, RS = lib.RS, RT = lib.RT;
+  const sin = Math.sin, cos = Math.cos;
+
+  function pen(ctx) { ctx.strokeStyle = OUT; ctx.lineWidth = lib.pw(); }
+  function ink(ctx, col, w) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); pen(ctx); }
+  function faint(ctx, col, w, a) { const A = lib.alpha(); ctx.globalAlpha = a * A; ink(ctx, col, w); ctx.globalAlpha = A; }
+  function shade(ctx, col, a) { const A = lib.alpha(); ctx.globalAlpha = a * A; ctx.fillStyle = col; ctx.fill(); ctx.globalAlpha = A; }
+  function jab(a, k) { return a < 0 ? 0 : a < k ? easeOut(a / k) : 1 - smooth((a - k) / (1 - k)); }            // a strike: out fast, home slowly
+  function rnd(n) { const h = sin(n * 12.9898 + 78.233) * 43758.5453; return h - Math.floor(h); }
+  function amount(S) { return S.down ? 0 : Math.min(1, Math.hypot(S.walk, S.bounce)); }                        // 0 standing, 1 on the move
+
+  // ================= the Giant Crab: it scuttles half sideways, and squares up to strike =================
+  const TURN = new WeakMap();
+  CUSTOM.crab = function (ctx, S) {
+    const u = S.u, q = TURN.get(u) || { a: 0, t: S.t }, want = S.down || S.atk >= 0 || S.ready ? 0 : amount(S) * (S.id & 1 ? 1 : -1) * 0.95;
+    q.a += (want - q.a) * Math.min(1, Math.max(0, S.t - q.t) * 7); q.t = S.t; TURN.set(u, q);
+    SV(ctx); RT(ctx, q.a); CUSTOM.razorcrab(ctx, S); RS(ctx);
+  };
+
+  // ================= the Dune Wurm: no legs, a ringed hide, the tail still under the sand =================
+  const WX = [], WY = [], WR = [3.4, 4.2, 4.9, 5.4, 5.7, 5.8, 5.8, 5.7, 5.5];
+  CUSTOM.wurm = function (ctx, S) {
+    const P = S.P, T = S.T, k = S.k, t = S.t, id = S.id, down = S.down, go = amount(S), hit = jab(S.atk, 0.28), wind = S.wind;
+    const sand = T(k.sand), sandD = T(mix(k.sand, '#5a3c1c', 0.4)), n = WR.length;
+    // the rings push along from the tail: each swells as the wave goes through it, and the whole back bends slowly
+    const beat = go > 0 ? S.step * 0.8 : t * 1.5 + id;
+    for (let i = 0; i < n; i++) {
+      const q = i / (n - 1);
+      WX[i] = lerp(-12.5, 6.4, q) + q * (hit * 5 - wind * 3) + sin(beat - i * 0.75) * (0.25 + go * 0.55);
+      WY[i] = down ? sin(q * 5 + id) * 2.6 : sin(beat * 0.6 - i * 0.55) * (0.9 + go * 1.1) * (1.25 - q * 0.75);
+    }
+    // the sand it comes up through: a heap that shifts, and clods thrown off to the sides
+    ctx.beginPath(); ctx.ellipse(-12.6, WY[0], 6.6, 7, 0, 0, TAU); shade(ctx, sandD, 0.5);
+    ell(ctx, -13.4, WY[0], 5.4, 5.8 + sin(beat) * 0.3, sand);
+    // the body, ring over ring
+    for (let i = 0; i < n; i++) {
+      const r = WR[i] * (1 + sin(beat - i * 0.75) * (down ? 0 : 0.035 + go * 0.05)), a = i ? Math.atan2(WY[i] - WY[i - 1], WX[i] - WX[i - 1]) : 0;
+      ell(ctx, WX[i], WY[i], 2.9, r, P.cloth, a);
+      const c = cos(a), s = sin(a);
+      ctx.beginPath(); ctx.ellipse(WX[i] - c * 0.9, WY[i] - s * 0.9, 1.6, r * 0.9, a, Math.PI * 0.6, Math.PI * 1.4); faint(ctx, P.clothD, 0.8, 0.75);
+      if (i < n - 1) poly(ctx, [WX[i] + c * 0.9 + s * 1.1, WY[i] + s * 0.9 - c * 1.1, WX[i] - c * 2.5, WY[i] - s * 2.5, WX[i] + c * 0.9 - s * 1.1, WY[i] + s * 0.9 + c * 1.1], P.trim, true);      // the ridge of its back
+      for (const e of [-1, 1]) { ctx.beginPath(); ctx.arc(WX[i] - s * e * r * 0.72, WY[i] + c * e * r * 0.72, 0.42, 0, TAU); shade(ctx, P.clothD, 0.9); }                                           // breathing holes
+    }
+    // the near edge of the heap lies over the tail
+    ctx.beginPath(); ctx.moveTo(-18, WY[0] - 4.6); ctx.quadraticCurveTo(-11.6, WY[0] - 6, -10.8, WY[0] - 2.4); ctx.quadraticCurveTo(-12.6, WY[0], -10.8, WY[0] + 2.4); ctx.quadraticCurveTo(-11.6, WY[0] + 6, -18, WY[0] + 4.6); ctx.quadraticCurveTo(-20, WY[0], -18, WY[0] - 4.6); ctx.closePath(); FS(ctx, sand);
+    ctx.beginPath(); for (let i = 0; i < 7; i++) { const x = -18 + rnd(i + id) * 6, y = WY[0] + (rnd(i * 3 + id) - 0.5) * 8; ctx.moveTo(x + 0.4, y); ctx.arc(x, y, 0.4, 0, TAU); } shade(ctx, sandD, 0.7);
+    if (!down && (go > 0.05 || hit > 0.1)) {
+      ctx.beginPath();
+      for (let i = 0; i < 7; i++) { const p = (t * 1.5 + i / 7 + rnd(i + id)) % 1, e = i & 1 ? 1 : -1, x = -11 - p * 5 + rnd(i * 5) * 3, y = WY[0] + e * (4.6 + p * 6), r = 0.95 * (1 - p); ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, TAU); }
+      shade(ctx, sandD, 0.8);
+    }
+    // the head: four horn plates round a pit of teeth, that spring apart when it strikes
+    const e = n - 1, open = down ? 0.35 : Math.max(0.18 + sin(t * 1.7 + id) * 0.06, wind * 0.55, S.atk >= 0 ? sin(Math.min(1, S.atk * 1.7) * Math.PI) : 0);
+    SV(ctx); ctx.translate(WX[e] + 1.6, WY[e]); RT(ctx, Math.atan2(WY[e] - WY[e - 1], WX[e] - WX[e - 1]) * 0.8 + S.look * 0.35);
+    ell(ctx, 0, 0, 4, 5.7, P.cloth);
+    ell(ctx, 2.4 + open, 0, 1.8 + open * 1.4, 3.2 + open * 1.5, T('#4a1414'));
+    ctx.beginPath(); ctx.ellipse(2.9 + open, 0, 1 + open * 0.8, 1.7 + open, 0, 0, TAU); ctx.fillStyle = T('#180606'); ctx.fill();
+    ctx.beginPath(); for (let i = 0; i < 9; i++) { const a = i * TAU / 9 + t * 0.2, rx = 1.8 + open * 1.4, ry = 3.1 + open * 1.4; for (const q of [-0.16, 0, 0.16]) ctx[q === -0.16 ? 'moveTo' : 'lineTo'](2.4 + open + cos(a + q) * rx * (q ? 1 : 0.42), sin(a + q) * ry * (q ? 1 : 0.5)); ctx.closePath(); } ctx.fillStyle = T('#fbf2d8'); ctx.fill();
+    for (const s of [-1, 1]) {
+      SV(ctx); ctx.translate(1.2, s * 3.2); RT(ctx, s * (0.12 + open * 0.7));
+      ctx.beginPath(); ctx.moveTo(-2.6, s * 1.6); ctx.quadraticCurveTo(2, s * 3, 6.6, -s * 0.7); ctx.quadraticCurveTo(2.6, s * 0.1, -1.6, -s * 1.1); ctx.closePath(); FS(ctx, P.trim);
+      ctx.beginPath(); ctx.moveTo(-1.6, s * 1.2); ctx.quadraticCurveTo(2, s * 1.9, 5, 0); faint(ctx, P.clothD, 0.5, 0.7);
+      RS(ctx);
+    }
+    poly(ctx, [-3.4, -2.4, 1.6 - open * 2, -1.5, 3.4 - open * 2.6, 0, 1.6 - open * 2, 1.5, -3.4, 2.4], P.trim);      // the brow plate
+    RS(ctx);
+  };
+
+  // ================= great soaring birds: the Carrion Vulture and the Roc =================
+  const RAPTOR = {
+    vulture: { span: 21, chord: 6.6, tips: 6, rate: 4.2, tail: 5, tl: 6.6, spread: 0.34, bl: 6.2, bw: 3.9 },
+    roc: { span: 25, chord: 8, tips: 7, rate: 5, tail: 7, tl: 9.4, spread: 0.5, bl: 7.6, bw: 4.7 },
+  };
+  CUSTOM.raptor = function (ctx, S) {
+    const k = S.k, o = RAPTOR[k.bird], P = S.P, T = S.T, t = S.t, id = S.id, down = S.down, vul = k.bird === 'vulture';
+    const hit = jab(S.atk, 0.3), wind = S.wind, dark = P.clothD, pale = P.trim, quillC = T(k.quill);
+    // slow, deep beats, with a glide between them. fl: 1 wings down and wide, -1 drawn up and in
+    const glide = 0.35 + 0.65 * Math.max(0, sin(t * 0.7 + id)), fl = down ? 0.2 : sin(t * o.rate + id * 1.3) * glide;
+    const f = down ? 0.8 : 0.84 + fl * 0.16 - wind * 0.18 + hit * 0.04, back = down ? 3 : (1 - fl) * 1.3 + wind * 3.4 - hit * 2.4;
+    ctx.translate(hit * 3.4 - wind * 1.4, 0);
+    // the tail: a fan of feathers that steers
+    const steer = down ? 0.3 : sin(t * 1.2 + id) * 0.09 + S.look * 0.2, wide = o.spread * (1 + wind * 0.5 + hit * 0.7);
+    for (let i = 0; i < o.tail; i++) {
+      const j = i % 2 ? o.tail - 1 - (i >> 1) : i >> 1, q = j / (o.tail - 1) * 2 - 1, a = Math.PI + q * wide + steer, len = o.tl * (vul ? 1 - q * q * 0.3 : 1 - q * q * 0.12);
+      ell(ctx, -o.bl * 0.6 + cos(a) * len * 0.62, sin(a) * len * 0.62, len * 0.56, 1.35, j % 2 ? dark : P.cloth, a);
+    }
+    if (!vul) { ctx.beginPath(); ctx.arc(-o.bl * 0.6, 0, o.tl * 0.92, Math.PI - wide + steer, Math.PI + wide + steer); faint(ctx, pale, 1.1, 0.9); }
+    // the wings: a plank of coverts, the flight feathers behind, the last of them parted like fingers
+    for (const s of [-1, 1]) {
+      const sp = o.span * f, x0 = 3.2, wx = x0 + 1 - back * 0.25, tx = x0 - back, wy = s * sp * 0.52, ty = s * sp * 0.78;
+      for (let i = 0; i < o.tips; i++) {                    // the fingers: they bend up with the beat
+        const q = i / (o.tips - 1), a = s * (Math.PI / 2 + 0.05 + q * 0.95 + back * 0.05 - fl * 0.07 * (1 - q)), len = o.span * f * lerp(0.36, 0.29, q), bx = lerp(tx, tx - o.chord * 0.72, q), byy = lerp(ty, ty - s * sp * 0.06, q);
+        ell(ctx, bx + cos(a) * len * 0.5, byy + sin(a) * len * 0.5, len * 0.58, 1.05 + (vul ? 0 : 0.2), quillC, a);
+      }
+      ctx.beginPath(); ctx.moveTo(x0, s * 1.6);
+      ctx.quadraticCurveTo(wx + 2.4, s * sp * 0.3, wx + 0.6, wy); ctx.quadraticCurveTo(tx + 1.8, s * sp * 0.68, tx + 0.4, ty);
+      ctx.quadraticCurveTo(tx - o.chord * 0.6, ty + s * 0.6, tx - o.chord, ty - s * sp * 0.05);
+      for (let i = 1; i <= 5; i++) { const q = i / 5, y = lerp(ty - s * sp * 0.05, s * 2.2, q), x = lerp(tx - o.chord, x0 - o.chord * 1.12, q) - sin(q * Math.PI) * 0.7; ctx.lineTo(x + 0.9, y + s * sp * 0.05); ctx.lineTo(x, y); }
+      ctx.closePath(); FS(ctx, dark);
+      ctx.beginPath(); ctx.moveTo(x0 - 0.1, s * 1.9); ctx.quadraticCurveTo(wx + 1.7, s * sp * 0.3, wx + 0.1, wy); ctx.quadraticCurveTo(tx + 1.1, s * sp * 0.68, tx, ty - s * 0.4); ctx.quadraticCurveTo(tx - o.chord * 0.3, s * sp * 0.6, x0 - o.chord * 0.5 - back * 0.3, s * sp * 0.42); ctx.quadraticCurveTo(x0 - o.chord * 0.66, s * sp * 0.2, x0 - o.chord * 0.6, s * 2); ctx.closePath(); ctx.fillStyle = P.cloth; ctx.fill();
+      ctx.beginPath(); for (let i = 1; i < 6; i++) { const q = i / 6, y = s * lerp(2.6, sp * 0.72, q); ctx.moveTo(x0 - o.chord * 0.5 - back * 0.4 * q, y); ctx.lineTo(x0 - o.chord * 0.98 - back * q, y + s * 0.5); } faint(ctx, OUT, 0.45, 0.5);
+      ctx.beginPath(); ctx.moveTo(x0 - 0.6, s * 3); ctx.quadraticCurveTo(wx + 0.9, s * sp * 0.3, wx - 0.6, wy); faint(ctx, P.clothL, 0.9, 0.7);
+    }
+    // the talons come forward as it stoops
+    if (hit > 0.05 || wind > 0.2) for (const s of [-1, 1]) {
+      const fx = 6 + hit * 6 + wind, fy = s * 3.1; limb(ctx, 2, s * 2.2, fx, fy, 1.5, T(k.beak));
+      for (const a of [-0.5, 0, 0.5]) { ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx + cos(a) * 2.7, fy + sin(a) * 2.7); ink(ctx, OUT, 1.3); ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx + cos(a) * 2.4, fy + sin(a) * 2.4); ink(ctx, T(k.beak), 0.7); }
+    }
+    ell(ctx, -0.8, 0, o.bl, o.bw, P.cloth);
+    ctx.beginPath(); for (let x = -o.bl * 0.7; x < o.bl * 0.5; x += 1.9) for (const y of [-1.7, 0, 1.7]) { const xx = x + (y ? 0.9 : 0); ctx.moveTo(xx + 0.5, y - 0.8); ctx.quadraticCurveTo(xx - 0.9, y, xx + 0.5, y + 0.8); } faint(ctx, dark, 0.5, 0.8);
+    // the head
+    const skin = T(k.head);
+    if (vul) {                                               // a bare pink neck out of a ruff, never still, peering down
+      ell(ctx, o.bl - 1.7, 0, 2.3, 3.5, pale);
+      ctx.beginPath(); for (let i = -3; i <= 3; i++) { const a = i * 0.36; ctx.moveTo(o.bl - 1.7 + cos(a) * 0.8, sin(a) * 2); ctx.lineTo(o.bl - 1.5 + cos(a) * 2.2, sin(a) * 3.3); } faint(ctx, dark, 0.4, 0.6);
+      const nx = o.bl + 1.8 + hit * 2.4 - wind * 1.4, ny = down ? 1.6 : S.look * 1.6 + sin(t * 2.1 + id) * 0.35;
+      limb(ctx, o.bl - 0.6, 0, nx, ny, 1.9, skin);
+      SV(ctx); ctx.translate(nx + 1, ny); RT(ctx, down ? 0.6 : S.look * 0.6);
+      ell(ctx, 0, 0, 2, 1.7, skin);
+      ctx.beginPath(); ctx.moveTo(1.2, -1); ctx.quadraticCurveTo(4, -0.9, 5, 0.3); ctx.quadraticCurveTo(3.4, 0.9, 1.2, 1); ctx.closePath(); FS(ctx, T(k.beak));
+      ctx.beginPath(); ctx.moveTo(3.7, -0.5); ctx.quadraticCurveTo(4.9, -0.2, 5, 0.4); ctx.lineTo(3.9, 0.3); ctx.closePath(); ctx.fillStyle = T('#3a3028'); ctx.fill();
+      dotEyes(ctx, S, 0.7, 1.05, 0.38);
+      RS(ctx);
+    } else {                                                 // an eagle's pale head, the feathers of its neck laid back in points
+      const hx = o.bl + 0.4 + hit * 1.2 - wind * 0.8;
+      for (const q of [[-0.62, 3.4], [0.62, 3.4], [-0.3, 4.3], [0.3, 4.3], [0, 4.8]]) { const a = Math.PI + q[0], c = cos(a), s = sin(a); poly(ctx, [hx - s * 1.3, c * 1.3, hx + c * q[1] * 1.35, s * q[1] * 1.35, hx + s * 1.3, -c * 1.3], pale); }
+      SV(ctx); ctx.translate(hx, 0); RT(ctx, down ? 0.5 : S.look * 0.55);
+      ell(ctx, 0, 0, 3.2, 2.9, skin);
+      ctx.beginPath(); ctx.moveTo(1.9, -1.5); ctx.quadraticCurveTo(5.4, -1.5, 6.8, 0.6); ctx.quadraticCurveTo(4.6, 1.3, 1.9, 1.5); ctx.closePath(); FS(ctx, T(k.beak));
+      ctx.beginPath(); ctx.moveTo(5.1, -0.9); ctx.quadraticCurveTo(6.6, -0.4, 6.8, 0.8); ctx.lineTo(5.3, 0.4); ctx.closePath(); ctx.fillStyle = T('#4a3010'); ctx.fill();
+      ctx.beginPath(); for (const s of [-1, 1]) { ctx.moveTo(2.2, s * 1.2); ctx.lineTo(-0.4, s * 2.3); } ink(ctx, dark, 0.8);
+      dotEyes(ctx, S, 1, 1.6, 0.52);
+      RS(ctx);
+    }
+  };
+  function dotEyes(ctx, S, x, y, r) {
+    ctx.beginPath(); for (const s of [-1, 1]) { ctx.moveTo(x + r, s * y); ctx.arc(x, s * y, r, 0, TAU); } ctx.fillStyle = S.T('#140e0e'); ctx.fill();
+    if (!S.down) { ctx.beginPath(); for (const s of [-1, 1]) { ctx.moveTo(x + r * 0.7, s * y - r * 0.3); ctx.arc(x + r * 0.3, s * y - r * 0.3, r * 0.4, 0, TAU); } ctx.fillStyle = '#ffffff'; ctx.fill(); }
+  }
+
+  // ================= toads: gathered low, then a real leap, hind legs trailing, and a heavy landing =================
+  CUSTOM.toad = function (ctx, S) {
+    const P = S.P, T = S.T, t = S.t, id = S.id, down = S.down, go = amount(S);
+    const snap = S.atk >= 0 ? (S.atk < 0.3 ? easeOut(S.atk / 0.3) : 1 - smooth((S.atk - 0.3) / 0.7)) : 0, puff = down ? 0 : sin(t * 2.4 + id) * 0.3 + S.wind * 0.6;
+    const h = sin(S.step * 0.62), air = go * Math.max(0, h), low = go * Math.max(0, -h), w = Math.max(low, S.wind * 0.7);      // air: off the ground; low: bunched up on it
+    const zoom = 1 + air * 0.13, lx = 1 + air * 0.13 - w * 0.1, ly = 1 - air * 0.1 + w * 0.1;
+    SV(ctx); ctx.translate(air * 1.6 - w * 0.8, 0); ctx.scale(zoom, zoom);
+    for (const s of [-1, 1]) {
+      const hx = lerp(-6.2 + w * 1.6, -14, air) - (down ? 3 : 0), hy = s * lerp(10 + w * 0.6, 6, air), kx = lerp(-7.6 + w * 1.2, -9.4, air), ky = s * lerp(7.4 + w, 6.4, air);
+      limb(ctx, -3.4, s * 4.6, kx, ky, 3.4, P.clothD); limb(ctx, kx, ky, hx + 1, hy, 2.2, P.clothD); ell(ctx, hx, hy, 3.3, 1.7, P.clothD, air * s * 0.25);
+      const fx = lerp(7.2 - w * 0.6, 9.6, air) + (down ? 1.5 : 0), fy = s * lerp(8.4 + w * 0.4, 5.6, air);
+      limb(ctx, 3.4, s * 5, fx - 1, fy - s * 0.4, 2.3, P.clothD); ell(ctx, fx, fy, 2.2, 1.5, P.clothD);
+    }
+    SV(ctx); ctx.scale(lx, ly);
+    ell(ctx, -1.4, 0, 7.6, 7.4 + puff, P.cloth);
+    ctx.beginPath(); for (const q of [[-4, -3, 1.4], [-2, 3.4, 1.7], [-6, 1.2, 1.1], [1, -4.6, 1.2], [-0.6, 0.2, 1]]) { ctx.moveTo(q[0] + q[2], q[1]); ctx.arc(q[0], q[1], q[2], 0, TAU); } ctx.fillStyle = P.clothD; ctx.fill();
+    ell(ctx, 5.4, 0, 4.6, 5.8, P.clothL);
+    ell(ctx, 7.6, 0, 2.2, 3.8 + puff, T('#d8e0b0'));                                  // throat
+    RS(ctx);
+    if (snap > 0) { limb(ctx, 9, 0, 9 + snap * 13, 0, 1.5, T('#e87a8a')); ell(ctx, 9.6 + snap * 13, 0, 1.7, 1.7, T('#e87a8a')); }
+    for (const s of [-1, 1]) { ell(ctx, 5.6 * lx, s * 3.9 * ly, 2, 2, P.trim); if (down) { ctx.beginPath(); ctx.moveTo(5 * lx, s * 3.9); ctx.lineTo(7 * lx, s * 3.9); ink(ctx, OUT, 0.7); } else ell(ctx, 6.1 * lx, s * 3.9 * ly, 0.8, 1.3, '#10140c'); }
+    RS(ctx);
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 // NO ROAD BACK - portraits: a face-on bust of every soldier and enemy, drawn in code on a 64 x 64 tile.
 // They are built from the same kit (colours, armour, headgear, weapon) that dresses the figure on the field.
 (function (root) {
@@ -22038,7 +22199,7 @@ drum() { /* the drum is part of the music now */ },
   // ------------------------------------------------------------------ which picture for which unit
   function paint(d, k, P) {
     const F = G.Fig, SUB = (F && F.SUB) || {};
-    const cu = k.custom;
+    const cu = k.port || k.custom;      // (port: a foe in a drawing made for another, with a face of its own)
     if (!cu) return human(k, P);
     switch (cu) {
       case 'hound': case 'wolf': return BEAST.canine(k, P);
@@ -22214,7 +22375,7 @@ drum() { /* the drum is part of the music now */ },
     const F = G.Fig, d = (G.UNITS && G.UNITS[id]) || (G.ENEMIES && G.ENEMIES[id]), k = F && F.KITS && F.KITS[id];
     if (!d || !k) return false;
     if (typeof document === 'undefined') return draw0(ctx, id, x, y, size);
-    const person = !k.custom || /^(knight|mount|winged|seraph|ghost)$/.test(k.custom) || !BEAST[k.custom];
+    const cu = k.port || k.custom, person = !cu || /^(knight|mount|winged|seraph|ghost)$/.test(cu) || !BEAST[cu];
     const m = ctx.getTransform ? ctx.getTransform() : null, sc = m && typeof m.a === 'number' ? Math.hypot(m.a, m.b) : 1, px = Math.max(48, Math.min(512, Math.ceil(size * sc)));
     const fc = frameCol(d), P = { cloth: k.cloth || d.color || '#888888', trim: k.trim || '#dddddd', h: hash(id), foe: d.side !== 0, fem: FEM.test(id + ' ' + (d.name || '')) };
     const off = scratch(0, px);                                                                                           // the bust alone, on its own sheet
@@ -23020,6 +23181,96 @@ drum() { /* the drum is part of the music now */ },
     path(function () { c.arc(32, 50.4, 4.6, 0.05, 3.1); }, null, INK, 3.4); path(function () { c.arc(32, 50.4, 4.6, 0.05, 3.1); }, null, '#e6c050', 2); path(function () { c.arc(32, 50.4, 4.6, 1.8, 2.7); }, null, '#fff4c4', 0.8);
     path(function () { c.moveTo(5, 60); c.quadraticCurveTo(32, 68, 59, 60); }, null, INK, 5); path(function () { c.moveTo(5, 60); c.quadraticCurveTo(32, 68, 59, 60); }, null, rope, 3.2);
     for (let i = 0; i < 12; i++) { const x = 8 + i * 4.3, y = 60 + (1 - Math.pow((x - 32) / 27, 2)) * 4; line([x - 1, y - 1.3, x + 1.2, y + 1.4], dk(rope, 0.4), 0.8); }
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+// NO ROAD BACK - portraits of the foes redrawn on 2026-12-21: the Giant Crab, the Dune Wurm, the Carrion Vulture and the
+// Cliff Lynx (their figures are in js/figfoes.js). Each is a 64 x 64 bust painted with the brushes of js/portraits.js.
+(function (root) {
+  'use strict';
+  const G = root.G;
+  if (!G || !G.Portrait || !G.Portrait.lib) return;
+  const BEAST = G.Portrait.BEAST, lib = G.Portrait.lib;
+  const INK = lib.INK, dk = lib.dk, lt = lib.lt;
+  const path = lib.path, poly = lib.poly, circ = lib.circ, oval = lib.oval, line = lib.line, grad = lib.grad, both = lib.both;
+  const rgr = lib.rgr, sheen = lib.sheen, within = lib.within, fur = lib.fur;
+  function eye(x, y, r, col, s) { circ(x, y, r, rgr(x, y, r, col, 0.3, 0.6), INK, 0.9); circ(x, y, r * 0.5, '#14121a', null); circ(x - r * 0.3 * s, y - r * 0.3, Math.max(0.5, r * 0.24), '#ffffff', null); }
+
+  BEAST.raptor = function (k, P) {
+    if (k.bird !== 'vulture') { BEAST.griffin(k, P); return; }
+    const c = lib.ctx(), col = P.cloth, d = dk(col, 0.45), skin = k.head, beak = k.beak, ruff = P.trim;
+    // hunched wings, and the pale ruff the neck comes out of
+    path(function () { c.moveTo(2, 66); c.quadraticCurveTo(0, 38, 17, 33); c.quadraticCurveTo(32, 42, 47, 33); c.quadraticCurveTo(64, 38, 62, 66); c.closePath(); }, grad(6, 34, 54, 66, lt(col, 0.2), dk(col, 0.35)), INK, 1.9);
+    both(function () { lib.scallops(5, 46, 4, 5, 5, 4.4, d, 0.9); });
+    poly([11, 45, 13, 54, 18, 50, 20, 59, 25, 53, 28, 62, 32, 55, 36, 62, 39, 53, 44, 59, 46, 50, 51, 54, 53, 45, 44, 38, 20, 38], grad(12, 38, 50, 62, lt(ruff, 0.2), dk(ruff, 0.3)), INK, 1.7);
+    fur(32, 47, 17, 6, ruff, 30, P.h, 1.57, 4);
+    // the bare neck and head, turned to show the hook of the beak
+    path(function () { c.moveTo(21, 46); c.quadraticCurveTo(19, 34, 22, 26); c.lineTo(38, 28); c.quadraticCurveTo(36, 38, 40, 46); c.quadraticCurveTo(30, 51, 21, 46); }, grad(20, 28, 40, 46, lt(skin, 0.05), dk(skin, 0.34)), INK, 1.6);
+    path(function () { c.moveTo(23, 34); c.quadraticCurveTo(29, 37, 36, 34); c.moveTo(23, 39); c.quadraticCurveTo(30, 42, 37, 39); }, null, dk(skin, 0.4), 0.9);
+    path(function () { c.moveTo(36, 13); c.quadraticCurveTo(51, 11, 56, 23); c.quadraticCurveTo(58, 31, 53, 36); c.quadraticCurveTo(51, 28, 45, 27.6); c.lineTo(36, 28); c.closePath(); }, grad(38, 12, 54, 34, lt(beak, 0.3), dk(beak, 0.35)), INK, 1.7);
+    path(function () { c.moveTo(50, 17); c.quadraticCurveTo(57, 23, 53, 36); c.quadraticCurveTo(51.6, 28, 48, 27.6); c.closePath(); }, dk(beak, 0.62), null); oval(43, 19.4, 1.8, 0.9, '#2a2018', null, 0, 0.3); line([38, 28, 46, 29.6], INK, 1.2);
+    const head = function () { c.moveTo(16, 23); c.quadraticCurveTo(15, 8, 28, 7); c.quadraticCurveTo(40, 7, 41.4, 18); c.quadraticCurveTo(41, 30, 31, 32); c.quadraticCurveTo(18, 32, 16, 23); };
+    path(head, rgr(26, 18, 18, skin, 0.28, 0.34), INK, 1.9);
+    within(head, function () { for (const q of [[19, 13, 27, 10], [18, 17, 25, 14], [18, 27, 25, 29], [21, 30, 29, 30.6]]) line(q, dk(skin, 0.36), 0.8); });
+    for (let i = 0; i < 6; i++) line([19 + i * 3, 9.6 - Math.sin(i / 5 * 3.1) * 2.4, 17.4 + i * 3, 5.6 - Math.sin(i / 5 * 3.1) * 3], d, 0.9);      // a few last hairs
+    eye(31, 18, 3.5, '#f0b030', 1); path(function () { c.moveTo(25.6, 14.6); c.quadraticCurveTo(31, 11.6, 37.4, 16.6); }, null, dk(skin, 0.55), 2.2);
+  };
+
+  BEAST.crab = function (k, P) {
+    const c = lib.ctx(), col = P.cloth, d = dk(col, 0.4), pale = P.trim, leg = k.leg;
+    both(function () { for (const q of [[14, 48, 4, 45, 1, 57], [15, 53, 6, 53, 4, 64], [18, 57, 12, 59, 12, 66]]) { line(q, INK, 5.4); line(q, leg, 3.2); } });
+    const shell = function () { c.moveTo(8, 44); c.quadraticCurveTo(9, 28, 32, 27); c.quadraticCurveTo(55, 28, 56, 44); c.quadraticCurveTo(50, 62, 32, 62); c.quadraticCurveTo(14, 62, 8, 44); };
+    path(shell, rgr(29, 40, 30, col, 0.28, 0.36), INK, 1.9);
+    within(shell, function () { oval(32, 58, 18, 9, lt(pale, 0.05), d, 1); for (const q of [[17, 38], [24, 33.6], [32, 32.6], [40, 33.6], [47, 38], [20, 44], [44, 44]]) circ(q[0], q[1], 1.3, pale, null); });
+    path(function () { c.moveTo(13, 39); c.quadraticCurveTo(20, 30.6, 33, 30); }, null, 'rgba(255,250,235,0.4)', 1.1);
+    // eyes on stalks, and the busy mouth
+    both(function (s) { line([25, 33, 23, 23], INK, 5); line([25, 33, 23, 23], col, 2.8); eye(23, 21, 4, k.eye, s); });
+    both(function () { path(function () { c.moveTo(32, 50); c.lineTo(25.4, 49); c.quadraticCurveTo(23.6, 57, 32, 59); }, grad(24, 49, 32, 59, lt(col, 0.15), d), INK, 1.2); line([28.6, 50, 28.6, 57], d, 0.8); });
+    // the claws, raised at either side
+    both(function () {
+      line([12, 46, 8, 36], INK, 7.4); line([12, 46, 8, 36], col, 5);
+      path(function () { c.moveTo(4, 35); c.quadraticCurveTo(-1, 20, 6, 6); c.quadraticCurveTo(8, 14, 9, 21); c.quadraticCurveTo(10, 14, 17, 9.4); c.quadraticCurveTo(20, 23, 15, 33); c.quadraticCurveTo(10, 38, 4, 35); }, rgr(8, 24, 17, lt(col, 0.08), 0.3, 0.32), INK, 1.7);
+      for (const q of [[7.4, 13], [8.4, 17.4], [12, 14.6], [10.2, 18]]) circ(q[0], q[1], 1, pale, null); path(function () { c.moveTo(3.6, 29); c.quadraticCurveTo(2, 19, 5, 12); }, null, 'rgba(255,250,235,0.5)', 0.9);
+    });
+  };
+
+  BEAST.wurm = function (k, P) {
+    const c = lib.ctx(), col = P.cloth, d = dk(col, 0.42), horn = P.trim, sand = k.sand;
+    // it rears out of the sand, ring over ring, the maw full to the front
+    for (let i = 0; i < 4; i++) oval(32, 62 - i * 6.5, 23 - i * 0.6, 11, rgr(27, 58 - i * 6.5, 26, col, 0.2 + i * 0.03, 0.42), INK, 1.7);
+    for (let i = 0; i < 3; i++) both(function () { oval(13.6 + i * 0.4, 60 - i * 6.5, 1.1, 1.5, d, null); });
+    path(function () { c.moveTo(-2, 66); c.quadraticCurveTo(8, 53, 20, 60); c.quadraticCurveTo(32, 65, 44, 60); c.quadraticCurveTo(56, 53, 66, 66); c.closePath(); }, grad(0, 55, 0, 66, lt(sand, 0.18), dk(sand, 0.25)), INK, 1.6);
+    circ(32, 28, 22.6, rgr(28, 23, 25, col, 0.3, 0.34), INK, 1.9);
+    circ(32, 28.6, 15.4, rgr(32, 30, 16, '#7a2420', 0.1, 0.6), INK, 1.6); circ(32, 29, 6.4, '#160506', null);
+    for (const r of [[15, 6, 13, 0], [9.6, 4, 11, 0.28]]) for (let i = 0; i < r[2]; i++) { const a = i * Math.PI * 2 / r[2] + r[3], u = Math.cos(a), v = Math.sin(a), w = r[0] === 15 ? 2.2 : 1.5; poly([32 + u * r[0] - v * w, 28.6 + v * r[0] + u * w, 32 + u * (r[0] - r[1]), 28.6 + v * (r[0] - r[1]), 32 + u * r[0] + v * w, 28.6 + v * r[0] - u * w], grad(20, 14, 44, 44, '#fffaf0', '#b8a478'), INK, 0.8); }
+    // the four horn plates, sprung open round it
+    for (const a of [-2.36, -0.78, 0.78, 2.36]) { c.save(); c.translate(32, 28.6); c.rotate(a); path(function () { c.moveTo(13, -8.6); c.quadraticCurveTo(23, -9, 31, 0); c.quadraticCurveTo(23, 9, 13, 8.6); c.quadraticCurveTo(17.6, 0, 13, -8.6); }, a < 0 ? grad(13, -8, 30, 8, lt(horn, 0.25), dk(horn, 0.22)) : grad(13, -8, 30, 8, horn, dk(horn, 0.4)), INK, 1.6); line([18.4, 0, 27, 0], dk(horn, 0.4), 0.9); c.restore(); }
+  };
+
+  BEAST.lynx = function (k, P) {
+    const c = lib.ctx(), col = P.cloth, d = dk(col, 0.42), pale = k.belly, spot = k.spot;
+    oval(32, 70, 25, 19, rgr(30, 64, 27, dk(col, 0.14), 0.22, 0.4), INK, 1.8); fur(32, 60, 21, 8, col, 40, P.h, 1.57, 3.6);
+    // tall ears with black tufts
+    both(function () {
+      path(function () { c.moveTo(13.6, 25); c.quadraticCurveTo(9.6, 14, 11, 5.6); c.quadraticCurveTo(20, 9.4, 27, 16.6); c.closePath(); }, grad(10, 6, 24, 22, lt(col, 0.12), dk(col, 0.3)), INK, 1.7);
+      path(function () { c.moveTo(15.4, 20.6); c.quadraticCurveTo(13, 14, 13.4, 9.8); c.quadraticCurveTo(18.6, 12.6, 22, 16.6); c.closePath(); }, pale, dk(pale, 0.3), 0.8);
+      poly([9.6, 9, 9.4, -0.4, 14.6, 7.6], '#1a1820', INK, 1);
+    });
+    // the ruff at the cheeks
+    both(function () { poly([14, 28, 4.6, 36, 10, 38, 5.6, 46, 12, 46, 10.6, 54, 18, 51.4, 22, 57, 28, 48, 28, 30], grad(6, 30, 26, 56, lt(pale, 0.1), dk(pale, 0.28)), INK, 1.6); path(function () { c.moveTo(12, 37); c.lineTo(20, 38); c.moveTo(13.6, 45.6); c.lineTo(21, 43.6); }, null, spot, 1.4); });
+    const head = function () { c.moveTo(32, 12.6); c.quadraticCurveTo(47.6, 13, 48.6, 28); c.quadraticCurveTo(48, 43, 37, 48.6); c.quadraticCurveTo(32, 50.6, 27, 48.6); c.quadraticCurveTo(16, 43, 15.4, 28); c.quadraticCurveTo(16.4, 13, 32, 12.6); };
+    path(head, rgr(28, 25, 23, col, 0.28, 0.3), INK, 1.9);
+    within(head, function () { fur(32, 26, 15, 12, col, 50, P.h + 1, 1.57, 2.8); for (const q of [[27.6, 13, 29, 21], [32, 12, 32, 20], [36.4, 13, 35, 21]]) line(q, spot, 1.6); for (const q of [[21.6, 19], [42.4, 19], [18.6, 34], [45.4, 34]]) circ(q[0], q[1], 1.1, spot, null); });
+    both(function () { oval(27.6, 42, 5.4, 4.6, pale, dk(pale, 0.25), 0.9); }); oval(32, 47, 4, 2.8, pale, dk(pale, 0.3), 0.9);
+    both(function (s) {
+      path(function () { c.moveTo(18.6, 27.6); c.quadraticCurveTo(24, 23, 29.6, 31); c.quadraticCurveTo(23, 33.6, 18.6, 27.6); }, rgr(24.4, 28.6, 5, k.eye, 0.4, 0.4), INK, 1.4); oval(24.8, 28.8, 0.9, 2.2, '#14121a', null); circ(24.8 - 1.2 * s, 27.6, 0.6, '#ffffff', null);
+      path(function () { c.moveTo(17.4, 25.4); c.quadraticCurveTo(24, 20.6, 30, 28); }, null, spot, 1.5);
+      for (const q of [[23, 41, 9, 39], [23, 43, 8.6, 45], [24, 45, 12, 51]]) line(q, 'rgba(255,255,255,0.75)', 0.6);
+      for (const q of [[26, 41], [28, 43.4], [25, 43.8]]) circ(q[0], q[1], 0.45, spot, null);
+    });
+    poly([28.6, 36.4, 35.4, 36.4, 32, 40.4], rgr(31.4, 37, 4, k.nose, 0.3, 0.35), INK, 1.1); path(function () { c.moveTo(32, 40.4); c.lineTo(32, 43); c.moveTo(27.4, 44.6); c.quadraticCurveTo(30.4, 46, 32, 43); c.quadraticCurveTo(33.6, 46, 36.6, 44.6); }, null, INK, 1.1);
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -25761,7 +26012,6 @@ drum() { /* the drum is part of the music now */ },
     fear: ['#c890ff', function (c) { c.fillStyle = '#d8b0ff'; c.fillRect(-0.9, -4.2, 1.8, 5.2); c.beginPath(); c.arc(0, 3.2, 1.2, 0, TAU); c.fill(); }],
     sil: ['#d0d0d0', function (c) { c.strokeStyle = '#e0e0e0'; c.lineWidth = 1.3; c.beginPath(); c.arc(0, 0, 3, 0.5, Math.PI - 0.5); c.moveTo(-3.4, -3.4); c.lineTo(3.4, 3.4); c.stroke(); }],
     vuln: ['#ff6a5a', function (c) { c.fillStyle = '#ff6a5a'; c.beginPath(); c.moveTo(-3.4, -3.6); c.lineTo(3.4, -3.6); c.lineTo(3.4, 0.4); c.quadraticCurveTo(2.6, 3.4, 0, 4.4); c.quadraticCurveTo(-2.6, 3.4, -3.4, 0.4); c.closePath(); c.fill(); c.strokeStyle = '#2a0a08'; c.lineWidth = 1.1; c.beginPath(); c.moveTo(0.8, -3.6); c.lineTo(-0.9, -0.6); c.lineTo(0.9, 0.6); c.lineTo(-0.5, 4); c.stroke(); }],
-    charm: ['#ff8ac0', function (c) { c.fillStyle = '#ff8ac0'; c.beginPath(); c.moveTo(0, 4); c.bezierCurveTo(-6, -0.5, -3, -5, 0, -1.6); c.bezierCurveTo(3, -5, 6, -0.5, 0, 4); c.fill(); }],
     // weakened, it deals less: a sword snapped in two
     weak: ['#e0a878', function (c) { c.strokeStyle = '#f0c8a0'; c.lineWidth = 1.7; c.lineCap = 'round'; c.beginPath(); c.moveTo(-3.6, 3.8); c.lineTo(-0.6, 0.6); c.moveTo(1.4, -0.4); c.lineTo(3.8, -3.6); c.stroke(); c.lineWidth = 1.3; c.beginPath(); c.moveTo(-3.8, 0.8); c.lineTo(-0.8, 3.8); c.stroke(); }],
     // a price on its head (a Bounty Board): crosshairs
@@ -25787,7 +26037,7 @@ drum() { /* the drum is part of the music now */ },
   function status(ctx, u, x, y, t) {
     ST.length = 0;
     if (u.stun > 0) ST.push('stun'); if (u.root > 0) ST.push('root'); if (u.burnT > 0) ST.push('burn'); if (u.poisT > 0) ST.push('pois');
-    if (u.slowT > 0) ST.push('slow'); if (u.fearT > 0) ST.push('fear'); if (u.silT > 0) ST.push('sil'); if (u.vulnT > 0) ST.push('vuln'); if (u.weakT > 0) ST.push('weak'); if (u.charmT > 0) ST.push('charm'); if (u.wanted) ST.push('wanted');
+    if (u.slowT > 0) ST.push('slow'); if (u.fearT > 0) ST.push('fear'); if (u.silT > 0) ST.push('sil'); if (u.vulnT > 0) ST.push('vuln'); if (u.weakT > 0) ST.push('weak'); if (u.wanted) ST.push('wanted');
     const n = Math.min(ST.length, 5); if (!n) return;
     const sp = 9, x0 = x - (n - 1) * sp / 2;
     for (let i = 0; i < n; i++) {
@@ -26840,7 +27090,7 @@ drum() { /* the drum is part of the music now */ },
             break;
           }
           case 'status': {
-            const s = { brace: 'BRACED', prison: 'BOUND', afflict: 'AFFLICTED', charm: 'CHARMED', net: 'NETTED', peril: '!', pin: 'PINNED', curse: 'HEXED' }[e.k];
+            const s = { brace: 'BRACED', prison: 'BOUND', afflict: 'AFFLICTED', net: 'NETTED', peril: '!', pin: 'PINNED', curse: 'HEXED' }[e.k];
             if (s) P.push({ k: 'text', x: e.x, y: e.y - (e.r || 10) - 8, vy: -18, life: 0.9, max: 0.9, s, c: e.k === 'afflict' || e.k === 'peril' ? '#ff6a5a' : '#e0c0ff', size: e.k === 'peril' ? 16 : 10 });
             break;
           }
@@ -27240,13 +27490,13 @@ drum() { /* the drum is part of the music now */ },
         ctx.fillStyle = 'rgba(0,0,0,0.26)';
         ctx.beginPath(); ctx.ellipse(u.x, u.y + r * 0.55, r * (lift || u.h ? 0.8 : 1), r * 0.45, 0, 0, TAU); ctx.fill();
       }
-      const player = u.team === 0, charmed = u.charmT > 0;
+      const player = u.team === 0;
       let col = d.color;
       const face = u.face, fx = Math.cos(face), fy = Math.sin(face);
       const atk = u.anim > 0 ? Math.sin(Math.max(0, 1 - u.anim / 0.34) * Math.PI) : 0;
       const bob = u.moving ? Math.sin(this.time * 11 + u.id * 1.7) * 0.9 : 0;      // a soldier at their post stands still: the march is smooth
       const by = y + bob;
-      const outline = player ? (charmed ? '#ff60c0' : '#f6f2e4') : (charmed ? '#ff60c0' : u.champ ? '#ffd040' : d.boss ? '#ff4030' : '#2a0c0c');
+      const outline = player ? '#f6f2e4' : u.champ ? '#ffd040' : d.boss ? '#ff4030' : '#2a0c0c';
       ctx.lineWidth = d.boss || u.champ ? 3 : player ? 2 : 1.8;
       ctx.strokeStyle = outline;
       const shape = d.shape;
@@ -27257,7 +27507,7 @@ drum() { /* the drum is part of the music now */ },
         if (ar < 1) { ctx.save(); ctx.globalAlpha *= ar * ar; const s = 0.45 + 0.55 * ar; ctx.translate(u.x, u.y); ctx.scale(s, s); ctx.translate(-u.x, -u.y); }
         G.Fig.draw(ctx, u, this, sim, x, y);
         if (ar < 1) ctx.restore();
-        if (charmed) { ctx.strokeStyle = '#ff60c0'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(u.x, u.y, r * 1.16, 0, TAU); ctx.stroke(); } }
+      }
       else if (shape === 'beast') {
         ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, by, r * 1.25, r * 0.82, face, 0, TAU); ctx.fill(); ctx.stroke();
         ctx.fillStyle = sh(d.color, -0.25); ctx.beginPath(); ctx.arc(x + fx * r * (0.95 + atk * 0.3), by + fy * r * (0.95 + atk * 0.3), r * 0.5, 0, TAU); ctx.fill(); ctx.stroke();
@@ -28014,7 +28264,7 @@ drum() { /* the drum is part of the music now */ },
     march: 'Only early on the open road.',
     pact: 'Forbidden by your pact.',
   };
-  const IMMUNE = { stun: 'stuns', fear: 'fear', charm: 'charm', root: 'roots', knock: 'knockback', burn: 'burning', poison: 'poison', silence: 'silence', slow: 'slows' };
+  const IMMUNE = { stun: 'stuns', fear: 'fear', root: 'roots', knock: 'knockback', burn: 'burning', poison: 'poison', silence: 'silence', slow: 'slows' };
   const PREFER = { back: ['Hunter', 'goes for the rear ranks'], weak: ['Finisher', 'goes for the weakest foe in reach'], busy: ['Opportunist', 'goes for foes busy with someone else'] };
 
   function hpBar(u) {
@@ -28181,7 +28431,6 @@ drum() { /* the drum is part of the music now */ },
     if (u.poisT > 0) bad('Poisoned');
     if (u.fearT > 0) bad('Terrified');
     if (u.silT > 0) bad('Silenced');
-    if (u.charmT > 0) bad('Charmed');
     if (u.vulnT > 0) bad('Exposed +' + pct(u.vulnF - 1) + ' damage taken');
     if (u.weakT > 0) bad('Weakened -' + pct(1 - u.weakF) + ' damage dealt');
     if (u.wanted && GAME && GAME.run && GAME.g('wanted') > 0) bad('Wanted +' + pct(GAME.g('wanted')) + ' damage taken');      // (a Bounty Board)

@@ -407,20 +407,21 @@
     const k = S.k, P = S.P, T = S.T, t = S.t, id = S.id, down = S.down;
     gait(S);
     const bite = jab(S.atk, 0.25), wind = S.wind, cast = S.cast, dodge = cast > 0 ? sin(cast * PI) : 0;
-    const go = GAMP > 0, ph = go ? GSTEP : t * 2.6 + id, amp = down ? 0 : go ? 1.25 : 0.4, side = id & 1 ? 1 : -1;
+    const run = down ? 0 : Math.min(1, GAMP), beat = t * 12.4 + id * 1.7, side = id & 1 ? 1 : -1;
+    const gather = Math.max(run * (0.5 + 0.5 * sin(beat)), wind * 0.8), reach = run * (0.5 - 0.5 * sin(beat)), lk = down ? 0 : S.look;
     const pale = T(k.belly), dark = T(k.band), paw = T(k.paw);
     const n = 9;
-    // the body never holds still: it weaves from nose to tail, and bows clean aside when it dodges
+    // it bounds straight ahead, back arched up short and let go long (no weaving: user, 2026-12-21), and bows clean aside when it dodges
     for (let i = 0; i < n; i++) {
       const s = i / (n - 1);
-      MG.x[i] = 5.2 - s * 10.6 + bite * 3.2 * (1 - s * 0.6) - wind * 1.5 * (1 - s);
-      MG.y[i] = sin(ph - s * 4.2) * amp * (0.25 + s * 0.75) + side * dodge * (4.4 * sin(s * PI * 0.85 + 0.25) - 1) + (down ? sin(s * 3 + id) * 1.6 : 0);
-      MG.w[i] = 1.45 + 1.25 * sin(PI * Math.min(1, s * 1.12 + 0.04));
+      MG.x[i] = (5.2 - s * 10.6) * (1 + reach * 0.12 - gather * 0.2) + bite * 3.2 * (1 - s * 0.6) - wind * 1.5 * (1 - s);
+      MG.y[i] = lk * 1.5 * (1 - s) * (1 - s) + side * dodge * (4.4 * sin(s * PI * 0.85 + 0.25) - 1) + (down ? sin(s * 3 + id) * 1.6 : 0);
+      MG.w[i] = 1.45 + 1.25 * sin(PI * Math.min(1, s * 1.12 + 0.04)) * (1 + gather * 0.26 - reach * 0.08) + (s > 0.6 && s < 0.95 ? 0.3 : 0);
     }
     MG.n = n;
     for (let i = 0; i < 8; i++) {
       const s = i / 7;
-      MT.x[i] = MG.x[n - 1] - 0.4 - s * 11.4; MT.y[i] = MG.y[n - 1] * (1 - s) + sin(ph - 4.2 - s * 2.6) * amp * 1.5 * (0.4 + s) - side * dodge * 4 * s * s + (down ? sin(s * 2.4 + id) * 2.6 * s : 0);
+      MT.x[i] = MG.x[n - 1] - 0.4 - s * (11 + reach * 1.2 - gather * 1.4); MT.y[i] = MG.y[n - 1] * (1 - s) + (run ? sin(beat - s * 1.4) * 0.7 * run : sin(t * 1.7 + id - s * 1.6) * 1.1) * s - side * dodge * 4 * s * s + (down ? sin(s * 2.4 + id) * 2.6 * s : 0);
       MT.w[i] = MTW[i];
     }
     MT.n = 8;
@@ -433,10 +434,10 @@
     ribbon(ctx, MT, P.cloth);
     bands(ctx, MT, 1, 5, 1, dark, 0.95, 0.9);
     ctx.beginPath(); dirAt(MT, 7); ctx.ellipse(MT.x[7] + FX * 0.9, MT.y[7] + FY * 0.9, 1.7, 0.85, Math.atan2(FY, FX), 0, TAU); ctx.fillStyle = paw; ctx.fill();
-    // short quick legs
+    // short quick legs, the pairs together: hind feet landing by the fore, then the fore reaching
     for (let j = 0; j < 4; j++) {
       const s = j & 1 ? 1 : -1, hind = j > 1, i = hind ? 7 : 2; dirAt(MG, i);
-      const st = down ? 0 : (hind ? -S.walk : S.walk) * s * 1.9 + (hind ? -0.6 : 0.7) + (hind ? -bite : bite) * 1.4;
+      const st = down ? 0 : (hind ? gather * 2.8 - reach * 2.8 : reach * 3 - gather * 1.8) + s * run * 0.4 + (hind ? -0.6 : 0.7) + (hind ? -bite : bite) * 1.4;
       const bx = MG.x[i] - FY * s * 1.2, by = MG.y[i] + FX * s * 1.2, o = down ? 4.2 : 3.4, px = MG.x[i] - FY * s * o + FX * st, py = MG.y[i] + FX * s * o + FY * st;
       limb(ctx, bx, by, px, py, 1.1, P.clothD); ell(ctx, px + FX * 0.3, py + FY * 0.3, 0.95, 0.72, paw, Math.atan2(FY, FX));
     }

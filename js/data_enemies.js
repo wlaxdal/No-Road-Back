@@ -24,7 +24,7 @@
     abil: { id: 'charge', cd: 8, speed: 400, dist: 300, mul: 2.0, knock: 240, min: 90, max: 360 } });
   def('bandit_captain', { name: 'Bandit Captain', grp: 'support', u: 3, hp: 190, dmg: 14, cd: 1.2, speed: 58, armor: 20, r: 12, mass: 1.8, shape: 'banner', color: '#a03a2a', aura: { r: 150, dmg: 0.2, as: 0.1 }, tags: ['bandit'],
     abil: { id: 'warsong', cd: 12, r: 170, haste: 1.35, dur: 4 } });
-  def('robber_baron', { name: 'Black Garrick, the Robber Baron', boss: true, bm: 1.1, hp: 1500, dmg: 30, cd: 1.3, speed: 84, armor: 25, r: 26, mass: 12, shape: 'lance', color: '#3a2a2a', cleave: 46, tags: ['bandit', 'cav', 'large'], immune: ['charm', 'fear'],
+  def('robber_baron', { name: 'Black Garrick, the Robber Baron', boss: true, bm: 1.25, hp: 1500, dmg: 30, cd: 1.3, speed: 84, armor: 25, r: 26, mass: 12, shape: 'lance', color: '#3a2a2a', cleave: 46, tags: ['bandit', 'cav', 'large'], immune: ['fear'],
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'charge', cd: 8, speed: 460, dist: 380, mul: 1.8, knock: 320, min: 100, max: 420 },
       { id: 'callhelp', cd: 15, types: ['thug', 'thug', 'bandit_archer', 'wolf', 'thug'], n: 5 },
@@ -53,7 +53,7 @@
     abil: { id: 'summon', cd: 6, type: 'spiderling', n: 3, max: 9, life: 60 }, onDeath: { split: { type: 'spiderling', n: 5 } } });
   def('treant_e', { name: 'Gloom Treant', grp: 'heavy', u: 3, hp: 420, dmg: 22, cd: 2.2, speed: 36, armor: 30, r: 22, mass: 8, shape: 'tree', color: '#3a4a2a', cleave: 40, tags: ['fey', 'large'],
     abil: { id: 'roots', cd: 10, dmg: 10, aoe: 80, dur: 2.2, range: 220 } });
-  def('weaver_queen', { name: 'Arachne, the Weaver Queen', boss: true, bm: 1.06, hp: 2400, dmg: 34, cd: 1.4, speed: 60, armor: 20, r: 30, mass: 14, shape: 'spider', color: '#6a1a5a', cleave: 44, onHit: { poison: [6, 4] }, tags: ['beast', 'spider', 'large'], immune: ['charm', 'fear', 'root'],
+  def('weaver_queen', { name: 'Arachne, the Weaver Queen', boss: true, bm: 1.06, hp: 2400, dmg: 34, cd: 1.4, speed: 60, armor: 20, r: 30, mass: 14, shape: 'spider', color: '#6a1a5a', cleave: 44, onHit: { poison: [6, 4] }, tags: ['beast', 'spider', 'large'], immune: ['fear', 'root'],
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'webshot', cd: 7, aoe: 80, slow: [0.55, 4.5], root: 1.2, range: 420, n: 3 },
       { id: 'summon', cd: 9, type: 'spiderling', n: 6, max: 18, life: 60 },
@@ -73,7 +73,7 @@
     abil: { id: 'hex', cd: 7, dmg: 20, afflict: ['cursed', 0.5], range: 260 } });
   def('mire_lurker', { name: 'Mire Lurker', grp: 'line', u: 1, hp: 95, dmg: 13, cd: 1.2, speed: 68, armor: 10, r: 11.5, mass: 1.5, shape: 'claw', color: '#3a5a4a', onHit: { slow: [0.3, 1.5] }, tags: ['beast'] });
   def('bog_troll', { name: 'Bog Troll', grp: 'heavy', u: 3, hp: 520, dmg: 26, cd: 1.8, speed: 48, armor: 10, r: 20, mass: 6, shape: 'giant', color: '#4a6a4a', cleave: 34, regen: 0.025, onHit: { knock: 160 }, tags: ['troll', 'large'] });
-  def('troll_king', { name: 'Gorbag, the Troll King', boss: true, bm: 0.66, hp: 3600, dmg: 46, cd: 1.7, speed: 56, armor: 20, r: 32, mass: 16, shape: 'giant', color: '#2a5a3a', cleave: 50, regen: 0.01, onHit: { knock: 220 }, tags: ['troll', 'large'], immune: ['charm', 'fear'],
+  def('troll_king', { name: 'Gorbag, the Troll King', boss: true, bm: 0.59, hp: 3600, dmg: 46, cd: 1.7, speed: 56, armor: 20, r: 32, mass: 16, shape: 'giant', color: '#2a5a3a', cleave: 50, regen: 0.01, onHit: { knock: 220 }, tags: ['troll', 'large'], immune: ['fear'],
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'lobshot', cd: 6, dmg: 60, aoe: 72, range: 440, knock: 220 },
       { id: 'slam', cd: 9, r: 115, mul: 1.2, knock: 340, stun: 0.8 },
@@ -94,7 +94,7 @@
     abil: { id: 'charge', cd: 8, speed: 420, dist: 320, mul: 2.0, knock: 280, min: 90, max: 380 } });
   def('bone_colossus', { name: 'Bone Colossus', grp: 'heavy', u: 3, hp: 800, dmg: 40, cd: 2.2, speed: 40, armor: 30, r: 26, mass: 12, shape: 'giant', color: '#e8e8d0', cleave: 48, tags: ['undead', 'large'],
     abil: { id: 'slam', cd: 9, r: 100, mul: 1.0, knock: 260, stun: 0.6 }, onDeath: { split: { type: 'skeleton', n: 4 } } });
-  def('barrow_king', { name: 'The Barrow King', boss: true, bm: 0.8, hp: 4600, dmg: 40, cd: 1.5, range: 300, speed: 50, armor: 25, r: 28, mass: 14, dtype: 'magic', shape: 'staff', color: '#5a3a8a', proj: { kind: 'shadow', speed: 480, r: 6 }, tags: ['undead', 'caster', 'large'], immune: ['charm', 'fear', 'silence'],
+  def('barrow_king', { name: 'The Barrow King', boss: true, bm: 0.8, hp: 4600, dmg: 40, cd: 1.5, range: 300, speed: 50, armor: 25, r: 28, mass: 14, dtype: 'magic', shape: 'staff', color: '#5a3a8a', proj: { kind: 'shadow', speed: 480, r: 6 }, tags: ['undead', 'caster', 'large'], immune: ['fear', 'silence'],
     enrage: { at: 0.4, as: 1.35 },
     abils: [{ id: 'summon', cd: 9, type: 'skeleton', n: 5, max: 16, life: 90 },
       { id: 'prison', cd: 12, n: 4, dur: 3 },
@@ -114,7 +114,7 @@
     abil: { id: 'slam', cd: 10, r: 95, mul: 1.0, knock: 300, stun: 0.7 } });
   def('frost_giant', { name: 'Frost Giant', grp: 'heavy', u: 4, hp: 1300, dmg: 60, cd: 2.4, range: 280, speed: 44, armor: 25, r: 30, mass: 14, shape: 'giant', color: '#a8d0e8', proj: { kind: 'boulder', speed: 280, lob: true, aoe: 62, knock: 220 }, onHit: { slow: [0.3, 2] }, tags: ['large'],
     abil: { id: 'slam', cd: 8, r: 100, mul: 0.8, knock: 320, stun: 0.6 } });
-  def('frost_jarl', { name: 'Hrimgar, Jarl of the White Waste', boss: true, bm: 0.61, hp: 6200, dmg: 62, cd: 1.5, speed: 70, armor: 30, r: 32, mass: 16, shape: 'giant', color: '#d8f0ff', cleave: 52, onHit: { slow: [0.3, 2], knock: 160 }, tags: ['large'], immune: ['charm', 'fear'],
+  def('frost_jarl', { name: 'Hrimgar, Jarl of the White Waste', boss: true, bm: 0.61, hp: 6200, dmg: 62, cd: 1.5, speed: 70, armor: 30, r: 32, mass: 16, shape: 'giant', color: '#d8f0ff', cleave: 52, onHit: { slow: [0.3, 2], knock: 160 }, tags: ['large'], immune: ['fear'],
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'dive', cd: 9, mul: 1.6, aoe: 105, stun: 1.0, range: 400, knock: 260 },
       { id: 'firerain', cd: 12, aoe: 150, dmg: 42, slow: [0.5, 4], range: 500, delay: 1.4, kind: 'blizzard' },
@@ -123,19 +123,19 @@
   // ============ Biome 6: The Ashen Wastes (demons & cultists) ============
   def('cultist', { name: 'Cultist', grp: 'swarm', u: 0, hp: 80, dmg: 11, cd: 1.0, speed: 66, r: 10, mass: 1, shape: 'dagger', color: '#7a2a3a', tags: ['cultist'],
     onDeath: { buff: { r: 120, haste: 1.3, might: 1.2, dur: 4 } } });
-  def('imp', { name: 'Imp', grp: 'ranged', u: 0, cm: 1.15, hp: 50, dmg: 10, cd: 1.3, range: 200, speed: 90, r: 8, mass: 0.5, flying: true, dtype: 'magic', shape: 'wing', color: '#e05a3a', proj: { kind: 'fire', speed: 480 }, onHit: { burn: [4, 3] }, tags: ['demon'] });
+  def('imp', { name: 'Imp', grp: 'ranged', u: 0, cm: 1.25, hp: 50, dmg: 10, cd: 1.3, range: 200, speed: 90, r: 8, mass: 0.5, flying: true, dtype: 'magic', shape: 'wing', color: '#e05a3a', proj: { kind: 'fire', speed: 480 }, onHit: { burn: [4, 3] }, tags: ['demon'] });
   def('hellhound', { name: 'Hellhound', grp: 'flank', u: 0, cm: 1.1, hp: 120, dmg: 13, cd: 0.75, speed: 118, r: 10, mass: 1.1, shape: 'beast', color: '#a82a1a', prefer: 'back', onHit: { burn: [5, 3] }, tags: ['demon', 'beast'] });
-  def('flame_elemental', { name: 'Flame Elemental', grp: 'line', u: 1, cm: 1.3, hp: 190, dmg: 14, cd: 1.2, speed: 64, r: 12, mass: 1.6, dtype: 'magic', shape: 'orb', color: '#ff8a2a', immune: ['burn'], tags: ['demon'],
+  def('flame_elemental', { name: 'Flame Elemental', grp: 'line', u: 1, cm: 1.7, hp: 190, dmg: 14, cd: 1.2, speed: 64, r: 12, mass: 1.6, dtype: 'magic', shape: 'orb', color: '#ff8a2a', immune: ['burn'], tags: ['demon'],
     abil: { id: 'nova', cd: 3.2, r: 60, dmg: 8, dtype: 'magic', burn: [4, 2], quiet: true }, onDeath: { explode: { r: 68, dmg: 30, dtype: 'magic', burn: [5, 3] } } });
   def('warlock', { name: 'Warlock', grp: 'support', u: 1, hp: 140, dmg: 15, cd: 1.5, range: 240, speed: 54, r: 10, mass: 1, dtype: 'magic', shape: 'staff', color: '#5a1a4a', proj: { kind: 'fire', speed: 460 }, tags: ['cultist', 'caster'],
     abil: { id: 'firerain', cd: 9, aoe: 90, dmg: 28, burn: [6, 3], range: 300, delay: 1.1 } });
   def('succubus', { name: 'Succubus', grp: 'support', u: 2, hp: 170, dmg: 14, cd: 1.4, range: 220, speed: 80, r: 10, mass: 0.9, flying: true, dtype: 'magic', shape: 'wing', color: '#e03a8a', proj: { kind: 'shadow', speed: 460 }, tags: ['demon', 'caster'],
-    abil: { id: 'charm', cd: 12, dur: 4, range: 270 } });
+    abil: { id: 'drain', name: 'Stolen Kiss', cd: 7, dmg: 40, heal: 1.5, range: 240, self: true } });
   def('demon_brute', { name: 'Demon Brute', grp: 'heavy', u: 2, hp: 760, dmg: 44, cd: 1.7, speed: 56, armor: 30, r: 22, mass: 8, shape: 'giant', color: '#8a1a1a', cleave: 42, tags: ['demon', 'large'],
     abil: { id: 'charge', cd: 9, speed: 380, dist: 300, mul: 1.6, knock: 320, min: 90, max: 360 } });
   def('magma_golem', { name: 'Magma Golem', grp: 'heavy', u: 3, hp: 1000, dmg: 46, cd: 2.2, speed: 38, armor: 70, r: 25, mass: 12, shape: 'golem', color: '#c84a1a', cleave: 44, immune: ['burn', 'poison'], tags: ['demon', 'large', 'construct'],
     abil: { id: 'firerain', cd: 7, aoe: 70, dmg: 40, burn: [6, 3], range: 60, delay: 0.8, self: true } });
-  def('pit_lord', { name: 'Azgoroth, the Pit Lord', boss: true, bm: 0.62, hp: 8200, dmg: 76, cd: 1.5, speed: 64, armor: 35, r: 34, mass: 18, shape: 'dragon', color: '#6a0a0a', cleave: 60, onHit: { burn: [8, 3], knock: 180 }, tags: ['demon', 'large'], immune: ['charm', 'fear', 'burn'],
+  def('pit_lord', { name: 'Azgoroth, the Pit Lord', boss: true, bm: 0.84, hp: 8200, dmg: 76, cd: 1.5, speed: 64, armor: 35, r: 34, mass: 18, shape: 'dragon', color: '#6a0a0a', cleave: 60, onHit: { burn: [8, 3], knock: 180 }, tags: ['demon', 'large'], immune: ['fear', 'burn'],
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'nova', cd: 9, r: 175, dmg: 60, dtype: 'magic', burn: [8, 4], knock: 240 },
       { id: 'firerain', cd: 11, aoe: 95, dmg: 55, burn: [9, 3], range: 520, delay: 1.2, n: 3 },
@@ -150,14 +150,14 @@
   def('void_stalker', { name: 'Void Stalker', grp: 'flank', u: 1, hp: 150, dmg: 22, cd: 0.9, speed: 100, r: 10, mass: 1, dodge: 0.2, shape: 'dagger', color: '#1a0a3a', prefer: 'back', tags: ['void'],
     abil: { id: 'dive', cd: 9, range: 240, aoe: 26, mul: 1.8, stun: 0.5, knock: 40 } });
   def('whisperer', { name: 'Whisperer', grp: 'support', u: 1, hp: 180, dmg: 16, cd: 1.5, range: 240, speed: 60, r: 10.5, mass: 0.8, flying: true, dtype: 'magic', shape: 'ghost', color: '#d8a8ff', proj: { kind: 'shadow', speed: 460 }, tags: ['void', 'caster'],
-    abils: [{ id: 'scream', cd: 10, r: 140, fear: 1.5, silence: 4 }, { id: 'charm', cd: 14, dur: 4, range: 270 }] });
+    abils: [{ id: 'scream', cd: 10, r: 140, fear: 1.5, silence: 4 }, { id: 'enfeeble', name: 'Dread Whispers', cd: 10, aoe: 90, weak: 0.3, dur: 5, range: 270 }] });
   def('abomination', { name: 'Abomination', grp: 'heavy', u: 2, hp: 900, dmg: 40, cd: 1.8, speed: 50, armor: 15, r: 24, mass: 9, shape: 'giant', color: '#6a4a7a', cleave: 44, regen: 0.01, tags: ['void', 'large'],
     onDeath: { split: { type: 'blightling', n: 5 } } });
   def('rift_horror', { name: 'Rift Horror', grp: 'support', u: 3, hp: 700, dmg: 30, cd: 1.6, range: 200, speed: 44, armor: 20, r: 22, mass: 8, dtype: 'magic', shape: 'orb', color: '#5a1a8a', proj: { kind: 'shadow', speed: 440, r: 6 }, tags: ['void', 'large', 'caster'],
     abil: { id: 'vortex', cd: 10, r: 150, dmg: 26, pull: 480, range: 320, delay: 0.9 } });
   def('blight_hulk', { name: 'Blight Hulk', grp: 'heavy', u: 3, hp: 1500, dmg: 64, cd: 2.1, speed: 46, armor: 40, r: 28, mass: 14, shape: 'giant', color: '#4a2a6a', cleave: 50, onHit: { knock: 280 }, tags: ['void', 'large'],
     abil: { id: 'slam', cd: 9, r: 105, mul: 1.0, knock: 320, stun: 0.8 } });
-  def('hollow_titan', { name: 'The Hollow Titan', boss: true, bm: 0.7, hp: 11000, dmg: 90, cd: 1.6, speed: 58, armor: 40, r: 36, mass: 20, shape: 'golem', color: '#2a0a4a', cleave: 62, onHit: { knock: 220 }, tags: ['void', 'large'], immune: ['charm', 'fear', 'root'],
+  def('hollow_titan', { name: 'The Hollow Titan', boss: true, bm: 0.7, hp: 11000, dmg: 90, cd: 1.6, speed: 58, armor: 40, r: 36, mass: 20, shape: 'golem', color: '#2a0a4a', cleave: 62, onHit: { knock: 220 }, tags: ['void', 'large'], immune: ['fear', 'root'],
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'beam', cd: 7, dmg: 110, len: 560, width: 50, delay: 1.0, kind: 'void' },
       { id: 'vortex', cd: 12, r: 170, dmg: 48, pull: 560, range: 420, delay: 1.0 },
@@ -181,7 +181,7 @@
     abil: { id: 'backstab', cd: 7, crit: 2.0, flank: 1.5 } });
   def('tide_witch', { name: 'Tide Witch', grp: 'support', u: 3, cm: 1.4, hp: 160, dmg: 12, cd: 1.5, range: 220, speed: 56, r: 10, mass: 1, dtype: 'magic', shape: 'staff', color: '#3a9ab8', proj: { kind: 'ice', speed: 440 }, onHit: { slow: [0.2, 1] }, tags: ['raider', 'caster'],
     abil: { id: 'frost', name: 'Riptide', cd: 9, dmg: 12, aoe: 80, slow: [0.4, 3], range: 250 } });
-  def('wrecker_queen', { name: 'Mara Blacktide, the Wrecker Queen', boss: true, bm: 1.1, hp: 1450, dmg: 26, cd: 1.25, speed: 74, armor: 20, r: 24, mass: 11, shape: 'sword', color: '#1e3a4a', cleave: 40, tags: ['raider', 'large'], immune: ['charm', 'fear'],
+  def('wrecker_queen', { name: 'Mara Blacktide, the Wrecker Queen', boss: true, bm: 0.98, hp: 1450, dmg: 26, cd: 1.25, speed: 74, armor: 20, r: 24, mass: 11, shape: 'sword', color: '#1e3a4a', cleave: 40, tags: ['raider', 'large'], immune: ['fear'],
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'dive', name: 'Boarding Leap', cd: 11, mul: 1.3, aoe: 60, stun: 0.4, range: 380, knock: 180 },
       { id: 'callhelp', cd: 15, types: ['wrecker', 'wrecker', 'smuggler', 'mastiff', 'wrecker'], n: 5 },
@@ -200,7 +200,7 @@
     onDeath: { split: { type: 'sporeling', n: 6 } } });
   def('elder_cap', { name: 'Elder Cap', grp: 'heavy', u: 3, hp: 400, dmg: 20, cd: 2.1, speed: 38, armor: 25, r: 22, mass: 7, shape: 'tree', color: '#a83a5a', cleave: 38, tags: ['fungus', 'large'],
     abil: { id: 'nova', name: 'Spore Cloud', text: 'A choking cloud around it: {dmg} damage{dots}.', cd: 9, r: 90, dmg: 12, dtype: 'magic', poison: [5, 4] } });
-  def('spore_tyrant', { name: 'Old Rot, the Spore Tyrant', boss: true, bm: 1.14, hp: 2500, dmg: 32, cd: 1.5, speed: 52, armor: 25, r: 30, mass: 13, shape: 'tree', color: '#8a2a5a', cleave: 44, tags: ['fungus', 'large'], immune: ['charm', 'fear', 'poison'],
+  def('spore_tyrant', { name: 'Old Rot, the Spore Tyrant', boss: true, bm: 1.14, hp: 2500, dmg: 32, cd: 1.5, speed: 52, armor: 25, r: 30, mass: 13, shape: 'tree', color: '#8a2a5a', cleave: 44, tags: ['fungus', 'large'], immune: ['fear', 'poison'],
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'roots', name: 'Mycelium', cd: 12, dmg: 12, aoe: 90, dur: 1.5, range: 400 },
       { id: 'summon', cd: 9, type: 'sporeling', n: 6, max: 18, life: 60 },
@@ -220,7 +220,7 @@
     abil: { id: 'chain', cd: 8, dmg: 14, n: 4, jump: 120, fall: 0.85, range: 250 } });
   def('thunderhorn', { name: 'Thunderhorn', grp: 'heavy', u: 3, hp: 540, dmg: 27, cd: 1.9, speed: 60, armor: 25, r: 21, mass: 8, shape: 'beast', color: '#7a6a5a', onHit: { knock: 200 }, tags: ['beast', 'large'],
     abil: { id: 'charge', name: 'Stampede', cd: 10, speed: 340, dist: 300, mul: 1.8, knock: 340, min: 80, max: 360 } });
-  def('steppe_khan', { name: 'Tolgan, Khan of the Red Steppe', boss: true, bm: 0.9, hp: 3400, dmg: 42, cd: 1.4, speed: 90, armor: 25, r: 30, mass: 13, shape: 'lance', color: '#8a1e1a', cleave: 48, onHit: { knock: 180 }, tags: ['cav', 'large'], immune: ['charm', 'fear'],
+  def('steppe_khan', { name: 'Tolgan, Khan of the Red Steppe', boss: true, bm: 1, hp: 3400, dmg: 42, cd: 1.4, speed: 90, armor: 25, r: 30, mass: 13, shape: 'lance', color: '#8a1e1a', cleave: 48, onHit: { knock: 180 }, tags: ['cav', 'large'], immune: ['fear'],
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'charge', cd: 8, speed: 460, dist: 380, mul: 1.7, knock: 340, min: 100, max: 420 },
       { id: 'warcry', cd: 12, r: 150, fear: 1.5, might: 1.25, dur: 5 },
@@ -240,7 +240,7 @@
     abil: { id: 'charge', cd: 8, speed: 420, dist: 320, mul: 2.0, knock: 280, min: 90, max: 380 } });
   def('siege_automaton', { name: 'Siege Automaton', grp: 'heavy', u: 3, hp: 800, dmg: 38, cd: 2.3, speed: 38, armor: 45, r: 26, mass: 10, shape: 'golem', color: '#6a6a5a', cleave: 46, immune: ['poison'], tags: ['construct', 'large'],
     abil: { id: 'lobshot', name: 'Catapult Arm', cd: 9, dmg: 30, aoe: 60, range: 380, knock: 200 } });
-  def('iron_magister', { name: 'The Iron Magister', boss: true, bm: 0.76, hp: 4600, dmg: 40, cd: 1.5, range: 300, speed: 48, armor: 35, r: 28, mass: 13, dtype: 'magic', shape: 'golem', color: '#4a5a6a', proj: { kind: 'spark', speed: 560, r: 6 }, tags: ['construct', 'caster', 'large'], immune: ['charm', 'fear', 'silence', 'poison'],
+  def('iron_magister', { name: 'The Iron Magister', boss: true, bm: 0.76, hp: 4600, dmg: 40, cd: 1.5, range: 300, speed: 48, armor: 35, r: 28, mass: 13, dtype: 'magic', shape: 'golem', color: '#4a5a6a', proj: { kind: 'spark', speed: 560, r: 6 }, tags: ['construct', 'caster', 'large'], immune: ['fear', 'silence', 'poison'],
     enrage: { at: 0.4, as: 1.35 },
     abils: [{ id: 'summon', cd: 9, type: 'scrap_walker', n: 5, max: 16, life: 90 },
       { id: 'firerain', name: 'Bombardment', cd: 12, aoe: 85, dmg: 30, range: 480, delay: 1.2, n: 3 },
@@ -260,7 +260,7 @@
     abil: { id: 'slam', cd: 10, r: 95, mul: 1.0, knock: 300, stun: 0.7 } });
   def('dune_wurm', { name: 'Dune Wurm', grp: 'heavy', u: 4, hp: 1350, dmg: 62, cd: 2.2, speed: 56, armor: 20, r: 30, mass: 13, shape: 'dragon', color: '#b8905a', cleave: 50, tags: ['beast', 'large'],
     abil: { id: 'dive', name: 'Burrow', text: 'Dives under the sand and bursts up beneath a distant soldier: {hit} damage, stunning those above for 0.8s.', cd: 9, mul: 1.2, aoe: 90, stun: 0.8, range: 360, knock: 240 } });
-  def('buried_king', { name: 'Amun-Sek, the Buried King', boss: true, bm: 0.5, hp: 6200, dmg: 60, cd: 1.5, speed: 62, armor: 30, r: 32, mass: 14, shape: 'sword', color: '#d8b040', cleave: 52, onHit: { burn: [7, 3], knock: 160 }, tags: ['undead', 'large'], immune: ['charm', 'fear', 'burn'],
+  def('buried_king', { name: 'Amun-Sek, the Buried King', boss: true, bm: 0.5, hp: 6200, dmg: 60, cd: 1.5, speed: 62, armor: 30, r: 32, mass: 14, shape: 'sword', color: '#d8b040', cleave: 52, onHit: { burn: [7, 3], knock: 160 }, tags: ['undead', 'large'], immune: ['fear', 'burn'],
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'firerain', name: 'Wrath of the Sun', cd: 11, aoe: 95, dmg: 44, burn: [7, 3], range: 500, delay: 1.3, n: 3 },
       { id: 'callhelp', cd: 14, types: ['dune_raider', 'dune_raider', 'javelineer', 'jackal', 'scorpion', 'dune_raider'], n: 6 },
@@ -280,7 +280,7 @@
     abil: { id: 'lobshot', cd: 9, dmg: 34, aoe: 64, range: 360, knock: 220 } });
   def('thunderbird', { name: 'Thunderbird', grp: 'heavy', u: 3, cm: 2.1, hp: 820, dmg: 36, cd: 1.6, speed: 96, armor: 20, r: 24, mass: 7, flying: true, shape: 'wing', color: '#3a4a8a', cleave: 36, tags: ['beast', 'large', 'storm'],
     abil: { id: 'dive', name: 'Thunderclap', cd: 8, mul: 1.5, aoe: 80, stun: 0.8, range: 400, knock: 220 } });
-  def('storm_tyrant', { name: 'Vael, the Storm Tyrant', boss: true, bm: 0.55, hp: 8200, dmg: 74, cd: 1.5, speed: 66, armor: 35, r: 34, mass: 15, shape: 'wing', color: '#2a3a8a', cleave: 58, onHit: { stun: [0.2, 0.6], knock: 180 }, tags: ['storm', 'large'], immune: ['charm', 'fear'],
+  def('storm_tyrant', { name: 'Vael, the Storm Tyrant', boss: true, bm: 0.53, hp: 8200, dmg: 74, cd: 1.5, speed: 66, armor: 35, r: 34, mass: 15, shape: 'wing', color: '#2a3a8a', cleave: 58, onHit: { stun: [0.2, 0.6], knock: 180 }, tags: ['storm', 'large'], immune: ['fear'],
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'chain', name: 'Tempest', cd: 7, dmg: 62, n: 8, jump: 170, fall: 0.9, range: 440 },
       { id: 'nova', name: 'Thunderclap', text: 'A shockwave for {dmg} damage that hurls back everything around and slows it 40% for 3s.', cd: 9, r: 170, dmg: 56, dtype: 'magic', slow: [0.4, 3], knock: 260 },
@@ -294,15 +294,15 @@
   def('mirror_knight', { name: 'Mirror Knight', grp: 'line', u: 0, hp: 500, dmg: 28, cd: 1.2, speed: 64, armor: 45, r: 12.5, mass: 2.2, shape: 'sword', color: '#d0e8f0', thorns: 0.3, tags: ['fey'] });
   def('dream_stalker', { name: 'Dream Stalker', grp: 'flank', u: 1, hp: 165, dmg: 25, cd: 0.9, speed: 102, r: 10, mass: 0.9, dodge: 0.25, shape: 'dagger', color: '#b87ad8', prefer: 'back', tags: ['fey'],
     abil: { id: 'backstab', cd: 7, crit: 2.2, flank: 1.4 } });
-  def('enchantress', { name: 'Enchantress', grp: 'support', u: 1, hp: 175, dmg: 16, cd: 1.5, range: 240, speed: 60, r: 10.5, mass: 1, dtype: 'magic', shape: 'staff', color: '#f0a0d8', proj: { kind: 'arcane', speed: 460 }, tags: ['fey', 'caster'],
-    abils: [{ id: 'charm', cd: 13, dur: 4, range: 270 }, { id: 'heal', cd: 5, amt: 90, range: 240 }] });
+  def('enchantress', { name: 'Enchantress', grp: 'support', u: 1, hp: 200, dmg: 20, cd: 1.5, range: 240, speed: 60, r: 10.5, mass: 1, dtype: 'magic', shape: 'staff', color: '#f0a0d8', proj: { kind: 'arcane', speed: 460 }, tags: ['fey', 'caster'],
+    abils: [{ id: 'curse', name: 'Bewitch', cd: 8, weak: 0.6, dur: 5, range: 270 }, { id: 'heal', cd: 5, amt: 90, range: 240 }] });
   def('briar_hulk', { name: 'Briar Hulk', grp: 'heavy', u: 2, hp: 860, dmg: 38, cd: 1.8, speed: 50, armor: 20, r: 24, mass: 9, shape: 'tree', color: '#3a8a5a', cleave: 44, thorns: 0.3, regen: 0.008, tags: ['fey', 'large'],
     abil: { id: 'roots', cd: 11, dmg: 20, aoe: 90, dur: 2, range: 240 } });
   def('hour_weaver', { name: 'Hour Weaver', grp: 'support', u: 3, hp: 660, dmg: 28, cd: 1.6, range: 220, speed: 46, armor: 15, r: 20, mass: 5, dtype: 'magic', shape: 'staff', color: '#70e0d0', proj: { kind: 'arcane', speed: 440, r: 6 }, tags: ['fey', 'large', 'caster'],
     abil: { id: 'timewarp', cd: 12, r: 140, dur: 4, slow: 0.45, haste: 1.3, range: 300 } });
   def('glass_stag', { name: 'Glass Stag', grp: 'heavy', u: 3, hp: 1400, dmg: 60, cd: 1.9, speed: 80, armor: 35, r: 26, mass: 10, shape: 'beast', color: '#c8f0f8', cleave: 46, onHit: { knock: 260 }, tags: ['fey', 'beast', 'large'],
     abil: { id: 'charge', cd: 9, speed: 400, dist: 340, mul: 1.6, knock: 340, min: 90, max: 400 } });
-  def('glass_queen', { name: 'Ysolde, the Glass Queen', boss: true, bm: 0.8, hp: 11500, dmg: 90, cd: 1.5, range: 280, speed: 56, armor: 35, r: 32, mass: 14, dtype: 'magic', shape: 'wing', color: '#e0f4ff', proj: { kind: 'arcane', speed: 520, r: 6 }, thorns: 0.2, tags: ['fey', 'caster', 'large'], immune: ['charm', 'fear', 'silence'],
+  def('glass_queen', { name: 'Ysolde, the Glass Queen', boss: true, bm: 0.8, hp: 11500, dmg: 90, cd: 1.5, range: 280, speed: 56, armor: 35, r: 32, mass: 14, dtype: 'magic', shape: 'wing', color: '#e0f4ff', proj: { kind: 'arcane', speed: 520, r: 6 }, thorns: 0.2, tags: ['fey', 'caster', 'large'], immune: ['fear', 'silence'],
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'beam', name: 'Prism Ray', cd: 7, dmg: 105, len: 560, width: 50, delay: 1.0, kind: 'ice' },
       { id: 'prison', name: 'Glass Cage', cd: 12, n: 5, dur: 3 },
@@ -390,7 +390,7 @@
       hazard: { kind: 'blizzard', every: [12, 20], r: 165, warn: 1.8, dmg: 5, pct: 0.08, slow: [0.35, 5], air: true } },
     { id: 'ashen', name: 'The Ashen Wastes', sub: 'The ground smokes. The sky has forgotten blue.',
       ground: '#3a2c2a', ground2: '#463430', road: '#5a4a44', deco: ['#2a1e1c', '#6a3a2a', '#1e1614'], tree: '#241a18', rock: '#4a3e3c',
-      enemies: ['cultist', 'imp', 'hellhound', 'flame_elemental', 'warlock', 'succubus', 'demon_brute', 'magma_golem'], boss: 'pit_lord',
+      enemies: ['cultist', 'imp', 'hellhound', 'flame_elemental', 'warlock', 'succubus', 'demon_brute', 'magma_golem'], boss: 'pit_lord', tm: 0.82,
       hazard: { kind: 'vent', every: [8, 14], r: 72, warn: 1.7, dmg: 10, pct: 0.14, burn: [3, 3, 0.03] } },
     { id: 'blight', name: 'The Blight', sub: 'Where the world ends, and something else begins.',
       ground: '#2c2438', ground2: '#362c44', road: '#4a4058', deco: ['#201a2a', '#5a3a7a', '#18121e'], tree: '#3a2a52', rock: '#4a4460',

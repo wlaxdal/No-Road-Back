@@ -48,7 +48,7 @@
     march: 'Only early on the open road.',
     pact: 'Forbidden by your pact.',
   };
-  const IMMUNE = { stun: 'stuns', fear: 'fear', charm: 'charm', root: 'roots', knock: 'knockback', burn: 'burning', poison: 'poison', silence: 'silence', slow: 'slows' };
+  const IMMUNE = { stun: 'stuns', fear: 'fear', root: 'roots', knock: 'knockback', burn: 'burning', poison: 'poison', silence: 'silence', slow: 'slows' };
   const PREFER = { back: ['Hunter', 'goes for the rear ranks'], weak: ['Finisher', 'goes for the weakest foe in reach'], busy: ['Opportunist', 'goes for foes busy with someone else'] };
 
   function hpBar(u) {
@@ -215,7 +215,6 @@
     if (u.poisT > 0) bad('Poisoned');
     if (u.fearT > 0) bad('Terrified');
     if (u.silT > 0) bad('Silenced');
-    if (u.charmT > 0) bad('Charmed');
     if (u.vulnT > 0) bad('Exposed +' + pct(u.vulnF - 1) + ' damage taken');
     if (u.weakT > 0) bad('Weakened -' + pct(1 - u.weakF) + ' damage dealt');
     if (u.wanted && GAME && GAME.run && GAME.g('wanted') > 0) bad('Wanted +' + pct(GAME.g('wanted')) + ' damage taken');      // (a Bounty Board)
