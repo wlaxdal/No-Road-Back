@@ -83,7 +83,7 @@
         m: {}, onHit: null, immune: null, auras: null,
         aAs: 0, aDmg: 0, aArmor: 0, aRegen: 0, aRegS: null, aAcd: 0, avN: 0,
         atkT: rand() * 0.6, abT: new Array(n), thinkT: rand() * 0.3, dotT: rand() * 0.5,
-        target: null, idleT: 0, pull: null, pullT: 0, pullCd: 0,      // (pull: where a skirmisher about to fall is running to, behind a comrade)
+        target: null, idleT: 0,
         stun: 0, root: 0, slowT: 0, slowF: 1, burnT: 0, burnD: 0, burnSrc: null, poisT: 0, poisD: 0, poisSrc: null, fearT: 0, silT: 0,
         hasteT: 0, hasteF: 1, mightT: 0, mightF: 1, vulnT: 0, vulnF: 1, tauntT: 0, tauntBy: null, charmT: 0,
         guardT: 0, guardF: 1, invisT: 0, chanT: 0,
@@ -832,7 +832,7 @@
 
     // Struck down but not killed: out of this battle, back on their feet (scarred and injured) once it is won.
     knockDown(t, src) {
-      t.dead = true; t.down = true; t.hp = 0; t.charge = null; t.leap = null; t.target = null; t.pull = null; t.h = 0;
+      t.dead = true; t.down = true; t.hp = 0; t.charge = null; t.leap = null; t.target = null; t.h = 0;
       if (t.team === 0 && !t.summon) { this.fell(); this.markWanted(src); }
       t.kx = 0; t.ky = 0; t.guardT = 0;
       this.cleanse(t);
@@ -1189,8 +1189,7 @@
       const isP = u.team === 0 && u.charmT <= 0 && !u.summon;
       if (isP) {
         const sp = this.slotPos(u, TMP); u.sx = sp.x; u.sy = sp.y;
-        if (!this.combat) { u.target = null; u.idleT = 0; u.leashL = 1e9; u.abGoal = null; u.pull = null; u.pullCd = 0; return; }
-        if (u.def.role === 'skirm') this.fallBack(u);
+        if (!this.combat) { u.target = null; u.idleT = 0; u.leashL = 1e9; u.abGoal = null; return; }
       }
       const d = u.def, pref = d.prefer, foes = this.teams[1 - u.side], mr = d.minRange ? d.minRange + 8 : 0;
       // While enemies are on the field nobody walks back to their post: every soldier presses toward the nearest
@@ -1205,7 +1204,7 @@
         L = L0 < 1e8 ? L0 + Math.max(0, u.idleT - 0.9) * 126 : L0;      // a third more than when the posts were closer together
         u.leashL = L;
       } else if (u.summon && u.team === 0 && u.charmT <= 0) u.leashL = 1e9;
-      const cur = u.target, wary = isP && d.role === 'skirm' && u.hp < u.maxHp * 0.35;
+      const cur = u.target;
       let best = null, bs = 1e12, bestIn = false;
       for (let i = 0; i < foes.length; i++) {
         const e = foes[i];
@@ -1220,9 +1219,8 @@
         }
         if (pref === 'back') { if (BACK[e.def.role]) s -= 220; }
         else if (pref === 'weak') s += (e.hp / e.maxHp) * 180;
-        if (wary && (e.target === u || e.def.cleave)) s += 200;      // badly hurt: rather one that is busy with somebody else, and does not sweep
-        if (pref === 'busy') { if (e.target && e.target !== u && !e.target.dead) s -= 90; }
-        if (e === cur && !e.pull) s -= 45;      // (a runner is let go for whoever stands nearer)
+        else if (pref === 'busy') { if (e.target && e.target !== u && !e.target.dead) s -= 90; }
+        if (e === cur) s -= 45;
         if (mr && dx * dx + dy * dy < mr * mr) s += 900;      // a siege engine cannot fire at a foe this close: any it can hit comes first (user, 2026-12-20)
         if (s < bs) { bs = s; best = e; bestIn = inBase; }
       }
@@ -1234,58 +1232,6 @@
         u.abGoal = ab.length && u.abT[0] <= 0.4 && u.silT <= 0 ? this.abilGoal(u, ab[0]) : null;
       }
       if (best && u.grp && !u.grp.rel && bs < 330) u.grp.rel = true;
-    }
-
-    // A skirmisher that is about to be struck down, with comrades still standing, runs behind one of them instead of
-    // fighting on (user, 2026-12-20), and comes back once nothing is after it. It stays when it would win the exchange,
-    // when there is nobody to run to or fewer than three left to hold the line (a small squad cannot spare it), and when running has not shaken them off.
-    fallBack(u) {
-      const foes = this.teams[1 - u.side], low = u.hp < u.maxHp * 0.3;
-      let dps = 0, n = 0, hx = 0, hy = 0, one = null;
-      for (let i = 0; i < foes.length; i++) {
-        const e = foes[i];
-        if (e.dead || !e.target || !e.inF || e.stun > 0 || e.fearT > 0) continue;
-        const arm = e.range > 0 ? e.range : e.def.reach;
-        if (e.target === u) {
-          const dx = e.x - u.x, dy = e.y - u.y, at = arm + e.r + u.r + (u.pull || low ? 70 : 30);
-          if (dx * dx + dy * dy > at * at) continue;
-        } else {                                           // or one whose sweep at somebody else takes it in as well
-          const v = e.target; if (!e.def.cleave) continue;
-          const dx = v.x - u.x, dy = v.y - u.y, at = e.def.cleave + u.r + 12, ex = v.x - e.x, ey = v.y - e.y, et = arm + e.r + v.r + 40;
-          if (dx * dx + dy * dy > at * at || ex * ex + ey * ey > et * et) continue;
-        }
-        let k = e.dmg / e.def.cd * this.asEff(e);
-        if (e.def.dtype === 'phys') k *= 100 / (100 + Math.max(0, u.armor + u.aArmor));
-        dps += k * (1 - Math.min(0.9, u.dodge || 0)); n++; hx += e.x; hy += e.y; one = e;
-      }
-      if (u.pull) {
-        if (!n && low && u.target && u.target.def.cleave) return;      // out of it, with only a sweeping foe to go back to: stays where it is
-        u.pullT -= 0.3;
-        if (!n || u.pullT <= 0 || u.hp > u.maxHp * 0.6) { u.pullCd = n ? 5 : 0.1; u.pull = null; return; }
-      } else {
-        if (u.pullCd > 0) { u.pullCd -= 0.3; return; }
-        if (!n || u.root > 0 || u.hp > u.maxHp * 0.5 || u.hp > dps * 2.5) return;
-        if (n === 1 && one === u.target && one.hp / (u.dmg / u.def.cd * this.asEff(u) * 100 / (100 + Math.max(0, one.armor))) < u.hp / dps * 0.4) return;
-      }
-      hx /= n; hy /= n;
-      const al = this.teams[u.side], bot = this.anchor.y - CFG.ANCHOR_SY + CFG.H - u.r - 10;      // never off the foot of the field
-      let g = null, bs = 1e12, line = 0;
-      for (let i = 0; i < al.length; i++) {
-        const v = al[i];
-        if (v === u || v.dead || v.leap || v.pull || v.hp < v.maxHp * 0.25) continue;
-        line++;
-        const vx = v.x - hx, vy = v.y - hy, d = Math.sqrt(vx * vx + vy * vy) || 1, gap = v.r + u.r + 90;
-        const gx = Math.max(u.r + 12, Math.min(CFG.W - u.r - 12, v.x + vx / d * gap)), gy = Math.min(bot, v.y + vy / d * gap);
-        const ux = gx - u.x, uy = gy - u.y, l = Math.sqrt(ux * ux + uy * uy) || 1;
-        if (l > 420) continue;
-        // not through the enemy; near is better, and a guardian or a fighter better than an archer
-        const f = Math.max(0, Math.min(1, ((hx - u.x) * ux + (hy - u.y) * uy) / (l * l))), px = u.x + ux * f - hx, py = u.y + uy * f - hy;
-        const s = l + (v.range > 60 ? 90 : 0) + (f > 0 && px * px + py * py < 1600 ? 220 : 0);
-        if (s < bs) { bs = s; g = { x: gx, y: gy }; }
-      }
-      if (!g || line < 3) { if (u.pull) { u.pull = null; u.pullCd = 5; } return; }
-      if (!u.pull) u.pullT = 3.6;
-      u.pull = g;
     }
 
     // Where a soldier has to stand to use a skill that is ready: near the comrade who needs the healing, or within
@@ -1340,10 +1286,6 @@
       if (u.fearT > 0) {
         const e = this.nearestEnemy(u, 420);
         if (e) { const dx = u.x - e.x, dy = u.y - e.y, d = Math.sqrt(dx * dx + dy * dy) || 1; mvx = dx / d * spd; mvy = dy / d * spd; }
-      } else if (u.pull && isP && this.combat) {
-        const dx = u.pull.x - u.x, dy = u.pull.y - u.y, d = Math.sqrt(dx * dx + dy * dy);
-        if (d > 3) { const step = Math.min(spd, d / dt); mvx = dx / d * step; mvy = dy / d * step; }
-        else if (t) u.face = Math.atan2(t.y - u.y, t.x - u.x);
       } else if (t) {
         let dx = t.x - u.x, dy = t.y - u.y, d = Math.sqrt(dx * dx + dy * dy) || 0.01;
         const ad = u.range > 0 ? u.range + u.r + t.r : u.r + t.r + u.def.reach;
@@ -1404,7 +1346,7 @@
         if (d > 40) { mvx = dx / d * spd; mvy = dy / d * spd; }
       }
       const gl = u.abGoal;
-      if (gl && !u.pull) {
+      if (gl) {
         if (!this.combat || gl.dead || u.abT[0] > 0.4 || u.fearT > 0 || u.charmT > 0) u.abGoal = null;
         else {
           const dx = gl.x - u.x, dy = gl.y - u.y, d = Math.sqrt(dx * dx + dy * dy);
@@ -1415,7 +1357,7 @@
       u.moving = mvx !== 0 || mvy !== 0;
       if (u.moving) {
         u.x += mvx * dt; u.y += mvy * dt;
-        if (!t || u.fearT > 0 || u.pull) u.face = Math.atan2(mvy, mvx);
+        if (!t || u.fearT > 0) u.face = Math.atan2(mvy, mvx);
         else u.face = Math.atan2(t.y - u.y, t.x - u.x);
       } else if (isP && !t && !this.combat && this.vel > 3) u.face = -Math.PI / 2;      // eyes front on the march
     }
@@ -1575,7 +1517,6 @@
           if (u.abT[i] > 0) { u.abT[i] -= dt * (1 + u.aAcd); continue; }
           if (!can) continue;
           const a = ab[i];
-          if (u.pull && PLUNGE[a.id]) continue;      // running for its life: nothing that would carry it back in
           this.kind = 'abil';
           const res = G.ABIL[a.id](this, u, a);
           this.kind = 'atk';
@@ -1644,7 +1585,6 @@
           }
           let mu = u.mass * (u.charge ? 4 : u.moving ? 1 : 1.8), mv = v.mass * (v.charge ? 4 : v.moving ? 1 : 1.8);
           let ov = (rr - d) * (hostile ? 0.85 : 0.5); const tot = mu + mv;
-          if (!hostile && ((u.pull && u.moving) || (v.pull && v.moving))) ov *= 0.1;      // comrades let a runner slip through
           if (!hostile && ov > 0.9 && (u.riseT > 0 || v.riseT > 0)) ov = 0.9;
           const pu = ov * mv / tot, pv = ov * mu / tot;
           u.x -= nx * pu; u.y -= ny * pu; v.x += nx * pv; v.y += ny * pv;
@@ -1756,7 +1696,6 @@
   const AB_HEAL = { heal: 0.88, healpulse: 0.8, chainheal: 0.9, purify: 0.8, divine: 0.75, runeshield: 0.97, poultice: 0.85, benediction: 0.8, moonlight: 0.8 };
   const AB_FOE = { volley: 1, missiles: 1, aimed: 1, silence: 1, fireball: 1, frost: 1, chain: 1, roots: 1, acid: 1, meteor: 1, timewarp: 1, firerain: 1, mark: 1, drain: 1, vortex: 1, charm: 1, hex: 1, prison: 1,
     pinshot: 1, curse: 1, mire: 1, barrage: 1, spikes: 1, thunderclap: 1, arrowstorm: 1, enfeeble: 1 };
-  const PLUNGE = { dive: 1, backstab: 1, charge: 1, gale: 1 };      // skills that land the one using them among the enemy
   const AB_RALLY = { warsong: 1, bulwark: 1, rally: 1 };
   let GV = 0;      // the speed glide() leaves the view with
   function segDist(px, py, ax, ay, bx, by) {
