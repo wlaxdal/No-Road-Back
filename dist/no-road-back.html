@@ -6082,8 +6082,11 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     // From the third road, each other condition comes up on about one road in ten (only Fogbound is left: Big Game, the
     // Narrow Pass, Teeming and Ambush Alley are gone, user 2026-12-17, and fog kept the share it had)
     const mods = Object.keys(G.ROAD_MODS).filter(k => k !== 'night');
+    // One sign hides where it leads at the campsite and at a lord's stop, always, and none does anywhere else: there four
+    // kinds of stop share three signs, while at any other the three signs are the three kinds it is not (user, 2026-12-21)
+    const veil = n === 1 || fresh ? rng.int(0, count - 1) : -1;
     return types.map((t, i) => ({
-      danger: dangers[i], mod: night ? 'night' : n >= 2 && rng.chance(0.1 * mods.length) ? rng.pick(mods) : null, poi: t, known: !(n >= 2 && rng.chance(0.14)), fresh,
+      danger: dangers[i], mod: night ? 'night' : n >= 2 && rng.chance(0.1 * mods.length) ? rng.pick(mods) : null, poi: t, known: i !== veil, fresh,
     }));
   };
 
