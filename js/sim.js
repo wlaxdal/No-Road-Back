@@ -130,8 +130,10 @@
     spawnSummon(owner, type, x, y, life) {
       if (this.units.length > 260) return null;
       if (owner.team === 1) {
-        const bh = owner.def.boss ? 1 : G.FOE.hp, bd = owner.def.boss ? 1 : G.FOE.dmg;
-        return this.spawnEnemy(type, x, y, { hpMul: (owner.champ ? owner.hpMul / 3 : owner.hpMul) / bh, dmgMul: (owner.champ ? owner.dmgMul / 1.45 : owner.dmgMul) / bd, wave: owner.wave, summon: true, owner, life });
+        // a lord's are the road's, as those it calls for help are (user, 2026-12-20): its own multipliers lean 2.1 to toughness
+        const lg = owner.def.boss ? this.host.leg || {} : null;
+        const hm = lg ? lg.hpMul || 1 : (owner.champ ? owner.hpMul / 3 : owner.hpMul) / G.FOE.hp, dm = lg ? lg.dmgMul || 1 : (owner.champ ? owner.dmgMul / 1.45 : owner.dmgMul) / G.FOE.dmg;
+        return this.spawnEnemy(type, x, y, { hpMul: hm, dmgMul: dm, wave: owner.wave, summon: true, owner, life });
       }
       return this.spawnAlly(type, x, y, life, owner.ap || 1, owner);
     }
