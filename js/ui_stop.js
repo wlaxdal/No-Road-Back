@@ -774,6 +774,7 @@
           const pf = H.face(id, 52);
           opts += fb('gf' + i, 'act', act('<img class="iic" alt="" style="width:46px;height:46px;--tc:' + TC(d.tier) + '" src="' + pf + '">', d.name, fx(G.SUM_ROLE[d.sum].name, fullC ? 'Summons slots full' : '')), {
             pop: H.callCard(d), go: 'take', dim: fullC,
+            one: !document.body.classList.contains('touch'),      // with a mouse one click takes it, its card shown on the way; a touch screen still taps twice (user, 2026-12-21)
             act: function (el) {
               if ((run.calls || []).length >= g.callSlots()) { self.askGift(gr); return; }      // no room: march past it, or go back and make some
               const r = medal(el);

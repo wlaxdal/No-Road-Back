@@ -170,6 +170,8 @@
     if (o.stun) p.push(pct(o.stun[0]) + ' chance to stun for ' + sec(o.stun[1]));
     if (o.burn) p.push('burns for ' + v.dot(o.burn));
     if (o.poison) p.push('poisons for ' + v.dot(o.poison));
+    if (o.burnPct) p.push('burns for ' + v.pdot(o.burnPct));
+    if (o.poisonPct) p.push('poisons for ' + v.pdot(o.poisonPct));
     if (o.knock) p.push('knocks back');
     if (o.rot) p.push('its wounds scar ' + pct(o.rot - 1) + ' more');
     if (o.afflict) p.push(pct(o.afflict[1]) + ' chance of ' + G.AFFLICTIONS[o.afflict[0]].name + ' (' + G.AFFLICTIONS[o.afflict[0]].desc + ')');
@@ -179,7 +181,7 @@
   }
   // the picture for what a blow does, on a card's on-hit line: [glyph, colour if not its usual one]
   function hitIcon(o) {
-    return o.burn ? ['flame'] : o.poison ? ['drop', '#9ad36f'] : o.slow ? ['snow'] : o.stun ? ['star'] : o.rot ? ['drop'] : o.afflict ? ['skull'] : o.knock ? ['arrow', '#d8d0c0'] : ['swords'];
+    return o.burn || o.burnPct ? ['flame'] : o.poison || o.poisonPct ? ['drop', '#9ad36f'] : o.slow ? ['snow'] : o.stun ? ['star'] : o.rot ? ['drop'] : o.afflict ? ['skull'] : o.knock ? ['arrow', '#d8d0c0'] : ['swords'];
   }
   // one line under a card's abilities: "Label: what it does", or for a blow, its picture and a few words ("Burns 3s")
   function traitLine(t) {

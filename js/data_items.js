@@ -107,9 +107,9 @@
   relic('royal_charter', { name: 'Royal Charter', desc: 'Abilities have a 20% chance to be used twice.', g: { echo: 0.2 } });      // under the king's seal, what is ordered once may be done twice
   relic('muster_roll', { name: 'Old Muster Roll', desc: '+6% attack damage for each other soldier of the same kind in the squad (max +30%).', g: { kin: 0.06 } });
   relic('tax_ledger', { name: 'Blood Tithe', desc: 'Soldiers gain attack damage equal to 1.5% of their max health.', g: { tithe: 0.015 } });
-  relic('banner_valor', { name: 'Sanguine Edge', desc: 'Melee attacks heal 8% of the damage dealt.', mod: { ls: 0.08 }, cond: 'melee' });
-  relic('vampiric_chalice', { name: 'Bloodlust Charm', desc: 'Below half health, soldiers\' attacks heal 15% of the damage dealt.', g: { bloodlust: 0.15 } });
-  relic('thorned_banner', { name: 'Thorned Banner', desc: 'Melee attacks poison their targets.', onHit: { poison: [4, 3] }, cond: 'melee' });
+  relic('banner_valor', { name: 'Sanguine Edge', desc: '+8% life steal for melee soldiers.', mod: { ls: 0.08 }, cond: 'melee' });
+  relic('vampiric_chalice', { name: 'Bloodlust Charm', desc: '+15% life steal below half health.', g: { bloodlust: 0.15 } });
+  relic('thorned_banner', { name: 'Thorned Banner', desc: 'Melee attacks poison for 60% of attack damage over 3s.', onHit: { poisonPct: [0.6, 3] }, cond: 'melee' });      // (a share of attack damage since 2026-12-21: a flat 12 before, user)
   relic('sands_haste', { name: 'Sands of Haste', desc: 'Ability cooldowns 15% shorter.', mod: { acd: -0.15 } });
   relic('phoenix_ember', { name: 'Assassin\'s Whetstone', desc: '+6% critical chance. Critical hits deal 2.5 times damage instead of double.', mod: { crit: 0.06 }, g: { critDmg: 0.5 } });
   relic('giants_belt', { name: 'Giant\'s Belt', desc: 'All units gain +15% max health.', mod: { hp: 0.15 } });
@@ -118,15 +118,15 @@
   relic('lucky_clover', { name: 'Four-Leaf Clover', desc: '+8% critical chance on attacks.', mod: { crit: 0.08 } });
   relic('merc_contract', { name: 'Mercenary Contract', desc: 'Each attack a soldier lands in a row on the same enemy deals 5% more damage (to +25%).', g: { focus: 0.05 } });
   relic('vanguard_boots', { name: 'Veterans\' Roll', desc: '+1% attack damage and max health per road a soldier has marched with you (max +16%).', g: { veteran: 0.01 } });
-  relic('oil_flasks', { name: 'Pitch Arrows', desc: 'Ranged attacks set their targets ablaze.', onHit: { burn: [4, 3] }, cond: 'ranged' });
+  relic('oil_flasks', { name: 'Pitch Arrows', desc: 'Ranged attacks burn for 60% of attack damage over 3s.', onHit: { burnPct: [0.6, 3] }, cond: 'ranged' });
   relic('frost_rune', { name: 'Frost Rune', desc: 'Melee attacks slow enemies by 20%.', onHit: { slow: [0.2, 1.5] }, cond: 'melee' });
   relic('grave_bell', { name: 'Bodkin Points', desc: 'Your soldiers\' attacks ignore 50% of enemy armor.', g: { pierce: 0.5 } });
   relic('brazen_horn', { name: 'Brazen Bull', desc: 'Melee attacks have a 10% chance to stun for 1s.', onHit: { stun: [0.1, 1] }, cond: 'melee' });
-  relic('caltrops', { name: 'Bloodletter\'s Chalice', desc: '+6% critical chance. Critical hits heal 25% of the damage dealt.', mod: { crit: 0.06 }, g: { critLs: 0.25 } });
+  relic('caltrops', { name: 'Bloodletter\'s Chalice', desc: '+6% critical chance. 25% life steal on critical hits.', mod: { crit: 0.06 }, g: { critLs: 0.25 } });
   relic('martyr', { name: 'Martyr\'s Reliquary', desc: 'When a soldier goes down, the rest heal 3% and deal +8% damage for 3s.', g: { martyr: 1 } });
   relic('satchel', { name: 'Jackal\'s Grin', desc: 'Attacks have a 20% chance to strike twice.', g: { twice: 0.2 } });
   relic('monocle', { name: 'Marking Dye', desc: 'Ranged attacks mark targets: +12% damage taken for 3s.', onHit: { vuln: [1.12, 3] }, cond: 'ranged' });
-  relic('ironclad_wagon', { name: 'Last Stand Standard', desc: 'Once half your soldiers are down in a battle, the rest attack 25% faster and their attacks heal 15% of the damage dealt.', g: { lastStand: 1 } });
+  relic('ironclad_wagon', { name: 'Last Stand Standard', desc: 'Once half your soldiers are down in a battle, the rest attack 25% faster and gain +15% life steal.', g: { lastStand: 1 } });
   relic('blackpowder', { name: 'Alchemist\'s Bellows', desc: 'Burn and poison dealt by your soldiers are 40% stronger.', g: { dotAmp: 0.4 } });
   relic('kings_coin', { name: 'Witchfire Brand', desc: 'Soldiers deal +20% damage to burning or poisoned enemies.', g: { dotDmg: 0.2 } });
   relic('second_standard', { name: 'Second Standard', desc: 'All units gain +8% max health and +8% attack damage.', mod: { hp: 0.08, dmg: 0.08 } });
@@ -186,7 +186,7 @@
   relic('pact_bone', { name: 'Pact of Bone', kind: 'pact', desc: 'Burden (4 roads): -10% attack damage and -10% attack speed. Then: +16% max health, permanent.', timer: 4 });
   relic('pact_meek', { name: 'Pact of the Meek', kind: 'pact', desc: 'Burden (3 roads): -8% max health and -8% attack damage. Then: +12% attack speed, permanent.', timer: 3 });
   relic('pact_hunted', { name: 'Pact of Chains', kind: 'pact', desc: 'Burden (4 roads): -15% attack speed. Then: +15% spell power, permanent.', timer: 4 });      // (a relic of choice before, then cooldowns: user, 2026-12-18)
-  relic('pact_hunger', { name: 'Pact of Hunger', kind: 'pact', desc: 'Burden (4 roads): -30% healing. Then: attacks heal 12% of the damage dealt, permanent.', timer: 4 });
+  relic('pact_hunger', { name: 'Pact of Hunger', kind: 'pact', desc: 'Burden (4 roads): -30% healing. Then: +12% life steal, permanent.', timer: 4 });      // (said as life steal: it is the same, user, 2026-12-21)
   relic('pact_silence', { name: 'Pact of Rust', kind: 'pact', desc: 'Burden (4 roads): -15 armor. Then: attacks ignore 45% of enemy armor, permanent.', timer: 4 });
 
   G.RELIC_POOL = Object.keys(R).filter(id => R[id].kind === 'boon');

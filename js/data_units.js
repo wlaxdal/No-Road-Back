@@ -205,7 +205,7 @@
     desc: 'A walking siege tower of stone and iron.', adesc: 'Sweeping blows hurl enemies back. Immune to control. Cannot be healed in battle, but scars half as fast.' });
   def('bloodknight', { name: 'Blood Knight', tier: 4, cost: 260, role: 'melee', hp: 285, dmg: 30, cd: 1.0, speed: 66, armor: 25, r: 11.5, mass: 1.8,
     shape: 'sword', color: '#a81f2f', lifesteal: 0.25, abil: { id: 'bloodrage', cd: 12, cost: 0.1, dur: 5, haste: 1.5, might: 1.4 },
-    desc: 'Feeds on the slaughter.', adesc: 'Heals for 25% of damage dealt. Blood Rage: spends 10% health for a burst of speed and power.' });
+    desc: 'Feeds on the slaughter.', adesc: '25% life steal. Blood Rage: spends 10% health for a burst of speed and power.' });
   def('shadowblade', { name: 'Shadowblade', tier: 4, cost: 250, role: 'skirm', hp: 112, dmg: 30, cd: 0.8, speed: 100, armor: 5, r: 9.5, mass: 0.9, dodge: 0.15,
     shape: 'dagger', color: '#4a4466', prefer: 'weak', abil: { id: 'backstab', cd: 6, crit: 3, exec: 0.35, reset: true },
     desc: 'Finishes what others start.', adesc: 'Hunts the weakest enemy in reach. Execute: strikes for triple attack damage, doubled against enemies below 35% health. A kill readies it again at once.' });
@@ -257,7 +257,7 @@
   def('marshal', { tier: 5, name: 'Grand Marshal', cost: 540, role: 'support', hp: 430, dmg: 26, cd: 1.2, speed: 60, armor: 35, r: 11.5, mass: 2, shape: 'banner', color: '#c8a040', aura: { r: 170, dmg: 0.15, as: 0.1 }, abil: { id: 'warsong', cd: 12, r: 200, haste: 1.3, might: 1.25, dur: 5 },
     desc: 'Has won more battles than anyone living. Lost some too, and learned more from those.', adesc: 'Allies nearby deal +15% damage and attack 10% faster. Order of the Day: allies attack 30% faster and hit 25% harder for 5s.' });
   def('vampire', { tier: 5, name: 'Vampire Lord', cost: 550, role: 'melee', hp: 460, dmg: 40, cd: 0.9, speed: 92, armor: 15, r: 11, mass: 1.5, dodge: 0.2, lifesteal: 0.35, shape: 'sword', color: '#8a1a3a', abil: { id: 'drain', cd: 7, dmg: 70, heal: 1, range: 180, self: true },
-    desc: 'Marches by night, and in a very large hat.', adesc: 'Heals for 35% of the damage it deals. Feast: tears the life from an enemy and keeps all of it.' });
+    desc: 'Marches by night, and in a very large hat.', adesc: '35% life steal. Feast: tears the life from an enemy and keeps all of it.' });
   def('stormlord', { tier: 5, name: 'Storm Lord', cost: 580, role: 'caster', hp: 260, dmg: 26, cd: 1.3, range: 290, speed: 54, armor: 0, r: 10, mass: 0.9, dtype: 'magic', shape: 'staff', color: '#5a8aff', proj: { kind: 'spark', speed: 680 }, onHit: { stun: [0.15, 0.5] }, abil: { id: 'chain', cd: 4.5, dmg: 52, n: 9, jump: 160, fall: 0.9, range: 320 },
     desc: 'The weather follows him about like a dog.', adesc: 'Tempest: lightning that leaps between up to 9 enemies. His bolts sometimes stun.' });
   def('dragoncannon', { tier: 5, name: 'Dragon Cannon', cost: 540, role: 'siege', hp: 300, dmg: 150, cd: 5.0, range: 520, minRange: 120, speed: 28, armor: 20, r: 16, mass: 5, shape: 'cannon', color: '#8a3a2a', proj: { kind: 'shell', speed: 340, lob: true, aoe: 110, knock: 260, burn: [10, 4] },
@@ -299,7 +299,7 @@
     desc: 'Sailors drowned to hear her. Soldiers are easier.', adesc: 'Drowning Song: the most dangerous enemy in reach is dragged under, hurt and stunned for 3s. Siren Song: nearby allies attack 40% faster and hit 25% harder.' });
   def('palerider', { tier: 6, name: 'Pale Rider', cost: 1250, role: 'cav', hp: 1400, dmg: 80, cd: 1.1, speed: 112, armor: 50, r: 15, mass: 6, lifesteal: 0.15, shape: 'lance', color: '#e8e8dc', immune: ['knock', 'fear'], tags: ['cav'],
     abils: [{ id: 'charge', cd: 6, speed: 460, dist: 380, mul: 3.2, knock: 360, min: 90, max: 460 }, { id: 'warcry', cd: 10, r: 170, fear: 2.5, might: 1.3, dur: 5, name: 'Dread' }],
-    desc: 'The fourth horseman. The other three sent their regrets.', adesc: 'Heals for 15% of the damage dealt. Charge: 320% attack damage through a whole line. Dread: terrifies nearby enemies; allies hit harder.' });
+    desc: 'The fourth horseman. The other three sent their regrets.', adesc: '15% life steal. Charge: 320% attack damage through a whole line. Dread: terrifies nearby enemies; allies hit harder.' });
   def('lastguard', { tier: 6, name: 'The Last Guard', cost: 1150, role: 'tank', hp: 1500, dmg: 44, cd: 1.1, speed: 56, armor: 55, r: 12.5, mass: 5, shape: 'shield', color: '#8a8a98', cleave: 24, avenge: { dmg: 0.2, as: 0.12, max: 8 }, immune: ['knock', 'stun', 'fear'],
     abil: { id: 'shieldwall', cd: 9, dur: 5, r: 160, taunt: 4 },
     desc: 'Has outlived every banner he ever served. He is tired of it.', adesc: 'Each time one of your soldiers falls in a battle he gains +20% attack damage and +12% attack speed (up to 8 times). Taunts nearby enemies.' });

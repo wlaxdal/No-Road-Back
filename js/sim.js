@@ -739,7 +739,7 @@
           if (src.team === 0 && this.lastStand) ls += 0.15;
           if (src.team === 0 && src.hp < src.maxHp * 0.5) ls += this.host.g('bloodlust');
           const cls = crit && src.team === 0 ? this.host.g('critLs') : 0;        // a Bloodletter's Chalice: a critical hit heals a share of itself, ranged or not
-          if ((ls > 0 || cls > 0) && amt > 0 && !src.def.noHeal) { const h0 = src.hp; src.hp = Math.min(src.maxHp, src.hp + amt * (ls * (o.melee ? 1 : 0.5) + cls) * this.healMul(src)); if (src.team === 0 && src.hp > h0) this.mHeal(src, src.hp - h0, this.kind); }
+          if ((ls > 0 || cls > 0) && amt > 0 && !src.def.noHeal) { const h0 = src.hp; src.hp = Math.min(src.maxHp, src.hp + amt * (ls * (o.melee ? 1 : 0.5) + cls) * this.healMul(src)); if (src.team === 0 && src.hp > h0) this.mHeal(src, src.hp - h0, 'atk'); }      // always Life steal in the metrics, an ability's strike too (user, 2026-12-21)
           if (o.melee && t.thorns > 0) this.damage(t, src, dealt * t.thorns, 'phys', { thorn: true });
           if (o.melee && t.chillT > 0 && !src.dead) this.slow(src, t.chillF, 2);      // a Frozen Aegis: whoever strikes it is slowed
           const list = o.onHit || src.onHit;
@@ -770,6 +770,8 @@
         if (h.stun && rand() < h.stun[0]) this.stun(t, h.stun[1], src);
         if (h.burn) this.burn(t, h.burn[0] * src.ap, h.burn[1], src);
         if (h.poison) this.poison(t, h.poison[0] * src.ap, h.poison[1], src);
+        if (h.burnPct) this.burn(t, src.dmg * h.burnPct[0] / h.burnPct[1], h.burnPct[1], src);      // a share of attack damage, over so long (Pitch Arrows)
+        if (h.poisonPct) this.poison(t, src.dmg * h.poisonPct[0] / h.poisonPct[1], h.poisonPct[1], src);      // a share of attack damage, over so long (the Thorned Banner)
         if (h.knock && o.melee) { const dx = t.x - src.x, dy = t.y - src.y, d = Math.sqrt(dx * dx + dy * dy) || 1; this.knock(t, dx / d, dy / d, h.knock, src); }
         if (h.afflict && t.team === 0 && rand() < h.afflict[1]) this.afflict(t, h.afflict[0]);
         if (h.vuln) this.vuln(t, h.vuln[0], h.vuln[1]);

@@ -42,7 +42,7 @@
   <div id="list"></div>
   <div id="out"></div>
 </main>
-<script>window.G = {};</script><script src="js/audio.js"></script><script src="js/music.js"></script><script src="js/music_fresh.js"></script>
+<script>window.G = {};</script><script src="js/audio.js"></script><script src="js/music.js"></script><script src="js/music_fresh.js"></script><script src="js/music_late.js"></script>
 <script>
 (function () {
   const A = G.Audio, root = window, $ = function (id) { return document.getElementById(id); };
@@ -59,7 +59,9 @@
   const saveFresh = function () { try { if (fresh.length) localStorage.setItem(FRESH, JSON.stringify(fresh)); else localStorage.removeItem(FRESH); } catch (e) { /* storage shut: the ticks last while the page is open */ } };
   // a tick for a fresh track since built into the game is let go: its tick there is the game's pick now
   { const n = fresh.length; fresh = fresh.filter(function (id) { const t = A.BYID[id]; return !(t && !t.trial); }); if (fresh.length !== n) saveFresh(); }
-  const freshKept = function (scn) { return (A.TRIAL[scn] || []).filter(function (t) { return fresh.indexOf(t.id) >= 0; }); };
+  // (the late-land fights, js/music_late.js, are listed and counted apart, under their tiers)
+  const freshKept = function (scn) { return (A.TRIAL[scn] || []).filter(function (t) { return !t.late && fresh.indexOf(t.id) >= 0; }); };
+  const lateKept = function (g) { return g.ids.filter(function (id) { return fresh.indexOf(id) >= 0; }).map(function (id) { return A.BYID[id]; }); };
   const freshCount = function (scn) { const k = freshKept(scn).length; return k ? k + ' kept' : ''; };
   // the lists: the fresh tracks, then the game's
   const row = function (t, kept, tag) {
@@ -70,9 +72,14 @@
   function draw() {
     let h = '', f = ''; order = [];
     for (const sc of A.SCENES) {
-      const list = A.TRIAL[sc.id] || []; if (!list.length) continue;
+      const list = (A.TRIAL[sc.id] || []).filter(function (t) { return !t.late; }); if (!list.length) continue;
       f += '<h3>' + esc(sc.name) + ' <small>' + esc(sc.note) + '</small> <em data-fresh="' + sc.id + '">' + freshCount(sc.id) + '</em></h3>';
       for (const t of list) { order.push(t.id); f += row(t, fresh.indexOf(t.id) >= 0, ''); }
+    }
+    for (const [n, g] of (A.LATE || []).entries()) {
+      const k = lateKept(g).length;
+      f += '<h3>' + esc(g.name) + ' <small>' + esc(g.note) + '</small> <em data-late="' + n + '">' + (k ? k + ' kept' : '') + '</em></h3>';
+      for (const id of g.ids) { const t = A.BYID[id]; if (!t) continue; order.push(id); f += row(t, fresh.indexOf(id) >= 0, ''); }
     }
     for (const sc of A.SCENES) {
       const list = A.ALL[sc.id] || [], kept = list.filter(function (t) { return A.picks.indexOf(t.id) >= 0; }).length;
@@ -99,6 +106,7 @@
     fresh = ids.concat(fresh.filter(function (id) { return !shown[id]; }));   // a tick for a track no longer listed stays
     saveFresh();
     for (const el of document.querySelectorAll('[data-fresh]')) el.textContent = freshCount(el.dataset.fresh);
+    for (const el of document.querySelectorAll('[data-late]')) { const k = lateKept(A.LATE[+el.dataset.late]).length; el.textContent = k ? k + ' kept' : ''; }
   });
   $('list').addEventListener('change', function (e) {
     if (!e.target.matches('input[type=checkbox]')) return;
@@ -114,6 +122,7 @@
   $('copy').onclick = function () {
     const lines = [];
     const fk = []; for (const sc of A.SCENES) { const k = freshKept(sc.id); if (k.length) fk.push([sc.name, k]); }
+    for (const g of A.LATE || []) { const k = lateKept(g); if (k.length) fk.push([g.name, k]); }
     if (fk.length) {
       lines.push('Fresh tracks kept:');
       for (const x of fk) lines.push(x[0] + ': ' + x[1].map(function (t) { return t.name; }).join(', '));

@@ -1325,7 +1325,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     desc: 'A walking siege tower of stone and iron.', adesc: 'Sweeping blows hurl enemies back. Immune to control. Cannot be healed in battle, but scars half as fast.' });
   def('bloodknight', { name: 'Blood Knight', tier: 4, cost: 260, role: 'melee', hp: 285, dmg: 30, cd: 1.0, speed: 66, armor: 25, r: 11.5, mass: 1.8,
     shape: 'sword', color: '#a81f2f', lifesteal: 0.25, abil: { id: 'bloodrage', cd: 12, cost: 0.1, dur: 5, haste: 1.5, might: 1.4 },
-    desc: 'Feeds on the slaughter.', adesc: 'Heals for 25% of damage dealt. Blood Rage: spends 10% health for a burst of speed and power.' });
+    desc: 'Feeds on the slaughter.', adesc: '25% life steal. Blood Rage: spends 10% health for a burst of speed and power.' });
   def('shadowblade', { name: 'Shadowblade', tier: 4, cost: 250, role: 'skirm', hp: 112, dmg: 30, cd: 0.8, speed: 100, armor: 5, r: 9.5, mass: 0.9, dodge: 0.15,
     shape: 'dagger', color: '#4a4466', prefer: 'weak', abil: { id: 'backstab', cd: 6, crit: 3, exec: 0.35, reset: true },
     desc: 'Finishes what others start.', adesc: 'Hunts the weakest enemy in reach. Execute: strikes for triple attack damage, doubled against enemies below 35% health. A kill readies it again at once.' });
@@ -1377,7 +1377,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   def('marshal', { tier: 5, name: 'Grand Marshal', cost: 540, role: 'support', hp: 430, dmg: 26, cd: 1.2, speed: 60, armor: 35, r: 11.5, mass: 2, shape: 'banner', color: '#c8a040', aura: { r: 170, dmg: 0.15, as: 0.1 }, abil: { id: 'warsong', cd: 12, r: 200, haste: 1.3, might: 1.25, dur: 5 },
     desc: 'Has won more battles than anyone living. Lost some too, and learned more from those.', adesc: 'Allies nearby deal +15% damage and attack 10% faster. Order of the Day: allies attack 30% faster and hit 25% harder for 5s.' });
   def('vampire', { tier: 5, name: 'Vampire Lord', cost: 550, role: 'melee', hp: 460, dmg: 40, cd: 0.9, speed: 92, armor: 15, r: 11, mass: 1.5, dodge: 0.2, lifesteal: 0.35, shape: 'sword', color: '#8a1a3a', abil: { id: 'drain', cd: 7, dmg: 70, heal: 1, range: 180, self: true },
-    desc: 'Marches by night, and in a very large hat.', adesc: 'Heals for 35% of the damage it deals. Feast: tears the life from an enemy and keeps all of it.' });
+    desc: 'Marches by night, and in a very large hat.', adesc: '35% life steal. Feast: tears the life from an enemy and keeps all of it.' });
   def('stormlord', { tier: 5, name: 'Storm Lord', cost: 580, role: 'caster', hp: 260, dmg: 26, cd: 1.3, range: 290, speed: 54, armor: 0, r: 10, mass: 0.9, dtype: 'magic', shape: 'staff', color: '#5a8aff', proj: { kind: 'spark', speed: 680 }, onHit: { stun: [0.15, 0.5] }, abil: { id: 'chain', cd: 4.5, dmg: 52, n: 9, jump: 160, fall: 0.9, range: 320 },
     desc: 'The weather follows him about like a dog.', adesc: 'Tempest: lightning that leaps between up to 9 enemies. His bolts sometimes stun.' });
   def('dragoncannon', { tier: 5, name: 'Dragon Cannon', cost: 540, role: 'siege', hp: 300, dmg: 150, cd: 5.0, range: 520, minRange: 120, speed: 28, armor: 20, r: 16, mass: 5, shape: 'cannon', color: '#8a3a2a', proj: { kind: 'shell', speed: 340, lob: true, aoe: 110, knock: 260, burn: [10, 4] },
@@ -1419,7 +1419,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     desc: 'Sailors drowned to hear her. Soldiers are easier.', adesc: 'Drowning Song: the most dangerous enemy in reach is dragged under, hurt and stunned for 3s. Siren Song: nearby allies attack 40% faster and hit 25% harder.' });
   def('palerider', { tier: 6, name: 'Pale Rider', cost: 1250, role: 'cav', hp: 1400, dmg: 80, cd: 1.1, speed: 112, armor: 50, r: 15, mass: 6, lifesteal: 0.15, shape: 'lance', color: '#e8e8dc', immune: ['knock', 'fear'], tags: ['cav'],
     abils: [{ id: 'charge', cd: 6, speed: 460, dist: 380, mul: 3.2, knock: 360, min: 90, max: 460 }, { id: 'warcry', cd: 10, r: 170, fear: 2.5, might: 1.3, dur: 5, name: 'Dread' }],
-    desc: 'The fourth horseman. The other three sent their regrets.', adesc: 'Heals for 15% of the damage dealt. Charge: 320% attack damage through a whole line. Dread: terrifies nearby enemies; allies hit harder.' });
+    desc: 'The fourth horseman. The other three sent their regrets.', adesc: '15% life steal. Charge: 320% attack damage through a whole line. Dread: terrifies nearby enemies; allies hit harder.' });
   def('lastguard', { tier: 6, name: 'The Last Guard', cost: 1150, role: 'tank', hp: 1500, dmg: 44, cd: 1.1, speed: 56, armor: 55, r: 12.5, mass: 5, shape: 'shield', color: '#8a8a98', cleave: 24, avenge: { dmg: 0.2, as: 0.12, max: 8 }, immune: ['knock', 'stun', 'fear'],
     abil: { id: 'shieldwall', cd: 9, dur: 5, r: 160, taunt: 4 },
     desc: 'Has outlived every banner he ever served. He is tired of it.', adesc: 'Each time one of your soldiers falls in a battle he gains +20% attack damage and +12% attack speed (up to 8 times). Taunts nearby enemies.' });
@@ -2403,9 +2403,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   relic('royal_charter', { name: 'Royal Charter', desc: 'Abilities have a 20% chance to be used twice.', g: { echo: 0.2 } });      // under the king's seal, what is ordered once may be done twice
   relic('muster_roll', { name: 'Old Muster Roll', desc: '+6% attack damage for each other soldier of the same kind in the squad (max +30%).', g: { kin: 0.06 } });
   relic('tax_ledger', { name: 'Blood Tithe', desc: 'Soldiers gain attack damage equal to 1.5% of their max health.', g: { tithe: 0.015 } });
-  relic('banner_valor', { name: 'Sanguine Edge', desc: 'Melee attacks heal 8% of the damage dealt.', mod: { ls: 0.08 }, cond: 'melee' });
-  relic('vampiric_chalice', { name: 'Bloodlust Charm', desc: 'Below half health, soldiers\' attacks heal 15% of the damage dealt.', g: { bloodlust: 0.15 } });
-  relic('thorned_banner', { name: 'Thorned Banner', desc: 'Melee attacks poison their targets.', onHit: { poison: [4, 3] }, cond: 'melee' });
+  relic('banner_valor', { name: 'Sanguine Edge', desc: '+8% life steal for melee soldiers.', mod: { ls: 0.08 }, cond: 'melee' });
+  relic('vampiric_chalice', { name: 'Bloodlust Charm', desc: '+15% life steal below half health.', g: { bloodlust: 0.15 } });
+  relic('thorned_banner', { name: 'Thorned Banner', desc: 'Melee attacks poison for 60% of attack damage over 3s.', onHit: { poisonPct: [0.6, 3] }, cond: 'melee' });      // (a share of attack damage since 2026-12-21: a flat 12 before, user)
   relic('sands_haste', { name: 'Sands of Haste', desc: 'Ability cooldowns 15% shorter.', mod: { acd: -0.15 } });
   relic('phoenix_ember', { name: 'Assassin\'s Whetstone', desc: '+6% critical chance. Critical hits deal 2.5 times damage instead of double.', mod: { crit: 0.06 }, g: { critDmg: 0.5 } });
   relic('giants_belt', { name: 'Giant\'s Belt', desc: 'All units gain +15% max health.', mod: { hp: 0.15 } });
@@ -2414,15 +2414,15 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   relic('lucky_clover', { name: 'Four-Leaf Clover', desc: '+8% critical chance on attacks.', mod: { crit: 0.08 } });
   relic('merc_contract', { name: 'Mercenary Contract', desc: 'Each attack a soldier lands in a row on the same enemy deals 5% more damage (to +25%).', g: { focus: 0.05 } });
   relic('vanguard_boots', { name: 'Veterans\' Roll', desc: '+1% attack damage and max health per road a soldier has marched with you (max +16%).', g: { veteran: 0.01 } });
-  relic('oil_flasks', { name: 'Pitch Arrows', desc: 'Ranged attacks set their targets ablaze.', onHit: { burn: [4, 3] }, cond: 'ranged' });
+  relic('oil_flasks', { name: 'Pitch Arrows', desc: 'Ranged attacks burn for 60% of attack damage over 3s.', onHit: { burnPct: [0.6, 3] }, cond: 'ranged' });
   relic('frost_rune', { name: 'Frost Rune', desc: 'Melee attacks slow enemies by 20%.', onHit: { slow: [0.2, 1.5] }, cond: 'melee' });
   relic('grave_bell', { name: 'Bodkin Points', desc: 'Your soldiers\' attacks ignore 50% of enemy armor.', g: { pierce: 0.5 } });
   relic('brazen_horn', { name: 'Brazen Bull', desc: 'Melee attacks have a 10% chance to stun for 1s.', onHit: { stun: [0.1, 1] }, cond: 'melee' });
-  relic('caltrops', { name: 'Bloodletter\'s Chalice', desc: '+6% critical chance. Critical hits heal 25% of the damage dealt.', mod: { crit: 0.06 }, g: { critLs: 0.25 } });
+  relic('caltrops', { name: 'Bloodletter\'s Chalice', desc: '+6% critical chance. 25% life steal on critical hits.', mod: { crit: 0.06 }, g: { critLs: 0.25 } });
   relic('martyr', { name: 'Martyr\'s Reliquary', desc: 'When a soldier goes down, the rest heal 3% and deal +8% damage for 3s.', g: { martyr: 1 } });
   relic('satchel', { name: 'Jackal\'s Grin', desc: 'Attacks have a 20% chance to strike twice.', g: { twice: 0.2 } });
   relic('monocle', { name: 'Marking Dye', desc: 'Ranged attacks mark targets: +12% damage taken for 3s.', onHit: { vuln: [1.12, 3] }, cond: 'ranged' });
-  relic('ironclad_wagon', { name: 'Last Stand Standard', desc: 'Once half your soldiers are down in a battle, the rest attack 25% faster and their attacks heal 15% of the damage dealt.', g: { lastStand: 1 } });
+  relic('ironclad_wagon', { name: 'Last Stand Standard', desc: 'Once half your soldiers are down in a battle, the rest attack 25% faster and gain +15% life steal.', g: { lastStand: 1 } });
   relic('blackpowder', { name: 'Alchemist\'s Bellows', desc: 'Burn and poison dealt by your soldiers are 40% stronger.', g: { dotAmp: 0.4 } });
   relic('kings_coin', { name: 'Witchfire Brand', desc: 'Soldiers deal +20% damage to burning or poisoned enemies.', g: { dotDmg: 0.2 } });
   relic('second_standard', { name: 'Second Standard', desc: 'All units gain +8% max health and +8% attack damage.', mod: { hp: 0.08, dmg: 0.08 } });
@@ -2482,7 +2482,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   relic('pact_bone', { name: 'Pact of Bone', kind: 'pact', desc: 'Burden (4 roads): -10% attack damage and -10% attack speed. Then: +16% max health, permanent.', timer: 4 });
   relic('pact_meek', { name: 'Pact of the Meek', kind: 'pact', desc: 'Burden (3 roads): -8% max health and -8% attack damage. Then: +12% attack speed, permanent.', timer: 3 });
   relic('pact_hunted', { name: 'Pact of Chains', kind: 'pact', desc: 'Burden (4 roads): -15% attack speed. Then: +15% spell power, permanent.', timer: 4 });      // (a relic of choice before, then cooldowns: user, 2026-12-18)
-  relic('pact_hunger', { name: 'Pact of Hunger', kind: 'pact', desc: 'Burden (4 roads): -30% healing. Then: attacks heal 12% of the damage dealt, permanent.', timer: 4 });
+  relic('pact_hunger', { name: 'Pact of Hunger', kind: 'pact', desc: 'Burden (4 roads): -30% healing. Then: +12% life steal, permanent.', timer: 4 });      // (said as life steal: it is the same, user, 2026-12-21)
   relic('pact_silence', { name: 'Pact of Rust', kind: 'pact', desc: 'Burden (4 roads): -15 armor. Then: attacks ignore 45% of enemy armor, permanent.', timer: 4 });
 
   G.RELIC_POOL = Object.keys(R).filter(id => R[id].kind === 'boon');
@@ -3312,7 +3312,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
           if (src.team === 0 && this.lastStand) ls += 0.15;
           if (src.team === 0 && src.hp < src.maxHp * 0.5) ls += this.host.g('bloodlust');
           const cls = crit && src.team === 0 ? this.host.g('critLs') : 0;        // a Bloodletter's Chalice: a critical hit heals a share of itself, ranged or not
-          if ((ls > 0 || cls > 0) && amt > 0 && !src.def.noHeal) { const h0 = src.hp; src.hp = Math.min(src.maxHp, src.hp + amt * (ls * (o.melee ? 1 : 0.5) + cls) * this.healMul(src)); if (src.team === 0 && src.hp > h0) this.mHeal(src, src.hp - h0, this.kind); }
+          if ((ls > 0 || cls > 0) && amt > 0 && !src.def.noHeal) { const h0 = src.hp; src.hp = Math.min(src.maxHp, src.hp + amt * (ls * (o.melee ? 1 : 0.5) + cls) * this.healMul(src)); if (src.team === 0 && src.hp > h0) this.mHeal(src, src.hp - h0, 'atk'); }      // always Life steal in the metrics, an ability's strike too (user, 2026-12-21)
           if (o.melee && t.thorns > 0) this.damage(t, src, dealt * t.thorns, 'phys', { thorn: true });
           if (o.melee && t.chillT > 0 && !src.dead) this.slow(src, t.chillF, 2);      // a Frozen Aegis: whoever strikes it is slowed
           const list = o.onHit || src.onHit;
@@ -3343,6 +3343,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         if (h.stun && rand() < h.stun[0]) this.stun(t, h.stun[1], src);
         if (h.burn) this.burn(t, h.burn[0] * src.ap, h.burn[1], src);
         if (h.poison) this.poison(t, h.poison[0] * src.ap, h.poison[1], src);
+        if (h.burnPct) this.burn(t, src.dmg * h.burnPct[0] / h.burnPct[1], h.burnPct[1], src);      // a share of attack damage, over so long (Pitch Arrows)
+        if (h.poisonPct) this.poison(t, src.dmg * h.poisonPct[0] / h.poisonPct[1], h.poisonPct[1], src);      // a share of attack damage, over so long (the Thorned Banner)
         if (h.knock && o.melee) { const dx = t.x - src.x, dy = t.y - src.y, d = Math.sqrt(dx * dx + dy * dy) || 1; this.knock(t, dx / d, dy / d, h.knock, src); }
         if (h.afflict && t.team === 0 && rand() < h.afflict[1]) this.afflict(t, h.afflict[0]);
         if (h.vuln) this.vuln(t, h.vuln[0], h.vuln[1]);
@@ -5035,6 +5037,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       hit: function (m) { return num(dmg * m * out); },                       // by attack damage
       sp: function (x) { return num(x * ap * out); },                         // by spell power
       dot: function (b) { return num(b[0] * ap * out * dot * b[1]) + ' over ' + sec(b[1]); },      // a burn or a poison: all it will do
+      pdot: function (b) { return num(dmg * b[0] * out * dot) + ' over ' + sec(b[1]); },      // a burn or a poison of a share of attack damage
       raw: function (b) { return num(b[0] * out * dot * b[1]) + ' over ' + sec(b[1]); },           // one that does not grow with spell power
       mend: function (x) { return num(x * ap * heal); },
       share: function (f, sp) { return pc1(f * (sp ? ap : 1) * heal); },      // a share of someone's health (sp: it grows with spell power)
@@ -11352,7 +11355,16 @@ drum() { /* the drum is part of the music now */ },
       for (let i = 9; i >= 0; i--) { const k = i / 9; ell(ctx, -6 - k * 13, Math.sin(t * 3.4 + id - k * 3.2) * k * 4.6, 3.6 * (1 - k * 0.78), 3 * (1 - k * 0.78), i % 2 ? P.cloth : P.clothD); }
       poly(ctx, [-19.5, Math.sin(t * 3.4 + id - 3.2) * 4.6 - 1.8, -23, Math.sin(t * 3.4 + id - 3.6) * 5, -19.5, Math.sin(t * 3.4 + id - 3.2) * 4.6 + 1.8], belly);
       if (!S.k.noWings) for (const s of [-1, 1]) wing(ctx, s, flap, S.k.wingLen || 19, [mem, P.clothD], true);
-      for (const s of [-1, 1]) { ell(ctx, 4.6, s * 4.6, 2.6, 1.9, P.clothD); ell(ctx, -5, s * 4.4, 2.8, 2, P.clothD); }
+      if (S.k.noWings) {      // a wyrm walks (user, 2026-12-21: it seemed to hover): legs sprawled as a lizard's, stepping in diagonal pairs, a foot lifted as it swings forward
+        const amp = S.down ? 0 : Math.min(1, Math.hypot(S.walk, S.bounce)), ph = (S.step || 0) * 0.8;
+        for (const s of [-1, 1]) for (const fore of [1, 0]) {
+          const a = ph + (fore ? 0 : Math.PI) + (s > 0 ? Math.PI : 0), sw = Math.sin(a) * amp, up = Math.max(0, Math.cos(a)) * amp;
+          const hx = fore ? 4.2 : -4.8, fx = hx + 1 + sw * 3.6, fy = s * (7.4 - up * 1.1);
+          limb(ctx, hx, s * 3.2, fx - 0.5, fy, 2.6, P.clothD);
+          ell(ctx, fx, fy, 2 + up * 0.3, 1.6 + up * 0.2, P.clothD);
+          for (const c of [-1, 0, 1]) line(ctx, fx + 1.3, fy + c * 0.75, fx + 2.4, fy + c * 1.1, '#f0e6c8', 0.55);
+        }
+      } else for (const s of [-1, 1]) { ell(ctx, 4.6, s * 4.6, 2.6, 1.9, P.clothD); ell(ctx, -5, s * 4.4, 2.8, 2, P.clothD); }
       ell(ctx, -1, 0, 8.4, 4.9, P.cloth);
       for (let i = -3; i <= 3; i++) poly(ctx, [i * 2.2 - 1.6, -1, i * 2.2 - 0.6, 0, i * 2.2 - 1.6, 1], belly, true);     // ridge
       const nx = 6.5 + bite * 4 - rear * 2;
@@ -28554,6 +28566,8 @@ drum() { /* the drum is part of the music now */ },
     if (o.stun) p.push(pct(o.stun[0]) + ' chance to stun for ' + sec(o.stun[1]));
     if (o.burn) p.push('burns for ' + v.dot(o.burn));
     if (o.poison) p.push('poisons for ' + v.dot(o.poison));
+    if (o.burnPct) p.push('burns for ' + v.pdot(o.burnPct));
+    if (o.poisonPct) p.push('poisons for ' + v.pdot(o.poisonPct));
     if (o.knock) p.push('knocks back');
     if (o.rot) p.push('its wounds scar ' + pct(o.rot - 1) + ' more');
     if (o.afflict) p.push(pct(o.afflict[1]) + ' chance of ' + G.AFFLICTIONS[o.afflict[0]].name + ' (' + G.AFFLICTIONS[o.afflict[0]].desc + ')');
@@ -28563,7 +28577,7 @@ drum() { /* the drum is part of the music now */ },
   }
   // the picture for what a blow does, on a card's on-hit line: [glyph, colour if not its usual one]
   function hitIcon(o) {
-    return o.burn ? ['flame'] : o.poison ? ['drop', '#9ad36f'] : o.slow ? ['snow'] : o.stun ? ['star'] : o.rot ? ['drop'] : o.afflict ? ['skull'] : o.knock ? ['arrow', '#d8d0c0'] : ['swords'];
+    return o.burn || o.burnPct ? ['flame'] : o.poison || o.poisonPct ? ['drop', '#9ad36f'] : o.slow ? ['snow'] : o.stun ? ['star'] : o.rot ? ['drop'] : o.afflict ? ['skull'] : o.knock ? ['arrow', '#d8d0c0'] : ['swords'];
   }
   // one line under a card's abilities: "Label: what it does", or for a blow, its picture and a few words ("Burns 3s")
   function traitLine(t) {
@@ -30365,6 +30379,7 @@ drum() { /* the drum is part of the music now */ },
           const pf = H.face(id, 52);
           opts += fb('gf' + i, 'act', act('<img class="iic" alt="" style="width:46px;height:46px;--tc:' + TC(d.tier) + '" src="' + pf + '">', d.name, fx(G.SUM_ROLE[d.sum].name, fullC ? 'Summons slots full' : '')), {
             pop: H.callCard(d), go: 'take', dim: fullC,
+            one: !document.body.classList.contains('touch'),      // with a mouse one click takes it, its card shown on the way; a touch screen still taps twice (user, 2026-12-21)
             act: function (el) {
               if ((run.calls || []).length >= g.callSlots()) { self.askGift(gr); return; }      // no room: march past it, or go back and make some
               const r = medal(el);

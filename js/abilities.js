@@ -734,6 +734,7 @@
       hit: function (m) { return num(dmg * m * out); },                       // by attack damage
       sp: function (x) { return num(x * ap * out); },                         // by spell power
       dot: function (b) { return num(b[0] * ap * out * dot * b[1]) + ' over ' + sec(b[1]); },      // a burn or a poison: all it will do
+      pdot: function (b) { return num(dmg * b[0] * out * dot) + ' over ' + sec(b[1]); },      // a burn or a poison of a share of attack damage
       raw: function (b) { return num(b[0] * out * dot * b[1]) + ' over ' + sec(b[1]); },           // one that does not grow with spell power
       mend: function (x) { return num(x * ap * heal); },
       share: function (f, sp) { return pc1(f * (sp ? ap : 1) * heal); },      // a share of someone's health (sp: it grows with spell power)

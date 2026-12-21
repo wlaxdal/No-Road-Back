@@ -1696,7 +1696,16 @@
       for (let i = 9; i >= 0; i--) { const k = i / 9; ell(ctx, -6 - k * 13, Math.sin(t * 3.4 + id - k * 3.2) * k * 4.6, 3.6 * (1 - k * 0.78), 3 * (1 - k * 0.78), i % 2 ? P.cloth : P.clothD); }
       poly(ctx, [-19.5, Math.sin(t * 3.4 + id - 3.2) * 4.6 - 1.8, -23, Math.sin(t * 3.4 + id - 3.6) * 5, -19.5, Math.sin(t * 3.4 + id - 3.2) * 4.6 + 1.8], belly);
       if (!S.k.noWings) for (const s of [-1, 1]) wing(ctx, s, flap, S.k.wingLen || 19, [mem, P.clothD], true);
-      for (const s of [-1, 1]) { ell(ctx, 4.6, s * 4.6, 2.6, 1.9, P.clothD); ell(ctx, -5, s * 4.4, 2.8, 2, P.clothD); }
+      if (S.k.noWings) {      // a wyrm walks (user, 2026-12-21: it seemed to hover): legs sprawled as a lizard's, stepping in diagonal pairs, a foot lifted as it swings forward
+        const amp = S.down ? 0 : Math.min(1, Math.hypot(S.walk, S.bounce)), ph = (S.step || 0) * 0.8;
+        for (const s of [-1, 1]) for (const fore of [1, 0]) {
+          const a = ph + (fore ? 0 : Math.PI) + (s > 0 ? Math.PI : 0), sw = Math.sin(a) * amp, up = Math.max(0, Math.cos(a)) * amp;
+          const hx = fore ? 4.2 : -4.8, fx = hx + 1 + sw * 3.6, fy = s * (7.4 - up * 1.1);
+          limb(ctx, hx, s * 3.2, fx - 0.5, fy, 2.6, P.clothD);
+          ell(ctx, fx, fy, 2 + up * 0.3, 1.6 + up * 0.2, P.clothD);
+          for (const c of [-1, 0, 1]) line(ctx, fx + 1.3, fy + c * 0.75, fx + 2.4, fy + c * 1.1, '#f0e6c8', 0.55);
+        }
+      } else for (const s of [-1, 1]) { ell(ctx, 4.6, s * 4.6, 2.6, 1.9, P.clothD); ell(ctx, -5, s * 4.4, 2.8, 2, P.clothD); }
       ell(ctx, -1, 0, 8.4, 4.9, P.cloth);
       for (let i = -3; i <= 3; i++) poly(ctx, [i * 2.2 - 1.6, -1, i * 2.2 - 0.6, 0, i * 2.2 - 1.6, 1], belly, true);     // ridge
       const nx = 6.5 + bite * 4 - rear * 2;
