@@ -367,12 +367,10 @@
     this.mhandlers = { pay: function () { done(true); }, refuse: function () { done(false); } };
     return true;
   };
-  // what each kind of stop does, line by line on its sign's card (t text colour, p picture, s what the line says; also: a
-  // second line, the camp mending a fifth of every soldier's scars on arrival); then what it sells, and that it hires
+  // what each kind of stop does, line by line on its sign's card (t text colour, p picture, s what the line says); then what it sells, and that it hires
   const DOES = {
     healer: { t: '#ff9a94', s: 'Mends scars and afflictions', p: 'cross' },
     shrine: { t: '#7fe0d8', s: 'Blessing for a sacrifice', p: 'star' },
-    camp: { t: '#ffb07a', s: 'Train', p: 'flame', also: { t: '#ff9a94', s: 'Or mend some scars', p: 'drop' } },
     altar: { t: '#c0a0f4', s: 'Pacts', p: 'drop' },
     moneylender: { t: '#9ce0a4', s: 'Invest or borrow', p: 'coin' },
   };
@@ -630,18 +628,7 @@
         shopRe = '<button class="fb reroll shop' + (run.gold >= rc ? '' : ' dim') + '" data-a="rerollshop" title="New wares"><em>' + G.icon('reroll') + '</em>' + price(rc, run.gold >= rc) + '</button>';
       }
       // ---- what each kind of stop does
-      if (p.type === 'camp') {
-        if (!p.used) {
-          okind = 'camp';
-          const camp = function (k, pic, name, text, snd) {
-            opts += fb('camp' + k, 'act', act(pic, name, fx({ eat: 'Mends ' + Math.round(G.CAMP_MEND * 100) + '% of every soldier\'s scars', drill: '+3% attack damage, all soldiers, permanent', meditate: '+3% spell power, all soldiers, permanent' }[k])), { pop: '<h4>' + name + '</h4><p>' + text + '</p>', go: name.toLowerCase(), one: 1,
-              act: function (el) { const from = medal(el, true); if (self.did(g.campAction(p, k), snd) && k !== 'eat') self.flyFx(from, 'bless:all', pic); } });      // a drill is for good: into the blessings (a meal leaves nothing in effect)
-          };
-          camp('eat', 'heart', 'Eat', 'A hot meal and a long sleep.', 'st_eat');
-          camp('drill', 'swords', 'Drill', 'Drill until the arms ache.', 'st_drill');
-          camp('meditate', 'spark', 'Meditate', 'Still the mind by the embers.', 'st_meditate');
-        }
-      } else if (p.type === 'healer') {
+      if (p.type === 'healer') {
         // the Holy Shrine: one of three kindnesses from the Sisters of the Lamp, two free and one for gold (poi.js holyAction),
         // each picture in a ring of lamplight
         if (!p.used) {
@@ -786,7 +773,7 @@
         const D = G.POI[r.poi] || G.POI.event, dc = boss ? '#ff6a5a' : DCOL[r.danger];
         const sells = !boss && r.known && !!G.SELLS[r.poi];
         const shop = !boss && r.known ? G.RELIC_SHOPS[r.poi] : null, rel = !!shop && shop.some(id => !g.hasRelic(id));      // relics and vintages for sale
-        // what the stop itself does is in its picture (the Holy Shrine's cross, the War Shrine's star, the camp's fire...) and
+        // what the stop itself does is in its picture (the Holy Shrine's cross, the War Shrine's star...) and
         // on its card, line by line: nothing on the sign's corners (user, 2026-12-18)
         const dz = !boss && r.known ? DOES[r.poi] : null;
         let pips = ''; for (let j = 0; j <= (boss ? 2 : r.danger); j++) pips += '<i></i>';
@@ -795,7 +782,6 @@
         signs += fb('road' + i, 'sign', (ia ? ia.poiImg(boss ? 'boss' : r.known ? r.poi : 'unknown', 50) : '') + '<span class="dgr">' + arrow + '<span class="dg" style="--dc:' + dc + '">' + pips + '</span></span>', {
           pop: boss ? '<h4>' + r.bossName + '</h4><div class="k" style="color:' + dc + '">Lord of this land</div>' :
             '<h4>' + G.DANGER_NAME[r.danger] + '</h4><div class="k" style="color:' + dc + '" title="' + FOES[r.danger] + '"><span class="foes">' + '<i></i>'.repeat(r.danger + 1) + '</span></div><p>' + G.icon('arrow', 'ii') + '<b>' + (r.known ? D.name : 'Unknown') + '</b></p>' + (dz && dz.s ? '<div class="s doesl" style="color:' + dz.t + '">' + G.icon(dz.p, 'ii') + dz.s + '</div>' : '')
-              + (dz && dz.also ? '<div class="s doesl" style="color:' + dz.also.t + '">' + G.icon(dz.also.p, 'ii') + dz.also.s + '</div>' : '')
               + (sells ? '<div class="s selll">' + G.icon('flask', 'ii') + 'Sells items</div>' : '')
               + (rel ? '<div class="s doesl" style="color:' + KCOL.boon + '">' + G.icon('gem', 'ii') + 'Sells relics and vintages</div>' : ''),
           go: boss ? 'face them' : 'march', act: function () { self.takeRoad(i); },
@@ -951,7 +937,7 @@
     };
     const lc = ov.querySelector('.scol.left'), rc = ov.querySelector('.scol.right');
     let L = col(lc, '0 0'), R = W - col(rc, '100% 0');
-    // wares down one side only (the camp's recruits): the middle keeps as clear of the other side as if a shop stood there too
+    // wares down one side only (a stop with recruits alone): the middle keeps as clear of the other side as if a shop stood there too
     if (lc && !rc) R = W - L; else if (rc && !lc) L = W - R;
     const row = function (el, w, top) {
       const z = Math.min(zf, (R - L) / w), half = w * z / 2, cx = Math.max(L + half, Math.min(R - half, W / 2));

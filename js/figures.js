@@ -1388,8 +1388,8 @@
       SV(ctx);
       if (down) { ctx.translate(7.5, 12.5); RT(ctx, 1.1); } else { ctx.translate(rh[0], rh[1]); RT(ctx, wAng); }
       if (!S.noGear) part(ctx, kn, P_WEAP, gpv, 0, 0, 0, weapon, S, k, w);
-      // a blade aflame along its length, or ('tip') a torch: fire at the head of the club only (user, 2026-12-19: it ran the whole length)
-      if (k.flameBlade === 'tip' && !down) for (let i = 0; i < 2; i++) flame(ctx, 14.2 + i * 3.6, 0, 0.75, t, id + i * 3);
+      // a blade aflame along its length, or ('tip') a torch: two flames at the head of the club, one on the wood and one just past its end (user, 2026-12-20)
+      if (k.flameBlade === 'tip' && !down) for (let i = 0; i < 2; i++) flame(ctx, 10.6 + i * 3.6, 0, 0.75, t, id + i * 3);
       else if (k.flameBlade && !down) for (let i = 0; i < 4; i++) flame(ctx, 4.5 + i * 4.6, 0, 0.75, t, id + i * 3);
       RS(ctx);
       if (w === 'daggers' && !down) { SV(ctx); ctx.translate(lh[0], lh[1]); RT(ctx, lAng); part(ctx, kn, P_WEAP, gpv, 0, 0, 0, weapon, S, k, w); RS(ctx); hand(lh); leftDone = true; }

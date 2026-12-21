@@ -16,7 +16,7 @@
   };
   G.INJURIES = ['arm', 'limp', 'shaken'];   // possible results of a near-death blow
 
-  // ---- blessings: lasting gifts to every soldier, from the War Shrine and the campsite (run.bless) ----
+  // ---- blessings: lasting gifts to every soldier, from the War Shrine (run.bless) ----
   // k: what it adds to; g: a figure for the whole squad (as some relics have), not each soldier's own. Then its picture,
   // its words ("+8% attack damage") and the colour of the light it comes down in (stopfx.js).
   G.BLESS = [
@@ -228,6 +228,13 @@
   };
 
   // a pact whose burden is over: it has paid, for good
+  // what a relic in hand says it does: a fulfilled pact names only what it gives, its burden being past (user, 2026-12-20)
+  G.relicText = function (inst) {
+    const d = R[inst.id];
+    if (!d) return '';
+    const m = G.pactDone(inst) && /\. Then: (.*?)(, permanent)?\.?$/.exec(d.desc);
+    return m ? m[1].charAt(0).toUpperCase() + m[1].slice(1) + '.' : d.desc;
+  };
   G.pactDone = function (inst) { const d = R[inst.id]; return !!d && d.kind === 'pact' && !(d.timer > 0 && (inst.c || 0) < d.timer); };
   // live modifiers of timed relics (pacts / growing investments). inst = {id, c: stages held, k: lords slain while held}
   G.relicLive = function (inst, run) {

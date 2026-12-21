@@ -589,58 +589,7 @@
       if (SNOW) { c.globalAlpha = 0.8; ell(-L2 * 0.2, -up * r * 0.1, L2 * 0.5, r * 0.4, '#f4f9fc'); c.globalAlpha = 1; }
     });
   }
-  function bedroll(x, y, rot, col) {
-    at(x, y, rot, function () {
-      const L = sunL(); drop(0, 0, 36, 16, 3, 0.4);
-      c.fillStyle = '#b8a888'; rr(-34, -14, 68, 28, 5); c.fill(); c.strokeStyle = ink('#b8a888', 0.7); c.lineWidth = 1.2 * LWK; c.stroke();
-      const g = c.createLinearGradient(L[0] * 20, L[1] * 12, -L[0] * 20, -L[1] * 12); g.addColorStop(0, sh(col, 0.12)); g.addColorStop(1, sh(col, -0.2));
-      c.fillStyle = g; rr(-14, -12, 46, 24, 4); c.fill(); c.strokeStyle = ink(col); c.lineWidth = 1.2 * LWK; c.stroke();
-      c.strokeStyle = 'rgba(12,8,20,0.24)'; c.lineWidth = 1.2 * LWK; c.beginPath(); c.moveTo(-2, -10); c.quadraticCurveTo(4, 0, -1, 10); c.moveTo(14, -10); c.quadraticCurveTo(18, -2, 13, 10); c.stroke();
-      c.fillStyle = sh(col, 0.24); c.fillRect(-14, -11, 5, 22); c.fillStyle = 'rgba(255,240,205,0.26)'; c.fillRect(22, -11, 3, 22);
-      lell(-24, 0, 7, 10, '#e8e0cc', 0);
-    });
-  }
-  function tripod(x, y, col) {
-    const L = sunL(), F = [0, 1, 2].map(function (i) { const a = i * TAU / 3 + 0.5; return [x + Math.cos(a) * 27, y + Math.sin(a) * 27]; });
-    for (const f of F) line([[x - L[0] * 7, y - L[1] * 7], [f[0], f[1]]], 'rgba(12,8,22,0.2)', 3.6);
-    cauldron(x, y, 11.5, col || '#9a6a3a');
-    for (const f of F) { line([[x, y], [f[0], f[1]]], '#2e2016', 4); line([[x + L[0] * 0.9, y + L[1] * 0.9], [f[0] + L[0] * 0.9, f[1] + L[1] * 0.9]], '#7a5c3c', 1.6); disc(f[0], f[1], 2.6, '#4a3826'); }
-    disc(x, y, 3, '#3a2a1c');
-  }
-  function stakes(x0, x1, y, n) {
-    for (let i = 0; i < n; i++) {
-      const x = x0 + (x1 - x0) * i / Math.max(1, n - 1);
-      for (const a of [0.62, -0.62]) at(x, y, a, function () {
-        const L = sunL(); line([[-20 - L[0] * 3, -L[1] * 3], [20 - L[0] * 3, -L[1] * 3]], 'rgba(12,8,22,0.24)', 5.6); line([[-20, 0], [18, 0]], '#3a2a1c', 6.4); line([[-20, L[1] < 0 ? -1.2 : 1.2], [18, L[1] < 0 ? -1.2 : 1.2]], '#7a5e40', 2.2);
-        poly([[17, -3.2], [28, 0], [17, 3.2]], '#d8c8a0');
-      });
-    }
-  }
   const BIGB = {
-    // the Campsite: a great fire with logs to sit on, a few tents, bedrolls, the cart and its horse, stakes across the way in
-    camp: function (Y) {
-      court(sh(Y, -0.1));
-      for (let i = 0; i < 2; i++) sblob((rnd() - 0.5) * 300, -200 + rnd() * 160, 22 + rnd() * 12, 16 + rnd() * 8, '#1a1410', 0.16, rnd() * 3);
-      yards(Y);
-      stakes(-250, -150, -246, 3); stakes(150, 250, -246, 3);
-      // the right: rock at its back, two tents, the fire below them
-      for (const q of [[462, -268, 44], [446, -168, 30], [466, -70, 42], [452, 24, 28], [468, 96, 36]]) stone(q[0], q[1], q[2], B.rock);
-      bigTent(350, -196, 146, 90, Math.PI - 0.1, '#b8a888'); bigTent(352, -76, 138, 86, Math.PI + 0.12, '#a89878');
-      big(292, -136, 2.3, function () { barrel(0, 0, 6); }); big(418, -136, 2.2, function () { crate(0, 0, 11, 0.3); });
-      bigFire(350, 204, 30);
-      bigLog(346, 136, 0.05, 40, 9); bigLog(286, 216, 1.5, 34, 9); bigLog(416, 222, 1.72, 32, 9);
-      tripod(410, 152);
-      folk(300, 160, 0.9, { cloth: '#6a4a3a', trim: '#c8a878', armor: 'leather', head: 'hood', weapon: 'fist' }, 22, 12);
-      folk(372, 268, -1.75, { cloth: '#4a5a6a', trim: '#b8c0c8', armor: 'tunic', head: 'bald', weapon: 'fist' }, 22, 7);
-      // the left: the cart and its horse, a tent, where the rest sleep
-      big(-356, -200, 2.25, function () { wagon(0, 0, -0.1, '#7a5230', '#d8c8a0', 1); });
-      big(-300, -124, 2.2, function () { barrel(0, 0, 6); }); big(-330, -110, 2.2, function () { barrel(0, 0, 6, '#5a8ac8'); }); big(-420, -120, 2.3, function () { crate(0, 0, 11, 0.2); crate(12, 4, 9, 0.9); }); big(-396, -96, 2.4, function () { sack(0, 0); sack(-7, 5, '#c8b88a'); });
-      big(-330, -28, 2.1, function () { horse(0, 0, 1.25, '#6a4a30'); });
-      bigTent(-352, 88, 142, 90, 0.08, '#b8a888');
-      bedroll(-392, 196, 0.1, '#7a4a3a'); bedroll(-318, 222, -0.28, '#4a5a7a'); bedroll(-396, 258, 0.22, '#5a6a4a');
-      folk(-286, -246, -0.5, { cloth: '#5a6a7a', trim: '#c8ccd0', armor: 'mail', head: 'kettle', weapon: 'spear' }, 23, 4);
-      big(-282, 150, 2.2, function () { lamp(0, 0, '#ffc860'); });
-    },
   };
 
   // ---------------- the other stops, composed the same way: few things, at the soldiers' own scale ----------------

@@ -1,5 +1,5 @@
 // What a choice made at a stop does to the squad, drawn on the field: a pact's curse, a shrine's light, a life given,
-// a meal, a drill, a quiet hour, gold raining down. The game asks for one with sim.emit({ t: 'stopfx', k, ... }); the
+// a blessing, a shrine's mending, gold raining down. The game asks for one with sim.emit({ t: 'stopfx', k, ... }); the
 // renderer hands it here (spawn) and draws the particles it makes with part. (Pictures and coins that fly between the
 // panels are drawn by the page itself, in ui_stop.js.)
 (function (root) {
@@ -98,34 +98,6 @@
         add({ k: 'sf_wave', g: 1, x: u.x, y: u.y, r0: u.r * 0.6, r1: u.r * 2.6, c: c, w: 2, life: 0.9, delay: d + 0.2 });
         for (let k = 0; k < 5; k++) add({ k: 'sf_mote', x: u.x + (rnd() - 0.5) * u.r * 2, y: u.y - rnd() * u.r, vx: (rnd() - 0.5) * 8, vy: -20 - rnd() * 30, r: 1.6 + rnd() * 1.4, c: c, ph: rnd() * TAU, life: 1 + rnd() * 0.7, delay: d + 0.2 + rnd() * 0.4 });
         plain({ k: 'sparkle', x: u.x, y: u.y - u.r - 8, vx: 0, vy: -18, s: 7, c: '#fff6d8', life: 0.9, delay: d + 0.35, plus: e.tint === 'white' });
-      });
-    },
-    // the campsite. Eat: the fire flares, embers rise, and hearts float up off full bellies
-    eat: function (R) {
-      const us = squad(R), c = centre(us, R);
-      add({ k: 'sf_glow', x: c.x, y: c.y, r: 260, c: '255,150,60', a: 0.34, life: 2.3, flick: 1 });
-      for (let k = 0; k < 26; k++) add({ k: 'sf_mote', x: c.x + (rnd() - 0.5) * 170, y: c.y + (rnd() - 0.5) * 80, vx: (rnd() - 0.5) * 14, vy: -30 - rnd() * 40, r: 1.1 + rnd() * 1.3, c: rnd() < 0.5 ? '#ffb040' : '#ff7a30', ph: rnd() * TAU, life: 1 + rnd(), delay: rnd() * 0.9 });
-      us.forEach(function (u, i) {
-        for (let k = 0; k < 2; k++) add({ k: 'sf_heart', x: u.x + (k ? 6 : -6), y: u.y - u.r - 4, vy: -26 - rnd() * 10, s: 7 + rnd() * 2, c: '#ff6a78', ph: rnd() * TAU, life: 1.35, delay: 0.15 + i * 0.06 + k * 0.25 });
-      });
-    },
-    // Drill: three passes of steel on steel over every head, in time with the clangs
-    drill: function (R) {
-      squad(R).forEach(function (u, i) {
-        for (let k = 0; k < 3; k++) {
-          const d = k * 0.28 + 0.02 + (i % 3) * 0.015, x = u.x + (k - 1) * 4, y = u.y - (u.h || 0) - u.r - 6;
-          add({ k: 'sf_clash', x: x, y: y, s: Math.max(9, u.r * 1.2), life: 0.34, delay: d });
-          for (let j = 0; j < 4; j++) { const a = -Math.PI / 2 + (rnd() - 0.5) * 2.6, s = 90 + rnd() * 110; add({ k: 'sf_spark', x: x, y: y - Math.max(9, u.r * 1.2) * 0.2, vx: Math.cos(a) * s, vy: Math.sin(a) * s, c: j % 2 ? '#ffd060' : '#ffffff', life: 0.35 + rnd() * 0.2, delay: d + 0.14 }); }
-        }
-      });
-    },
-    // Meditate: the night goes still and blue; slow rings spread under each soldier, and pale motes drift up
-    meditate: function (R) {
-      const us = squad(R), c = centre(us, R);
-      add({ k: 'sf_veil', x: c.x, y: c.y, r: 760, c: '8,26,64', a: 0.38, life: 2.8 });
-      us.forEach(function (u, i) {
-        for (let k = 0; k < 3; k++) add({ k: 'sf_wave', g: 1, x: u.x, y: u.y, r0: u.r * 0.5, r1: u.r * 3.2, c: '#8fc8ff', w: 1.6, life: 1.6, delay: k * 0.7 + i * 0.04 });
-        for (let k = 0; k < 4; k++) add({ k: 'sf_mote', x: u.x + (rnd() - 0.5) * u.r * 2.2, y: u.y - rnd() * u.r, vx: 0, vy: -12 - rnd() * 12, r: 1.4 + rnd(), c: '#bfe0ff', ph: rnd() * TAU, life: 1.8 + rnd(), delay: 0.3 + rnd() * 1.2 });
       });
     },
     // the Holy Shrine (its three offers, poi.js holyAction), on each soldier it mends. Mend: rose light, and a cross of
@@ -256,36 +228,11 @@
         ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill();
         ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; break;
       }
-      case 'sf_heart': {                   // a heart that pops up and floats away, swaying
-        p.y += p.vy * dt;
-        const x = p.x + Math.sin(q * 7 + (p.ph || 0)) * 3, pop = q < 0.15 ? q / 0.15 * 1.25 : q < 0.25 ? 1.25 - (q - 0.15) / 0.1 * 0.25 : 1, s = p.s * pop, y = p.y;
-        ctx.globalAlpha = Math.min(1, f * 2.5); ctx.fillStyle = p.c; ctx.strokeStyle = 'rgba(70,0,12,0.6)'; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(x, y + s * 0.9);
-        ctx.bezierCurveTo(x - s * 1.3, y, x - s * 0.9, y - s, x, y - s * 0.35);
-        ctx.bezierCurveTo(x + s * 0.9, y - s, x + s * 1.3, y, x, y + s * 0.9);
-        ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1; break;
-      }
       case 'sf_glow': {                    // soft light that swells and fades (and flickers, by a fire)
         const env = Math.sin(Math.min(1, q) * Math.PI) * (p.flick ? 0.8 + 0.2 * Math.sin(q * 47 + Math.sin(q * 13) * 3) : 1);
         const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
         g.addColorStop(0, 'rgba(' + p.c + ',' + Math.max(0, p.a * env).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + p.c + ',0)');
         ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; break;
-      }
-      case 'sf_clash': {                   // two blades swing in from either side and meet over a soldier's head
-        const t = Math.min(1, q / 0.45), s = p.s, ease = 1 - (1 - t) * (1 - t);
-        ctx.globalAlpha = Math.min(1, f * 3); ctx.strokeStyle = '#e8eef6'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.beginPath();
-        for (let side = -1; side <= 1; side += 2) {
-          const ang = -Math.PI / 2 - side * (0.7 - 0.9 * (1 - ease)), cx = p.x + side * s * 0.6, cy = p.y + s * 0.5;
-          ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ang) * s * 1.15, cy + Math.sin(ang) * s * 1.15);
-        }
-        ctx.stroke(); ctx.lineCap = 'butt';
-        if (t >= 1) {
-          const k = (q - 0.45) / 0.55, r = 3 + k * 9, x = p.x, y = p.y - s * 0.21;
-          ctx.globalAlpha = 1 - k; ctx.fillStyle = '#fffbe0'; ctx.beginPath();
-          for (let i = 0; i < 8; i++) { const a = i * TAU / 8, rr = i % 2 ? r * 0.35 : r; if (i) ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); else ctx.moveTo(x + rr, y); }
-          ctx.closePath(); ctx.fill();
-        }
-        ctx.globalAlpha = 1; break;
       }
       case 'sf_cross': {                   // a cross of light: it swells in over a soldier, rises slowly and fades
         p.y += (p.vy || 0) * dt;

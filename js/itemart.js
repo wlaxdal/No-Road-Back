@@ -1297,14 +1297,6 @@
       [[17, 35.4, 25, 35.4], [39, 35.4, 47, 35.4], [17, 41.6, 25, 41.6], [39, 41.6, 47, 41.6], [21, 29.6, 21, 35.4], [43, 35.4, 43, 41.6], [20, 41.6, 20, 47], [44, 29.6, 44, 35.4]].forEach(function (L) { line(L, 'rgba(110,100,80,0.55)', 0.7); });
       line([13.4, 48.2, 50.6, 48.2], 'rgba(255,250,235,0.5)', 0.7); line([8.4, 54.2, 55.6, 54.2], 'rgba(255,250,235,0.5)', 0.7); [22, 32, 42].forEach(function (x) { line([x, 49, x, 53], 'rgba(110,100,80,0.5)', 0.7); }); [16, 27, 37, 48].forEach(function (x) { line([x, 55, x, 58.4], 'rgba(110,100,80,0.5)', 0.7); });
     },
-    camp: function () {
-      [[9, 57.4, 4.2], [18.4, 59.6, 3.8], [45.6, 59.6, 3.8], [55, 57.4, 4.2], [32, 60.4, 3.6]].forEach(function (s) { oval(s[0], s[1], s[2], s[2] * 0.7, grad(s[0] - s[2], s[1] - s[2], s[0] + s[2], s[1] + s[2], '#a8a49c', '#4a4640'), INK, 1.3); oval(s[0] - s[2] * 0.3, s[1] - s[2] * 0.26, s[2] * 0.36, s[2] * 0.16, 'rgba(255,255,255,0.4)', null); });
-      line([12, 54, 50, 44], INK, 8); line([12, 54, 50, 44], '#7a4a28', 5); line([13, 52.6, 49, 43.2], 'rgba(255,214,150,0.4)', 0.9); line([52, 54, 14, 44], INK, 8); line([52, 54, 14, 44], '#8a5a30', 5); line([51, 52.6, 15, 43.2], 'rgba(255,214,150,0.4)', 0.9);
-      [[12, 54], [52, 54]].forEach(function (e) { circ(e[0], e[1], 2.9, '#d0a068', INK, 1.1); circ(e[0], e[1], 1.5, null, '#8a5a30', 0.7); circ(e[0], e[1], 0.5, '#6a4020', null); });
-      flame(32, 43.25, 2.6, '#ff7a2a', '#ffe08a', 3.06);
-      c.save(); c.globalAlpha = 0.9; flame(32.5, 47.6, 1.05, 'rgba(255,246,200,0.95)', '#ffffff', 1.5); c.restore();      // its white heart
-      [[17, 22, 1.1], [47, 17, 1], [44, 30, 0.8], [20, 33, 0.8], [50, 26, 0.6], [14, 13, 0.7]].forEach(function (e) { c.save(); c.globalAlpha = 0.6; glow(e[0], e[1], e[2] * 3.6, 'rgba(255,180,60,0.9)'); c.restore(); circ(e[0], e[1], e[2], '#fff0a0', null); });      // taller than it is wide, its foot where it was: its tip level with the tops of the other stops' pictures
-    },
     shrine: function () {                             // a red roadside shrine: stone steps, two pillars, a peaked roof, and its star alight within
       rr(6, 52, 52, 7, 1.5, grad(6, 52, 6, 59, '#9aa0aa', '#565c66'), INK, 2); rr(12, 46, 40, 7, 1.5, grad(12, 46, 12, 53, '#b3bac5', '#6a707c'), INK, 2);
       rr(18, 24, 28, 23, 1, '#2a1614', INK, 1.6);
@@ -1351,8 +1343,6 @@
     if (typeof document === 'undefined') return '';
     const cv = document.createElement('canvas'), q = 2; cv.width = cv.height = px * q;
     c = cv.getContext('2d'); c.scale(px * q / 64, px * q / 64); c.lineJoin = 'round'; c.lineCap = 'round';
-    // the fire's light is laid under the picture, not painted into it: lit and shadowed with the rest it stood as a dark box
-    if (type === 'camp') { const gr = c.createRadialGradient(32, 40, 2, 32, 40, 23); gr.addColorStop(0, 'rgba(255,160,60,0.42)'); gr.addColorStop(0.5, 'rgba(255,150,50,0.16)'); gr.addColorStop(1, 'rgba(255,150,50,0)'); c.fillStyle = gr; c.fillRect(8, 16, 48, 48); }
     try { setDown(px * q, SART[type] || SART.unknown); } finally { c = null; }
     return (scache[key] = cv.toDataURL());
   }
