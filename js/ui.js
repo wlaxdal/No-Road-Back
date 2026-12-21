@@ -143,9 +143,8 @@
   function traits(u) {
     const d = u.def, t = [], v = G.abilNums(u, GAME && GAME.run && GAME.sim);
     if (u.champ) {
-      const c = u.champ, p = ['3x health, +45% damage'];
-      if (c.hp) p.push('more health');
-      if (c.lifesteal) p.push('life steal');
+      const c = u.champ, ck = G.champOf(d), p = [+(ck.hp * (c.hp || 1)).toFixed(1) + 'x health, +' + pct(ck.dmg - 1) + ' damage'];
+      if (c.lifesteal) p.push(pct(c.lifesteal) + ' life steal');
       if (c.as && !c.speed) p.push('+' + pct(c.as - 1) + ' attack speed');
       if (c.speed) p.push('+' + pct(c.speed - 1) + ' speed, +' + pct((c.as || 1) - 1) + ' attack speed');
       if (c.guard) p.push('braces: half damage, briefly');

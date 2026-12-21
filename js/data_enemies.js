@@ -348,14 +348,19 @@
   }
 
   // ---------------- champion affixes (procedural mini-bosses) ----------------
+  // what a champion has over an ordinary foe of its kind: health and damage. A giant's strength is all in one body that hits at full strength until it
+  // falls, so it gets less (user, 2026-12-21: warbands led by one were far deadlier than any other on the same road)
+  const CHAMP = { hp: 3, dmg: 1.45 }, GIANT = { hp: 1.8, dmg: 1.16 }, BRUTE = { hp: 1.5, dmg: 1.1 }, HULK = { hp: 2.2, dmg: 1.25 };
+  const GIANTS = { ogre: BRUTE, frost_giant: BRUTE, sandstone_colossus: BRUTE, dune_wurm: BRUTE, magma_golem: BRUTE, demon_brute: GIANT, cloud_giant: GIANT, thunderbird: GIANT, blight_hulk: HULK };
+  G.champOf = function (d) { return GIANTS[d.id] || CHAMP; };
   G.AFFIXES = [
     { id: 'hulking', name: 'Hulking', hp: 1.5, r: 1.15, knock: 200 },
-    { id: 'vampiric', name: 'Vampiric', lifesteal: 0.4 },
+    { id: 'vampiric', name: 'Vampiric', lifesteal: 0.8, as: 1.25 },
     { id: 'frenzied', name: 'Frenzied', as: 1.5 },
     { id: 'warded', name: 'Warded', guard: 0.5 },
     { id: 'venomous', name: 'Venomous', onHit: { poison: [6, 4] } },
-    { id: 'blazing', name: 'Blazing', onHit: { burn: [9, 4] } },
-    { id: 'frost', name: 'Frostbound', onHit: { slow: [0.4, 2] } },
+    { id: 'blazing', name: 'Blazing', onHit: { burn: [6, 4] } },
+    { id: 'frost', name: 'Frostbound', hp: 1.25, onHit: { slow: [0.5, 2], stun: [0.25, 0.8] } },
     { id: 'warlord', name: 'Commanding', aura: { r: 170, dmg: 0.25 } },
     { id: 'regen', name: 'Regenerating', regen: 0.02 },
     { id: 'thorned', name: 'Thorned', thorns: 0.4 },

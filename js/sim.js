@@ -119,7 +119,7 @@
       u.hpMul = (o.hpMul || 1) * (d.boss ? 1 : G.FOE.hp); u.dmgMul = (o.dmgMul || 1) * (d.boss ? 1 : G.FOE.dmg); u.wave = o.wave || null; u.grp = o.grp || null;
       if (u.wave) u.wave.alive++;
       if (d.boss) u.ten = 0.3;
-      if (o.champ) { u.champ = o.champ; u.hpMul *= 3 * (o.champ.hp || 1); u.dmgMul *= 1.45; u.r = d.r * 1.22 * (o.champ.r || 1); u.mass = d.mass * 2.2; u.ten = 0.55; }
+      if (o.champ) { const ck = G.champOf(d); u.champ = o.champ; u.hpMul *= ck.hp * (o.champ.hp || 1); u.dmgMul *= ck.dmg; u.r = d.r * 1.22 * (o.champ.r || 1); u.mass = d.mass * 2.2; u.ten = 0.55; }
       if (o.summon) { u.summon = true; u.owner = o.owner || null; u.life = o.life || 0; }
       this.recalc(u); u.hp = u.maxHp;
       this.units.push(u);
@@ -131,7 +131,7 @@
       if (owner.team === 1) {
         // a lord's are the road's, as those it calls for help are (user, 2026-12-20): its own multipliers lean 2.1 to toughness
         const lg = owner.def.boss ? this.host.leg || {} : null;
-        const hm = lg ? lg.hpMul || 1 : (owner.champ ? owner.hpMul / 3 : owner.hpMul) / G.FOE.hp, dm = lg ? lg.dmgMul || 1 : (owner.champ ? owner.dmgMul / 1.45 : owner.dmgMul) / G.FOE.dmg;
+        const hm = lg ? lg.hpMul || 1 : (owner.champ ? owner.hpMul / G.champOf(owner.def).hp : owner.hpMul) / G.FOE.hp, dm = lg ? lg.dmgMul || 1 : (owner.champ ? owner.dmgMul / G.champOf(owner.def).dmg : owner.dmgMul) / G.FOE.dmg;
         return this.spawnEnemy(type, x, y, { hpMul: hm, dmgMul: dm, wave: owner.wave, summon: true, owner, life });
       }
       return this.spawnAlly(type, x, y, life, owner.ap || 1, owner);
@@ -813,7 +813,7 @@
         if (od) {
           if (od.split) for (let i = 0; i < od.split.n; i++) {
             const a = rand() * 6.283;
-            this.spawnEnemy(od.split.type, t.x + Math.cos(a) * t.r * 0.6, t.y + Math.sin(a) * t.r * 0.6, { hpMul: (t.champ ? t.hpMul / 3 : t.hpMul) / G.FOE.hp, dmgMul: (t.champ ? t.dmgMul / 1.45 : t.dmgMul) / G.FOE.dmg, wave: t.wave, summon: true });
+            this.spawnEnemy(od.split.type, t.x + Math.cos(a) * t.r * 0.6, t.y + Math.sin(a) * t.r * 0.6, { hpMul: (t.champ ? t.hpMul / G.champOf(t.def).hp : t.hpMul) / G.FOE.hp, dmgMul: (t.champ ? t.dmgMul / G.champOf(t.def).dmg : t.dmgMul) / G.FOE.dmg, wave: t.wave, summon: true });
           }
           if (od.explode) this.blast(t, t.side, t.x, t.y, od.explode.r, od.explode.dmg * t.ap, od.explode.dtype || 'magic', { burn: od.explode.burn, knock: 200, kind: 'fire' });
           if (od.buff) { const al = this.alliesNear(t.side, t.x, t.y, od.buff.r); for (const v of al) { this.haste(v, od.buff.haste, od.buff.dur); this.might(v, od.buff.might, od.buff.dur); } }
