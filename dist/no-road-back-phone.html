@@ -1433,7 +1433,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     desc: 'A doll, a pin, and somebody else\'s bad day.', adesc: 'Hex: the hardest-hitting enemy in range deals 30% less damage for 5s.' });
   def('timberwolf', { tier: 2, name: 'Timber Wolf', cost: 66, role: 'melee', hp: 113, dmg: 12.5, cd: 0.85, speed: 100, armor: 4, r: 11, mass: 1.2, shape: 'beast', color: '#7a7468', crit: 0.2, cull: [0.5, 1.25], tags: ['beast'],
     desc: 'It can smell which one is bleeding.', adesc: '20% critical chance. +25% damage to enemies below half health.' });
-  def('rocklobber', { tier: 2, name: 'Rock Lobber', cost: 140, role: 'siege', hp: 240, dmg: 32, cd: 3.4, range: 370, minRange: 90, speed: 50, armor: 6, r: 22, mass: 6, wide: true, shape: 'sling', color: '#8a7a5a', proj: { kind: 'boulder', speed: 280, lob: true, aoe: 48, knock: 100 },
+  def('rocklobber', { tier: 2, name: 'Rock Lobber', cost: 78, role: 'siege', hp: 120, dmg: 24, cd: 3.4, range: 370, minRange: 90, speed: 50, armor: 6, r: 12, mass: 1.8, shape: 'sling', color: '#8a7a5a', proj: { kind: 'boulder', speed: 280, lob: true, aoe: 48, knock: 100 },
     desc: 'The biggest man in three valleys, and a sling cut from a ship\'s cable.', adesc: 'Hurls a boulder onto an area, knocking enemies back. Cannot hit an enemy right beside him.' });
   def('lancer', { tier: 2, name: 'Lancer', cost: 80, role: 'cav', hp: 128, dmg: 15, cd: 1.2, speed: 100, armor: 18, r: 12.5, mass: 2.4, shape: 'lance', color: '#4a6aa8', tags: ['cav'], abil: { id: 'charge', cd: 9, speed: 420, dist: 310, mul: 2.2, knock: 200, min: 90, max: 380, stun1: 0.8 },
     desc: 'One good lance, one good horse, one good hit.', adesc: 'Charge: 220% attack damage through a line; the first enemy struck is stunned for 0.8s.' });
@@ -2422,6 +2422,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   // the road's wisdom: strike the one who has turned to another, and how a hoard of fury grows
   relic('highway_map', { name: 'Highwayman\'s Map', desc: '+12% damage to enemies attacking another soldier.', g: { ambush: 0.12 } });
   relic('miser_chest', { name: 'Miser\'s Strongbox', desc: '+3% damage for every 4s of battle (to +24%).', g: { ramp: 0.03 } });
+  // struck before they know it, and struck while they are held: the Harpoon's and the Jaws' effects, at once (user, 2026-12-21)
+  relic('dark_lantern', { name: 'Shuttered Lantern', desc: '+25% damage to enemies at full health.', g: { freshDmg: 0.25 } });
+  relic('poacher_snare', { name: 'Poacher\'s Snare', desc: '+25% damage to stunned, rooted, slowed or terrified enemies.', g: { preyDmg: 0.25 } });
   // investments, called wagers wherever the player reads it (the gold put in with the moneylender stays an Investment): weak now, strong later. Only the moneylender sells them. All grow with every road
   // carried, as INVEST_GROW (below) says (or, the quill, with every champion and lord slain).
   relic('world_seed', { name: 'Seed of the World Tree', kind: 'invest', desc: '-10% max health now. Grows +2.5% max health every road (to +50%).', grows: 1 });
@@ -13057,6 +13060,34 @@ drum() { /* the drum is part of the music now */ },
       sword(21, 49, 40, 33, 2.3);
       coin(50, 47, 5);
     },
+    dark_lantern: function () {
+      // the shutter stands open a hand's breadth, and the light goes out one way only
+      poly([37, 27, 63, 13, 63, 55, 37, 43], grad(37, 0, 63, 0, 'rgba(255,226,130,0.85)', 'rgba(255,200,80,0)'), null);
+      path(function () { c.arc(26, 14, 9, Math.PI * 0.95, Math.PI * 2.05); }, null, INK, 5); path(function () { c.arc(26, 14, 9, Math.PI * 0.95, Math.PI * 2.05); }, null, '#8a929e', 2.6);
+      poly([15, 22, 20, 13, 32, 13, 37, 22], grad(15, 13, 37, 22, '#5a6270', '#2a2e38'), INK, 2);
+      rr(22, 10, 8, 4, 1.4, '#3a404c', INK, 1.6);
+      rr(14, 22, 24, 30, 2.5, grad(14, 0, 38, 0, '#4a5260', '#20242c'), INK, 2.2);
+      rr(28, 25.5, 8, 23, 1.5, grad(28, 25, 36, 49, '#fff6c0', '#ffb030'), INK, 1.6);
+      flame(32, 40, 0.62, '#ff9a2a', '#fff3b8', 0.95);
+      rr(17, 25.5, 11.5, 23, 1.5, grad(17, 0, 29, 0, '#6a7382', '#363c48'), INK, 1.6);
+      line([20, 30, 25.4, 30], 'rgba(10,12,16,0.7)', 1.5); line([20, 34, 25.4, 34], 'rgba(10,12,16,0.7)', 1.5); line([20, 40, 25.4, 40], 'rgba(10,12,16,0.7)', 1.5); line([20, 44, 25.4, 44], 'rgba(10,12,16,0.7)', 1.5);
+      rr(11, 51, 30, 6, 2, grad(0, 51, 0, 57, '#5a6270', '#262a34'), INK, 2);
+      line([16.5, 24.5, 16.5, 49], 'rgba(255,255,255,0.28)', 1.2);
+    },
+    poacher_snare: function () {
+      glow(32, 38, 26, 'rgba(150,200,110,0.35)');
+      // a bent sapling, a peg in the turf and a noose of cord between them
+      oval(32, 56, 25, 5.5, grad(8, 50, 56, 62, '#6a8a44', '#34481f'), INK, 2);
+      const bow = function () { c.moveTo(11, 56); c.bezierCurveTo(6, 30, 12, 7, 38, 9); };
+      path(bow, null, INK, 7); path(bow, null, '#7a5230', 4.4); path(bow, null, 'rgba(255,220,170,0.3)', 1.2);
+      poly([9, 27, 3, 21, 11, 21.5], '#7fae4a', INK, 1.4); poly([19, 13.5, 18, 5, 25, 10], '#96c45a', INK, 1.4);
+      line([38, 9, 41, 22], INK, 4.4); line([38, 9, 41, 22], '#e0c890', 2.4);
+      oval(41, 36, 11.5, 14, null, INK, 5.2, 0.12); oval(41, 36, 11.5, 14, null, '#e0c890', 2.9, 0.12);
+      circ(41, 22, 3.4, '#c8a868', INK, 1.7); line([39, 21, 43, 23.4], 'rgba(70,46,20,0.8)', 1.1);
+      line([48, 47, 53, 54], INK, 4.2); line([48, 47, 53, 54], '#e0c890', 2.2);
+      poly([51, 45, 57, 46.4, 55, 59, 52.6, 59], grad(51, 45, 57, 59, '#a8743e', '#54341a'), INK, 1.8);
+      for (const x of [20, 28, 37, 44]) line([x, 57, x - 1.6, 50.5], '#8fb858', 1.6);
+    },
     miser_chest: function () {
       path(function () { c.moveTo(9, 30); c.lineTo(9, 22); c.quadraticCurveTo(9, 12, 20, 12); c.lineTo(44, 12); c.quadraticCurveTo(55, 12, 55, 22); c.lineTo(55, 30); c.closePath(); }, grad(9, 12, 55, 30, '#8a5a30', '#4e3018'), INK, 2.2);
       rr(9, 29, 46, 25, 2, grad(9, 29, 55, 54, '#7a4e28', '#3e2410'), INK, 2.2);
@@ -21280,22 +21311,32 @@ drum() { /* the drum is part of the music now */ },
   CUSTOM.weasel = function (ctx, S) {
     const k = S.k, P = S.P, T = S.T, t = S.t, id = S.id, walk = S.walk, down = S.down;
     const hit = jab(S.atk, 0.25), wind = S.wind, coat = P.cloth, dark = P.clothD, cream = P.trim;
-    const wv = function (x) { return down ? Math.sin(x * 0.28) * 2.4 : Math.sin(x * 0.34 - t * (walk ? 11 : 2.2) + id) * (walk ? 1.7 : 0.7) * (1 - hit * 0.8); };      // it moves like water
+    // It bounds, as a weasel does, and never slithers (user, 2026-12-21): the straight back gathers up short and high, the
+    // hind feet landing by the fore, then lets go long and low with the forelegs reaching. run: 0 standing, 1 on the move
+    const run = down ? 0 : Math.min(1, Math.hypot(walk, S.bounce)), ph = t * 13 + id * 1.7, gather = run * (0.5 + 0.5 * Math.sin(ph)), reach = run * (0.5 - 0.5 * Math.sin(ph));
+    const tuck = Math.max(gather, wind * 0.8), len = 1 + reach * 0.1 - tuck * 0.2 + hit * 0.1, fat = 1 - reach * 0.06 + tuck * 0.17;
+    const br = down || run ? 0 : Math.sin(t * 2.6 + id) * 0.12, lean = down ? 2 : S.look * 1.1;      // lean: the one bend it has, the neck towards what it looks at
+    const X = function (x) { return x * len; }, bend = function (x) { return down ? lean * (x * x / 40 - 0.6) : x > 2 ? lean * (x - 2) * (x - 2) / 55 : 0; };
     ctx.translate(hit * 5 - wind * 2.2, 0);
+    // legs: the pairs work together, fore and hind
     for (const s of [-1, 1]) for (const e of [1, -1]) {
-      const bx = e > 0 ? 5 : -5.2, b = wv(bx), fx = bx + 0.8 + (down ? e : walk * e * 2.6 + (e > 0 ? hit * 2.4 : 0)), fy = b + s * (3.7 - (e > 0 ? hit : 0));
-      limb(ctx, bx, b + s * 1.6, fx, fy, 1.6, dark); ell(ctx, fx + 0.5, fy, 1.1, 0.85, dark);
+      const bx = X(e > 0 ? 4.8 : -5.2), off = s * run * 0.5;
+      const fx = bx + (down ? e * 1.8 : e > 0 ? 1.1 + reach * 3.6 - gather * 2 + hit * 2.6 + off : 0.4 + gather * 3.4 - reach * 3.2 + off);
+      const fy = bend(bx) + s * (down ? 5 : e > 0 ? 4.1 - reach * 0.7 - hit : 4.9 + gather * 0.7 - reach * 0.8);
+      limb(ctx, bx, bend(bx) + s * 1.8, fx, fy, 1.7, dark); ell(ctx, fx + 0.6, fy, 1.25, 0.95, dark);
     }
-    ctx.beginPath(); ctx.moveTo(-8, wv(-8)); ctx.quadraticCurveTo(-11, wv(-10) * 1.2, -14, wv(-13) * 1.4); inked(ctx, coat, 2);
-    ctx.beginPath(); ctx.moveTo(-13.2, wv(-12.4) * 1.36); ctx.lineTo(-16, wv(-15) * 1.5); inked(ctx, T(k.tip), 1.9);
-    // the long back: one sleek shape along the wave
-    const B = [[8.4, 2], [6, 2.7], [3, 2.6], [0, 2.7], [-3, 2.9], [-6, 3], [-8.4, 2.1]];
-    ctx.beginPath(); ctx.moveTo(9.4, wv(9));
-    for (const q of B) ctx.lineTo(q[0], wv(q[0]) - q[1]); ctx.quadraticCurveTo(-10, wv(-9), -8.4, wv(-8.4) + 2.1); for (let i = B.length - 2; i >= 0; i--) ctx.lineTo(B[i][0], wv(B[i][0]) + B[i][1]);
-    ctx.closePath(); FS(ctx, coat);
-    ctx.beginPath(); for (let i = 0; i < B.length; i++) { const x = B[i][0] - 0.4; if (i) ctx.lineTo(x, wv(x)); else ctx.moveTo(x, wv(x)); } faint(ctx, dark, 1.3, 0.55);
-    ctx.beginPath(); for (let i = 1; i < B.length - 1; i++) { const x = B[i][0], y = wv(x) - B[i][1] * 0.6; ctx.moveTo(x + 0.9, y); ctx.lineTo(x - 0.8, y); } faint(ctx, P.clothL, 0.5, 0.8);
-    SV(ctx); ctx.translate(10.2 + hit * 1.2, wv(9.6) * 0.7); RT(ctx, down ? 0.5 : S.look * 0.6); ctx.scale(1.2, 1.2);
+    // the tail: carried straight behind, lifting with each bound, its tip a black brush
+    const tx = X(-7.6), sway = down ? 1.6 : Math.sin(t * (run ? 6.5 : 1.8) + id) * 0.8, tl = 6.4 + reach * 1 - gather * 1.4;
+    ctx.beginPath(); ctx.moveTo(tx, bend(-7.6)); ctx.quadraticCurveTo(tx - tl * 0.5, bend(-7.6), tx - tl, bend(-7.6) + sway); inked(ctx, coat, 1.7);
+    ctx.beginPath(); ctx.moveTo(tx - tl + 0.7, bend(-7.6) + sway * 0.9); ctx.quadraticCurveTo(tx - tl - 1, bend(-7.6) + sway * 1.2 - 2.6, tx - tl - 4.2, bend(-7.6) + sway * 1.5); ctx.quadraticCurveTo(tx - tl - 1, bend(-7.6) + sway * 1.2 + 2.6, tx - tl + 0.7, bend(-7.6) + sway * 0.9); ctx.closePath(); FS(ctx, T(k.tip));
+    // the body: haunches, a nipped waist, shoulders, a neck
+    const B = [[9.2, 1.6], [7, 1.95], [4.6, 2.85], [1.6, 2.3], [-1.6, 2.2], [-4.4, 3.4], [-6.8, 3], [-8.4, 1.5]], w = function (q) { return q[1] * (q[0] > 6 ? 1 : fat) + br; };
+    const side = function (s) { const p = []; for (const q of B) p.push([X(q[0]), bend(q[0]) + s * w(q)]); return p; }, up = side(-1), lo = side(1).reverse();
+    const flow = function (p) { for (let i = 1; i < p.length - 1; i++) ctx.quadraticCurveTo(p[i][0], p[i][1], (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2); ctx.lineTo(p[p.length - 1][0], p[p.length - 1][1]); };
+    ctx.beginPath(); ctx.moveTo(up[0][0], up[0][1]); flow(up); ctx.quadraticCurveTo(X(-9.2), bend(-9), lo[0][0], lo[0][1]); flow(lo); ctx.closePath(); FS(ctx, coat);
+    for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(X(-4.7), bend(-4.7) + s * 1.75 * fat, 2.4 * len, 1.2 * fat, s * 0.2, 0, TAU); shade(ctx, dark, 0.4); ctx.beginPath(); ctx.ellipse(X(4.4), bend(4.4) + s * 1.55 * fat, 1.7 * len, 0.9 * fat, -s * 0.2, 0, TAU); shade(ctx, dark, 0.32); }      // thighs and shoulders
+    ctx.beginPath(); ctx.ellipse(X(-0.6 - tuck), 0, 3.6 * len, 1.15 * fat + tuck * 0.5, 0, 0, TAU); shade(ctx, P.clothL, 0.35 + tuck * 0.4);      // the light on the back, brighter as it arches
+    SV(ctx); ctx.translate(X(9.9) + hit * 1.2 + reach * 0.4, bend(9.6)); RT(ctx, down ? 0.5 : S.look * 0.6); ctx.scale(1.2, 1.2);
     for (const s of [-1, 1]) { ell(ctx, -1.3, s * 2.1, 1.05, 1, dark); ell(ctx, -1.2, s * 2.1, 0.5, 0.5, T('#d8a088')); }
     const g = S.atk >= 0 ? Math.sin(Math.min(1, S.atk * 1.7) * Math.PI) : 0;
     if (g > 0.1) { ell(ctx, 3.4, 0, 1.6, 1.3 + g * 0.3, T('#8a2428')); poly(ctx, [4.2, -1, 5, -0.5, 4.2, -0.2], T('#fffbe8')); poly(ctx, [4.2, 1, 5, 0.5, 4.2, 0.2], T('#fffbe8')); }

@@ -326,7 +326,7 @@
     desc: 'A doll, a pin, and somebody else\'s bad day.', adesc: 'Hex: the hardest-hitting enemy in range deals 30% less damage for 5s.' });
   def('timberwolf', { tier: 2, name: 'Timber Wolf', cost: 66, role: 'melee', hp: 113, dmg: 12.5, cd: 0.85, speed: 100, armor: 4, r: 11, mass: 1.2, shape: 'beast', color: '#7a7468', crit: 0.2, cull: [0.5, 1.25], tags: ['beast'],
     desc: 'It can smell which one is bleeding.', adesc: '20% critical chance. +25% damage to enemies below half health.' });
-  def('rocklobber', { tier: 2, name: 'Rock Lobber', cost: 140, role: 'siege', hp: 240, dmg: 32, cd: 3.4, range: 370, minRange: 90, speed: 50, armor: 6, r: 22, mass: 6, wide: true, shape: 'sling', color: '#8a7a5a', proj: { kind: 'boulder', speed: 280, lob: true, aoe: 48, knock: 100 },
+  def('rocklobber', { tier: 2, name: 'Rock Lobber', cost: 78, role: 'siege', hp: 120, dmg: 24, cd: 3.4, range: 370, minRange: 90, speed: 50, armor: 6, r: 12, mass: 1.8, shape: 'sling', color: '#8a7a5a', proj: { kind: 'boulder', speed: 280, lob: true, aoe: 48, knock: 100 },
     desc: 'The biggest man in three valleys, and a sling cut from a ship\'s cable.', adesc: 'Hurls a boulder onto an area, knocking enemies back. Cannot hit an enemy right beside him.' });
   def('lancer', { tier: 2, name: 'Lancer', cost: 80, role: 'cav', hp: 128, dmg: 15, cd: 1.2, speed: 100, armor: 18, r: 12.5, mass: 2.4, shape: 'lance', color: '#4a6aa8', tags: ['cav'], abil: { id: 'charge', cd: 9, speed: 420, dist: 310, mul: 2.2, knock: 200, min: 90, max: 380, stun1: 0.8 },
     desc: 'One good lance, one good horse, one good hit.', adesc: 'Charge: 220% attack damage through a line; the first enemy struck is stunned for 0.8s.' });

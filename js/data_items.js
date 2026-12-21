@@ -143,6 +143,9 @@
   // the road's wisdom: strike the one who has turned to another, and how a hoard of fury grows
   relic('highway_map', { name: 'Highwayman\'s Map', desc: '+12% damage to enemies attacking another soldier.', g: { ambush: 0.12 } });
   relic('miser_chest', { name: 'Miser\'s Strongbox', desc: '+3% damage for every 4s of battle (to +24%).', g: { ramp: 0.03 } });
+  // struck before they know it, and struck while they are held: the Harpoon's and the Jaws' effects, at once (user, 2026-12-21)
+  relic('dark_lantern', { name: 'Shuttered Lantern', desc: '+25% damage to enemies at full health.', g: { freshDmg: 0.25 } });
+  relic('poacher_snare', { name: 'Poacher\'s Snare', desc: '+25% damage to stunned, rooted, slowed or terrified enemies.', g: { preyDmg: 0.25 } });
   // investments, called wagers wherever the player reads it (the gold put in with the moneylender stays an Investment): weak now, strong later. Only the moneylender sells them. All grow with every road
   // carried, as INVEST_GROW (below) says (or, the quill, with every champion and lord slain).
   relic('world_seed', { name: 'Seed of the World Tree', kind: 'invest', desc: '-10% max health now. Grows +2.5% max health every road (to +50%).', grows: 1 });

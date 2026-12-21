@@ -146,22 +146,32 @@
   CUSTOM.weasel = function (ctx, S) {
     const k = S.k, P = S.P, T = S.T, t = S.t, id = S.id, walk = S.walk, down = S.down;
     const hit = jab(S.atk, 0.25), wind = S.wind, coat = P.cloth, dark = P.clothD, cream = P.trim;
-    const wv = function (x) { return down ? Math.sin(x * 0.28) * 2.4 : Math.sin(x * 0.34 - t * (walk ? 11 : 2.2) + id) * (walk ? 1.7 : 0.7) * (1 - hit * 0.8); };      // it moves like water
+    // It bounds, as a weasel does, and never slithers (user, 2026-12-21): the straight back gathers up short and high, the
+    // hind feet landing by the fore, then lets go long and low with the forelegs reaching. run: 0 standing, 1 on the move
+    const run = down ? 0 : Math.min(1, Math.hypot(walk, S.bounce)), ph = t * 13 + id * 1.7, gather = run * (0.5 + 0.5 * Math.sin(ph)), reach = run * (0.5 - 0.5 * Math.sin(ph));
+    const tuck = Math.max(gather, wind * 0.8), len = 1 + reach * 0.1 - tuck * 0.2 + hit * 0.1, fat = 1 - reach * 0.06 + tuck * 0.17;
+    const br = down || run ? 0 : Math.sin(t * 2.6 + id) * 0.12, lean = down ? 2 : S.look * 1.1;      // lean: the one bend it has, the neck towards what it looks at
+    const X = function (x) { return x * len; }, bend = function (x) { return down ? lean * (x * x / 40 - 0.6) : x > 2 ? lean * (x - 2) * (x - 2) / 55 : 0; };
     ctx.translate(hit * 5 - wind * 2.2, 0);
+    // legs: the pairs work together, fore and hind
     for (const s of [-1, 1]) for (const e of [1, -1]) {
-      const bx = e > 0 ? 5 : -5.2, b = wv(bx), fx = bx + 0.8 + (down ? e : walk * e * 2.6 + (e > 0 ? hit * 2.4 : 0)), fy = b + s * (3.7 - (e > 0 ? hit : 0));
-      limb(ctx, bx, b + s * 1.6, fx, fy, 1.6, dark); ell(ctx, fx + 0.5, fy, 1.1, 0.85, dark);
+      const bx = X(e > 0 ? 4.8 : -5.2), off = s * run * 0.5;
+      const fx = bx + (down ? e * 1.8 : e > 0 ? 1.1 + reach * 3.6 - gather * 2 + hit * 2.6 + off : 0.4 + gather * 3.4 - reach * 3.2 + off);
+      const fy = bend(bx) + s * (down ? 5 : e > 0 ? 4.1 - reach * 0.7 - hit : 4.9 + gather * 0.7 - reach * 0.8);
+      limb(ctx, bx, bend(bx) + s * 1.8, fx, fy, 1.7, dark); ell(ctx, fx + 0.6, fy, 1.25, 0.95, dark);
     }
-    ctx.beginPath(); ctx.moveTo(-8, wv(-8)); ctx.quadraticCurveTo(-11, wv(-10) * 1.2, -14, wv(-13) * 1.4); inked(ctx, coat, 2);
-    ctx.beginPath(); ctx.moveTo(-13.2, wv(-12.4) * 1.36); ctx.lineTo(-16, wv(-15) * 1.5); inked(ctx, T(k.tip), 1.9);
-    // the long back: one sleek shape along the wave
-    const B = [[8.4, 2], [6, 2.7], [3, 2.6], [0, 2.7], [-3, 2.9], [-6, 3], [-8.4, 2.1]];
-    ctx.beginPath(); ctx.moveTo(9.4, wv(9));
-    for (const q of B) ctx.lineTo(q[0], wv(q[0]) - q[1]); ctx.quadraticCurveTo(-10, wv(-9), -8.4, wv(-8.4) + 2.1); for (let i = B.length - 2; i >= 0; i--) ctx.lineTo(B[i][0], wv(B[i][0]) + B[i][1]);
-    ctx.closePath(); FS(ctx, coat);
-    ctx.beginPath(); for (let i = 0; i < B.length; i++) { const x = B[i][0] - 0.4; if (i) ctx.lineTo(x, wv(x)); else ctx.moveTo(x, wv(x)); } faint(ctx, dark, 1.3, 0.55);
-    ctx.beginPath(); for (let i = 1; i < B.length - 1; i++) { const x = B[i][0], y = wv(x) - B[i][1] * 0.6; ctx.moveTo(x + 0.9, y); ctx.lineTo(x - 0.8, y); } faint(ctx, P.clothL, 0.5, 0.8);
-    SV(ctx); ctx.translate(10.2 + hit * 1.2, wv(9.6) * 0.7); RT(ctx, down ? 0.5 : S.look * 0.6); ctx.scale(1.2, 1.2);
+    // the tail: carried straight behind, lifting with each bound, its tip a black brush
+    const tx = X(-7.6), sway = down ? 1.6 : Math.sin(t * (run ? 6.5 : 1.8) + id) * 0.8, tl = 6.4 + reach * 1 - gather * 1.4;
+    ctx.beginPath(); ctx.moveTo(tx, bend(-7.6)); ctx.quadraticCurveTo(tx - tl * 0.5, bend(-7.6), tx - tl, bend(-7.6) + sway); inked(ctx, coat, 1.7);
+    ctx.beginPath(); ctx.moveTo(tx - tl + 0.7, bend(-7.6) + sway * 0.9); ctx.quadraticCurveTo(tx - tl - 1, bend(-7.6) + sway * 1.2 - 2.6, tx - tl - 4.2, bend(-7.6) + sway * 1.5); ctx.quadraticCurveTo(tx - tl - 1, bend(-7.6) + sway * 1.2 + 2.6, tx - tl + 0.7, bend(-7.6) + sway * 0.9); ctx.closePath(); FS(ctx, T(k.tip));
+    // the body: haunches, a nipped waist, shoulders, a neck
+    const B = [[9.2, 1.6], [7, 1.95], [4.6, 2.85], [1.6, 2.3], [-1.6, 2.2], [-4.4, 3.4], [-6.8, 3], [-8.4, 1.5]], w = function (q) { return q[1] * (q[0] > 6 ? 1 : fat) + br; };
+    const side = function (s) { const p = []; for (const q of B) p.push([X(q[0]), bend(q[0]) + s * w(q)]); return p; }, up = side(-1), lo = side(1).reverse();
+    const flow = function (p) { for (let i = 1; i < p.length - 1; i++) ctx.quadraticCurveTo(p[i][0], p[i][1], (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2); ctx.lineTo(p[p.length - 1][0], p[p.length - 1][1]); };
+    ctx.beginPath(); ctx.moveTo(up[0][0], up[0][1]); flow(up); ctx.quadraticCurveTo(X(-9.2), bend(-9), lo[0][0], lo[0][1]); flow(lo); ctx.closePath(); FS(ctx, coat);
+    for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(X(-4.7), bend(-4.7) + s * 1.75 * fat, 2.4 * len, 1.2 * fat, s * 0.2, 0, TAU); shade(ctx, dark, 0.4); ctx.beginPath(); ctx.ellipse(X(4.4), bend(4.4) + s * 1.55 * fat, 1.7 * len, 0.9 * fat, -s * 0.2, 0, TAU); shade(ctx, dark, 0.32); }      // thighs and shoulders
+    ctx.beginPath(); ctx.ellipse(X(-0.6 - tuck), 0, 3.6 * len, 1.15 * fat + tuck * 0.5, 0, 0, TAU); shade(ctx, P.clothL, 0.35 + tuck * 0.4);      // the light on the back, brighter as it arches
+    SV(ctx); ctx.translate(X(9.9) + hit * 1.2 + reach * 0.4, bend(9.6)); RT(ctx, down ? 0.5 : S.look * 0.6); ctx.scale(1.2, 1.2);
     for (const s of [-1, 1]) { ell(ctx, -1.3, s * 2.1, 1.05, 1, dark); ell(ctx, -1.2, s * 2.1, 0.5, 0.5, T('#d8a088')); }
     const g = S.atk >= 0 ? Math.sin(Math.min(1, S.atk * 1.7) * Math.PI) : 0;
     if (g > 0.1) { ell(ctx, 3.4, 0, 1.6, 1.3 + g * 0.3, T('#8a2428')); poly(ctx, [4.2, -1, 5, -0.5, 4.2, -0.2], T('#fffbe8')); poly(ctx, [4.2, 1, 5, 0.5, 4.2, 0.2], T('#fffbe8')); }

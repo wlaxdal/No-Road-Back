@@ -1094,6 +1094,34 @@
       sword(21, 49, 40, 33, 2.3);
       coin(50, 47, 5);
     },
+    dark_lantern: function () {
+      // the shutter stands open a hand's breadth, and the light goes out one way only
+      poly([37, 27, 63, 13, 63, 55, 37, 43], grad(37, 0, 63, 0, 'rgba(255,226,130,0.85)', 'rgba(255,200,80,0)'), null);
+      path(function () { c.arc(26, 14, 9, Math.PI * 0.95, Math.PI * 2.05); }, null, INK, 5); path(function () { c.arc(26, 14, 9, Math.PI * 0.95, Math.PI * 2.05); }, null, '#8a929e', 2.6);
+      poly([15, 22, 20, 13, 32, 13, 37, 22], grad(15, 13, 37, 22, '#5a6270', '#2a2e38'), INK, 2);
+      rr(22, 10, 8, 4, 1.4, '#3a404c', INK, 1.6);
+      rr(14, 22, 24, 30, 2.5, grad(14, 0, 38, 0, '#4a5260', '#20242c'), INK, 2.2);
+      rr(28, 25.5, 8, 23, 1.5, grad(28, 25, 36, 49, '#fff6c0', '#ffb030'), INK, 1.6);
+      flame(32, 40, 0.62, '#ff9a2a', '#fff3b8', 0.95);
+      rr(17, 25.5, 11.5, 23, 1.5, grad(17, 0, 29, 0, '#6a7382', '#363c48'), INK, 1.6);
+      line([20, 30, 25.4, 30], 'rgba(10,12,16,0.7)', 1.5); line([20, 34, 25.4, 34], 'rgba(10,12,16,0.7)', 1.5); line([20, 40, 25.4, 40], 'rgba(10,12,16,0.7)', 1.5); line([20, 44, 25.4, 44], 'rgba(10,12,16,0.7)', 1.5);
+      rr(11, 51, 30, 6, 2, grad(0, 51, 0, 57, '#5a6270', '#262a34'), INK, 2);
+      line([16.5, 24.5, 16.5, 49], 'rgba(255,255,255,0.28)', 1.2);
+    },
+    poacher_snare: function () {
+      glow(32, 38, 26, 'rgba(150,200,110,0.35)');
+      // a bent sapling, a peg in the turf and a noose of cord between them
+      oval(32, 56, 25, 5.5, grad(8, 50, 56, 62, '#6a8a44', '#34481f'), INK, 2);
+      const bow = function () { c.moveTo(11, 56); c.bezierCurveTo(6, 30, 12, 7, 38, 9); };
+      path(bow, null, INK, 7); path(bow, null, '#7a5230', 4.4); path(bow, null, 'rgba(255,220,170,0.3)', 1.2);
+      poly([9, 27, 3, 21, 11, 21.5], '#7fae4a', INK, 1.4); poly([19, 13.5, 18, 5, 25, 10], '#96c45a', INK, 1.4);
+      line([38, 9, 41, 22], INK, 4.4); line([38, 9, 41, 22], '#e0c890', 2.4);
+      oval(41, 36, 11.5, 14, null, INK, 5.2, 0.12); oval(41, 36, 11.5, 14, null, '#e0c890', 2.9, 0.12);
+      circ(41, 22, 3.4, '#c8a868', INK, 1.7); line([39, 21, 43, 23.4], 'rgba(70,46,20,0.8)', 1.1);
+      line([48, 47, 53, 54], INK, 4.2); line([48, 47, 53, 54], '#e0c890', 2.2);
+      poly([51, 45, 57, 46.4, 55, 59, 52.6, 59], grad(51, 45, 57, 59, '#a8743e', '#54341a'), INK, 1.8);
+      for (const x of [20, 28, 37, 44]) line([x, 57, x - 1.6, 50.5], '#8fb858', 1.6);
+    },
     miser_chest: function () {
       path(function () { c.moveTo(9, 30); c.lineTo(9, 22); c.quadraticCurveTo(9, 12, 20, 12); c.lineTo(44, 12); c.quadraticCurveTo(55, 12, 55, 22); c.lineTo(55, 30); c.closePath(); }, grad(9, 12, 55, 30, '#8a5a30', '#4e3018'), INK, 2.2);
       rr(9, 29, 46, 25, 2, grad(9, 29, 55, 54, '#7a4e28', '#3e2410'), INK, 2.2);
