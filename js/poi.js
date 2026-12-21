@@ -317,9 +317,9 @@
   // A fresh look at a shelf of relics and vintages, for what new wares or recruits cost: more with every look at this
   // shelf (user, 2026-12-17). None once one has been bought from it, its shelf being shut
   P.relicPool = function (poi) { return poi ? G.RELIC_SHOPS[poi.relicFrom] || G.RELIC_SHOPS[poi.ev] || G.RELIC_SHOPS[poi.type] || null : null; };
-  P.canRerollRelics = function (poi) {      // until one is bought from the shelf (user, 2026-12-20; never from 2026-12-19 to then)
+  P.canRerollRelics = function (poi) {      // until one is bought from the shelf (user, 2026-12-20), and never at the Campsite (user, 2026-12-21)
     const pool = this.relicPool(poi);
-    return !!pool && !!poi.relicShelf && !this.relicBought(poi) && pool.filter(id => !this.hasRelic(id)).length > poi.relicShelf.length;
+    return !!pool && poi.type !== 'camp' && !!poi.relicShelf && !this.relicBought(poi) && pool.filter(id => !this.hasRelic(id)).length > poi.relicShelf.length;
   };
   P.relicRerollCost = function (poi) { return 2 * this.rerollBase(poi.rrRelic || 0); };      // twice what new wares cost, rising the same way (user, 2026-12-20)
   P.rerollRelics = function (poi) {

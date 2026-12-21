@@ -588,6 +588,7 @@ b { font-weight: 700; }
 .tipc .ilft { margin-top: 5px; display: flex; align-items: center; font: 700 12.5px var(--serif); color: var(--dim); }
 .pop .go::before { content: ''; width: 0; height: 0; border-left: 6px solid currentColor; border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
 .pop .go .g { margin-left: auto; }
+.pop .ulines { margin-top: 6px; color: #e0d4ba; } .pop .ulines > div + div { margin-top: 3px; } .pop .ulines b { color: #ffe39a; } .pop .ulines em { font-style: normal; color: var(--dim); }      /* what a recruit does, as on a soldier's card */
 .pop .doesl { font-weight: 700; } .pop .hirel { color: #9cc4f5; font-weight: 700; }
 /* a road's foes: one, two or three dots in its danger colour */
 .pop .foes { display: inline-flex; gap: 4px; padding: 3px 1px 1px; }

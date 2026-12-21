@@ -230,7 +230,7 @@
       // the sweep of the haymaker
       if (s === hs && A >= 0 && A < 0.5) {
         const sx = 3, sy = s * 6.6, a1 = Math.atan2(SBA[1] - sy, SBA[0] - sx), R = Math.sqrt((SBA[0] - sx) * (SBA[0] - sx) + (SBA[1] - sy) * (SBA[1] - sy)) + 1.4, a0 = a1 + s * Math.min(1.5, 2.9 * thru);
-        ctx.beginPath(); ctx.arc(sx, sy, R, a0, a1, s > 0); ctx.arc(sx, sy, R - 3.6, a1, a0 - s * 0.1, s < 0); ctx.closePath(); wash(ctx, '#ffffff', 0.3 * (1 - A * 2));
+        ctx.beginPath(); ctx.arc(sx, sy, R, a0, a1, s > 0); ctx.arc(sx, sy, Math.max(0, R - 3.6), a1, a0 - s * 0.1, s < 0); ctx.closePath(); wash(ctx, '#ffffff', 0.3 * (1 - A * 2));
       }
       sbArm(ctx, S, s, c, raise > 0 || slam > 0 ? 0.5 : 0.4);
     }

@@ -730,7 +730,7 @@
           const full = o.kind === 'unit' && g.headcount() >= g.cap;
           const eff = o.kind === 'gold' ? '+' + o.amt + ' gold' : o.kind === 'unit' ? 'Joins the squad' : l.desc;
           opts += fb('rw' + i, 'act', act(pic || gl('star'), o.kind === 'gold' ? 'Gold' : l.title, fx(eff, full ? 'Squad full' : '')), {
-            pop: '<h4>' + l.title + '</h4><div class="k">' + (o.kind === 'relic' ? KIND[G.RELICS[o.id].kind] : l.sub) + '</div><p>' + l.desc + '</p>' + (o.kind === 'unit' ? '<div class="s">' + defStats(G.UNITS[o.id], o.level || 1) + '</div>' + H.reachLine(G.UNITS[o.id]) : ''),
+            pop: '<h4>' + l.title + '</h4><div class="k">' + (o.kind === 'relic' ? KIND[G.RELICS[o.id].kind] : l.sub) + '</div>' + (o.kind === 'unit' ? '<div class="s">' + defStats(G.UNITS[o.id], o.level || 1) + '</div>' + H.unitLines(G.UNITS[o.id], o.level || 1) : '<p>' + l.desc + '</p>'),
             go: 'take', why: full ? 'Squad full.' : '', dim: full, one: o.kind !== 'unit', act: function (el) {
               const rc = el ? el.getBoundingClientRect() : null, mr = medal(el), r = g.takeReward(p, i);
               if (r !== true) { self.did(r); return; }
@@ -801,7 +801,7 @@
         if (o.sold) { row += '<div class="fb ware sold"></div>'; return; }
         const d = G.UNITS[o.unit], tc = TC(d.tier), full = !g.roomFor(d), can = run.gold >= o.price && !full, pf = face(o.unit, 92) || standing(o.unit);
         row += fb('u' + i, 'ware unit', tile(H.tagged('<img class="iic" alt="" style="width:46px;height:46px;--tc:' + tc + '" src="' + pf + '">', d), price(o.price, can)), {
-          pop: '<h4>' + d.name + '</h4><div class="k" style="color:' + tc + '">' + G.ROLE_NAMES[d.role] + '</div><div class="s">' + defStats(d, o.level) + '</div>' + H.abilTags(d) + '<p>' + (d.adesc || d.desc) + '</p>' + H.reachLine(d) + (G.placesOf(d) > 1 ? '<div class="trl"><b>Large</b>: takes 2 squad places</div>' : ''),
+          pop: '<h4>' + d.name + '</h4><div class="k" style="color:' + tc + '">' + G.ROLE_NAMES[d.role] + '</div><div class="s">' + defStats(d, o.level) + '</div>' + H.unitLines(d, o.level) + (G.placesOf(d) > 1 ? '<div class="trl"><b>Large</b>: takes 2 squad places</div>' : ''),
           go: 'hire', cost: o.price, why: full ? (G.placesOf(d) > 1 && g.headcount() < g.cap ? 'Needs 2 squad places.' : 'Squad full.') : run.gold < o.price ? 'Not enough gold.' : '', dim: !can,
           act: function (el) { const r = el ? el.getBoundingClientRect() : null; if (self.did(g.buyUnit(m, i), 'ui_recruit')) { self.flyHire(r, pf); self.payFx(r, o.price); } },
         });

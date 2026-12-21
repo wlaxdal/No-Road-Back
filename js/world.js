@@ -23,7 +23,7 @@
     budget: function (n) { return (BAL.B0 + BAL.B1 * n + BAL.B2 * n * n) * Math.pow(BAL.BG, n); },   // enemy threat budget of stage n (more bodies)
     hpMul: function (n) { return Math.pow(BAL.HPG, n); },                 // ...and every body gets a little tougher
     dmgMul: function (n) { return Math.pow(BAL.DMGG, n); },
-    hireCost: function (n) { return 1 + BAL.HIRE_COST * n; },             // ...and so do soldiers for hire (user, 2026-12-19): +3% a road on top of their rarity's price
+    hireCost: function (n) { return 1 + BAL.HIRE_COST * (Math.min(n, 20) + Math.max(0, n - 20) * 0.5); },             // ...and so do soldiers for hire (user, 2026-12-19): +3% a road on top of their rarity's price, +1.5% a road after the twentieth (user, 2026-12-21)
     itemCost: function (n) { const late = 1 + BAL.ITEM_COST * n; return n >= 8 ? late : 0.6 + (1 + BAL.ITEM_COST * 8 - 0.6) * n / 8; },             // shop prices of items rise with every stage
     gold: function (n) { return BAL.G0 + BAL.G1 * n; },                   // expected gold dropped over stage n
     maxUnits: function (n) { return Math.min(130, 36 + n * 3); },         // body-count cap per leg (excess budget makes each enemy tougher)

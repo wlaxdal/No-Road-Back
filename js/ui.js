@@ -64,14 +64,30 @@
   }
   // what a soldier's abilities draw on (see G.ABIL_USES): spell power shows on cards only for those who have a spell
   function usesSpell(d) { return d.abils.some(function (a) { return G.ABIL_USES[a.id] === 'spell power'; }); }
-  function abilTags(d) {
-    const p = [];
-    for (const a of d.abils) { const k = G.ABIL_USES[a.id]; if (k) p.push(G.abilInfo(a).name + ' ' + usesIcon(k)); }
-    return p.length ? '<div class="s">' + p.join(', ') + '</div>' : '';
-  }
   // a summons: what it is (which of the six kinds; its rarity is only its colour), its figures and its skills, and what it does
   function callSub(d) { return 'Summons &middot; ' + G.SUM_ROLE[d.sum].name; }
-  function callCard(d) { return '<h4>' + d.name + '</h4><div class="k" style="color:' + TC(d.tier) + '">' + callSub(d) + '</div><div class="s">' + defStats(d, 1) + '</div>' + abilTags(d) + '<p>' + (d.adesc || d.desc) + '</p>'; }
+  // One not yet in the squad (a recruit at a stop, a summons in its token), as it would stand in it: the squad's relics,
+  // blessings and the like counted, so that its card has the same figures and the same words as a soldier's (user, 2026-12-21).
+  // Made apart from the field, without a draw on the run's dice.
+  let GAME = null;
+  function prospect(d, lvl) {
+    const sim = GAME && GAME.run && GAME.sim, u = { id: -1, def: d, team: 0, side: 0, level: lvl || 1, scar: 0, affl: [], slot: null, forge: 0, grown: 0, legs: 0, avN: 0, kills: 0, m: {}, champ: null,
+      summon: !!d.called, called: !!d.called, sumMul: 1, hpMul: 1, dmgMul: 1, hp: 1e9, aAs: 0, aDmg: 0, aArmor: 0, hasteT: 0, mightT: 0, weakT: 0, abT: d.abils.map(function () { return 0; }) };
+    if (sim) sim.recalc(u);
+    else { u.hp = u.maxHp = d.hp; u.dmg = d.dmg; u.ap = 1; u.acd = 1; u.asMul = 1; u.armor = d.armor || 0; u.range = d.range; u.crit = d.crit || 0; u.dodge = d.dodge || 0; u.ls = d.lifesteal || 0; u.thorns = d.thorns || 0; u.regen = d.regen || 0; u.onHit = d.onHit ? [d.onHit] : null; u.auras = d.aura ? [d.aura] : null; u.immune = d.immune || null; }
+    return u;
+  }
+  // what one of them can do, line by line, in the words of a soldier's card
+  function unitLines(d, lvl) {
+    const u = prospect(d, lvl), p = [];
+    if (u.crit > 0) p.push(['Crit', pct(u.crit) + ' x2']);
+    if (u.dodge > 0) p.push(['Dodge', pct(u.dodge)]);
+    if (u.ls > 0) p.push(['Lifesteal', pct(u.ls)]);
+    if (u.thorns > 0) p.push(['Thorns', pct(u.thorns)]);
+    if (u.regen > 0) p.push(['Regen', (u.regen * 100).toFixed(1) + '%/s']);
+    return '<div class="ulines">' + abilityLines(u, false, true) + traits(u).concat(p).map(traitLine).join('') + '</div>';
+  }
+  function callCard(d) { return '<h4>' + d.name + '</h4><div class="k" style="color:' + TC(d.tier) + '">' + callSub(d) + '</div><div class="s">' + defStats(d, 1) + '</div>' + unitLines(d, 1); }
   const CALL_USE = '<div class="ta"><em>In battle, drag it onto the field. Departs when the battle ends.</em></div>';
   // a unit's type, as a small white glyph in a corner of its portrait in shops, offers and the Status panel (user,
   // 2026-12-18; never on the squad in the sidebar): a summons by its kind, anyone else by role
@@ -80,26 +96,25 @@
   function typeTag(d) { const k = d && (d.called ? SUM_GLYPH[d.sum] : TYPE_GLYPH[d.role]); return k ? '<i class="utag">' + G.icon(k) + '</i>' : ''; }
   function tagged(pic, d) { const t = typeTag(d); return t ? '<span class="ut">' + pic + t + '</span>' : pic; }      // a portrait's markup, its type on it
   // extra: the Sell button, when the token is picked at a stop
-  function callTip(d, extra) { return '<h4>' + ic(d, 34) + d.name + '</h4><div class="tsub" style="color:' + TC(d.tier) + '">' + callSub(d) + '</div>' + (extra ? '<div class="trow end">' + extra + '</div>' : '') + '<div class="cstat">' + defStats(d, 1) + '</div>' + abilTags(d) + '<div class="ta">' + (d.adesc || d.desc) + '</div>'; }
+  function callTip(d, extra) { return '<h4>' + ic(d, 34) + d.name + '</h4><div class="tsub" style="color:' + TC(d.tier) + '">' + callSub(d) + '</div>' + (extra ? '<div class="trow end">' + extra + '</div>' : '') + '<div class="cstat">' + defStats(d, 1) + '</div><div class="ta">' + unitLines(d, 1) + '</div>'; }
   // a spear, a halberd or another long arm strikes from behind the first rank: said on the soldier's card in the field and
   // on its card at a stop, in the same words
   const REACH_T = ['Long reach', 'strikes from behind the first rank'];
   function longReach(d) { return d.range <= 60 && d.reach > 18; }
-  function reachLine(d) { return longReach(d) ? '<div class="trl"><b>' + REACH_T[0] + '</b>: ' + REACH_T[1] + '</div>' : ''; }
   // a recruit's figures on its card at a stop, as pictures: health, attack damage, attack every, armor, range or melee
   function defStats(d, lvl) {
-    const m = 1 + 0.2 * ((lvl || 1) - 1), s = function (k, v) { return '<span class="ds">' + G.icon(k, 'ii') + v + '</span>'; };
-    return s('heart', Math.round(d.hp * m)) + s('swords', Math.round(d.dmg * m)) + s('hourglass', d.cd + 's') + (d.armor ? s('shield', d.armor) : '') +
-      (d.range > 60 ? s('arrow', d.range) : s('dagger', 'melee'));
+    const u = prospect(d, lvl), s = function (k, v) { return '<span class="ds">' + G.icon(k, 'ii') + v + '</span>'; };
+    return s('heart', Math.round(u.maxHp)) + s('swords', Math.round(u.dmg)) + s('hourglass', +(d.cd / u.asMul).toFixed(2) + 's') + (Math.abs(u.ap - 1) > 0.004 && usesSpell(d) ? s('spark', pct(u.ap)) : '') +
+      (u.armor ? s('shield', Math.round(u.armor)) : '') + (u.range > 60 ? s('arrow', Math.round(u.range)) : s('dagger', 'melee'));
   }
 
   // ---- what a unit is and does, in words (shared by the hover tooltip and the squad screen)
-  function onHitText(o) {
+  function onHitText(o, v) {
     const p = [];
     if (o.slow) p.push('slows ' + pct(o.slow[0]) + ' for ' + sec(o.slow[1]));
     if (o.stun) p.push(pct(o.stun[0]) + ' chance to stun for ' + sec(o.stun[1]));
-    if (o.burn) p.push('burns for ' + sec(o.burn[1]));
-    if (o.poison) p.push('poisons for ' + sec(o.poison[1]));
+    if (o.burn) p.push('burns for ' + v.dot(o.burn));
+    if (o.poison) p.push('poisons for ' + v.dot(o.poison));
     if (o.knock) p.push('knocks back');
     if (o.rot) p.push('its wounds scar ' + pct(o.rot - 1) + ' more');
     if (o.afflict) p.push(pct(o.afflict[1]) + ' chance of ' + G.AFFLICTIONS[o.afflict[0]].name + ' (' + G.AFFLICTIONS[o.afflict[0]].desc + ')');
@@ -126,7 +141,7 @@
     return 'allies within ' + a.r + ': ' + p.join(', ');
   }
   function traits(u) {
-    const d = u.def, t = [];
+    const d = u.def, t = [], v = G.abilNums(u, GAME && GAME.run && GAME.sim);
     if (u.champ) {
       const c = u.champ, p = ['3x health, +45% damage'];
       if (c.hp) p.push('more health');
@@ -139,8 +154,8 @@
       t.push(['Champion - ' + c.name, p.join(', ')]);
     }
     if (d.flying) t.push(['Flying', 'flies over the line and most hazards']);
-    if (d.cleave) t.push(['Cleave', 'blows also hit those beside the target']);
-    if (d.proj && d.proj.aoe) t.push(['Explosive shot', 'bursts over an area' + (d.proj.knock ? ', knocking back' : '')]);
+    if (d.cleave) t.push(['Cleave', 'blows also hit those beside the target, for ' + v.hit(0.7)]);
+    if (d.proj && d.proj.aoe) t.push(['Explosive shot', 'bursts over an area' + (d.proj.burn ? ', burning for ' + v.dot(d.proj.burn) : '') + (d.proj.knock ? ', knocking back' : '')]);
     if (d.proj && d.proj.pierce) t.push(['Piercing shot', 'passes through several foes' + (d.proj.apierce ? ', ignores ' + pct(d.proj.apierce) + ' armor' : '')]);
     if (longReach(d)) t.push(REACH_T.slice());
     if (d.brace) t.push(['Brace', 'stops charges dead']);
@@ -151,7 +166,7 @@
     if (d.frenzy) t.push(['Frenzy', 'faster the more it is hurt (up to +' + pct(d.frenzy) + ')']);
     if (d.pack) t.push(['Shoulder to shoulder', '+' + pct(d.pack.per) + ' attack damage per other soldier (max +' + pct(d.pack.max) + ')']);
     if (d.avenge) t.push(['Take up the sword', '+' + pct(d.avenge.dmg) + ' attack damage, +' + pct(d.avenge.as) + ' attack speed per ally fallen this battle' + (u.avN ? ' (now ' + u.avN + '/' + d.avenge.max + ')' : ' (max ' + d.avenge.max + ')')]);
-    if (d.burst) t.push(['Midas Touch', 'what it slays bursts, hurting those around it for ' + pct(d.burst.mul) + ' of its attack damage']);
+    if (d.burst) t.push(['Midas Touch', 'what it slays bursts, hurting those around it for ' + v.hit(d.burst.mul)]);
     if (d.grow) t.push(['Promising', 'becomes a ' + G.UNITS[d.grow.into].name + ' after ' + d.grow.legs + ' roads' + (u.team === 0 && !u.summon ? ' (' + Math.max(0, d.grow.legs - u.grown) + ' left)' : '')]);
     if (d.resurrect) t.push(['Intercession', 'once a battle, saves a dying ally']);
     if (d.rebirth) t.push(['Rebirth', 'once a battle, rises again in flame']);
@@ -162,16 +177,16 @@
     if (d.pavise) t.push(['Pavise', 'takes ' + pct(d.pavise) + ' less damage from shots']);
     if (d.flit) t.push(['Hollow', 'its attacks carry it through its target']);
     if (d.scarRate && d.scarRate < 1) t.push(['Hardy', 'wounds scar ' + pct(1 - d.scarRate) + ' less']);
-    if (d.suicide) t.push(['Volatile', 'runs at the line and blows itself up']);
+    if (d.suicide) t.push(['Volatile', 'runs at the line and blows itself up for ' + v.sp(d.suicide.dmg)]);
     if (d.onDeath) {
       const od = d.onDeath;
       if (od.split) t.push(['Brood', 'bursts into ' + od.split.n + ' ' + G.ENEMIES[od.split.type].name + 's when killed']);
-      if (od.explode) t.push(['Death burst', 'explodes when killed']);
+      if (od.explode) t.push(['Death burst', 'explodes when killed for ' + v.sp(od.explode.dmg)]);
       if (od.buff) t.push(['Death cry', 'its death enrages nearby allies']);
     }
     if (d.enrage) t.push(['Enrage', 'below ' + pct(d.enrage.at) + ' health, +' + pct(d.enrage.as - 1) + ' attack speed']);
     if (d.prefer && PREFER[d.prefer]) t.push(PREFER[d.prefer]);
-    if (u.onHit) for (const o of u.onHit) { const s = onHitText(o); if (s) t.push(['On hit', s, hitIcon(o)]); }
+    if (u.onHit) for (const o of u.onHit) { const s = onHitText(o, v); if (s) t.push(['On hit', s, hitIcon(o)]); }
     if (u.auras) for (const a of u.auras) t.push(['Aura', auraText(a)]);
     if (u.immune && u.immune.length) t.push(['Immune to', u.immune.map(function (k) { return IMMUNE[k] || k; }).join(', ')]);
     return t;
@@ -207,7 +222,7 @@
     const red = function (a) { return a > 0 ? ' <span class="dim">(-' + pct(1 - 100 / (100 + a)) + ')</span>' : ''; };
     let h = '<div class="tg">';
     h += cell('heart', (u.down ? 0 : Math.min(Math.round(u.maxHp), Math.ceil(u.hp))) + '/' + Math.round(u.maxHp));
-    h += cell('swords', d.dmg > 0 ? Math.round(u.dmg) + (d.dtype === 'magic' ? ' magic' : '') : '-');
+    h += cell('swords', d.dmg > 0 ? Math.round(u.dmg * G.outMul(u, sim)) + (d.dtype === 'magic' ? ' magic' : '') : '-');
     h += cell('hourglass', d.dmg > 0 ? (d.cd / Math.max(0.1, sim.asEff(u))).toFixed(2) + 's' : '-');
     if (usesSpell(d)) h += cell('spark', pct(u.ap));
     h += cell(u.range > 60 ? 'arrow' : 'dagger', u.range > 60 ? Math.round(u.range) : 'melee');
@@ -228,7 +243,7 @@
     const d = u.def;
     let h = '';
     for (let i = 0; i < d.abils.length; i++) {
-      const a = d.abils[i], info = G.abilInfo(a);
+      const a = d.abils[i], info = G.abilInfo(a, u, GAME && GAME.run && GAME.sim);
       let when = '';
       if (a.cd) {
         const cd = a.cd * (u.acd || 1), wait = live && !u.down ? (u.abT[i] > 0.05 ? Math.ceil(u.abT[i]) : 0) : -1;
@@ -285,7 +300,7 @@
   const LORD_COL = { greenwood: '#ffc060', gloomweald: '#a8e870', mire: '#b8e040', barrow: '#9ad0ff', frostpeak: '#c8ecff', ashen: '#ff7a20', blight: '#c080ff' };
   class UI {
     constructor(game, R) {
-      this.g = game; this.R = R;
+      this.g = GAME = game; this.R = R;
       this.speed = 1; this.maxSpeed = 3; this.paused = false; this.modalOpen = false; this.form = false; this.auto = false; this.leaving = false;
       this.el = { left: $('left'), right: $('right'), overlay: $('overlay'), modal: $('modal'), menu: $('menu'), formhint: $('formhint'), fade: $('fade'), toasts: $('toasts'), meter: $('meter'),
         tip: $('tip'), bag: $('bag'), roster: $('roster'), sums: $('sums'), info: $('unitinfo'), effects: $('effects'), stage: $('stage'), cv: $('cv') };
@@ -830,5 +845,5 @@
   };
 
   G.UI = UI;
-  G.uih = { callCard: callCard, callTip: callTip, face: face, typeTag: typeTag, tagged: tagged, abilTags: abilTags, usesSpell: usesSpell, $: $, TC: TC, pct: pct, coin: coin, itemCard: itemCard, dot: dot, ic: ic, kv: kv, hpBar: hpBar, unitName: unitName, woes: woes, defStats: defStats, reachLine: reachLine, traits: traits, traitLine: traitLine, abilityLines: abilityLines, conditions: conditions, statIcons: statIcons, WHY: WHY };
+  G.uih = { callCard: callCard, callTip: callTip, face: face, typeTag: typeTag, tagged: tagged, unitLines: unitLines, usesSpell: usesSpell, $: $, TC: TC, pct: pct, coin: coin, itemCard: itemCard, dot: dot, ic: ic, kv: kv, hpBar: hpBar, unitName: unitName, woes: woes, defStats: defStats, traits: traits, traitLine: traitLine, abilityLines: abilityLines, conditions: conditions, statIcons: statIcons, WHY: WHY };
 })(typeof window !== 'undefined' ? window : globalThis);
