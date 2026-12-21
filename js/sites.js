@@ -589,15 +589,63 @@
       if (SNOW) { c.globalAlpha = 0.8; ell(-L2 * 0.2, -up * r * 0.1, L2 * 0.5, r * 0.4, '#f4f9fc'); c.globalAlpha = 1; }
     });
   }
+  function bedroll(x, y, rot, col) {
+    at(x, y, rot, function () {
+      const L = sunL(); drop(0, 0, 36, 16, 3, 0.4);
+      c.fillStyle = '#b8a888'; rr(-34, -14, 68, 28, 5); c.fill(); c.strokeStyle = ink('#b8a888', 0.7); c.lineWidth = 1.2 * LWK; c.stroke();
+      const g = c.createLinearGradient(L[0] * 20, L[1] * 12, -L[0] * 20, -L[1] * 12); g.addColorStop(0, sh(col, 0.12)); g.addColorStop(1, sh(col, -0.2));
+      c.fillStyle = g; rr(-14, -12, 46, 24, 4); c.fill(); c.strokeStyle = ink(col); c.lineWidth = 1.2 * LWK; c.stroke();
+      c.strokeStyle = 'rgba(12,8,20,0.24)'; c.lineWidth = 1.2 * LWK; c.beginPath(); c.moveTo(-2, -10); c.quadraticCurveTo(4, 0, -1, 10); c.moveTo(14, -10); c.quadraticCurveTo(18, -2, 13, 10); c.stroke();
+      c.fillStyle = sh(col, 0.24); c.fillRect(-14, -11, 5, 22); c.fillStyle = 'rgba(255,240,205,0.26)'; c.fillRect(22, -11, 3, 22);
+      lell(-24, 0, 7, 10, '#e8e0cc', 0);
+    });
+  }
+  function tripod(x, y, col) {
+    const L = sunL(), F = [0, 1, 2].map(function (i) { const a = i * TAU / 3 + 0.5; return [x + Math.cos(a) * 27, y + Math.sin(a) * 27]; });
+    for (const f of F) line([[x - L[0] * 7, y - L[1] * 7], [f[0], f[1]]], 'rgba(12,8,22,0.2)', 3.6);
+    cauldron(x, y, 11.5, col || '#9a6a3a');
+    for (const f of F) { line([[x, y], [f[0], f[1]]], '#2e2016', 4); line([[x + L[0] * 0.9, y + L[1] * 0.9], [f[0] + L[0] * 0.9, f[1] + L[1] * 0.9]], '#7a5c3c', 1.6); disc(f[0], f[1], 2.6, '#4a3826'); }
+    disc(x, y, 3, '#3a2a1c');
+  }
+  function stakes(x0, x1, y, n) {
+    for (let i = 0; i < n; i++) {
+      const x = x0 + (x1 - x0) * i / Math.max(1, n - 1);
+      for (const a of [0.62, -0.62]) at(x, y, a, function () {
+        const L = sunL(); line([[-20 - L[0] * 3, -L[1] * 3], [20 - L[0] * 3, -L[1] * 3]], 'rgba(12,8,22,0.24)', 5.6); line([[-20, 0], [18, 0]], '#3a2a1c', 6.4); line([[-20, L[1] < 0 ? -1.2 : 1.2], [18, L[1] < 0 ? -1.2 : 1.2]], '#7a5e40', 2.2);
+        poly([[17, -3.2], [28, 0], [17, 3.2]], '#d8c8a0');
+      });
+    }
+  }
   const BIGB = {
+    // the Campsite: a great fire with logs to sit on, a few tents, bedrolls, the cart and its horse, stakes across the way in
+    camp: function (Y) {
+      court(sh(Y, -0.1));
+      for (let i = 0; i < 2; i++) sblob((rnd() - 0.5) * 300, -200 + rnd() * 160, 22 + rnd() * 12, 16 + rnd() * 8, '#1a1410', 0.16, rnd() * 3);
+      yards(Y);
+      stakes(-250, -150, -246, 3); stakes(150, 250, -246, 3);
+      // the right: rock at its back, two tents, the fire below them
+      for (const q of [[462, -268, 44], [446, -168, 30], [466, -70, 42], [452, 24, 28], [468, 96, 36]]) stone(q[0], q[1], q[2], B.rock);
+      bigTent(350, -196, 146, 90, Math.PI - 0.1, '#b8a888'); bigTent(352, -76, 138, 86, Math.PI + 0.12, '#a89878');
+      big(292, -136, 2.3, function () { barrel(0, 0, 6); }); big(418, -136, 2.2, function () { crate(0, 0, 11, 0.3); });
+      bigFire(252, 210, 30);      // (clear of the button for new wares, which hangs under the shop on the right)
+      bigLog(248, 142, 0.05, 40, 9); bigLog(188, 222, 1.5, 34, 9); bigLog(314, 228, 1.72, 28, 9);
+      tripod(306, 158);
+      folk(202, 166, 0.9, { cloth: '#6a4a3a', trim: '#c8a878', armor: 'leather', head: 'hood', weapon: 'fist' }, 22, 12);
+      folk(274, 270, -1.75, { cloth: '#4a5a6a', trim: '#b8c0c8', armor: 'tunic', head: 'bald', weapon: 'fist' }, 22, 7);
+      // the left: the cart and its horse, a tent, where the rest sleep
+      big(-356, -200, 2.25, function () { wagon(0, 0, -0.1, '#7a5230', '#d8c8a0', 1); });
+      big(-300, -124, 2.2, function () { barrel(0, 0, 6); }); big(-330, -110, 2.2, function () { barrel(0, 0, 6, '#5a8ac8'); }); big(-420, -120, 2.3, function () { crate(0, 0, 11, 0.2); crate(12, 4, 9, 0.9); }); big(-396, -96, 2.4, function () { sack(0, 0); sack(-7, 5, '#c8b88a'); });
+      big(-330, -28, 2.1, function () { horse(0, 0, 1.25, '#6a4a30'); });
+      bigTent(-352, 88, 142, 90, 0.08, '#b8a888');
+      bedroll(-392, 196, 0.1, '#7a4a3a'); bedroll(-318, 222, -0.28, '#4a5a7a'); bedroll(-396, 258, 0.22, '#5a6a4a');
+      folk(-286, -246, -0.5, { cloth: '#5a6a7a', trim: '#c8ccd0', armor: 'mail', head: 'kettle', weapon: 'spear' }, 23, 4);
+      big(-282, 150, 2.2, function () { lamp(0, 0, '#ffc860'); });
+    },
   };
 
   // ---------------- the other stops, composed the same way: few things, at the soldiers' own scale ----------------
   const FOLK = {
     guard: { cloth: '#3a3a4a', trim: '#b8bec6', armor: 'mail', head: 'kettle', weapon: 'spear' },
-    trader: { cloth: '#6a2e7a', trim: '#e8c060', armor: 'robe', head: 'hat', weapon: 'fist' },
-    hand: { cloth: '#8a6a2e', trim: '#d8c8a0', armor: 'tunic', head: 'bald', weapon: 'fist' },
-    buyer: { cloth: '#2e6a5a', trim: '#c8d8c0', armor: 'leather', head: 'coif', weapon: 'fist' },
     sister: { cloth: '#f0ece0', trim: '#e8b838', armor: 'robe', head: 'hood', weapon: 'fist' },
     priest: { cloth: '#8a2a24', trim: '#c8a040', armor: 'robe', head: 'hood', weapon: 'fist' },
     cultist: { cloth: '#3a1a2a', trim: '#8a1e2a', armor: 'robe', head: 'hood', weapon: 'fist' },
@@ -663,34 +711,6 @@
   }
   function folkAt(x, y, ang, who, r, id) { folk(x, y, ang, typeof who === 'string' ? FOLK[who] : who, r || 21, id); }
   Object.assign(BIGB, {
-    // the Trading Post: a striped stall of wares, a carpet of goods, the trader's wagon; across the road a pavilion and a second stall
-    merchant: function (Y) {
-      court('#8e8576', 'pave');
-      disc(0, 0, 96, '#7a7266', 'rgba(0,0,0,0.3)'); for (let i = 0; i < 16; i++) { c.fillStyle = i % 2 ? '#a89c84' : '#8a5a46'; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 88, i * TAU / 16, (i + 1) * TAU / 16); c.closePath(); c.fill(); }
-      disc(0, 0, 44, '#a89c84', 'rgba(0,0,0,0.3)'); for (let i = 0; i < 4; i++) at(0, 0, i * TAU / 4, function () { poly([[0, -9], [40, 0], [0, 9]], i % 2 ? '#c8402e' : '#e8c060', 'rgba(0,0,0,0.3)'); }); disc(0, 0, 8, '#e8c060');
-      yards(Y);
-      A.push({ k: 'pennants', x1: -286, y1: 238, x2: 286, y2: 238, o: 1 }); A.push({ k: 'pennants', x1: -286, y1: -238, x2: 286, y2: -238, o: 1 });
-      // the right: the stall, a carpet of goods, the wagon
-      bigStall(366, -196, 168, 80, 0, '#c8402e', '#f0e4c4', ['#e8b838', '#5aa0d8', '#c84a8a', '#6ac86a', '#d8d8e0']);
-      folkAt(414, -96, 2.7, 'trader', 22, 9); folkAt(316, -92, -1.2, 'buyer', 21, 4);
-      big(350, -8, 2.1, function () { rug(0, 0, 62, 40, 0.08, '#8a2e3a', '#e8c060'); });
-      for (let i = 0; i < 6; i++) { const gx = 306 + rnd() * 86, gy = -34 + rnd() * 50, r = 4.6 + rnd() * 3; c.fillStyle = 'rgba(12,8,20,0.3)'; c.beginPath(); c.arc(gx + 1.6, gy + 2, r, 0, TAU); c.fill(); disc(gx, gy, r, ['#e8b838', '#c8ccd0', '#5aa0d8', '#c84a8a'][(rnd() * 4) | 0]); }
-      big(422, 2, 2.5, function () { chest(0, 0, 0.2, 1); });
-      big(368, 124, 2.1, function () { wagon(0, 0, Math.PI + 0.06, '#7a5230', '#e8dcc0', 1); });
-      big(322, 216, 2.0, function () { horse(0, 0, 0.35, '#6a4a30'); });
-      big(410, 208, 2.3, function () { hay(0, 0, 0.4); }); big(436, 244, 2.2, function () { barrel(0, 0, 6); });
-      big(284, -116, 2.2, function () { lamp(0, 0); }); big(284, 56, 2.2, function () { lamp(0, 0); });
-      // the left: a pavilion, a second stall, the stores
-      big(-350, -152, 1.42, function () { tent(0, 0, 62, '#3a6a9a', '#f0e4c4', 12); }); flag(-350, -152, '#f0c040', 30);
-      bigStall(-368, 6, 150, 66, 0, '#3a8a5a', '#f0e4c4', ['#e8b838', '#c84a8a', '#5aa0d8', '#e8e0d0']);
-      folkAt(-292, 84, -2.7, 'hand', 21, 6);
-      big(-424, 138, 2.3, function () { barrel(0, 0, 5.4, '#c8402e'); barrel(11, 6, 5.4, '#e8b838'); barrel(2, 14, 5.4, '#6ac86a'); });
-      big(-338, 196, 2.4, function () { crate(0, 0, 13); crate(-13, 9, 11, 0.3); crate(-2, 18, 10, 0.8); });
-      big(-420, 232, 2.4, function () { sack(0, 0); sack(-9, -5); sack(6, -8, '#c8b88a'); });
-      big(-292, 246, 2.4, function () { chest(0, 0, 0.4, 1); });
-      big(-284, -40, 2.2, function () { lamp(0, 0); }); big(-284, 150, 2.2, function () { lamp(0, 0); });
-    },
-    // the Holy Shrine, kept by the Sisters of the Lamp: the domed shrine, cots under the sky, a well; across the road the herb beds and the sick tent
     healer: function (Y) {
       court('#c4bca8', 'pave');
       disc(0, 0, 84, '#d8d0bc', 'rgba(0,0,0,0.25)'); ring(0, 0, 70, '#c8a040', 3); disc(0, 0, 30, '#e8b838', 'rgba(0,0,0,0.3)'); poly([[0, -22], [12, 4], [0, 16], [-12, 4]], '#fff4c0', 0);

@@ -109,7 +109,7 @@
   // ================================================================ POI catalogue
   G.POI = {
     recruit: { name: 'Mustering Post', icon: 'tent', desc: 'Sellswords and volunteers wait by the road, eager for coin.', retired: true },   // no longer a stop: there are recruits at every stop now
-    merchant: { name: 'Trading Post', icon: 'cart', desc: 'Goods of every kind, and soldiers seeking a banner.' },
+    camp: { name: 'Campsite', icon: 'fire', desc: 'A sheltered hollow, and soldiers by the fire.' },      // the first stop of every march, and never seen again (user, 2026-12-21)
     healer: { name: 'Holy Shrine', icon: 'cross', desc: 'The Sisters of the Lamp mend what battle breaks.' },
     shrine: { name: 'War Shrine', icon: 'shrine', desc: 'The old gods of battle still listen here.' },
     altar: { name: 'Altar of Pacts', icon: 'altar', desc: 'Suffer now. Be rewarded later.' },
@@ -146,7 +146,7 @@
     scar /= Math.max(1, run.roster.length);
     const need = this.cap - run.roster.length;
     return {
-      merchant: 24, healer: 12 + scar * 90,
+      healer: 12 + scar * 90,
       shrine: 10, altar: n >= 1 ? 5 : 0, moneylender: n >= 1 ? 4 : 0,      // both from road 2 on
     };
   };
@@ -194,7 +194,7 @@
   // and Ancient. Summons go by land too (CALL_TIERS).
   // The rarities of the soldiers for hire, by the road just marched (user, 2026-12-19: by the land before). Each row is
   // the odds, in percent, of Common, Uncommon, Rare, Epic, Legendary and Ancient at the stop that ends that road: the
-  // first row the first road's (the first trading post), the last from the 41st road on. (The 26th's adds up to 95 as
+  // first row the first road's (the campsite), the last from the 41st road on. (The 26th's adds up to 95 as
   // it was given: its odds are shared out in the same proportions.)
   G.HIRE_ODDS = [[100], [90, 10], [80, 20], [70, 30], [60, 30, 10], [50, 35, 15], [40, 40, 20], [30, 45, 25], [20, 50, 30], [10, 55, 35],
     [0, 60, 40], [0, 50, 50], [0, 40, 60], [0, 30, 70], [0, 20, 75, 5], [0, 10, 80, 10], [0, 0, 85, 15], [0, 0, 80, 20], [0, 0, 75, 25], [0, 0, 70, 30],
@@ -226,22 +226,10 @@
     }
     return out;
   };
-  // a shelf of items for sale: one per entry of kinds ('battle' | 'camp' | null), never the same thing twice
-  P.rollCons = function (kinds, mul, stock, pool, cat) {
-    const rng = this.run.rng, out = [];
-    const disc = G.BAL.itemCost(this.run.legsDone);    // dearer the farther north
-    for (let i = 0; i < kinds.length; i++) {
-      let id, guard = 0;
-      do { id = pool ? rng.pick(pool) : this.randomCons(rng, kinds[i], cat); } while (out.some(o => o.id === id) && guard++ < 30);
-      if (out.some(o => o.id === id)) continue;
-      out.push({ id, price: Math.max(5, Math.round(G.CONSUMABLES[id].price * mul * rng.range(0.92, 1.08) * disc)), left: stock || 1 });
-    }
-    return out;
-  };
   // soldiers on the roll (a sellsword hired for one stage does not take up a place)
   P.headcount = function () { let c = 0; for (const u of this.run.roster) if (!u.temp) c += G.placesOf(u.def); return c; };      // places taken: two for a soldier across two posts
   P.makeReward = function (title, text, options) { return { type: 'reward', title, text, options, taken: false }; };
-  // Four stops sell relics and vintages, mixed (G.RELIC_SHOPS): the altar, the Holy Shrine, the moneylender's and the War
+  // Every stop but a lord's sells relics and vintages, mixed (G.RELIC_SHOPS): the first stop's campsite, the altar, the Holy Shrine, the moneylender's and the War
   // Shrine (user, 2026-12-20; each sold one kind or the other before). Every shelf laid out is half of each.
   // Each lays out four, never one the company already carries, and a fresh look costs what new wares do (rerollRelics).
   // One of the four may be bought; then the rest of the shelf is shut. A relic's price rises along the road on the same curve as the items do,
@@ -265,10 +253,6 @@
   };
   // what a relic for sale costs
   P.relicPrice = function (o) { return o.price; };
-  // four things on the rug: anything at the trading post, what keeps soldiers alive at the Holy Shrine, what kills at the War Shrine
-  P.shopCons = function (kind) {
-    return this.rollCons([null, null, null, null], 0.85, 1, null, c => kind === 'mix' || c.cat === kind);
-  };
   P.makePoi = function (type) {
     const p = this.makePoi0(type);
     if (p && G.RELIC_SHOPS[type]) { p.relicShelf = this.relicOffers(4, G.RELIC_SHOPS[type]); p.relicFrom = type; }      // (the kind of stop: a War Shrine's panel is the event 'shrine_war')
@@ -369,7 +353,7 @@
     const run = this.run, rng = run.rng, n = run.legsDone;
     switch (type) {
       case 'recruit': return { type, offers: this.rollOffers(5), rerolls: 0 };
-      case 'merchant': return { type, shop: 'mix', cons: this.shopCons('mix') };
+      case 'camp': return { type };      // (its relics and vintages: makePoi. It offers nothing else)
       case 'healer': return { type };      // (its relics: makePoi; user 2026-12-18, no more items)
       case 'shrine': return this.makeEventPoi('shrine_war');      // (its relics and vintages: makePoi)
       case 'altar': return this.makeEventPoi('altar');
@@ -394,8 +378,7 @@
   };
   // the few who wait at every stop but a lord's (user, 2026-12-18: at the shrines, the altar and the moneylender's too,
   // where summons were sold): hiring on the road costs more than it did at a mustering post
-  G.HIRES = { merchant: 1, healer: 1, shrine: 1, altar: 1, moneylender: 1 };      // the stops where soldiers can be hired
-  G.SELLS = { merchant: 1 };                                 // the stops with items for sale: the trading post alone
+  G.HIRES = { camp: 1, healer: 1, shrine: 1, altar: 1, moneylender: 1 };      // the stops where soldiers can be hired
   P.musterOffers = function () { const o = this.rollOffers(BAL.MUSTER); for (const x of o) x.price = Math.round(x.price * BAL.MUSTER_COST); return o; };
   // what a fresh look costs: more with every look at this stop, and more the farther north the stop is (as the purse grows)
   P.rerollBase = function (k) { return Math.round((5 + 5 * k) * (1 + 0.15 * this.run.legsDone)); };
@@ -409,24 +392,6 @@
   };
   
 
-  // a shop's items sent away for others
-  P.shopRerollCost = function (poi) { return this.rerollBase(poi.rr || 0); };
-  P.rerollShop = function (poi) {
-    if (!poi || !poi.cons) return 'sold';
-    const c = this.shopRerollCost(poi);
-    if (this.run.gold < c) return 'gold';
-    this.run.gold -= c; poi.rr = (poi.rr || 0) + 1;
-    poi.cons = poi.shop ? this.shopCons(poi.shop) : this.makePoi0(poi.type).cons;
-    return true;
-  };
-  P.buyCons = function (poi, i) {
-    const o = poi.cons[i];
-    if (!o || !(o.left > 0)) return 'sold';
-    if (this.run.gold < o.price) return 'gold';
-    if (!this.canCarry(o.id)) return 'bag';
-    this.run.gold -= o.price; o.left--; this.addCons(o.id, 1, true);
-    return true;
-  };
   P.relicBought = function (poi) { return !!(poi && poi.relicShelf && poi.relicShelf.some(o => o.sold)); };      // this visit's one relic
   P.buyRelic = function (poi, i) {
     const o = poi.relicShelf && poi.relicShelf[i];
@@ -462,7 +427,7 @@
     }
     if (c.march && (!march || !leg || leg.skirmish || leg.bountyUsed || leg.dist > leg.length - 650)) return 'march';
     const ro = run.roster;
-    if (id === 'bandage' || id === 'kit') return ro.some(u => u.scar > 0.005) ? '' : 'noneed';
+    if (id === 'bandage') return ro.some(u => u.scar > 0.005) ? '' : 'noneed';
     return '';
   };
   // the strongest soldier: the dearest to hire, then the hardiest
@@ -515,7 +480,6 @@
         this.toast(b.name + ': scars mended', 'good');
         break;
       }
-      case 'kit': for (const u of run.roster) { sim.mend(u, 1); if (this.state === 'poi') u.hp = u.maxHp; } this.toast('All scars mended', 'good'); break;
     }
     run.cons[id]--; if (run.cons[id] <= 0) delete run.cons[id];
     this.syncSlots();
@@ -564,17 +528,16 @@
   // The Holy Shrine: the Sisters of the Lamp do one thing for the squad each visit (user, 2026-12-17; before, they
   // mended scars and lifted afflictions on arrival). Mend, free: two fifths off every soldier's scars, what
   // the shrine mended on arrival before.
-  // Cleanse, free: every affliction lifted. Restore, for a little less than a Surgeon's Kit costs there, and dearer
-  // farther north as the kit is: every scar and every affliction, gone.
+  // Cleanse, free: every affliction lifted. Restore, for gold, dearer farther north: every scar and every affliction, gone.
   G.HOLY = ['mend', 'cleanse', 'restore'];
   G.HOLY_MEND = 0.4;          // the share of each soldier's scars that Mend takes away
   // the soldiers one of them would help now (none: it would do nothing)
   P.holyWho = function (k) {
     return this.run.roster.filter(u => k === 'mend' ? u.scar > 0 : k === 'cleanse' ? u.affl.length > 0 : u.scar > 0 || u.affl.length > 0);
   };
-  // the kit's price on a shop's rug (see rollCons and shopCons), without the haggling, and 15% off that
+  // (15% less than a Surgeon's Kit cost while there was one)
   P.restoreCost = function () {
-    return Math.max(5, Math.round(G.CONSUMABLES.kit.price * 0.85 * 0.85 * G.BAL.itemCost(this.run.legsDone)));
+    return Math.max(5, Math.round(120 * 0.85 * 0.85 * G.BAL.itemCost(this.run.legsDone)));
   };
   // whether one can be taken: true, or why not
   P.holyCan = function (poi, k) {
@@ -635,6 +598,7 @@
     sim.clearBoons(); sim.combat = false; sim.reserves = false; sim.joined = false; sim.vel = 0;
     sim.panWant = 0; sim.zoomWant = 1; sim.zoomBase = 1; sim.panHold = 0; sim.zoomHold = 0;      // the stop is framed close at once, wherever the last fight drew the view
     sim.reviveDowned();
+    if (leg.loot) this.dropLoot({ loot: leg.loot, x: sim.anchor.x, y: sim.anchor.y - 90, r: 12 });      // (whoever had it was never met: it is found all the same)
     // would-be soldiers wait at every stop but a lord's (G.HIRES)
     const shop = !leg.skirmish && !leg.isBoss && !!leg.road && !!G.HIRES[leg.road.poi];
     this.muster = shop ? { type: 'recruit', n: BAL.MUSTER, offers: this.musterOffers(), rerolls: 0 } : null;
@@ -705,7 +669,7 @@
   P.lingers = function (p) {
     if (!p) return false;
     if (p.type === 'event') return (p.done || G.freeEvent(p.ev)) && !this.fight;
-    return p.type === 'merchant' || p.type === 'healer' || p.type === 'sanctuary';
+    return p.type === 'camp' || p.type === 'healer' || p.type === 'sanctuary';
   };
   P.syncRoads = function () {
     if (this.state !== 'poi' || this.roads || this.fight || this.panels.length !== 1 || !this.lingers(this.panels[0])) return false;
@@ -799,15 +763,17 @@
       run.callPaid = keep; }
     if (run.invest) { run.invests = [Object.assign({ id: 1 }, run.invest)]; run.investN = 1; }    // a save from when the moneylender took one investment at a time
     delete run.invest; if (!run.invests) run.invests = [];
+    // a save from before the two sizes were told apart: a large one pays 2.7 times a small one of its day
+    for (const o of run.invests) if (o.big === undefined) o.big = o.amt > 164 * Math.max(1, BAL.gold(Math.max(0, o.due - 5)) / BAL.gold(2));
     if (!run.debts) { run.debts = run.debt ? [Object.assign({ id: 1 }, run.debt)] : []; run.debtN = run.debts.length; }      // and from when one debt was the most
     delete run.debt;
     for (const id in run.cons) if (!G.CONSUMABLES[id]) delete run.cons[id];             // items retired since the save was made (the forge's supplies)
     delete run.stage;
-    // stops retired since the save was made: the forge and the campsite became the trading post, and a Monster Lair
-    // passed is something on the road (as a campsite passed is, on the rail)
-    const noForge = function (t) { return t === 'smith' || t === 'camp' ? 'merchant' : t === 'lair' ? 'event' : t; };
-    if (run.trail) run.trail = run.trail.map(t => t === 'camp' ? 'event' : noForge(t));
-    if (run.lastPoi) run.lastPoi = run.lastPoi.map(noForge);
+    // stops retired since the save was made (the forge, the trading post, a Monster Lair): passed, something on the road;
+    // stood at, a forge or a trading post is a campsite now
+    const gone = { smith: 1, merchant: 1, lair: 1 };
+    if (run.trail) run.trail = run.trail.map(t => gone[t] ? 'event' : t);
+    if (run.lastPoi) run.lastPoi = run.lastPoi.map(t => t === 'smith' || t === 'merchant' ? 'camp' : t === 'lair' ? 'event' : t);
     if (!run.trail) { run.trail = []; if (run.legsDone && run.lastPoi && run.lastPoi[0]) run.trail[run.legsDone - 1] = run.lastPoi[0]; }     // a save from before the rail
     this.syncSlots();
     this.waveId = s.wid || 0; this.obsChunk = null;
@@ -821,16 +787,14 @@
     this.panels = (s.panels || []).filter(p => p.type !== 'event' || G.EVENTS[p.ev]);      // an event retired since the save was made is gone
     this.roads = s.roads || null; this.muster = s.muster || null; this.fight = s.fight || null;
     { const at = (run.lastPoi || [])[0];      // saved at a stop that sold summons: its recruits wait there now
-      if (!this.muster && !this.fight && G.HIRES[at] && at !== 'merchant') this.muster = { type: 'recruit', n: BAL.MUSTER, offers: this.musterOffers(), rerolls: 0 }; }
+      if (!this.muster && !this.fight && G.HIRES[at]) this.muster = { type: 'recruit', n: BAL.MUSTER, offers: this.musterOffers(), rerolls: 0 }; }
     if ((s.panels || []).some(p => p.type === 'event' && p.ev === 'lair')) { this.panels = this.panels.filter(p => p.title !== 'The Hoard'); this.fight = null; }   // stood at a Monster Lair: its fight and its hoard go with it
     const ahead = this.roads;
-    if (ahead) for (const r of ahead) { if (r.poi === 'camp') r.poi = 'event'; r.poi = noForge(r.poi); if (r.poi === 'event') r.poi = ['shrine', 'healer', 'merchant', 'altar'].find(t => t !== (run.lastPoi || [])[0] && !ahead.some(o => o.poi === t)) || 'moneylender'; if (r.mod && !G.ROAD_MODS[r.mod]) r.mod = null; }     // a road to one leads to a stop that stands, and a condition since retired (Big Game, the Narrow Pass, Teeming, Ambush Alley) is none
+    if (ahead) for (const r of ahead) { if (r.poi === 'camp' || gone[r.poi]) r.poi = 'event'; if (r.poi === 'event') r.poi = ['shrine', 'healer', 'altar', 'moneylender'].find(t => t !== (run.lastPoi || [])[0] && !ahead.some(o => o.poi === t)) || 'moneylender'; if (r.mod && !G.ROAD_MODS[r.mod]) r.mod = null; }     // a road to one leads to a stop that stands, and a condition since retired (Big Game, the Narrow Pass, Teeming, Ambush Alley) is none
     for (const p of this.panels) {                                         // ...and any still on offer
-      if (p.type === 'smith') { p.type = 'merchant'; p.shop = 'mix'; }
-      if (p.type === 'camp') { p.type = 'merchant'; p.shop = 'mix'; p.cons = this.shopCons('mix'); delete p.used; }      // stood at a campsite: a trading post stands there now
-      if (p.cons) p.cons = p.cons.filter(o => G.CONSUMABLES[o.id]);
-      { const k = p.type === 'healer' ? 'healer' : p.type === 'event' && p.ev === 'shrine_war' ? 'shrine' : null;      // a shrine's items, from before it sold relics and vintages
-        if (k && p.cons) { delete p.cons; delete p.shop; delete p.rr; if (!p.relicShelf) { p.relicShelf = this.relicOffers(4, G.RELIC_SHOPS[k]); p.relicFrom = k; } } }
+      if (p.type === 'smith' || p.type === 'merchant') p.type = 'camp';
+      { const k = p.type === 'camp' ? 'camp' : p.type === 'healer' ? 'healer' : p.type === 'event' && p.ev === 'shrine_war' ? 'shrine' : null;      // a shrine's items, from before it sold relics and vintages
+        delete p.cons; delete p.shop; delete p.rr; if (k) { if (!p.relicShelf) { p.relicShelf = this.relicOffers(4, G.RELIC_SHOPS[k]); p.relicFrom = k; } } }
       if (p.relic) { if (G.RELIC_SHOPS[p.ev] && !p.relicShelf && G.RELICS[p.relic.id]) p.relicShelf = [p.relic]; delete p.relic; }     // a save from when most stops sold a relic
       if (p.relicShelf) {
         p.relicShelf = p.relicShelf.filter(o => G.RELICS[o.id]);

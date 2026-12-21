@@ -52,26 +52,21 @@
   cons('tonic', { name: 'Mending Tonic', use: 'battle', price: 12, w: 8, tag: 'Regen', target: true, dur: 6, regen: 0.1, desc: 'One soldier regenerates 10% health a second for 6s: the one you drop it on, or your most wounded.' });
   cons('quickoil', { name: 'Quickening Oil', use: 'battle', price: 40, w: 7, tag: 'Speed', dur: 10, boon: { as: 0.5, speed: 0.25 }, desc: '+50% attack speed and +25% movement for 10s.' });
   cons('aegis', { name: 'Aegis Scroll', use: 'battle', price: 45, w: 6, tag: 'Guard', dur: 6, boon: { taken: 0.5 }, desc: '-50% damage taken for 6s.' });
-  cons('bloodwine', { name: 'Blood Wine', use: 'battle', price: 40, w: 6, tag: 'Leech', dur: 12, boon: { ls: 0.35 }, desc: 'Attacks heal 35% of the damage dealt, for 12s.' });
   cons('berserk', { name: 'Berserker Brew', use: 'battle', price: 35, w: 5, tag: 'Risk', dur: 10, boon: { dmg: 0.6, taken: 1.25 }, desc: '+60% damage, but +25% damage taken, for 10s.' });
   cons('salts', { name: 'Smelling Salts', use: 'battle', price: 45, w: 6, tag: 'Revive', desc: 'Soldiers struck down this fight rise at once, with 40% health and no new injury.' });
-  cons('fireflask', { name: 'Fire Flasks', use: 'battle', price: 40, w: 7, tag: 'Burn', dur: 12, boon: { burn: 0.25 }, desc: 'For 12s every attack sets the foe alight for 4s, burning 25% of the hit each second.' });
-  cons('frostbomb', { name: 'Frost Bomb', use: 'battle', price: 40, w: 6, tag: 'Chill', dur: 12, boon: { chill: 0.6 }, desc: 'For 12s every attack slows the foe 60% for 3s (champions and lords half as much).' });
   cons('thunder', { name: 'Thunder Rune', use: 'battle', price: 50, w: 5, tag: 'Area', desc: 'Stuns every enemy on the field for 3s (champions and lords less).' });
   cons('holywater', { name: 'Holy Water', use: 'battle', price: 40, w: 4, tag: 'Area', desc: 'Undead and demons on the field lose 28% health (lords 8%) and are stunned 2s.' });
   cons('bandage', { name: 'Bandages', use: 'camp', price: 26, w: 10, tag: 'Mend', target: true, desc: 'Fully mends one soldier\'s scars: the one you drop it on, or your most scarred.' });
-  cons('kit', { name: 'Surgeon\'s Kit', use: 'camp', price: 120, w: 5, tag: 'Mend', desc: 'Fully mends every soldier\'s scars.' });
   // the same, said as briefly as it can be: the picture beside its name, then who it works on, what it does and for how
   // long. An item's card (in a shop, in the backpack) says only this, and its price where it is for sale.
   const FX = {
     draught: ['heart', 'All +30% health'], sip: ['heart', 'One +30% health'], warhorn: ['swords', 'All +35% damage for 12s'],
     ironbark: ['heart', 'All +6% health/s for 6s'], tonic: ['heart', 'One +10% health/s for 6s'],
     quickoil: ['bolt', 'All +50% attack speed, +25% move speed for 10s'], aegis: ['shield', 'All -50% damage taken for 6s'],
-    bloodwine: ['heart', 'All attacks heal 35% of damage for 12s'], berserk: ['swords', 'All +60% damage, +25% taken for 10s'],
+    berserk: ['swords', 'All +60% damage, +25% taken for 10s'],
     salts: ['cross', 'All downed rise at 40% health'],
-    fireflask: ['flame', 'All attacks burn 25%/s for 12s'], frostbomb: ['snow', 'All attacks slow 60% for 12s'],
     thunder: ['bolt', 'All foes stunned for 3s'], holywater: ['skull', 'Undead and demons -28% health, stunned for 2s'],
-    bandage: ['cross', 'One scars -100%'], kit: ['cross', 'All scars -100%'],
+    bandage: ['cross', 'One scars -100%'],
   };
   for (const id in C) { const f = FX[id]; if (!f) throw new Error('item without a card line: ' + id); C[id].ico = f[0]; C[id].fx = f[1]; }
   // what an item is for - this is what its colour in the backpack and in shops says
@@ -81,8 +76,8 @@
   };
   G.CAT_ORDER = ['off', 'def', 'other'];
   const CAT = {
-    off: ['warhorn', 'quickoil', 'berserk', 'fireflask', 'frostbomb', 'thunder', 'holywater'],
-    def: ['draught', 'sip', 'ironbark', 'tonic', 'aegis', 'bloodwine', 'salts', 'bandage', 'kit'],
+    off: ['warhorn', 'quickoil', 'berserk', 'thunder', 'holywater'],
+    def: ['draught', 'sip', 'ironbark', 'tonic', 'aegis', 'salts', 'bandage'],
     sum: [], other: [],
   };
   for (const k in CAT) for (const id of CAT[k]) C[id].cat = k;
@@ -90,6 +85,16 @@
   for (const id of G.CONS_IDS) if (!C[id].cat) throw new Error('item without a category: ' + id);
   G.CONS_BATTLE = G.CONS_IDS.filter(function (id) { return C[id].use === 'battle'; });
   G.CONS_CAMP = G.CONS_IDS.filter(function (id) { return C[id].use === 'camp'; });
+
+  // Items are sold nowhere: one drops on every road, off an enemy picked at random (user, 2026-12-21; world.js lootFor). Each
+  // land's five roads drop one from each of these rows, in any order: never the same thing twice in a land, never dear on every
+  // road, and every land worth about as much as the next (156 to 172 gold at list price).
+  G.LOOT_ROWS = [['sip', 'tonic'], ['bandage', 'draught'], ['berserk', 'warhorn', 'ironbark', 'quickoil'], ['berserk', 'warhorn', 'ironbark', 'quickoil'], ['aegis', 'salts', 'thunder']];
+  // the lands of the undead and of demons: Holy Water drops there, on one of the roads before the lord's, and in no other land
+  G.unholyLand = function (land) {
+    const e = land.enemies.filter(function (id) { const t = G.ENEMIES[id].tags; return t.indexOf('undead') >= 0 || t.indexOf('demon') >= 0; });
+    return e.length * 2 >= land.enemies.length;
+  };
 
   // ---- relics: squad-wide. kind: boon | order | invest | pact. None of them adds to gold or takes from prices ----
   const R = G.RELICS = {};
@@ -188,7 +193,7 @@
   // relics and vintages (kind 'invest', called wagers until 2026-12-20) are sold together, mixed, at every stop that sells
   // either: the altar, the Holy Shrine, the moneylender's and the War Shrine (user, 2026-12-20)
   G.MIX_POOL = G.RELIC_POOL.concat(G.INVEST_POOL);
-  G.RELIC_SHOPS = { altar: G.MIX_POOL, healer: G.MIX_POOL, moneylender: G.MIX_POOL, shrine: G.MIX_POOL };
+  G.RELIC_SHOPS = { camp: G.MIX_POOL, altar: G.MIX_POOL, healer: G.MIX_POOL, moneylender: G.MIX_POOL, shrine: G.MIX_POOL };
 
   // Investments whose bonus grows with every stage carried, all read the same way:
   //   [mod: each soldier's or g: the company's, stat ('a+b': both), value now, gain per stage, up to, whom (cond),

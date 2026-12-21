@@ -30,12 +30,13 @@
 
   // ================================================================ the backpack (right sidebar)
   P.renderBag = function () {
-    const g = this.g, run = g.run, slots = g.syncSlots(), sim = g.sim;
+    const g = this.g, run = g.run, sim = g.sim, hold = this.bagHold || {};      // hold: how many of an item are still on their way here (lootFx)
+    const slots = g.syncSlots().map(id => id && (run.cons[id] || 0) - (hold[id] || 0) > 0 ? id : null);
     let sig = '';
     const st = slots.map(function (id) {
       if (!id) { sig += '-,'; return null; }
       const off = g.itemBlock(id), live = !!(sim.boons[id] > 0);
-      sig += id + (run.cons[id] || 0) + off + (live ? 'L' : '') + ',';
+      sig += id + ((run.cons[id] || 0) - (hold[id] || 0)) + off + (live ? 'L' : '') + ',';
       return { off: off, live: live };
     });
     if (sig === this.bagSig) return;
@@ -45,7 +46,7 @@
       if (!id) { h += '<div class="cell none" data-slot="' + i + '"></div>'; return; }
       const c = G.CONSUMABLES[id], s = st[i];
       h += '<div class="cell k-now' + (s.off ? ' off' : '') + (s.live ? ' live' : '') + '" data-slot="' + i + '" data-id="' + id + '" data-tk="cons:' + id + '">' +
-        (IA() ? IA().img(id, 64) : '<span>' + c.name + '</span>') + '<b>&times;' + (run.cons[id] || 0) + '</b></div>';
+        (IA() ? IA().img(id, 64) : '<span>' + c.name + '</span>') + '<b>&times;' + ((run.cons[id] || 0) - (hold[id] || 0)) + '</b></div>';
     });
     this.el.bag.innerHTML = h;
     this.el.bag.parentNode.style.setProperty('--rows', Math.ceil(slots.length / 2));
@@ -107,7 +108,76 @@
     });
     bag.addEventListener('pointercancel', drop);
   };
-  // something bought flies from where it was to where it now lives
+  // The road's item (user, 2026-12-21): it springs out of the enemy that carried it, spinning like a tossed coin, lands on
+  // the road and hops once, stands there a moment in a crown of light with its name under it, then winds up through a loop
+  // and streaks to its cell in the backpack with a tail of sparks. The cell shows it (and one more of it) only as it lands.
+  P.lootFx = function (o) {
+    const self = this, ia = IA(), hold = this.bagHold || (this.bagHold = {}), id = o.id, c = G.CONSUMABLES[id];
+    const b = this.el.cv && this.el.cv.getBoundingClientRect(), D = document;
+    let done = false;
+    const land = function () {
+      if (done || !self.bagHold || self.bagHold !== hold) return;
+      done = true;
+      if (hold[id] > 1) hold[id]--; else delete hold[id];
+      self.bagSig = null;
+      if (!self.g.run) return;
+      self.renderBag(); A.play('lootin', 0);
+      const el = self.el.bag.querySelector('.cell[data-id="' + id + '"]');
+      if (el) { el.classList.add('got'); setTimeout(function () { el.classList.remove('got'); }, 460); }
+    };
+    hold[id] = (hold[id] || 0) + 1;
+    if (this.auto || D.hidden || !D.body.animate || !ia || !b || !b.width || (root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches)) { land(); return; }
+    A.play('loot', 0);
+    this.bagSig = null; this.renderBag();
+    const cell = this.el.bag.querySelector('.cell[data-slot="' + this.g.syncSlots().indexOf(id) + '"]') || this.el.bag, t = cell.getBoundingClientRect();
+    const S = Math.round(Math.max(44, Math.min(76, b.width * 0.075))), k = S / 60, at = this.unitRect(o), col = (G.CONS_CATS[c.cat] || G.CONS_CATS.other).col;
+    // where it springs from, and where it comes down: always well inside the field, toward the middle of it
+    const x0 = Math.max(b.left + S, Math.min(b.right - S, at.left + at.width / 2)), y0 = Math.max(b.top + S * 1.5, Math.min(b.bottom - S * 1.6, at.top + at.height / 2));
+    const side = x0 < b.left + b.width / 2 ? 1 : -1, gx = side * 46 * k, gy = 20 * k;
+    const box = D.createElement('div');
+    box.className = 'lootshow'; box.style.cssText = 'left:' + (x0 - S / 2) + 'px;top:' + (y0 - S / 2) + 'px;width:' + S + 'px;height:' + S + 'px;--lc:' + col;
+    box.innerHTML = '<i class="lsh"></i><i class="lring"></i><i class="psr"></i><img alt="" src="' + ia.icon(id, S) + '"><b>' + c.name + '</b>';
+    D.body.appendChild(box);
+    const T = 2350, UP = 520 / T, HOP = 740 / T, GO = 1450 / T, e2 = t.left + t.width / 2 - x0, e3 = t.top + t.height / 2 - y0, s1 = Math.max(0.35, Math.min(1, t.width * 0.8 / S));
+    // its place at f (0 to 1) of the whole: [x, y, scale, turn]
+    const R0 = 44 * k, dir = e2 >= gx ? 1 : -1;
+    const pos = function (f) {
+      if (f < UP) { const q = f / UP; return [gx * 0.8 * q, gy * q - Math.sin(Math.PI * q) * 92 * k, 0.25 + 0.8 * Math.min(1, q * 2.2), q * 720]; }
+      if (f < HOP) { const q = (f - UP) / (HOP - UP); return [gx * (0.8 + 0.2 * q), gy - Math.sin(Math.PI * q) * 20 * k, 1.05, 720 + q * 360]; }
+      if (f < GO) { const q = (f - HOP) / (GO - HOP); return [gx, gy - 9 * k * Math.sin(Math.PI * 0.5 * q) - 2 * k * Math.sin(q * 9), 1.05 + 0.1 * Math.sin(Math.PI * q), 1080]; }
+      let q = (f - GO) / (1 - GO); q = q * q * (1.6 - 0.6 * q);      // slow to leave, fast to arrive
+      const a = Math.min(1, q / 0.34) * Math.PI * 2, L = q < 0.34 ? 1 : 0;      // the loop, then away in an arc
+      const lx = L ? Math.sin(a) * R0 * dir : 0, ly = L ? (Math.cos(a) - 1) * R0 : 0, m = L ? q / 0.34 * 0.06 : 0.06 + 0.94 * (q - 0.34) / 0.66;
+      return [gx + lx + (e2 - gx) * m, gy - 9 * k + ly + (e3 - gy + 9 * k) * m - Math.sin(Math.PI * Math.max(0, (m - 0.06) / 0.94)) * 60 * k, 1.05 + (s1 - 1.05) * m, 1080 + 360 * q];
+    };
+    const tf = function (p) { return 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px) scale(' + p[2].toFixed(3) + ')'; };
+    const im = box.querySelector('img'), N = 72, K = [], KT = [];
+    for (let i = 0; i <= N; i++) { const p = pos(i / N); K.push({ transform: tf(p) + ' perspective(400px) rotateY(' + p[3].toFixed(0) + 'deg)', offset: i / N }); KT.push(p); }
+    const an = im.animate(K, { duration: T, fill: 'both' });
+    im.animate([{ filter: 'brightness(3)' }, { filter: 'brightness(1)', offset: 0.14 }, { filter: 'brightness(1)', offset: GO }, { filter: 'brightness(1.5)' }], { duration: T, fill: 'both' });
+    const g0 = 'translate(' + gx + 'px,' + gy + 'px)', still = { duration: T, fill: 'both' };
+    box.querySelector('.psr').animate([{ opacity: 0, transform: g0 + ' scale(.3)' }, { opacity: 0, transform: g0 + ' scale(.3)', offset: UP }, { opacity: 1, transform: g0 + ' scale(1) rotate(20deg)', offset: HOP }, { opacity: 1, transform: g0 + ' scale(1) rotate(60deg)', offset: GO }, { opacity: 0, transform: g0 + ' scale(.5) rotate(75deg)', offset: GO + 0.08 }, { opacity: 0, transform: g0 }], still);
+    box.querySelector('.lring').animate([{ opacity: 0, transform: g0 + ' scale(.2)' }, { opacity: 0, transform: g0 + ' scale(.2)', offset: UP - 0.01 }, { opacity: 0.95, transform: g0 + ' scale(.5)', offset: UP }, { opacity: 0, transform: g0 + ' scale(1.9)', offset: UP + 0.17 }, { opacity: 0, transform: g0 }], still);
+    box.querySelector('.lsh').animate([{ opacity: 0, transform: g0 + ' scale(.3)' }, { opacity: 0.55, transform: g0 + ' scale(1)', offset: UP }, { opacity: 0.55, transform: g0 + ' scale(.9)', offset: GO }, { opacity: 0, transform: g0 + ' scale(.4)', offset: GO + 0.1 }, { opacity: 0, transform: g0 }], still);
+    box.querySelector('b').animate([{ opacity: 0, transform: g0 + ' translate(-50%,8px)' }, { opacity: 0, transform: g0 + ' translate(-50%,8px)', offset: UP }, { opacity: 1, transform: g0 + ' translate(-50%,0)', offset: HOP }, { opacity: 1, transform: g0 + ' translate(-50%,0)', offset: GO }, { opacity: 0, transform: g0 + ' translate(-50%,-6px)', offset: GO + 0.07 }, { opacity: 0, transform: g0 }], still);
+    const spark = function (x, y, dx, dy, r, wait, life) {
+      const s = D.createElement('i'); s.className = 'lootspark'; s.style.cssText = 'left:' + (x0 + x) + 'px;top:' + (y0 + y) + 'px;width:' + r + 'px;height:' + r + 'px;--lc:' + col;
+      D.body.appendChild(s);
+      s.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 0.95 }, { transform: 'translate(calc(-50% + ' + dx + 'px),calc(-50% + ' + dy + 'px)) scale(.1)', opacity: 0 }], { duration: life, delay: wait, fill: 'both', easing: 'ease-out' });
+      if (wait > 0) s.animate([{ visibility: 'hidden' }, { visibility: 'hidden' }], { duration: wait });
+      setTimeout(function () { s.remove(); }, wait + life + 60);
+    };
+    const rn = function (a) { return (Math.random() - 0.5) * a; };
+    for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; spark(0, 0, Math.cos(a) * 46 * k, Math.sin(a) * 34 * k, (5 + Math.random() * 4) * k, 0, 420); }      // out of the fallen
+    for (let i = 0; i < 34; i++) { const f = GO + (1 - GO) * (0.06 + 0.92 * i / 33), p = pos(f); spark(p[0] + rn(7), p[1] + rn(7), rn(26), 10 + rn(22), (4 + Math.random() * 7) * k * (0.5 + p[2] * 0.6), f * T, 460); }      // the tail
+    const fin = function () {
+      if (done) return;
+      box.remove(); land();
+      for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; spark(e2, e3, Math.cos(a) * 34 * k, Math.sin(a) * 34 * k, 6 * k, 0, 380); }
+    };
+    an.onfinish = fin; setTimeout(fin, T + 150);      // (and in time even where the page is not being drawn)
+  };
+  // something won or hired flies from where it was to where it now lives
   P.flyHire = function (from, src) {
     const ro = this.g.run.roster, u = ro[ro.length - 1];
     if (!u) return;
@@ -367,10 +437,10 @@
     this.mhandlers = { pay: function () { done(true); }, refuse: function () { done(false); } };
     return true;
   };
-  // what each kind of stop does, line by line on its sign's card (t text colour, p picture, s what the line says); then what it sells, and that it hires
+  // what each kind of stop does, line by line on its sign's card (t text colour, p picture, s what the line says). That most sell relics and vintages, and that all hire, goes unsaid
   const DOES = {
     healer: { t: '#ff9a94', s: 'Mends scars and afflictions', p: 'cross' },
-    shrine: { t: '#7fe0d8', s: 'Blessing for a sacrifice', p: 'star' },
+    shrine: { t: '#7fe0d8', s: 'Blessings', p: 'star' },
     altar: { t: '#c0a0f4', s: 'Pacts', p: 'drop' },
     moneylender: { t: '#9ce0a4', s: 'Invest or borrow', p: 'coin' },
   };
@@ -582,32 +652,15 @@
       items[key] = o;
       return '<button class="fb ' + cls + (self.stopSel === key ? ' on' : '') + (o.dim ? ' dim' : '') + '" data-a="pick" data-k="' + key + '"' + (o.u ? ' data-u="' + o.u + '"' : '') + '>' + inner + '</button>';
     };
-    const buyCons = function (i) { return function (el) {
-      const o = p.cons[i], r = el ? el.getBoundingClientRect() : null, src = ia ? ia.icon(o.id, 46) : '', cost = o.price;
-      if (!self.did(g.buyCons(p, i))) return;
-      self.bagSig = null; self.renderBag();
-      self.fly(r, self.el.bag.querySelector('.cell[data-id="' + o.id + '"]'), src);
-      self.payFx(r, cost);
-    }; };
     const buyRelic = function (i) { return function (el) {
       const o = p.relicShelf[i], id = o.id, cost = g.relicPrice(o), r = el ? el.getBoundingClientRect() : null, src = ia ? ia.relicIcon(id, 46) : '';
       if (self.did(g.buyRelic(p, i), 'relic')) { self.fly(r, self.fxEl('relic:' + id), src); self.payFx(r, cost); }
     }; };
 
-    let opts = '', okind = '', title = '', sub = '', cap = '', wares = '', acts = '', pills = '', heads = '', shopRe = '', relicW = '', relicRe = '';
+    let opts = '', okind = '', title = '', sub = '', cap = '', acts = '', pills = '', heads = '', relicW = '', relicRe = '';
     if (p) {
       const D = G.POI[p.type];
       title = D ? D.name : ''; sub = D ? D.desc : '';
-      // ---- things for sale
-      if (p.cons) p.cons.forEach(function (o, i) {
-        if (!(o.left > 0)) { wares += '<div class="fb ware sold"></div>'; return; }      // bought: its place stays, empty
-        const c = G.CONSUMABLES[o.id], have = run.cons[o.id] || 0, room = g.canCarry(o.id), can = run.gold >= o.price && room;
-        const full = room ? '' : have ? 'Carrying the most.' : 'Backpack full.';
-        wares += fb('c' + i, 'ware k-now', tile(ia ? ia.img(o.id, 46) : esc(c.name), price(o.price, can), o.left), {
-          pop: itemCard(c), bare: true, full: full,       // an item's card ends on its price alone (in red when it is too dear)
-          go: 'buy', cost: o.price, why: full || (run.gold < o.price ? 'Not enough gold.' : ''), act: buyCons(i), dim: !can,
-        });
-      });
       // ---- relics and vintages (kind 'invest'), mixed, at the altar, the Holy Shrine, the moneylender's and the War Shrine: one may be bought, and then the rest of the shelf is shut
       // (the shut ones still open their cards, which then end on nothing to do)
       const shut = !!p.relicShelf && g.relicBought(p);
@@ -622,10 +675,6 @@
       if (p.relicShelf && g.canRerollRelics(p)) {      // new relics and vintages for twice what new wares cost, until one is bought
         const rc = g.relicRerollCost(p);
         relicRe = '<button class="fb reroll shop' + (run.gold >= rc ? '' : ' dim') + '" data-a="rerollrelic" title="New relics and vintages"><em>' + G.icon('reroll') + '</em>' + price(rc, run.gold >= rc) + '</button>';
-      }
-      if (p.cons) {
-        const rc = g.shopRerollCost(p);
-        shopRe = '<button class="fb reroll shop' + (run.gold >= rc ? '' : ' dim') + '" data-a="rerollshop" title="New wares"><em>' + G.icon('reroll') + '</em>' + price(rc, run.gold >= rc) + '</button>';
       }
       // ---- what each kind of stop does
       if (p.type === 'healer') {
@@ -771,8 +820,6 @@
       }
       roads.forEach(function (r, i) {
         const D = G.POI[r.poi] || G.POI.event, dc = boss ? '#ff6a5a' : DCOL[r.danger];
-        const sells = !boss && r.known && !!G.SELLS[r.poi];
-        const shop = !boss && r.known ? G.RELIC_SHOPS[r.poi] : null, rel = !!shop && shop.some(id => !g.hasRelic(id));      // relics and vintages for sale
         // what the stop itself does is in its picture (the Holy Shrine's cross, the War Shrine's star...) and
         // on its card, line by line: nothing on the sign's corners (user, 2026-12-18)
         const dz = !boss && r.known ? DOES[r.poi] : null;
@@ -781,9 +828,7 @@
         const arrow = '<svg class="arw" viewBox="0 0 24 24" style="transform:rotate(' + turn + 'deg)"><path d="M12 2l8 9h-5v11H9V11H4z"/></svg>';
         signs += fb('road' + i, 'sign', (ia ? ia.poiImg(boss ? 'boss' : r.known ? r.poi : 'unknown', 50) : '') + '<span class="dgr">' + arrow + '<span class="dg" style="--dc:' + dc + '">' + pips + '</span></span>', {
           pop: boss ? '<h4>' + r.bossName + '</h4><div class="k" style="color:' + dc + '">Lord of this land</div>' :
-            '<h4>' + G.DANGER_NAME[r.danger] + '</h4><div class="k" style="color:' + dc + '" title="' + FOES[r.danger] + '"><span class="foes">' + '<i></i>'.repeat(r.danger + 1) + '</span></div><p>' + G.icon('arrow', 'ii') + '<b>' + (r.known ? D.name : 'Unknown') + '</b></p>' + (dz && dz.s ? '<div class="s doesl" style="color:' + dz.t + '">' + G.icon(dz.p, 'ii') + dz.s + '</div>' : '')
-              + (sells ? '<div class="s selll">' + G.icon('flask', 'ii') + 'Sells items</div>' : '')
-              + (rel ? '<div class="s doesl" style="color:' + KCOL.boon + '">' + G.icon('gem', 'ii') + 'Sells relics and vintages</div>' : ''),
+            '<h4>' + G.DANGER_NAME[r.danger] + '</h4><div class="k" style="color:' + dc + '" title="' + FOES[r.danger] + '"><span class="foes">' + '<i></i>'.repeat(r.danger + 1) + '</span></div><p>' + G.icon('arrow', 'ii') + '<b>' + (r.known ? D.name : 'Unknown') + '</b></p>' + (dz && dz.s ? '<div class="s doesl" style="color:' + dz.t + '">' + G.icon(dz.p, 'ii') + dz.s + '</div>' : ''),
           go: boss ? 'face them' : 'march', act: function () { self.takeRoad(i); },
         });
       });
@@ -794,7 +839,7 @@
 
     // who can be hired down the left side, what is for sale down the right, the roads and any choice at the top
     let h = muster ? '<div class="scol left">' + muster + '</div>' : '';
-    if (wares || acts || relicW) h += '<div class="scol right">' + (wares ? '<div class="swares">' + wares + '</div>' + shopRe : '') + (relicW ? '<div class="swares relic">' + relicW + '</div>' + relicRe : '') + (acts ? '<div class="sacts">' + acts + '</div>' : '') + '</div>';
+    if (acts || relicW) h += '<div class="scol right">' + (relicW ? '<div class="swares relic">' + relicW + '</div>' + relicRe : '') + (acts ? '<div class="sacts">' + acts + '</div>' : '') + '</div>';
     const here = p && p.type === 'reward' && g.leg ? G.POI[g.leg.isBoss ? 'sanctuary' : g.leg.road && g.leg.road.poi] : null;      // a prize waiting on arrival: the place is still named
     if (this.stopAnnounce && title) { this.stopAnnounce = false; const lb = document.getElementById('stoplabel'); lb.textContent = (here ? here.name : title).replace(/&amp;/g, '&').replace(/&#39;/g, "'"); lb.classList.remove('show'); void lb.offsetWidth; lb.classList.add('show'); }
     if (signs || chest) h += '<div class="sroads' + (chest ? ' chestrow' : '') + '">' + (signs || chest) + '</div>';
@@ -830,7 +875,6 @@
       },
       // a fresh look, paid for: the coins go into the button
       reroll: function (i, el) { const r = el ? el.getBoundingClientRect() : null, c = m ? g.rerollCost(m) : 0; if (self.did(g.reroll(m), 'ui_reroll')) { self.payFx(r, c); self.stopSel = null; self.stopView(); const q = self.el.overlay.querySelectorAll('.ware.unit'); for (let i = 0; i < q.length; i++) q[i].classList.add('in'); } },
-      rerollshop: function (i, el) { const r = el ? el.getBoundingClientRect() : null, c = p && p.cons ? g.shopRerollCost(p) : 0; if (self.did(g.rerollShop(p), 'ui_reroll')) { self.payFx(r, c); self.stopSel = null; self.stopView(); const q = self.el.overlay.querySelectorAll('.swares:not(.relic):not(.hire) .ware'); for (let i = 0; i < q.length; i++) q[i].classList.add('in'); } },      // only the new wares come in: not the relics, recruits or summons tokens, which stay as they were
       rerollrelic: function (i, el) { const r = el ? el.getBoundingClientRect() : null, c = p && p.relicShelf ? g.relicRerollCost(p) : 0; if (self.did(g.rerollRelics(p), 'ui_reroll')) { self.payFx(r, c); self.stopSel = null; self.stopView(); const q = self.el.overlay.querySelectorAll('.swares.relic .ware'); for (let i = 0; i < q.length; i++) q[i].classList.add('in'); } },      // only the new relics (or wagers) come in
       go: function () { self.stopSel = null; self.leave(); },
     };
@@ -856,10 +900,8 @@
       if (!d) return;
       if (d.ghost) d.ghost.remove();
       if (d.unit) { R.ui.form = !!self.form && self.movable(self.sel); R.ui.hover = null; R.ui.buyWide = false; }
-      const c = bag.querySelector('.cell.dropt'); if (c) c.classList.remove('dropt');
       d = null;
     };
-    const cellAt = function (e) { const t = document.elementFromPoint(e.clientX, e.clientY); return t && t.closest ? t.closest('#bag .cell[data-slot]') : null; };
     const postAt = function (e) {
       const rc = self.cvBox();
       if (e.clientX < rc.left || e.clientX > rc.right || e.clientY < rc.top || e.clientY > rc.bottom) return null;
@@ -871,7 +913,7 @@
       const b = e.target.closest ? e.target.closest('.fb.ware[data-k]') : null;
       if (!b || e.button > 0 || self.g.state !== 'poi' || self.form) return;
       const k = b.dataset.k, kind = k.charAt(0);
-      if ((kind !== 'c' && kind !== 'u') || isNaN(+k.slice(1))) return;
+      if (kind !== 'u' || isNaN(+k.slice(1))) return;
       const im0 = b.querySelector('img');
       d = { k: k, i: +k.slice(1), unit: kind === 'u', x: e.clientX, y: e.clientY, moved: false, ghost: null, el: b, rc: b.getBoundingClientRect(), src: im0 ? im0.src : '' };
     });
@@ -886,33 +928,23 @@
       }
       if (d.ghost) { d.ghost.style.left = e.clientX + 'px'; d.ghost.style.top = e.clientY + 'px'; }
       if (d.unit) R.ui.hover = postAt(e);
-      else { const c = cellAt(e), was = bag.querySelector('.cell.dropt'); if (was && was !== c) was.classList.remove('dropt'); if (c) c.classList.add('dropt'); }
     });
     const up = function (e) {
       if (!d) return;
       const was = d, g = self.g, it = self.stopItems && self.stopItems[was.k];
-      const cell = !was.unit && was.moved ? cellAt(e) : null, post = was.unit && was.moved ? postAt(e) : null;
+      const post = was.moved ? postAt(e) : null;
       clear();
       if (!was.moved) return;                                      // a click: the button's own handler has it
       // the click that follows a drag let go over the same button must not also open its card
       const eat = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
       document.addEventListener('click', eat, true); setTimeout(function () { document.removeEventListener('click', eat, true); }, 0);
-      if (!it || g.state !== 'poi' || (!cell && !post)) return;    // let go anywhere else: nothing is bought
+      if (!it || g.state !== 'poi' || !post) return;    // let go anywhere else: nothing is bought
       if (it.why) { self.toast(it.why, 'bad'); A.play('deny', 0); return; }
       if (was.unit) {
         const m = g.fight ? null : g.muster, n = g.run.roster.length, o = m && m.offers[was.i];
         if (!m || !self.did(g.buyUnit(m, was.i), 'ui_recruit')) return;
         const u = g.run.roster[g.run.roster.length - 1];
         if (u && g.run.roster.length > n) { g.setSlot(u, post.c, post.r); g.enterLeft(u); A.play('ui_drop', 0); g.save(); self.flyHire(was.rc, was.src); self.payFx(was.rc, o ? o.price : 0); }
-      } else {
-        const p = g.panels[0], o = p && p.cons && p.cons[was.i];
-        if (!o) return;
-        const had = (g.run.cons[o.id] || 0) > 0;
-        if (!self.did(g.buyCons(p, was.i))) return;
-        if (!had) { const s = g.syncSlots(), from = s.indexOf(o.id), to = +cell.dataset.slot; if (from >= 0 && from !== to && g.moveSlot(from, to)) g.save(); }
-        self.bagSig = null; self.renderBag();
-        self.fly(was.rc, bag.querySelector('.cell[data-id="' + o.id + '"]'), was.src);
-        self.payFx(was.rc, o.price);
       }
       self.stopSel = null;
       if (g.state === 'poi') self.stopView();

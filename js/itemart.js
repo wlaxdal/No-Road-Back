@@ -218,18 +218,6 @@
       path(function () { c.moveTo(32, 20); c.lineTo(42, 23); c.quadraticCurveTo(42, 38, 32, 44); c.quadraticCurveTo(22, 38, 22, 23); c.closePath(); }, grad(22, 20, 42, 44, '#8cc8ff', '#2f6fc8'), '#173a70', 2);
       line([32, 23.5, 32, 40], '#e8f5ff', 1.8); line([25.5, 29, 38.5, 29], '#e8f5ff', 1.8);
     },
-    bloodwine: function () {
-      path(function () { c.moveTo(19, 60); c.lineTo(19, 30); c.quadraticCurveTo(19, 23, 23, 20); c.lineTo(23, 8); c.lineTo(31, 8); c.lineTo(31, 20); c.quadraticCurveTo(35, 23, 35, 30); c.lineTo(35, 60); c.closePath(); }, grad(19, 0, 35, 0, '#3c5a34', '#17281a'), INK, 2.2);
-      rr(22, 5, 10, 5, 1.5, '#8a1a26', INK, 1.8);
-      rr(19, 35, 16, 13, 1, '#eadcb4', INK, 1.5);
-      path(function () { c.moveTo(27, 37); c.quadraticCurveTo(32, 43, 27, 46); c.quadraticCurveTo(22, 43, 27, 37); }, '#b3202e', null);
-      line([21.5, 26, 21.5, 33], 'rgba(255,255,255,0.4)', 1.5);
-      // the cup
-      path(function () { c.moveTo(39, 30); c.lineTo(57, 30); c.quadraticCurveTo(57, 43, 48, 44); c.quadraticCurveTo(39, 43, 39, 30); }, grad(39, 0, 57, 0, '#f0cc6a', '#a87820'), INK, 2);
-      oval(48, 30, 9, 2.6, '#8a1422', INK, 1.6);
-      rr(46.5, 44, 3, 9, 1, '#c99a34', INK, 1.6); oval(48, 55, 6.5, 2.4, '#c99a34', INK, 1.8);
-      path(function () { c.moveTo(42, 36); c.quadraticCurveTo(44, 40, 42.5, 41); }, null, 'rgba(255,255,255,0.6)', 1.4);
-    },
     berserk: function () {
       rr(15, 24, 27, 32, 4, grad(15, 0, 42, 0, '#a8703c', '#5e3a1c'), INK, 2.2);
       path(function () { c.moveTo(42, 30); c.quadraticCurveTo(55, 30, 55, 40); c.quadraticCurveTo(55, 50, 42, 50); }, null, INK, 6.5);
@@ -262,27 +250,6 @@
       oval(48, 24, 5.6, 4.8, '#f1e6c8', INK, 1.5);
       circ(40.5, 18.5, 2.4, '#f1e6c8', INK, 1.3); circ(45.5, 14, 2.5, '#f1e6c8', INK, 1.3); circ(51.5, 14, 2.5, '#f1e6c8', INK, 1.3); circ(56, 18.5, 2.4, '#f1e6c8', INK, 1.3);
     },
-    fireflask: function () {
-      glow(32, 14, 18, 'rgba(255,150,40,0.6)');
-      path(function () { c.moveTo(27, 22); c.lineTo(27, 30); c.lineTo(13, 52); c.quadraticCurveTo(11, 57, 17, 57); c.lineTo(47, 57); c.quadraticCurveTo(53, 57, 51, 52); c.lineTo(37, 30); c.lineTo(37, 22); c.closePath(); }, 'rgba(200,225,235,0.3)', INK, 2.2);
-      path(function () { c.moveTo(22.5, 39); c.lineTo(14.5, 52); c.quadraticCurveTo(13, 55.5, 17, 55.5); c.lineTo(47, 55.5); c.quadraticCurveTo(51, 55.5, 49.5, 52); c.lineTo(41.5, 39); c.closePath(); }, grad(0, 39, 0, 56, '#ffb13a', '#d8401c'), null);
-      circ(27, 48, 1.8, 'rgba(255,240,180,0.8)', null); circ(36, 51, 1.3, 'rgba(255,240,180,0.8)', null); circ(33, 44, 1, 'rgba(255,240,180,0.8)', null);
-      line([20, 46, 17.5, 51], 'rgba(255,255,255,0.7)', 1.8);
-      rr(25, 19, 14, 4, 1.2, '#cfe2ea', INK, 1.6);
-      poly([29, 20, 28, 13, 36, 13, 35, 20], '#e9dcc0', INK, 1.6);
-      flame(32, 9, 0.85, '#ff7a2a', '#ffe08a');
-    },
-    frostbomb: function () {
-      glow(30, 38, 28, 'rgba(120,200,255,0.4)');
-      circ(30, 39, 18, grad(14, 22, 46, 58, '#d5f3ff', '#4a9ad8'), INK, 2.4);
-      path(function () { c.arc(30, 39, 13.5, Math.PI * 1.05, Math.PI * 1.4); }, null, 'rgba(255,255,255,0.85)', 2.2);
-      c.save(); c.translate(31, 40);
-      for (let i = 0; i < 6; i++) { c.rotate(TAU / 6); line([0, 0, 0, -10], '#ffffff', 2); line([-3, -7.5, 0, -5, 3, -7.5], '#ffffff', 1.5); }
-      c.restore();
-      rr(25.5, 17, 9, 6, 1.5, '#8fb4cc', INK, 1.8);
-      fuse(30, 17, 42, 10, true);
-      poly([48, 44, 55, 40, 52, 49], '#e8f8ff', '#5a9ac8', 1.2); poly([8, 28, 13, 24, 13, 31], '#e8f8ff', '#5a9ac8', 1.2); poly([47, 56, 53, 55, 50, 60], '#e8f8ff', '#5a9ac8', 1.2);
-    },
     thunder: function () {
       glow(32, 33, 28, 'rgba(255,225,90,0.4)');
       poly([18, 12, 44, 9, 52, 22, 50, 50, 38, 57, 17, 54, 11, 36], grad(12, 10, 52, 56, '#8d93a0', '#4a4e5a'), INK, 2.4);
@@ -308,16 +275,6 @@
       oval(18, 35, 8.6, 19, '#efe6d2', INK, 2.2);
       oval(18, 35, 5.4, 13, null, '#c4b698', 1.3); oval(18, 35, 2.4, 6.5, '#b3a688', '#8f8368', 1.2);
       rr(34.5, 23, 5, 16, 1, '#d8343c', '#7a1420', 1.2); rr(29, 28.5, 16, 5, 1, '#d8343c', '#7a1420', 1.2);
-    },
-    kit: function () {
-      path(function () { c.moveTo(23, 22); c.quadraticCurveTo(23, 10, 32, 10); c.quadraticCurveTo(41, 10, 41, 22); }, null, INK, 6);
-      path(function () { c.moveTo(23, 22); c.quadraticCurveTo(23, 10, 32, 10); c.quadraticCurveTo(41, 10, 41, 22); }, null, '#7a4a28', 2.6);
-      rr(9, 21, 46, 34, 5, grad(9, 21, 55, 55, '#a8683a', '#6a3c1e'), INK, 2.4);
-      line([9.5, 32, 54.5, 32], '#4a2a14', 1.6);
-      rr(12, 23.5, 5, 4, 1, '#d9b04a', INK, 1.2); rr(47, 23.5, 5, 4, 1, '#d9b04a', INK, 1.2);
-      circ(32, 41, 10.5, '#f6f0e2', INK, 2);
-      rr(29.4, 34, 5.2, 14, 1, '#d8343c', null); rr(25, 38.4, 14, 5.2, 1, '#d8343c', null);
-      rr(28.5, 29.5, 7, 5, 1, '#d9b04a', INK, 1.4);
     },
     contract: function () {
       paper([14, 8, 46, 8, 50, 12, 50, 54, 14, 54]);
@@ -1236,50 +1193,7 @@
     for (let i = 0; i < n; i += 2) path(function () { c.moveTo(top(i), y0); c.lineTo(top(i + 1), y0); c.lineTo(bot(i + 1), y1); hem(i); c.closePath(); }, a, null);
     path(all, null, INK, 2.2);
   }
-  // a rolled bandage lying on the stall's counter, one end towards us: pale linen, the turns of the cloth on its end
-  function bandRoll(x, y, r, L) {
-    rr(x, y - r, L, 2 * r, r * 0.6, grad(0, y - r, 0, y + r, '#ece4d0', '#b9ac8e'), INK, 1.3);
-    oval(x, y, r * 0.5, r, '#f3ecdc', INK, 1.3);
-    oval(x, y, r * 0.3, r * 0.6, null, '#ada07f', 0.8);
-    oval(x, y, r * 0.12, r * 0.24, '#9d9073', null);
-  }
-  // a war horn lying on the stall's counter: an ivory crescent from a gold mouthpiece (left), flaring into its bell
-  // (right), a brass ring about its middle
-  function stallHorn() {
-    const T = [36.6, 29.6], C = [41.2, 45.5], B = [48.6, 29.4], N = 24;
-    const at = function (t) { const u = 1 - t; return [u * u * T[0] + 2 * u * t * C[0] + t * t * B[0], u * u * T[1] + 2 * u * t * C[1] + t * t * B[1]]; };
-    const nrm = function (t) { const dx = 2 * (1 - t) * (C[0] - T[0]) + 2 * t * (B[0] - C[0]), dy = 2 * (1 - t) * (C[1] - T[1]) + 2 * t * (B[1] - C[1]), l = Math.hypot(dx, dy); return [-dy / l, dx / l]; };
-    const w = function (t) { return 0.65 + 1.25 * t + 2.3 * Math.pow(t, 5); };      // half its girth: slim most of the way, then the bell flares
-    const lo = [], hi = [];
-    for (let i = 0; i <= N; i++) { const t = i / N, p = at(t), n = nrm(t), k = w(t); lo.push(p[0] + n[0] * k, p[1] + n[1] * k); hi.push(p[0] - n[0] * k, p[1] - n[1] * k); }
-    const body = function () { c.moveTo(lo[0], lo[1]); for (let i = 2; i < lo.length; i += 2) c.lineTo(lo[i], lo[i + 1]); for (let i = hi.length - 2; i >= 0; i -= 2) c.lineTo(hi[i], hi[i + 1]); c.closePath(); };
-    path(body, grad(36, 28, 50, 41, '#f6ecd0', '#a8895c'), null);
-    path(function () { for (let i = 5; i <= 18; i++) { const t = i / N, p = at(t), n = nrm(t), k = w(t) * 0.42; if (i === 5) c.moveTo(p[0] - n[0] * k, p[1] - n[1] * k); else c.lineTo(p[0] - n[0] * k, p[1] - n[1] * k); } }, null, 'rgba(255,255,255,0.5)', 0.7);
-    c.save(); c.beginPath(); body(); c.clip();      // the ring, held within the horn
-    { const p = at(0.62), n = nrm(0.62), k = w(0.62) + 1, b = [p[0] - n[0] * k, p[1] - n[1] * k, p[0] + n[0] * k, p[1] + n[1] * k]; line(b, INK, 2.9); line(b, '#e0a83a', 1.5); }
-    c.restore();
-    path(body, null, INK, 1.3);
-    circ(T[0], T[1], 1.15, '#e0a83a', INK, 1);
-    const n1 = nrm(1), ang = Math.atan2(n1[1], n1[0]);
-    oval(B[0], B[1], w(1) + 0.35, 1.5, '#e0a83a', INK, 1.2, ang);
-    oval(B[0], B[1], w(1) - 0.75, 0.72, '#1c130d', null, 0, ang);
-  }
   const SART = {
-    merchant: function () {                           // a market stall: a red and cream awning over a counter of wares
-      rr(10, 17, 44, 25, 1, '#2a1a12', INK, 1.6);
-      both2(function (s) { const x = s > 0 ? 7 : 52; rr(x, 15, 5, 43, 1.2, grad(x, 0, x + 5, 0, '#c08a50', '#6a4022'), INK, 1.8); });
-      bandRoll(15.5, 37, 3.9, 8.6); bandRoll(17.6, 30.6, 3.2, 6.8);      // what it sells: bandages, a draught, a war horn
-      { const x = 20.6, y = 37.3, h = 2.3, t = 0.85; poly([x - t, y - h, x + t, y - h, x + t, y - t, x + h, y - t, x + h, y + t, x + t, y + t, x + t, y + h, x - t, y + h, x - t, y + t, x - h, y + t, x - h, y - t, x - t, y - t], '#d8302a', '#6a1410', 0.6); }      // the lower roll bears a medic's cross
-      bottle(32, 26.5, 35.4, 5.6, 2.1, '#4aa8e8', 0.68); cork(32, 23.6, 4.2, 3.4);
-      stallHorn();
-      rr(4, 40.5, 56, 5, 1.5, grad(0, 40, 0, 46, '#e8b474', '#9a6430'), INK, 2);
-      rr(7, 45.5, 50, 11.5, 1, grad(0, 45, 0, 57, '#94603a', '#5a361a'), INK, 2);
-      [19.5, 32, 44.5].forEach(function (x) { line([x, 46.5, x, 56], '#3a2210', 1.2); line([x + 0.9, 46.8, x + 0.9, 55.8], 'rgba(255,220,170,0.2)', 0.6); });
-      line([6, 41.6, 58, 41.6], 'rgba(255,250,235,0.5)', 0.7); [[12, 50], [26, 52.4], [38, 49.4], [50, 52]].forEach(function (q) { line([q[0], q[1], q[0] + 4, q[1] + 0.3], 'rgba(40,22,10,0.5)', 0.6); });
-      path(function () { c.moveTo(20.6, 40); c.lineTo(23.4, 40); c.quadraticCurveTo(24.4, 44.5, 23, 49.6); c.lineTo(20.4, 49.2); c.quadraticCurveTo(21.6, 44.6, 20.6, 40); c.closePath(); }, grad(20, 40, 24, 50, '#efe7d4', '#c3b698'), INK, 1.1);      // a bandage's loose end, over the counter's edge
-      awning(13, 51, 3, 61, 7, 19, 7, grad(0, 6, 0, 24, '#f2604c', '#a8241c'), grad(0, 6, 0, 24, '#fcf3dc', '#d4c096'), 3.6);
-      rr(11, 4.5, 42, 4, 1.5, grad(0, 4, 0, 8.5, '#c08a50', '#6a4022'), INK, 1.8);
-    },
     apothecary: function () { ART.sip(); },
     healer: function () {                             // the Holy Shrine: pale stone under a blue dome bearing its cross, the Sisters' Lamp burning in its niche
       glow(32, 32, 30, 'rgba(255,244,200,0.4)');
@@ -1296,6 +1210,14 @@
       path(function () { c.arc(32, 22, 15.4, Math.PI * 1.12, Math.PI * 1.42); }, null, 'rgba(255,255,255,0.5)', 1.3);      // the dome takes the light
       [[17, 35.4, 25, 35.4], [39, 35.4, 47, 35.4], [17, 41.6, 25, 41.6], [39, 41.6, 47, 41.6], [21, 29.6, 21, 35.4], [43, 35.4, 43, 41.6], [20, 41.6, 20, 47], [44, 29.6, 44, 35.4]].forEach(function (L) { line(L, 'rgba(110,100,80,0.55)', 0.7); });
       line([13.4, 48.2, 50.6, 48.2], 'rgba(255,250,235,0.5)', 0.7); line([8.4, 54.2, 55.6, 54.2], 'rgba(255,250,235,0.5)', 0.7); [22, 32, 42].forEach(function (x) { line([x, 49, x, 53], 'rgba(110,100,80,0.5)', 0.7); }); [16, 27, 37, 48].forEach(function (x) { line([x, 55, x, 58.4], 'rgba(110,100,80,0.5)', 0.7); });
+    },
+    camp: function () {
+      [[9, 57.4, 4.2], [18.4, 59.6, 3.8], [45.6, 59.6, 3.8], [55, 57.4, 4.2], [32, 60.4, 3.6]].forEach(function (s) { oval(s[0], s[1], s[2], s[2] * 0.7, grad(s[0] - s[2], s[1] - s[2], s[0] + s[2], s[1] + s[2], '#a8a49c', '#4a4640'), INK, 1.3); oval(s[0] - s[2] * 0.3, s[1] - s[2] * 0.26, s[2] * 0.36, s[2] * 0.16, 'rgba(255,255,255,0.4)', null); });
+      line([12, 54, 50, 44], INK, 8); line([12, 54, 50, 44], '#7a4a28', 5); line([13, 52.6, 49, 43.2], 'rgba(255,214,150,0.4)', 0.9); line([52, 54, 14, 44], INK, 8); line([52, 54, 14, 44], '#8a5a30', 5); line([51, 52.6, 15, 43.2], 'rgba(255,214,150,0.4)', 0.9);
+      [[12, 54], [52, 54]].forEach(function (e) { circ(e[0], e[1], 2.9, '#d0a068', INK, 1.1); circ(e[0], e[1], 1.5, null, '#8a5a30', 0.7); circ(e[0], e[1], 0.5, '#6a4020', null); });
+      flame(32, 43.25, 2.6, '#ff7a2a', '#ffe08a', 3.06);
+      c.save(); c.globalAlpha = 0.9; flame(32.5, 47.6, 1.05, 'rgba(255,246,200,0.95)', '#ffffff', 1.5); c.restore();      // its white heart
+      [[17, 22, 1.1], [47, 17, 1], [44, 30, 0.8], [20, 33, 0.8], [50, 26, 0.6], [14, 13, 0.7]].forEach(function (e) { c.save(); c.globalAlpha = 0.6; glow(e[0], e[1], e[2] * 3.6, 'rgba(255,180,60,0.9)'); c.restore(); circ(e[0], e[1], e[2], '#fff0a0', null); });      // taller than it is wide, its foot where it was: its tip level with the tops of the other stops' pictures
     },
     shrine: function () {                             // a red roadside shrine: stone steps, two pillars, a peaked roof, and its star alight within
       rr(6, 52, 52, 7, 1.5, grad(6, 52, 6, 59, '#9aa0aa', '#565c66'), INK, 2); rr(12, 46, 40, 7, 1.5, grad(12, 46, 12, 53, '#b3bac5', '#6a707c'), INK, 2);
@@ -1343,6 +1265,8 @@
     if (typeof document === 'undefined') return '';
     const cv = document.createElement('canvas'), q = 2; cv.width = cv.height = px * q;
     c = cv.getContext('2d'); c.scale(px * q / 64, px * q / 64); c.lineJoin = 'round'; c.lineCap = 'round';
+    // the fire's light is laid under the picture, not painted into it: lit and shadowed with the rest it stood as a dark box
+    if (type === 'camp') { const gr = c.createRadialGradient(32, 40, 2, 32, 40, 23); gr.addColorStop(0, 'rgba(255,160,60,0.42)'); gr.addColorStop(0.5, 'rgba(255,150,50,0.16)'); gr.addColorStop(1, 'rgba(255,150,50,0)'); c.fillStyle = gr; c.fillRect(8, 16, 48, 48); }
     try { setDown(px * q, SART[type] || SART.unknown); } finally { c = null; }
     return (scache[key] = cv.toDataURL());
   }

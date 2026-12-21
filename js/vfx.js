@@ -219,10 +219,6 @@
         wave('#bfe4ff', 200);
         for (const u of S) { add({ k: 'shock', x: u.x, y: u.y, r0: u.r + 30, r1: u.r + 6, life: 0.4, delay: dl(u), c: '#bfe4ff', w: 3, fill: 0.14 }); add({ k: 'flash', x: u.x, y: u.y, r: u.r + 6, life: 0.4, delay: dl(u) + 0.25, c: '#dff2ff', grow: 0.2 }); sparkles(u, 2, '#dff2ff'); }
         break;
-      case 'bloodwine':
-        wave('#ff6a7a', 200);
-        for (const u of S) { add({ k: 'flash', x: u.x, y: u.y, r: u.r * 1.5, life: 0.35, delay: dl(u), c: '#c8203a', grow: 0.4 }); for (let i = 0; i < 4; i++) { const a = rnd() * TAU; add({ k: 'debris', x: u.x, y: u.y, vx: Math.cos(a) * 30, vy: Math.sin(a) * 30, h: 4, vh: 90 + rnd() * 60, life: 0.6, delay: dl(u), c: '#d8283e', s: 1.8, drop: 1 }); } }
-        break;
       case 'berserk':
         wave('#ff5030'); R.shake = Math.max(R.shake, 5);
         for (const u of S) { add({ k: 'rays', x: u.x, y: u.y, r: u.r + 18, n: 7, life: 0.4, delay: dl(u), c: '#ff5030', spin: 2 }); for (let i = 0; i < 3; i++) add({ k: 'flame', x: u.x + (rnd() - 0.5) * u.r, y: u.y, vx: (rnd() - 0.5) * 40, vy: -70 - rnd() * 50, life: 0.4 + rnd() * 0.2, delay: dl(u), r: 5 + rnd() * 3 }); }
@@ -237,14 +233,6 @@
       case 'hounds':
         horn(x, y, '#cfa070');
         for (let i = 0; i < 4; i++) { const hx = x + (i - 1.5) * 36, hy = y - 74 - (i % 2) * 16; burst(5, hx, hy, 20, 60, function (vx, vy) { add({ k: 'smoke', x: hx, y: hy, vx, vy: vy * 0.6, life: 0.5 + rnd() * 0.3, delay: 0.1 + i * 0.06, r: 6 + rnd() * 5, c: '190,170,140', a: 0.5 }); }); }
-        break;
-      case 'fireflask':
-        wave('#ff8a30', 200);
-        for (const u of S) { add({ k: 'flash', x: u.x, y: u.y, r: u.r * 1.6, life: 0.4, delay: dl(u), c: '#ff8a30', grow: 0.5 }); sparkles(u, 4, '#ffc070', 1); }
-        break;
-      case 'frostbomb':
-        wave('#a8e4ff', 200);
-        for (const u of S) { add({ k: 'shock', x: u.x, y: u.y, r0: u.r + 24, r1: u.r + 4, life: 0.45, delay: dl(u), c: '#a8e4ff', w: 3, fill: 0.14 }); sparkles(u, 4, '#e4f6ff', 1); }
         break;
       case 'thunder': {
         const n = Math.min(F.length, 14), top = R.camY - 30;
@@ -262,7 +250,7 @@
         break;
       }
       // ---- camp supplies
-      case 'bandage': case 'kit': if (!e.one) wave('#f4f0e4', 150); for (const u of S) {
+      case 'bandage': if (!e.one) wave('#f4f0e4', 150); for (const u of S) {
         if (e.one && u.id !== e.one) continue; sparkles(u, 3, '#ffffff', 1); add({ k: 'hexfx', x: u.x, y: u.y, r0: u.r + 16, r1: u.r + 3, life: 0.4, delay: dl(u), c: '#f4f0e4', sides: 4 }); } break;
       case 'contract': wave('#ffd75a', 150); for (let i = 0; i < 10; i++) add({ k: 'debris', x, y, vx: (rnd() - 0.5) * 160, vy: (rnd() - 0.5) * 120, h: 6, vh: 140 + rnd() * 100, life: 0.9, c: '#ffd75a', s: 2.6 }); break;
       case 'bounty': wave('#ff5a4a', 200); add({ k: 'rays', x, y: y - 200, r: 90, n: 8, life: 0.9, c: '#ff5a4a', spin: 1 }); add({ k: 'shock', x, y: y - 200, r0: 90, r1: 10, life: 0.8, c: '#ff5a4a', w: 4 }); break;
@@ -271,7 +259,7 @@
   }
 
   // what a lasting item does to a soldier, for as long as it lasts: something on the ground beneath them, something on them
-  const AURA = { warhorn: '255,176,64', ironbark: '140,230,150', quickoil: '255,240,140', bloodwine: '230,60,80', berserk: '255,80,48', aegis: '191,228,255', fireflask: '255,138,48', frostbomb: '168,228,255', banner: '168,240,160' };
+  const AURA = { warhorn: '255,176,64', ironbark: '140,230,150', quickoil: '255,240,140', berserk: '255,80,48', aegis: '191,228,255', banner: '168,240,160' };
   function aura(ctx, u, sim, R, over) {
     const b = sim.boons, t = R.time, r = u.r, x = u.x, y = u.y;
     if (u.team === 0 && b) {
@@ -291,10 +279,7 @@
           ctx.fillStyle = 'rgba(' + c + ',' + a.toFixed(3) + ')'; ctx.strokeStyle = ctx.fillStyle;
           if (id === 'warhorn') { const o = (t * 1.6 + u.id * 0.3) % 1; ctx.globalAlpha = 1 - o; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 4, y - r - 3 - o * 9); ctx.lineTo(x, y - r - 7 - o * 9); ctx.lineTo(x + 4, y - r - 3 - o * 9); ctx.stroke(); ctx.globalAlpha = 1; spr(ctx, x, y - r - 6 - o * 9, 9, c, a * (1 - o) * 0.6, 0); }
           else if (id === 'ironbark') { const o = (t * 1.2 + u.id * 0.3) % 1; ctx.globalAlpha = 1 - o; ctx.fillRect(x + r * 0.6 - 1, y - r - 2 - o * 10 - 3, 2, 8); ctx.fillRect(x + r * 0.6 - 4, y - r - 2 - o * 10, 8, 2); ctx.globalAlpha = 1; spr(ctx, x + r * 0.6, y - r - 1 - o * 10, 10, c, a * (1 - o) * 0.6, 0); }
-          else if (id === 'fireflask') { for (let j = -1; j <= 1; j += 2) { const fl = 4 + Math.sin(t * 15 + u.id + j) * 2; ctx.beginPath(); ctx.moveTo(x + j * r * 0.7 - 2, y - r * 0.2); ctx.lineTo(x + j * r * 0.7, y - r * 0.2 - fl * 1.6); ctx.lineTo(x + j * r * 0.7 + 2, y - r * 0.2); ctx.fill(); spr(ctx, x + j * r * 0.7, y - r * 0.2 - fl * 0.5, 2.4 + fl * 0.5, '#ffe070', a * 0.8, 1); } }
-          else if (id === 'frostbomb') { const q = t * 1.6 + u.id; ctx.lineWidth = 1.4; ctx.beginPath(); for (let j = 0; j < 3; j++) { const w = q + j * Math.PI / 3, px = x - r * 0.7, py = y - r * 0.7; ctx.moveTo(px - Math.cos(w) * 4, py - Math.sin(w) * 4); ctx.lineTo(px + Math.cos(w) * 4, py + Math.sin(w) * 4); } ctx.stroke(); spr(ctx, x - r * 0.7, y - r * 0.7, 8, c, a * 0.8, 1); }
           else if (id === 'berserk') { for (let j = -1; j <= 1; j += 2) { const fl = 5 + Math.sin(t * 17 + u.id + j) * 2.4; ctx.beginPath(); ctx.moveTo(x + j * r * 0.5 - 2.4, y - r * 0.5); ctx.quadraticCurveTo(x + j * r * 0.5 + j, y - r * 0.5 - fl * 0.6, x + j * r * 0.5, y - r * 0.5 - fl * 1.5); ctx.quadraticCurveTo(x + j * r * 0.5 + 2, y - r * 0.5 - fl * 0.5, x + j * r * 0.5 + 2.4, y - r * 0.5); ctx.fill(); spr(ctx, x + j * r * 0.5, y - r * 0.5 - fl * 0.5, 2.4 + fl * 0.5, '#ffb060', a * 0.8, 1); } }
-          else if (id === 'bloodwine') { const q = t * 3 + u.id; spr(ctx, x + Math.cos(q) * (r + 3), y + Math.sin(q) * (r + 3) * 0.8, 5.4, c, a, 1); }
           else if (id === 'ash') { for (let j = 0; j < 2; j++) { const q = t * 2.4 + u.id + j * Math.PI; spr(ctx, x + Math.cos(q) * (r + 4), y - 3 + Math.sin(q) * (r + 4) * 0.5, 4.8, c, a, 1); } }
         }
         i++;

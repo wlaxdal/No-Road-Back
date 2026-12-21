@@ -68,10 +68,9 @@
       if ((run.calls || []).length && ((g.leg && g.leg.isBoss && s.combatT > 2) || (hard && s.joined && (f < 0.7 || threat > 1.3)) || f < 0.4) && this.call()) return;
       if (!hard || !s.joined || s.combatT < 1.5) return;
       // a hard fight: break their charge, then pour it on
-      if (fc >= 5 && this.any(['thunder', 'frostbomb'])) return;
+      if (fc >= 5 && this.use('thunder')) return;
       if (unholy >= 4 && this.use('holywater')) return;
-      if (fc >= 6 && this.use('fireflask')) return;
-      if (this.any(['warhorn', 'quickoil', 'bloodwine', 'hounds'])) return;
+      if (this.any(['warhorn', 'quickoil'])) return;
       if (f > 0.6 && threat > 1.2 && this.use('berserk')) return;
       if (f < 0.75 && this.any(['ironbark', 'aegis'])) return;
     }
@@ -79,9 +78,8 @@
     mendUp() {
       const ro = this.g.run.roster;
       if (!ro.length) return false;
-      let worst = 0, sum = 0;
-      for (const u of ro) { if (u.scar > worst) worst = u.scar; sum += u.scar; }
-      if (sum / ro.length >= 0.14 && this.use('kit')) return true;     // the kit mends everyone fully: a bandage first would be wasted
+      let worst = 0;
+      for (const u of ro) if (u.scar > worst) worst = u.scar;
       if (worst >= (this.skill >= 2 ? 0.22 : 0.28) && this.use('bandage')) return true;
       return false;
     }
@@ -130,32 +128,6 @@
       while (guard++ < 8 && this.mendUp()) { /* keep going while something helps */ }
       this.cool = 0;
     }
-    // buy from a shelf of items (merchant, apothecary, forge)
-    shop(p) {
-      const g = this.g, run = g.run, sk = this.skill;
-      if (!p.cons) return;
-      const sc = this.avgScar(), full = g.headcount() >= g.cap;
-      const keep = sk === 0 ? 0 : full ? 30 : 70;                   // gold held back for hiring
-      const want = function (id) {
-        const c = G.CONSUMABLES[id], have = run.cons[id] || 0;
-        if (id === 'bandage') return (sc > 0.08 ? 3 : 1) - have;
-        if (id === 'kit') return sc > 0.12 ? 1 - have : 0;
-        if (id === 'draught') return 2 - have;
-        if (id === 'sip') return 2 - have;
-        if (id === 'holywater') return run.gold > 160 ? 1 - have : 0;
-        return (c.use === 'battle' && run.gold > 320 && sk >= 1 ? 2 : 1) - have;
-      };
-      let bought = true, guard = 0;
-      while (bought && guard++ < 20) {
-        bought = false;
-        for (let i = 0; i < p.cons.length; i++) {
-          const o = p.cons[i];
-          if (!(o.left > 0) || want(o.id) <= 0 || run.gold < o.price + keep) continue;
-          if (g.bagCount() >= g.bagCap - (sk >= 1 ? 1 : 0)) return;
-          if (g.buyCons(p, i) === true) bought = true;
-        }
-      }
-    }
     reserve() { return this.skill >= 2 ? 30 : 10; }
 
     panel(p) {
@@ -175,13 +147,11 @@
           break;
         }
         case 'recruit': this.recruit(p); break;
-        case 'merchant': this.merchant(p); break;
         case 'healer': {
           this.holy(p);
-          this.shop(p);
           break;
         }
-        case 'event': this.event(p); this.shop(p); break;
+        case 'event': this.event(p); break;
       }
     }
     // the Holy Shrine's one kindness: the full rite when it is worth its tithe and gold allows, else lift the afflictions, else mend
@@ -235,10 +205,6 @@
         if (g.buyUnit(p, bi) !== true) p.offers[bi].skip = 1;      // (no room for one that takes two places)
       }
     }
-    merchant(p) {
-      const g = this.g, run = g.run;
-      this.shop(p);
-    }
     event(p) {
       const g = this.g, run = g.run, rng = run.rng;
       const info = g.eventInfo(p);
@@ -269,7 +235,7 @@
       const sc = this.avgScar(), full = g.headcount() / g.cap;
       const grave = run.roster.filter(u => u.scar >= 0.3).length;
       const shop = run.gold > 250 ? 1.2 : 0;        // gold to spare: the altar and the moneylender's (relics and vintages at the shrines too, but those are sought for their own sake)
-      const want = { recruit: full < 0.9 ? 3 : (run.gold > 150 ? 2 : 0.6), merchant: full < 0.9 ? 3 : run.gold > 110 ? 2 : 0.6, healer: (sc > 0.2 ? 3.5 : sc > 0.1 ? 1.5 : 0.2) + grave * 0.8 + (run.roster.some(u => u.affl.length > 0) ? 1.5 : 0), 
+      const want = { recruit: full < 0.9 ? 3 : (run.gold > 150 ? 2 : 0.6), healer: (sc > 0.2 ? 3.5 : sc > 0.1 ? 1.5 : 0.2) + grave * 0.8 + (run.roster.some(u => u.affl.length > 0) ? 1.5 : 0), 
         shrine: 1.6, event: 1.4, altar: 1.2 + shop, moneylender: 1 + shop };
       let bi = 0, bs = -1e9;
       roads.forEach((r, i) => {

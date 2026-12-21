@@ -31,7 +31,6 @@
 
   const BACK = { ranged: 1, caster: 1, support: 1, siege: 1 };
   const LINE = { tank: 1, melee: 1 };
-  const FIXED = { fixed: true };      // damage dealt as it is (see damage)
   G.isBackline = function (u) { return !!BACK[u.def.role]; };
   // what of a soldier the view must show: its body, and the bars and badges riding over it; and the room kept round them
   G.viewZoom = 1;      // the player's own zoom (Sim.userZoom): 1, where the view stands, down to CFG.VIEW_MIN; kept from road to road
@@ -59,7 +58,7 @@
       this.cm = { b: Sim.mzero(), r: Sim.mzero() };                    // ...and the summons called up, all together
       this.grid = new U.Grid(80, 28, 40);
       this.boons = {};                 // squad-wide effects of battle items: id -> seconds left
-      this.bDmg = 0; this.bTaken = 1; this.bAs = 0; this.bSpd = 0; this.bLs = 0; this.bDodge = 0; this.bRegen = 0; this.bBurn = 0; this.bChill = 0;
+      this.bDmg = 0; this.bTaken = 1; this.bAs = 0; this.bSpd = 0; this.bDodge = 0; this.bRegen = 0;
       this.obstacles = [];
       this.fieldCount = 0; this.ownCount = 0;
       this.nextId = 1;
@@ -84,8 +83,8 @@
         m: {}, onHit: null, immune: null, auras: null,
         aAs: 0, aDmg: 0, aArmor: 0, aRegen: 0, aRegS: null, aAcd: 0, avN: 0,
         atkT: rand() * 0.6, abT: new Array(n), thinkT: rand() * 0.3, dotT: rand() * 0.5,
-        target: null, idleT: 0,
-        stun: 0, root: 0, slowT: 0, slowF: 1, burnT: 0, burnD: 0, burnSrc: null, burnFix: false, poisT: 0, poisD: 0, poisSrc: null, fearT: 0, silT: 0,
+        target: null, idleT: 0, pull: null, pullT: 0, pullCd: 0,      // (pull: where a skirmisher about to fall is running to, behind a comrade)
+        stun: 0, root: 0, slowT: 0, slowF: 1, burnT: 0, burnD: 0, burnSrc: null, poisT: 0, poisD: 0, poisSrc: null, fearT: 0, silT: 0,
         hasteT: 0, hasteF: 1, mightT: 0, mightF: 1, vulnT: 0, vulnF: 1, tauntT: 0, tauntBy: null, charmT: 0,
         guardT: 0, guardF: 1, invisT: 0, chanT: 0,
         weakT: 0, weakF: 1, chillT: 0, chillF: 1, ecl: null,      // weakened (deals less), a cold guard (those who strike it are slowed), an Eclipse it is holding up
@@ -514,13 +513,12 @@
     }
     silence(t, dur) { if (t.dead || this.isImmune(t, 'silence')) return; dur *= t.team === 0 ? 1 : Math.max(0.5, t.ten); if (dur > t.silT) t.silT = dur; }
     // A unit burns with one fire and suffers one poison at a time. A new one takes over only if it has more damage left
-    // to deal than the one it would replace (a weak burn never stretches a strong one). fixed: a share of a hit already
-    // dealt (Fire Flasks), which ticks as it is, without the striker's boosts or the victim's weaknesses counted again.
-    burn(t, dps, dur, src, fixed) {
+    // to deal than the one it would replace (a weak burn never stretches a strong one).
+    burn(t, dps, dur, src) {
       if (t.dead || this.isImmune(t, 'burn')) return;
       if (src && src.team === 0) dps *= 1 + this.host.g('dotAmp');
       if (t.burnT > 0 && dps * dur <= t.burnD * t.burnT) return;
-      t.burnD = dps; t.burnT = dur; t.burnSrc = src; t.burnFix = !!fixed;
+      t.burnD = dps; t.burnT = dur; t.burnSrc = src;
     }
     poison(t, dps, dur, src) {
       if (t.dead || this.isImmune(t, 'poison')) return;
@@ -676,8 +674,7 @@
       if (t.dead || amt <= 0 || t.leap) return 0;
       if (src && src.team === t.team && src !== t && src.charmT <= 0) return 0;   // never hurt your own (a charmed friend is spared too)
       let crit = false;
-      const fixed = !!(o && o.fixed);         // dealt as it is (a Fire Flasks burn: its hit had all of this already)
-      if (src && !fixed) {
+      if (src) {
         let mul = 1 + src.aDmg;
         if (src.mightT > 0) mul *= src.mightF;
         if (src.weakT > 0) mul *= src.weakF;
@@ -713,20 +710,17 @@
         else if (o && (o.melee || o.proj) && (beat || (src.crit > 0 && rand() < src.crit))) { crit = true; mul *= 2 + (src.team === 0 ? this.host.g('critDmg') : 0); }
         amt *= mul;
       }
-      let taken = 1;
-      if (!fixed) {
-        taken = t.taken;
-        if (t.vulnT > 0) taken *= t.vulnF;
-        if (t.guardT > 0) taken *= t.guardF;
-        if (t.def.pavise && o && o.proj) taken *= 1 - t.def.pavise;      // an Arbalester behind the pavise: shots do less
-        if (t.team === 0) taken *= this.bTaken;
-        if (dtype === 'phys') {
-          let ar = t.armor + t.aArmor;
-          if (o && o.apierce) ar *= 1 - o.apierce;
-          if (src && src.team === 0) { const k = this.host.g('pierce'); if (k) ar *= 1 - k; }
-          if (ar > 0) taken *= 100 / (100 + ar); else if (ar < 0) taken *= 1 - ar / 100;
-        } else if (dtype !== 'pure' && t.ward > 0) taken *= 100 / (100 + t.ward);
-      }
+      let taken = t.taken;
+      if (t.vulnT > 0) taken *= t.vulnF;
+      if (t.guardT > 0) taken *= t.guardF;
+      if (t.def.pavise && o && o.proj) taken *= 1 - t.def.pavise;      // an Arbalester behind the pavise: shots do less
+      if (t.team === 0) taken *= this.bTaken;
+      if (dtype === 'phys') {
+        let ar = t.armor + t.aArmor;
+        if (o && o.apierce) ar *= 1 - o.apierce;
+        if (src && src.team === 0) { const k = this.host.g('pierce'); if (k) ar *= 1 - k; }
+        if (ar > 0) taken *= 100 / (100 + ar); else if (ar < 0) taken *= 1 - ar / 100;
+      } else if (dtype !== 'pure' && t.ward > 0) taken *= 100 / (100 + t.ward);
       if (t.team === 0 && src && src.team === 1) { if (!this.joined) this.joined = true; if (this.kind !== 'dot') t.grudge = src; }
       amt *= taken;
       if (amt < 0.5) amt = 0.5;
@@ -744,7 +738,7 @@
       else if ((!t.summon || t.called) && amt > 0) this.mTaken(t, Math.min(dealt, room));      // (a killing blow counts for the health that was left, as it does for whoever dealt it)
       if (src && !src.dead && o && !o.thorn) {
         if (o.melee || o.proj) {
-          let ls = src.ls + (src.team === 0 ? this.bLs : 0);
+          let ls = src.ls;
           if (src.team === 0 && this.lastStand) ls += 0.15;
           if (src.team === 0 && src.hp < src.maxHp * 0.5) ls += this.host.g('bloodlust');
           const cls = crit && src.team === 0 ? this.host.g('critLs') : 0;        // a Bloodletter's Chalice: a critical hit heals a share of itself, ranged or not
@@ -753,10 +747,6 @@
           if (o.melee && t.chillT > 0 && !src.dead) this.slow(src, t.chillF, 2);      // a Frozen Aegis: whoever strikes it is slowed
           const list = o.onHit || src.onHit;
           if (list && !t.dead) this.applyOnHit(src, t, list, o);
-          if (src.team === 0 && t.team === 1 && !t.dead && amt > 0) {   // Fire Flasks and Frost Bomb: the squad's weapons burn and chill
-            if (this.bBurn) this.burn(t, amt * this.bBurn, 4, src, true);      // a share of the hit just dealt, which had every boost already
-            if (this.bChill) this.slow(t, this.bChill, 3);
-          }
         }
       }
       if (this.fxOn) this.emit({ t: 'hit', x: t.x, y: t.y - t.r, n: dealt, crit, team: t.team, big: dealt > t.maxHp * 0.18, phys: dtype === 'phys', melee: !!(o && o.melee), w: src ? src.def.shape : null, arm: t.armor >= 30, blk: t.guardT > 0, gc: G.goreOf ? G.goreOf(t.def.tags) : null, sx: src ? t.x - src.x : 0, sy: src ? t.y - src.y : 0 });
@@ -815,6 +805,7 @@
       t.dead = true; t.hp = 0; t.charge = null;
       if (t.wave) this.waveCheck.push(t.wave);
       if (t.called) { this.emit({ t: 'depart', x: t.x, y: t.y, r: t.r, tier: t.def.tier, fell: !expire, u: t }); return; }      // a summons goes back where it came from, fallen or not
+      if (t.loot) this.host.dropLoot(t);      // what it carried, however it went
       if (expire) { this.emit({ t: 'poof', x: t.x, y: t.y, r: t.r, c: '#aaa' }); if (t.wave) t.wave.alive--; return; }
       const d = t.def;
       if (t.team === 1) {
@@ -841,7 +832,7 @@
 
     // Struck down but not killed: out of this battle, back on their feet (scarred and injured) once it is won.
     knockDown(t, src) {
-      t.dead = true; t.down = true; t.hp = 0; t.charge = null; t.leap = null; t.target = null; t.h = 0;
+      t.dead = true; t.down = true; t.hp = 0; t.charge = null; t.leap = null; t.target = null; t.pull = null; t.h = 0;
       if (t.team === 0 && !t.summon) { this.fell(); this.markWanted(src); }
       t.kx = 0; t.ky = 0; t.guardT = 0;
       this.cleanse(t);
@@ -1116,7 +1107,7 @@
     tonic(u, rate, dur, src) { if (u.tonicT > 0.5 && u.tonicR > rate) return;      // a weaker mending never replaces a stronger one
       if (rate > u.tonicR) u.tonicT = 0; u.tonicR = rate; u.tonicT = Math.max(u.tonicT || 0, dur); u.tonicS = src || null; }      // src: who gets the credit in the Metrics (none for the Mending Tonic)
     calcBoons() {
-      let dmg = 0, taken = 1, as = 0, spd = 0, ls = 0, dodge = 0, regen = 0, burn = 0, chill = 0;
+      let dmg = 0, taken = 1, as = 0, spd = 0, dodge = 0, regen = 0;
       for (const id in this.boons) {
         const b = G.CONSUMABLES[id].boon;
         if (!b) continue;
@@ -1124,13 +1115,10 @@
         if (b.taken) taken *= b.taken;
         if (b.as) as += b.as;
         if (b.speed) spd += b.speed;
-        if (b.ls) ls += b.ls;
         if (b.dodge) dodge += b.dodge;
         if (b.regen) regen += b.regen;
-        if (b.burn) burn = Math.max(burn, b.burn);
-        if (b.chill) chill = Math.max(chill, b.chill);
       }
-      this.bDmg = dmg; this.bTaken = taken; this.bAs = as; this.bSpd = spd; this.bLs = ls; this.bDodge = dodge; this.bRegen = regen; this.bBurn = burn; this.bChill = chill;
+      this.bDmg = dmg; this.bTaken = taken; this.bAs = as; this.bSpd = spd; this.bDodge = dodge; this.bRegen = regen;
     }
     tickBoons(dt) {
       let gone = false;
@@ -1201,7 +1189,8 @@
       const isP = u.team === 0 && u.charmT <= 0 && !u.summon;
       if (isP) {
         const sp = this.slotPos(u, TMP); u.sx = sp.x; u.sy = sp.y;
-        if (!this.combat) { u.target = null; u.idleT = 0; u.leashL = 1e9; u.abGoal = null; return; }
+        if (!this.combat) { u.target = null; u.idleT = 0; u.leashL = 1e9; u.abGoal = null; u.pull = null; u.pullCd = 0; return; }
+        if (u.def.role === 'skirm') this.fallBack(u);
       }
       const d = u.def, pref = d.prefer, foes = this.teams[1 - u.side], mr = d.minRange ? d.minRange + 8 : 0;
       // While enemies are on the field nobody walks back to their post: every soldier presses toward the nearest
@@ -1216,7 +1205,7 @@
         L = L0 < 1e8 ? L0 + Math.max(0, u.idleT - 0.9) * 126 : L0;      // a third more than when the posts were closer together
         u.leashL = L;
       } else if (u.summon && u.team === 0 && u.charmT <= 0) u.leashL = 1e9;
-      const cur = u.target;
+      const cur = u.target, wary = isP && d.role === 'skirm' && u.hp < u.maxHp * 0.35;
       let best = null, bs = 1e12, bestIn = false;
       for (let i = 0; i < foes.length; i++) {
         const e = foes[i];
@@ -1231,8 +1220,9 @@
         }
         if (pref === 'back') { if (BACK[e.def.role]) s -= 220; }
         else if (pref === 'weak') s += (e.hp / e.maxHp) * 180;
-        else if (pref === 'busy') { if (e.target && e.target !== u && !e.target.dead) s -= 90; }
-        if (e === cur) s -= 45;
+        if (wary && (e.target === u || e.def.cleave)) s += 200;      // badly hurt: rather one that is busy with somebody else, and does not sweep
+        if (pref === 'busy') { if (e.target && e.target !== u && !e.target.dead) s -= 90; }
+        if (e === cur && !e.pull) s -= 45;      // (a runner is let go for whoever stands nearer)
         if (mr && dx * dx + dy * dy < mr * mr) s += 900;      // a siege engine cannot fire at a foe this close: any it can hit comes first (user, 2026-12-20)
         if (s < bs) { bs = s; best = e; bestIn = inBase; }
       }
@@ -1244,6 +1234,58 @@
         u.abGoal = ab.length && u.abT[0] <= 0.4 && u.silT <= 0 ? this.abilGoal(u, ab[0]) : null;
       }
       if (best && u.grp && !u.grp.rel && bs < 330) u.grp.rel = true;
+    }
+
+    // A skirmisher that is about to be struck down, with comrades still standing, runs behind one of them instead of
+    // fighting on (user, 2026-12-20), and comes back once nothing is after it. It stays when it would win the exchange,
+    // when there is nobody to run to or fewer than three left to hold the line (a small squad cannot spare it), and when running has not shaken them off.
+    fallBack(u) {
+      const foes = this.teams[1 - u.side], low = u.hp < u.maxHp * 0.3;
+      let dps = 0, n = 0, hx = 0, hy = 0, one = null;
+      for (let i = 0; i < foes.length; i++) {
+        const e = foes[i];
+        if (e.dead || !e.target || !e.inF || e.stun > 0 || e.fearT > 0) continue;
+        const arm = e.range > 0 ? e.range : e.def.reach;
+        if (e.target === u) {
+          const dx = e.x - u.x, dy = e.y - u.y, at = arm + e.r + u.r + (u.pull || low ? 70 : 30);
+          if (dx * dx + dy * dy > at * at) continue;
+        } else {                                           // or one whose sweep at somebody else takes it in as well
+          const v = e.target; if (!e.def.cleave) continue;
+          const dx = v.x - u.x, dy = v.y - u.y, at = e.def.cleave + u.r + 12, ex = v.x - e.x, ey = v.y - e.y, et = arm + e.r + v.r + 40;
+          if (dx * dx + dy * dy > at * at || ex * ex + ey * ey > et * et) continue;
+        }
+        let k = e.dmg / e.def.cd * this.asEff(e);
+        if (e.def.dtype === 'phys') k *= 100 / (100 + Math.max(0, u.armor + u.aArmor));
+        dps += k * (1 - Math.min(0.9, u.dodge || 0)); n++; hx += e.x; hy += e.y; one = e;
+      }
+      if (u.pull) {
+        if (!n && low && u.target && u.target.def.cleave) return;      // out of it, with only a sweeping foe to go back to: stays where it is
+        u.pullT -= 0.3;
+        if (!n || u.pullT <= 0 || u.hp > u.maxHp * 0.6) { u.pullCd = n ? 5 : 0.1; u.pull = null; return; }
+      } else {
+        if (u.pullCd > 0) { u.pullCd -= 0.3; return; }
+        if (!n || u.root > 0 || u.hp > u.maxHp * 0.5 || u.hp > dps * 2.5) return;
+        if (n === 1 && one === u.target && one.hp / (u.dmg / u.def.cd * this.asEff(u) * 100 / (100 + Math.max(0, one.armor))) < u.hp / dps * 0.4) return;
+      }
+      hx /= n; hy /= n;
+      const al = this.teams[u.side], bot = this.anchor.y - CFG.ANCHOR_SY + CFG.H - u.r - 10;      // never off the foot of the field
+      let g = null, bs = 1e12, line = 0;
+      for (let i = 0; i < al.length; i++) {
+        const v = al[i];
+        if (v === u || v.dead || v.leap || v.pull || v.hp < v.maxHp * 0.25) continue;
+        line++;
+        const vx = v.x - hx, vy = v.y - hy, d = Math.sqrt(vx * vx + vy * vy) || 1, gap = v.r + u.r + 90;
+        const gx = Math.max(u.r + 12, Math.min(CFG.W - u.r - 12, v.x + vx / d * gap)), gy = Math.min(bot, v.y + vy / d * gap);
+        const ux = gx - u.x, uy = gy - u.y, l = Math.sqrt(ux * ux + uy * uy) || 1;
+        if (l > 420) continue;
+        // not through the enemy; near is better, and a guardian or a fighter better than an archer
+        const f = Math.max(0, Math.min(1, ((hx - u.x) * ux + (hy - u.y) * uy) / (l * l))), px = u.x + ux * f - hx, py = u.y + uy * f - hy;
+        const s = l + (v.range > 60 ? 90 : 0) + (f > 0 && px * px + py * py < 1600 ? 220 : 0);
+        if (s < bs) { bs = s; g = { x: gx, y: gy }; }
+      }
+      if (!g || line < 3) { if (u.pull) { u.pull = null; u.pullCd = 5; } return; }
+      if (!u.pull) u.pullT = 3.6;
+      u.pull = g;
     }
 
     // Where a soldier has to stand to use a skill that is ready: near the comrade who needs the healing, or within
@@ -1298,6 +1340,10 @@
       if (u.fearT > 0) {
         const e = this.nearestEnemy(u, 420);
         if (e) { const dx = u.x - e.x, dy = u.y - e.y, d = Math.sqrt(dx * dx + dy * dy) || 1; mvx = dx / d * spd; mvy = dy / d * spd; }
+      } else if (u.pull && isP && this.combat) {
+        const dx = u.pull.x - u.x, dy = u.pull.y - u.y, d = Math.sqrt(dx * dx + dy * dy);
+        if (d > 3) { const step = Math.min(spd, d / dt); mvx = dx / d * step; mvy = dy / d * step; }
+        else if (t) u.face = Math.atan2(t.y - u.y, t.x - u.x);
       } else if (t) {
         let dx = t.x - u.x, dy = t.y - u.y, d = Math.sqrt(dx * dx + dy * dy) || 0.01;
         const ad = u.range > 0 ? u.range + u.r + t.r : u.r + t.r + u.def.reach;
@@ -1358,7 +1404,7 @@
         if (d > 40) { mvx = dx / d * spd; mvy = dy / d * spd; }
       }
       const gl = u.abGoal;
-      if (gl) {
+      if (gl && !u.pull) {
         if (!this.combat || gl.dead || u.abT[0] > 0.4 || u.fearT > 0 || u.charmT > 0) u.abGoal = null;
         else {
           const dx = gl.x - u.x, dy = gl.y - u.y, d = Math.sqrt(dx * dx + dy * dy);
@@ -1369,7 +1415,7 @@
       u.moving = mvx !== 0 || mvy !== 0;
       if (u.moving) {
         u.x += mvx * dt; u.y += mvy * dt;
-        if (!t || u.fearT > 0) u.face = Math.atan2(mvy, mvx);
+        if (!t || u.fearT > 0 || u.pull) u.face = Math.atan2(mvy, mvx);
         else u.face = Math.atan2(t.y - u.y, t.x - u.x);
       } else if (isP && !t && !this.combat && this.vel > 3) u.face = -Math.PI / 2;      // eyes front on the march
     }
@@ -1479,7 +1525,7 @@
       u.dotT -= dt;
       if (u.dotT <= 0) {
         u.dotT += 0.5;
-        if (u.burnT > 0) { u.burnT -= 0.5; this.kind = 'dot'; this.damage(u.burnSrc && u.burnSrc.team !== u.team ? u.burnSrc : null, u, u.burnD * 0.5, 'magic', u.burnFix ? FIXED : null); this.kind = 'atk'; if (u.dead) return; }
+        if (u.burnT > 0) { u.burnT -= 0.5; this.kind = 'dot'; this.damage(u.burnSrc && u.burnSrc.team !== u.team ? u.burnSrc : null, u, u.burnD * 0.5, 'magic', null); this.kind = 'atk'; if (u.dead) return; }
         if (u.poisT > 0) { u.poisT -= 0.5; this.kind = 'dot'; this.damage(u.poisSrc && u.poisSrc.team !== u.team ? u.poisSrc : null, u, u.poisD * 0.5, 'magic', null); this.kind = 'atk'; if (u.dead) return; }
         if (u.team === 0 && this.bRegen > 0 && !u.def.noHeal && u.hp < u.maxHp) { const b = u.hp; u.hp = Math.min(u.maxHp, u.hp + u.baseMaxHp * this.bRegen * 0.5 * this.healMul(u)); this.mGain(null, u, b); }   // Mending Scroll: in a fight or on the march
         if (u.tonicT > 0) { u.tonicT -= 0.5; if (!u.def.noHeal && u.hp < u.maxHp) { const b = u.hp; u.hp = Math.min(u.maxHp, u.hp + u.baseMaxHp * u.tonicR * 0.5 * this.healMul(u)); if (u.team === 0 && this.combat) this.mHeal(u.tonicS, u.hp - b); } }    // Mending Tonic: the same, for one
@@ -1529,6 +1575,7 @@
           if (u.abT[i] > 0) { u.abT[i] -= dt * (1 + u.aAcd); continue; }
           if (!can) continue;
           const a = ab[i];
+          if (u.pull && PLUNGE[a.id]) continue;      // running for its life: nothing that would carry it back in
           this.kind = 'abil';
           const res = G.ABIL[a.id](this, u, a);
           this.kind = 'atk';
@@ -1597,6 +1644,7 @@
           }
           let mu = u.mass * (u.charge ? 4 : u.moving ? 1 : 1.8), mv = v.mass * (v.charge ? 4 : v.moving ? 1 : 1.8);
           let ov = (rr - d) * (hostile ? 0.85 : 0.5); const tot = mu + mv;
+          if (!hostile && ((u.pull && u.moving) || (v.pull && v.moving))) ov *= 0.1;      // comrades let a runner slip through
           if (!hostile && ov > 0.9 && (u.riseT > 0 || v.riseT > 0)) ov = 0.9;
           const pu = ov * mv / tot, pv = ov * mu / tot;
           u.x -= nx * pu; u.y -= ny * pu; v.x += nx * pv; v.y += ny * pv;
@@ -1708,6 +1756,7 @@
   const AB_HEAL = { heal: 0.88, healpulse: 0.8, chainheal: 0.9, purify: 0.8, divine: 0.75, runeshield: 0.97, poultice: 0.85, benediction: 0.8, moonlight: 0.8 };
   const AB_FOE = { volley: 1, missiles: 1, aimed: 1, silence: 1, fireball: 1, frost: 1, chain: 1, roots: 1, acid: 1, meteor: 1, timewarp: 1, firerain: 1, mark: 1, drain: 1, vortex: 1, charm: 1, hex: 1, prison: 1,
     pinshot: 1, curse: 1, mire: 1, barrage: 1, spikes: 1, thunderclap: 1, arrowstorm: 1, enfeeble: 1 };
+  const PLUNGE = { dive: 1, backstab: 1, charge: 1, gale: 1 };      // skills that land the one using them among the enemy
   const AB_RALLY = { warsong: 1, bulwark: 1, rally: 1 };
   let GV = 0;      // the speed glide() leaves the view with
   function segDist(px, py, ax, ay, bx, by) {

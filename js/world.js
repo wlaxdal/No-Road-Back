@@ -34,7 +34,7 @@
     BOSS_HP: 2.1,          // ...skewed towards toughness, so the fight lasts
     BOSS_ESCORT: 0.1, BOSS_LEAD: [0.14, 0.18],
     CHAMP_COST: 2.1,
-    COLLECT_SHARE: 0.6,     // the collectors' strength, as a share of the road's (a champion's warband is 0.26); 0.42 before (user, 2026-12-19: buffed)
+    COLLECT_SHARE: 0.6,     // the collectors' strength, as a share of an average road's (a champion's warband is 0.26); 0.42 before (user, 2026-12-19: buffed)
     LORD_PLACE: [1],      // squad places gained for every lord slain, up to MAX_CAP: the only way the squad grows (see arrive)
     START_VALUE: 160,                                    // worth of every starting company (soldiers + gold)
   };
@@ -91,12 +91,6 @@
       const have = this.run.relics.map(r => r.id);
       const c = (pool || G.RELIC_POOL).filter(id => have.indexOf(id) < 0);
       return this.run.rng.sample(c.length ? c : G.RELIC_POOL, n || 1);
-    }
-    // a random battle item or camp supply; rarer ones turn up more often the farther the march has come
-    randomCons(rng, kind, cat) {
-      const n = this.run.legsDone;
-      const ids = G.CONS_IDS.filter(id => (!kind || G.CONSUMABLES[id].use === kind) && (!cat || (typeof cat === 'function' ? cat(G.CONSUMABLES[id]) : G.CONSUMABLES[id].cat === cat)));
-      return (rng || this.run.rng).weighted(ids, id => { const c = G.CONSUMABLES[id]; return c.w * (c.price >= 45 ? 0.6 + n * 0.03 : 1); });
     }
     get bagCap() { return BAL.SATCHEL + this.g('bag'); }
     bagCount() { let c = 0; const cs = this.run.cons; for (const k in cs) if (cs[k] > 0) c++; return c; }      // cells in use
@@ -185,7 +179,7 @@
       for (const t of wb.units) this.addRecruit(t, 1, true);
       this.formUp();
       this.snapToSlots();
-      this.startLeg({ danger: 1, mod: null, poi: 'merchant', known: true });
+      this.startLeg({ danger: 1, mod: null, poi: 'camp', known: true });      // the first stop is always the campsite, and no other ever is (user, 2026-12-21)
       // the opening: the view starts close on the squad as it steps off - as close as shows all of it, up to 2.1 - and
       // eases out to the march view (sim.intro); the first warband waits until a few seconds after that (introHold)
       const sim = this.sim, shot = sim.frameSquad(2.1);
@@ -285,17 +279,42 @@
       this.state = 'march';
       this.fire('leg', leg);
     }
-    scaleFor(leg, B) {
+    // how a road's strength is met: so many bodies' worth (Bu), and how tough each of them is
+    scaleOf(leg, B, danger) {
       const pool = this.enemyPool(leg);
       let avg = 0, ws = 0;
       for (const d of pool) { const wt = Math.pow(d.cost, -0.85); avg += d.cost * wt; ws += wt; }
       avg /= ws;
-      const r = Math.max(1, B / (BAL.maxUnits(leg.n) * (BAL.DANGER_CAP[leg.road.danger] || 1) * avg));
+      const r = Math.max(1, B / (BAL.maxUnits(leg.n) * (BAL.DANGER_CAP[danger] || 1) * avg));
       const cyc = 1 + 0.35 * this.run.cycle;
-      leg.hpMul = BAL.hpMul(leg.n) * Math.pow(r, 1.1) * cyc;
-      leg.dmgMul = BAL.dmgMul(leg.n) * Math.pow(r, 0.9) * (1 + 0.15 * this.run.cycle);
-      leg.pool = pool;
-      return B / r;
+      return { pool, Bu: B / r, hp: BAL.hpMul(leg.n) * Math.pow(r, 1.1) * cyc, dmg: BAL.dmgMul(leg.n) * Math.pow(r, 0.9) * (1 + 0.15 * this.run.cycle) };
+    }
+    scaleFor(leg, B) {
+      const s = this.scaleOf(leg, B, leg.road.danger);
+      leg.hpMul = s.hp; leg.dmgMul = s.dmg; leg.pool = s.pool;
+      return s.Bu;
+    }
+    // the item that drops on road n: the land's five are drawn together as it is entered, one from each row of G.LOOT_ROWS
+    lootFor(n) {
+      const run = this.run, rng = run.rng, N = BAL.LEGS_PER_BIOME, land = Math.floor(n / N);
+      if (!run.loot || run.loot.land !== land) {
+        const ids = [];
+        for (const row of G.LOOT_ROWS) ids.push(rng.pick(row.filter(id => ids.indexOf(id) < 0)));
+        const holy = G.unholyLand(this.biome);
+        if (holy) ids[2] = 'holywater';      // (costs what the others in its row do)
+        const out = rng.shuffle(ids), at = out.indexOf('holywater');
+        if (at === N - 1) { const k = rng.int(0, N - 2); out[at] = out[k]; out[k] = 'holywater'; }      // in time to be used on what it is for
+        run.loot = { land, ids: out };
+      }
+      return run.loot.ids[n % N];
+    }
+    // what an enemy carried, into the backpack: the interface shows it fall and fly there (ui_stop.js lootFx)
+    dropLoot(t) {
+      const id = t.loot, leg = this.leg; t.loot = null;
+      if (!id || !leg || leg.loot !== id) return;
+      leg.loot = null;
+      this.addCons(id, 1, true);
+      this.fire('loot', { id, x: t.x, y: t.y, r: t.r });
     }
     buildLegWaves(leg) {
       const run = this.run, rng = run.rng, n = leg.n, road = leg.road, L = leg.length;
@@ -366,10 +385,13 @@
         const ats = leg.waves.map(w => w.at).filter(a => a < endAt).concat([0, endAt]).sort((a, b) => a - b);
         let at = endAt / 2, gap = -1;
         for (let i = 1; i < ats.length; i++) if (ats[i] - ats[i - 1] > gap) { gap = ats[i] - ats[i - 1]; at = (ats[i] + ats[i - 1]) / 2; }
-        leg.waves.push(this.collectWave(leg, Bu, at));
+        leg.waves.push(this.collectWave(leg, at));
         }
       }
       leg.waves.sort((a, b) => a.at - b.at);
+      // the road's one item, on an enemy picked from all who will come (never a collector)
+      leg.loot = this.lootFor(n);
+      { const all = []; for (const w of leg.waves) if (!w.collect) for (const g of w.groups) for (const s of g.units) all.push(s); if (all.length) rng.pick(all).loot = leg.loot; }
       // gold: spread the leg's purse over everything that was built
       let sum = 0;
       for (const w of leg.waves) if (!w.collect) for (const g of w.groups) for (const s of g.units) sum += G.ENEMIES[s.type].cost * (s.champ ? BAL.CHAMP_COST : 1);
@@ -377,15 +399,16 @@
     }
     // The Moneylender's collectors, come for an unpaid debt: their chief and his band, all at once and from ahead, well over
     // what a champion's warband is on this road (COLLECT_SHARE of the road's strength against a champion's 0.26). They are
-    // nobody's champions and carry no gold.
-    collectWave(leg, Bu, at) {
-      const C = G.COLLECTORS, E = G.ENEMIES, units = [{ type: C.chief, lead: true }];
+    // nobody's champions and carry no gold. They are as strong on a quiet road as on a perilous one: always what an average
+    // road of that number would send, whatever else is on it (user, 2026-12-21).
+    collectWave(leg, at) {
+      const C = G.COLLECTORS, E = G.ENEMIES, as = this.scaleOf(leg, BAL.budget(leg.n), 1), Bu = as.Bu, units = [{ type: C.chief, lead: true }];
       const left = Math.max(0, Bu * BAL.COLLECT_SHARE - E[C.chief].cost);
       for (const b of C.band) { const n = Math.max(b[0] === 'collector_enforcer' ? 2 : 1, Math.round(left * b[1] / E[b[0]].cost)); for (let i = 0; i < n; i++) units.push({ type: b[0] }); }
       // early on even the smallest band (the chief and four) is more than its share: each of them is then that much less
       let cost = 0; for (const s of units) cost += E[s.type].cost;
       const scale = Math.sqrt(Math.min(1, Bu * BAL.COLLECT_SHARE / cost));
-      return { scale, id: ++this.waveId, at, type: 'collect', groups: [{ delay: 0, side: 'top', units }], open: units.length, triggered: false, spawned: false, cleared: false, alive: 0, t: 0, elite: false, boss: false, collect: true };
+      return { scale, hpMul: as.hp, dmgMul: as.dmg, id: ++this.waveId, at, type: 'collect', groups: [{ delay: 0, side: 'top', units }], open: units.length, triggered: false, spawned: false, cleared: false, alive: 0, t: 0, elite: false, boss: false, collect: true };
     }
     pickUnits(pool, classes, budget, out) {
       const rng = this.run.rng;
@@ -513,13 +536,14 @@
             x = g.side === 'left' ? -off : CFG.W + off;
             y = cy + (k - (m - 1) / 2) * sp + rng.range(-6, 6);
           }
-          const o = { hpMul: leg.hpMul, dmgMul: leg.dmgMul, wave: w, grp };
+          const o = { hpMul: w.hpMul || leg.hpMul, dmgMul: w.dmgMul || leg.dmgMul, wave: w, grp };      // (the collectors bring their own)
           if (s.champ) o.champ = G.AFFIXES.find(a => a.id === s.champ);
           if (w.scale) { o.hpMul *= w.scale; o.dmgMul *= w.scale; }
           if (s.boss) { o.hpMul *= leg.bossHp || 1; o.dmgMul *= leg.bossDmg || 1; o.grp = null; x = CFG.W / 2; y = sim.spawnTop() - 190; }
           const u = sim.spawnEnemy(s.type, x, y, o);
           { const ex = sim.spawnExtra(); if (g.side === 'top' || s.boss) u.hurry = ex.top; else if (ex.side > 0) { u.emerge = 1; u.born = 0; } }
           u.goldVal = w.collect ? 0 : d.cost * (s.champ ? BAL.CHAMP_COST : 1) * leg.goldPer;
+          if (s.loot) u.loot = s.loot;
           if (s.lead) this.fire('collectors', u);
           if (s.boss) { leg.bossUnit = u; this.fire('boss', u); }
           if (s.champ) { if (w.guard && !leg.guardUnit) leg.guardUnit = u; this.fire('champion', u, w); }

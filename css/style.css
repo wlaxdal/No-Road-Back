@@ -215,6 +215,16 @@ b { font-weight: 700; }
 .fxi.more em { font-family: var(--sans); font-size: calc(var(--fs) * .5); color: var(--brass2); }      /* how many more than fit */
 /* a fulfilled pact's picture, large in the middle of the field in a crown of green light, before it flies to its place */
 .pactshow { position: fixed; z-index: 98; pointer-events: none; display: flex; }
+/* the road's item, on its way from the enemy that carried it to the backpack (ui_stop.js lootFx) */
+.lootshow { position: fixed; z-index: 98; pointer-events: none; }
+.lootshow img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .6)); }
+.lootshow b { position: absolute; left: 50%; top: 108%; white-space: nowrap; font: 700 15px var(--serif); letter-spacing: .04em; color: #fff3cf; text-shadow: 0 1px 0 #000, 0 0 6px #000, 0 0 12px var(--lc); opacity: 0; }
+.lootshow .psr { position: absolute; inset: -80%; border-radius: 50%; opacity: 0;
+  background: radial-gradient(closest-side, rgba(255, 240, 190, .95), rgba(255, 214, 120, .4) 58%, transparent 80%), repeating-conic-gradient(rgba(255, 236, 170, .95) 0 9deg, transparent 9deg 30deg);
+  -webkit-mask: radial-gradient(closest-side, #000 55%, transparent 100%); mask: radial-gradient(closest-side, #000 55%, transparent 100%); }
+.lootshow .lring { position: absolute; left: -30%; right: -30%; top: 62%; height: 60%; border: 3px solid var(--lc); border-radius: 50%; opacity: 0; box-shadow: 0 0 12px var(--lc); }
+.lootshow .lsh { position: absolute; left: 6%; right: 6%; top: 88%; height: 26%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .75), transparent); opacity: 0; }
+.lootspark { position: fixed; z-index: 97; pointer-events: none; border-radius: 50%; background: radial-gradient(closest-side, #fff 20%, var(--lc) 55%, transparent); }
 /* a squad place won from a lord: a soldier's mark, large over the field, then away to the squad count (ui_stop.js placeFx) */
 .placeshow { position: fixed; z-index: 98; pointer-events: none; display: flex; }
 .placeshow svg { position: relative; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 5px 12px rgba(0, 0, 0, .7)) drop-shadow(0 0 10px rgba(244, 200, 83, .55)); }
@@ -578,7 +588,7 @@ b { font-weight: 700; }
 .tipc .ilft { margin-top: 5px; display: flex; align-items: center; font: 700 12.5px var(--serif); color: var(--dim); }
 .pop .go::before { content: ''; width: 0; height: 0; border-left: 6px solid currentColor; border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
 .pop .go .g { margin-left: auto; }
-.pop .doesl { font-weight: 700; } .pop .selll { color: #f0c070; font-weight: 700; } .pop .hirel { color: #9cc4f5; font-weight: 700; }
+.pop .doesl { font-weight: 700; } .pop .hirel { color: #9cc4f5; font-weight: 700; }
 /* a road's foes: one, two or three dots in its danger colour */
 .pop .foes { display: inline-flex; gap: 4px; padding: 3px 1px 1px; }
 .pop .foes i { width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 10%, currentColor 45%); box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .7), 0 0 6px currentColor; }
