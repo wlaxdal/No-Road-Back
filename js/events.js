@@ -202,7 +202,7 @@
       const d = G.UNITS[poi.d.unit], now = Math.round(d.cost * 0.8), later = Math.round(d.cost * 1.4);
       return [
         { label: 'Pay now', hint: '-' + now + ' gold (20% off). The ' + d.name + ' joins.', dis: g.run.gold < now ? 'Not enough gold' : space(g) < G.placesOf(d) ? 'No room in the squad' : null, go: function (g) { g.run.gold -= now; const u = g.addRecruit(d.id, 1, true); return u.name + ' the ' + d.name + ' signs on.'; } },
-        { label: 'Hire on credit', hint: 'Joins now. Owe ' + later + ' gold in 4 roads - or the collectors come.', dis: g.run.debt ? 'You already owe a debt' : space(g) < G.placesOf(d) ? 'No room in the squad' : null, go: function (g) { g.run.debt = { amt: later, due: N(g) + 4 }; const u = g.addRecruit(d.id, 1, true); return u.name + ' the ' + d.name + ' signs on. The captain\'s clerk writes your name in a ledger, slowly.'; } },
+        { label: 'Hire on credit', hint: 'Joins now. Owe ' + later + ' gold in 4 roads - or the collectors come.', dis: space(g) < G.placesOf(d) ? 'No room in the squad' : null, go: function (g) { g.addDebt(later, 4); const u = g.addRecruit(d.id, 1, true); return u.name + ' the ' + d.name + ' signs on. The captain\'s clerk writes your name in a ledger, slowly.'; } },
         leave('Decline'),
       ];
     },
@@ -416,13 +416,13 @@
     text: 'A fat man under a parasol, flanked by four guards and a clerk. "Gold grows, commander, if you are patient. Or it can arrive early, if you are not."',
     choices: function (g) {
       // the stakes grow with what a stage pays (as they stand at stage 2, where he first sets up); the rates never change.
-      // He takes any number of investments, each paid out on its own road (since 2026-12-17); one loan at a time.
+      // He takes any number of investments, each paid out on its own road (since 2026-12-17), and since 2026-12-20 any number of loans, each due on its own.
       const s = Math.max(1, G.BAL.gold(N(g)) / G.BAL.gold(2)), r = v => v < 100 ? Math.round(v / 5) * 5 : Math.round(v / 10) * 10;
       const a = r(50 * s), ra = r(a * 2), b = r(120 * s), rb = r(b * 2.25), c = r(100 * s), rc = r(c * 1.5);
       return [
         { label: 'Invest ' + a, pic: 'coin', col: '#9ce0a4', fx: 'invest', sub: ra + ' gold in 4 roads', cost: a, hint: 'Receive ' + ra + ' gold in 4 roads.', dis: g.run.gold < a ? 'Not enough gold' : null, go: function (g) { g.run.gold -= a; g.run.invests.push({ amt: ra, due: N(g) + 4, id: g.run.investN = (g.run.investN || 0) + 1 }); return 'The clerk writes. "A pleasure."'; } },
         { label: 'Invest ' + b, pic: 'coin', col: '#9ce0a4', fx: 'invest', sub: rb + ' gold in 5 roads', cost: b, hint: 'Receive ' + rb + ' gold in 5 roads.', dis: g.run.gold < b ? 'Not enough gold' : null, go: function (g) { g.run.gold -= b; g.run.invests.push({ amt: rb, due: N(g) + 5, id: g.run.investN = (g.run.investN || 0) + 1 }); return 'The clerk writes. "A great pleasure."'; } },
-        { label: 'Borrow ' + c, pic: 'coin', col: '#ff9a94', fx: 'borrow', sub: '+' + c + ' gold now', bad: 'Owe ' + rc + ' in 4 roads', hint: 'Owe ' + rc + ' gold in 4 roads, or the collectors come.', dis: g.run.debt ? 'Already in debt' : null, go: function (g) { g.run.gold += c; g.run.debt = { amt: rc, due: N(g) + 4 }; return 'The gold is warm from his hand. His smile is not.'; } },
+        { label: 'Borrow ' + c, pic: 'coin', col: '#ff9a94', fx: 'borrow', sub: '+' + c + ' gold now', bad: 'Owe ' + rc + ' in 4 roads', hint: 'Owe ' + rc + ' gold in 4 roads, or the collectors come.', dis: null, go: function (g) { g.run.gold += c; g.addDebt(rc, 4); return 'The gold is warm from his hand. His smile is not.'; } },
       ];
     },
   };

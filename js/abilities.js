@@ -280,7 +280,7 @@
   A.mark = function (S, u, a) {
     let best = null, bs = -1e9;
     for (const e of foesOf(S, u)) {
-      if (!valid(u, e) || e.vulnT > 1) continue;
+      if (!valid(u, e) || (e.vulnT > 1 && e.vulnF >= a.vuln)) continue;      // (a lesser mark, a Marking Dye's, is no reason to pass it by)
       const d = dist(u, e);
       if (d > a.range + e.r) continue;
       const s = Math.min(80, e.hp * 0.04) - d * 0.02 + rand() * 6;
@@ -346,7 +346,7 @@
     if (a.exec && t.hp < t.maxHp * a.exec) mul *= 2;
     u.anim = 0.25; u.face = Math.atan2(dy, dx);
     S.emit({ t: 'slash', x: u.x, y: u.y, x2: t.x, y2: t.y });
-    S.damage(u, t, u.dmg * mul, u.def.dtype, { melee: true, crit: true });
+    S.damage(u, t, u.dmg * mul, u.def.dtype, { melee: true, crit: true, apierce: u.def.mpierce });
     u.atkT = u.def.cd * 0.5;
     return (a.reset && t.dead) ? 'reset' : true;
   };
@@ -357,8 +357,9 @@
     const hits = en.length === 1 ? Math.min(3, a.hits) : a.hits;
     u.anim = 0.3;
     for (let i = 0; i < hits; i++) {
+      for (let k = en.length - 1; k >= 0; k--) if (en[k].dead) en.splice(k, 1);      // no cut is spent on one already fallen
+      if (!en.length || u.dead) break;
       const e = en[i % en.length];
-      if (e.dead) continue;
       S.emit({ t: 'slash', x: u.x, y: u.y, x2: e.x, y2: e.y });
       S.damage(u, e, u.dmg * a.mul, 'phys', { melee: true });
     }
@@ -397,7 +398,7 @@
   A.bloodrage = function (S, u, a) {
     const t = u.target;
     if (!t || u.hp < u.maxHp * 0.3 || dist(u, t) > u.r + t.r + 60) return false;
-    u.hp -= u.maxHp * a.cost;
+    u.hp -= u.maxHp * a.cost; if (u.team === 0) S.mTaken(u, u.maxHp * a.cost);
     S.haste(u, a.haste, a.dur); S.might(u, a.might, a.dur);
     S.emit({ t: 'ring', x: u.x, y: u.y, r: u.r + 20, c: '#f33' });
     return true;
@@ -748,7 +749,7 @@
     charge: ['Charge', a => 'Thunders through enemies in a line for ' + pc(a.mul) + ' attack damage, hurling them aside' + (a.stun1 ? '; the first struck is stunned for ' + sec(a.stun1) : '') + (a.fear ? '; those struck are terrified for ' + sec(a.fear) : '') + (a.slow ? '; those struck are slowed ' + pc(a.slow[0]) + ' for ' + sec(a.slow[1]) : '') + (a.shock ? '; lightning strikes each for ' + pc(a.shock) + ' more' : '') + (a.after && a.after.haste ? '. Then attacks ' + pc(a.after.haste - 1) + ' faster for ' + sec(a.after.dur) : '') + (a.after && a.after.slam ? '. Then slams the ground, stunning for ' + sec(a.after.slam.stun) : '') + '.'],
     dive: ['Pounce', a => 'Leaps onto a distant enemy - by choice a marksman or caster - for ' + pc(a.mul) + ' attack damage' + (a.stun ? ', stunning for ' + sec(a.stun) : '') + (a.silence ? ', silencing for ' + sec(a.silence) : '') + '.'],
     backstab: [a => (a.reset ? 'Execute' : 'Backstab'), a => 'A vicious strike for ' + pc(a.crit) + ' attack damage' + (a.flank ? ' - ' + pc(a.crit * a.flank) + ' if the victim is fighting someone else' : '') + (a.exec ? ' - doubled against enemies below ' + pc(a.exec) + ' health' : '') + (a.reset ? '. A kill readies it again at once' : '') + '.'],
-    bladedance: ['Blade Dance', a => 'A storm of ' + a.hits + ' cuts shared among the enemies around it.'],
+    bladedance: ['Blade Dance', a => 'A storm of ' + a.hits + ' cuts shared among the enemies around it, 3 at most on a lone enemy.'],
     palm: ['Stunning Blow', a => 'A blow for ' + pc(a.mul) + ' attack damage that stuns for ' + sec(a.stun) + ' and knocks back.'],
     warsong: ['War Song', a => 'Nearby allies ' + (a.haste ? 'attack ' + pc(a.haste - 1) + ' faster' : '') + (a.haste && a.might ? ' and ' : '') + (a.might ? 'deal ' + pc(a.might - 1) + ' more damage' : '') + ' for ' + sec(a.dur) + '.'],
     warcry: ['War Cry', a => 'Terrifies nearby enemies for ' + sec(a.fear) + '; allies hit ' + pc(a.might - 1) + ' harder for ' + sec(a.dur) + '.'],

@@ -473,7 +473,7 @@
       for (const id in sim.boons) rows.push(['boon:' + id, G.CONSUMABLES[id].name, Math.ceil(sim.boons[id]) + 's', '', Math.min(1, sim.boons[id] / G.CONSUMABLES[id].dur)]);
       for (const u of run.roster) if (u.temp) rows.push(['unit:' + u.id, 'Sellsword ' + u.name, 'this road', 'stage', 0]);
       const m = run.mods || {};
-      if (run.collect) rows.push(['mod:collect', 'Collectors', 'next road', 'mod', 0]);
+      if (run.collect) rows.push(['mod:collect', 'Collectors' + (run.collect > 1 ? ' \u00d7' + run.collect : ''), 'next road', 'mod', 0]);
       if (m.ambush > 0) rows.push(['mod:ambush', 'Hunted', m.ambush + (m.ambush > 1 ? ' roads' : ' road'), 'mod', 0]);
       if (m.comet > 0) rows.push(['mod:comet', 'The Comet', m.comet + (m.comet > 1 ? ' roads' : ' road'), 'mod', 0]);
       if (m.escort > 0) rows.push(['mod:escort', 'Caravan escort', 'this road', 'mod', 0]);
@@ -692,7 +692,7 @@
         return itemCard(c);
       }
       if (kind === 'mod') {
-        return { collect: '<h4>Collectors</h4><div>The Moneylender\'s men wait on the next road. They carry no gold.</div>', ambush: '<h4>Hunted</h4><div>More warbands, led by champions, from the flanks.</div>',
+        return { collect: '<h4>Collectors</h4><div>The Moneylender\'s men wait on the next road' + (g.run.collect > 1 ? ', in ' + g.run.collect + ' bands' : '') + '. They carry no gold.</div>', ambush: '<h4>Hunted</h4><div>More warbands, led by champions, from the flanks.</div>',
           comet: '<h4>The Comet</h4><div>20% more enemies, 50% more gold.</div>',
           escort: '<h4>Caravan escort</h4><div>+25% enemies this road. Paid on arrival.</div>' }[id] || '';
       }
@@ -705,9 +705,9 @@
         return '<h4>Blessings/Trainings</h4><div>All soldiers:</div><div>' + p.join('<br>') + '</div>';
       }
       if (kind === 'gold') {
-        const o = id === 'debt' ? g.run.debt : (g.run.invests || []).find(function (x) { return 'invest:' + x.id === id; }); if (!o) return '';      // 'invest:3': one investment of several
+        const o = (g.run.debts || []).find(function (x) { return 'debt:' + x.id === id; }) || (g.run.invests || []).find(function (x) { return 'invest:' + x.id === id; }); if (!o) return '';      // 'invest:3': one investment of several
         const n = Math.max(0, o.due - g.run.legsDone), when = n + (n === 1 ? ' road' : ' roads');
-        return id === 'debt' ? '<h4>Debt</h4><div>' + o.amt + ' gold due in ' + when + '. Unpaid: the collectors come.</div>' : '<h4>Investment</h4><div>Returns ' + o.amt + ' gold in ' + when + '.</div>';
+        return /^debt/.test(id) ? '<h4>Debt</h4><div>' + o.amt + ' gold due in ' + when + '. Unpaid: the collectors come.</div>' : '<h4>Investment</h4><div>Returns ' + o.amt + ' gold in ' + when + '.</div>';
       }
       return '';
     }

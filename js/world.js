@@ -71,7 +71,10 @@
         this.liveRelics.push({ mod: mod, g: gs });
       }
       const s = {};
-      for (const r of this.liveRelics) if (r.g) for (const k in r.g) s[k] = (s[k] || 0) + r.g[k];
+      for (const r of this.liveRelics) if (r.g) for (const k in r.g) {
+        if (k === 'pierce') s[k] = 1 - (1 - (s[k] || 0)) * (1 - Math.min(1, r.g[k]));      // each ignores a share of the armor the others left: added up, they passed 100% and turned it into a weakness (2026-12-20)
+        else s[k] = (s[k] || 0) + r.g[k];
+      }
       this.gsum = s;
       if (this.sim) { this.sim.marchSpeed = CFG.MARCH; this.sim.recalcTeam(); }
     }
@@ -173,7 +176,7 @@
       this.run = {
         seed, rng: new U.RNG(seed), lands: (function () { const r = new U.RNG(seed ^ 0x51ed27); return G.BIOMES.map(function () { return r.next() < 0.5 ? 1 : 0; }); })(), landLock: G.devLands ? G.devLands() : null, gold: wb.gold, cap: BAL.START_CAP, relics: [], cons: Object.assign({}, wb.kit || {}), stage: {},
         roster: [], fallen: [], legsDone: 0, biome: 0, cycle: 0, dist: 0, time: 0, kills: 0, goldEarned: 0, lost: 0, bosses: 0, recruited: 0, capBought: 0,
-        debt: null, invests: [], investN: 0, calls: [], callPaid: [], mods: {}, bless: { dmg: 0, hp: 0, as: 0, acd: 0, crit: 0 }, warband: wb.id, lastPoi: [], trail: [], usedEvents: [], phoenixUsed: false, champs: 0,
+        debts: [], debtN: 0, invests: [], investN: 0, calls: [], callPaid: [], mods: {}, bless: { dmg: 0, hp: 0, as: 0, acd: 0, crit: 0 }, warband: wb.id, lastPoi: [], trail: [], usedEvents: [], phoenixUsed: false, champs: 0,
       };
       this.sim = new G.Sim(this); this.leg = null; this.prevSite = null;
       this.panels = []; this.muster = null; this.roads = null; this.fight = null; this.waveId = 0; this.obsChunk = null;
@@ -359,11 +362,12 @@
       }
       for (const w of leg.waves) this.reserve(leg, w);
       if (run.collect && !leg.isBoss) {      // where the road is emptiest before its last fight, so that theirs is a battle of its own
-        run.collect = 0;
+        for (; run.collect > 0; run.collect--) {      // a band for each debt left unpaid, each a battle of its own
         const ats = leg.waves.map(w => w.at).filter(a => a < endAt).concat([0, endAt]).sort((a, b) => a - b);
         let at = endAt / 2, gap = -1;
         for (let i = 1; i < ats.length; i++) if (ats[i] - ats[i - 1] > gap) { gap = ats[i] - ats[i - 1]; at = (ats[i] + ats[i - 1]) / 2; }
         leg.waves.push(this.collectWave(leg, Bu, at));
+        }
       }
       leg.waves.sort((a, b) => a.at - b.at);
       // gold: spread the leg's purse over everything that was built

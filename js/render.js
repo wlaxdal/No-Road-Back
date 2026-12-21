@@ -217,8 +217,8 @@
       G.Scene.frame(ctx, q, z);                   // and so are trees and boulders
       let camY = sim.anchor.y - CFG.ANCHOR_SY + CFG.H / 2 + (sim.pan || 0) - vh / 2;
       camY = this.camY = camY - this.lordStep(dt, camY);
-      // The ground goes onto its own canvas, and the field's is wiped clear. A night march keeps both on one canvas: its
-      // torchlight is added to what lies under it, which it could not be across two.
+      // The ground goes onto its own canvas, and the field's is wiped clear. A night march keeps both on one canvas,
+      // its dark laid over the two together.
       const lay = this.lay = !!this.gctx && !(leg && leg.road && leg.road.mod === 'night'), gx = lay ? this.gctx : ctx;
       if (lay) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, this.cv.width, this.cv.height); ctx.setTransform(q, 0, 0, q, 0, 0); gx.setTransform(q, 0, 0, q, 0, 0); }
       const tx = Math.round(sx), ty = Math.round(sy) - camY;

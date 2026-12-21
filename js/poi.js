@@ -692,11 +692,13 @@
       this.fire('payout', { amt, from: 'gold:invest:' + due[0].id });
       run.invests = run.invests.filter(o => due.indexOf(o) < 0);
     }
-    if (run.debt && run.legsDone >= run.debt.due) {
+    {
       // paid if it can be. If not, the purse is left alone and the Moneylender's collectors are sent: they wait on the
       // next road that is not a lord's (world.js collectWave), and pay nothing when they fall (user, 2026-12-18)
       // One who has the gold is asked at the stop: pay, or refuse and face them all the same (user, 2026-12-18; settleDebt)
-      if (run.gold >= run.debt.amt) run.debt.ask = true; else this.settleDebt(false);
+      // Each debt come due is asked for by itself, and each left unpaid sends a band of its own (2026-12-20)
+      for (const d of run.debts) if (run.legsDone >= d.due) d.ask = true;
+      this.debtDue();
     }
     this.healUp();
     if (leg.isBoss) {
@@ -756,18 +758,30 @@
     this.state = 'march';
     this.fire('leg', leg);
   };
-  // a debt come due: paid, or left unpaid (refused, or the gold is not there) and the collectors sent
+  P.addDebt = function (amt, roads) { const run = this.run; run.debts.push({ amt, due: run.legsDone + roads, id: run.debtN = (run.debtN || 0) + 1 }); };
+  // the debt to be asked for now, if any; those the purse cannot meet go unpaid without a question
+  P.debtDue = function () {
+    const run = this.run;
+    if (!run) return null;
+    for (;;) {
+      const d = run.debts.find(o => o.ask);
+      if (!d || run.gold >= d.amt) return d || null;
+      this.settleDebt(false);
+    }
+  };
+  // the first debt come due: paid, or left unpaid (refused, or the gold is not there) and the collectors sent
   P.settleDebt = function (pay) {
-    const run = this.run, d = run && run.debt;
+    const run = this.run, d = run && run.debts.find(o => o.ask);
     if (!d) return;
-    if (pay && run.gold >= d.amt) { this.fire('debt'); run.gold -= d.amt; this.toast('Debt repaid: -' + d.amt + ' gold', ''); }
-    else { run.collect = 1; this.fire('unpaid'); this.toast((d.ask ? 'Debt refused' : 'Debt unpaid') + ': the collectors are coming', 'bad'); }
-    run.debt = null;
+    const can = run.gold >= d.amt;
+    if (pay && can) { this.fire('debt'); run.gold -= d.amt; this.toast('Debt repaid: -' + d.amt + ' gold', ''); }
+    else { run.collect = (run.collect || 0) + 1; this.fire('unpaid'); this.toast((can ? 'Debt refused' : 'Debt unpaid') + ': the collectors are coming', 'bad'); }
+    run.debts = run.debts.filter(o => o !== d);
   };
   P.depart = function (i) {
     const road = this.roads && this.roads[i];
     if (!road) return false;
-    if (this.run.debt && this.run.debt.ask) this.settleDebt(true);      // never asked (a bot, the autopilot): it pays
+    while (this.debtDue()) this.settleDebt(true);      // never asked (a bot, the autopilot): it pays
     this.fire('depart', i);                // (while the stop still stands: the dev build keeps it, ui_panels.js devKeep)
     this.roads = null; this.panels = [];
     this.startLeg(road);
@@ -777,11 +791,11 @@
 
   // ================================================================ save / load
   G.SAVE_V = 12;
-  function packUnit(u) { return { type: u.def.id, name: u.name, level: u.level, xp: u.xp, scar: u.scar, affl: u.affl, slot: u.slot, forge: u.forge, grown: u.grown, legs: u.legs || 0, kills: u.kills, paid: u.paid || 0, mt: u.mt ? u.mt.r : null, temp: !!u.temp }; }
+  function packUnit(u) { return { type: u.def.id, name: u.name, level: u.level, xp: u.xp, scar: u.scar, affl: u.affl, slot: u.slot, forge: u.forge, grown: u.grown, legs: u.legs || 0, kills: u.kills, paid: u.paid || 0, mt: u.mt ? u.mt.r : null, mb: u.mt ? u.mt.b : null, temp: !!u.temp }; }
   P.serialize = function () {
     const run = this.run, o = {};
     for (const k in run) if (k !== 'rng' && k !== 'roster') o[k] = run[k];
-    return { v: G.SAVE_V, run: o, rs: run.rng.s, cs: G.rng.s, roster: run.roster.map(packUnit), panels: this.panels, muster: this.muster || null, roads: this.roads, fight: this.fight, scroll: this.sim.scroll, spread: this.sim.spread, wid: this.waveId, grid: 7 };
+    return { v: G.SAVE_V, run: o, rs: run.rng.s, cs: G.rng.s, roster: run.roster.map(packUnit), panels: this.panels, muster: this.muster || null, roads: this.roads, fight: this.fight, scroll: this.sim.scroll, spread: this.sim.spread, wid: this.waveId, grid: 7, mx: this.sim.mx, cm: this.sim.cm };
   };
   // storage may be missing (headless) or blocked (private mode, sandboxed frames): never let it throw
   function store() { try { return typeof localStorage !== 'undefined' && localStorage ? localStorage : null; } catch (e) { return null; } }
@@ -799,12 +813,15 @@
     run.roster = [];
     this.sim = new G.Sim(this);
     this.sim.scroll = s.scroll || 0; this.sim.spread = 1;
+    for (const k of ['mx', 'cm']) if (s[k]) for (const p of ['b', 'r']) Object.assign(this.sim[k][p], s[k][p]);      // the Metrics' items and summons (a save from before 2026-12-20 has none)
     if (!run.cons) run.cons = {};
     { const paid = run.callPaid || [], keep = [];      // the summons tokens carried (a save from before them has none), and what each cost (0: from before that was kept)
       run.calls = (run.calls || []).filter(function (id, i) { const ok = !!(G.UNITS[id] && G.UNITS[id].called); if (ok) keep.push(paid[i] > 0 ? paid[i] : 0); return ok; });
       run.callPaid = keep; }
     if (run.invest) { run.invests = [Object.assign({ id: 1 }, run.invest)]; run.investN = 1; }    // a save from when the moneylender took one investment at a time
     delete run.invest; if (!run.invests) run.invests = [];
+    if (!run.debts) { run.debts = run.debt ? [Object.assign({ id: 1 }, run.debt)] : []; run.debtN = run.debts.length; }      // and from when one debt was the most
+    delete run.debt;
     for (const id in run.cons) if (!G.CONSUMABLES[id]) delete run.cons[id];             // items retired since the save was made (the forge's supplies)
     delete run.stage;
     // stops retired since the save was made: the forge became the trading post, and a Monster Lair passed is something on the road

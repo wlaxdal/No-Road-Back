@@ -316,11 +316,11 @@
     for (const id in sim.boons) it.push(['boon:' + id, ia.icon(id, 44), Math.ceil(sim.boons[id]), 'live']);
     for (const u of run.roster) if (u.temp) it.push(['unit:' + u.id, face(u.def.id, 44), '', 'stage', H.typeTag(u.def)]);      // a sellsword, its type on it
     const m = run.mods || {};
-    if (run.collect) it.push(['mod:collect', ic('swords'), '', 'bad']);
+    if (run.collect) it.push(['mod:collect', ic('swords'), run.collect > 1 ? run.collect : '', 'bad']);
     if (m.ambush > 0) it.push(['mod:ambush', ic('swords'), m.ambush, 'bad']);
     if (m.comet > 0) it.push(['mod:comet', ic('star'), m.comet, 'bad']);
     if (m.escort > 0) it.push(['mod:escort', ic('person'), '', 'stage']);
-    if (run.debt) it.push(['gold:debt', ic('coin'), Math.max(0, run.debt.due - run.legsDone), 'bad']);
+    for (const o of run.debts) it.push(['gold:debt:' + o.id, ic('coin'), Math.max(0, o.due - run.legsDone), 'bad']);      // each debt, its roads to go
     for (const o of run.invests) it.push(['gold:invest:' + o.id, ic('coin'), Math.max(0, o.due - run.legsDone), 'stage']);     // each investment, its roads to go
     const b = run.bless || {};
     if (G.BLESS.some(function (x) { return b[x.k]; })) it.push(['bless:all', G.icon('star', '', G.ICON_TINT.star), '', '']);     // shrine blessings and camp drills, for good
@@ -372,10 +372,10 @@
     for (const u of run.roster) if (u.temp) add('stop', 'unit:' + u.id, 'good', who(u), 'Sellsword', u.name + ' the ' + u.def.name, 'Next stop');
     if (m.escort > 0) add('stop', 'mod:escort', 'ev', glyph('person', '#e3a94a'), 'Caravan escort', '+25% enemies' + (m.escortPay ? ', +' + m.escortPay + ' gold on arrival' : ''), 'Next stop');
     // the next few stages
-    if (run.collect) add('soon', 'mod:collect', 'bad', glyph('swords', '#ff9a80'), 'Collectors', 'The Moneylender\'s men. They carry no gold', 'Next road');
+    if (run.collect) add('soon', 'mod:collect', 'bad', glyph('swords', '#ff9a80'), 'Collectors', 'The Moneylender\'s men' + (run.collect > 1 ? ', ' + run.collect + ' bands' : '') + '. They carry no gold', 'Next road');
     if (m.ambush > 0) add('soon', 'mod:ambush', 'bad', glyph('swords', '#ff9a80'), 'Hunted', 'More warbands, led by champions', stg(m.ambush));
     if (m.comet > 0) add('soon', 'mod:comet', 'ev', glyph('star'), 'The Comet', '+20% enemies, +50% gold', stg(m.comet));
-    if (run.debt) add('soon', 'gold:debt', 'bad', glyph('coin'), 'Debt', run.debt.amt + ' gold due. Unpaid: the collectors come', stg(Math.max(0, run.debt.due - run.legsDone)));
+    for (const o of run.debts) add('soon', 'gold:debt:' + o.id, 'bad', glyph('coin'), 'Debt', o.amt + ' gold due. Unpaid: the collectors come', stg(Math.max(0, o.due - run.legsDone)));
     for (const o of run.invests) add('soon', 'gold:invest:' + o.id, 'good', glyph('coin'), 'Investment', 'Returns ' + o.amt + ' gold', stg(Math.max(0, o.due - run.legsDone)));
     // for good: blessings, then every relic (a pact under its burden is red until it pays), the wagers apart
     for (const x of G.BLESS) if (b[x.k]) add('bless', 'bless:all', 'good', glyph(x.ico), G.blessText(x.k, b[x.k]), 'All soldiers');

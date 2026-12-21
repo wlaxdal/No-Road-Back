@@ -192,7 +192,10 @@
         const l = this.g.run.invests, k = l.length ? 'gold:invest:' + l[l.length - 1].id : null;
         this.coinFly(purse, this.fxEl(k), 9); this.flyFx(mr, k, 'coin', c.col); A.play('st_invest', 0); break;
       }
-      case 'borrow': if (rc) this.coinFly(rc, purse, 9, true); this.flyFx(mr, 'gold:debt', 'coin', c.col); A.play('st_borrow', 0); break;
+      case 'borrow': {
+        const l = this.g.run.debts;
+        if (rc) this.coinFly(rc, purse, 9, true); this.flyFx(mr, l.length ? 'gold:debt:' + l[l.length - 1].id : null, 'coin', c.col); A.play('st_borrow', 0); break;
+      }
       default: A.play('ui_pick', 0);
     }
   };
@@ -351,14 +354,16 @@
   };
   // a debt come due with the gold to pay it: pay, or refuse and meet the collectors on the next road
   P.askDebt = function () {
-    const g = this.g, self = this, d = g.run && g.run.debt;
-    if (!d || !d.ask || g.state !== 'poi' || this.modalOpen) return false;
-    if (this.auto) { g.settleDebt(true); return false; }
+    const g = this.g, self = this;
+    if (!g.run || g.state !== 'poi' || this.modalOpen) return false;
+    if (this.auto) { while (g.debtDue()) g.settleDebt(true); return false; }
+    const d = g.debtDue();
+    if (!d) return false;
     this.openModal(); A.play('ui_open', 0);
     this.el.modal.innerHTML = '<div class="panel ask"><p class="askq">Your debt is due: ' + d.amt + ' gold.</p>' +
       '<div class="pfoot"><button class="btn primary" data-a="pay">Pay ' + d.amt + '</button><button class="btn danger" data-a="refuse">Refuse</button></div>' +
       '<p class="asknote">Refuse, and the collectors come.</p></div>';
-    const done = function (pay) { self.closeModal(true); g.settleDebt(pay); g.save(); self.refreshOverlay(); };
+    const done = function (pay) { self.closeModal(true); g.settleDebt(pay); g.debtDue(); g.save(); self.refreshOverlay(); self.askDebt(); };      // and the next, if another is due
     this.mhandlers = { pay: function () { done(true); }, refuse: function () { done(false); } };
     return true;
   };
@@ -798,7 +803,7 @@
       });
     }
     const notes = [];
-    if (run.debt) notes.push('<span class="bad">Debt: ' + run.debt.amt + ' gold due in ' + Math.max(0, run.debt.due - run.legsDone) + ' roads</span>');
+    for (const o of run.debts) notes.push('<span class="bad">Debt: ' + o.amt + ' gold due in ' + Math.max(0, o.due - run.legsDone) + ' roads</span>');
     for (const o of run.invests) notes.push('<span class="good">Investment: ' + o.amt + ' gold in ' + Math.max(0, o.due - run.legsDone) + ' roads</span>');
 
     // who can be hired down the left side, what is for sale down the right, the roads and any choice at the top

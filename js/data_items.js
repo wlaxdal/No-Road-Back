@@ -122,24 +122,19 @@
   relic('satchel', { name: 'Jackal\'s Grin', desc: 'Attacks have a 20% chance to strike twice.', g: { twice: 0.2 } });
   relic('monocle', { name: 'Marking Dye', desc: 'Ranged attacks mark targets: +12% damage taken for 3s.', onHit: { vuln: [1.12, 3] }, cond: 'ranged' });
   relic('ironclad_wagon', { name: 'Last Stand Standard', desc: 'Once half your soldiers are down in a battle, the rest attack 25% faster and their attacks heal 15% of the damage dealt.', g: { lastStand: 1 } });
-  relic('trophy_rack', { name: 'Trophy Rack', desc: '+4% attack damage for every boss slain.', g: { trophy: 0.04 } });
-  relic('mercy_bell', { name: 'Chronicle of the March', desc: 'Soldiers attack 1.5% faster for every road you carry it (to +27%).', grows: 1 });
   relic('blackpowder', { name: 'Alchemist\'s Bellows', desc: 'Burn and poison dealt by your soldiers are 40% stronger.', g: { dotAmp: 0.4 } });
   relic('kings_coin', { name: 'Witchfire Brand', desc: 'Soldiers deal +20% damage to burning or poisoned enemies.', g: { dotDmg: 0.2 } });
   relic('second_standard', { name: 'Second Standard', desc: 'All units gain +8% max health and +8% attack damage.', mod: { hp: 0.08, dmg: 0.08 } });
   relic('beast_totem', { name: 'Totem of the Pack', desc: '+6% damage for each other soldier attacking the same enemy (to +24%).', g: { pack: 0.06 } });
   relic('pilgrim_staff', { name: 'Pilgrim\'s Staff', desc: 'Units regenerate 0.6% health per second in battle.', mod: { regen: 0.006 } });
   relic('bounty_board', { name: 'Bounty Board', desc: '+40% damage to enemies that have struck down a soldier.', g: { wanted: 0.4 } });
-  relic('iron_rations', { name: 'Whetted by War', desc: 'Soldiers gain +2% attack damage for every road you carry it (to +30%).', grows: 1 });
   relic('steel_nerves', { name: 'Mixed Arms Manual', desc: '+2% attack damage per different kind of soldier in the squad (max +24%).', g: { mixed: 0.02 } });
   // relics of desperate hours, and of the satchel
   relic('horn_thunder', { name: 'Grudge-Keeper\'s Tally', desc: 'Soldiers deal +25% damage to the last enemy that struck them.', g: { grudge: 0.25 } });
   relic('aegis_standard', { name: 'Cornered Wolf Pelt', desc: 'Soldiers below half health deal +20% damage.', g: { cornered: 0.2 } });
-  relic('fence_token', { name: 'Cairn of the Fallen', desc: '+2% attack damage for every soldier fallen this run (to +24%).', g: { fallen: 0.02 } });   // in the Fence's Token's place (and id)
   relic('drill_whistle', { name: 'Drill Whistle', desc: 'Every 4th attack a soldier lands is a critical hit.', g: { cadence: 1 } });
   // the herald's call, and the lords' fall
   relic('heralds_tabard', { name: 'Herald\'s Tabard', desc: 'When a soldier uses an ability, every soldier attacks 20% faster for 3s.', g: { rally: 0.2 } });
-  relic('conq_levy', { name: 'Conqueror\'s Levy', desc: '+8% attack speed for every lord slain while carried (to +24%).', grows: 1 });
   // the road's wisdom: strike the one who has turned to another, and how a hoard of fury grows
   relic('highway_map', { name: 'Highwayman\'s Map', desc: '+12% damage to enemies attacking another soldier.', g: { ambush: 0.12 } });
   relic('miser_chest', { name: 'Miser\'s Strongbox', desc: '+3% damage for every 4s of battle (to +24%).', g: { ramp: 0.03 } });
@@ -169,6 +164,12 @@
   relic('recruiter_tankard', { name: 'Berserker\'s Horn', kind: 'invest', desc: '+1.5% life steal on attacks below half health every road (to 30%).', grows: 1 });
   relic('chronicler_quill', { name: 'Chronicler\'s Quill', kind: 'invest', desc: '+1% attack damage for every champion or lord slain while carried (to +25%).', grows: 1 });
   relic('long_road_banner', { name: 'Banner of the Long Road', kind: 'invest', desc: '-6% attack damage and max health now. +1.5% every road (to +20%).', grows: 1 });      // (nothing lost at first before: user, 2026-12-19)
+  // relics until 2026-12-20: they give nothing until roads are marched, lords slain or soldiers lost (user)
+  relic('iron_rations', { name: 'Whetted by War', kind: 'invest', desc: '+2% attack damage every road (to +30%).', grows: 1 });
+  relic('mercy_bell', { name: 'Chronicle of the March', kind: 'invest', desc: '+1.5% attack speed every road (to +27%).', grows: 1 });
+  relic('conq_levy', { name: 'Conqueror\'s Levy', kind: 'invest', desc: '+8% attack speed for every lord slain while carried (to +24%).', grows: 1 });
+  relic('trophy_rack', { name: 'Trophy Rack', kind: 'invest', desc: '+4% attack damage for every lord slain this run.', g: { trophy: 0.04 } });
+  relic('fence_token', { name: 'Cairn of the Fallen', kind: 'invest', desc: '+2% attack damage for every soldier fallen this run (to +24%).', g: { fallen: 0.02 } });   // in the Fence's Token's place (and id)
   // pacts (from the Altar of Pacts): a burden for some legs, then a permanent boon
   relic('pact_iron', { name: 'Pact of Iron', kind: 'pact', desc: 'Burden (4 roads): -15% attack damage. Then: +14% attack damage, permanent.', timer: 4 });
   relic('pact_flesh', { name: 'Pact of Flesh', kind: 'pact', desc: 'Burden (4 roads): -15% max health. Then: +17% max health, permanent.', timer: 4 });
@@ -214,6 +215,8 @@
     usurer_abacus: ['g', 'ambush', 0, 0.015, 0.30, null, '% damage to enemies attacking another soldier'],
     quartermaster_keys: ['g', 'wanted', 0, 0.04, 0.80, null, '% damage to enemies that struck down a soldier'],
     recruiter_tankard: ['g', 'bloodlust', 0, 0.015, 0.30, null, '% life steal below half health'],
+    iron_rations: ['mod', 'dmg', 0, 0.02, 0.30, null, '% attack damage'],
+    mercy_bell: ['mod', 'as', 0, 0.015, 0.27, null, '% attack speed'],
     long_road_banner: ['mod', 'dmg+hp', -0.06, 0.015, 0.20, null, '% attack damage and max health'],
   };
   const growLive = function (gr, c, sg) {
@@ -238,9 +241,8 @@
       case 'summoner_censer': { const v = Math.min(0.50, 0.025 * c), o = { cond: 'reach', now: 'Long arms mark for +' + Math.round(v * 100) + '% damage taken' }; if (v > 0) o.onHit = { vuln: [1 + v, 3] }; return o; }
       case 'cutthroat_razor': { const v = Math.min(1, 0.05 * c); return { mod: { crit: 0.06 }, g: { critDmg: v }, now: '+6% critical chance, +' + Math.round(v * 100) + '% critical damage' }; }      // the chance from the first, so the growing damage has crits to work on (2026-12-20)
       case 'chronicler_quill': { const v = Math.min(0.25, 0.01 * (inst.k || 0)); return { mod: { dmg: v }, now: '+' + Math.round(v * 100) + '% attack damage' }; }      // k: champions and lords slain while carried
-      case 'iron_rations': return { mod: { dmg: Math.min(0.3, 0.02 * c) }, now: '+' + Math.round(Math.min(0.3, 0.02 * c) * 100) + '% attack damage' };
-      case 'mercy_bell': return { mod: { as: Math.min(0.27, 0.015 * c) }, now: '+' + (Math.min(0.27, 0.015 * c) * 100).toFixed(1).replace('.0', '') + '% attack speed' };
       case 'conq_levy': { const n = Math.min(3, inst.k || 0); return { mod: { as: 0.08 * n }, now: '+' + 8 * n + '% attack speed' }; }
+      case 'trophy_rack': return { g: d.g, now: '+' + Math.round(d.g.trophy * ((run && run.bosses) || 0) * 100) + '% attack damage' };
       case 'fence_token': return { g: d.g, now: '+' + Math.round(Math.min(0.24, d.g.fallen * ((run && run.fallen) || []).length) * 100) + '% attack damage' };
       case 'pact_iron': return { mod: { dmg: c >= d.timer ? 0.14 : -0.15 } };
       case 'pact_flesh': return { mod: { hp: c >= d.timer ? 0.17 : -0.15 } };

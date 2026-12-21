@@ -933,23 +933,17 @@
       const sc = s.getContext('2d'), gr = sc.createRadialGradient(64, 64, 6, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); sc.fillStyle = gr; sc.fillRect(0, 0, 128, 128);
     }
     const nc = R.nightC.getContext('2d');
-    if (!R.warmS) { const s = R.warmS = document.createElement('canvas'); s.width = s.height = 128; const sc = s.getContext('2d'), gr = sc.createRadialGradient(64, 64, 4, 64, 64, 64); gr.addColorStop(0, 'rgba(255,190,90,0.9)'); gr.addColorStop(0.35, 'rgba(255,140,50,0.4)'); gr.addColorStop(1, 'rgba(255,110,30,0)'); sc.fillStyle = gr; sc.fillRect(0, 0, 128, 128); }
-    // the dark is deep; what pushes it back is fire: the torches some of your soldiers carry, the lamps and hearths of a
+    // the dark is deep; what pushes it back is a little light round each of your soldiers, the lamps and hearths of a
     // place on the road, and for a moment anything that burns or bursts. Foes are no more than shapes until they come close.
     nc.globalCompositeOperation = 'source-over'; nc.globalAlpha = 1; nc.clearRect(0, 0, W / 2, H / 2); nc.fillStyle = 'rgba(4,7,26,0.78)'; nc.fillRect(0, 0, W / 2, H / 2);
     nc.globalCompositeOperation = 'destination-out';
-    const us = g.sim.units, t = R.time, cam = R.camY, T = R.torches || (R.torches = []); T.length = 0;
+    const us = g.sim.units, t = R.time, cam = R.camY;
     const hole = function (x, y, rad, a) { nc.globalAlpha = a; const k = R.zoom || 1; rad *= k; nc.drawImage(R.lightS, ((x - W / 2) * k + W / 2) / 2 - rad / 2, (y - cam) * k / 2 - rad / 2, rad, rad); };
-    let any = false;
     for (let i = 0; i < us.length; i++) {
       const u = us[i]; if (u.dead) continue;
       if (u.y < cam - 150 || u.y > cam + H + 150) continue;
       if (u.team !== 0) { hole(u.x, u.y, u.r * 3 + 16, u.def.boss ? 0.7 : 0.4); continue; }
-      // one in three carries a torch, and always the first who can: never a beast, which has no hand for one (user, 2026-12-19)
-      const d = u.def, hands = !u.summon && !(d.shape === 'beast' || d.shape === 'dragon' || d.shape === 'wing' || (d.tags && d.tags.indexOf('beast') >= 0));
-      const bearer = hands && (u.id % 3 === 0 || !any); if (hands) any = true;
-      if (bearer) { const fl = 1 + Math.sin(t * 9 + u.id) * 0.035 + Math.sin(t * 23 + u.id * 2) * 0.02; hole(u.x, u.y, 150 * fl, 1); hole(u.x, u.y, 80, 0.7); T.push(u); }
-      else hole(u.x, u.y, 62 + u.r, 0.85);
+      hole(u.x, u.y, 96 + u.r, 0.95);      // the same for every soldier (no torches: user, 2026-12-20)
     }
     const S = R.sites || [];
     for (let i = 0; i < S.length; i++) {
@@ -963,18 +957,6 @@
     for (let i = 0; i < pr.length && i < 30; i++) { const p = pr[i], k = p.kind; if (k === 'fire' || k === 'fireball' || k === 'orb' || k === 'spark' || k === 'arcane' || k === 'meteor') hole(p.x, p.y - (p.h || 0), 54, 0.7); }
     nc.globalAlpha = 1;
     ctx.drawImage(R.nightC, 0, 0, W, H);
-    // the torches themselves, and the warm light they throw
-    ctx.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < T.length; i++) { const u = T[i], fl = 1 + Math.sin(t * 9 + u.id) * 0.06, rad = 120 * fl; ctx.globalAlpha = 0.2; ctx.drawImage(R.warmS, u.x - rad, u.y - cam - rad, rad * 2, rad * 2); }
-    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-    for (let i = 0; i < T.length; i++) {
-      const u = T[i], x = u.x + u.r * 0.78, y = u.y - cam - (u.h || 0) - u.r * 0.2, f1 = Math.sin(t * 19 + u.id) * 1.4, f2 = Math.sin(t * 31 + u.id * 3) * 1;
-      ctx.strokeStyle = '#4a3420'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - 1, y + 5); ctx.lineTo(x + 1.6, y - 8); ctx.stroke(); ctx.lineCap = 'butt';
-      ctx.fillStyle = 'rgba(255,150,40,0.35)'; ctx.beginPath(); ctx.arc(x + 1.6, y - 12, 8, 0, TAU); ctx.fill();
-      ctx.fillStyle = '#ff8a2a'; ctx.beginPath(); ctx.moveTo(x - 1.8, y - 8); ctx.quadraticCurveTo(x - 3 + f1, y - 14, x + 1.6 + f1, y - 20 + f2); ctx.quadraticCurveTo(x + 6 + f2, y - 13, x + 5, y - 8); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#ffe890'; ctx.beginPath(); ctx.moveTo(x, y - 8); ctx.quadraticCurveTo(x - 0.6 + f2, y - 12, x + 1.8 + f1 * 0.5, y - 15); ctx.quadraticCurveTo(x + 4, y - 11, x + 3.4, y - 8); ctx.closePath(); ctx.fill();
-      if (Math.random() < 0.06 && R.parts.length < 500) R.parts.push({ k: 'dot', x: x + 1.6, y: u.y - (u.h || 0) - u.r * 0.2 - 16, vx: (Math.random() - 0.5) * 16, vy: -28 - Math.random() * 20, life: 0.7, max: 0.7, c: '#ffb050', r: 1.3 });
-    }
   }
 
   G.Scene = { EX: EX, wideOn: wideOn, wild: wild, crowns: crowns, ROAD: ROAD, edge: edge, tile: tile, props: props, obstacle: obstacle, border: border, weather: weather, LOOK: LOOK, frame: frame, frameEnd: frameEnd, flush: flush, kept: kept };

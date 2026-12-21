@@ -205,7 +205,7 @@
     desc: 'The forest walks with you.', adesc: 'Regenerates in battle and shelters nearby allies. Entangle roots whole packs. Scars half as fast.' });
   def('swordsaint', { name: 'Sword Saint', tier: 5, cost: 500, role: 'melee', hp: 390, dmg: 33, cd: 0.6, speed: 96, armor: 20, r: 11, mass: 1.5, dodge: 0.25,
     shape: 'sword', color: '#f0f4ff', crit: 0.15, abil: { id: 'bladedance', cd: 8, hits: 6, mul: 1.5, range: 150 },
-    desc: 'One blade, a hundred cuts.', adesc: 'Blade Dance: a storm of 6 cuts shared among the enemies around him. Dodges 25% of attacks.' });
+    desc: 'One blade, a hundred cuts.', adesc: 'Blade Dance: a storm of 6 cuts shared among the enemies around him, 3 at most on a lone enemy. Dodges 25% of attacks.' });
   def('phoenix', { name: 'Phoenix', tier: 5, cost: 580, role: 'ranged', hp: 520, dmg: 28, cd: 1.0, range: 200, speed: 100, armor: 10, r: 16, mass: 2, flying: true, dtype: 'magic',
     shape: 'wing', color: '#ff9a2a', proj: { kind: 'fire', speed: 540 }, onHit: { burn: [8, 3] }, rebirth: { r: 130, dmg: 90 }, immune: ['burn'], tags: ['beast'], abil: { id: 'firerain', cd: 8, aoe: 90, dmg: 44, burn: [9, 3], range: 270, delay: 0.6 },
     desc: 'Dies in flame. Rises in flame.', adesc: 'Flying. Rebirth: once per battle, explodes on death and returns to life. Rains fire on clustered enemies.' });
@@ -232,8 +232,8 @@
     desc: 'Cast in the shape of a dragon, by someone who had met one.', adesc: 'Each shell bursts across a wide area and sets it burning. Cannot fire at enemies close by.' });
   // (the id is the old Beast King's)
   def('beastking', { tier: 5, name: 'Horned Hunter', cost: 540, role: 'melee', hp: 480, dmg: 46, cd: 1.0, reach: 40, speed: 78, armor: 24, r: 11, mass: 1.6, shape: 'spear', color: '#a86a2a', cleave: 26, brace: true, vsTag: { beast: 1.4 }, crit: 0.15,
-    abil: { id: 'bladedance', cd: 7, hits: 5, mul: 1.6, range: 150, name: 'Whirling Spear', text: 'Five thrusts shared among the enemies around him.' },
-    desc: 'Never learned to speak. Never needed to.', adesc: 'A great spear with the longest reach in the column; every thrust sweeps. Brace: breaks charges. +40% damage to beasts. Whirling Spear: five thrusts among the enemies around him.' });
+    abil: { id: 'bladedance', cd: 7, hits: 5, mul: 1.6, range: 150, name: 'Whirling Spear', text: 'Five thrusts shared among the enemies around him, 3 at most on a lone enemy.' },
+    desc: 'Never learned to speak. Never needed to.', adesc: 'A great spear with the longest reach in the column; every thrust sweeps. Brace: breaks charges. +40% damage to beasts. Whirling Spear: five thrusts among the enemies around him, 3 at most on a lone enemy.' });
   def('oracle', { tier: 5, name: 'Oracle', cost: 560, role: 'support', hp: 280, dmg: 14, cd: 1.4, range: 240, speed: 56, armor: 5, r: 10, mass: 0.9, dtype: 'magic', shape: 'holy', color: '#e0c8ff', proj: { kind: 'holy', speed: 520 }, abils: [{ id: 'chainheal', cd: 3.5, amt: 46, n: 4, range: 260 }, { id: 'timewarp', cd: 14, r: 150, dur: 5, slow: 0.5, haste: 1.35, range: 300 }],
     desc: 'Saw this battle years ago. Says it goes well, mostly.', adesc: 'Chain Heal: leaps between 4 hurt allies. Foresight: slows enemies and hastens allies in an area.' });
   def('deadeye', { tier: 5, name: 'Deadeye', cost: 540, role: 'ranged', hp: 240, dmg: 48, cd: 1.5, range: 400, speed: 62, armor: 5, r: 10, mass: 0.9, crit: 0.3, shape: 'bow', color: '#3a6a5a', proj: { kind: 'arrow', speed: 800, pierce: 2, apierce: 0.5 }, abil: { id: 'aimed', cd: 4, mul: 4.5, range: 520 },
@@ -443,7 +443,7 @@
   // ---------------- Rare ----------------
   summon('mantis', { name: 'Jade Mantis', tier: 3, sum: 'striker', cd: 0.75, r: 13, color: '#5ec07a', cleave: 16,
     abil: { id: 'bladedance', cd: 8, hits: 5, mul: 1.3, range: 150, name: 'Scything Flurry' },
-    desc: 'Patient as jade, quick as a cut.', adesc: 'Its scythes sweep neighbours too. Scything Flurry: 5 cuts among the enemies around it.' });
+    desc: 'Patient as jade, quick as a cut.', adesc: 'Its scythes sweep neighbours too. Scything Flurry: 5 cuts among the enemies around it, 3 at most on a lone enemy.' });
   summon('stormhawk', { name: 'Storm Hawk', tier: 3, sum: 'marksman', cd: 1.2, range: 300, r: 12, flying: true, color: '#6a84b0', proj: { kind: 'spark', speed: 700 }, onHit: { stun: [0.12, 0.5] },
     abil: { id: 'aimed', cd: 6, mul: 3.5, range: 420, name: 'Thunderbolt' },
     desc: 'It rides the front of the storm.', adesc: 'Its bolts may stun. Thunderbolt: 350% attack damage on the most valuable target.' });
@@ -481,7 +481,7 @@
   // ---------------- Legendary ----------------
   summon('naga', { name: 'Naga Dervish', tier: 5, sum: 'striker', cd: 0.9, r: 16, color: '#3aa8a0', cleave: 22,
     abil: { id: 'bladedance', cd: 7, hits: 7, mul: 1.5, range: 160, name: 'Four-Blade Dance' },
-    desc: 'Four arms, four blades, and not one of them idle.', adesc: 'Its blades sweep neighbours too. Four-Blade Dance: 7 cuts among the enemies around it.' });
+    desc: 'Four arms, four blades, and not one of them idle.', adesc: 'Its blades sweep neighbours too. Four-Blade Dance: 7 cuts among the enemies around it, 3 at most on a lone enemy.' });
   summon('gorgon', { name: 'Gorgon', tier: 5, sum: 'marksman', cd: 1.3, range: 320, r: 15, color: '#5a8a4a', proj: { kind: 'arrow', speed: 720 }, onHit: { slow: [0.3, 2] },
     abil: { id: 'silence', cd: 7, mul: 3, dur: 3, range: 360, name: 'Stone Gaze' },
     desc: 'Her arrows are the kind part.', adesc: 'Her arrows slow. Stone Gaze: 300% attack damage on a caster, who is silenced for 3s.' });
@@ -500,7 +500,7 @@
   // ---------------- Ancient ----------------
   summon('ifrit', { name: 'Ifrit', tier: 6, sum: 'striker', cd: 1, r: 18, flying: true, color: '#e8481e', cleave: 24, onHit: { burn: [D(6, 0.1), 3] },
     abils: [{ id: 'bladedance', cd: 7, hits: 6, mul: 1.6, range: 170, name: 'Cinder Whirl' }, { id: 'nova', cd: 9, r: 120, dmg: D(6, 1.5), burn: [D(6, 0.1), 3], name: 'Firestorm', text: 'A burst of flame around it that sets foes burning.' }],
-    desc: 'Fire that learned to hate.', adesc: 'Its blades sweep and burn. Cinder Whirl: 6 cuts around it. Firestorm: a burst of flame around it.' });
+    desc: 'Fire that learned to hate.', adesc: 'Its blades sweep and burn. Cinder Whirl: 6 cuts around it, 3 at most on a lone enemy. Firestorm: a burst of flame around it.' });
   summon('sunsphinx', { name: 'Sun Sphinx', tier: 6, sum: 'marksman', cd: 1.3, range: 320, r: 19, color: '#e8c070', proj: { kind: 'holy', speed: 700 },
     abil: { id: 'beam', cd: 7, dmg: D(6, 3.5), len: 520, width: 50, delay: 1, name: 'Sun Gaze' },
     desc: 'It asked its riddle. No one answered.', adesc: 'Sun Gaze: charges for 1s, then burns everything along a line.' });
@@ -538,8 +538,8 @@
     desc: 'It follows fires, for what they leave.', adesc: 'Hamstring: 220% attack damage, more against a foe fighting someone else.' });
   // ---------------- Uncommon ----------------
   summon('mongoose', { name: 'Copper Mongoose', tier: 2, sum: 'striker', cd: 0.7, r: 11.5, speed: 110, dodge: 0.3, color: '#c8783a',
-    abil: { id: 'bladedance', cd: 7, hits: 4, mul: 1.2, range: 110, name: 'Flurry', text: 'A flurry of 4 bites shared among the enemies around it.' },
-    desc: 'It has never lost to anything with fangs.', adesc: 'Dodges 30% of attacks. Flurry: 4 bites shared among the enemies around it.' });
+    abil: { id: 'bladedance', cd: 7, hits: 4, mul: 1.2, range: 110, name: 'Flurry', text: 'A flurry of 4 bites shared among the enemies around it, 3 at most on a lone enemy.' },
+    desc: 'It has never lost to anything with fangs.', adesc: 'Dodges 30% of attacks. Flurry: 4 bites shared among the enemies around it, 3 at most on a lone enemy.' });
   summon('needlewasp', { name: 'Needle Wasp', tier: 2, sum: 'marksman', cd: 1.1, range: 270, r: 11, flying: true, color: '#e8b830', proj: { kind: 'dart', speed: 680 },
     abil: { id: 'volley', cd: 6, n: 3, name: 'Triple Sting' },
     desc: 'The sting grows back by the time it has turned round.', adesc: 'Triple Sting: 3 extra stings at enemies in range.' });
@@ -614,8 +614,8 @@
     desc: 'The last winter never ended. It walks in it still.', adesc: 'Cleaves. Glacial Charge: 240% attack damage through a line; those struck are slowed 50% for 3s.' });
   // ---------------- Ancient ----------------
   summon('garuda', { name: 'Garuda', tier: 6, sum: 'striker', cd: 0.9, r: 19, speed: 118, flying: true, color: '#e84a2a', prefer: 'back', immune: ['fear'],
-    abils: [{ id: 'dive', cd: 7, mul: 2.4, aoe: 70, stun: 1, range: 460, knock: 200, name: 'Stoop' }, { id: 'bladedance', cd: 6, hits: 6, mul: 1.3, range: 130, name: 'Talon Storm', text: 'A storm of 6 strikes shared among the enemies around it.' }],
-    desc: 'Its wings hide the sun. Its shadow is the kinder half.', adesc: 'Flying. Stoop: falls on a distant marksman or caster. Talon Storm: 6 strikes shared among the enemies around it.' });
+    abils: [{ id: 'dive', cd: 7, mul: 2.4, aoe: 70, stun: 1, range: 460, knock: 200, name: 'Stoop' }, { id: 'bladedance', cd: 6, hits: 6, mul: 1.3, range: 130, name: 'Talon Storm', text: 'A storm of 6 strikes shared among the enemies around it, 3 at most on a lone enemy.' }],
+    desc: 'Its wings hide the sun. Its shadow is the kinder half.', adesc: 'Flying. Stoop: falls on a distant marksman or caster. Talon Storm: 6 strikes shared among the enemies around it, 3 at most on a lone enemy.' });
   summon('quetzal', { name: 'Quetzal', tier: 6, sum: 'marksman', cd: 1.2, range: 310, r: 19, flying: true, color: '#2ab87a', proj: { kind: 'holy', speed: 680 },
     abil: { id: 'beam', cd: 8, dmg: D(6, 4), len: 560, width: 54, delay: 0.9, kind: 'sun', name: 'Sunbeam', text: 'After 0.9s, a beam of sunlight burns everything along a line.' },
     desc: 'The feathered serpent, who taught the sun its road.', adesc: 'Sunbeam: after 0.9s, a beam of sunlight burns everything along a line.' });
