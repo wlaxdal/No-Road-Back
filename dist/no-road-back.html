@@ -1154,6 +1154,34 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   def('outrider', { tier: 1, name: 'Outrider', cost: 46, role: 'cav', hp: 100, dmg: 11, cd: 1.15, speed: 104, armor: 8, r: 12, mass: 2, shape: 'lance', color: '#b89a6a', tags: ['cav'], abil: { id: 'charge', cd: 10, speed: 400, dist: 280, mul: 2.0, knock: 160, min: 90, max: 360 },
     desc: 'A light horseman on a borrowed nag. Fast, and not much else.', adesc: 'Charge: rides through the enemy line, striking everything in the way.' });
 
+  // ---------------- the commons of 2026-12-21: three beasts for the starting companies (G.STARTERS), nine soldiers for hire ----------------
+  def('goat', { tier: 1, name: 'Mountain Goat', cost: 32, role: 'tank', hp: 104, dmg: 7, cd: 1.1, speed: 64, armor: 10, r: 11, mass: 1.6, shape: 'beast', color: '#d8d0c0', nth: { n: 4, stun: 0.5, knock: 110, name: 'Headbutt' }, tags: ['beast'],
+    desc: 'It was not trained to charge at people. It was only pointed at them.', adesc: 'Headbutt: every 4th hit knocks back and stuns for 0.5s.' });
+  def('crow', { tier: 1, name: 'Messenger Crow', cost: 28, role: 'ranged', hp: 40, dmg: 6, cd: 1.1, range: 180, speed: 84, armor: 0, r: 8.5, mass: 0.5, flying: true, shape: 'wing', color: '#2a2c38', swoop: true, proj: { kind: 'peck', speed: 900 }, onHit: { weak: [0.85, 2] }, tags: ['beast'],
+    desc: 'It has carried a great deal of bad news, and enjoyed all of it.', adesc: 'Flying. Peck Eyes: swoops from range; its target deals 15% less damage for 2s.' });
+  def('ostrich', { tier: 1, name: 'Ostrich', cost: 30, role: 'cav', hp: 84, dmg: 10, cd: 0.95, speed: 128, armor: 0, r: 11, mass: 1.3, shape: 'beast', color: '#3a3438', tags: ['beast', 'cav'], abil: { id: 'charge', cd: 5, speed: 460, dist: 280, mul: 1.1, knock: 70, min: 80, max: 360, name: 'Sprint' },
+    desc: 'It runs from everything. The trick is to stand on the other side of the enemy.', adesc: 'Sprint: a quick charge through the enemy line for 110% attack damage, ready again every 5s.' });
+  def('pikeman', { tier: 1, name: 'Pikeman', cost: 40, role: 'melee', hp: 80, dmg: 13, cd: 1.4, reach: 44, speed: 54, armor: 10, r: 10, mass: 1.1, shape: 'spear', color: '#7a8a9a',
+    desc: 'Twelve feet of ash, and a man at the safe end.', adesc: 'Long Pike: strikes from the second rank.' });
+  def('woodcutter', { tier: 1, name: 'Woodcutter', cost: 38, role: 'melee', hp: 94, dmg: 11.5, cd: 1.2, speed: 60, armor: 3, r: 10.5, mass: 1.2, shape: 'axe', color: '#a8483a', nth: { n: 3, mul: 2, name: 'Fell' },
+    desc: 'Two to notch it, one to bring it down.', adesc: 'Fell: every 3rd hit deals double damage.' });
+  def('miner', { tier: 1, name: 'Miner', cost: 36, role: 'melee', hp: 96, dmg: 12, cd: 1.15, speed: 56, armor: 8, r: 10, mass: 1.2, shape: 'halberd', color: '#8a7a5a', mpierce: 0.4,
+    desc: 'Armor is only another kind of rock.', adesc: 'Pickaxe: hits ignore 40% armor.' });
+  def('cutthroat', { tier: 1, name: 'Cutthroat', cost: 36, role: 'skirm', hp: 60, dmg: 9.5, cd: 0.85, speed: 92, armor: 0, r: 9.5, mass: 0.9, shape: 'dagger', color: '#7a2e34', opening: 2, prefer: 'back',
+    desc: 'Prefers to be introduced only once.', adesc: 'Opening Cut: the first hit on each enemy deals double damage.' });
+  def('weasel', { tier: 1, name: 'Weasel', cost: 34, role: 'skirm', hp: 58, dmg: 8.5, cd: 0.7, speed: 112, armor: 0, r: 8, mass: 0.6, dodge: 0.2, shape: 'beast', color: '#a8663a', prefer: 'back', tags: ['beast'],
+    desc: 'Goes in where an arm would not fit, and comes out red.', adesc: 'Slip: dodges 20% of attacks.' });
+  def('javelinman', { tier: 1, name: 'Javelineer', cost: 40, role: 'ranged', hp: 58, dmg: 11, cd: 1.45, range: 235, speed: 60, armor: 3, r: 10, mass: 1, shape: 'spear', color: '#6a8ab0', proj: { kind: 'javelin', speed: 540 }, onHit: { slow: [0.3, 1.5] },
+    desc: 'It need not kill. It need only stay in the leg.', adesc: 'Heavy Javelin: hits slow by 30% for 1.5s.' });
+  def('sparkadept', { tier: 1, name: 'Spark Adept', cost: 42, role: 'caster', hp: 48, dmg: 9, cd: 1.5, range: 210, speed: 54, armor: 0, r: 9.5, mass: 0.9, dtype: 'magic', shape: 'staff', color: '#6a9ae0', proj: { kind: 'spark', speed: 520 }, abil: { id: 'chain', cd: 6, dmg: 18, n: 2, jump: 110, fall: 0.8, range: 220, name: 'Spark' },
+    desc: 'Every hair on end, and very proud of it.', adesc: 'Spark: lightning leaps between 2 enemies.' });
+  def('campcook', { tier: 1, name: 'Camp Cook', cost: 42, role: 'support', hp: 112, dmg: 10, cd: 1.2, speed: 56, armor: 6, r: 10.5, mass: 1.2, shape: 'mace', color: '#d8c8a8', aura: { r: 210, hp: 0.08 },
+    desc: 'Nobody asks what is in the pot. Everybody comes back for more.', adesc: 'Hot Broth: allies nearby have 8% more max health.' });
+  def('youngbull', { tier: 1, name: 'Young Bull', cost: 44, role: 'cav', hp: 118, dmg: 13, cd: 1.5, speed: 82, armor: 6, r: 13, mass: 2.6, shape: 'beast', color: '#5a3426', tags: ['beast', 'cav'], abil: { id: 'charge', cd: 9, speed: 380, dist: 300, mul: 2, knock: 260, min: 80, max: 360, first: true, name: 'Bull Rush' },
+    desc: 'Half grown, wholly offended.', adesc: 'Bull Rush: charges the first enemy in its way for 200% attack damage and throws it back.' });
+  def('firepot', { tier: 1, name: 'Firepot Thrower', cost: 44, role: 'siege', hp: 66, dmg: 14, cd: 2.6, range: 215, minRange: 60, speed: 52, armor: 2, r: 10, mass: 1, shape: 'bomb', color: '#c8682e', proj: { kind: 'firepot', speed: 280, lob: true, aoe: 32 },
+    desc: 'Eyebrows are the first thing the trade takes.', adesc: 'Lobs a pot of fire a short way onto a small area.' });
+
   // ---------------- Tier 2: Uncommon ----------------
   def('chirurgeon', { tier: 2, name: 'Field Surgeon', cost: 80, role: 'support', hp: 72, dmg: 5, cd: 1.5, range: 170, speed: 56, armor: 0, r: 9.5, mass: 0.9, dtype: 'magic', shape: 'holy', color: '#d8e8e0', proj: { kind: 'orb', speed: 380 }, abil: { id: 'purify', cd: 9, r: 150, amt: 12 },
     desc: 'Steady hands, strong spirits and a bone saw.', adesc: 'Purge: nearby allies shake off burning, poison, slows, stuns and fear, and are healed a little.' });
@@ -1393,9 +1421,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     desc: 'The marsh pays her in favours.', adesc: 'Mire: enemies in an area are slowed 30% for 3s and poisoned.' });
   def('ratcatcher', { tier: 1, name: 'Ratcatcher', cost: 30, role: 'skirm', hp: 52, dmg: 6, cd: 0.6, speed: 92, armor: 0, r: 9.5, mass: 0.9, shape: 'dagger', color: '#6a5a4a', prefer: 'back', onHit: { poison: [3, 3] },
     desc: 'The poison was for the rats. Mostly.', adesc: 'Fast daggers that poison. Hunts the enemy back rank.' });
-  // (the Onager came down to common in the Rock Lobber's place, and he went up to an uncommon 2x1: user, 2026-12-20)
-  def('onager', { tier: 1, name: 'Onager', cost: 44, role: 'siege', hp: 70, dmg: 17, cd: 3.6, range: 340, minRange: 90, speed: 36, armor: 4, r: 11.5, mass: 2, shape: 'ballista', color: '#8a6a44', proj: { kind: 'boulder', speed: 290, lob: true, aoe: 34, knock: 50 },
-    desc: 'Named for the wild ass, for the way it kicks.', adesc: 'Lobs a stone a long way onto a small area. Slow.' });
   // ---------------- Uncommon ----------------
   def('longbowman', { tier: 2, name: 'Longbowman', cost: 78, role: 'ranged', hp: 70, dmg: 13, cd: 1.5, range: 310, speed: 56, armor: 2, r: 10, mass: 1, shape: 'bow', color: '#5a7a3a', proj: { kind: 'arrow', speed: 660 }, abil: { id: 'aimed', cd: 7, mul: 2.5, range: 330, root: 1.5, name: 'Pinning Shot' },
     desc: 'A bow as tall as he is, and the shoulders it gave him.', adesc: 'Very long range. Pinning Shot: 250% attack damage; the target is held for 1.5s.' });
@@ -1759,6 +1784,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       grow(a, 'knock', GROW.shove); grow(a, 'pull', GROW.shove);
     }
     if (d.onHit && !d.onHit.grown) { d.onHit.grown = true; grow(d.onHit, 'knock', GROW.shove); }
+    if (d.nth && !d.nth.grown) { d.nth.grown = true; grow(d.nth, 'knock', GROW.shove); }
     if (d.aura && !d.aura.grown) { d.aura.grown = true; grow(d.aura, 'r', own); }
     if (d.proj && !d.proj.grown) { d.proj.grown = true; grow(d.proj, 'aoe', GROW.foe); grow(d.proj, 'splash', GROW.foe); grow(d.proj, 'knock', GROW.shove); }
     if (d.rebirth && !d.rebirth.grown) { d.rebirth.grown = true; grow(d.rebirth, 'r', GROW.foe); }
@@ -1783,7 +1809,10 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     d.armor = d.armor || 0;
   }
 
-  G.RECRUITABLE = Object.keys(T).filter(id => T[id].tier > 0 && !T[id].called);
+  // who may march in a starting company (user, 2026-12-19; the Ratcatcher and War Badger added 2026-12-20, the Mountain Goat, Messenger Crow and
+  // Ostrich 2026-12-21), and nowhere else: none of them is ever for hire (user, 2026-12-21)
+  G.STARTERS = ['militia', 'spearman', 'slinger', 'hound', 'torchbearer', 'ratcatcher', 'warbadger', 'goat', 'crow', 'ostrich'];
+  G.RECRUITABLE = Object.keys(T).filter(id => T[id].tier > 0 && !T[id].called && G.STARTERS.indexOf(id) < 0);
 
   G.NAMES = ['Aldric', 'Bryn', 'Cedric', 'Dara', 'Edda', 'Finn', 'Gwen', 'Hale', 'Isolde', 'Jory', 'Kara', 'Lorn', 'Mira', 'Ned', 'Osric', 'Perrin', 'Quill', 'Rhea', 'Soren', 'Tamsin',
     'Ulric', 'Vera', 'Wystan', 'Yara', 'Zane', 'Alys', 'Bram', 'Corin', 'Delia', 'Emeric', 'Freya', 'Garrick', 'Hilde', 'Ivo', 'Jessa', 'Kell', 'Lyra', 'Maddox', 'Nell', 'Orla',
@@ -2602,7 +2631,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         hp: 1, maxHp: 1, baseMaxHp: 1, dmg: 0, asMul: 1, armor: 0, speed: def.speed, range: def.range, ap: 1, acd: 1, crit: 0, ls: 0, thorns: 0, regen: 0,
         scarRate: 1, dodge: 0, ward: 0, taken: 1, ten: 1, rot: 1, holy: 0,
         m: {}, onHit: null, immune: null, auras: null,
-        aAs: 0, aDmg: 0, aArmor: 0, aRegen: 0, aRegS: null, aAcd: 0, avN: 0,
+        aAs: 0, aDmg: 0, aArmor: 0, aRegen: 0, aRegS: null, aAcd: 0, aHp: 0, nHp: 0, avN: 0, nthN: 0,
         atkT: rand() * 0.6, abT: new Array(n), thinkT: rand() * 0.3, dotT: rand() * 0.5,
         target: null, idleT: 0,
         stun: 0, root: 0, slowT: 0, slowF: 1, burnT: 0, burnD: 0, burnSrc: null, poisT: 0, poisD: 0, poisSrc: null, fearT: 0, silT: 0,
@@ -2973,7 +3002,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
           if (af.regen) regen2 = af.regen; if (af.lifesteal) ls2 = af.lifesteal; if (af.thorns) th2 = af.thorns;
         }
       }
-      u.baseMaxHp = d.hp * lvl * Math.max(0.2, 1 + m.hp) * hpMul;
+      u.baseMaxHp = d.hp * lvl * Math.max(0.2, 1 + m.hp) * hpMul * (1 + u.aHp);      // (aHp: a Camp Cook near by)
       u.maxHp = u.baseMaxHp * (1 - u.scar);
       u.dmg = d.dmg * lvl * Math.max(0.2, 1 + m.dmg) * dmgMul;
       if (u.team === 0 && host && (!u.summon || u.called)) { const bt = host.g('tithe'); if (bt) u.dmg += bt * u.maxHp; }      // a Blood Tithe: the more blood in a soldier, the harder its blows
@@ -3206,6 +3235,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         if (sd.antiLarge && src.team !== 0 && !(sd.range > 0) && (tt.indexOf('large') >= 0 || tt.indexOf('cav') >= 0)) mul *= sd.antiLarge;
         if (sd.vsTag) { for (const k in sd.vsTag) { if (tt.indexOf(k) >= 0 || (k === 'summon' && t.summon)) { mul *= sd.vsTag[k]; break; } } }
         if (src.m.exec && t.hp < t.maxHp * 0.35) mul *= 1 + src.m.exec;
+        if (sd.opening && o && o.melee) { const c = t.cut || (t.cut = []); if (c.indexOf(src.id) < 0) { c.push(src.id); mul *= sd.opening; } }      // a Cutthroat: the first blow on each enemy
         if (sd.cull && t.hp < t.maxHp * sd.cull[0]) mul *= sd.cull[1];      // a Timber Wolf: harder on what is already failing
         if (src.holy && (tt.indexOf('undead') >= 0 || tt.indexOf('demon') >= 0)) mul *= 1 + src.holy;
         if (src.team === 0) {                    // relics that reward how, when and whom the company strikes
@@ -3297,6 +3327,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         if (h.knock && o.melee) { const dx = t.x - src.x, dy = t.y - src.y, d = Math.sqrt(dx * dx + dy * dy) || 1; this.knock(t, dx / d, dy / d, h.knock, src); }
         if (h.afflict && t.team === 0 && rand() < h.afflict[1]) this.afflict(t, h.afflict[0]);
         if (h.vuln) this.vuln(t, h.vuln[0], h.vuln[1]);
+        if (h.weak) this.weak(t, h.weak[0], h.weak[1]);
       }
     }
 
@@ -3417,7 +3448,19 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       else if (u.team === 0) { const k = this.host.g('twice'); if (k && rand() < k) { u.atkT = Math.min(d.cd, 0.14); u.again = true; } }      // a Jackal's Grin, a Twin-Headed Flail: strikes twice
       u.face = Math.atan2(t.y - u.y, t.x - u.x);
       if (d.proj) this.fire(u, t, d.proj, u.dmg, null);
+      else if (d.nth) this.nthBlow(u, t, d.nth);
       else this.melee(u, t, 1, null);
+    }
+    // a Mountain Goat's Headbutt, a Woodcutter's Fell: every so many blows, one that does more (a blow that is dodged does not count)
+    nthBlow(u, t, h) {
+      const big = u.nthN >= h.n - 1, got = this.melee(u, t, big && h.mul ? h.mul : 1, null);
+      if (!(got > 0)) return;
+      if (!big) { u.nthN++; return; }
+      u.nthN = 0;
+      if (this.fxOn) this.emit({ t: 'heavy', x: t.x, y: t.y, r: t.r });
+      if (t.dead) return;
+      if (h.stun) this.stun(t, h.stun, u);
+      if (h.knock) { const dx = t.x - u.x, dy = t.y - u.y, dd = Math.sqrt(dx * dx + dy * dy) || 1; this.knock(t, dx / dd, dy / dd, h.knock, u); }
     }
     melee(u, t, mul, o) {
       if (u.team !== t.team) this.joined = true;
@@ -3455,6 +3498,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         const o0 = Math.min(u.r * 0.7, d * 0.5); p.x += dx / d * o0; p.y += dy / d * o0;      // loosed from the shooter's edge, not its middle
         p.life = p.pierce > 2 ? (u.range + 140) / pd.speed : d / pd.speed + 0.5;
       }
+      if (u.def.swoop) { u.swX = t.x; u.swY = t.y; }      // (where the Crow is seen to fly to: render.js)
       p.mk = this.kind; this.projs.push(p);
       if (this.fxOn) this.emit({ t: 'shoot', x: u.x, y: u.y, k: pd.kind });
       return p;
@@ -3912,7 +3956,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       if (ch.shock) { this.emit({ t: 'bolt', x: c.x, y: c.y, x2: t.x, y2: t.y }); if (!t.dead) this.asAbil(() => this.damage(c, t, ch.shock, 'magic', null)); }      // a Storm Rider: lightning along its path
       if (c.charge) {
         c.charge.t -= 0.1 * (t.mass / c.mass);
-        if (t.mass > c.mass * 1.6) { c.charge = null; this.chargeEnd(c, ch); }
+        if (ch.first || t.mass > c.mass * 1.6) { c.charge = null; this.chargeEnd(c, ch); }      // (first: a Young Bull stops at the first it hits)
       }
     }
 
@@ -4060,7 +4104,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
 
     updateAuras() {
       const us = this.units;
-      for (let i = 0; i < us.length; i++) { const u = us[i]; u.aAs = 0; u.aDmg = 0; u.aArmor = 0; u.aRegen = 0; u.aRegS = null; u.aAcd = 0; }
+      for (let i = 0; i < us.length; i++) { const u = us[i]; u.aAs = 0; u.aDmg = 0; u.aArmor = 0; u.aRegen = 0; u.aRegS = null; u.aAcd = 0; u.nHp = 0; }
       for (let i = 0; i < us.length; i++) {
         const u = us[i];
         if (u.dead || !u.auras || u.leap) continue;
@@ -4074,9 +4118,12 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
             if (a.armor && a.armor > v.aArmor) v.aArmor = a.armor;
             if (a.regen && a.regen > v.aRegen) { v.aRegen = a.regen; v.aRegS = u; }
             if (a.acd && a.acd > v.aAcd) v.aAcd = a.acd;
+            if (a.hp && a.hp > v.nHp) v.nHp = a.hp;
           }
         }
       }
+      // more health while a cook is near: the share of it that is left stays the same as it comes and goes, so walking in and out mends nothing
+      for (let i = 0; i < us.length; i++) { const u = us[i]; if (u.nHp !== u.aHp && !u.dead) { const f = u.hp / u.maxHp; u.aHp = u.nHp; this.recalc(u); u.hp = u.maxHp * f; } }
     }
 
     collide() {
@@ -4547,7 +4594,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     const dx = t.x - u.x, dy = t.y - u.y, d = Math.sqrt(dx * dx + dy * dy);
     if (d < a.min + t.r || d > a.max) return false;
     u.charge = { vx: dx / d * a.speed, vy: dy / d * a.speed, t: Math.min(a.dist, d + 165) / a.speed, dmg: u.dmg * a.mul, knock: a.knock, hit: [], sx: u.x, sy: u.y,
-      stun1: a.stun1, fear: a.fear, slow: a.slow, shock: a.shock ? u.dmg * a.shock : 0, after: a.after };
+      stun1: a.stun1, fear: a.fear, slow: a.slow, shock: a.shock ? u.dmg * a.shock : 0, after: a.after, first: !!a.first };
     u.face = Math.atan2(dy, dx);
     S.emit({ t: 'charge', x: u.x, y: u.y, r: u.r, team: u.team });
     return true;
@@ -5013,7 +5060,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     timewarp: ['Time Warp', a => 'Enemies caught in it are slowed ' + pc(a.slow) + ', allies hastened ' + pc(a.haste - 1) + ', for ' + sec(a.dur) + '.'],
     firerain: [a => (a.kind === 'blizzard' ? 'Ice Storm' : a.self ? 'Eruption' : 'Rain of Fire'), (a, v) => 'After a ' + sec(a.delay) + ' warning, ' + (a.self ? 'the ground around it erupts' : (a.n > 1 ? a.n + ' areas are' : 'an area is') + ' struck from above') + ': ' + v.sp(a.dmg) + ' damage' + dots(a, v) + (a.slow ? ', slowed ' + pc(a.slow[0]) + ' for ' + sec(a.slow[1]) : '') + '.'],
     summon: ['Summon', a => 'Calls up to ' + a.max + ' ' + ((G.ENEMIES[a.type] || G.UNITS[a.type] || { name: 'minion' }).name) + 's to fight.'],
-    charge: ['Charge', (a, v) => 'Thunders through enemies in a line for ' + v.hit(a.mul) + ' damage, hurling them aside' + (a.stun1 ? '; the first struck is stunned for ' + sec(a.stun1) : '') + (a.fear ? '; those struck are terrified for ' + sec(a.fear) : '') + (a.slow ? '; those struck are slowed ' + pc(a.slow[0]) + ' for ' + sec(a.slow[1]) : '') + (a.shock ? '; lightning strikes each for ' + v.hit(a.shock) + ' more' : '') + (a.after && a.after.haste ? '. Then attacks ' + pc(a.after.haste - 1) + ' faster for ' + sec(a.after.dur) : '') + (a.after && a.after.slam ? '. Then slams the ground for ' + v.hit(a.after.slam.mul) + ' damage, stunning for ' + sec(a.after.slam.stun) : '') + '.'],
+    charge: ['Charge', (a, v) => a.first ? 'Charges the first enemy in its way for ' + v.hit(a.mul) + ' damage and throws it back.' : 'Thunders through enemies in a line for ' + v.hit(a.mul) + ' damage, hurling them aside' + (a.stun1 ? '; the first struck is stunned for ' + sec(a.stun1) : '') + (a.fear ? '; those struck are terrified for ' + sec(a.fear) : '') + (a.slow ? '; those struck are slowed ' + pc(a.slow[0]) + ' for ' + sec(a.slow[1]) : '') + (a.shock ? '; lightning strikes each for ' + v.hit(a.shock) + ' more' : '') + (a.after && a.after.haste ? '. Then attacks ' + pc(a.after.haste - 1) + ' faster for ' + sec(a.after.dur) : '') + (a.after && a.after.slam ? '. Then slams the ground for ' + v.hit(a.after.slam.mul) + ' damage, stunning for ' + sec(a.after.slam.stun) : '') + '.'],
     dive: ['Pounce', (a, v) => 'Leaps onto a distant enemy - by choice a marksman or caster - for ' + v.hit(a.mul) + ' damage' + (a.stun ? ', stunning for ' + sec(a.stun) : '') + (a.silence ? ', silencing for ' + sec(a.silence) : '') + '.'],
     backstab: [a => (a.reset ? 'Execute' : 'Backstab'), (a, v) => 'A vicious strike for ' + v.hit(a.crit) + ' damage' + (a.flank ? ' - ' + v.hit(a.crit * a.flank) + ' if the victim is fighting someone else' : '') + (a.exec ? ' - doubled against enemies below ' + pc(a.exec) + ' health' : '') + (a.reset ? '. A kill readies it again at once' : '') + '.'],
     bladedance: ['Blade Dance', (a, v) => 'A storm of ' + a.hits + ' cuts, ' + v.hit(a.mul) + ' damage each, shared among the enemies around it, 3 at most on a lone enemy.'],
@@ -5222,8 +5269,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     // spent on them. Always at least one who can hold a line.
     static rollCompanies(seed) {
       const rng = new U.RNG(((seed >>> 0) ^ 0x51ed270b) >>> 0);
-      // only these seven march in a starting company (user, 2026-12-19: any Common soldier before; the Ratcatcher and War Badger added 2026-12-20)
-      const pool = ['militia', 'spearman', 'slinger', 'hound', 'torchbearer', 'ratcatcher', 'warbadger'].filter(id => G.UNITS[id]);
+      const pool = G.STARTERS;
       const front = pool.filter(id => G.UNITS[id].role === 'tank' || G.UNITS[id].role === 'melee');
       const out = [];
       for (let k = 0; k < 3; k++) {
@@ -6565,6 +6611,11 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   };
   P.restore = function (s) {
     const run = this.run = Object.assign({}, s.run);
+    // soldiers retired since the save was made, and who stands in their place (the Onager: user, 2026-12-21)
+    { const RETIRED = { onager: 'firepot' }, now = function (o, k) { if (o && RETIRED[o[k]]) o[k] = RETIRED[o[k]]; };
+      for (const u of s.roster || []) now(u, 'type');
+      for (const f of run.fallen || []) now(f, 'type');
+      for (const o of (s.muster && s.muster.offers) || []) now(o, 'unit'); }
     run.relics = (run.relics || []).filter(r => G.RELICS[r.id]);          // relics retired since the save was made...
     run.rng = new U.RNG(1); run.rng.s = s.rs;
     G.rng = new U.RNG(1); G.rng.s = s.cs;
@@ -7640,6 +7691,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     i_holywater: { label: 'Holy Water', grp: 'Items: in battle', pv: 0.02, max: 2, flat: 1, fn: function (A) { A.noise(0.2, 0.16, 2500, 'bandpass', 0, 1); A.sweep(0.25, 0.08, 1500, 5000, 'bandpass', 0.03, 2); A.metal(880, 0.9, 0.08, 0.25, 1); A.tone(1320, 0.6, 'sine', 0.05, 0, 0.25); } },
     i_bandage: { label: 'Bandages and field kits', grp: 'Items: in camp', pv: 0.05, max: 2, flat: 1, fn: function (A) { A.sweep(0.22, 0.1, 1500, 4000, 'bandpass', 0, 1.5); A.sweep(0.22, 0.09, 1800, 4500, 'bandpass', 0.2, 1.5); A.tone(523, 0.2, 'sine', 0.06, 0, 0.36); } },
     // ---- melee, by what does the hitting
+    speck: { label: 'Crow: a swoop and a caw', grp: 'Ranged', pv: 0.12, max: 2, fn: function (A) { A.sweep(0.05, 0.16, 900, 2600, 'bandpass', 0, 1.1); A.tone(560, 0.1, 'sawtooth', 0.022, 440, 0.14); A.noise(0.05, 0.05, 1700, 'bandpass', 0.14, 2); } },
     slash: { label: 'Blade: sword or dagger slash', grp: 'Melee', pv: 0.09, max: 4, fn: function (A) { A.sweep(0.09, 0.12, 5200, 1800, 'bandpass', 0, 1.2); A.metal(1900, 0.12, 0.05); } },
     stab: { label: 'Point: spear or lance thrust', grp: 'Melee', pv: 0.09, max: 3, fn: function (A) { A.sweep(0.05, 0.1, 3000, 6000, 'bandpass', 0, 1.5); A.noise(0.045, 0.13, 900, 'lowpass', 0.02); } },
     chop: { label: 'Axe or halberd chop', grp: 'Melee', pv: 0.09, max: 3, fn: function (A) { A.sweep(0.08, 0.12, 3000, 900, 'bandpass', 0, 1.2); A.tone(140, 0.09, 'sine', 0.2, 60, 0.03); A.noise(0.06, 0.14, 700, 'lowpass', 0.03); } },
@@ -7714,9 +7766,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   // which melee sound a weapon makes, and which sound a missile makes as it is loosed
   const WEAPON = { sword: 'slash', dagger: 'slash', lance: 'stab', spear: 'stab', halberd: 'chop', axe: 'chop', hammer: 'thud', staff: 'thud', fist: 'thud', shield: 'thud', banner: 'thud', holy: 'thud', lute: 'thud', coin: 'thud', orb: 'thud', rune: 'thud',
     giant: 'smash', golem: 'smash', tree: 'smash', cannon: 'smash', ballista: 'smash', beast: 'claw', claw: 'claw', spider: 'claw', wing: 'claw', dragon: 'claw', ghost: 'claw', bow: 'thud', xbow: 'thud', sling: 'thud', gun: 'thud', bomb: 'thud' };
-  const MISSILE = { arrow: 'bow', bolt: 'xbow', ballista: 'xbow', stone: 'toss', boulder: 'toss', javelin: 'toss', thorn: 'toss', web: 'toss', shot: 'gun', shell: 'gun', bomb: 'gun', fire: 'sfire', fireball: 'sfire', vent: 'sfire', meteor: 'sfire',
+  const MISSILE = { arrow: 'bow', bolt: 'xbow', ballista: 'xbow', stone: 'toss', boulder: 'toss', javelin: 'toss', thorn: 'toss', web: 'toss', firepot: 'toss', peck: 'speck', shot: 'gun', shell: 'gun', bomb: 'gun', fire: 'sfire', fireball: 'sfire', vent: 'sfire', meteor: 'sfire',
     ice: 'sice', blizzard: 'sice', arcane: 'sarcane', orb: 'sarcane', rune: 'sarcane', note: 'sarcane', spark: 'sspark', shadow: 'sshadow', void: 'sshadow', rift: 'sshadow', grave: 'sshadow', holy: 'sholy', acid: 'sacid', gas: 'sacid' };
-  const BLAST = { fire: 'bfire', blast: 'bfire', meteor: 'bfire', vent: 'bfire', slam: 'bslam', frost: 'bfrost', blizzard: 'bfrost', roots: 'broots', holy: 'bholy', grave: 'bgrave', vortex: 'bvoid', rift: 'bvoid', acid: 'bsplash', gas: 'bsplash', web: 'bweb', time: 'btime',
+  const BLAST = { fire: 'bfire', firepot: 'bfire', blast: 'bfire', meteor: 'bfire', vent: 'bfire', slam: 'bslam', frost: 'bfrost', blizzard: 'bfrost', roots: 'broots', holy: 'bholy', grave: 'bgrave', vortex: 'bvoid', rift: 'bvoid', acid: 'bsplash', gas: 'bsplash', web: 'bweb', time: 'btime',
     spores: 'bspore', grassfire: 'bgrass', wards: 'bward', sinkhole: 'bsink', lightning: 'bbolt', glamour: 'bglamour', gold: 'bholy' };
   const CAST_BY = { bard: 'abard' };      // a soldier whose ability has a sound of its own
   const ABIL = { charge: 'acharge', warsong: 'awar', warcry: 'awar', bloodrage: 'awar', summon: 'asummon', roots: 'awhip', webshot: 'awhip', net: 'awhip', tongue: 'awhip', firerain: 'afire', meteor: 'afire', fireball: 'afire', breath: 'afire',
@@ -8038,6 +8090,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         case 'boom': { const n = BLAST[e.k] || 'boom'; if (e.r > 150) { P.vol = 1.25; this.play(n, 0.1, P); P.vol = 1; this.play('rumble', 0.25, P); } else { P.vol = e.r < 68 ? 0.7 : 1; this.play(n, 0.1, P); } break; }
         case 'zone': if (e.n && SOUNDS['hz_' + e.k]) { P.d = e.w; this.play('hz_' + e.k, 0.2, P); P.d = 0; } break;
         case 'charge': this.play('acharge', 0.15, P); break;
+        case 'heavy': this.play('thud', 0.05, P); break;
         case 'bolt': this.play('sspark', 0.06, P); break;
         case 'slash': this.play('slash', 0.05, P); break;
         case 'cone': this.play('afire', 0.2, P); break;
@@ -9940,7 +9993,7 @@ drum() { /* the drum is part of the music now */ },
   function paw(ctx, rx, ry, col) { ell(ctx, 0, 0, rx, ry, col); }
 
   // ---------------- weapons, drawn at the hand and pointing along +x ----------------
-  const REACH ={ sword: 15.6, katana: 17, great: 20.5, axe: 12.5, axe2: 15.5, hammer: 12.5, mace: 11.5, halberd: 20.5, daggers: 8, club: 14.5 };
+  const REACH ={ sword: 15.6, katana: 17, great: 20.5, axe: 12.5, axe2: 15.5, hammer: 12.5, mace: 11.5, pick: 12.5, ladle: 12, halberd: 20.5, daggers: 8, club: 14.5 };
   function staffTop(ctx, S, k, x, power) {
     const P = S.P, t = S.t, id = S.id;
     switch (k.top) {
@@ -10000,12 +10053,19 @@ drum() { /* the drum is part of the music now */ },
         const two = name === 'axe2', L = two ? 13 : 10.5;
         limb(ctx, two ? -6.5 : -2.5, 0, L, 0, 1.4, P.wood);
         ctx.beginPath(); ctx.moveTo(L - 3.6, 0.6); ctx.quadraticCurveTo(L - 4.6, 4.2, L - 0.8, 5.4); ctx.quadraticCurveTo(L + 1.6, 3, L + 0.4, 0.6); ctx.closePath(); FS(ctx, P.steel);
-        if (two) { ctx.beginPath(); ctx.moveTo(L - 3.6, -0.6); ctx.quadraticCurveTo(L - 4.6, -4.2, L - 0.8, -5.4); ctx.quadraticCurveTo(L + 1.6, -3, L + 0.4, -0.6); ctx.closePath(); FS(ctx, P.steel); }
-        for (const s of two ? [1, -1] : [1]) { ctx.beginPath(); ctx.moveTo(L - 3.9, s * 3); ctx.quadraticCurveTo(L - 3.5, s * 4.5, L - 1, s * 4.8); ctx.strokeStyle = tones(P.steel).lo; ctx.lineWidth = 0.4; ctx.stroke(); }      // the ground edge
+        if (two && !k.oneBit) { ctx.beginPath(); ctx.moveTo(L - 3.6, -0.6); ctx.quadraticCurveTo(L - 4.6, -4.2, L - 0.8, -5.4); ctx.quadraticCurveTo(L + 1.6, -3, L + 0.4, -0.6); ctx.closePath(); FS(ctx, P.steel); }
+        for (const s of two && !k.oneBit ? [1, -1] : [1]) { ctx.beginPath(); ctx.moveTo(L - 3.9, s * 3); ctx.quadraticCurveTo(L - 3.5, s * 4.5, L - 1, s * 4.8); ctx.strokeStyle = tones(P.steel).lo; ctx.lineWidth = 0.4; ctx.stroke(); }      // the ground edge
         ctx.strokeStyle = OUT; ctx.lineWidth = PW;
         seg(ctx, L - 1.6, -0.95, L - 1.6, 0.95, P.steelD, 1); for (const x of [-1.4, 0.4]) seg(ctx, x, -0.75, x, 0.75, P.leatherD, 0.8);      // the socket, the grip's bindings
         break;
       }
+      case 'pick':                                     // a miner's: a long curved head, sharp at both ends
+        limb(ctx, -3, 0, 11, 0, 1.5, P.wood);
+        ctx.beginPath(); ctx.moveTo(8.2, -7.4); ctx.quadraticCurveTo(12.6, -4, 12.6, 0); ctx.quadraticCurveTo(12.6, 4, 8.2, 7.4); ctx.quadraticCurveTo(10, 3.4, 10, 0); ctx.quadraticCurveTo(10, -3.4, 8.2, -7.4); ctx.closePath(); FS(ctx, P.steel);
+        seg(ctx, 11.2, -1.2, 11.2, 1.2, P.steelD, 1.6); break;
+      case 'ladle':                                    // a cook's, as long as an arm
+        limb(ctx, -2.5, 0, 8.6, 0, 1.2, P.steelD);
+        ell(ctx, 10.6, 0, 3, 3, P.steel); ell(ctx, 10.6, 0, 1.9, 1.9, S.T('#b8642c')); break;
       case 'hammer':
         limb(ctx, -3, 0, 10.5, 0, 1.5, P.wood);
         ctx.beginPath(); ctx.rect(8.4, -3.5, 4.2, 7); FS(ctx, P.steel);
@@ -10021,7 +10081,7 @@ drum() { /* the drum is part of the music now */ },
         ctx.fillStyle = P.steelD; for (let i = 0; i < 6; i++) { const a = i * TAU / 6; ctx.beginPath(); ctx.arc(10 + Math.cos(a) * 2.6, Math.sin(a) * 2.6, 0.7, 0, TAU); ctx.fill(); }
         break;
       case 'spear': case 'javelin': case 'lance': {
-        const b = name === 'javelin' ? -5 : name === 'lance' ? -9 : -8, e = name === 'javelin' ? 11 : name === 'lance' ? 22 : 15.5;
+        const b = name === 'javelin' ? -5 : name === 'lance' ? -9 : -8, e = name === 'javelin' ? 11 : name === 'lance' ? 22 : k.pike ? 25 : 15.5;
         limb(ctx, b, 0, e, 0, name === 'lance' ? 1.7 : 1.2, name === 'lance' ? P.cloth : P.wood);
         if (name === 'lance') { for (let i = 0; i < 6; i++) seg(ctx, 3.4 + i * 3, -0.85, 4.4 + i * 3, 0.85, P.trim, 0.45, 0.85); poly(ctx, [-1.5, -2.2, 1.6, -1.4, 1.6, 1.4, -1.5, 2.2], P.trim); }      // painted in a spiral
         else seg(ctx, e - 1.6, -0.6, e - 1.6, 0.6, P.leatherD, 0.9);
@@ -10297,7 +10357,9 @@ drum() { /* the drum is part of the music now */ },
     ctx.strokeStyle = P.trim; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(0.4, -1.1); ctx.lineTo(2.4, 0); ctx.lineTo(0.4, 1.1); ctx.stroke();
     ctx.strokeStyle = OUT;
   }
-  function bomb(ctx, S, k) { ell(ctx, 1, 0, 2.6, 2.6, '#2a2a30'); ell(ctx, 1, 0, 1.2, 1.2, k.cloth); line(ctx, 2.6, -1.4, 4, -2.6, S.P.leather, 0.8); }
+  function bomb(ctx, S, k) {
+    if (k.pot) { ell(ctx, 1, 0, 3, 2.8, S.T('#b8683a')); ell(ctx, 1, 0, 1.7, 1.6, S.T('#7a3c1e')); ell(ctx, 1, 0, 1, 1, S.T('#ffb040')); return; }      // a clay firepot, open at the top
+    ell(ctx, 1, 0, 2.6, 2.6, '#2a2a30'); ell(ctx, 1, 0, 1.2, 1.2, k.cloth); line(ctx, 2.6, -1.4, 4, -2.6, S.P.leather, 0.8); }
   function lute(ctx, S) {
     limb(ctx, -1, 0, 8.4, 0, 1.2, S.P.leatherD);
     ell(ctx, -3, 0, 3.6, 2.9, S.T('#c08a48')); ell(ctx, -3, 0, 1.1, 1.1, '#3a2414');
@@ -10818,7 +10880,7 @@ drum() { /* the drum is part of the music now */ },
     if (offKind === 'book') lh = [5.4, -5.4];
     if (offKind === 'banner') lh = [3.6, -7.8];
 
-    if (w === 'sword' || w === 'axe' || w === 'hammer' || w === 'mace' || w === 'katana' || w === 'club') {
+    if (w === 'sword' || w === 'axe' || w === 'hammer' || w === 'mace' || w === 'katana' || w === 'club' || w === 'pick' || w === 'ladle') {
       rh = [4.4 + walk * 2.4, 8.2]; wAng = -0.2 + walk * 0.16;
       if (atk >= 0) {
         if (atk < 0.38) { const e = easeOut(atk / 0.38); wAng = lerp(2.55, -1.45, e); rh = [lerp(-1.2, 8.4, e), lerp(10.4, 3.6, e)]; twist = lerp(0.5, -0.46, e); swing = 1 - atk / 0.38; }
@@ -20710,7 +20772,7 @@ drum() { /* the drum is part of the music now */ },
 
 </script>
 <script>
-// NO ROAD BACK - soldiers on the field: four siege machines (onager, rocket cart, trebuchet, the Worldbreaker) and the war drummer.
+// NO ROAD BACK - soldiers on the field: three siege machines (rocket cart, trebuchet, the Worldbreaker) and the war drummer.
 // Drawn the way js/figures.js draws: a body radius of 10, facing +x, +y the figure's right.
 (function (root) {
   'use strict';
@@ -20722,7 +20784,7 @@ drum() { /* the drum is part of the music now */ },
   const sin = Math.sin, cos = Math.cos;
 
   // ---------------- shared brushes ----------------
-  const WOOD = '#8a6238', WOODD = '#5a3c22', WOODL = '#b08a54', IRON = '#4a4c56', IROND = '#2c2c34', TYRE = '#3a2c20', ROPE = '#c8b078', ROPED = '#8a7448', STONE = '#9a9a98';
+  const WOOD = '#8a6238', WOODD = '#5a3c22', WOODL = '#b08a54', IRON = '#4a4c56', IROND = '#2c2c34', TYRE = '#3a2c20', ROPE = '#c8b078', STONE = '#9a9a98';
   function pen(ctx) { ctx.strokeStyle = OUT; ctx.lineWidth = L.pw(); }
   function box(ctx, x, y, w, h, col) { ctx.beginPath(); ctx.rect(x, y, w, h); FS(ctx, col); }
   function faint(ctx, col, w, a) { const A = L.alpha(); ctx.globalAlpha = a * A; ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); ctx.globalAlpha = A; pen(ctx); }
@@ -20759,53 +20821,6 @@ drum() { /* the drum is part of the music now */ },
   function crew(ctx, S, kit, x, y, sc, rot) { SV(ctx); ctx.translate(x, y); RT(ctx, rot); rider(ctx, S, kit, 0, 0, sc); RS(ctx); pen(ctx); }
   const GUNNER = { cloth: '#a8482a', trim: '#e8c870', armor: 'tunic', head: 'cap', weapon: 'linstock' };
   const HAULER = { cloth: '#5a6a4a', trim: '#d8c8a0', armor: 'leather', head: 'hood', weapon: 'none' };
-
-  // ---------------- the onager ----------------
-  CUSTOM.onager = function (ctx, S) {
-    const P = S.P, T = S.T, t = S.t, atk = S.atk, down = S.down;
-    const a = down ? 1 : armState(S, 0.26);
-    const hit = atk >= 0.26 ? 1 - (atk - 0.26) / 0.74 : 0, jolt = hit > 0 ? sin((atk - 0.26) * 46) * hit : 0;
-    const winding = !down && S.ready && atk < 0 && a > 0.03;
-    lift(S, 0.3);
-    if (!down) crew(ctx, S, SUB.crew, -13.6, 6.4, 0.56, -0.62 + (winding ? sin(t * 8) * 0.16 : 0));
-    ctx.translate(jolt * 0.9 + hit * hit * 1.4, 0);                       // the whole frame bucks when the arm lands
-    for (const x of [-7.6, 6.2]) { line(ctx, x, -7, x, 7, T(IROND), 1); for (const s of [-1, 1]) wheel(ctx, S, x, s * 7.5, 2.5, 1.25); }
-    // the frame: two sills and their ties
-    box(ctx, -10.4, -4.4, 2.2, 8.8, P.clothD); box(ctx, 7.2, -4.4, 2, 8.8, P.clothD);
-    for (const s of [-1, 1]) { box(ctx, -11.2, s * 5.3 - 1.25, 21, 2.5, P.cloth); line(ctx, -10.4, s * 5.3 + 0.3, 9, s * 5.3 + 0.3, P.clothD, 0.35); }
-    studs(ctx, [-9.3, -5.3, -9.3, 5.3, 8.2, -5.3, 8.2, 5.3], 0.45, T(IROND));
-    // the windlass at the tail, its handspikes turning while the arm is hauled down
-    const wa = winding ? t * 6 : 0.7;
-    limb(ctx, -8.1, -6.9, -8.1, 6.9, 1.7, T(WOODD));
-    for (const s of [-1, 1]) { line(ctx, -8.1 - cos(wa) * 2.3, s * 7.2, -8.1 + cos(wa) * 2.3, s * 7.2, T(WOODL), 0.7); line(ctx, -8.1 - sin(wa) * 2.3, s * 7.9, -8.1 + sin(wa) * 2.3, s * 7.9, T(WOODL), 0.7); }
-    for (const y of [-1.2, 0, 1.2]) line(ctx, -8.9, y, -7.3, y + 0.3, T(ROPE), 0.45);
-    // the skein: a thick twisted bundle of rope the arm is set in
-    limb(ctx, 3.2, -6.4, 3.2, 6.4, 3.5, T(ROPE));
-    ctx.beginPath(); for (let i = -4; i <= 4; i++) { if (i === 0) continue; ctx.moveTo(1.9, i * 1.35 - 0.55); ctx.lineTo(4.5, i * 1.35 + 0.55); } ctx.strokeStyle = T(ROPED); ctx.lineWidth = 0.5; ctx.stroke(); pen(ctx);
-    for (const s of [-1, 1]) ell(ctx, 3.2, s * 6.7, 2.1, 1.05, T(IRON));
-    // the arm, its shadow on the frame, and the padded bar it slams into
-    const ang = down ? 2.75 : a * 1.72, hgt = sin(ang), tx0 = 3.2 - 12.6 * cos(ang), tipx = tx0 + UX * hgt * 12, tipy = UY * hgt * 12, big = 1 + hgt * 0.22;
-    const bx = 5.9 + UX * 7, by = UY * 7, squash = hit * hit;
-    if (!down) {
-      ctx.beginPath(); ctx.moveTo(3.2, 0.5); ctx.lineTo(tx0, 0.5); faint(ctx, '#0a0814', 2.2, 0.2);
-      if (a > 0.03 && atk < 0) line(ctx, -8.1, 0, tipx, tipy, T(ROPE), 0.5);                // the hauling rope
-      for (const s of [-1, 1]) limb(ctx, 6.6, s * 5.3, bx, s * 5 + by, 1.5, P.clothD);      // the uprights lean up to the bar
-      limb(ctx, bx, -5.6 + by, bx, 5.6 + by, 2.1, T(WOODD));
-      limb(ctx, bx - 0.5 + squash * 0.3, -3.5 + by, bx - 0.5 + squash * 0.3, 3.5 + by, 3 - squash * 0.8, T('#d0a878'));
-      ctx.beginPath(); for (const y of [-2.2, 0, 2.2]) { ctx.moveTo(bx - 1.7, y + by); ctx.lineTo(bx + 0.7, y + by); } ctx.strokeStyle = T('#8a5a34'); ctx.lineWidth = 0.4; ctx.stroke(); pen(ctx);
-    }
-    if (atk >= 0 && atk < 0.34) { const A = L.alpha(); ctx.globalAlpha = A * 0.42 * (1 - atk / 0.34); poly(ctx, [-9.4, -2.6, tipx, tipy - 0.8, tipx, tipy + 0.8, -9.4, 2.6], '#ffffff', true); ctx.globalAlpha = A; }
-    SV(ctx); if (down) { ctx.translate(3.2, 0); RT(ctx, 0.42); ctx.translate(-3.2, 0); }
-    limb(ctx, 3.2, 0, lerp(3.2, tipx, 0.55), lerp(0, tipy, 0.55), 2.5 * (1 + hgt * 0.1), T(WOOD));
-    limb(ctx, lerp(3.2, tipx, 0.5), lerp(0, tipy, 0.5), tipx, tipy, 1.9 * big, T(WOOD));
-    for (const q of [0.3, 0.62]) { const x = lerp(3.2, tipx, q), y = lerp(0, tipy, q); line(ctx, x - UY * 4, y - 1.2 + UX * 4, x + UY * 4, y + 1.2 - UX * 4, T(IROND), 0.6); }
-    ell(ctx, tipx, tipy, 2.7 * big, 2.9 * big, T(WOODD)); ell(ctx, tipx + 0.2, tipy, 1.9 * big, 2.1 * big, T('#3a2616'));
-    S.loaded = !down && atk < 0 && a < 0.04;
-    if (S.loaded) { ell(ctx, tipx + 0.2, tipy, 1.75, 1.75, T(STONE)); glow(ctx, tipx - 0.3, tipy - 0.5, 0.7, '#ffffff', 0.25); }
-    RS(ctx); pen(ctx);
-    ell(ctx, 3.2, 0, 1.5, 1.9, T(IRON));
-    if (hit > 0) for (const s of [-1, 1]) glow(ctx, 8 + (1 - hit) * 3, s * (6 + (1 - hit) * 3), 2 + (1 - hit) * 3.4, '#cfc6ac', hit * 0.42);
-  };
 
   // ---------------- the rocket cart ----------------
   function rocket(ctx, S, x, y, i) {
@@ -21092,11 +21107,235 @@ drum() { /* the drum is part of the music now */ },
   };
 
   Object.assign(KITS, {
-    onager: { custom: 'onager', fit: 0.84, cloth: '#9a7448', trim: '#d8c8a0' },
     rocketcart: { custom: 'rocketcart', fit: 0.84, cloth: '#b8382a', trim: '#d8a23a' },
     trebuchet: { custom: 'trebuchet', fit: 0.8, cloth: '#8e6a40', trim: '#c8a860' },
     worldbreaker: { custom: 'worldbreaker', fit: 0.8, cloth: '#3c3238', trim: '#d8a23a', iron: '#30303a', glow: '#ff8a2a' },
     wardrummer: { custom: 'wardrummer', cloth: '#8a2a2a', trim: '#f0c860', armor: 'leather', head: 'feather', weapon: 'fist' },
+  });
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+// NO ROAD BACK - the commons of 2026-12-21: the Mountain Goat, the Messenger Crow, the Ostrich, the Weasel and the Young
+// Bull, and the kits of the seven who are people. Same space as js/figures.js: body radius 10, facing +x, +y on the right.
+(function (root) {
+  'use strict';
+  const G = root.G;
+  if (!G || !G.Fig || !G.Fig.lib) return;
+  const CUSTOM = G.Fig.CUSTOM, KITS = G.Fig.KITS, lib = G.Fig.lib;
+  const TAU = lib.TAU, OUT = lib.OUT, mix = lib.mix, lerp = lib.lerp, easeOut = lib.easeOut, smooth = lib.smooth;
+  const ell = lib.ell, limb = lib.limb, poly = lib.poly, FS = lib.FS, SV = lib.SV, RS = lib.RS, RT = lib.RT;
+
+  // ---------------- brushes ----------------
+  function pen(ctx) { ctx.strokeStyle = OUT; ctx.lineWidth = lib.pw(); }
+  function ink(ctx, col, w) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); pen(ctx); }
+  function inked(ctx, col, w) { ctx.strokeStyle = lib.inkOf(col); ctx.lineWidth = w + 1.3 * lib.pk(); ctx.stroke(); ink(ctx, col, w); }
+  function faint(ctx, col, w, a) { const A = lib.alpha(); ctx.globalAlpha = a * A; ink(ctx, col, w); ctx.globalAlpha = A; }
+  function shade(ctx, col, a) { const A = lib.alpha(); ctx.globalAlpha = a * A; ctx.fillStyle = col; ctx.fill(); ctx.globalAlpha = A; }
+  function jab(a, k) { return a < 0 ? 0 : a < k ? easeOut(a / k) : 1 - smooth((a - k) / (1 - k)); }            // a strike: out fast, home slowly
+  function rnd(n) { const h = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return h - Math.floor(h); }
+  function dots(ctx, pts, r, col) { ctx.beginPath(); for (let i = 0; i < pts.length; i += 2) { ctx.moveTo(pts[i] + r, pts[i + 1]); ctx.arc(pts[i], pts[i + 1], r, 0, TAU); } ctx.fillStyle = col; ctx.fill(); }
+  function eyes(ctx, x, y, r, col) { dots(ctx, [x, -y, x, y], r, col); dots(ctx, [x + r * 0.3, -y - r * 0.3, x + r * 0.3, y - r * 0.3], r * 0.36, 'rgba(255,255,255,0.8)'); }
+  function trunk(ctx, L, wf, wm, wr, y, fill) {
+    ctx.beginPath(); ctx.moveTo(L, y);
+    ctx.bezierCurveTo(L, y - wf * 1.14, L * 0.3, y - wf * 1.1, -L * 0.1, y - wm);
+    ctx.bezierCurveTo(-L * 0.45, y - wr * 1.12, -L * 1.03, y - wr * 0.95, -L, y);
+    ctx.bezierCurveTo(-L * 1.03, y + wr * 0.95, -L * 0.45, y + wr * 1.12, -L * 0.1, y + wm);
+    ctx.bezierCurveTo(L * 0.3, y + wf * 1.1, L, y + wf * 1.14, L, y);
+    ctx.closePath(); FS(ctx, fill);
+  }
+  // locks of long hair along both flanks
+  function shag(ctx, x0, x1, y, w, n, len, col, t, id) {
+    for (const s of [-1, 1]) {
+      ctx.beginPath(); ctx.moveTo(x1, y + s * w * 0.6);
+      for (let i = 0; i < n; i++) { const x = lerp(x1, x0, (i + 0.5) / n), xe = lerp(x1, x0, (i + 1) / n), sw = Math.sin(t * 2.4 + i + id) * 0.25; ctx.lineTo(x - 0.8 + sw, y + s * (w + len * (0.7 + rnd(i * 3 + s) * 0.5))); ctx.lineTo(xe, y + s * w * 0.86); }
+      ctx.lineTo(x0, y + s * w * 0.4); ctx.closePath(); FS(ctx, col);
+    }
+  }
+
+  // ================= the Mountain Goat =================
+  CUSTOM.goat = function (ctx, S) {
+    const k = S.k, P = S.P, T = S.T, t = S.t, id = S.id, walk = S.walk, down = S.down;
+    const big = !down && S.u.nthN >= 3 ? 1.7 : 1;                         // the headbutt coming: it draws farther back
+    const hit = jab(S.atk, 0.28), wind = S.wind * big;
+    const coat = P.cloth, dark = P.clothD, lite = P.clothL, hoof = T(k.hoof), horn = T(k.horn), hornD = T(mix(k.horn, '#2a1c10', 0.45));
+    const by = walk * 0.35;
+    ctx.translate(hit * 4.4 - wind * 2, 0);
+    for (const s of [-1, 1]) for (const e of [1, -1]) {
+      const bx = e > 0 ? 4.6 : -5, sw = down ? -e * 1.6 : walk * s * e * 3, fx = bx + e * 0.8 + sw, fy = s * (down ? 6.6 : 5.3);
+      limb(ctx, bx, s * 2.8, fx, fy, 1.7, dark); ell(ctx, fx + 0.5, fy, 1.15, 0.95, hoof);
+    }
+    { const w = down ? 0.6 : Math.sin(t * 9 + id) * 0.9; poly(ctx, [-7.6, by - 1.2, -10.6, by + w, -7.6, by + 1.2], lite); }                 // a short tail, always flicking
+    shag(ctx, -7, 4.6, by, 4.1, 7, 1.7, dark, down ? 0 : t, id);
+    trunk(ctx, 8, 4.5, 4.4, 4.3, by, coat);
+    ctx.beginPath(); for (let i = 0; i < 11; i++) { const x = -6.2 + i * 1.15, y = by + (rnd(i * 7) - 0.5) * 5; ctx.moveTo(x + 0.9, y); ctx.lineTo(x - 0.9, y + (rnd(i) - 0.5) * 0.8); } faint(ctx, dark, 0.55, 0.6);
+    ctx.beginPath(); ctx.moveTo(-6.6, by); ctx.lineTo(6, by); faint(ctx, dark, 1, 0.5);
+    ell(ctx, 6.4, by * 0.6, 3.2, 3.6, lite);                                // the ruff at the neck
+    SV(ctx); ctx.translate(9.4 + hit * 1.4, by * 0.4); RT(ctx, down ? 0.5 : S.look * 0.4);
+    poly(ctx, [1.6, -1, 5.8 - hit * 1.5, Math.sin(t * 3 + id) * 0.5, 1.6, 1], lite);                                                             // the beard, past the chin
+    for (const s of [-1, 1]) poly(ctx, [-0.3, s * 2, -1.4, s * 5, 0.9, s * 2.6], dark);                                                         // ears
+    ctx.beginPath(); ctx.moveTo(-1.4, -2.4); ctx.quadraticCurveTo(2.6, -2.4, 4.6, -1.1); ctx.quadraticCurveTo(5.3, 0, 4.6, 1.1); ctx.quadraticCurveTo(2.6, 2.4, -1.4, 2.4); ctx.closePath(); FS(ctx, coat);
+    ell(ctx, 4.5, 0, 0.8, 1, T('#b89a90'));
+    eyes(ctx, 2, 1.65, 0.5, T('#2a2010'));
+    for (const s of [-1, 1]) {                                            // great ridged horns, swept back over the shoulders
+      ctx.beginPath(); ctx.moveTo(1.3, s * 0.5); ctx.quadraticCurveTo(-1, s * 1.2, -4.2, s * 3.4); ctx.quadraticCurveTo(-7, s * 5.4, -7.6, s * 7.4);
+      ctx.quadraticCurveTo(-5.2, s * 6.6, -2.6, s * 4.4); ctx.quadraticCurveTo(0.4, s * 2.6, 1.5, s * 1.9); ctx.closePath(); FS(ctx, horn);
+      ctx.beginPath(); for (let i = 0; i < 5; i++) { const q = i / 5, x = lerp(0.4, -5.6, q), y = lerp(1.1, 5, q * q * 0.5 + q * 0.5), w = 1 - q * 0.45; ctx.moveTo(x + 0.5 * w, s * (y - 0.6 * w)); ctx.lineTo(x - 0.1 * w, s * (y + 0.95 * w)); } ink(ctx, hornD, 0.45);
+    }
+    RS(ctx);
+    if (hit > 0.35) { ctx.beginPath(); ctx.arc(8, 0, 9, -0.5, 0.5); faint(ctx, T('#ffffff'), 1, (hit - 0.35) * 1.1); }
+  };
+
+  // ================= the Messenger Crow =================
+  function cwing(ctx, s, th, f, c, sheen) {
+    SV(ctx); ctx.translate(1.6, s * 1.8); RT(ctx, s * th);
+    const L = 13.5 * f;
+    ctx.beginPath(); ctx.moveTo(2.2, 0); ctx.quadraticCurveTo(3.2, s * L * 0.45, 1, s * L * 0.72);
+    for (let i = 0; i < 5; i++) { const q = i / 4, x = lerp(1.6, -7.4, q), y = lerp(L * 1.08, L * 0.62, q); ctx.lineTo(x, s * y); ctx.lineTo(x - 0.9 - q * 0.5, s * (y - 2.6)); }      // the fingers at its end
+    ctx.quadraticCurveTo(-7, s * L * 0.3, -3.6, 0); ctx.closePath(); FS(ctx, c.fl);
+    ctx.beginPath(); ctx.moveTo(1.7, s * 0.5); ctx.quadraticCurveTo(2.2, s * L * 0.42, 0.4, s * L * 0.66); ctx.quadraticCurveTo(-3.4, s * L * 0.4, -2.6, 0); ctx.closePath(); ctx.fillStyle = c.cv; ctx.fill();
+    ctx.beginPath(); for (let i = 0; i < 4; i++) { ctx.moveTo(-0.6 - i * 0.7, s * L * (0.62 - i * 0.1)); ctx.lineTo(-1.6 - i * 1.5, s * L * (0.86 - i * 0.12)); } ink(ctx, sheen, 0.4);
+    RS(ctx);
+  }
+  CUSTOM.crow = function (ctx, S) {
+    const k = S.k, P = S.P, T = S.T, t = S.t, id = S.id, down = S.down;
+    const hit = jab(S.atk, 0.45), fl = down ? 0 : Math.sin(t * (S.atk >= 0 ? 15 : 8.5) + id * 1.7), beak = T(k.beak);
+    const c = { fl: P.clothD, cv: P.cloth }, sheen = T(k.sheen);
+    const th = down ? 0.7 : -0.1 + fl * 0.16 + hit * 0.75, f = down ? 0.74 : 0.92 + fl * 0.12 - hit * 0.16;
+    ctx.beginPath(); ctx.moveTo(-4.4, -1.6);                                                                                                       // the tail, a wedge
+    for (let i = 0; i < 5; i++) { const q = i / 4 - 0.5; ctx.lineTo(-11.4 + Math.abs(q) * 2.6, q * 7); if (i < 4) ctx.lineTo(-10, (q + 0.125) * 6.4); }
+    ctx.lineTo(-4.4, 1.6); ctx.closePath(); FS(ctx, c.fl);
+    for (const s of [-1, 1]) cwing(ctx, s, th, f, c, sheen);
+    ell(ctx, -0.2, 0, 5.6, 3.1, P.cloth);
+    ctx.beginPath(); for (const x of [-3, -1.2, 0.6]) { ctx.moveTo(x - 0.8, -1.8); ctx.quadraticCurveTo(x + 0.8, 0, x - 0.8, 1.8); } faint(ctx, sheen, 0.5, 0.7);
+    // the letter tube, strapped to its back with a red cord
+    ctx.beginPath(); ctx.moveTo(-1.6, -3); ctx.quadraticCurveTo(-1, 0, -1.6, 3); ink(ctx, T(k.cord), 0.8);
+    SV(ctx); ctx.translate(-1.5, 0); RT(ctx, 0.12); ctx.beginPath(); ctx.rect(-2.3, -0.95, 4.6, 1.9); FS(ctx, P.trim); for (const x of [-2.3, 1.5]) { ctx.beginPath(); ctx.rect(x, -1.15, 0.8, 2.3); FS(ctx, T(k.brass)); } RS(ctx);
+    SV(ctx); ctx.translate(5.6 + hit * 1.2, 0); RT(ctx, S.look * 0.7 + (down ? 0.6 : 0));
+    ell(ctx, 0, 0, 2.7, 2.4, P.cloth);
+    const g = S.atk >= 0 ? Math.sin(Math.min(1, S.atk * 2) * Math.PI) * 0.8 : 0;
+    if (g > 0.05) poly(ctx, [1.7, 0, 5.6, 0.3 + g, 1.8, 1.2], T(mix(k.beak, '#000000', 0.3)));
+    ctx.beginPath(); ctx.moveTo(1.6, -1.25); ctx.quadraticCurveTo(4.4, -1.1, 6.6, 0.1 - g * 0.6); ctx.quadraticCurveTo(4.2, 1, 1.6, 1.1); ctx.closePath(); FS(ctx, beak);
+    ctx.beginPath(); ctx.moveTo(1.8, 0); ctx.lineTo(5.4, -0.05); faint(ctx, T('#8a90a0'), 0.35, 0.9);
+    if (!down) { dots(ctx, [0.9, -1.45, 0.9, 1.45], 0.62, T(k.eye)); dots(ctx, [1.05, -1.45, 1.05, 1.45], 0.3, T('#0a0a10')); }
+    RS(ctx);
+  };
+
+  // ================= the Ostrich =================
+  const PL = []; for (let i = 0; i < 26; i++) PL.push(rnd(i * 3.7) * TAU, Math.sqrt(rnd(i * 5.1 + 1)), 0.7 + rnd(i * 9.3) * 0.6);
+  CUSTOM.ostrich = function (ctx, S) {
+    const k = S.k, P = S.P, T = S.T, t = S.t, id = S.id, walk = S.walk, down = S.down, u = S.u;
+    const run = !down && !!u.charge, hit = jab(S.atk, 0.26), wind = S.wind;
+    const legC = T(k.skin), legD = T(mix(k.skin, '#5a2a24', 0.4)), white = T(k.plume), blk = P.cloth, blkD = P.clothD, blkL = P.clothL;
+    const by = walk * 0.6;
+    ctx.translate(hit * 2.2 - wind * 1.4, 0);
+    for (const s of [-1, 1]) {                                                 // long bare legs with two toes
+      const kick = s === (id & 1 ? 1 : -1) ? hit * 5 : 0, sw = down ? s * 2 - 3 : (run ? Math.sin(t * 26 + (s > 0 ? Math.PI : 0)) * 6 : walk * s * 4.6) + kick;
+      const fx = 0.4 + sw, fy = s * (down ? 8 : 4.2);
+      limb(ctx, -1.2, s * 2.6, fx - 0.4, fy, 1.7, legC);
+      for (const q of [-0.35, 0.45]) { limb(ctx, fx, fy, fx + 3.3, fy + q * 2.6, 1.05, legD); }
+    }
+    // the tail and the short wings: loose white plumes, blown back at a run
+    const blow = run ? 1.5 : 0;
+    for (let i = 0; i < 7; i++) { const q = i / 6 - 0.5, w = down ? 0 : Math.sin(t * 4 + i * 1.3 + id) * 0.5; ell(ctx, -8.6 - (0.5 - Math.abs(q)) * 3 - blow, q * 6.4 + w, 2.5, 1.2, white, q * -0.7); }
+    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const w = down ? 0 : Math.sin(t * 5 + i + s + id) * 0.4; ell(ctx, -1 - i * 1.9 - blow, by + s * (6 - i * 0.35) + w, 2.5, 1.15, white, s * (0.5 - i * 0.12)); }
+    // the body: a great loose ball of black feathers
+    ctx.beginPath(); const N = 22; for (let i = 0; i <= N * 2; i++) { const a = i * TAU / (N * 2), r = (i & 1 ? 1.06 : 0.95); ctx.lineTo(-1.4 + Math.cos(a) * 7.6 * r, by + Math.sin(a) * 5.8 * r); } ctx.closePath(); FS(ctx, blk);
+    ctx.beginPath(); for (let i = 0; i < PL.length; i += 3) { const x = -1.4 + Math.cos(PL[i]) * PL[i + 1] * 6, y = by + Math.sin(PL[i]) * PL[i + 1] * 4.4, l = PL[i + 2]; ctx.moveTo(x + l, y); ctx.quadraticCurveTo(x, y + 0.9, x - l * 1.3, y + 0.2); } faint(ctx, blkL, 0.55, 0.9);
+    ctx.beginPath(); ctx.moveTo(4, by); ctx.lineTo(-7.6, by); faint(ctx, blkD, 1, 0.6);
+    // a light cloth and girth: it has been in somebody's stable
+    ctx.beginPath(); ctx.moveTo(1.8, by - 5.5); ctx.quadraticCurveTo(3, by, 1.8, by + 5.5); ctx.lineTo(-0.4, by + 5.8); ctx.quadraticCurveTo(0.6, by, -0.4, by - 5.8); ctx.closePath(); FS(ctx, P.trim);
+    ctx.beginPath(); ctx.moveTo(1.2, by - 4.6); ctx.quadraticCurveTo(2.2, by, 1.2, by + 4.6); faint(ctx, T('#f4dc98'), 0.5, 0.9);
+    // the neck and the little head, darting out to peck
+    const nod = down ? 0 : Math.sin(t * 9.2 + id) * walk * 1.2, nx = 12.6 + hit * 4.6 - wind * 3 + nod + (run ? 2.2 : 0), ny = down ? 4.5 : S.look * 4 + Math.sin(t * 1.7 + id) * 0.5;
+    ctx.beginPath(); ctx.moveTo(4, by); ctx.quadraticCurveTo(8.4, by * 0.5 - ny * 0.4 + (down ? 3 : wind * 1.6), nx, ny); inked(ctx, legC, 2.1);
+    ell(ctx, 5, by, 1.8, 2.5, blk);
+    ctx.beginPath(); ctx.moveTo(6.8, by * 0.5 - 1.4); ctx.lineTo(6.8, by * 0.5 + 1.4); ink(ctx, white, 1);                                          // a white ring at the root of the neck
+    SV(ctx); ctx.translate(nx, ny); RT(ctx, S.look * 0.4);
+    poly(ctx, [1.2, -1.2, 4.6, -0.55, 5, 0, 4.6, 0.55, 1.2, 1.2], T(k.beak));
+    ell(ctx, 0, 0, 2.2, 1.8, legC);
+    ctx.beginPath(); for (let i = 0; i < 5; i++) { ctx.moveTo(-0.6, (i - 2) * 0.55); ctx.lineTo(-2.7, (i - 2) * 1.05); } ink(ctx, blkD, 0.4);
+    ctx.beginPath(); ctx.moveTo(1.6, 0); ctx.lineTo(4.4, 0); faint(ctx, legD, 0.4, 0.8);
+    eyes(ctx, 0.7, 1.5, 0.75, T('#1a1210'));
+    RS(ctx);
+  };
+
+  // ================= the Weasel =================
+  CUSTOM.weasel = function (ctx, S) {
+    const k = S.k, P = S.P, T = S.T, t = S.t, id = S.id, walk = S.walk, down = S.down;
+    const hit = jab(S.atk, 0.25), wind = S.wind, coat = P.cloth, dark = P.clothD, cream = P.trim;
+    const wv = function (x) { return down ? Math.sin(x * 0.28) * 2.4 : Math.sin(x * 0.34 - t * (walk ? 11 : 2.2) + id) * (walk ? 1.7 : 0.7) * (1 - hit * 0.8); };      // it moves like water
+    ctx.translate(hit * 5 - wind * 2.2, 0);
+    for (const s of [-1, 1]) for (const e of [1, -1]) {
+      const bx = e > 0 ? 5 : -5.2, b = wv(bx), fx = bx + 0.8 + (down ? e : walk * e * 2.6 + (e > 0 ? hit * 2.4 : 0)), fy = b + s * (3.7 - (e > 0 ? hit : 0));
+      limb(ctx, bx, b + s * 1.6, fx, fy, 1.6, dark); ell(ctx, fx + 0.5, fy, 1.1, 0.85, dark);
+    }
+    ctx.beginPath(); ctx.moveTo(-8, wv(-8)); ctx.quadraticCurveTo(-11, wv(-10) * 1.2, -14, wv(-13) * 1.4); inked(ctx, coat, 2);
+    ctx.beginPath(); ctx.moveTo(-13.2, wv(-12.4) * 1.36); ctx.lineTo(-16, wv(-15) * 1.5); inked(ctx, T(k.tip), 1.9);
+    // the long back: one sleek shape along the wave
+    const B = [[8.4, 2], [6, 2.7], [3, 2.6], [0, 2.7], [-3, 2.9], [-6, 3], [-8.4, 2.1]];
+    ctx.beginPath(); ctx.moveTo(9.4, wv(9));
+    for (const q of B) ctx.lineTo(q[0], wv(q[0]) - q[1]); ctx.quadraticCurveTo(-10, wv(-9), -8.4, wv(-8.4) + 2.1); for (let i = B.length - 2; i >= 0; i--) ctx.lineTo(B[i][0], wv(B[i][0]) + B[i][1]);
+    ctx.closePath(); FS(ctx, coat);
+    ctx.beginPath(); for (let i = 0; i < B.length; i++) { const x = B[i][0] - 0.4; if (i) ctx.lineTo(x, wv(x)); else ctx.moveTo(x, wv(x)); } faint(ctx, dark, 1.3, 0.55);
+    ctx.beginPath(); for (let i = 1; i < B.length - 1; i++) { const x = B[i][0], y = wv(x) - B[i][1] * 0.6; ctx.moveTo(x + 0.9, y); ctx.lineTo(x - 0.8, y); } faint(ctx, P.clothL, 0.5, 0.8);
+    SV(ctx); ctx.translate(10.2 + hit * 1.2, wv(9.6) * 0.7); RT(ctx, down ? 0.5 : S.look * 0.6); ctx.scale(1.2, 1.2);
+    for (const s of [-1, 1]) { ell(ctx, -1.3, s * 2.1, 1.05, 1, dark); ell(ctx, -1.2, s * 2.1, 0.5, 0.5, T('#d8a088')); }
+    const g = S.atk >= 0 ? Math.sin(Math.min(1, S.atk * 1.7) * Math.PI) : 0;
+    if (g > 0.1) { ell(ctx, 3.4, 0, 1.6, 1.3 + g * 0.3, T('#8a2428')); poly(ctx, [4.2, -1, 5, -0.5, 4.2, -0.2], T('#fffbe8')); poly(ctx, [4.2, 1, 5, 0.5, 4.2, 0.2], T('#fffbe8')); }
+    ctx.beginPath(); ctx.moveTo(-2.1, 0); ctx.quadraticCurveTo(-1.6, -2.5, 1, -2); ctx.quadraticCurveTo(3.2, -1.3, 4, -0.5); ctx.lineTo(4, 0.5); ctx.quadraticCurveTo(3.2, 1.3, 1, 2); ctx.quadraticCurveTo(-1.6, 2.5, -2.1, 0); ctx.closePath(); FS(ctx, coat);
+    for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(3.8, s * 0.7); ctx.quadraticCurveTo(1.6, s * 1.4, 0, s * 2.1); ctx.quadraticCurveTo(2, s * 2, 3.8, s * 0.7); ctx.fillStyle = cream; ctx.fill(); }
+    dots(ctx, [4, 0], 0.62, T('#241414')); eyes(ctx, 1.7, 1.15, 0.46, T('#0c0808'));
+    ctx.beginPath(); for (const s of [-1, 1]) for (const q of [0.4, 1]) { ctx.moveTo(3.1, s * 0.8); ctx.lineTo(3.5 - q, s * (2.6 + q * 0.4)); } faint(ctx, cream, 0.22, 0.7);
+    RS(ctx);
+  };
+
+  // ================= the Young Bull =================
+  CUSTOM.youngbull = function (ctx, S) {
+    const k = S.k, P = S.P, T = S.T, t = S.t, id = S.id, walk = S.walk, down = S.down, u = S.u;
+    const run = !down && !!u.charge, hit = jab(S.atk, 0.32), wind = S.wind;
+    const coat = P.cloth, dark = P.clothD, lite = P.clothL, hoof = T(k.hoof), horn = T(k.horn), rope = P.trim;
+    const by = walk * 0.35;
+    ctx.translate(hit * 3.6 - wind * 2, 0);
+    for (const s of [-1, 1]) for (const e of [1, -1]) {
+      const bx = e > 0 ? 5 : -5.4, paw = e > 0 && s === (id & 1 ? 1 : -1) && wind > 0.1 ? Math.sin(t * 13) * 1.9 * wind : 0;      // it paws the ground before it goes
+      const sw = down ? -e * 1.6 : (run ? Math.sin(t * 24 + (s * e > 0 ? 0 : Math.PI)) * 4 : walk * s * e * 3) + paw, fx = bx + e * 0.9 + sw, fy = s * (down ? 7 : 5.7);
+      limb(ctx, bx, s * 3.2, fx, fy, 2.3, dark); ell(ctx, fx + 0.6, fy, 1.4, 1.15, hoof);
+    }
+    { const w1 = down ? 1 : Math.sin(t * 4 + id) * 2, w2 = down ? 2 : Math.sin(t * 4 + id - 1) * 3.4; ctx.beginPath(); ctx.moveTo(-8.4, by); ctx.quadraticCurveTo(-11, by + w1, -12.8, by + w2); inked(ctx, coat, 0.9); ell(ctx, -13.6, by + w2, 1.5, 0.9, T(k.mane)); }
+    trunk(ctx, 9, 5.9, 4.7, 4.6, by, coat);
+    ctx.beginPath(); ctx.ellipse(3.6, by, 4, 4.3, 0, 0, TAU); shade(ctx, dark, 0.6);                      // the hump of the shoulders
+    ctx.beginPath(); ctx.moveTo(1, by); ctx.lineTo(-7.8, by); faint(ctx, dark, 1.2, 0.6);
+    ctx.beginPath(); ctx.ellipse(-4.4, by - 2.4, 2.2, 1.1, -0.2, 0, TAU); shade(ctx, lite, 0.6);
+    // a rope about the neck, its frayed end trailing: it broke loose
+    ctx.beginPath(); ctx.moveTo(6.9, by - 4.4); ctx.quadraticCurveTo(8.1, by, 6.9, by + 4.4); inked(ctx, rope, 1.3);
+    { const w = down ? 1 : Math.sin(t * 6 + id) * 1.2; ctx.beginPath(); ctx.moveTo(6.6, by + 4); ctx.quadraticCurveTo(3.4, by + 6.6 + w, 0, by + 6.4 + w); inked(ctx, rope, 0.9); }
+    SV(ctx); ctx.translate(10.2 + hit * 1.2 + wind * 0.4 - (run ? 0.6 : 0), by * 0.4); RT(ctx, down ? 0.45 : S.look * 0.35 + hit * 0.22 * (id & 1 ? 1 : -1));
+    for (const s of [-1, 1]) ell(ctx, -1, s * 4, 1.8, 0.9, dark, s * 1.1);
+    for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(-0.7, s * 1.9); ctx.quadraticCurveTo(0.4, s * 6, 5.4, s * 5.2); ctx.quadraticCurveTo(2.4, s * 4.4, 1.5, s * 1.9); ctx.closePath(); FS(ctx, horn); ctx.beginPath(); ctx.moveTo(3, s * 5.1); ctx.lineTo(5.1, s * 5.15); ink(ctx, T('#3a2c22'), 0.8); }
+    ctx.beginPath(); ctx.moveTo(-2, -2.9); ctx.quadraticCurveTo(2.2, -3.1, 4.6, -1.7); ctx.quadraticCurveTo(5.8, 0, 4.6, 1.7); ctx.quadraticCurveTo(2.2, 3.1, -2, 2.9); ctx.closePath(); FS(ctx, coat);
+    ell(ctx, 4.8, 0, 1.3, 1.9, T(k.snout)); dots(ctx, [5.5, -0.8, 5.5, 0.8], 0.34, T('#2a1414'));
+    ctx.beginPath(); ctx.arc(6.2, 0, 1, -1.9, 1.9); ink(ctx, T('#e0b850'), 0.5);                                                                    // a ring in the nose
+    ctx.beginPath(); for (let i = 0; i < 6; i++) { const q = (i - 2.5) * 0.62; ctx.moveTo(-1.6, q); ctx.lineTo(1.3 - Math.abs(q) * 0.3, q * 1.05); } ink(ctx, T(k.mane), 0.85);      // the curls between the horns
+    eyes(ctx, 2.6, 2.2, 0.52, T('#140808'));
+    RS(ctx);
+    if (!down && (wind > 0.4 || run)) { const q = (t * 1.6 + id * 0.3) % 1; for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(16.5 + q * 3.4, s * (1.4 + q * 2), 0.7 + q * 1.3, 0, TAU); shade(ctx, T('#ffffff'), 0.4 * (1 - q)); } }      // its breath
+  };
+
+  Object.assign(KITS, {
+    goat: { custom: 'goat', fit: 0.92, cloth: '#e2dccc', trim: '#8a6a44', horn: '#8a7456', hoof: '#2e2620' },
+    crow: { custom: 'crow', fit: 1.02, cloth: '#2c2f3e', trim: '#c8a468', sheen: '#5a6aa0', beak: '#4a4c56', eye: '#e8e4d8', cord: '#c23a30', brass: '#e0b850' },
+    ostrich: { custom: 'ostrich', fit: 0.86, cloth: '#2e2a30', trim: '#b03a30', plume: '#f2ece0', skin: '#d89a8a', beak: '#e0b070' },
+    weasel: { custom: 'weasel', fit: 0.98, cloth: '#a4603a', trim: '#f0e2c4', tip: '#221a1a' },
+    youngbull: { custom: 'youngbull', fit: 0.88, cloth: '#6e3e2a', trim: '#c8b080', horn: '#e4d8bc', hoof: '#241c18', mane: '#3a2018', snout: '#b88a7c' },
+    pikeman: { cloth: '#5a7088', trim: '#d8c07a', armor: 'leather', head: 'kettle', weapon: 'spear', pike: 1 },
+    woodcutter: { cloth: '#a83e30', trim: '#2e2620', armor: 'tunic', head: 'hair', hair: '#7a3e1e', beard: 1, weapon: 'axe2', oneBit: 1, build: 1.06 },
+    miner: { cloth: '#7a6a4a', trim: '#d8b050', armor: 'leather', head: 'kettle', weapon: 'pick', back: 'pack', beard: 1 },
+    cutthroat: { cloth: '#6e2a34', trim: '#c8a070', armor: 'sash', head: 'topknot', hair: '#1c1618', weapon: 'daggers' },
+    javelinman: { cloth: '#4a72a0', trim: '#e8dcb0', armor: 'tunic', head: 'hair', hair: '#c89a50', weapon: 'javelin', back: 'quiver' },
+    sparkadept: { cloth: '#3e62b0', trim: '#e8e0a0', armor: 'robe', head: 'wild', hair: '#d8e4f8', weapon: 'staff', top: 'spark', glow: '#9fc4ff' },
+    firepot: { cloth: '#8a4a2a', trim: '#e8b060', armor: 'leather', head: 'bald', beard: 1, hair: '#4a3a30', weapon: 'bomb', pot: 1, back: 'pack' },
+    campcook: { cloth: '#e0d4bc', trim: '#a84a34', armor: 'tunic', head: 'cap', weapon: 'ladle', back: 'pack', build: 1.12 },
   });
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -21180,9 +21419,11 @@ drum() { /* the drum is part of the music now */ },
       case 'axe': case 'axe2':
         shaft(54, 62, 54, 8);
         path(function () { c.moveTo(55.4, 9); c.quadraticCurveTo(65, 10, 63, 24); c.quadraticCurveTo(59, 19, 55.4, 21); c.closePath(); }, grad(55, 9, 64, 24, '#eef2f7', STEELD), INK, 1.4);
-        if (w === 'axe2') path(function () { c.moveTo(52.6, 9); c.quadraticCurveTo(43, 10, 45, 24); c.quadraticCurveTo(49, 19, 52.6, 21); c.closePath(); }, grad(53, 9, 44, 24, '#eef2f7', STEELD), INK, 1.4);
+        if (w === 'axe2' && !k.oneBit) path(function () { c.moveTo(52.6, 9); c.quadraticCurveTo(43, 10, 45, 24); c.quadraticCurveTo(49, 19, 52.6, 21); c.closePath(); }, grad(53, 9, 44, 24, '#eef2f7', STEELD), INK, 1.4);
         break;
       case 'hammer': shaft(54, 62, 54, 14); rr(45.5, 6, 17, 10.5, 2, grad(45, 6, 62, 17, '#dfe5ec', STEELD), INK, 1.5); line([49, 7, 49, 16], 'rgba(60,70,84,0.5)', 1); line([59, 7, 59, 16], 'rgba(60,70,84,0.5)', 1); break;
+      case 'pick': shaft(54, 62, 54, 8); path(function () { c.moveTo(42, 21); c.quadraticCurveTo(45, 8, 54, 7); c.quadraticCurveTo(62, 8, 64.5, 19); c.quadraticCurveTo(59.5, 12.4, 54, 12.4); c.quadraticCurveTo(48, 12.4, 42, 21); }, grad(42, 7, 64, 20, '#eef2f7', STEELD), INK, 1.5); rr(51.6, 6, 4.8, 8, 1, STEELD, INK, 1.2); break;
+      case 'ladle': shaft(54, 62, 54, 18, '#8a929c'); circ(54, 13, 7.4, grad(47, 6, 61, 20, '#eef2f7', STEELD), INK, 1.6); oval(54, 11.6, 5, 3.4, '#b8642c', INK, 1.1); oval(52.6, 10.8, 1.6, 0.7, 'rgba(255,230,190,0.6)', null); break;
       case 'mace': shaft(54, 62, 54, 16); circ(54, 11, 5.6, grad(49, 6, 59, 16, '#dfe5ec', STEELD), INK, 1.5); poly([54, 2.5, 55.6, 6, 52.4, 6], STEEL, INK, 1); poly([62.5, 11, 59, 12.6, 59, 9.4], STEEL, INK, 1); poly([45.5, 11, 49, 12.6, 49, 9.4], STEEL, INK, 1); break;
       case 'club':
         path(function () { c.moveTo(52.4, 62); c.lineTo(50, 14); c.quadraticCurveTo(54, 4, 59, 12); c.lineTo(55.8, 62); c.closePath(); }, k.boneClub ? IVORY : grad(50, 0, 59, 0, '#9a7044', '#5e3d1e'), INK, 1.5);
@@ -21200,7 +21441,8 @@ drum() { /* the drum is part of the music now */ },
       case 'staff': shaft(54, 62, 54, 16, '#7a5230'); staffTop(k, 54, 11); break;
       case 'gun': shaft(54, 62, 54, 26, '#5e3d1e'); rr(52.2, 6, 3.6, 24, 1, grad(52, 0, 56, 0, '#aab2bd', '#4a505a'), INK, 1.4); rr(51.4, 5, 5.2, 3, 1, '#d9b04a', INK, 1); break;
       case 'lute': shaft(54.5, 44, 54.5, 12, '#8a5a2c'); rr(51.5, 4, 6, 9, 1.5, '#6a4222', INK, 1.3); circ(50.6, 6.5, 1, '#e8d8a0', INK, 0.7); circ(58.4, 6.5, 1, '#e8d8a0', INK, 0.7); oval(54.5, 50, 7, 9, '#c88a44', INK, 1.5); circ(54.5, 48.5, 2.4, '#3a2414', null); break;
-      case 'bomb': circ(54, 44, 6.4, grad(48, 38, 60, 50, '#5a6170', '#22262e'), INK, 1.5); line([54, 38, 57, 33], '#b89868', 1.6); star(57.5, 32, 3.2, '#ffe08a'); break;
+      case 'bomb': if (k.pot) { path(function () { c.moveTo(48, 36); c.quadraticCurveTo(43, 47, 50, 51); c.lineTo(58, 51); c.quadraticCurveTo(65, 47, 60, 36); c.closePath(); }, grad(45, 36, 63, 51, '#d8884e', '#7a3c1e'), INK, 1.5); oval(54, 36, 6.6, 2.2, '#5a2a14', INK, 1.3); path(function () { c.moveTo(49.6, 36); c.quadraticCurveTo(48, 29, 52, 25); c.quadraticCurveTo(52.6, 28.4, 54.4, 22); c.quadraticCurveTo(60.6, 29, 58.4, 36); c.closePath(); }, '#ff8a2a', '#8a2a10', 0.9); path(function () { c.moveTo(51.6, 36); c.quadraticCurveTo(51.4, 31.6, 54.4, 28.6); c.quadraticCurveTo(57.4, 32, 56.4, 36); c.closePath(); }, '#ffe070', null); break; }
+        circ(54, 44, 6.4, grad(48, 38, 60, 50, '#5a6170', '#22262e'), INK, 1.5); line([54, 38, 57, 33], '#b89868', 1.6); star(57.5, 32, 3.2, '#ffe08a'); break;
       case 'boulder': poly([44, 20, 50, 9, 60, 10, 63.5, 20, 58, 29, 48, 28], grad(44, 9, 63, 29, lt(k.rock || '#9aa0a8', 0.2), dk(k.rock || '#6a7078', 0.25)), INK, 1.5); line([50, 9, 53, 17, 60, 19], 'rgba(0,0,0,0.3)', 1); break;
       case 'sling': path(function () { c.moveTo(50, 48); c.quadraticCurveTo(62, 30, 56, 16); }, null, '#7a5a3a', 1.6); circ(56, 14, 3, '#9aa0a8', INK, 1.2); break;
     }
@@ -22439,7 +22681,7 @@ drum() { /* the drum is part of the music now */ },
 
 </script>
 <script>
-// NO ROAD BACK - portraits of four siege machines (the Onager, the Rocket Cart, the Trebuchet, the Worldbreaker) and the
+// NO ROAD BACK - portraits of three siege machines (the Rocket Cart, the Trebuchet, the Worldbreaker) and the
 // War Drummer. Each is a 64 x 64 picture, face-on, painted with the brushes of js/portraits.js; the colours are their kits'.
 (function (root) {
   'use strict';
@@ -22458,46 +22700,6 @@ drum() { /* the drum is part of the music now */ },
     for (let i = 0; i < n; i++) { const px = x + (i + 0.5) * w / n; circ(px, y + h / 2, Math.min(0.8, h * 0.28), lt(col, 0.5), null); }
   }
   function stone(x, y, r) { circ(x, y, r, rgr(x, y, r, STONE, 0.3, 0.45), INK, 1.2); path(function () { const c = lib.ctx(); c.moveTo(x - r * 0.4, y + r * 0.1); c.lineTo(x + r * 0.1, y + r * 0.4); }, null, 'rgba(40,40,46,0.4)', 0.6); sheen(x - r * 0.35, y - r * 0.4, r * 0.32, r * 0.2, 0.5, -0.5); }
-
-  // ---------------- the Onager: its arm up against the padded bar, a stone in the cup ----------------
-  BEAST.onager = function (k, P) {
-    const c = lib.ctx(), wood = P.cloth, pad = '#d0a878';
-    both(function () { wheel(10, 57.6, 6.4); });
-    // the sill it stands on
-    rr(5, 46, 54, 6.4, 1.5, grad(0, 46, 0, 52.4, lt(wood, 0.18), dk(wood, 0.38)), INK, 1.6);
-    within(function () { c.rect(5, 46, 54, 6.4); }, function () { grain([[7, 48.2, 57, 48.6], [8, 50.6, 56, 50.2]], 'rgba(58,36,20,0.5)'); });
-    // the uprights, leaning in to the bar
-    both(function () { poly([9.5, 48, 15.5, 48, 20.5, 25, 16, 25], grad(9, 0, 21, 0, lt(wood, 0.28), dk(wood, 0.32)), INK, 1.5); line([13.6, 46, 17.8, 27], 'rgba(58,36,20,0.45)', 0.7); });
-    // the arm: thick at its foot, an iron band or two, the cup at its head
-    const arm = function () { c.moveTo(27.8, 44); c.lineTo(29.6, 14); c.lineTo(34.4, 14); c.lineTo(36.2, 44); c.closePath(); };
-    path(arm, grad(28, 0, 36, 0, WOODL, WOODD), INK, 1.6);
-    within(arm, function () { grain([[30.4, 16, 30, 44], [33, 15, 33.6, 44]], 'rgba(58,36,20,0.45)'); });
-    band(28.2, 35, 7.6, 2.2, '#6a6c76', 2);
-    // the skein: a fat bundle of twisted rope the arm is set in, iron caps and handspikes at either end
-    const sk = function () { c.moveTo(15, 38.4); c.lineTo(49, 38.4); c.quadraticCurveTo(53, 42.9, 49, 47.4); c.lineTo(15, 47.4); c.quadraticCurveTo(11, 42.9, 15, 38.4); c.closePath(); };
-    path(sk, grad(0, 38.4, 0, 47.4, lt(ROPE, 0.28), dk(ROPE, 0.38)), INK, 1.6);
-    within(sk, function () { for (let x = 12; x < 52; x += 2.6) { line([x, 38.4, x + 3.4, 47.4], 'rgba(90,70,36,0.55)', 0.8); line([x + 0.9, 38.4, x + 4.3, 47.4], 'rgba(255,246,214,0.35)', 0.5); } });
-    rr(28.8, 37.4, 6.4, 11, 1.5, grad(29, 0, 35, 0, lt(ROPE, 0.1), dk(ROPE, 0.45)), INK, 1.1);                // the arm's foot, wrapped
-    both(function () {
-      circ(12, 42.9, 5, rgr(12, 42.9, 5, '#5a5c66', 0.4, 0.45), INK, 1.4); circ(12, 42.9, 2.6, null, '#2c2c34', 1.2); circ(11.4, 42.3, 0.8, '#d8dce4', null);
-      beam(12, 42.9, 4.6, 33.6, 1.5, WOODL); circ(4.4, 33.4, 1.1, WOODL, INK, 0.8);
-    });
-    // the bar it strikes, and the pad that takes the blow
-    rr(8, 24, 48, 6, 1.5, grad(0, 24, 0, 30, lt(wood, 0.22), dk(wood, 0.36)), INK, 1.6);
-    line([10, 25.6, 54, 25.6], 'rgba(255,240,210,0.3)', 0.6);
-    both(function () { circ(10.8, 27, 1, '#3a3a42', INK, 0.5); });
-    const cush = function () { c.moveTo(21, 27.5); c.quadraticCurveTo(21, 25, 24, 25); c.lineTo(40, 25); c.quadraticCurveTo(43, 25, 43, 27.5); c.lineTo(43, 31.5); c.quadraticCurveTo(43, 34.5, 40, 34.5); c.lineTo(24, 34.5); c.quadraticCurveTo(21, 34.5, 21, 31.5); c.closePath(); };
-    path(cush, rgr(29, 28, 14, pad, 0.3, 0.38), INK, 1.5);
-    for (const x of [26.5, 32, 37.5]) line([x, 25.8, x, 33.8], dk(pad, 0.4), 0.8);
-    for (const x of [24.4, 29.2, 34.8, 40]) { circ(x, 26.6, 0.5, dk(pad, 0.45), null); circ(x, 33, 0.5, dk(pad, 0.45), null); }
-    sheen(26, 27, 3.4, 1, 0.34);
-    // the cup and the stone in it
-    path(function () { c.moveTo(22.5, 9); c.quadraticCurveTo(23, 17.5, 32, 17.5); c.quadraticCurveTo(41, 17.5, 41.5, 9); c.closePath(); }, grad(22, 9, 42, 18, '#8a5a34', '#3a2616'), INK, 1.6);
-    stone(32, 7.6, 6);
-    path(function () { c.moveTo(22.5, 9); c.quadraticCurveTo(32, 12.6, 41.5, 9); }, null, INK, 1.8);
-    path(function () { c.moveTo(22.5, 9); c.quadraticCurveTo(32, 12.6, 41.5, 9); }, null, '#a8763c', 1);
-    path(function () { c.moveTo(25, 12.4); c.quadraticCurveTo(27, 15.6, 31, 16); }, null, 'rgba(255,240,210,0.35)', 0.8);
-  };
 
   // ---------------- the Rocket Cart: a rack of rockets leaning back over two wheels ----------------
   BEAST.rocketcart = function (k, P) {
@@ -22641,6 +22843,126 @@ drum() { /* the drum is part of the music now */ },
     oval(33, 51.3, 7, 1.9, 'rgba(150,120,80,0.2)', null);
     // his fists on the sticks, at the rim
     both(function () { oval(15.6, 48.8, 3.8, 3.1, rgr(15, 48.2, 3.8, skin, 0.3, 0.35), INK, 1.3); line([13.2, 47.8, 18, 47.8], dk(skin, 0.35), 0.6); line([13.2, 49.6, 17.8, 49.8], dk(skin, 0.35), 0.6); });
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+// NO ROAD BACK - portraits of the beasts among the commons of 2026-12-21: the Mountain Goat, the Messenger Crow, the
+// Ostrich, the Weasel and the Young Bull. Each is a 64 x 64 bust painted with the brushes of js/portraits.js.
+(function (root) {
+  'use strict';
+  const G = root.G;
+  if (!G || !G.Portrait || !G.Portrait.lib) return;
+  const BEAST = G.Portrait.BEAST, lib = G.Portrait.lib;
+  const INK = lib.INK, dk = lib.dk, lt = lib.lt, mix = lib.mix;
+  const path = lib.path, poly = lib.poly, circ = lib.circ, oval = lib.oval, line = lib.line, grad = lib.grad, both = lib.both;
+  const rgr = lib.rgr, ivory = lib.ivory, sheen = lib.sheen, within = lib.within, fur = lib.fur;
+  function eye(x, y, r, col, s) { circ(x, y, r, rgr(x, y, r, col, 0.3, 0.6), INK, 0.9); circ(x, y, r * 0.5, '#14121a', null); circ(x - r * 0.3 * s, y - r * 0.3, Math.max(0.5, r * 0.24), '#ffffff', null); }
+
+  // ---------------- the Mountain Goat: a long pale face under great curved horns, and a beard ----------------
+  BEAST.goat = function (k, P) {
+    const c = lib.ctx(), col = P.cloth, d = dk(col, 0.4), horn = k.horn || '#8a7456';
+    oval(32, 70, 28, 20, rgr(30, 62, 30, dk(col, 0.12), 0.22, 0.4), INK, 1.8); fur(32, 60, 24, 9, col, 44, P.h, 1.57, 4.4);
+    both(function () {
+      const h = function () { c.moveTo(30, 18); c.quadraticCurveTo(27, 5, 16, 4); c.quadraticCurveTo(3, 4.4, 2.4, 19); c.quadraticCurveTo(2.4, 27, 7.4, 31.6); c.quadraticCurveTo(6.6, 23, 9.6, 17); c.quadraticCurveTo(13.4, 11.6, 18, 13.4); c.quadraticCurveTo(21.4, 15.4, 22.4, 21.4); c.closePath(); };
+      path(h, grad(4, 4, 28, 28, lt(horn, 0.3), dk(horn, 0.34)), INK, 1.7);
+      within(h, function () { for (const q of [[27.4, 8, 21.6, 17.6], [23, 4.6, 18.6, 14.4], [17.6, 3, 15.4, 13.4], [11.6, 3.6, 12.6, 14], [6.4, 7.4, 10.4, 16.4], [2.6, 13.4, 9.4, 19.6], [1.6, 20.4, 8.4, 23.4], [2.6, 26.4, 8, 27]]) line(q, dk(horn, 0.45), 1.1); });
+      path(function () { c.moveTo(25, 9); c.quadraticCurveTo(15, 2.6, 7, 11); }, null, 'rgba(255,248,226,0.45)', 0.9);
+    });
+    both(function () { path(function () { c.moveTo(20.4, 25); c.quadraticCurveTo(11, 25, 6.4, 33); c.quadraticCurveTo(14, 35.4, 21.4, 31); c.closePath(); }, grad(7, 25, 21, 34, lt(col, 0.05), dk(col, 0.28)), INK, 1.5); path(function () { c.moveTo(18.4, 27.4); c.quadraticCurveTo(12.6, 28, 9.6, 32); }, null, '#c89a8c', 1.8); });
+    poly([27, 51, 25.6, 57, 28.4, 56, 29.4, 62.6, 32, 59.4, 34, 63.4, 35.4, 56.4, 38.4, 57.4, 37, 51], grad(27, 50, 37, 63, lt(col, 0.2), dk(col, 0.2)), INK, 1.4);
+    const head = function () { c.moveTo(20.4, 25); c.quadraticCurveTo(20.6, 15, 32, 15); c.quadraticCurveTo(43.4, 15, 43.6, 25); c.quadraticCurveTo(43, 36, 39, 45); c.quadraticCurveTo(38.4, 53, 32, 53.4); c.quadraticCurveTo(25.6, 53, 25, 45); c.quadraticCurveTo(21, 36, 20.4, 25); };
+    path(head, rgr(30, 28, 24, lt(col, 0.1), 0.2, 0.3), INK, 1.9);
+    within(head, function () { fur(32, 24, 11, 9, col, 34, P.h + 1, 1.57, 3); path(function () { c.moveTo(29, 24); c.quadraticCurveTo(28.4, 36, 28.6, 44); c.lineTo(35.4, 44); c.quadraticCurveTo(35.6, 36, 35, 24); c.closePath(); }, 'rgba(255,255,255,0.25)', null); });
+    poly([27, 15, 28.6, 24, 30.4, 19.6, 32, 26.4, 33.6, 19.6, 35.4, 24, 37, 15], lt(col, 0.2), d, 0.8);
+    both(function () { oval(24.6, 29.6, 2.7, 2.2, '#e0b050', INK, 1); c.fillStyle = '#14121a'; c.fillRect(22.9, 28.9, 3.4, 1.3); circ(24, 28.8, 0.5, '#fff', null); line([21, 26.4, 28, 27.6], d, 1.5); });
+    path(function () { c.moveTo(27.6, 45); c.quadraticCurveTo(32, 42.4, 36.4, 45); c.quadraticCurveTo(35, 48.8, 32, 49); c.quadraticCurveTo(29, 48.8, 27.6, 45); }, rgr(31.6, 45, 5, '#b88a80', 0.24, 0.3), INK, 1.1);
+    both(function () { oval(30, 45.8, 0.9, 1.1, '#2a1818', null); }); path(function () { c.moveTo(32, 49); c.lineTo(32, 50.4); c.moveTo(28.6, 51); c.quadraticCurveTo(32, 49.4, 35.4, 51); }, null, d, 0.9);
+  };
+
+  // ---------------- the Messenger Crow: head turned to show the beak, a letter tube on its cord ----------------
+  BEAST.crow = function (k, P) {
+    const c = lib.ctx(), col = P.cloth, d = dk(col, 0.45), hi = k.sheen || '#5a6aa0', bk = k.beak || '#4a4c56', cord = k.cord || '#c23a30', brass = k.brass || '#e0b850';
+    // folded wings and breast
+    const body = function () { c.moveTo(4, 66); c.quadraticCurveTo(5, 44, 20, 36); c.lineTo(42, 36); c.quadraticCurveTo(58, 45, 59, 66); c.closePath(); };
+    path(body, grad(8, 38, 52, 66, lt(col, 0.18), dk(col, 0.3)), INK, 1.9);
+    within(body, function () { lib.scallops(6, 46, 11, 5, 4.9, 4, d, 0.9); lib.scallops(6.4, 45.4, 11, 5, 4.9, 4, hi, 0.5); });
+    for (let i = 0; i < 4; i++) path(function () { c.moveTo(6 + i * 3, 66); c.quadraticCurveTo(5 + i * 3, 52 + i, 14 + i * 2, 44 + i * 2); }, null, i % 2 ? d : hi, 1);
+    // the shaggy throat
+    poly([17, 34, 16, 45, 21, 41.4, 23, 50, 27.4, 44, 31, 52, 34, 44, 38.6, 48.6, 40, 40, 45, 42, 44, 32], grad(17, 34, 44, 52, lt(col, 0.1), d), INK, 1.4);
+    // the head, and a great dark beak to the right
+    const beakT = function () { c.moveTo(39, 17.6); c.quadraticCurveTo(51, 15, 62.6, 28.6); c.quadraticCurveTo(52, 28, 39.4, 29.6); c.closePath(); };
+    path(function () { c.moveTo(39, 28.6); c.quadraticCurveTo(50, 28, 59, 29.8); c.quadraticCurveTo(50, 35, 38.4, 34.6); c.closePath(); }, grad(38, 28, 50, 36, dk(bk, 0.15), dk(bk, 0.5)), INK, 1.5);
+    path(beakT, grad(40, 15, 54, 30, lt(bk, 0.34), dk(bk, 0.3)), INK, 1.7);
+    path(function () { c.moveTo(43, 18.8); c.quadraticCurveTo(52, 18.6, 58.6, 25); }, null, 'rgba(255,255,255,0.5)', 1); oval(45.6, 22.8, 1.9, 0.9, '#14141a', null, 0, 0.2);
+    const head = function () { c.moveTo(14, 30); c.quadraticCurveTo(12, 9.4, 30, 8.4); c.quadraticCurveTo(42, 9, 43.4, 20); c.quadraticCurveTo(44, 33, 37, 38); c.quadraticCurveTo(20, 43, 14, 30); };
+    path(head, rgr(26, 19, 22, lt(col, 0.08), 0.26, 0.35), INK, 1.9);
+    within(head, function () { fur(26, 22, 14, 13, hi, 40, P.h + 2, 2.6, 3.4); path(function () { c.moveTo(18, 17); c.quadraticCurveTo(23, 10.6, 32, 11); }, null, lt(hi, 0.4), 1.3); });
+    poly([37, 18, 46, 20.6, 41, 22.4, 45.4, 25, 38, 26], col, d, 0.7);
+    circ(31.4, 21.6, 4.1, rgr(31.4, 21.6, 4.1, k.eye || '#e8e4d8', 0.2, 0.3), INK, 1.3); circ(32.2, 21.8, 2.2, '#0e0d14', null); circ(31.2, 20.6, 0.85, '#fff', null); line([26.4, 17.4, 36, 18.6], d, 2);
+    // the tube
+    path(function () { c.moveTo(15, 46); c.quadraticCurveTo(28, 56, 44, 45); }, null, INK, 3); path(function () { c.moveTo(15, 46); c.quadraticCurveTo(28, 56, 44, 45); }, null, cord, 1.7);
+    c.save(); c.translate(30, 56.4); c.rotate(-0.12);
+    lib.rr(-10, -3.6, 20, 7.2, 1.6, grad(0, -4, 0, 4, lt(P.trim, 0.25), dk(P.trim, 0.3)), INK, 1.5); for (const x of [-11.4, 7.4]) lib.rr(x, -4.5, 4, 9, 1, grad(0, -4.5, 0, 4.5, lt(brass, 0.35), dk(brass, 0.3)), INK, 1.2); circ(0, 0, 2.1, cord, INK, 0.8);
+    c.restore();
+  };
+
+  // ---------------- the Ostrich: a long bare neck, huge lashes, a flat beak and no idea at all ----------------
+  BEAST.ostrich = function (k, P) {
+    const c = lib.ctx(), col = P.cloth, skin = k.skin || '#d89a8a', sd = dk(skin, 0.36), pl = k.plume || '#f2ece0', bk = k.beak || '#e0b070';
+    both(function () { for (const q of [[8, 60, 9, 5, -0.6], [4, 53, 8, 4.4, -0.9], [13, 54, 7, 4, -0.7]]) oval(q[0], q[1], q[2], q[3], rgr(q[0], q[1], q[2], pl, 0.1, 0.3), INK, 1.3, q[4]); });
+    oval(32, 70, 25, 17, rgr(30, 62, 27, lt(col, 0.1), 0.24, 0.35), INK, 1.8); fur(32, 61, 21, 7, lt(col, 0.2), 40, P.h, 1.57, 4);
+    const neck = function () { c.moveTo(25.6, 34); c.quadraticCurveTo(26.4, 46, 23, 57); c.quadraticCurveTo(32, 61, 41, 57); c.quadraticCurveTo(37.6, 46, 38.4, 34); c.closePath(); };
+    path(neck, grad(24, 40, 41, 46, lt(skin, 0.16), dk(skin, 0.24)), INK, 1.7);
+    within(neck, function () { for (const y of [41, 45, 49, 53]) path(function () { c.moveTo(26, y); c.quadraticCurveTo(32, y + 1.8, 38.4, y); }, null, sd, 0.8); });
+    poly([21, 56, 23, 60.6, 26, 57, 29, 62, 32, 58, 35, 62, 38, 57, 41, 60.6, 43, 56, 32, 53.4], pl, INK, 1.2);
+    for (const q of [[25, 13, 21, 5], [28, 11, 26, 2.6], [32, 10.4, 32, 1.4], [36, 11, 38, 2.6], [39, 13, 43, 5]]) { line(q, INK, 2.2); line(q, lt(col, 0.25), 1); }
+    const head = function () { c.moveTo(16.4, 24); c.quadraticCurveTo(17, 10.4, 32, 10.4); c.quadraticCurveTo(47, 10.4, 47.6, 24); c.quadraticCurveTo(46.4, 36.4, 32, 37); c.quadraticCurveTo(17.6, 36.4, 16.4, 24); };
+    path(head, rgr(29, 21, 21, skin, 0.26, 0.3), INK, 1.9); within(head, function () { fur(32, 16, 13, 5, col, 26, P.h + 2, undefined, 2.4); });
+    const beak = function () { c.moveTo(20.4, 32); c.quadraticCurveTo(22.6, 25.6, 32, 25); c.quadraticCurveTo(41.4, 25.6, 43.6, 32); c.quadraticCurveTo(42, 39.6, 32, 40.6); c.quadraticCurveTo(22, 39.6, 20.4, 32); };
+    path(beak, grad(22, 25, 42, 41, lt(bk, 0.24), dk(bk, 0.26)), INK, 1.7);
+    path(function () { c.moveTo(21.4, 33.6); c.quadraticCurveTo(26, 35.6, 32, 35.4); c.quadraticCurveTo(38, 35.6, 42.6, 33.6); }, null, INK, 1.2); both(function () { oval(28.8, 29.4, 0.9, 1.5, '#3a2418', null, 0, 0.25); }); sheen(29, 27.4, 3.6, 1, 0.35);
+    both(function (s) {
+      circ(19.6, 21.6, 6.2, '#fdf8ee', INK, 1.5); circ(20.4, 22, 4.3, rgr(20.4, 22, 4.3, '#7a4a26', 0.2, 0.5), null); circ(20.6, 22, 2.5, '#100c0e', null); circ(20.6 - 1.4 * s, 20.2, 1.2, '#fff', null);
+      path(function () { c.moveTo(13.2, 20.8); c.quadraticCurveTo(17.4, 13.4, 25.8, 18.6); }, null, INK, 2.2);
+      for (const q of [[13.6, 19.4, 10.4, 17], [15.2, 17.4, 12.8, 13.8], [17.6, 16, 16.4, 12]]) line(q, INK, 1.2);
+    });
+  };
+
+  // ---------------- the Weasel: small round ears, a cream chin, needle teeth ----------------
+  BEAST.weasel = function (k, P) {
+    const c = lib.ctx(), col = P.cloth, d = dk(col, 0.4), cr = P.trim;
+    const neck = function () { c.moveTo(14, 66); c.quadraticCurveTo(20, 50, 18, 36); c.lineTo(46, 36); c.quadraticCurveTo(44, 50, 50, 66); c.closePath(); };
+    path(neck, grad(14, 40, 50, 66, lt(col, 0.1), dk(col, 0.28)), INK, 1.8);
+    within(neck, function () { path(function () { c.moveTo(24, 40); c.quadraticCurveTo(22, 54, 24, 66); c.lineTo(40, 66); c.quadraticCurveTo(42, 54, 40, 40); c.closePath(); }, cr, null); fur(32, 56, 7, 10, dk(cr, 0.1), 20, P.h, 1.57, 3); fur(19, 56, 4, 10, col, 14, P.h + 1, 1.57, 3); fur(45, 56, 4, 10, col, 14, P.h + 2, 1.57, 3); });
+    both(function () { circ(15.4, 17.4, 6.6, rgr(15, 17, 6.6, col, 0.2, 0.34), INK, 1.7); circ(16, 18.2, 3.8, rgr(16, 18, 3.8, '#d8a088', 0.1, 0.3), null); });
+    const head = function () { c.moveTo(10.6, 30); c.quadraticCurveTo(11, 11.6, 32, 11.4); c.quadraticCurveTo(53, 11.6, 53.4, 30); c.quadraticCurveTo(51, 40, 41, 45); c.quadraticCurveTo(37, 51.6, 32, 51.6); c.quadraticCurveTo(27, 51.6, 23, 45); c.quadraticCurveTo(13, 40, 10.6, 30); };
+    path(head, rgr(29, 25, 28, col, 0.26, 0.3), INK, 1.9);
+    within(head, function () { fur(32, 22, 19, 11, col, 60, P.h + 3, undefined, 3); both(function () { path(function () { c.moveTo(9, 35); c.quadraticCurveTo(21, 34, 27.6, 38.6); c.lineTo(30, 54); c.lineTo(12, 54); c.closePath(); }, cr, null); }); path(function () { c.moveTo(26, 42); c.lineTo(38, 42); c.lineTo(40, 54); c.lineTo(24, 54); c.closePath(); }, cr, null); });
+    both(function (s) { circ(21.6, 28.6, 3.9, rgr(21.6, 28.6, 3.9, '#3a1e14', 0.3, 0.5), INK, 1.1); circ(21.8, 28.8, 2.4, '#0c080a', null); circ(21.6 - 1.2 * s, 27.2, 1.15, '#fff', null); line([16.6, 23.6, 26.4, 25.6], d, 1.8); });
+    path(function () { c.moveTo(25.4, 44.4); c.quadraticCurveTo(32, 42.4, 38.6, 44.4); c.quadraticCurveTo(37, 50, 32, 50.4); c.quadraticCurveTo(27, 50, 25.4, 44.4); }, rgr(32, 47, 6, '#8a2428', 0.2, 0.4), INK, 1.2);
+    both(function () { poly([27, 44, 28.4, 48.6, 29.8, 43.8], '#fffbe8', INK, 0.6); });
+    path(function () { c.moveTo(28, 37.6); c.quadraticCurveTo(32, 35.4, 36, 37.6); c.quadraticCurveTo(35, 41.6, 32, 42); c.quadraticCurveTo(29, 41.6, 28, 37.6); }, rgr(31, 38, 4.4, '#3a2226', 0.3, 0.4), INK, 1.2); sheen(30.8, 38, 1.4, 0.7, 0.5);
+    both(function () { for (const q of [[24, 40, 6, 37.4], [24, 41.6, 5, 42.4], [24.6, 43, 8, 47.4]]) line(q, 'rgba(255,248,232,0.75)', 0.6); });
+  };
+
+  // ---------------- the Young Bull: short horns, a curly brow, a ring, and a temper ----------------
+  BEAST.youngbull = function (k, P) {
+    const c = lib.ctx(), col = P.cloth, d = dk(col, 0.42), mane = k.mane || '#3a2018', sn = k.snout || '#b88a7c', rope = P.trim;
+    oval(32, 70, 31, 22, rgr(30, 60, 33, dk(col, 0.06), 0.24, 0.4), INK, 1.9); fur(32, 58, 27, 9, col, 46, P.h, 1.57, 3);
+    both(function () { path(function () { c.moveTo(18.6, 27); c.quadraticCurveTo(9, 25, 2.6, 31); c.quadraticCurveTo(8, 38.4, 19, 34); c.closePath(); }, grad(3, 26, 19, 36, lt(col, 0.1), dk(col, 0.3)), INK, 1.6); path(function () { c.moveTo(16, 30); c.quadraticCurveTo(10.4, 29.4, 6.6, 31.8); }, null, '#c08a7a', 2); });
+    both(function () { path(function () { c.moveTo(21.4, 21.4); c.quadraticCurveTo(9.4, 21.6, 6.4, 7); c.quadraticCurveTo(13.4, 14.6, 24, 12.8); c.closePath(); }, ivory(7, 7, 23, 22), INK, 1.7); path(function () { c.moveTo(6.4, 7); c.quadraticCurveTo(7.6, 12.4, 10.6, 15.6); c.lineTo(12.4, 12.8); c.quadraticCurveTo(9, 10.6, 6.4, 7); }, '#4a3a2c', null); });
+    const head = function () { c.moveTo(17, 23); c.quadraticCurveTo(18, 11, 32, 11); c.quadraticCurveTo(46, 11, 47, 23); c.quadraticCurveTo(46.4, 34, 42.6, 42); c.quadraticCurveTo(45, 55, 32, 55.4); c.quadraticCurveTo(19, 55, 21.4, 42); c.quadraticCurveTo(17.6, 34, 17, 23); };
+    path(head, rgr(29, 27, 27, col, 0.26, 0.32), INK, 1.9);
+    within(head, function () { fur(32, 28, 13, 12, col, 40, P.h + 1, 1.57, 2.6); });
+    for (const q of [[25, 14, 4], [30, 12.4, 4.4], [36, 12.8, 4.2], [40, 15.4, 3.6], [27.6, 18.4, 4], [33, 18.6, 4.4], [37.6, 19.4, 3.4], [31, 23, 3.2]]) { circ(q[0], q[1], q[2], rgr(q[0], q[1], q[2], mane, 0.3, 0.3), INK, 0.9); path(function () { c.arc(q[0], q[1], q[2] * 0.5, 0.4, 4.4); }, null, lt(mane, 0.32), 0.8); }
+    both(function (s) { eye(23, 30.4, 2.8, '#c8502a', s); path(function () { c.moveTo(17.8, 25.4); c.lineTo(28, 29.4); }, null, INK, 2.6); path(function () { c.moveTo(18.2, 25.2); c.lineTo(27.6, 28.8); }, null, d, 1.4); });
+    oval(32, 47, 11, 7.6, rgr(30.6, 45, 12, sn, 0.26, 0.3), INK, 1.7); sheen(29, 42.6, 3.6, 1.1, 0.35);
+    both(function () { oval(26.8, 46.2, 2.2, 2.8, '#2a1416', null, 0, 0.4); path(function () { c.arc(26.8, 46.2, 3, 2.4, 5); }, null, dk(sn, 0.35), 0.8); });
+    path(function () { c.arc(32, 50.4, 4.6, 0.05, 3.1); }, null, INK, 3.4); path(function () { c.arc(32, 50.4, 4.6, 0.05, 3.1); }, null, '#e6c050', 2); path(function () { c.arc(32, 50.4, 4.6, 1.8, 2.7); }, null, '#fff4c4', 0.8);
+    path(function () { c.moveTo(5, 60); c.quadraticCurveTo(32, 68, 59, 60); }, null, INK, 5); path(function () { c.moveTo(5, 60); c.quadraticCurveTo(32, 68, 59, 60); }, null, rope, 3.2);
+    for (let i = 0; i < 12; i++) { const x = 8 + i * 4.3, y = 60 + (1 - Math.pow((x - 32) / 27, 2)) * 4; line([x - 1, y - 1.3, x + 1.2, y + 1.4], dk(rope, 0.4), 0.8); }
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -25091,7 +25413,7 @@ drum() { /* the drum is part of the music now */ },
 
   const PROJ_COL = {
     arrow: '#e8dcb0', bolt: '#d8d8d8', stone: '#b8b0a0', orb: '#fff2b0', fire: '#ff8a30', fireball: '#ff7a20', ice: '#9fe0ff', arcane: '#c79bff', spark: '#9fc4ff', shadow: '#8a5ad0', thorn: '#9fd060',
-    bomb: '#3a3a3a', rocket: '#c8503a', dart: '#f0d040', spine: '#e8e0c8', mire: '#8a9a3a', ballista: '#e0d0a0', javelin: '#d0c090', shot: '#ffe9a0', rune: '#6fe0d8', note: '#ff9fd8', holy: '#fff6c0', boulder: '#8a8272', shell: '#444', web: '#e8e8f0', acid: '#b8e040', hex: '#b060e0',
+    bomb: '#3a3a3a', firepot: '#ff8a30', rocket: '#c8503a', dart: '#f0d040', spine: '#e8e0c8', mire: '#8a9a3a', ballista: '#e0d0a0', javelin: '#d0c090', shot: '#ffe9a0', rune: '#6fe0d8', note: '#ff9fd8', holy: '#fff6c0', boulder: '#8a8272', shell: '#444', web: '#e8e8f0', acid: '#b8e040', hex: '#b060e0',
   };
   const ZONE_COL = {
     fire: [255, 120, 40], acid: [160, 220, 60], web: [225, 225, 235], holy: [255, 236, 150], time: [90, 230, 220], vortex: [150, 80, 220], meteor: [255, 90, 40],
@@ -25112,6 +25434,8 @@ drum() { /* the drum is part of the music now */ },
     spores: ['spore', '#f0e0ff', '#c890f0', '160,110,190', null], grassfire: ['grass', '#ffe080', '#ff7a20', '74,62,50', '#2a1e0e'], wards: ['ward', '#e8fffc', '#7ff0e8', '110,120,120', null],
     sinkhole: ['sink', '#f4e2b0', '#8a6430', '170,134,82', null], lightning: ['storm', '#ffffff', '#cfe2ff', '120,130,150', '#18181e'], glamour: ['glamour', '#fff4fe', '#ff9ae0', '255,200,240', null],
   };
+
+  BOOM.firepot = BOOM.fire;
 
   // ---------------- soft pictures ----------------
   // A glow, a white-hot glow and a puff of smoke are each painted once per colour into a small picture and set down from it:
@@ -25530,11 +25854,12 @@ drum() { /* the drum is part of the music now */ },
         return false;                                 // the number is still drawn by the renderer
       }
       case 'heal': if (e.n >= 4 && !lots) for (let i = 0; i < 2; i++) add({ k: 'sparkle', x: e.x + (rnd() - 0.5) * 16, y: e.y + 10 + rnd() * 10, vx: 0, vy: -30 - rnd() * 20, life: 0.6 + rnd() * 0.3, c: '#8dfa9a', s: 3.4, plus: 1 }); return false;
+      case 'heavy': if (!lots) { add({ k: 'flash', x: e.x, y: e.y - 4, r: e.r * 0.9, life: 0.14, c: '#fff2d0', grow: 0.7 }); } return false;
       case 'shoot': {
-        if (lots) return true;
+        if (lots || e.k === 'peck') return true;
         const k = e.k;
         if (k === 'shot' || k === 'shell' || k === 'bomb') { add({ k: 'flash', x: e.x, y: e.y - 6, r: k === 'shot' ? 7 : 12, life: 0.1, c: '#fff0a0', grow: 0.4 }); for (let i = 0; i < (k === 'shot' ? 1 : 3); i++) add({ k: 'smoke', x: e.x, y: e.y - 6, vx: (rnd() - 0.5) * 30, vy: -18 - rnd() * 14, life: 0.6 + rnd() * 0.3, r: k === 'shot' ? 4 : 7, c: '200,196,188', a: 0.45 }); }
-        else if (k !== 'arrow' && k !== 'bolt' && k !== 'javelin' && k !== 'ballista' && k !== 'stone' && k !== 'thorn' && k !== 'boulder') add({ k: 'flash', x: e.x, y: e.y - 6, r: 8, life: 0.14, c: PROJ_COL[k] || '#ffffff', grow: 0.6 });
+        else if (k !== 'arrow' && k !== 'bolt' && k !== 'javelin' && k !== 'ballista' && k !== 'stone' && k !== 'thorn' && k !== 'boulder' && k !== 'firepot') add({ k: 'flash', x: e.x, y: e.y - 6, r: 8, life: 0.14, c: PROJ_COL[k] || '#ffffff', grow: 0.6 });
         return true;
       }
       case 'item': item(R, e); return false;          // its name (and the flash across the field) still come from the renderer
@@ -25926,12 +26251,12 @@ drum() { /* the drum is part of the music now */ },
     const ps = sim.projs, t = R.time;
     for (let i = 0; i < ps.length; i++) {
       const p = ps[i], c = PROJ_COL[p.kind] || '#fff', k = p.kind;
-      if (p.wait > 0) continue;
+      if (p.wait > 0 || k === 'peck') continue;      // (a Crow's peck is the Crow itself: render.js)
       if (!R.all && (p.y < R.camY - 60 || p.y > R.camY + R.viewH + 80)) continue;
       let h = 15, vx = p.vx, vy = p.vy;      // shot from the height of the bigger bodies
       if (p.lob) { const f = p.tt / p.T; h = p.h + 4; vx = (p.tx - p.sx) / p.T; vy = (p.ty - p.sy) / p.T - Math.PI * Math.cos(Math.PI * f) * p.arcH / p.T; }
       const s = Math.sqrt(vx * vx + vy * vy) || 1, nx = vx / s, ny = vy / s, x = p.x, y = p.y - h, ang = Math.atan2(ny, nx);
-      const big = k === 'boulder' ? 9 : k === 'shell' || k === 'bomb' ? 6 : k === 'fireball' ? 7 : 4;
+      const big = k === 'boulder' ? 9 : k === 'shell' || k === 'bomb' || k === 'firepot' ? 6 : k === 'fireball' ? 7 : 4;
       ctx.fillStyle = 'rgba(0,0,0,' + Math.max(0.08, 0.26 - h * 0.0016).toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, big * (1 + h * 0.004), big * 0.5 * (1 + h * 0.004), 0, 0, TAU); ctx.fill();
       ctx.save(); ctx.translate(x, y); ctx.scale(1.8, 1.8); ctx.translate(-x, -y);      // missiles are drawn to the scale of the bigger bodies
       switch (k) {
@@ -25970,6 +26295,12 @@ drum() { /* the drum is part of the music now */ },
           ctx.fillStyle = 'rgba(255,250,235,0.3)'; ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.34, r * 0.22, 0, TAU); ctx.fill(); break;
         }
         case 'shot': ctx.strokeStyle = 'rgba(255,240,180,0.5)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x - nx * 16, y - ny * 16); ctx.lineTo(x, y); ctx.stroke(); ctx.fillStyle = '#fff6d0'; ctx.beginPath(); ctx.arc(x, y, 2.2, 0, TAU); ctx.fill(); break;
+        case 'firepot': {
+          spr(ctx, x, y, 13, '255,130,40', 0.4, 0); trail(ctx, x, y, nx, ny, '#ff8a2a', 4, 4, 6);
+          ctx.save(); ctx.translate(x, y); ctx.rotate(t * 7 + i);
+          ctx.fillStyle = '#b8683a'; ctx.strokeStyle = 'rgba(30,14,8,0.8)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 0, 5, -2.5, 2.5); ctx.lineTo(-5.6, 2.6); ctx.lineTo(-5.6, -2.6); ctx.closePath(); ctx.fill(); ctx.stroke();
+          spr(ctx, -6, 0, 5 + Math.sin(t * 40 + i), '#ffc040', 1, 1); ctx.restore(); break;
+        }
         case 'bomb': case 'shell': {
           trail(ctx, x, y, nx, ny, 'rgb(150,144,136)', 4, 4, 7);
           { const g = ctx.createRadialGradient(x - 2, y - 2.4, 0.4, x, y, 6.2); g.addColorStop(0, '#8a8a96'); g.addColorStop(0.3, '#3a3a42'); g.addColorStop(1, '#0e0e12'); ctx.fillStyle = g; } ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, 6, 0, TAU); ctx.fill(); ctx.stroke();
@@ -26808,7 +27139,24 @@ drum() { /* the drum is part of the music now */ },
     }
 
     // a foe stepping out of the wild beside the road fades in (world.js: set down within the player's wider view)
+    // a Messenger Crow strikes from range by flying there and back: where it is seen now, off its true place, and which way it faces
+    swoop(u) {
+      const el = u.def.cd - u.atkT;
+      if (u.swX === undefined || u.dead || u.atkT <= 0 || el < 0 || el >= 0.72) return null;
+      const dx = u.swX - u.x, dy = u.swY - u.y, d = Math.sqrt(dx * dx + dy * dy) || 1, k = Math.max(0, d - u.r - 14) / d;
+      const out = el < 0.2 ? 1 - Math.pow(1 - el / 0.2, 2) : 1 - (function (q) { return q * q * (3 - 2 * q); })((el - 0.2) / 0.52);
+      const side = el < 0.2 ? 0 : Math.sin((el - 0.2) / 0.52 * Math.PI) * (u.id & 1 ? 26 : -26);      // home by a wider way
+      return { x: dx * k * out - dy / d * side, y: dy * k * out + dx / d * side, face: Math.atan2(dy, dx) + (el < 0.24 ? 0 : (u.id & 1 ? 1 : -1) * Math.PI * Math.sin(Math.min(1, (el - 0.24) / 0.4) * Math.PI)) };
+    }
     drawUnit(ctx, u, sim) {
+      const sw = u.def.swoop ? this.swoop(u) : null;
+      if (!sw) { this.drawUnit1(ctx, u, sim); return; }
+      const x = u.x, y = u.y, f = u.face;
+      u.x += sw.x; u.y += sw.y; u.face = sw.face;
+      this.drawUnit1(ctx, u, sim);
+      u.x = x; u.y = y; u.face = f;
+    }
+    drawUnit1(ctx, u, sim) {
       const f = u.emerge ? Math.min(1, (u.born || 0) / 0.9) : 1;
       if (f >= 1) { if (u.emerge) u.emerge = 0; this.drawUnit0(ctx, u, sim); return; }
       ctx.save(); ctx.globalAlpha *= f * f; this.drawUnit0(ctx, u, sim); ctx.restore();
@@ -26985,7 +27333,14 @@ drum() { /* the drum is part of the music now */ },
     }
 
     // health bars & pips, drawn after all bodies so they are never hidden
+    // (a Crow off on its swoop takes its bar and marks with it)
     drawBars(ctx, L, sim) {
+      const at = [];
+      for (let i = 0; i < L.length; i++) { const u = L[i], s = u.def && u.def.swoop ? this.swoop(u) : null; if (s) { at.push(u, u.x, u.y); u.x += s.x; u.y += s.y; } }
+      this.drawBars0(ctx, L, sim);
+      for (let i = 0; i < at.length; i += 3) { at[i].x = at[i + 1]; at[i].y = at[i + 2]; }
+    }
+    drawBars0(ctx, L, sim) {
       const sel = this.ui.sel, hov = this.ui.hoverU;
       for (let i = 0; i < L.length; i++) {
         const u = L[i];
@@ -27670,6 +28025,7 @@ drum() { /* the drum is part of the music now */ },
     if (o.knock) p.push('knocks back');
     if (o.rot) p.push('its wounds scar ' + pct(o.rot - 1) + ' more');
     if (o.afflict) p.push(pct(o.afflict[1]) + ' chance of ' + G.AFFLICTIONS[o.afflict[0]].name + ' (' + G.AFFLICTIONS[o.afflict[0]].desc + ')');
+    if (o.weak) p.push('target deals ' + pct(1 - o.weak[0]) + ' less damage for ' + sec(o.weak[1]));
     if (o.vuln) p.push('target takes +' + pct(o.vuln[0] - 1) + ' damage for ' + sec(o.vuln[1]));
     return p.join('; ');
   }
@@ -27688,6 +28044,7 @@ drum() { /* the drum is part of the music now */ },
     if (a.dmg) p.push('+' + pct(a.dmg) + ' damage');
     if (a.as) p.push('+' + pct(a.as) + ' attack speed');
     if (a.armor) p.push('+' + a.armor + ' armor');
+    if (a.hp) p.push('+' + pct(a.hp) + ' max health');
     if (a.acd) p.push('abilities recharge ' + pct(a.acd) + ' faster');
     if (a.regen) p.push('regenerate ' + (a.regen * 100).toFixed(1) + '% health a second');
     return 'allies within ' + a.r + ': ' + p.join(', ');
@@ -27722,9 +28079,11 @@ drum() { /* the drum is part of the music now */ },
     if (d.resurrect) t.push(['Intercession', 'once a battle, saves a dying ally']);
     if (d.rebirth) t.push(['Rebirth', 'once a battle, rises again in flame']);
     if (d.noHeal) t.push(['Unliving', 'cannot be healed']);
-    if (d.minRange) t.push([d.role === 'siege' && d.shape !== 'sling' ? 'Siege engine' : 'Lobbed', 'cannot fire closer than ' + d.minRange]);
+    if (d.minRange) t.push([d.role === 'siege' && d.shape !== 'sling' && d.shape !== 'bomb' ? 'Siege engine' : 'Lobbed', 'cannot fire closer than ' + d.minRange]);
     if (d.mpierce) t.push(['Armor-breaker', 'blows ignore ' + pct(d.mpierce) + ' armor']);
     if (d.cull) t.push(['Finisher', '+' + pct(d.cull[1] - 1) + ' damage to enemies below ' + pct(d.cull[0]) + ' health']);
+    if (d.nth) t.push([d.nth.name, 'every ' + (d.nth.n === 3 ? '3rd' : d.nth.n + 'th') + ' hit ' + (d.nth.mul ? 'deals ' + v.hit(d.nth.mul) + ' damage' : 'knocks back and stuns for ' + sec(d.nth.stun))]);
+    if (d.opening) t.push(['Opening Cut', 'the first hit on each enemy deals ' + v.hit(d.opening) + ' damage']);
     if (d.pavise) t.push(['Pavise', 'takes ' + pct(d.pavise) + ' less damage from shots']);
     if (d.flit) t.push(['Hollow', 'its attacks carry it through its target']);
     if (d.scarRate && d.scarRate < 1) t.push(['Hardy', 'wounds scar ' + pct(1 - d.scarRate) + ' less']);

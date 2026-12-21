@@ -1,4 +1,4 @@
-// NO ROAD BACK - portraits of four siege machines (the Onager, the Rocket Cart, the Trebuchet, the Worldbreaker) and the
+// NO ROAD BACK - portraits of three siege machines (the Rocket Cart, the Trebuchet, the Worldbreaker) and the
 // War Drummer. Each is a 64 x 64 picture, face-on, painted with the brushes of js/portraits.js; the colours are their kits'.
 (function (root) {
   'use strict';
@@ -17,46 +17,6 @@
     for (let i = 0; i < n; i++) { const px = x + (i + 0.5) * w / n; circ(px, y + h / 2, Math.min(0.8, h * 0.28), lt(col, 0.5), null); }
   }
   function stone(x, y, r) { circ(x, y, r, rgr(x, y, r, STONE, 0.3, 0.45), INK, 1.2); path(function () { const c = lib.ctx(); c.moveTo(x - r * 0.4, y + r * 0.1); c.lineTo(x + r * 0.1, y + r * 0.4); }, null, 'rgba(40,40,46,0.4)', 0.6); sheen(x - r * 0.35, y - r * 0.4, r * 0.32, r * 0.2, 0.5, -0.5); }
-
-  // ---------------- the Onager: its arm up against the padded bar, a stone in the cup ----------------
-  BEAST.onager = function (k, P) {
-    const c = lib.ctx(), wood = P.cloth, pad = '#d0a878';
-    both(function () { wheel(10, 57.6, 6.4); });
-    // the sill it stands on
-    rr(5, 46, 54, 6.4, 1.5, grad(0, 46, 0, 52.4, lt(wood, 0.18), dk(wood, 0.38)), INK, 1.6);
-    within(function () { c.rect(5, 46, 54, 6.4); }, function () { grain([[7, 48.2, 57, 48.6], [8, 50.6, 56, 50.2]], 'rgba(58,36,20,0.5)'); });
-    // the uprights, leaning in to the bar
-    both(function () { poly([9.5, 48, 15.5, 48, 20.5, 25, 16, 25], grad(9, 0, 21, 0, lt(wood, 0.28), dk(wood, 0.32)), INK, 1.5); line([13.6, 46, 17.8, 27], 'rgba(58,36,20,0.45)', 0.7); });
-    // the arm: thick at its foot, an iron band or two, the cup at its head
-    const arm = function () { c.moveTo(27.8, 44); c.lineTo(29.6, 14); c.lineTo(34.4, 14); c.lineTo(36.2, 44); c.closePath(); };
-    path(arm, grad(28, 0, 36, 0, WOODL, WOODD), INK, 1.6);
-    within(arm, function () { grain([[30.4, 16, 30, 44], [33, 15, 33.6, 44]], 'rgba(58,36,20,0.45)'); });
-    band(28.2, 35, 7.6, 2.2, '#6a6c76', 2);
-    // the skein: a fat bundle of twisted rope the arm is set in, iron caps and handspikes at either end
-    const sk = function () { c.moveTo(15, 38.4); c.lineTo(49, 38.4); c.quadraticCurveTo(53, 42.9, 49, 47.4); c.lineTo(15, 47.4); c.quadraticCurveTo(11, 42.9, 15, 38.4); c.closePath(); };
-    path(sk, grad(0, 38.4, 0, 47.4, lt(ROPE, 0.28), dk(ROPE, 0.38)), INK, 1.6);
-    within(sk, function () { for (let x = 12; x < 52; x += 2.6) { line([x, 38.4, x + 3.4, 47.4], 'rgba(90,70,36,0.55)', 0.8); line([x + 0.9, 38.4, x + 4.3, 47.4], 'rgba(255,246,214,0.35)', 0.5); } });
-    rr(28.8, 37.4, 6.4, 11, 1.5, grad(29, 0, 35, 0, lt(ROPE, 0.1), dk(ROPE, 0.45)), INK, 1.1);                // the arm's foot, wrapped
-    both(function () {
-      circ(12, 42.9, 5, rgr(12, 42.9, 5, '#5a5c66', 0.4, 0.45), INK, 1.4); circ(12, 42.9, 2.6, null, '#2c2c34', 1.2); circ(11.4, 42.3, 0.8, '#d8dce4', null);
-      beam(12, 42.9, 4.6, 33.6, 1.5, WOODL); circ(4.4, 33.4, 1.1, WOODL, INK, 0.8);
-    });
-    // the bar it strikes, and the pad that takes the blow
-    rr(8, 24, 48, 6, 1.5, grad(0, 24, 0, 30, lt(wood, 0.22), dk(wood, 0.36)), INK, 1.6);
-    line([10, 25.6, 54, 25.6], 'rgba(255,240,210,0.3)', 0.6);
-    both(function () { circ(10.8, 27, 1, '#3a3a42', INK, 0.5); });
-    const cush = function () { c.moveTo(21, 27.5); c.quadraticCurveTo(21, 25, 24, 25); c.lineTo(40, 25); c.quadraticCurveTo(43, 25, 43, 27.5); c.lineTo(43, 31.5); c.quadraticCurveTo(43, 34.5, 40, 34.5); c.lineTo(24, 34.5); c.quadraticCurveTo(21, 34.5, 21, 31.5); c.closePath(); };
-    path(cush, rgr(29, 28, 14, pad, 0.3, 0.38), INK, 1.5);
-    for (const x of [26.5, 32, 37.5]) line([x, 25.8, x, 33.8], dk(pad, 0.4), 0.8);
-    for (const x of [24.4, 29.2, 34.8, 40]) { circ(x, 26.6, 0.5, dk(pad, 0.45), null); circ(x, 33, 0.5, dk(pad, 0.45), null); }
-    sheen(26, 27, 3.4, 1, 0.34);
-    // the cup and the stone in it
-    path(function () { c.moveTo(22.5, 9); c.quadraticCurveTo(23, 17.5, 32, 17.5); c.quadraticCurveTo(41, 17.5, 41.5, 9); c.closePath(); }, grad(22, 9, 42, 18, '#8a5a34', '#3a2616'), INK, 1.6);
-    stone(32, 7.6, 6);
-    path(function () { c.moveTo(22.5, 9); c.quadraticCurveTo(32, 12.6, 41.5, 9); }, null, INK, 1.8);
-    path(function () { c.moveTo(22.5, 9); c.quadraticCurveTo(32, 12.6, 41.5, 9); }, null, '#a8763c', 1);
-    path(function () { c.moveTo(25, 12.4); c.quadraticCurveTo(27, 15.6, 31, 16); }, null, 'rgba(255,240,210,0.35)', 0.8);
-  };
 
   // ---------------- the Rocket Cart: a rack of rockets leaning back over two wheels ----------------
   BEAST.rocketcart = function (k, P) {

@@ -722,6 +722,11 @@
   };
   P.restore = function (s) {
     const run = this.run = Object.assign({}, s.run);
+    // soldiers retired since the save was made, and who stands in their place (the Onager: user, 2026-12-21)
+    { const RETIRED = { onager: 'firepot' }, now = function (o, k) { if (o && RETIRED[o[k]]) o[k] = RETIRED[o[k]]; };
+      for (const u of s.roster || []) now(u, 'type');
+      for (const f of run.fallen || []) now(f, 'type');
+      for (const o of (s.muster && s.muster.offers) || []) now(o, 'unit'); }
     run.relics = (run.relics || []).filter(r => G.RELICS[r.id]);          // relics retired since the save was made...
     run.rng = new U.RNG(1); run.rng.s = s.rs;
     G.rng = new U.RNG(1); G.rng.s = s.cs;

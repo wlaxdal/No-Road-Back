@@ -268,6 +268,7 @@
     i_holywater: { label: 'Holy Water', grp: 'Items: in battle', pv: 0.02, max: 2, flat: 1, fn: function (A) { A.noise(0.2, 0.16, 2500, 'bandpass', 0, 1); A.sweep(0.25, 0.08, 1500, 5000, 'bandpass', 0.03, 2); A.metal(880, 0.9, 0.08, 0.25, 1); A.tone(1320, 0.6, 'sine', 0.05, 0, 0.25); } },
     i_bandage: { label: 'Bandages and field kits', grp: 'Items: in camp', pv: 0.05, max: 2, flat: 1, fn: function (A) { A.sweep(0.22, 0.1, 1500, 4000, 'bandpass', 0, 1.5); A.sweep(0.22, 0.09, 1800, 4500, 'bandpass', 0.2, 1.5); A.tone(523, 0.2, 'sine', 0.06, 0, 0.36); } },
     // ---- melee, by what does the hitting
+    speck: { label: 'Crow: a swoop and a caw', grp: 'Ranged', pv: 0.12, max: 2, fn: function (A) { A.sweep(0.05, 0.16, 900, 2600, 'bandpass', 0, 1.1); A.tone(560, 0.1, 'sawtooth', 0.022, 440, 0.14); A.noise(0.05, 0.05, 1700, 'bandpass', 0.14, 2); } },
     slash: { label: 'Blade: sword or dagger slash', grp: 'Melee', pv: 0.09, max: 4, fn: function (A) { A.sweep(0.09, 0.12, 5200, 1800, 'bandpass', 0, 1.2); A.metal(1900, 0.12, 0.05); } },
     stab: { label: 'Point: spear or lance thrust', grp: 'Melee', pv: 0.09, max: 3, fn: function (A) { A.sweep(0.05, 0.1, 3000, 6000, 'bandpass', 0, 1.5); A.noise(0.045, 0.13, 900, 'lowpass', 0.02); } },
     chop: { label: 'Axe or halberd chop', grp: 'Melee', pv: 0.09, max: 3, fn: function (A) { A.sweep(0.08, 0.12, 3000, 900, 'bandpass', 0, 1.2); A.tone(140, 0.09, 'sine', 0.2, 60, 0.03); A.noise(0.06, 0.14, 700, 'lowpass', 0.03); } },
@@ -342,9 +343,9 @@
   // which melee sound a weapon makes, and which sound a missile makes as it is loosed
   const WEAPON = { sword: 'slash', dagger: 'slash', lance: 'stab', spear: 'stab', halberd: 'chop', axe: 'chop', hammer: 'thud', staff: 'thud', fist: 'thud', shield: 'thud', banner: 'thud', holy: 'thud', lute: 'thud', coin: 'thud', orb: 'thud', rune: 'thud',
     giant: 'smash', golem: 'smash', tree: 'smash', cannon: 'smash', ballista: 'smash', beast: 'claw', claw: 'claw', spider: 'claw', wing: 'claw', dragon: 'claw', ghost: 'claw', bow: 'thud', xbow: 'thud', sling: 'thud', gun: 'thud', bomb: 'thud' };
-  const MISSILE = { arrow: 'bow', bolt: 'xbow', ballista: 'xbow', stone: 'toss', boulder: 'toss', javelin: 'toss', thorn: 'toss', web: 'toss', shot: 'gun', shell: 'gun', bomb: 'gun', fire: 'sfire', fireball: 'sfire', vent: 'sfire', meteor: 'sfire',
+  const MISSILE = { arrow: 'bow', bolt: 'xbow', ballista: 'xbow', stone: 'toss', boulder: 'toss', javelin: 'toss', thorn: 'toss', web: 'toss', firepot: 'toss', peck: 'speck', shot: 'gun', shell: 'gun', bomb: 'gun', fire: 'sfire', fireball: 'sfire', vent: 'sfire', meteor: 'sfire',
     ice: 'sice', blizzard: 'sice', arcane: 'sarcane', orb: 'sarcane', rune: 'sarcane', note: 'sarcane', spark: 'sspark', shadow: 'sshadow', void: 'sshadow', rift: 'sshadow', grave: 'sshadow', holy: 'sholy', acid: 'sacid', gas: 'sacid' };
-  const BLAST = { fire: 'bfire', blast: 'bfire', meteor: 'bfire', vent: 'bfire', slam: 'bslam', frost: 'bfrost', blizzard: 'bfrost', roots: 'broots', holy: 'bholy', grave: 'bgrave', vortex: 'bvoid', rift: 'bvoid', acid: 'bsplash', gas: 'bsplash', web: 'bweb', time: 'btime',
+  const BLAST = { fire: 'bfire', firepot: 'bfire', blast: 'bfire', meteor: 'bfire', vent: 'bfire', slam: 'bslam', frost: 'bfrost', blizzard: 'bfrost', roots: 'broots', holy: 'bholy', grave: 'bgrave', vortex: 'bvoid', rift: 'bvoid', acid: 'bsplash', gas: 'bsplash', web: 'bweb', time: 'btime',
     spores: 'bspore', grassfire: 'bgrass', wards: 'bward', sinkhole: 'bsink', lightning: 'bbolt', glamour: 'bglamour', gold: 'bholy' };
   const CAST_BY = { bard: 'abard' };      // a soldier whose ability has a sound of its own
   const ABIL = { charge: 'acharge', warsong: 'awar', warcry: 'awar', bloodrage: 'awar', summon: 'asummon', roots: 'awhip', webshot: 'awhip', net: 'awhip', tongue: 'awhip', firerain: 'afire', meteor: 'afire', fireball: 'afire', breath: 'afire',
@@ -666,6 +667,7 @@
         case 'boom': { const n = BLAST[e.k] || 'boom'; if (e.r > 150) { P.vol = 1.25; this.play(n, 0.1, P); P.vol = 1; this.play('rumble', 0.25, P); } else { P.vol = e.r < 68 ? 0.7 : 1; this.play(n, 0.1, P); } break; }
         case 'zone': if (e.n && SOUNDS['hz_' + e.k]) { P.d = e.w; this.play('hz_' + e.k, 0.2, P); P.d = 0; } break;
         case 'charge': this.play('acharge', 0.15, P); break;
+        case 'heavy': this.play('thud', 0.05, P); break;
         case 'bolt': this.play('sspark', 0.06, P); break;
         case 'slash': this.play('slash', 0.05, P); break;
         case 'cone': this.play('afire', 0.2, P); break;

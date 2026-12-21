@@ -76,9 +76,11 @@
       case 'axe': case 'axe2':
         shaft(54, 62, 54, 8);
         path(function () { c.moveTo(55.4, 9); c.quadraticCurveTo(65, 10, 63, 24); c.quadraticCurveTo(59, 19, 55.4, 21); c.closePath(); }, grad(55, 9, 64, 24, '#eef2f7', STEELD), INK, 1.4);
-        if (w === 'axe2') path(function () { c.moveTo(52.6, 9); c.quadraticCurveTo(43, 10, 45, 24); c.quadraticCurveTo(49, 19, 52.6, 21); c.closePath(); }, grad(53, 9, 44, 24, '#eef2f7', STEELD), INK, 1.4);
+        if (w === 'axe2' && !k.oneBit) path(function () { c.moveTo(52.6, 9); c.quadraticCurveTo(43, 10, 45, 24); c.quadraticCurveTo(49, 19, 52.6, 21); c.closePath(); }, grad(53, 9, 44, 24, '#eef2f7', STEELD), INK, 1.4);
         break;
       case 'hammer': shaft(54, 62, 54, 14); rr(45.5, 6, 17, 10.5, 2, grad(45, 6, 62, 17, '#dfe5ec', STEELD), INK, 1.5); line([49, 7, 49, 16], 'rgba(60,70,84,0.5)', 1); line([59, 7, 59, 16], 'rgba(60,70,84,0.5)', 1); break;
+      case 'pick': shaft(54, 62, 54, 8); path(function () { c.moveTo(42, 21); c.quadraticCurveTo(45, 8, 54, 7); c.quadraticCurveTo(62, 8, 64.5, 19); c.quadraticCurveTo(59.5, 12.4, 54, 12.4); c.quadraticCurveTo(48, 12.4, 42, 21); }, grad(42, 7, 64, 20, '#eef2f7', STEELD), INK, 1.5); rr(51.6, 6, 4.8, 8, 1, STEELD, INK, 1.2); break;
+      case 'ladle': shaft(54, 62, 54, 18, '#8a929c'); circ(54, 13, 7.4, grad(47, 6, 61, 20, '#eef2f7', STEELD), INK, 1.6); oval(54, 11.6, 5, 3.4, '#b8642c', INK, 1.1); oval(52.6, 10.8, 1.6, 0.7, 'rgba(255,230,190,0.6)', null); break;
       case 'mace': shaft(54, 62, 54, 16); circ(54, 11, 5.6, grad(49, 6, 59, 16, '#dfe5ec', STEELD), INK, 1.5); poly([54, 2.5, 55.6, 6, 52.4, 6], STEEL, INK, 1); poly([62.5, 11, 59, 12.6, 59, 9.4], STEEL, INK, 1); poly([45.5, 11, 49, 12.6, 49, 9.4], STEEL, INK, 1); break;
       case 'club':
         path(function () { c.moveTo(52.4, 62); c.lineTo(50, 14); c.quadraticCurveTo(54, 4, 59, 12); c.lineTo(55.8, 62); c.closePath(); }, k.boneClub ? IVORY : grad(50, 0, 59, 0, '#9a7044', '#5e3d1e'), INK, 1.5);
@@ -96,7 +98,8 @@
       case 'staff': shaft(54, 62, 54, 16, '#7a5230'); staffTop(k, 54, 11); break;
       case 'gun': shaft(54, 62, 54, 26, '#5e3d1e'); rr(52.2, 6, 3.6, 24, 1, grad(52, 0, 56, 0, '#aab2bd', '#4a505a'), INK, 1.4); rr(51.4, 5, 5.2, 3, 1, '#d9b04a', INK, 1); break;
       case 'lute': shaft(54.5, 44, 54.5, 12, '#8a5a2c'); rr(51.5, 4, 6, 9, 1.5, '#6a4222', INK, 1.3); circ(50.6, 6.5, 1, '#e8d8a0', INK, 0.7); circ(58.4, 6.5, 1, '#e8d8a0', INK, 0.7); oval(54.5, 50, 7, 9, '#c88a44', INK, 1.5); circ(54.5, 48.5, 2.4, '#3a2414', null); break;
-      case 'bomb': circ(54, 44, 6.4, grad(48, 38, 60, 50, '#5a6170', '#22262e'), INK, 1.5); line([54, 38, 57, 33], '#b89868', 1.6); star(57.5, 32, 3.2, '#ffe08a'); break;
+      case 'bomb': if (k.pot) { path(function () { c.moveTo(48, 36); c.quadraticCurveTo(43, 47, 50, 51); c.lineTo(58, 51); c.quadraticCurveTo(65, 47, 60, 36); c.closePath(); }, grad(45, 36, 63, 51, '#d8884e', '#7a3c1e'), INK, 1.5); oval(54, 36, 6.6, 2.2, '#5a2a14', INK, 1.3); path(function () { c.moveTo(49.6, 36); c.quadraticCurveTo(48, 29, 52, 25); c.quadraticCurveTo(52.6, 28.4, 54.4, 22); c.quadraticCurveTo(60.6, 29, 58.4, 36); c.closePath(); }, '#ff8a2a', '#8a2a10', 0.9); path(function () { c.moveTo(51.6, 36); c.quadraticCurveTo(51.4, 31.6, 54.4, 28.6); c.quadraticCurveTo(57.4, 32, 56.4, 36); c.closePath(); }, '#ffe070', null); break; }
+        circ(54, 44, 6.4, grad(48, 38, 60, 50, '#5a6170', '#22262e'), INK, 1.5); line([54, 38, 57, 33], '#b89868', 1.6); star(57.5, 32, 3.2, '#ffe08a'); break;
       case 'boulder': poly([44, 20, 50, 9, 60, 10, 63.5, 20, 58, 29, 48, 28], grad(44, 9, 63, 29, lt(k.rock || '#9aa0a8', 0.2), dk(k.rock || '#6a7078', 0.25)), INK, 1.5); line([50, 9, 53, 17, 60, 19], 'rgba(0,0,0,0.3)', 1); break;
       case 'sling': path(function () { c.moveTo(50, 48); c.quadraticCurveTo(62, 30, 56, 16); }, null, '#7a5a3a', 1.6); circ(56, 14, 3, '#9aa0a8', INK, 1.2); break;
     }

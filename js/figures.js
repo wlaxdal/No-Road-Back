@@ -383,7 +383,7 @@
   function paw(ctx, rx, ry, col) { ell(ctx, 0, 0, rx, ry, col); }
 
   // ---------------- weapons, drawn at the hand and pointing along +x ----------------
-  const REACH ={ sword: 15.6, katana: 17, great: 20.5, axe: 12.5, axe2: 15.5, hammer: 12.5, mace: 11.5, halberd: 20.5, daggers: 8, club: 14.5 };
+  const REACH ={ sword: 15.6, katana: 17, great: 20.5, axe: 12.5, axe2: 15.5, hammer: 12.5, mace: 11.5, pick: 12.5, ladle: 12, halberd: 20.5, daggers: 8, club: 14.5 };
   function staffTop(ctx, S, k, x, power) {
     const P = S.P, t = S.t, id = S.id;
     switch (k.top) {
@@ -443,12 +443,19 @@
         const two = name === 'axe2', L = two ? 13 : 10.5;
         limb(ctx, two ? -6.5 : -2.5, 0, L, 0, 1.4, P.wood);
         ctx.beginPath(); ctx.moveTo(L - 3.6, 0.6); ctx.quadraticCurveTo(L - 4.6, 4.2, L - 0.8, 5.4); ctx.quadraticCurveTo(L + 1.6, 3, L + 0.4, 0.6); ctx.closePath(); FS(ctx, P.steel);
-        if (two) { ctx.beginPath(); ctx.moveTo(L - 3.6, -0.6); ctx.quadraticCurveTo(L - 4.6, -4.2, L - 0.8, -5.4); ctx.quadraticCurveTo(L + 1.6, -3, L + 0.4, -0.6); ctx.closePath(); FS(ctx, P.steel); }
-        for (const s of two ? [1, -1] : [1]) { ctx.beginPath(); ctx.moveTo(L - 3.9, s * 3); ctx.quadraticCurveTo(L - 3.5, s * 4.5, L - 1, s * 4.8); ctx.strokeStyle = tones(P.steel).lo; ctx.lineWidth = 0.4; ctx.stroke(); }      // the ground edge
+        if (two && !k.oneBit) { ctx.beginPath(); ctx.moveTo(L - 3.6, -0.6); ctx.quadraticCurveTo(L - 4.6, -4.2, L - 0.8, -5.4); ctx.quadraticCurveTo(L + 1.6, -3, L + 0.4, -0.6); ctx.closePath(); FS(ctx, P.steel); }
+        for (const s of two && !k.oneBit ? [1, -1] : [1]) { ctx.beginPath(); ctx.moveTo(L - 3.9, s * 3); ctx.quadraticCurveTo(L - 3.5, s * 4.5, L - 1, s * 4.8); ctx.strokeStyle = tones(P.steel).lo; ctx.lineWidth = 0.4; ctx.stroke(); }      // the ground edge
         ctx.strokeStyle = OUT; ctx.lineWidth = PW;
         seg(ctx, L - 1.6, -0.95, L - 1.6, 0.95, P.steelD, 1); for (const x of [-1.4, 0.4]) seg(ctx, x, -0.75, x, 0.75, P.leatherD, 0.8);      // the socket, the grip's bindings
         break;
       }
+      case 'pick':                                     // a miner's: a long curved head, sharp at both ends
+        limb(ctx, -3, 0, 11, 0, 1.5, P.wood);
+        ctx.beginPath(); ctx.moveTo(8.2, -7.4); ctx.quadraticCurveTo(12.6, -4, 12.6, 0); ctx.quadraticCurveTo(12.6, 4, 8.2, 7.4); ctx.quadraticCurveTo(10, 3.4, 10, 0); ctx.quadraticCurveTo(10, -3.4, 8.2, -7.4); ctx.closePath(); FS(ctx, P.steel);
+        seg(ctx, 11.2, -1.2, 11.2, 1.2, P.steelD, 1.6); break;
+      case 'ladle':                                    // a cook's, as long as an arm
+        limb(ctx, -2.5, 0, 8.6, 0, 1.2, P.steelD);
+        ell(ctx, 10.6, 0, 3, 3, P.steel); ell(ctx, 10.6, 0, 1.9, 1.9, S.T('#b8642c')); break;
       case 'hammer':
         limb(ctx, -3, 0, 10.5, 0, 1.5, P.wood);
         ctx.beginPath(); ctx.rect(8.4, -3.5, 4.2, 7); FS(ctx, P.steel);
@@ -464,7 +471,7 @@
         ctx.fillStyle = P.steelD; for (let i = 0; i < 6; i++) { const a = i * TAU / 6; ctx.beginPath(); ctx.arc(10 + Math.cos(a) * 2.6, Math.sin(a) * 2.6, 0.7, 0, TAU); ctx.fill(); }
         break;
       case 'spear': case 'javelin': case 'lance': {
-        const b = name === 'javelin' ? -5 : name === 'lance' ? -9 : -8, e = name === 'javelin' ? 11 : name === 'lance' ? 22 : 15.5;
+        const b = name === 'javelin' ? -5 : name === 'lance' ? -9 : -8, e = name === 'javelin' ? 11 : name === 'lance' ? 22 : k.pike ? 25 : 15.5;
         limb(ctx, b, 0, e, 0, name === 'lance' ? 1.7 : 1.2, name === 'lance' ? P.cloth : P.wood);
         if (name === 'lance') { for (let i = 0; i < 6; i++) seg(ctx, 3.4 + i * 3, -0.85, 4.4 + i * 3, 0.85, P.trim, 0.45, 0.85); poly(ctx, [-1.5, -2.2, 1.6, -1.4, 1.6, 1.4, -1.5, 2.2], P.trim); }      // painted in a spiral
         else seg(ctx, e - 1.6, -0.6, e - 1.6, 0.6, P.leatherD, 0.9);
@@ -740,7 +747,9 @@
     ctx.strokeStyle = P.trim; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(0.4, -1.1); ctx.lineTo(2.4, 0); ctx.lineTo(0.4, 1.1); ctx.stroke();
     ctx.strokeStyle = OUT;
   }
-  function bomb(ctx, S, k) { ell(ctx, 1, 0, 2.6, 2.6, '#2a2a30'); ell(ctx, 1, 0, 1.2, 1.2, k.cloth); line(ctx, 2.6, -1.4, 4, -2.6, S.P.leather, 0.8); }
+  function bomb(ctx, S, k) {
+    if (k.pot) { ell(ctx, 1, 0, 3, 2.8, S.T('#b8683a')); ell(ctx, 1, 0, 1.7, 1.6, S.T('#7a3c1e')); ell(ctx, 1, 0, 1, 1, S.T('#ffb040')); return; }      // a clay firepot, open at the top
+    ell(ctx, 1, 0, 2.6, 2.6, '#2a2a30'); ell(ctx, 1, 0, 1.2, 1.2, k.cloth); line(ctx, 2.6, -1.4, 4, -2.6, S.P.leather, 0.8); }
   function lute(ctx, S) {
     limb(ctx, -1, 0, 8.4, 0, 1.2, S.P.leatherD);
     ell(ctx, -3, 0, 3.6, 2.9, S.T('#c08a48')); ell(ctx, -3, 0, 1.1, 1.1, '#3a2414');
@@ -1261,7 +1270,7 @@
     if (offKind === 'book') lh = [5.4, -5.4];
     if (offKind === 'banner') lh = [3.6, -7.8];
 
-    if (w === 'sword' || w === 'axe' || w === 'hammer' || w === 'mace' || w === 'katana' || w === 'club') {
+    if (w === 'sword' || w === 'axe' || w === 'hammer' || w === 'mace' || w === 'katana' || w === 'club' || w === 'pick' || w === 'ladle') {
       rh = [4.4 + walk * 2.4, 8.2]; wAng = -0.2 + walk * 0.16;
       if (atk >= 0) {
         if (atk < 0.38) { const e = easeOut(atk / 0.38); wAng = lerp(2.55, -1.45, e); rh = [lerp(-1.2, 8.4, e), lerp(10.4, 3.6, e)]; twist = lerp(0.5, -0.46, e); swing = 1 - atk / 0.38; }

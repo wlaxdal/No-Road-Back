@@ -8,7 +8,7 @@
 
   const PROJ_COL = {
     arrow: '#e8dcb0', bolt: '#d8d8d8', stone: '#b8b0a0', orb: '#fff2b0', fire: '#ff8a30', fireball: '#ff7a20', ice: '#9fe0ff', arcane: '#c79bff', spark: '#9fc4ff', shadow: '#8a5ad0', thorn: '#9fd060',
-    bomb: '#3a3a3a', rocket: '#c8503a', dart: '#f0d040', spine: '#e8e0c8', mire: '#8a9a3a', ballista: '#e0d0a0', javelin: '#d0c090', shot: '#ffe9a0', rune: '#6fe0d8', note: '#ff9fd8', holy: '#fff6c0', boulder: '#8a8272', shell: '#444', web: '#e8e8f0', acid: '#b8e040', hex: '#b060e0',
+    bomb: '#3a3a3a', firepot: '#ff8a30', rocket: '#c8503a', dart: '#f0d040', spine: '#e8e0c8', mire: '#8a9a3a', ballista: '#e0d0a0', javelin: '#d0c090', shot: '#ffe9a0', rune: '#6fe0d8', note: '#ff9fd8', holy: '#fff6c0', boulder: '#8a8272', shell: '#444', web: '#e8e8f0', acid: '#b8e040', hex: '#b060e0',
   };
   const ZONE_COL = {
     fire: [255, 120, 40], acid: [160, 220, 60], web: [225, 225, 235], holy: [255, 236, 150], time: [90, 230, 220], vortex: [150, 80, 220], meteor: [255, 90, 40],
@@ -29,6 +29,8 @@
     spores: ['spore', '#f0e0ff', '#c890f0', '160,110,190', null], grassfire: ['grass', '#ffe080', '#ff7a20', '74,62,50', '#2a1e0e'], wards: ['ward', '#e8fffc', '#7ff0e8', '110,120,120', null],
     sinkhole: ['sink', '#f4e2b0', '#8a6430', '170,134,82', null], lightning: ['storm', '#ffffff', '#cfe2ff', '120,130,150', '#18181e'], glamour: ['glamour', '#fff4fe', '#ff9ae0', '255,200,240', null],
   };
+
+  BOOM.firepot = BOOM.fire;
 
   // ---------------- soft pictures ----------------
   // A glow, a white-hot glow and a puff of smoke are each painted once per colour into a small picture and set down from it:
@@ -447,11 +449,12 @@
         return false;                                 // the number is still drawn by the renderer
       }
       case 'heal': if (e.n >= 4 && !lots) for (let i = 0; i < 2; i++) add({ k: 'sparkle', x: e.x + (rnd() - 0.5) * 16, y: e.y + 10 + rnd() * 10, vx: 0, vy: -30 - rnd() * 20, life: 0.6 + rnd() * 0.3, c: '#8dfa9a', s: 3.4, plus: 1 }); return false;
+      case 'heavy': if (!lots) { add({ k: 'flash', x: e.x, y: e.y - 4, r: e.r * 0.9, life: 0.14, c: '#fff2d0', grow: 0.7 }); } return false;
       case 'shoot': {
-        if (lots) return true;
+        if (lots || e.k === 'peck') return true;
         const k = e.k;
         if (k === 'shot' || k === 'shell' || k === 'bomb') { add({ k: 'flash', x: e.x, y: e.y - 6, r: k === 'shot' ? 7 : 12, life: 0.1, c: '#fff0a0', grow: 0.4 }); for (let i = 0; i < (k === 'shot' ? 1 : 3); i++) add({ k: 'smoke', x: e.x, y: e.y - 6, vx: (rnd() - 0.5) * 30, vy: -18 - rnd() * 14, life: 0.6 + rnd() * 0.3, r: k === 'shot' ? 4 : 7, c: '200,196,188', a: 0.45 }); }
-        else if (k !== 'arrow' && k !== 'bolt' && k !== 'javelin' && k !== 'ballista' && k !== 'stone' && k !== 'thorn' && k !== 'boulder') add({ k: 'flash', x: e.x, y: e.y - 6, r: 8, life: 0.14, c: PROJ_COL[k] || '#ffffff', grow: 0.6 });
+        else if (k !== 'arrow' && k !== 'bolt' && k !== 'javelin' && k !== 'ballista' && k !== 'stone' && k !== 'thorn' && k !== 'boulder' && k !== 'firepot') add({ k: 'flash', x: e.x, y: e.y - 6, r: 8, life: 0.14, c: PROJ_COL[k] || '#ffffff', grow: 0.6 });
         return true;
       }
       case 'item': item(R, e); return false;          // its name (and the flash across the field) still come from the renderer
@@ -843,12 +846,12 @@
     const ps = sim.projs, t = R.time;
     for (let i = 0; i < ps.length; i++) {
       const p = ps[i], c = PROJ_COL[p.kind] || '#fff', k = p.kind;
-      if (p.wait > 0) continue;
+      if (p.wait > 0 || k === 'peck') continue;      // (a Crow's peck is the Crow itself: render.js)
       if (!R.all && (p.y < R.camY - 60 || p.y > R.camY + R.viewH + 80)) continue;
       let h = 15, vx = p.vx, vy = p.vy;      // shot from the height of the bigger bodies
       if (p.lob) { const f = p.tt / p.T; h = p.h + 4; vx = (p.tx - p.sx) / p.T; vy = (p.ty - p.sy) / p.T - Math.PI * Math.cos(Math.PI * f) * p.arcH / p.T; }
       const s = Math.sqrt(vx * vx + vy * vy) || 1, nx = vx / s, ny = vy / s, x = p.x, y = p.y - h, ang = Math.atan2(ny, nx);
-      const big = k === 'boulder' ? 9 : k === 'shell' || k === 'bomb' ? 6 : k === 'fireball' ? 7 : 4;
+      const big = k === 'boulder' ? 9 : k === 'shell' || k === 'bomb' || k === 'firepot' ? 6 : k === 'fireball' ? 7 : 4;
       ctx.fillStyle = 'rgba(0,0,0,' + Math.max(0.08, 0.26 - h * 0.0016).toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, big * (1 + h * 0.004), big * 0.5 * (1 + h * 0.004), 0, 0, TAU); ctx.fill();
       ctx.save(); ctx.translate(x, y); ctx.scale(1.8, 1.8); ctx.translate(-x, -y);      // missiles are drawn to the scale of the bigger bodies
       switch (k) {
@@ -887,6 +890,12 @@
           ctx.fillStyle = 'rgba(255,250,235,0.3)'; ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.34, r * 0.22, 0, TAU); ctx.fill(); break;
         }
         case 'shot': ctx.strokeStyle = 'rgba(255,240,180,0.5)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x - nx * 16, y - ny * 16); ctx.lineTo(x, y); ctx.stroke(); ctx.fillStyle = '#fff6d0'; ctx.beginPath(); ctx.arc(x, y, 2.2, 0, TAU); ctx.fill(); break;
+        case 'firepot': {
+          spr(ctx, x, y, 13, '255,130,40', 0.4, 0); trail(ctx, x, y, nx, ny, '#ff8a2a', 4, 4, 6);
+          ctx.save(); ctx.translate(x, y); ctx.rotate(t * 7 + i);
+          ctx.fillStyle = '#b8683a'; ctx.strokeStyle = 'rgba(30,14,8,0.8)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 0, 5, -2.5, 2.5); ctx.lineTo(-5.6, 2.6); ctx.lineTo(-5.6, -2.6); ctx.closePath(); ctx.fill(); ctx.stroke();
+          spr(ctx, -6, 0, 5 + Math.sin(t * 40 + i), '#ffc040', 1, 1); ctx.restore(); break;
+        }
         case 'bomb': case 'shell': {
           trail(ctx, x, y, nx, ny, 'rgb(150,144,136)', 4, 4, 7);
           { const g = ctx.createRadialGradient(x - 2, y - 2.4, 0.4, x, y, 6.2); g.addColorStop(0, '#8a8a96'); g.addColorStop(0.3, '#3a3a42'); g.addColorStop(1, '#0e0e12'); ctx.fillStyle = g; } ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, 6, 0, TAU); ctx.fill(); ctx.stroke();

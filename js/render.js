@@ -520,7 +520,24 @@
     }
 
     // a foe stepping out of the wild beside the road fades in (world.js: set down within the player's wider view)
+    // a Messenger Crow strikes from range by flying there and back: where it is seen now, off its true place, and which way it faces
+    swoop(u) {
+      const el = u.def.cd - u.atkT;
+      if (u.swX === undefined || u.dead || u.atkT <= 0 || el < 0 || el >= 0.72) return null;
+      const dx = u.swX - u.x, dy = u.swY - u.y, d = Math.sqrt(dx * dx + dy * dy) || 1, k = Math.max(0, d - u.r - 14) / d;
+      const out = el < 0.2 ? 1 - Math.pow(1 - el / 0.2, 2) : 1 - (function (q) { return q * q * (3 - 2 * q); })((el - 0.2) / 0.52);
+      const side = el < 0.2 ? 0 : Math.sin((el - 0.2) / 0.52 * Math.PI) * (u.id & 1 ? 26 : -26);      // home by a wider way
+      return { x: dx * k * out - dy / d * side, y: dy * k * out + dx / d * side, face: Math.atan2(dy, dx) + (el < 0.24 ? 0 : (u.id & 1 ? 1 : -1) * Math.PI * Math.sin(Math.min(1, (el - 0.24) / 0.4) * Math.PI)) };
+    }
     drawUnit(ctx, u, sim) {
+      const sw = u.def.swoop ? this.swoop(u) : null;
+      if (!sw) { this.drawUnit1(ctx, u, sim); return; }
+      const x = u.x, y = u.y, f = u.face;
+      u.x += sw.x; u.y += sw.y; u.face = sw.face;
+      this.drawUnit1(ctx, u, sim);
+      u.x = x; u.y = y; u.face = f;
+    }
+    drawUnit1(ctx, u, sim) {
       const f = u.emerge ? Math.min(1, (u.born || 0) / 0.9) : 1;
       if (f >= 1) { if (u.emerge) u.emerge = 0; this.drawUnit0(ctx, u, sim); return; }
       ctx.save(); ctx.globalAlpha *= f * f; this.drawUnit0(ctx, u, sim); ctx.restore();
@@ -697,7 +714,14 @@
     }
 
     // health bars & pips, drawn after all bodies so they are never hidden
+    // (a Crow off on its swoop takes its bar and marks with it)
     drawBars(ctx, L, sim) {
+      const at = [];
+      for (let i = 0; i < L.length; i++) { const u = L[i], s = u.def && u.def.swoop ? this.swoop(u) : null; if (s) { at.push(u, u.x, u.y); u.x += s.x; u.y += s.y; } }
+      this.drawBars0(ctx, L, sim);
+      for (let i = 0; i < at.length; i += 3) { at[i].x = at[i + 1]; at[i].y = at[i + 2]; }
+    }
+    drawBars0(ctx, L, sim) {
       const sel = this.ui.sel, hov = this.ui.hoverU;
       for (let i = 0; i < L.length; i++) {
         const u = L[i];

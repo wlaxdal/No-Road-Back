@@ -81,7 +81,7 @@
         hp: 1, maxHp: 1, baseMaxHp: 1, dmg: 0, asMul: 1, armor: 0, speed: def.speed, range: def.range, ap: 1, acd: 1, crit: 0, ls: 0, thorns: 0, regen: 0,
         scarRate: 1, dodge: 0, ward: 0, taken: 1, ten: 1, rot: 1, holy: 0,
         m: {}, onHit: null, immune: null, auras: null,
-        aAs: 0, aDmg: 0, aArmor: 0, aRegen: 0, aRegS: null, aAcd: 0, avN: 0,
+        aAs: 0, aDmg: 0, aArmor: 0, aRegen: 0, aRegS: null, aAcd: 0, aHp: 0, nHp: 0, avN: 0, nthN: 0,
         atkT: rand() * 0.6, abT: new Array(n), thinkT: rand() * 0.3, dotT: rand() * 0.5,
         target: null, idleT: 0,
         stun: 0, root: 0, slowT: 0, slowF: 1, burnT: 0, burnD: 0, burnSrc: null, poisT: 0, poisD: 0, poisSrc: null, fearT: 0, silT: 0,
@@ -452,7 +452,7 @@
           if (af.regen) regen2 = af.regen; if (af.lifesteal) ls2 = af.lifesteal; if (af.thorns) th2 = af.thorns;
         }
       }
-      u.baseMaxHp = d.hp * lvl * Math.max(0.2, 1 + m.hp) * hpMul;
+      u.baseMaxHp = d.hp * lvl * Math.max(0.2, 1 + m.hp) * hpMul * (1 + u.aHp);      // (aHp: a Camp Cook near by)
       u.maxHp = u.baseMaxHp * (1 - u.scar);
       u.dmg = d.dmg * lvl * Math.max(0.2, 1 + m.dmg) * dmgMul;
       if (u.team === 0 && host && (!u.summon || u.called)) { const bt = host.g('tithe'); if (bt) u.dmg += bt * u.maxHp; }      // a Blood Tithe: the more blood in a soldier, the harder its blows
@@ -685,6 +685,7 @@
         if (sd.antiLarge && src.team !== 0 && !(sd.range > 0) && (tt.indexOf('large') >= 0 || tt.indexOf('cav') >= 0)) mul *= sd.antiLarge;
         if (sd.vsTag) { for (const k in sd.vsTag) { if (tt.indexOf(k) >= 0 || (k === 'summon' && t.summon)) { mul *= sd.vsTag[k]; break; } } }
         if (src.m.exec && t.hp < t.maxHp * 0.35) mul *= 1 + src.m.exec;
+        if (sd.opening && o && o.melee) { const c = t.cut || (t.cut = []); if (c.indexOf(src.id) < 0) { c.push(src.id); mul *= sd.opening; } }      // a Cutthroat: the first blow on each enemy
         if (sd.cull && t.hp < t.maxHp * sd.cull[0]) mul *= sd.cull[1];      // a Timber Wolf: harder on what is already failing
         if (src.holy && (tt.indexOf('undead') >= 0 || tt.indexOf('demon') >= 0)) mul *= 1 + src.holy;
         if (src.team === 0) {                    // relics that reward how, when and whom the company strikes
@@ -776,6 +777,7 @@
         if (h.knock && o.melee) { const dx = t.x - src.x, dy = t.y - src.y, d = Math.sqrt(dx * dx + dy * dy) || 1; this.knock(t, dx / d, dy / d, h.knock, src); }
         if (h.afflict && t.team === 0 && rand() < h.afflict[1]) this.afflict(t, h.afflict[0]);
         if (h.vuln) this.vuln(t, h.vuln[0], h.vuln[1]);
+        if (h.weak) this.weak(t, h.weak[0], h.weak[1]);
       }
     }
 
@@ -896,7 +898,19 @@
       else if (u.team === 0) { const k = this.host.g('twice'); if (k && rand() < k) { u.atkT = Math.min(d.cd, 0.14); u.again = true; } }      // a Jackal's Grin, a Twin-Headed Flail: strikes twice
       u.face = Math.atan2(t.y - u.y, t.x - u.x);
       if (d.proj) this.fire(u, t, d.proj, u.dmg, null);
+      else if (d.nth) this.nthBlow(u, t, d.nth);
       else this.melee(u, t, 1, null);
+    }
+    // a Mountain Goat's Headbutt, a Woodcutter's Fell: every so many blows, one that does more (a blow that is dodged does not count)
+    nthBlow(u, t, h) {
+      const big = u.nthN >= h.n - 1, got = this.melee(u, t, big && h.mul ? h.mul : 1, null);
+      if (!(got > 0)) return;
+      if (!big) { u.nthN++; return; }
+      u.nthN = 0;
+      if (this.fxOn) this.emit({ t: 'heavy', x: t.x, y: t.y, r: t.r });
+      if (t.dead) return;
+      if (h.stun) this.stun(t, h.stun, u);
+      if (h.knock) { const dx = t.x - u.x, dy = t.y - u.y, dd = Math.sqrt(dx * dx + dy * dy) || 1; this.knock(t, dx / dd, dy / dd, h.knock, u); }
     }
     melee(u, t, mul, o) {
       if (u.team !== t.team) this.joined = true;
@@ -934,6 +948,7 @@
         const o0 = Math.min(u.r * 0.7, d * 0.5); p.x += dx / d * o0; p.y += dy / d * o0;      // loosed from the shooter's edge, not its middle
         p.life = p.pierce > 2 ? (u.range + 140) / pd.speed : d / pd.speed + 0.5;
       }
+      if (u.def.swoop) { u.swX = t.x; u.swY = t.y; }      // (where the Crow is seen to fly to: render.js)
       p.mk = this.kind; this.projs.push(p);
       if (this.fxOn) this.emit({ t: 'shoot', x: u.x, y: u.y, k: pd.kind });
       return p;
@@ -1391,7 +1406,7 @@
       if (ch.shock) { this.emit({ t: 'bolt', x: c.x, y: c.y, x2: t.x, y2: t.y }); if (!t.dead) this.asAbil(() => this.damage(c, t, ch.shock, 'magic', null)); }      // a Storm Rider: lightning along its path
       if (c.charge) {
         c.charge.t -= 0.1 * (t.mass / c.mass);
-        if (t.mass > c.mass * 1.6) { c.charge = null; this.chargeEnd(c, ch); }
+        if (ch.first || t.mass > c.mass * 1.6) { c.charge = null; this.chargeEnd(c, ch); }      // (first: a Young Bull stops at the first it hits)
       }
     }
 
@@ -1539,7 +1554,7 @@
 
     updateAuras() {
       const us = this.units;
-      for (let i = 0; i < us.length; i++) { const u = us[i]; u.aAs = 0; u.aDmg = 0; u.aArmor = 0; u.aRegen = 0; u.aRegS = null; u.aAcd = 0; }
+      for (let i = 0; i < us.length; i++) { const u = us[i]; u.aAs = 0; u.aDmg = 0; u.aArmor = 0; u.aRegen = 0; u.aRegS = null; u.aAcd = 0; u.nHp = 0; }
       for (let i = 0; i < us.length; i++) {
         const u = us[i];
         if (u.dead || !u.auras || u.leap) continue;
@@ -1553,9 +1568,12 @@
             if (a.armor && a.armor > v.aArmor) v.aArmor = a.armor;
             if (a.regen && a.regen > v.aRegen) { v.aRegen = a.regen; v.aRegS = u; }
             if (a.acd && a.acd > v.aAcd) v.aAcd = a.acd;
+            if (a.hp && a.hp > v.nHp) v.nHp = a.hp;
           }
         }
       }
+      // more health while a cook is near: the share of it that is left stays the same as it comes and goes, so walking in and out mends nothing
+      for (let i = 0; i < us.length; i++) { const u = us[i]; if (u.nHp !== u.aHp && !u.dead) { const f = u.hp / u.maxHp; u.aHp = u.nHp; this.recalc(u); u.hp = u.maxHp * f; } }
     }
 
     collide() {

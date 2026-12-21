@@ -50,6 +50,34 @@
   def('outrider', { tier: 1, name: 'Outrider', cost: 46, role: 'cav', hp: 100, dmg: 11, cd: 1.15, speed: 104, armor: 8, r: 12, mass: 2, shape: 'lance', color: '#b89a6a', tags: ['cav'], abil: { id: 'charge', cd: 10, speed: 400, dist: 280, mul: 2.0, knock: 160, min: 90, max: 360 },
     desc: 'A light horseman on a borrowed nag. Fast, and not much else.', adesc: 'Charge: rides through the enemy line, striking everything in the way.' });
 
+  // ---------------- the commons of 2026-12-21: three beasts for the starting companies (G.STARTERS), nine soldiers for hire ----------------
+  def('goat', { tier: 1, name: 'Mountain Goat', cost: 32, role: 'tank', hp: 104, dmg: 7, cd: 1.1, speed: 64, armor: 10, r: 11, mass: 1.6, shape: 'beast', color: '#d8d0c0', nth: { n: 4, stun: 0.5, knock: 110, name: 'Headbutt' }, tags: ['beast'],
+    desc: 'It was not trained to charge at people. It was only pointed at them.', adesc: 'Headbutt: every 4th hit knocks back and stuns for 0.5s.' });
+  def('crow', { tier: 1, name: 'Messenger Crow', cost: 28, role: 'ranged', hp: 40, dmg: 6, cd: 1.1, range: 180, speed: 84, armor: 0, r: 8.5, mass: 0.5, flying: true, shape: 'wing', color: '#2a2c38', swoop: true, proj: { kind: 'peck', speed: 900 }, onHit: { weak: [0.85, 2] }, tags: ['beast'],
+    desc: 'It has carried a great deal of bad news, and enjoyed all of it.', adesc: 'Flying. Peck Eyes: swoops from range; its target deals 15% less damage for 2s.' });
+  def('ostrich', { tier: 1, name: 'Ostrich', cost: 30, role: 'cav', hp: 84, dmg: 10, cd: 0.95, speed: 128, armor: 0, r: 11, mass: 1.3, shape: 'beast', color: '#3a3438', tags: ['beast', 'cav'], abil: { id: 'charge', cd: 5, speed: 460, dist: 280, mul: 1.1, knock: 70, min: 80, max: 360, name: 'Sprint' },
+    desc: 'It runs from everything. The trick is to stand on the other side of the enemy.', adesc: 'Sprint: a quick charge through the enemy line for 110% attack damage, ready again every 5s.' });
+  def('pikeman', { tier: 1, name: 'Pikeman', cost: 40, role: 'melee', hp: 80, dmg: 13, cd: 1.4, reach: 44, speed: 54, armor: 10, r: 10, mass: 1.1, shape: 'spear', color: '#7a8a9a',
+    desc: 'Twelve feet of ash, and a man at the safe end.', adesc: 'Long Pike: strikes from the second rank.' });
+  def('woodcutter', { tier: 1, name: 'Woodcutter', cost: 38, role: 'melee', hp: 94, dmg: 11.5, cd: 1.2, speed: 60, armor: 3, r: 10.5, mass: 1.2, shape: 'axe', color: '#a8483a', nth: { n: 3, mul: 2, name: 'Fell' },
+    desc: 'Two to notch it, one to bring it down.', adesc: 'Fell: every 3rd hit deals double damage.' });
+  def('miner', { tier: 1, name: 'Miner', cost: 36, role: 'melee', hp: 96, dmg: 12, cd: 1.15, speed: 56, armor: 8, r: 10, mass: 1.2, shape: 'halberd', color: '#8a7a5a', mpierce: 0.4,
+    desc: 'Armor is only another kind of rock.', adesc: 'Pickaxe: hits ignore 40% armor.' });
+  def('cutthroat', { tier: 1, name: 'Cutthroat', cost: 36, role: 'skirm', hp: 60, dmg: 9.5, cd: 0.85, speed: 92, armor: 0, r: 9.5, mass: 0.9, shape: 'dagger', color: '#7a2e34', opening: 2, prefer: 'back',
+    desc: 'Prefers to be introduced only once.', adesc: 'Opening Cut: the first hit on each enemy deals double damage.' });
+  def('weasel', { tier: 1, name: 'Weasel', cost: 34, role: 'skirm', hp: 58, dmg: 8.5, cd: 0.7, speed: 112, armor: 0, r: 8, mass: 0.6, dodge: 0.2, shape: 'beast', color: '#a8663a', prefer: 'back', tags: ['beast'],
+    desc: 'Goes in where an arm would not fit, and comes out red.', adesc: 'Slip: dodges 20% of attacks.' });
+  def('javelinman', { tier: 1, name: 'Javelineer', cost: 40, role: 'ranged', hp: 58, dmg: 11, cd: 1.45, range: 235, speed: 60, armor: 3, r: 10, mass: 1, shape: 'spear', color: '#6a8ab0', proj: { kind: 'javelin', speed: 540 }, onHit: { slow: [0.3, 1.5] },
+    desc: 'It need not kill. It need only stay in the leg.', adesc: 'Heavy Javelin: hits slow by 30% for 1.5s.' });
+  def('sparkadept', { tier: 1, name: 'Spark Adept', cost: 42, role: 'caster', hp: 48, dmg: 9, cd: 1.5, range: 210, speed: 54, armor: 0, r: 9.5, mass: 0.9, dtype: 'magic', shape: 'staff', color: '#6a9ae0', proj: { kind: 'spark', speed: 520 }, abil: { id: 'chain', cd: 6, dmg: 18, n: 2, jump: 110, fall: 0.8, range: 220, name: 'Spark' },
+    desc: 'Every hair on end, and very proud of it.', adesc: 'Spark: lightning leaps between 2 enemies.' });
+  def('campcook', { tier: 1, name: 'Camp Cook', cost: 42, role: 'support', hp: 112, dmg: 10, cd: 1.2, speed: 56, armor: 6, r: 10.5, mass: 1.2, shape: 'mace', color: '#d8c8a8', aura: { r: 210, hp: 0.08 },
+    desc: 'Nobody asks what is in the pot. Everybody comes back for more.', adesc: 'Hot Broth: allies nearby have 8% more max health.' });
+  def('youngbull', { tier: 1, name: 'Young Bull', cost: 44, role: 'cav', hp: 118, dmg: 13, cd: 1.5, speed: 82, armor: 6, r: 13, mass: 2.6, shape: 'beast', color: '#5a3426', tags: ['beast', 'cav'], abil: { id: 'charge', cd: 9, speed: 380, dist: 300, mul: 2, knock: 260, min: 80, max: 360, first: true, name: 'Bull Rush' },
+    desc: 'Half grown, wholly offended.', adesc: 'Bull Rush: charges the first enemy in its way for 200% attack damage and throws it back.' });
+  def('firepot', { tier: 1, name: 'Firepot Thrower', cost: 44, role: 'siege', hp: 66, dmg: 14, cd: 2.6, range: 215, minRange: 60, speed: 52, armor: 2, r: 10, mass: 1, shape: 'bomb', color: '#c8682e', proj: { kind: 'firepot', speed: 280, lob: true, aoe: 32 },
+    desc: 'Eyebrows are the first thing the trade takes.', adesc: 'Lobs a pot of fire a short way onto a small area.' });
+
   // ---------------- Tier 2: Uncommon ----------------
   def('chirurgeon', { tier: 2, name: 'Field Surgeon', cost: 80, role: 'support', hp: 72, dmg: 5, cd: 1.5, range: 170, speed: 56, armor: 0, r: 9.5, mass: 0.9, dtype: 'magic', shape: 'holy', color: '#d8e8e0', proj: { kind: 'orb', speed: 380 }, abil: { id: 'purify', cd: 9, r: 150, amt: 12 },
     desc: 'Steady hands, strong spirits and a bone saw.', adesc: 'Purge: nearby allies shake off burning, poison, slows, stuns and fear, and are healed a little.' });
@@ -289,9 +317,6 @@
     desc: 'The marsh pays her in favours.', adesc: 'Mire: enemies in an area are slowed 30% for 3s and poisoned.' });
   def('ratcatcher', { tier: 1, name: 'Ratcatcher', cost: 30, role: 'skirm', hp: 52, dmg: 6, cd: 0.6, speed: 92, armor: 0, r: 9.5, mass: 0.9, shape: 'dagger', color: '#6a5a4a', prefer: 'back', onHit: { poison: [3, 3] },
     desc: 'The poison was for the rats. Mostly.', adesc: 'Fast daggers that poison. Hunts the enemy back rank.' });
-  // (the Onager came down to common in the Rock Lobber's place, and he went up to an uncommon 2x1: user, 2026-12-20)
-  def('onager', { tier: 1, name: 'Onager', cost: 44, role: 'siege', hp: 70, dmg: 17, cd: 3.6, range: 340, minRange: 90, speed: 36, armor: 4, r: 11.5, mass: 2, shape: 'ballista', color: '#8a6a44', proj: { kind: 'boulder', speed: 290, lob: true, aoe: 34, knock: 50 },
-    desc: 'Named for the wild ass, for the way it kicks.', adesc: 'Lobs a stone a long way onto a small area. Slow.' });
   // ---------------- Uncommon ----------------
   def('longbowman', { tier: 2, name: 'Longbowman', cost: 78, role: 'ranged', hp: 70, dmg: 13, cd: 1.5, range: 310, speed: 56, armor: 2, r: 10, mass: 1, shape: 'bow', color: '#5a7a3a', proj: { kind: 'arrow', speed: 660 }, abil: { id: 'aimed', cd: 7, mul: 2.5, range: 330, root: 1.5, name: 'Pinning Shot' },
     desc: 'A bow as tall as he is, and the shoulders it gave him.', adesc: 'Very long range. Pinning Shot: 250% attack damage; the target is held for 1.5s.' });
@@ -655,6 +680,7 @@
       grow(a, 'knock', GROW.shove); grow(a, 'pull', GROW.shove);
     }
     if (d.onHit && !d.onHit.grown) { d.onHit.grown = true; grow(d.onHit, 'knock', GROW.shove); }
+    if (d.nth && !d.nth.grown) { d.nth.grown = true; grow(d.nth, 'knock', GROW.shove); }
     if (d.aura && !d.aura.grown) { d.aura.grown = true; grow(d.aura, 'r', own); }
     if (d.proj && !d.proj.grown) { d.proj.grown = true; grow(d.proj, 'aoe', GROW.foe); grow(d.proj, 'splash', GROW.foe); grow(d.proj, 'knock', GROW.shove); }
     if (d.rebirth && !d.rebirth.grown) { d.rebirth.grown = true; grow(d.rebirth, 'r', GROW.foe); }
@@ -679,7 +705,10 @@
     d.armor = d.armor || 0;
   }
 
-  G.RECRUITABLE = Object.keys(T).filter(id => T[id].tier > 0 && !T[id].called);
+  // who may march in a starting company (user, 2026-12-19; the Ratcatcher and War Badger added 2026-12-20, the Mountain Goat, Messenger Crow and
+  // Ostrich 2026-12-21), and nowhere else: none of them is ever for hire (user, 2026-12-21)
+  G.STARTERS = ['militia', 'spearman', 'slinger', 'hound', 'torchbearer', 'ratcatcher', 'warbadger', 'goat', 'crow', 'ostrich'];
+  G.RECRUITABLE = Object.keys(T).filter(id => T[id].tier > 0 && !T[id].called && G.STARTERS.indexOf(id) < 0);
 
   G.NAMES = ['Aldric', 'Bryn', 'Cedric', 'Dara', 'Edda', 'Finn', 'Gwen', 'Hale', 'Isolde', 'Jory', 'Kara', 'Lorn', 'Mira', 'Ned', 'Osric', 'Perrin', 'Quill', 'Rhea', 'Soren', 'Tamsin',
     'Ulric', 'Vera', 'Wystan', 'Yara', 'Zane', 'Alys', 'Bram', 'Corin', 'Delia', 'Emeric', 'Freya', 'Garrick', 'Hilde', 'Ivo', 'Jessa', 'Kell', 'Lyra', 'Maddox', 'Nell', 'Orla',

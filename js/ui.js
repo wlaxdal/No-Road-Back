@@ -118,6 +118,7 @@
     if (o.knock) p.push('knocks back');
     if (o.rot) p.push('its wounds scar ' + pct(o.rot - 1) + ' more');
     if (o.afflict) p.push(pct(o.afflict[1]) + ' chance of ' + G.AFFLICTIONS[o.afflict[0]].name + ' (' + G.AFFLICTIONS[o.afflict[0]].desc + ')');
+    if (o.weak) p.push('target deals ' + pct(1 - o.weak[0]) + ' less damage for ' + sec(o.weak[1]));
     if (o.vuln) p.push('target takes +' + pct(o.vuln[0] - 1) + ' damage for ' + sec(o.vuln[1]));
     return p.join('; ');
   }
@@ -136,6 +137,7 @@
     if (a.dmg) p.push('+' + pct(a.dmg) + ' damage');
     if (a.as) p.push('+' + pct(a.as) + ' attack speed');
     if (a.armor) p.push('+' + a.armor + ' armor');
+    if (a.hp) p.push('+' + pct(a.hp) + ' max health');
     if (a.acd) p.push('abilities recharge ' + pct(a.acd) + ' faster');
     if (a.regen) p.push('regenerate ' + (a.regen * 100).toFixed(1) + '% health a second');
     return 'allies within ' + a.r + ': ' + p.join(', ');
@@ -170,9 +172,11 @@
     if (d.resurrect) t.push(['Intercession', 'once a battle, saves a dying ally']);
     if (d.rebirth) t.push(['Rebirth', 'once a battle, rises again in flame']);
     if (d.noHeal) t.push(['Unliving', 'cannot be healed']);
-    if (d.minRange) t.push([d.role === 'siege' && d.shape !== 'sling' ? 'Siege engine' : 'Lobbed', 'cannot fire closer than ' + d.minRange]);
+    if (d.minRange) t.push([d.role === 'siege' && d.shape !== 'sling' && d.shape !== 'bomb' ? 'Siege engine' : 'Lobbed', 'cannot fire closer than ' + d.minRange]);
     if (d.mpierce) t.push(['Armor-breaker', 'blows ignore ' + pct(d.mpierce) + ' armor']);
     if (d.cull) t.push(['Finisher', '+' + pct(d.cull[1] - 1) + ' damage to enemies below ' + pct(d.cull[0]) + ' health']);
+    if (d.nth) t.push([d.nth.name, 'every ' + (d.nth.n === 3 ? '3rd' : d.nth.n + 'th') + ' hit ' + (d.nth.mul ? 'deals ' + v.hit(d.nth.mul) + ' damage' : 'knocks back and stuns for ' + sec(d.nth.stun))]);
+    if (d.opening) t.push(['Opening Cut', 'the first hit on each enemy deals ' + v.hit(d.opening) + ' damage']);
     if (d.pavise) t.push(['Pavise', 'takes ' + pct(d.pavise) + ' less damage from shots']);
     if (d.flit) t.push(['Hollow', 'its attacks carry it through its target']);
     if (d.scarRate && d.scarRate < 1) t.push(['Hardy', 'wounds scar ' + pct(1 - d.scarRate) + ' less']);

@@ -1,4 +1,4 @@
-// NO ROAD BACK - soldiers on the field: four siege machines (onager, rocket cart, trebuchet, the Worldbreaker) and the war drummer.
+// NO ROAD BACK - soldiers on the field: three siege machines (rocket cart, trebuchet, the Worldbreaker) and the war drummer.
 // Drawn the way js/figures.js draws: a body radius of 10, facing +x, +y the figure's right.
 (function (root) {
   'use strict';
@@ -10,7 +10,7 @@
   const sin = Math.sin, cos = Math.cos;
 
   // ---------------- shared brushes ----------------
-  const WOOD = '#8a6238', WOODD = '#5a3c22', WOODL = '#b08a54', IRON = '#4a4c56', IROND = '#2c2c34', TYRE = '#3a2c20', ROPE = '#c8b078', ROPED = '#8a7448', STONE = '#9a9a98';
+  const WOOD = '#8a6238', WOODD = '#5a3c22', WOODL = '#b08a54', IRON = '#4a4c56', IROND = '#2c2c34', TYRE = '#3a2c20', ROPE = '#c8b078', STONE = '#9a9a98';
   function pen(ctx) { ctx.strokeStyle = OUT; ctx.lineWidth = L.pw(); }
   function box(ctx, x, y, w, h, col) { ctx.beginPath(); ctx.rect(x, y, w, h); FS(ctx, col); }
   function faint(ctx, col, w, a) { const A = L.alpha(); ctx.globalAlpha = a * A; ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); ctx.globalAlpha = A; pen(ctx); }
@@ -47,53 +47,6 @@
   function crew(ctx, S, kit, x, y, sc, rot) { SV(ctx); ctx.translate(x, y); RT(ctx, rot); rider(ctx, S, kit, 0, 0, sc); RS(ctx); pen(ctx); }
   const GUNNER = { cloth: '#a8482a', trim: '#e8c870', armor: 'tunic', head: 'cap', weapon: 'linstock' };
   const HAULER = { cloth: '#5a6a4a', trim: '#d8c8a0', armor: 'leather', head: 'hood', weapon: 'none' };
-
-  // ---------------- the onager ----------------
-  CUSTOM.onager = function (ctx, S) {
-    const P = S.P, T = S.T, t = S.t, atk = S.atk, down = S.down;
-    const a = down ? 1 : armState(S, 0.26);
-    const hit = atk >= 0.26 ? 1 - (atk - 0.26) / 0.74 : 0, jolt = hit > 0 ? sin((atk - 0.26) * 46) * hit : 0;
-    const winding = !down && S.ready && atk < 0 && a > 0.03;
-    lift(S, 0.3);
-    if (!down) crew(ctx, S, SUB.crew, -13.6, 6.4, 0.56, -0.62 + (winding ? sin(t * 8) * 0.16 : 0));
-    ctx.translate(jolt * 0.9 + hit * hit * 1.4, 0);                       // the whole frame bucks when the arm lands
-    for (const x of [-7.6, 6.2]) { line(ctx, x, -7, x, 7, T(IROND), 1); for (const s of [-1, 1]) wheel(ctx, S, x, s * 7.5, 2.5, 1.25); }
-    // the frame: two sills and their ties
-    box(ctx, -10.4, -4.4, 2.2, 8.8, P.clothD); box(ctx, 7.2, -4.4, 2, 8.8, P.clothD);
-    for (const s of [-1, 1]) { box(ctx, -11.2, s * 5.3 - 1.25, 21, 2.5, P.cloth); line(ctx, -10.4, s * 5.3 + 0.3, 9, s * 5.3 + 0.3, P.clothD, 0.35); }
-    studs(ctx, [-9.3, -5.3, -9.3, 5.3, 8.2, -5.3, 8.2, 5.3], 0.45, T(IROND));
-    // the windlass at the tail, its handspikes turning while the arm is hauled down
-    const wa = winding ? t * 6 : 0.7;
-    limb(ctx, -8.1, -6.9, -8.1, 6.9, 1.7, T(WOODD));
-    for (const s of [-1, 1]) { line(ctx, -8.1 - cos(wa) * 2.3, s * 7.2, -8.1 + cos(wa) * 2.3, s * 7.2, T(WOODL), 0.7); line(ctx, -8.1 - sin(wa) * 2.3, s * 7.9, -8.1 + sin(wa) * 2.3, s * 7.9, T(WOODL), 0.7); }
-    for (const y of [-1.2, 0, 1.2]) line(ctx, -8.9, y, -7.3, y + 0.3, T(ROPE), 0.45);
-    // the skein: a thick twisted bundle of rope the arm is set in
-    limb(ctx, 3.2, -6.4, 3.2, 6.4, 3.5, T(ROPE));
-    ctx.beginPath(); for (let i = -4; i <= 4; i++) { if (i === 0) continue; ctx.moveTo(1.9, i * 1.35 - 0.55); ctx.lineTo(4.5, i * 1.35 + 0.55); } ctx.strokeStyle = T(ROPED); ctx.lineWidth = 0.5; ctx.stroke(); pen(ctx);
-    for (const s of [-1, 1]) ell(ctx, 3.2, s * 6.7, 2.1, 1.05, T(IRON));
-    // the arm, its shadow on the frame, and the padded bar it slams into
-    const ang = down ? 2.75 : a * 1.72, hgt = sin(ang), tx0 = 3.2 - 12.6 * cos(ang), tipx = tx0 + UX * hgt * 12, tipy = UY * hgt * 12, big = 1 + hgt * 0.22;
-    const bx = 5.9 + UX * 7, by = UY * 7, squash = hit * hit;
-    if (!down) {
-      ctx.beginPath(); ctx.moveTo(3.2, 0.5); ctx.lineTo(tx0, 0.5); faint(ctx, '#0a0814', 2.2, 0.2);
-      if (a > 0.03 && atk < 0) line(ctx, -8.1, 0, tipx, tipy, T(ROPE), 0.5);                // the hauling rope
-      for (const s of [-1, 1]) limb(ctx, 6.6, s * 5.3, bx, s * 5 + by, 1.5, P.clothD);      // the uprights lean up to the bar
-      limb(ctx, bx, -5.6 + by, bx, 5.6 + by, 2.1, T(WOODD));
-      limb(ctx, bx - 0.5 + squash * 0.3, -3.5 + by, bx - 0.5 + squash * 0.3, 3.5 + by, 3 - squash * 0.8, T('#d0a878'));
-      ctx.beginPath(); for (const y of [-2.2, 0, 2.2]) { ctx.moveTo(bx - 1.7, y + by); ctx.lineTo(bx + 0.7, y + by); } ctx.strokeStyle = T('#8a5a34'); ctx.lineWidth = 0.4; ctx.stroke(); pen(ctx);
-    }
-    if (atk >= 0 && atk < 0.34) { const A = L.alpha(); ctx.globalAlpha = A * 0.42 * (1 - atk / 0.34); poly(ctx, [-9.4, -2.6, tipx, tipy - 0.8, tipx, tipy + 0.8, -9.4, 2.6], '#ffffff', true); ctx.globalAlpha = A; }
-    SV(ctx); if (down) { ctx.translate(3.2, 0); RT(ctx, 0.42); ctx.translate(-3.2, 0); }
-    limb(ctx, 3.2, 0, lerp(3.2, tipx, 0.55), lerp(0, tipy, 0.55), 2.5 * (1 + hgt * 0.1), T(WOOD));
-    limb(ctx, lerp(3.2, tipx, 0.5), lerp(0, tipy, 0.5), tipx, tipy, 1.9 * big, T(WOOD));
-    for (const q of [0.3, 0.62]) { const x = lerp(3.2, tipx, q), y = lerp(0, tipy, q); line(ctx, x - UY * 4, y - 1.2 + UX * 4, x + UY * 4, y + 1.2 - UX * 4, T(IROND), 0.6); }
-    ell(ctx, tipx, tipy, 2.7 * big, 2.9 * big, T(WOODD)); ell(ctx, tipx + 0.2, tipy, 1.9 * big, 2.1 * big, T('#3a2616'));
-    S.loaded = !down && atk < 0 && a < 0.04;
-    if (S.loaded) { ell(ctx, tipx + 0.2, tipy, 1.75, 1.75, T(STONE)); glow(ctx, tipx - 0.3, tipy - 0.5, 0.7, '#ffffff', 0.25); }
-    RS(ctx); pen(ctx);
-    ell(ctx, 3.2, 0, 1.5, 1.9, T(IRON));
-    if (hit > 0) for (const s of [-1, 1]) glow(ctx, 8 + (1 - hit) * 3, s * (6 + (1 - hit) * 3), 2 + (1 - hit) * 3.4, '#cfc6ac', hit * 0.42);
-  };
 
   // ---------------- the rocket cart ----------------
   function rocket(ctx, S, x, y, i) {
@@ -380,7 +333,6 @@
   };
 
   Object.assign(KITS, {
-    onager: { custom: 'onager', fit: 0.84, cloth: '#9a7448', trim: '#d8c8a0' },
     rocketcart: { custom: 'rocketcart', fit: 0.84, cloth: '#b8382a', trim: '#d8a23a' },
     trebuchet: { custom: 'trebuchet', fit: 0.8, cloth: '#8e6a40', trim: '#c8a860' },
     worldbreaker: { custom: 'worldbreaker', fit: 0.8, cloth: '#3c3238', trim: '#d8a23a', iron: '#30303a', glow: '#ff8a2a' },
