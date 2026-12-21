@@ -283,8 +283,8 @@
     desc: 'Small, stubborn, and never sensible enough to run.', adesc: 'Grit: attacks 35% faster below half health.' });      // (user, 2026-12-20: a low-cost beast for the front, in the starting companies)
   def('bristleboar', { tier: 1, name: 'Bristleback Boar', cost: 36, role: 'tank', hp: 122, dmg: 7, cd: 1.2, speed: 60, armor: 12, r: 13, mass: 2, shape: 'beast', color: '#6a4a34', thorns: 0.15, tags: ['beast'],
     desc: 'It does not need to bite. It only needs you to hit it.', adesc: 'Quills: melee attackers take 15% of their damage back.' });
-  def('herbalist', { tier: 1, name: 'Camp Herbalist', cost: 44, role: 'support', hp: 50, dmg: 4, cd: 1.5, range: 165, speed: 56, armor: 0, r: 9.5, mass: 0.9, dtype: 'magic', shape: 'staff', color: '#7a9a4a', proj: { kind: 'thorn', speed: 420 }, abil: { id: 'poultice', cd: 5, amt: 20, dur: 5, range: 190 },
-    desc: 'Knows every weed on the verge, and what it is good for.', adesc: 'Poultice: a hurt ally mends 20 health over 5s.' });
+  def('herbalist', { tier: 1, name: 'Camp Herbalist', cost: 44, role: 'support', hp: 50, dmg: 4, cd: 1.5, range: 165, speed: 56, armor: 0, r: 9.5, mass: 0.9, dtype: 'magic', shape: 'staff', color: '#7a9a4a', proj: { kind: 'thorn', speed: 420 }, abil: { id: 'poultice', cd: 5, amt: 30, dur: 5, range: 190 },
+    desc: 'Knows every weed on the verge, and what it is good for.', adesc: 'Poultice: a hurt ally mends 30 health over 5s.' });
   def('bogwitch', { tier: 1, name: 'Bog Witch', cost: 42, role: 'caster', hp: 48, dmg: 8, cd: 1.6, range: 200, speed: 54, armor: 0, r: 9.5, mass: 0.9, dtype: 'magic', shape: 'staff', color: '#5a7a4a', proj: { kind: 'acid', speed: 400 }, abil: { id: 'mire', cd: 8, aoe: 50, slow: [0.3, 3], poison: [2, 3], range: 220 },
     desc: 'The marsh pays her in favours.', adesc: 'Mire: enemies in an area are slowed 30% for 3s and poisoned.' });
   def('ratcatcher', { tier: 1, name: 'Ratcatcher', cost: 30, role: 'skirm', hp: 52, dmg: 6, cd: 0.6, speed: 92, armor: 0, r: 9.5, mass: 0.9, shape: 'dagger', color: '#6a5a4a', prefer: 'back', onHit: { poison: [3, 3] },

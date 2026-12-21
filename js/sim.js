@@ -740,7 +740,7 @@
           if (list && !t.dead) this.applyOnHit(src, t, list, o);
           if (src.team === 0 && t.team === 1 && !t.dead && amt > 0) {   // Fire Flasks and Frost Bomb: the squad's weapons burn and chill
             if (this.bBurn) this.burn(t, amt * this.bBurn, 4, src, true);      // a share of the hit just dealt, which had every boost already
-            if (this.bChill) this.slow(t, this.bChill, 2.5);
+            if (this.bChill) this.slow(t, this.bChill, 3);
           }
         }
       }

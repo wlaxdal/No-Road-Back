@@ -46,17 +46,17 @@
   const C = G.CONSUMABLES = {};
   function cons(id, o) { o.id = id; C[id] = o; }
   cons('draught', { name: 'Healing Scroll', use: 'battle', price: 30, w: 10, tag: 'Heal', desc: 'Every soldier recovers 30% health.' });
-  cons('sip', { name: 'Healing Draught', use: 'battle', price: 14, w: 10, tag: 'Heal', target: true, desc: 'One soldier recovers 30% health: the one you drop it on, or your most wounded.' });
+  cons('sip', { name: 'Healing Draught', use: 'battle', price: 10, w: 10, tag: 'Heal', target: true, desc: 'One soldier recovers 30% health: the one you drop it on, or your most wounded.' });
   cons('warhorn', { name: 'War Horn', use: 'battle', price: 40, w: 8, tag: 'Damage', dur: 12, boon: { dmg: 0.35 }, desc: '+35% damage for 12s.' });
-  cons('ironbark', { name: 'Mending Scroll', use: 'battle', price: 40, w: 8, tag: 'Regen', dur: 10, boon: { regen: 0.04 }, desc: 'Every soldier regenerates 4% health a second for 10s.' });
-  cons('tonic', { name: 'Mending Tonic', use: 'battle', price: 18, w: 8, tag: 'Regen', target: true, dur: 10, regen: 0.04, desc: 'One soldier regenerates 4% health a second for 10s: the one you drop it on, or your most wounded.' });
-  cons('quickoil', { name: 'Quickening Oil', use: 'battle', price: 40, w: 7, tag: 'Speed', dur: 10, boon: { as: 0.4, speed: 0.25 }, desc: '+40% attack speed and +25% movement for 10s.' });
+  cons('ironbark', { name: 'Mending Scroll', use: 'battle', price: 40, w: 8, tag: 'Regen', dur: 6, boon: { regen: 0.06 }, desc: 'Every soldier regenerates 6% health a second for 6s.' });
+  cons('tonic', { name: 'Mending Tonic', use: 'battle', price: 12, w: 8, tag: 'Regen', target: true, dur: 6, regen: 0.1, desc: 'One soldier regenerates 10% health a second for 6s: the one you drop it on, or your most wounded.' });
+  cons('quickoil', { name: 'Quickening Oil', use: 'battle', price: 40, w: 7, tag: 'Speed', dur: 10, boon: { as: 0.5, speed: 0.25 }, desc: '+50% attack speed and +25% movement for 10s.' });
   cons('aegis', { name: 'Aegis Scroll', use: 'battle', price: 45, w: 6, tag: 'Guard', dur: 6, boon: { taken: 0.5 }, desc: '-50% damage taken for 6s.' });
-  cons('bloodwine', { name: 'Blood Wine', use: 'battle', price: 40, w: 6, tag: 'Leech', dur: 12, boon: { ls: 0.25 }, desc: 'Attacks heal 25% of the damage dealt, for 12s.' });
+  cons('bloodwine', { name: 'Blood Wine', use: 'battle', price: 40, w: 6, tag: 'Leech', dur: 12, boon: { ls: 0.35 }, desc: 'Attacks heal 35% of the damage dealt, for 12s.' });
   cons('berserk', { name: 'Berserker Brew', use: 'battle', price: 35, w: 5, tag: 'Risk', dur: 10, boon: { dmg: 0.6, taken: 1.25 }, desc: '+60% damage, but +25% damage taken, for 10s.' });
   cons('salts', { name: 'Smelling Salts', use: 'battle', price: 45, w: 6, tag: 'Revive', desc: 'Soldiers struck down this fight rise at once, with 40% health and no new injury.' });
   cons('fireflask', { name: 'Fire Flasks', use: 'battle', price: 40, w: 7, tag: 'Burn', dur: 12, boon: { burn: 0.25 }, desc: 'For 12s every attack sets the foe alight for 4s, burning 25% of the hit each second.' });
-  cons('frostbomb', { name: 'Frost Bomb', use: 'battle', price: 40, w: 6, tag: 'Chill', dur: 12, boon: { chill: 0.4 }, desc: 'For 12s every attack slows the foe 40% for 2.5s (champions and lords half as much).' });
+  cons('frostbomb', { name: 'Frost Bomb', use: 'battle', price: 40, w: 6, tag: 'Chill', dur: 12, boon: { chill: 0.6 }, desc: 'For 12s every attack slows the foe 60% for 3s (champions and lords half as much).' });
   cons('thunder', { name: 'Thunder Rune', use: 'battle', price: 50, w: 5, tag: 'Area', desc: 'Stuns every enemy on the field for 3s (champions and lords less).' });
   cons('holywater', { name: 'Holy Water', use: 'battle', price: 40, w: 4, tag: 'Area', desc: 'Undead and demons on the field lose 28% health (lords 8%) and are stunned 2s.' });
   cons('bandage', { name: 'Bandages', use: 'camp', price: 26, w: 10, tag: 'Mend', target: true, desc: 'Fully mends one soldier\'s scars: the one you drop it on, or your most scarred.' });
@@ -65,11 +65,11 @@
   // long. An item's card (in a shop, in the backpack) says only this, and its price where it is for sale.
   const FX = {
     draught: ['heart', 'All +30% health'], sip: ['heart', 'One +30% health'], warhorn: ['swords', 'All +35% damage for 12s'],
-    ironbark: ['heart', 'All +4% health/s for 10s'], tonic: ['heart', 'One +4% health/s for 10s'],
-    quickoil: ['bolt', 'All +40% attack speed, +25% move speed for 10s'], aegis: ['shield', 'All -50% damage taken for 6s'],
-    bloodwine: ['heart', 'All attacks heal 25% of damage for 12s'], berserk: ['swords', 'All +60% damage, +25% taken for 10s'],
+    ironbark: ['heart', 'All +6% health/s for 6s'], tonic: ['heart', 'One +10% health/s for 6s'],
+    quickoil: ['bolt', 'All +50% attack speed, +25% move speed for 10s'], aegis: ['shield', 'All -50% damage taken for 6s'],
+    bloodwine: ['heart', 'All attacks heal 35% of damage for 12s'], berserk: ['swords', 'All +60% damage, +25% taken for 10s'],
     salts: ['cross', 'All downed rise at 40% health'],
-    fireflask: ['flame', 'All attacks burn 25%/s for 12s'], frostbomb: ['snow', 'All attacks slow 40% for 12s'],
+    fireflask: ['flame', 'All attacks burn 25%/s for 12s'], frostbomb: ['snow', 'All attacks slow 60% for 12s'],
     thunder: ['bolt', 'All foes stunned for 3s'], holywater: ['skull', 'Undead and demons -28% health, stunned for 2s'],
     bandage: ['cross', 'One scars -100%'], kit: ['cross', 'All scars -100%'],
   };
