@@ -111,6 +111,12 @@
     }
   }
   function shield(k, P) {
+    if (k.birds) for (const q of [[6.5, 49, 0.1], [15.5, 52, -0.1]]) {      // a Fowler's bag for the day, hung head down over the shoulder
+      c.save(); c.translate(q[0], q[1]); c.rotate(q[2]);
+      line([0, -16, 0, -9], '#c8a468', 1.6); oval(0, -4, 4.6, 8, grad(-5, -12, 5, 4, '#c8a878', '#6e5236'), INK, 1.4); line([-1.6, -8, -2, 0], 'rgba(60,40,24,0.6)', 1); line([1.6, -8, 1.8, 0], 'rgba(60,40,24,0.6)', 1);
+      circ(0, 5, 3.2, grad(-3, 2, 3, 8, '#4aa06a', '#1e5236'), INK, 1.3); line([-2.6, 2.6, 2.6, 2.6], '#f0ead8', 1.2);
+      c.restore();
+    }
     if (k.off === 'round') { circ(9, 57, 12, grad(0, 46, 20, 66, lt(P.cloth, 0.15), dk(P.cloth, 0.25)), INK, 1.8); circ(9, 57, 9, null, P.trim, 1.3); circ(9, 57, 2.8, STEEL, INK, 1.2); }
     else if (k.off === 'kite') { path(function () { c.moveTo(-2, 44); c.lineTo(20, 44); c.quadraticCurveTo(21, 58, 9, 68); c.quadraticCurveTo(-3, 58, -2, 44); }, grad(0, 44, 20, 66, lt(P.cloth, 0.15), dk(P.cloth, 0.25)), INK, 1.8); line([9, 45, 9, 64], P.trim, 2); line([0, 52, 19, 52], P.trim, 2); }
     else if (k.off === 'tower') { rr(-3, 40, 23, 30, 3, grad(0, 40, 20, 66, lt(P.cloth, 0.2), dk(P.cloth, 0.25)), INK, 1.8); rr(0.5, 43.5, 16, 24, 2, null, P.trim, 1.3); circ(8.5, 54, 3, STEEL, INK, 1.2); }

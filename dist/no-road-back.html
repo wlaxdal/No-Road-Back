@@ -1170,13 +1170,17 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   def('outrider', { tier: 1, name: 'Outrider', cost: 46, role: 'cav', hp: 100, dmg: 11, cd: 1.15, speed: 104, armor: 8, r: 12, mass: 2, shape: 'lance', color: '#b89a6a', tags: ['cav'], abil: { id: 'charge', cd: 10, speed: 400, dist: 280, mul: 2.0, knock: 160, min: 90, max: 360 },
     desc: 'A light horseman on a borrowed nag. Fast, and not much else.', adesc: 'Charge: rides through the enemy line, striking everything in the way.' });
 
-  // ---------------- the commons of 2026-12-21: three beasts for the starting companies (G.STARTERS), nine soldiers for hire ----------------
+  // ---------------- the commons of 2026-12-21: five for the starting companies (G.STARTERS), nine soldiers for hire ----------------
   def('goat', { tier: 1, name: 'Mountain Goat', cost: 32, role: 'tank', hp: 104, dmg: 7, cd: 1.1, speed: 64, armor: 10, r: 11, mass: 1.6, shape: 'beast', color: '#d8d0c0', nth: { n: 4, stun: 0.5, knock: 110, name: 'Headbutt' }, tags: ['beast'],
     desc: 'It was not trained to charge at people. It was only pointed at them.', adesc: 'Headbutt: every 4th hit knocks back and stuns for 0.5s.' });
   def('crow', { tier: 1, name: 'Messenger Crow', cost: 28, role: 'ranged', hp: 40, dmg: 6, cd: 1.1, range: 180, speed: 84, armor: 0, r: 8.5, mass: 0.5, flying: true, shape: 'wing', color: '#2a2c38', swoop: true, proj: { kind: 'peck', speed: 900 }, onHit: { weak: [0.85, 2] }, tags: ['beast'],
     desc: 'It has carried a great deal of bad news, and enjoyed all of it.', adesc: 'Flying. Peck Eyes: swoops from range; its target deals 15% less damage for 2s.' });
   def('ostrich', { tier: 1, name: 'Ostrich', cost: 30, role: 'cav', hp: 84, dmg: 10, cd: 0.95, speed: 128, armor: 0, r: 11, mass: 1.3, shape: 'beast', color: '#3a3438', tags: ['beast', 'cav'], abil: { id: 'charge', cd: 5, speed: 460, dist: 280, mul: 1.1, knock: 70, min: 80, max: 360, name: 'Sprint' },
     desc: 'It runs from everything. The trick is to stand on the other side of the enemy.', adesc: 'Sprint: a quick charge through the enemy line for 110% attack damage, ready again every 5s.' });
+  def('fowler', { tier: 1, name: 'Fowler', cost: 30, role: 'ranged', hp: 44, dmg: 7.5, cd: 1.25, range: 215, speed: 62, armor: 0, r: 9.5, mass: 0.9, shape: 'bow', color: '#9a5a34', proj: { kind: 'arrow', speed: 580 }, cull: [0.35, 1.4],
+    desc: 'He has never missed supper. Supper has never been so lucky.', adesc: 'Finisher: +40% damage to enemies below 35% health.' });
+  def('porcupine', { tier: 1, name: 'Porcupine', cost: 32, role: 'ranged', hp: 74, dmg: 7.5, cd: 1.25, range: 150, speed: 56, armor: 4, r: 10, mass: 1.1, shape: 'beast', color: '#4a4038', proj: { kind: 'quill', speed: 520 }, thorns: 0.15, tags: ['beast'],
+    desc: 'Everyone gives it plenty of room. It uses all of it.', adesc: 'Shoots its quills at short range. Melee attackers take 15% of their damage back.' });
   def('pikeman', { tier: 1, name: 'Pikeman', cost: 40, role: 'melee', hp: 80, dmg: 13, cd: 1.4, reach: 44, speed: 54, armor: 10, r: 10, mass: 1.1, shape: 'spear', color: '#7a8a9a',
     desc: 'Twelve feet of ash, and a man at the safe end.', adesc: 'Long Pike: strikes from the second rank.' });
   def('woodcutter', { tier: 1, name: 'Woodcutter', cost: 38, role: 'melee', hp: 94, dmg: 11.5, cd: 1.2, speed: 60, armor: 3, r: 10.5, mass: 1.2, shape: 'axe', color: '#a8483a', nth: { n: 3, mul: 2, name: 'Fell' },
@@ -1826,8 +1830,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   }
 
   // who may march in a starting company (user, 2026-12-19; the Ratcatcher and War Badger added 2026-12-20, the Mountain Goat, Messenger Crow and
-  // Ostrich 2026-12-21), and nowhere else: none of them is ever for hire (user, 2026-12-21)
-  G.STARTERS = ['militia', 'spearman', 'slinger', 'hound', 'torchbearer', 'ratcatcher', 'warbadger', 'goat', 'crow', 'ostrich'];
+  // Ostrich, Fowler and Porcupine 2026-12-21), and nowhere else: none of them is ever for hire (user, 2026-12-21)
+  G.STARTERS = ['militia', 'spearman', 'slinger', 'hound', 'torchbearer', 'ratcatcher', 'warbadger', 'goat', 'crow', 'ostrich', 'fowler', 'porcupine'];
   G.RECRUITABLE = Object.keys(T).filter(id => T[id].tier > 0 && !T[id].called && G.STARTERS.indexOf(id) < 0);
 
   G.NAMES = ['Aldric', 'Bryn', 'Cedric', 'Dara', 'Edda', 'Finn', 'Gwen', 'Hale', 'Isolde', 'Jory', 'Kara', 'Lorn', 'Mira', 'Ned', 'Osric', 'Perrin', 'Quill', 'Rhea', 'Soren', 'Tamsin',
@@ -5267,25 +5271,36 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
 
     // ---------------------------------------------------------------- run setup
     // Three random starting companies of the same worth: three or four common soldiers, and whatever gold was not
-    // spent on them. Always at least one who can hold a line.
+    // spent on them. Always at least one who can hold a line, and a marksman in at least one of the three. A kind already
+    // offered is less likely to be drawn again, so that all of them come up about as often (user, 2026-12-21).
     static rollCompanies(seed) {
+      const SEEN = 0.15;      // how much less likely, each time it has been offered
       const rng = new U.RNG(((seed >>> 0) ^ 0x51ed270b) >>> 0);
       const pool = G.STARTERS;
       const front = pool.filter(id => G.UNITS[id].role === 'tank' || G.UNITS[id].role === 'melee');
-      const out = [];
+      const far = pool.filter(id => G.UNITS[id].range > 60);
+      const out = [], lead = front.slice(), used = {};
+      const draw = (ids, cnt) => rng.weighted(ids, id => (front.indexOf(id) >= 0 ? 0.55 : 1) * Math.pow(SEEN, (used[id] || 0) + (cnt[id] || 0)));      // (one of them leads each company already)
+      while (lead.length > 3) lead.splice(Math.floor(rng.next() * lead.length), 1);      // three different kinds to lead them
+      for (const id of lead) used[id] = 1;
       for (let k = 0; k < 3; k++) {
         let units, spent, guard = 0;
+        const first = lead.splice(Math.floor(rng.next() * lead.length), 1)[0];
+        used[first]--;      // (it was held back for this one)
+        const needFar = k === 2 && !out.some(o => o.units.some(id => far.indexOf(id) >= 0));
         do {
           units = []; spent = 0;
           const budget = rng.range(100, BAL.START_VALUE - 25), cnt = {};
           const add = id => { units.push(id); spent += G.UNITS[id].cost; cnt[id] = (cnt[id] || 0) + 1; };
-          add(rng.pick(front));
+          add(first);
+          if (needFar) add(draw(far, cnt));
           for (let i = 0; i < 40 && units.length < 4; i++) {
             const ok = pool.filter(id => G.UNITS[id].cost <= budget - spent && (cnt[id] || 0) < 2);
             if (!ok.length) break;
-            add(rng.pick(ok));
+            add(draw(ok, cnt));
           }
         } while ((units.length < 3 || out.some(o => o.units.slice().sort().join() === units.slice().sort().join())) && guard++ < 60);
+        for (const id of units) used[id] = (used[id] || 0) + 1;
         units.sort((a, b) => G.UNITS[b].cost - G.UNITS[a].cost);
         out.push({ id: 'c' + k, name: 'Company ' + (k + 1), units, gold: BAL.START_VALUE - spent, value: BAL.START_VALUE, relic: null, kit: { sip: 1, bandage: 1 } });      // every company sets out with one draught and one roll of bandages
       }
@@ -7794,7 +7809,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   // which melee sound a weapon makes, and which sound a missile makes as it is loosed
   const WEAPON = { sword: 'slash', dagger: 'slash', lance: 'stab', spear: 'stab', halberd: 'chop', axe: 'chop', hammer: 'thud', staff: 'thud', fist: 'thud', shield: 'thud', banner: 'thud', holy: 'thud', lute: 'thud', coin: 'thud', orb: 'thud', rune: 'thud',
     giant: 'smash', golem: 'smash', tree: 'smash', cannon: 'smash', ballista: 'smash', beast: 'claw', claw: 'claw', spider: 'claw', wing: 'claw', dragon: 'claw', ghost: 'claw', bow: 'thud', xbow: 'thud', sling: 'thud', gun: 'thud', bomb: 'thud' };
-  const MISSILE = { arrow: 'bow', bolt: 'xbow', ballista: 'xbow', stone: 'toss', boulder: 'toss', javelin: 'toss', thorn: 'toss', web: 'toss', firepot: 'toss', peck: 'speck', shot: 'gun', shell: 'gun', bomb: 'gun', fire: 'sfire', fireball: 'sfire', vent: 'sfire', meteor: 'sfire',
+  const MISSILE = { arrow: 'bow', bolt: 'xbow', ballista: 'xbow', stone: 'toss', boulder: 'toss', javelin: 'toss', thorn: 'toss', quill: 'toss', web: 'toss', firepot: 'toss', peck: 'speck', shot: 'gun', shell: 'gun', bomb: 'gun', fire: 'sfire', fireball: 'sfire', vent: 'sfire', meteor: 'sfire',
     ice: 'sice', blizzard: 'sice', arcane: 'sarcane', orb: 'sarcane', rune: 'sarcane', note: 'sarcane', spark: 'sspark', shadow: 'sshadow', void: 'sshadow', rift: 'sshadow', grave: 'sshadow', holy: 'sholy', acid: 'sacid', gas: 'sacid' };
   const BLAST = { fire: 'bfire', firepot: 'bfire', blast: 'bfire', meteor: 'bfire', vent: 'bfire', slam: 'bslam', frost: 'bfrost', blizzard: 'bfrost', roots: 'broots', holy: 'bholy', grave: 'bgrave', vortex: 'bvoid', rift: 'bvoid', acid: 'bsplash', gas: 'bsplash', web: 'bweb', time: 'btime',
     spores: 'bspore', grassfire: 'bgrass', wards: 'bward', sinkhole: 'bsink', lightning: 'bbolt', glamour: 'bglamour', gold: 'bholy' };
@@ -10333,6 +10348,12 @@ drum() { /* the drum is part of the music now */ },
       ctx.beginPath(); ctx.rect(-6.6, -4, 4.6, 8); FS(ctx, P.leather); line(ctx, -6.6, 0, -2, 0, P.leatherD, 1); ell(ctx, -4.3, -5.4, 1.6, 1.6, P.trim);
     } else if (k.back === 'pouch') { ell(ctx, -3, 5, 2.2, 2, P.leather); }
     else if (k.back === 'rocksack') rocksack(ctx, S, k);
+    if (k.birds) for (const q of [[-4.6, 5.6, 0.5], [-2.4, 7.2, 0.15]]) {      // the Fowler's bag for the day, hung by the feet from his belt
+      const g = S.T('#2f7a4e'), b = S.T('#a08058');
+      ctx.save(); ctx.translate(q[0], q[1]); ctx.rotate(2.2 + q[2]);
+      ell(ctx, 0, 0, 2.5, 1.35, b); ell(ctx, 3.1, 0.1, 1.05, 0.9, g); seg(ctx, 2.1, -0.6, 2.1, 0.7, S.T('#f0ead8'), 0.5, 0.95); seg(ctx, 4.1, 0.1, 5, 0.1, S.T('#e0a838'), 0.6, 0.95); seg(ctx, -1.4, 0, 0.9, 0, tones(b).lo, 0.5, 0.8);
+      ctx.restore();
+    }
   }
   // the Rock Lobber's sack of stones, slung on his back by a strap over the left shoulder
   function rocksack(ctx, S, k) {
@@ -21397,7 +21418,52 @@ drum() { /* the drum is part of the music now */ },
     if (!down && (wind > 0.4 || run)) { const q = (t * 1.6 + id * 0.3) % 1; for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(16.5 + q * 3.4, s * (1.4 + q * 2), 0.7 + q * 1.3, 0, TAU); shade(ctx, T('#ffffff'), 0.4 * (1 - q)); } }      // its breath
   };
 
+  // ================= the Porcupine =================
+  // long quills in rows from the rump forward, banded dark and pale: [where the row stands, how many, how long]. They lie
+  // back over it on the road, stand up and spread as it makes ready, and clap down as it lets some fly
+  const PQ = [[-5, 5, 9.4], [-2.8, 6, 9.4], [-0.4, 5, 8.2], [2, 4, 6]], PB = [];
+  function spines(ctx, flare, t, id, by, dark, pale, still) {
+    for (let r = 0; r < PQ.length; r++) {
+      const q = PQ[r], n = q[1]; let m = 0;
+      for (let j = 0; j < n; j++) {
+        const u = j - (n - 1) / 2, a = u * (0.34 + flare * 0.24) + (rnd(r * 5 + j * 3) - 0.5) * 0.16 + (still ? 0 : Math.sin(t * 2.7 + j * 1.7 + r + id) * 0.035);
+        PB[m++] = q[0] + rnd(r * 3 + j * 5) * 0.8; PB[m++] = by + u * 1.45; PB[m++] = -Math.cos(a); PB[m++] = Math.sin(a); PB[m++] = (q[2] - Math.abs(u) * 0.35 + rnd(r * 7 + j) * 1.6) * (1 - flare * 0.12);
+      }
+      ctx.beginPath();
+      for (let i = 0; i < m; i += 5) { const x = PB[i], y = PB[i + 1], dx = PB[i + 2], dy = PB[i + 3], l = PB[i + 4], w = 0.85; ctx.moveTo(x - dy * w, y + dx * w); ctx.lineTo(x + dx * l * 0.55 - dy * w, y + dy * l * 0.55 + dx * w); ctx.lineTo(x + dx * l, y + dy * l); ctx.lineTo(x + dx * l * 0.55 + dy * w, y + dy * l * 0.55 - dx * w); ctx.lineTo(x + dy * w, y - dx * w); }
+      FS(ctx, pale);
+      ctx.beginPath();
+      for (let i = 0; i < m; i += 5) { const x = PB[i], y = PB[i + 1], dx = PB[i + 2], dy = PB[i + 3], l = PB[i + 4]; ctx.moveTo(x + dx * l * 0.04, y + dy * l * 0.04); ctx.lineTo(x + dx * l * 0.2, y + dy * l * 0.2); ctx.moveTo(x + dx * l * 0.44, y + dy * l * 0.44); ctx.lineTo(x + dx * l * 0.64, y + dy * l * 0.64); }
+      ink(ctx, dark, 1.35);
+    }
+  }
+  CUSTOM.porcupine = function (ctx, S) {
+    const k = S.k, P = S.P, T = S.T, t = S.t, id = S.id, walk = S.walk, down = S.down;
+    const hit = jab(S.atk, 0.22), wind = S.wind, by = walk * 0.4;
+    const flare = down ? -0.35 : Math.max(0, wind * 0.9 - hit * 0.6) + S.breathe * 0.12;
+    const hide = P.cloth, dark = P.clothD, lite = P.clothL, claw = T(k.claw);
+    ctx.translate(wind * -0.8 + hit * 1.5, 0);
+    for (const s of [-1, 1]) for (const e of [1, -1]) {                    // short legs, broad paws with long claws
+      const bx = e > 0 ? 4 : -4.2, sw = down ? -e * 1.4 : walk * s * e * 2, fx = bx + e * 0.9 + sw, fy = s * (down ? 6.2 : 5.4);
+      limb(ctx, bx, s * 3, fx, fy, 2, dark);
+      for (const q of [-0.6, 0, 0.6]) limb(ctx, fx + 0.6, fy + q, fx + 2.1, fy + q * 1.5, 0.5, claw);
+      ell(ctx, fx + 0.3, fy, 1.35, 1.15, dark);
+    }
+    trunk(ctx, 7, 4.5, 5, 5.2, by, hide);
+    spines(ctx, flare, t, id, by, T(k.quill), P.trim, down);
+    SV(ctx); ctx.translate(7.2 + hit * 0.8, by * 0.5); RT(ctx, down ? 0.4 : S.look * 0.4);
+    for (const s of [-1, 1]) ell(ctx, -0.6, s * 2.7, 0.95, 0.85, dark);                                                                       // small round ears
+    ctx.beginPath(); ctx.moveTo(-2, -2.9); ctx.quadraticCurveTo(2, -3.1, 4, -1.7); ctx.quadraticCurveTo(5.2, 0, 4, 1.7); ctx.quadraticCurveTo(2, 3.1, -2, 2.9); ctx.closePath(); FS(ctx, hide);
+    ell(ctx, 3.4, 0, 1.6, 1.75, lite); ell(ctx, 4.7, 0, 0.7, 0.95, T(k.nose));                                                                  // a blunt pale muzzle
+    ctx.beginPath(); for (let i = 0; i < 7; i++) { const q = (i - 3) * 0.72; ctx.moveTo(0.9 - Math.abs(q) * 0.25, q * 0.8); ctx.lineTo(-3.4 + Math.abs(q) * 0.3, q * 1.5); } ink(ctx, P.trim, 0.5);      // the pale crest between the ears
+    ctx.beginPath(); for (const s of [-1, 1]) for (const q of [0.2, 0.6]) { ctx.moveTo(3.7, s * 1.2); ctx.lineTo(3.9 - q * 2.4, s * (4 + q)); } faint(ctx, P.trim, 0.3, 0.8);                               // whiskers
+    eyes(ctx, 2, 1.95, 0.5, T('#0c0808'));
+    RS(ctx);
+  };
+
   Object.assign(KITS, {
+    fowler: { cloth: '#a05a30', trim: '#e8d09a', armor: 'leather', head: 'cap', hair: '#5a3a22', beard: 1, weapon: 'bow', back: 'quiver', birds: 1 },
+    porcupine: { custom: 'porcupine', fit: 0.94, cloth: '#7a6450', trim: '#f4ead0', quill: '#4a382c', claw: '#d8ccb0', nose: '#1e1616' },
     goat: { custom: 'goat', fit: 0.92, cloth: '#e2dccc', trim: '#8a6a44', horn: '#8a7456', hoof: '#2e2620' },
     crow: { custom: 'crow', fit: 1.02, cloth: '#2c2f3e', trim: '#c8a468', sheen: '#5a6aa0', beak: '#4a4c56', eye: '#e8e4d8', cord: '#c23a30', brass: '#e0b850' },
     ostrich: { custom: 'ostrich', fit: 0.86, cloth: '#2e2a30', trim: '#b03a30', plume: '#f2ece0', skin: '#d89a8a', beak: '#e0b070' },
@@ -21706,6 +21772,12 @@ drum() { /* the drum is part of the music now */ },
     }
   }
   function shield(k, P) {
+    if (k.birds) for (const q of [[6.5, 49, 0.1], [15.5, 52, -0.1]]) {      // a Fowler's bag for the day, hung head down over the shoulder
+      c.save(); c.translate(q[0], q[1]); c.rotate(q[2]);
+      line([0, -16, 0, -9], '#c8a468', 1.6); oval(0, -4, 4.6, 8, grad(-5, -12, 5, 4, '#c8a878', '#6e5236'), INK, 1.4); line([-1.6, -8, -2, 0], 'rgba(60,40,24,0.6)', 1); line([1.6, -8, 1.8, 0], 'rgba(60,40,24,0.6)', 1);
+      circ(0, 5, 3.2, grad(-3, 2, 3, 8, '#4aa06a', '#1e5236'), INK, 1.3); line([-2.6, 2.6, 2.6, 2.6], '#f0ead8', 1.2);
+      c.restore();
+    }
     if (k.off === 'round') { circ(9, 57, 12, grad(0, 46, 20, 66, lt(P.cloth, 0.15), dk(P.cloth, 0.25)), INK, 1.8); circ(9, 57, 9, null, P.trim, 1.3); circ(9, 57, 2.8, STEEL, INK, 1.2); }
     else if (k.off === 'kite') { path(function () { c.moveTo(-2, 44); c.lineTo(20, 44); c.quadraticCurveTo(21, 58, 9, 68); c.quadraticCurveTo(-3, 58, -2, 44); }, grad(0, 44, 20, 66, lt(P.cloth, 0.15), dk(P.cloth, 0.25)), INK, 1.8); line([9, 45, 9, 64], P.trim, 2); line([0, 52, 19, 52], P.trim, 2); }
     else if (k.off === 'tower') { rr(-3, 40, 23, 30, 3, grad(0, 40, 20, 66, lt(P.cloth, 0.2), dk(P.cloth, 0.25)), INK, 1.8); rr(0.5, 43.5, 16, 24, 2, null, P.trim, 1.3); circ(8.5, 54, 3, STEEL, INK, 1.2); }
@@ -23111,6 +23183,30 @@ drum() { /* the drum is part of the music now */ },
   const path = lib.path, poly = lib.poly, circ = lib.circ, oval = lib.oval, line = lib.line, grad = lib.grad, both = lib.both;
   const rgr = lib.rgr, ivory = lib.ivory, sheen = lib.sheen, within = lib.within, fur = lib.fur;
   function eye(x, y, r, col, s) { circ(x, y, r, rgr(x, y, r, col, 0.3, 0.6), INK, 0.9); circ(x, y, r * 0.5, '#14121a', null); circ(x - r * 0.3 * s, y - r * 0.3, Math.max(0.5, r * 0.24), '#ffffff', null); }
+
+  // ---------------- the Porcupine: a small blunt face in a great fan of banded quills ----------------
+  BEAST.porcupine = function (k, P) {
+    const c = lib.ctx(), col = P.cloth, d = dk(col, 0.4), q0 = k.quill, pale = P.trim, R = function (n) { const h = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return h - Math.floor(h); };
+    oval(32, 69, 28, 19, rgr(30, 62, 29, dk(col, 0.15), 0.22, 0.4), INK, 1.8); fur(32, 60, 23, 8, col, 40, P.h, 1.57, 3.6);
+    for (let row = 0; row < 3; row++) {
+      const n = [12, 11, 8][row], r1 = [35, 28, 21][row], r0 = 11;
+      for (let i = 0; i < n; i++) {
+        const a = Math.PI * (1.0 + 1.0 * (i + 0.5) / n) + (R(i * 2.3 + row * 9) - 0.5) * 0.1, l = r1 - R(i * 3.1 + row) * 5, cx = Math.cos(a), sy = Math.sin(a), at = function (q, w) { const r = r0 + (l - r0) * q; return [32 + cx * r - sy * w, 38 + sy * r + cx * w]; };
+        poly(at(0, 1.7).concat(at(0.6, 1.9), at(1, 0), at(0.6, -1.9), at(0, -1.7)), pale, INK, 1);
+        for (const b of [[0.02, 0.2], [0.46, 0.66]]) poly(at(b[0], 1.4).concat(at(b[1], 1.45), at(b[1], -1.45), at(b[0], -1.4)), q0, null);
+      }
+    }
+    both(function () { circ(20.6, 33, 4, grad(17, 29, 24, 37, lt(col, 0.12), dk(col, 0.3)), INK, 1.5); circ(20.9, 33.6, 2, dk(col, 0.5), null); });
+    const head = function () { c.moveTo(19, 40); c.quadraticCurveTo(19, 27, 32, 27); c.quadraticCurveTo(45, 27, 45, 40); c.quadraticCurveTo(45, 50, 40, 55); c.quadraticCurveTo(32, 60, 24, 55); c.quadraticCurveTo(19, 50, 19, 40); };
+    path(head, rgr(30, 38, 20, col, 0.26, 0.3), INK, 1.8);
+    within(head, function () { fur(32, 38, 12, 9, col, 40, P.h + 1, 1.57, 2.8); });
+    for (const q of [[25.6, 30.4, 21.6, 21.4], [28.8, 29, 27, 18.6], [32, 28.6, 32.2, 17.4], [35.2, 29, 37.2, 19], [38.4, 30.4, 42.4, 21.8]]) { poly([q[0] - 1.2, q[1], q[2], q[3], q[0] + 1.2, q[1]], pale, INK, 0.9); line([q[0], q[1] - 1.4, (q[0] + q[2]) / 2, (q[1] + q[3]) / 2], q0, 1.3); }      // the crest
+    both(function (s) { eye(26, 39.4, 2.5, '#5a3a20', s); path(function () { c.moveTo(22.4, 36.6); c.quadraticCurveTo(25.6, 34.8, 29, 37); }, null, d, 1.2); });
+    oval(32, 49, 8, 6, rgr(30.6, 47, 8.6, lt(col, 0.34), 0.28, 0.24), INK, 1.4);
+    oval(32, 46, 3.6, 2.6, rgr(31, 45, 3.6, k.nose, 0.36, 0.2), INK, 1.1); sheen(30.8, 45, 1.2, 0.6, 0.5);
+    path(function () { c.moveTo(32, 48.6); c.lineTo(32, 51); c.moveTo(28.6, 51.4); c.quadraticCurveTo(30.4, 52.8, 32, 51); c.quadraticCurveTo(33.6, 52.8, 35.4, 51.4); }, null, INK, 1);
+    both(function () { path(function () { c.moveTo(25.6, 49); c.quadraticCurveTo(18, 47.4, 12.6, 49.6); c.moveTo(25.6, 51); c.quadraticCurveTo(19, 51.6, 14.4, 55); }, null, 'rgba(245,235,210,0.75)', 0.7); });
+  };
 
   // ---------------- the Mountain Goat: a long pale face under great curved horns, and a beard ----------------
   BEAST.goat = function (k, P) {
@@ -25753,7 +25849,7 @@ drum() { /* the drum is part of the music now */ },
   const G = root.G, TAU = Math.PI * 2;
   const rnd = Math.random;
 
-  const PROJ_COL = {
+  const PROJ_COL = { quill: '#efe4c8',
     arrow: '#e8dcb0', bolt: '#d8d8d8', stone: '#b8b0a0', orb: '#fff2b0', fire: '#ff8a30', fireball: '#ff7a20', ice: '#9fe0ff', arcane: '#c79bff', spark: '#9fc4ff', shadow: '#8a5ad0', thorn: '#9fd060',
     bomb: '#3a3a3a', firepot: '#ff8a30', rocket: '#c8503a', dart: '#f0d040', spine: '#e8e0c8', mire: '#8a9a3a', ballista: '#e0d0a0', javelin: '#d0c090', shot: '#ffe9a0', rune: '#6fe0d8', note: '#ff9fd8', holy: '#fff6c0', boulder: '#8a8272', shell: '#444', web: '#e8e8f0', acid: '#b8e040', hex: '#b060e0',
   };
@@ -26202,7 +26298,7 @@ drum() { /* the drum is part of the music now */ },
         if (lots || e.k === 'peck') return true;
         const k = e.k;
         if (k === 'shot' || k === 'shell' || k === 'bomb') { add({ k: 'flash', x: e.x, y: e.y - 6, r: k === 'shot' ? 7 : 12, life: 0.1, c: '#fff0a0', grow: 0.4 }); for (let i = 0; i < (k === 'shot' ? 1 : 3); i++) add({ k: 'smoke', x: e.x, y: e.y - 6, vx: (rnd() - 0.5) * 30, vy: -18 - rnd() * 14, life: 0.6 + rnd() * 0.3, r: k === 'shot' ? 4 : 7, c: '200,196,188', a: 0.45 }); }
-        else if (k !== 'arrow' && k !== 'bolt' && k !== 'javelin' && k !== 'ballista' && k !== 'stone' && k !== 'thorn' && k !== 'boulder' && k !== 'firepot') add({ k: 'flash', x: e.x, y: e.y - 6, r: 8, life: 0.14, c: PROJ_COL[k] || '#ffffff', grow: 0.6 });
+        else if (k !== 'arrow' && k !== 'bolt' && k !== 'javelin' && k !== 'ballista' && k !== 'stone' && k !== 'thorn' && k !== 'boulder' && k !== 'firepot' && k !== 'quill') add({ k: 'flash', x: e.x, y: e.y - 6, r: 8, life: 0.14, c: PROJ_COL[k] || '#ffffff', grow: 0.6 });
         return true;
       }
       case 'item': item(R, e); return false;          // its name (and the flash across the field) still come from the renderer
@@ -26612,6 +26708,13 @@ drum() { /* the drum is part of the music now */ },
           else { ctx.fillStyle = '#b8a888'; ctx.fillRect(-len + 2, -0.5, len - 4, 1); }
           ctx.restore(); break;
         }
+        case 'quill': {      // a Porcupine's: a long thin spine, banded dark and pale
+          ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+          ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(-13, 0); ctx.stroke();
+          ctx.fillStyle = c; ctx.strokeStyle = 'rgba(20,16,14,0.8)'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(3, 0); ctx.lineTo(-6, -1.15); ctx.lineTo(-13, 0); ctx.lineTo(-6, 1.15); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#2c2420'; ctx.fillRect(-11, -0.6, 2.4, 1.2); ctx.fillRect(-6.6, -1, 2.6, 2); ctx.fillRect(-1.6, -0.6, 2, 1.2);
+          ctx.restore(); break;
+        }
         case 'rocket': {      // a paper-wrapped rocket: red body, pointed cap, a hissing tail of fire and smoke
           trail(ctx, x, y, nx, ny, 'rgb(170,160,150)', 4.4, 6, 6); trail(ctx, x, y, nx, ny, '#ff8a2a', 2.6, 3, 4);
           ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
@@ -26975,7 +27078,7 @@ drum() { /* the drum is part of the music now */ },
     fire: [255, 120, 40], acid: [160, 220, 60], web: [225, 225, 235], holy: [255, 236, 150], time: [90, 230, 220], vortex: [150, 80, 220], meteor: [255, 90, 40],
     blizzard: [190, 225, 255], gas: [150, 185, 60], grave: [70, 70, 84], vent: [255, 110, 30], rift: [130, 50, 200],
   };
-  const PROJ_COL = {
+  const PROJ_COL = { quill: '#efe4c8',
     arrow: '#e8dcb0', bolt: '#d8d8d8', stone: '#b8b0a0', orb: '#fff2b0', fire: '#ff8a30', fireball: '#ff7a20', ice: '#9fe0ff', arcane: '#c79bff', spark: '#9fc4ff', shadow: '#8a5ad0', thorn: '#9fd060',
     bomb: '#3a3a3a', ballista: '#e0d0a0', javelin: '#d0c090', shot: '#ffe9a0', rune: '#6fe0d8', note: '#ff9fd8', holy: '#fff6c0', boulder: '#8a8272', shell: '#444', web: '#e8e8f0', acid: '#b8e040', hex: '#b060e0',
   };
@@ -27258,6 +27361,7 @@ drum() { /* the drum is part of the music now */ },
       G.Vfx.hazards(ctx, sim, this, dt);
       this.drawParts(ctx, dt, false);
       this.drawBars(ctx, L, sim);
+      this.drawSwap(ctx, g);
       if (z < 0.999 && !wide) {                          // beyond the field's edges the land is lost in fog: it thickens outwards and nothing ends in a hard line
         const m = -vl + 20, y0 = camY - 20, hh = vh + 40, IN = 46;
         const fs = Math.min(1, (1 - z) / 0.06); ctx.globalAlpha = fs * fs * (3 - 2 * fs);      // the fog gathers and thins with the zoom, so it never pops in or out
@@ -27453,7 +27557,7 @@ drum() { /* the drum is part of the music now */ },
         }
         const s = Math.sqrt(p.vx * p.vx + p.vy * p.vy) || 1, nx = p.vx / s, ny = p.vy / s;
         switch (p.kind) {
-          case 'arrow': case 'bolt': case 'javelin': case 'ballista': case 'thorn': {
+          case 'arrow': case 'bolt': case 'javelin': case 'ballista': case 'thorn': case 'quill': {
             const len = p.kind === 'ballista' ? 26 : p.kind === 'javelin' ? 16 : 11;
             ctx.strokeStyle = c; ctx.lineWidth = p.kind === 'ballista' ? 3 : 1.8;
             ctx.beginPath(); ctx.moveTo(p.x - nx * len, p.y - ny * len - 6); ctx.lineTo(p.x, p.y - 6); ctx.stroke();
@@ -27775,26 +27879,49 @@ drum() { /* the drum is part of the music now */ },
     }
 
     // ------------------------------------------------------------------ formation editor overlay
+    // empty posts as rings, the posts somebody holds filled in pale blue (wherever that soldier is just now), the picked
+    // soldier's own in gold, and in bright gold the one a dragged soldier would land on (user, 2026-12-21)
     drawSlots(ctx, g) {
       const sim = g.sim, sp = CFG.SLOT * sim.spread, spx = CFG.SLOT_X * sim.spread, ui = this.ui;
       const held = ui.sel, wide = ui.buyWide || (!!held && held.def.wide), hc = ui.hover ? (wide ? Math.min(ui.hover.c, CFG.COLS - 2) : ui.hover.c) : -9;
-      // all the posts of one kind in one stroke: three strokes for the grid, not one for each post
-      for (let pass = 0; pass < 3; pass++) {
+      const taken = {}, own = {};
+      if (g.run) for (const u of g.run.roster) if (u.slot && !u.dead) for (let k = 0; k <= (u.def.wide ? 1 : 0); k++) (u === held ? own : taken)[u.slot.r * 16 + u.slot.c + k] = 1;
+      // all the posts of one kind in one stroke: a stroke for each kind, not one for each post
+      for (let pass = 0; pass < 5; pass++) {
         ctx.beginPath();
         for (let r = CFG.ROW_MIN; r <= CFG.ROW_MAX; r++) for (let c = 0; c < CFG.COLS; c++) {
           const hov = !!ui.hover && ui.hover.r === r && (c === hc || (wide && c === hc + 1));
-          if ((hov ? 2 : r >= 0 && r < 2 ? 1 : 0) !== pass) continue;
+          const id = r * 16 + c;
+          if ((hov ? 4 : own[id] ? 3 : taken[id] ? 2 : r < 2 ? 1 : 0) !== pass) continue;
           const x = sim.anchor.x + (c - (CFG.COLS - 1) / 2) * spx, y = sim.anchor.y + (r - CFG.ROW_MID) * sp;
           ctx.moveTo(x + 24, y); ctx.arc(x, y, 24, 0, TAU);     // the posts grew apart with the soldiers (x4/3), and so did their rings
         }
-        ctx.strokeStyle = pass === 2 ? 'rgba(255,228,90,0.95)' : pass === 1 ? 'rgba(255,255,255,0.42)' : 'rgba(255,255,255,0.24)';
-        ctx.lineWidth = pass === 2 ? 2.5 : 1.2; ctx.stroke();
-        if (pass === 2) { ctx.fillStyle = 'rgba(255,228,90,0.18)'; ctx.fill(); }
+        if (pass > 1) { ctx.fillStyle = pass === 4 ? 'rgba(255,228,90,0.24)' : pass === 3 ? 'rgba(255,228,90,0.14)' : 'rgba(120,196,255,0.3)'; ctx.fill(); }
+        ctx.strokeStyle = ['rgba(255,255,255,0.5)', 'rgba(255,255,255,0.68)', 'rgba(170,220,255,0.95)', 'rgba(255,228,90,0.75)', 'rgba(255,228,90,0.95)'][pass];
+        ctx.lineWidth = pass === 4 ? 2.5 : pass > 1 ? 2 : 1.5; ctx.stroke();
       }
       if (ui.drag) { const u = ui.drag; ctx.globalAlpha = 0.6; ctx.fillStyle = u.def.color; ctx.strokeStyle = '#ffe45a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ui.dx, ui.dy, u.r, 0, TAU); ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1; }
-      ctx.font = '700 11px ' + SERIF; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(244,230,196,0.75)';
-      ctx.fillText('FRONT', sim.anchor.x - (CFG.COLS / 2 + 0.2) * spx, sim.anchor.y + (CFG.ROW_MIN - CFG.ROW_MID) * sp + 4);
-      ctx.fillText('REAR', sim.anchor.x - (CFG.COLS / 2 + 0.2) * spx, sim.anchor.y + (CFG.ROW_MAX - CFG.ROW_MID) * sp + 4);
+    }
+    // over a post somebody holds: whoever would give it up is ringed where they stand, and the post wears two arrows
+    drawSwap(ctx, g) {
+      const ui = this.ui, sim = g.sim, h = ui.hover;
+      if (!ui.form || !h || !g.run || !g.slotTaken) return;
+      const held = ui.buyWide ? null : ui.drag, wide = ui.buyWide || (!!held && held.def.wide), c = wide ? Math.min(h.c, CFG.COLS - 2) : h.c, who = [];
+      for (let k = 0; k <= (wide ? 1 : 0); k++) { const o = g.slotTaken(c + k, h.r, held); if (o && who.indexOf(o) < 0) who.push(o); }
+      if (!who.length) return;
+      const p = 0.5 + 0.5 * Math.sin(this.time * 7);
+      for (const o of who) {
+        ctx.beginPath(); ctx.arc(o.x, o.y, o.r + 7 + p * 2, 0, TAU);
+        ctx.fillStyle = 'rgba(120,196,255,' + (0.05 + p * 0.06).toFixed(3) + ')'; ctx.fill();
+        ctx.strokeStyle = 'rgba(10,20,34,0.7)'; ctx.lineWidth = 5.5; ctx.stroke(); ctx.strokeStyle = '#8fd0ff'; ctx.lineWidth = 3; ctx.stroke();
+      }
+      const x = sim.anchor.x + (c + (wide ? 0.5 : 0) - (CFG.COLS - 1) / 2) * CFG.SLOT_X * sim.spread + 30, y = sim.anchor.y + (h.r - CFG.ROW_MID) * CFG.SLOT * sim.spread - 32;
+      ctx.save(); ctx.translate(x, y);
+      ctx.beginPath(); ctx.arc(0, 0, 16, 0, TAU); ctx.fillStyle = 'rgba(16,20,28,0.94)'; ctx.fill(); ctx.strokeStyle = '#8fd0ff'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = '#f4f9ff'; ctx.lineWidth = 2.6; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath();
+      ctx.moveTo(-8, -4); ctx.lineTo(8, -4); ctx.moveTo(3.6, -8.4); ctx.lineTo(8, -4); ctx.lineTo(3.6, 0.4);
+      ctx.moveTo(8, 4.6); ctx.lineTo(-8, 4.6); ctx.moveTo(-3.6, 0.6); ctx.lineTo(-8, 4.6); ctx.lineTo(-3.6, 8.8);
+      ctx.stroke(); ctx.restore();
     }
     // ------------------------------------------------------------------ screen-space layers
     drawAmbience(ctx, dt, biome, leg) {

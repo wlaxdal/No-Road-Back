@@ -695,6 +695,12 @@
       ctx.beginPath(); ctx.rect(-6.6, -4, 4.6, 8); FS(ctx, P.leather); line(ctx, -6.6, 0, -2, 0, P.leatherD, 1); ell(ctx, -4.3, -5.4, 1.6, 1.6, P.trim);
     } else if (k.back === 'pouch') { ell(ctx, -3, 5, 2.2, 2, P.leather); }
     else if (k.back === 'rocksack') rocksack(ctx, S, k);
+    if (k.birds) for (const q of [[-4.6, 5.6, 0.5], [-2.4, 7.2, 0.15]]) {      // the Fowler's bag for the day, hung by the feet from his belt
+      const g = S.T('#2f7a4e'), b = S.T('#a08058');
+      ctx.save(); ctx.translate(q[0], q[1]); ctx.rotate(2.2 + q[2]);
+      ell(ctx, 0, 0, 2.5, 1.35, b); ell(ctx, 3.1, 0.1, 1.05, 0.9, g); seg(ctx, 2.1, -0.6, 2.1, 0.7, S.T('#f0ead8'), 0.5, 0.95); seg(ctx, 4.1, 0.1, 5, 0.1, S.T('#e0a838'), 0.6, 0.95); seg(ctx, -1.4, 0, 0.9, 0, tones(b).lo, 0.5, 0.8);
+      ctx.restore();
+    }
   }
   // the Rock Lobber's sack of stones, slung on his back by a strap over the left shoulder
   function rocksack(ctx, S, k) {

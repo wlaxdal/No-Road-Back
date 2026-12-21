@@ -6,7 +6,7 @@
   const G = root.G, TAU = Math.PI * 2;
   const rnd = Math.random;
 
-  const PROJ_COL = {
+  const PROJ_COL = { quill: '#efe4c8',
     arrow: '#e8dcb0', bolt: '#d8d8d8', stone: '#b8b0a0', orb: '#fff2b0', fire: '#ff8a30', fireball: '#ff7a20', ice: '#9fe0ff', arcane: '#c79bff', spark: '#9fc4ff', shadow: '#8a5ad0', thorn: '#9fd060',
     bomb: '#3a3a3a', firepot: '#ff8a30', rocket: '#c8503a', dart: '#f0d040', spine: '#e8e0c8', mire: '#8a9a3a', ballista: '#e0d0a0', javelin: '#d0c090', shot: '#ffe9a0', rune: '#6fe0d8', note: '#ff9fd8', holy: '#fff6c0', boulder: '#8a8272', shell: '#444', web: '#e8e8f0', acid: '#b8e040', hex: '#b060e0',
   };
@@ -455,7 +455,7 @@
         if (lots || e.k === 'peck') return true;
         const k = e.k;
         if (k === 'shot' || k === 'shell' || k === 'bomb') { add({ k: 'flash', x: e.x, y: e.y - 6, r: k === 'shot' ? 7 : 12, life: 0.1, c: '#fff0a0', grow: 0.4 }); for (let i = 0; i < (k === 'shot' ? 1 : 3); i++) add({ k: 'smoke', x: e.x, y: e.y - 6, vx: (rnd() - 0.5) * 30, vy: -18 - rnd() * 14, life: 0.6 + rnd() * 0.3, r: k === 'shot' ? 4 : 7, c: '200,196,188', a: 0.45 }); }
-        else if (k !== 'arrow' && k !== 'bolt' && k !== 'javelin' && k !== 'ballista' && k !== 'stone' && k !== 'thorn' && k !== 'boulder' && k !== 'firepot') add({ k: 'flash', x: e.x, y: e.y - 6, r: 8, life: 0.14, c: PROJ_COL[k] || '#ffffff', grow: 0.6 });
+        else if (k !== 'arrow' && k !== 'bolt' && k !== 'javelin' && k !== 'ballista' && k !== 'stone' && k !== 'thorn' && k !== 'boulder' && k !== 'firepot' && k !== 'quill') add({ k: 'flash', x: e.x, y: e.y - 6, r: 8, life: 0.14, c: PROJ_COL[k] || '#ffffff', grow: 0.6 });
         return true;
       }
       case 'item': item(R, e); return false;          // its name (and the flash across the field) still come from the renderer
@@ -863,6 +863,13 @@
           ctx.fillStyle = k === 'spine' ? '#e8e0c8' : '#3a3428'; ctx.strokeStyle = 'rgba(20,18,16,0.7)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(3, 0); ctx.lineTo(-len, -(k === 'spine' ? 2.2 : 0.9)); ctx.lineTo(-len, k === 'spine' ? 2.2 : 0.9); ctx.closePath(); ctx.fill(); ctx.stroke();
           if (k === 'dart') { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-len + 2, 0); ctx.lineTo(-len - 3, -2.6); ctx.lineTo(-len - 1.5, 0); ctx.lineTo(-len - 3, 2.6); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#2a6ad8'; ctx.fillRect(-len - 1, -0.7, 2, 1.4); spr(ctx, 3, 0, 3, '#a8f040', 0.9, 1); }
           else { ctx.fillStyle = '#b8a888'; ctx.fillRect(-len + 2, -0.5, len - 4, 1); }
+          ctx.restore(); break;
+        }
+        case 'quill': {      // a Porcupine's: a long thin spine, banded dark and pale
+          ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+          ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(-13, 0); ctx.stroke();
+          ctx.fillStyle = c; ctx.strokeStyle = 'rgba(20,16,14,0.8)'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(3, 0); ctx.lineTo(-6, -1.15); ctx.lineTo(-13, 0); ctx.lineTo(-6, 1.15); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#2c2420'; ctx.fillRect(-11, -0.6, 2.4, 1.2); ctx.fillRect(-6.6, -1, 2.6, 2); ctx.fillRect(-1.6, -0.6, 2, 1.2);
           ctx.restore(); break;
         }
         case 'rocket': {      // a paper-wrapped rocket: red body, pointed cap, a hissing tail of fire and smoke

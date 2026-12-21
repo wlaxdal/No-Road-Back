@@ -13,7 +13,7 @@
     fire: [255, 120, 40], acid: [160, 220, 60], web: [225, 225, 235], holy: [255, 236, 150], time: [90, 230, 220], vortex: [150, 80, 220], meteor: [255, 90, 40],
     blizzard: [190, 225, 255], gas: [150, 185, 60], grave: [70, 70, 84], vent: [255, 110, 30], rift: [130, 50, 200],
   };
-  const PROJ_COL = {
+  const PROJ_COL = { quill: '#efe4c8',
     arrow: '#e8dcb0', bolt: '#d8d8d8', stone: '#b8b0a0', orb: '#fff2b0', fire: '#ff8a30', fireball: '#ff7a20', ice: '#9fe0ff', arcane: '#c79bff', spark: '#9fc4ff', shadow: '#8a5ad0', thorn: '#9fd060',
     bomb: '#3a3a3a', ballista: '#e0d0a0', javelin: '#d0c090', shot: '#ffe9a0', rune: '#6fe0d8', note: '#ff9fd8', holy: '#fff6c0', boulder: '#8a8272', shell: '#444', web: '#e8e8f0', acid: '#b8e040', hex: '#b060e0',
   };
@@ -296,6 +296,7 @@
       G.Vfx.hazards(ctx, sim, this, dt);
       this.drawParts(ctx, dt, false);
       this.drawBars(ctx, L, sim);
+      this.drawSwap(ctx, g);
       if (z < 0.999 && !wide) {                          // beyond the field's edges the land is lost in fog: it thickens outwards and nothing ends in a hard line
         const m = -vl + 20, y0 = camY - 20, hh = vh + 40, IN = 46;
         const fs = Math.min(1, (1 - z) / 0.06); ctx.globalAlpha = fs * fs * (3 - 2 * fs);      // the fog gathers and thins with the zoom, so it never pops in or out
@@ -491,7 +492,7 @@
         }
         const s = Math.sqrt(p.vx * p.vx + p.vy * p.vy) || 1, nx = p.vx / s, ny = p.vy / s;
         switch (p.kind) {
-          case 'arrow': case 'bolt': case 'javelin': case 'ballista': case 'thorn': {
+          case 'arrow': case 'bolt': case 'javelin': case 'ballista': case 'thorn': case 'quill': {
             const len = p.kind === 'ballista' ? 26 : p.kind === 'javelin' ? 16 : 11;
             ctx.strokeStyle = c; ctx.lineWidth = p.kind === 'ballista' ? 3 : 1.8;
             ctx.beginPath(); ctx.moveTo(p.x - nx * len, p.y - ny * len - 6); ctx.lineTo(p.x, p.y - 6); ctx.stroke();
@@ -813,26 +814,49 @@
     }
 
     // ------------------------------------------------------------------ formation editor overlay
+    // empty posts as rings, the posts somebody holds filled in pale blue (wherever that soldier is just now), the picked
+    // soldier's own in gold, and in bright gold the one a dragged soldier would land on (user, 2026-12-21)
     drawSlots(ctx, g) {
       const sim = g.sim, sp = CFG.SLOT * sim.spread, spx = CFG.SLOT_X * sim.spread, ui = this.ui;
       const held = ui.sel, wide = ui.buyWide || (!!held && held.def.wide), hc = ui.hover ? (wide ? Math.min(ui.hover.c, CFG.COLS - 2) : ui.hover.c) : -9;
-      // all the posts of one kind in one stroke: three strokes for the grid, not one for each post
-      for (let pass = 0; pass < 3; pass++) {
+      const taken = {}, own = {};
+      if (g.run) for (const u of g.run.roster) if (u.slot && !u.dead) for (let k = 0; k <= (u.def.wide ? 1 : 0); k++) (u === held ? own : taken)[u.slot.r * 16 + u.slot.c + k] = 1;
+      // all the posts of one kind in one stroke: a stroke for each kind, not one for each post
+      for (let pass = 0; pass < 5; pass++) {
         ctx.beginPath();
         for (let r = CFG.ROW_MIN; r <= CFG.ROW_MAX; r++) for (let c = 0; c < CFG.COLS; c++) {
           const hov = !!ui.hover && ui.hover.r === r && (c === hc || (wide && c === hc + 1));
-          if ((hov ? 2 : r >= 0 && r < 2 ? 1 : 0) !== pass) continue;
+          const id = r * 16 + c;
+          if ((hov ? 4 : own[id] ? 3 : taken[id] ? 2 : r < 2 ? 1 : 0) !== pass) continue;
           const x = sim.anchor.x + (c - (CFG.COLS - 1) / 2) * spx, y = sim.anchor.y + (r - CFG.ROW_MID) * sp;
           ctx.moveTo(x + 24, y); ctx.arc(x, y, 24, 0, TAU);     // the posts grew apart with the soldiers (x4/3), and so did their rings
         }
-        ctx.strokeStyle = pass === 2 ? 'rgba(255,228,90,0.95)' : pass === 1 ? 'rgba(255,255,255,0.42)' : 'rgba(255,255,255,0.24)';
-        ctx.lineWidth = pass === 2 ? 2.5 : 1.2; ctx.stroke();
-        if (pass === 2) { ctx.fillStyle = 'rgba(255,228,90,0.18)'; ctx.fill(); }
+        if (pass > 1) { ctx.fillStyle = pass === 4 ? 'rgba(255,228,90,0.24)' : pass === 3 ? 'rgba(255,228,90,0.14)' : 'rgba(120,196,255,0.3)'; ctx.fill(); }
+        ctx.strokeStyle = ['rgba(255,255,255,0.5)', 'rgba(255,255,255,0.68)', 'rgba(170,220,255,0.95)', 'rgba(255,228,90,0.75)', 'rgba(255,228,90,0.95)'][pass];
+        ctx.lineWidth = pass === 4 ? 2.5 : pass > 1 ? 2 : 1.5; ctx.stroke();
       }
       if (ui.drag) { const u = ui.drag; ctx.globalAlpha = 0.6; ctx.fillStyle = u.def.color; ctx.strokeStyle = '#ffe45a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ui.dx, ui.dy, u.r, 0, TAU); ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1; }
-      ctx.font = '700 11px ' + SERIF; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(244,230,196,0.75)';
-      ctx.fillText('FRONT', sim.anchor.x - (CFG.COLS / 2 + 0.2) * spx, sim.anchor.y + (CFG.ROW_MIN - CFG.ROW_MID) * sp + 4);
-      ctx.fillText('REAR', sim.anchor.x - (CFG.COLS / 2 + 0.2) * spx, sim.anchor.y + (CFG.ROW_MAX - CFG.ROW_MID) * sp + 4);
+    }
+    // over a post somebody holds: whoever would give it up is ringed where they stand, and the post wears two arrows
+    drawSwap(ctx, g) {
+      const ui = this.ui, sim = g.sim, h = ui.hover;
+      if (!ui.form || !h || !g.run || !g.slotTaken) return;
+      const held = ui.buyWide ? null : ui.drag, wide = ui.buyWide || (!!held && held.def.wide), c = wide ? Math.min(h.c, CFG.COLS - 2) : h.c, who = [];
+      for (let k = 0; k <= (wide ? 1 : 0); k++) { const o = g.slotTaken(c + k, h.r, held); if (o && who.indexOf(o) < 0) who.push(o); }
+      if (!who.length) return;
+      const p = 0.5 + 0.5 * Math.sin(this.time * 7);
+      for (const o of who) {
+        ctx.beginPath(); ctx.arc(o.x, o.y, o.r + 7 + p * 2, 0, TAU);
+        ctx.fillStyle = 'rgba(120,196,255,' + (0.05 + p * 0.06).toFixed(3) + ')'; ctx.fill();
+        ctx.strokeStyle = 'rgba(10,20,34,0.7)'; ctx.lineWidth = 5.5; ctx.stroke(); ctx.strokeStyle = '#8fd0ff'; ctx.lineWidth = 3; ctx.stroke();
+      }
+      const x = sim.anchor.x + (c + (wide ? 0.5 : 0) - (CFG.COLS - 1) / 2) * CFG.SLOT_X * sim.spread + 30, y = sim.anchor.y + (h.r - CFG.ROW_MID) * CFG.SLOT * sim.spread - 32;
+      ctx.save(); ctx.translate(x, y);
+      ctx.beginPath(); ctx.arc(0, 0, 16, 0, TAU); ctx.fillStyle = 'rgba(16,20,28,0.94)'; ctx.fill(); ctx.strokeStyle = '#8fd0ff'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = '#f4f9ff'; ctx.lineWidth = 2.6; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath();
+      ctx.moveTo(-8, -4); ctx.lineTo(8, -4); ctx.moveTo(3.6, -8.4); ctx.lineTo(8, -4); ctx.lineTo(3.6, 0.4);
+      ctx.moveTo(8, 4.6); ctx.lineTo(-8, 4.6); ctx.moveTo(-3.6, 0.6); ctx.lineTo(-8, 4.6); ctx.lineTo(-3.6, 8.8);
+      ctx.stroke(); ctx.restore();
     }
     // ------------------------------------------------------------------ screen-space layers
     drawAmbience(ctx, dt, biome, leg) {

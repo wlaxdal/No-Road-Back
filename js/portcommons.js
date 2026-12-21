@@ -10,6 +10,30 @@
   const rgr = lib.rgr, ivory = lib.ivory, sheen = lib.sheen, within = lib.within, fur = lib.fur;
   function eye(x, y, r, col, s) { circ(x, y, r, rgr(x, y, r, col, 0.3, 0.6), INK, 0.9); circ(x, y, r * 0.5, '#14121a', null); circ(x - r * 0.3 * s, y - r * 0.3, Math.max(0.5, r * 0.24), '#ffffff', null); }
 
+  // ---------------- the Porcupine: a small blunt face in a great fan of banded quills ----------------
+  BEAST.porcupine = function (k, P) {
+    const c = lib.ctx(), col = P.cloth, d = dk(col, 0.4), q0 = k.quill, pale = P.trim, R = function (n) { const h = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return h - Math.floor(h); };
+    oval(32, 69, 28, 19, rgr(30, 62, 29, dk(col, 0.15), 0.22, 0.4), INK, 1.8); fur(32, 60, 23, 8, col, 40, P.h, 1.57, 3.6);
+    for (let row = 0; row < 3; row++) {
+      const n = [12, 11, 8][row], r1 = [35, 28, 21][row], r0 = 11;
+      for (let i = 0; i < n; i++) {
+        const a = Math.PI * (1.0 + 1.0 * (i + 0.5) / n) + (R(i * 2.3 + row * 9) - 0.5) * 0.1, l = r1 - R(i * 3.1 + row) * 5, cx = Math.cos(a), sy = Math.sin(a), at = function (q, w) { const r = r0 + (l - r0) * q; return [32 + cx * r - sy * w, 38 + sy * r + cx * w]; };
+        poly(at(0, 1.7).concat(at(0.6, 1.9), at(1, 0), at(0.6, -1.9), at(0, -1.7)), pale, INK, 1);
+        for (const b of [[0.02, 0.2], [0.46, 0.66]]) poly(at(b[0], 1.4).concat(at(b[1], 1.45), at(b[1], -1.45), at(b[0], -1.4)), q0, null);
+      }
+    }
+    both(function () { circ(20.6, 33, 4, grad(17, 29, 24, 37, lt(col, 0.12), dk(col, 0.3)), INK, 1.5); circ(20.9, 33.6, 2, dk(col, 0.5), null); });
+    const head = function () { c.moveTo(19, 40); c.quadraticCurveTo(19, 27, 32, 27); c.quadraticCurveTo(45, 27, 45, 40); c.quadraticCurveTo(45, 50, 40, 55); c.quadraticCurveTo(32, 60, 24, 55); c.quadraticCurveTo(19, 50, 19, 40); };
+    path(head, rgr(30, 38, 20, col, 0.26, 0.3), INK, 1.8);
+    within(head, function () { fur(32, 38, 12, 9, col, 40, P.h + 1, 1.57, 2.8); });
+    for (const q of [[25.6, 30.4, 21.6, 21.4], [28.8, 29, 27, 18.6], [32, 28.6, 32.2, 17.4], [35.2, 29, 37.2, 19], [38.4, 30.4, 42.4, 21.8]]) { poly([q[0] - 1.2, q[1], q[2], q[3], q[0] + 1.2, q[1]], pale, INK, 0.9); line([q[0], q[1] - 1.4, (q[0] + q[2]) / 2, (q[1] + q[3]) / 2], q0, 1.3); }      // the crest
+    both(function (s) { eye(26, 39.4, 2.5, '#5a3a20', s); path(function () { c.moveTo(22.4, 36.6); c.quadraticCurveTo(25.6, 34.8, 29, 37); }, null, d, 1.2); });
+    oval(32, 49, 8, 6, rgr(30.6, 47, 8.6, lt(col, 0.34), 0.28, 0.24), INK, 1.4);
+    oval(32, 46, 3.6, 2.6, rgr(31, 45, 3.6, k.nose, 0.36, 0.2), INK, 1.1); sheen(30.8, 45, 1.2, 0.6, 0.5);
+    path(function () { c.moveTo(32, 48.6); c.lineTo(32, 51); c.moveTo(28.6, 51.4); c.quadraticCurveTo(30.4, 52.8, 32, 51); c.quadraticCurveTo(33.6, 52.8, 35.4, 51.4); }, null, INK, 1);
+    both(function () { path(function () { c.moveTo(25.6, 49); c.quadraticCurveTo(18, 47.4, 12.6, 49.6); c.moveTo(25.6, 51); c.quadraticCurveTo(19, 51.6, 14.4, 55); }, null, 'rgba(245,235,210,0.75)', 0.7); });
+  };
+
   // ---------------- the Mountain Goat: a long pale face under great curved horns, and a beard ----------------
   BEAST.goat = function (k, P) {
     const c = lib.ctx(), col = P.cloth, d = dk(col, 0.4), horn = k.horn || '#8a7456';

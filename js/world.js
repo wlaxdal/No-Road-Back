@@ -142,25 +142,36 @@
 
     // ---------------------------------------------------------------- run setup
     // Three random starting companies of the same worth: three or four common soldiers, and whatever gold was not
-    // spent on them. Always at least one who can hold a line.
+    // spent on them. Always at least one who can hold a line, and a marksman in at least one of the three. A kind already
+    // offered is less likely to be drawn again, so that all of them come up about as often (user, 2026-12-21).
     static rollCompanies(seed) {
+      const SEEN = 0.15;      // how much less likely, each time it has been offered
       const rng = new U.RNG(((seed >>> 0) ^ 0x51ed270b) >>> 0);
       const pool = G.STARTERS;
       const front = pool.filter(id => G.UNITS[id].role === 'tank' || G.UNITS[id].role === 'melee');
-      const out = [];
+      const far = pool.filter(id => G.UNITS[id].range > 60);
+      const out = [], lead = front.slice(), used = {};
+      const draw = (ids, cnt) => rng.weighted(ids, id => (front.indexOf(id) >= 0 ? 0.55 : 1) * Math.pow(SEEN, (used[id] || 0) + (cnt[id] || 0)));      // (one of them leads each company already)
+      while (lead.length > 3) lead.splice(Math.floor(rng.next() * lead.length), 1);      // three different kinds to lead them
+      for (const id of lead) used[id] = 1;
       for (let k = 0; k < 3; k++) {
         let units, spent, guard = 0;
+        const first = lead.splice(Math.floor(rng.next() * lead.length), 1)[0];
+        used[first]--;      // (it was held back for this one)
+        const needFar = k === 2 && !out.some(o => o.units.some(id => far.indexOf(id) >= 0));
         do {
           units = []; spent = 0;
           const budget = rng.range(100, BAL.START_VALUE - 25), cnt = {};
           const add = id => { units.push(id); spent += G.UNITS[id].cost; cnt[id] = (cnt[id] || 0) + 1; };
-          add(rng.pick(front));
+          add(first);
+          if (needFar) add(draw(far, cnt));
           for (let i = 0; i < 40 && units.length < 4; i++) {
             const ok = pool.filter(id => G.UNITS[id].cost <= budget - spent && (cnt[id] || 0) < 2);
             if (!ok.length) break;
-            add(rng.pick(ok));
+            add(draw(ok, cnt));
           }
         } while ((units.length < 3 || out.some(o => o.units.slice().sort().join() === units.slice().sort().join())) && guard++ < 60);
+        for (const id of units) used[id] = (used[id] || 0) + 1;
         units.sort((a, b) => G.UNITS[b].cost - G.UNITS[a].cost);
         out.push({ id: 'c' + k, name: 'Company ' + (k + 1), units, gold: BAL.START_VALUE - spent, value: BAL.START_VALUE, relic: null, kit: { sip: 1, bandage: 1 } });      // every company sets out with one draught and one roll of bandages
       }

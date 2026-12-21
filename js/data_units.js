@@ -50,13 +50,17 @@
   def('outrider', { tier: 1, name: 'Outrider', cost: 46, role: 'cav', hp: 100, dmg: 11, cd: 1.15, speed: 104, armor: 8, r: 12, mass: 2, shape: 'lance', color: '#b89a6a', tags: ['cav'], abil: { id: 'charge', cd: 10, speed: 400, dist: 280, mul: 2.0, knock: 160, min: 90, max: 360 },
     desc: 'A light horseman on a borrowed nag. Fast, and not much else.', adesc: 'Charge: rides through the enemy line, striking everything in the way.' });
 
-  // ---------------- the commons of 2026-12-21: three beasts for the starting companies (G.STARTERS), nine soldiers for hire ----------------
+  // ---------------- the commons of 2026-12-21: five for the starting companies (G.STARTERS), nine soldiers for hire ----------------
   def('goat', { tier: 1, name: 'Mountain Goat', cost: 32, role: 'tank', hp: 104, dmg: 7, cd: 1.1, speed: 64, armor: 10, r: 11, mass: 1.6, shape: 'beast', color: '#d8d0c0', nth: { n: 4, stun: 0.5, knock: 110, name: 'Headbutt' }, tags: ['beast'],
     desc: 'It was not trained to charge at people. It was only pointed at them.', adesc: 'Headbutt: every 4th hit knocks back and stuns for 0.5s.' });
   def('crow', { tier: 1, name: 'Messenger Crow', cost: 28, role: 'ranged', hp: 40, dmg: 6, cd: 1.1, range: 180, speed: 84, armor: 0, r: 8.5, mass: 0.5, flying: true, shape: 'wing', color: '#2a2c38', swoop: true, proj: { kind: 'peck', speed: 900 }, onHit: { weak: [0.85, 2] }, tags: ['beast'],
     desc: 'It has carried a great deal of bad news, and enjoyed all of it.', adesc: 'Flying. Peck Eyes: swoops from range; its target deals 15% less damage for 2s.' });
   def('ostrich', { tier: 1, name: 'Ostrich', cost: 30, role: 'cav', hp: 84, dmg: 10, cd: 0.95, speed: 128, armor: 0, r: 11, mass: 1.3, shape: 'beast', color: '#3a3438', tags: ['beast', 'cav'], abil: { id: 'charge', cd: 5, speed: 460, dist: 280, mul: 1.1, knock: 70, min: 80, max: 360, name: 'Sprint' },
     desc: 'It runs from everything. The trick is to stand on the other side of the enemy.', adesc: 'Sprint: a quick charge through the enemy line for 110% attack damage, ready again every 5s.' });
+  def('fowler', { tier: 1, name: 'Fowler', cost: 30, role: 'ranged', hp: 44, dmg: 7.5, cd: 1.25, range: 215, speed: 62, armor: 0, r: 9.5, mass: 0.9, shape: 'bow', color: '#9a5a34', proj: { kind: 'arrow', speed: 580 }, cull: [0.35, 1.4],
+    desc: 'He has never missed supper. Supper has never been so lucky.', adesc: 'Finisher: +40% damage to enemies below 35% health.' });
+  def('porcupine', { tier: 1, name: 'Porcupine', cost: 32, role: 'ranged', hp: 74, dmg: 7.5, cd: 1.25, range: 150, speed: 56, armor: 4, r: 10, mass: 1.1, shape: 'beast', color: '#4a4038', proj: { kind: 'quill', speed: 520 }, thorns: 0.15, tags: ['beast'],
+    desc: 'Everyone gives it plenty of room. It uses all of it.', adesc: 'Shoots its quills at short range. Melee attackers take 15% of their damage back.' });
   def('pikeman', { tier: 1, name: 'Pikeman', cost: 40, role: 'melee', hp: 80, dmg: 13, cd: 1.4, reach: 44, speed: 54, armor: 10, r: 10, mass: 1.1, shape: 'spear', color: '#7a8a9a',
     desc: 'Twelve feet of ash, and a man at the safe end.', adesc: 'Long Pike: strikes from the second rank.' });
   def('woodcutter', { tier: 1, name: 'Woodcutter', cost: 38, role: 'melee', hp: 94, dmg: 11.5, cd: 1.2, speed: 60, armor: 3, r: 10.5, mass: 1.2, shape: 'axe', color: '#a8483a', nth: { n: 3, mul: 2, name: 'Fell' },
@@ -706,8 +710,8 @@
   }
 
   // who may march in a starting company (user, 2026-12-19; the Ratcatcher and War Badger added 2026-12-20, the Mountain Goat, Messenger Crow and
-  // Ostrich 2026-12-21), and nowhere else: none of them is ever for hire (user, 2026-12-21)
-  G.STARTERS = ['militia', 'spearman', 'slinger', 'hound', 'torchbearer', 'ratcatcher', 'warbadger', 'goat', 'crow', 'ostrich'];
+  // Ostrich, Fowler and Porcupine 2026-12-21), and nowhere else: none of them is ever for hire (user, 2026-12-21)
+  G.STARTERS = ['militia', 'spearman', 'slinger', 'hound', 'torchbearer', 'ratcatcher', 'warbadger', 'goat', 'crow', 'ostrich', 'fowler', 'porcupine'];
   G.RECRUITABLE = Object.keys(T).filter(id => T[id].tier > 0 && !T[id].called && G.STARTERS.indexOf(id) < 0);
 
   G.NAMES = ['Aldric', 'Bryn', 'Cedric', 'Dara', 'Edda', 'Finn', 'Gwen', 'Hale', 'Isolde', 'Jory', 'Kara', 'Lorn', 'Mira', 'Ned', 'Osric', 'Perrin', 'Quill', 'Rhea', 'Soren', 'Tamsin',

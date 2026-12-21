@@ -214,7 +214,52 @@
     if (!down && (wind > 0.4 || run)) { const q = (t * 1.6 + id * 0.3) % 1; for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(16.5 + q * 3.4, s * (1.4 + q * 2), 0.7 + q * 1.3, 0, TAU); shade(ctx, T('#ffffff'), 0.4 * (1 - q)); } }      // its breath
   };
 
+  // ================= the Porcupine =================
+  // long quills in rows from the rump forward, banded dark and pale: [where the row stands, how many, how long]. They lie
+  // back over it on the road, stand up and spread as it makes ready, and clap down as it lets some fly
+  const PQ = [[-5, 5, 9.4], [-2.8, 6, 9.4], [-0.4, 5, 8.2], [2, 4, 6]], PB = [];
+  function spines(ctx, flare, t, id, by, dark, pale, still) {
+    for (let r = 0; r < PQ.length; r++) {
+      const q = PQ[r], n = q[1]; let m = 0;
+      for (let j = 0; j < n; j++) {
+        const u = j - (n - 1) / 2, a = u * (0.34 + flare * 0.24) + (rnd(r * 5 + j * 3) - 0.5) * 0.16 + (still ? 0 : Math.sin(t * 2.7 + j * 1.7 + r + id) * 0.035);
+        PB[m++] = q[0] + rnd(r * 3 + j * 5) * 0.8; PB[m++] = by + u * 1.45; PB[m++] = -Math.cos(a); PB[m++] = Math.sin(a); PB[m++] = (q[2] - Math.abs(u) * 0.35 + rnd(r * 7 + j) * 1.6) * (1 - flare * 0.12);
+      }
+      ctx.beginPath();
+      for (let i = 0; i < m; i += 5) { const x = PB[i], y = PB[i + 1], dx = PB[i + 2], dy = PB[i + 3], l = PB[i + 4], w = 0.85; ctx.moveTo(x - dy * w, y + dx * w); ctx.lineTo(x + dx * l * 0.55 - dy * w, y + dy * l * 0.55 + dx * w); ctx.lineTo(x + dx * l, y + dy * l); ctx.lineTo(x + dx * l * 0.55 + dy * w, y + dy * l * 0.55 - dx * w); ctx.lineTo(x + dy * w, y - dx * w); }
+      FS(ctx, pale);
+      ctx.beginPath();
+      for (let i = 0; i < m; i += 5) { const x = PB[i], y = PB[i + 1], dx = PB[i + 2], dy = PB[i + 3], l = PB[i + 4]; ctx.moveTo(x + dx * l * 0.04, y + dy * l * 0.04); ctx.lineTo(x + dx * l * 0.2, y + dy * l * 0.2); ctx.moveTo(x + dx * l * 0.44, y + dy * l * 0.44); ctx.lineTo(x + dx * l * 0.64, y + dy * l * 0.64); }
+      ink(ctx, dark, 1.35);
+    }
+  }
+  CUSTOM.porcupine = function (ctx, S) {
+    const k = S.k, P = S.P, T = S.T, t = S.t, id = S.id, walk = S.walk, down = S.down;
+    const hit = jab(S.atk, 0.22), wind = S.wind, by = walk * 0.4;
+    const flare = down ? -0.35 : Math.max(0, wind * 0.9 - hit * 0.6) + S.breathe * 0.12;
+    const hide = P.cloth, dark = P.clothD, lite = P.clothL, claw = T(k.claw);
+    ctx.translate(wind * -0.8 + hit * 1.5, 0);
+    for (const s of [-1, 1]) for (const e of [1, -1]) {                    // short legs, broad paws with long claws
+      const bx = e > 0 ? 4 : -4.2, sw = down ? -e * 1.4 : walk * s * e * 2, fx = bx + e * 0.9 + sw, fy = s * (down ? 6.2 : 5.4);
+      limb(ctx, bx, s * 3, fx, fy, 2, dark);
+      for (const q of [-0.6, 0, 0.6]) limb(ctx, fx + 0.6, fy + q, fx + 2.1, fy + q * 1.5, 0.5, claw);
+      ell(ctx, fx + 0.3, fy, 1.35, 1.15, dark);
+    }
+    trunk(ctx, 7, 4.5, 5, 5.2, by, hide);
+    spines(ctx, flare, t, id, by, T(k.quill), P.trim, down);
+    SV(ctx); ctx.translate(7.2 + hit * 0.8, by * 0.5); RT(ctx, down ? 0.4 : S.look * 0.4);
+    for (const s of [-1, 1]) ell(ctx, -0.6, s * 2.7, 0.95, 0.85, dark);                                                                       // small round ears
+    ctx.beginPath(); ctx.moveTo(-2, -2.9); ctx.quadraticCurveTo(2, -3.1, 4, -1.7); ctx.quadraticCurveTo(5.2, 0, 4, 1.7); ctx.quadraticCurveTo(2, 3.1, -2, 2.9); ctx.closePath(); FS(ctx, hide);
+    ell(ctx, 3.4, 0, 1.6, 1.75, lite); ell(ctx, 4.7, 0, 0.7, 0.95, T(k.nose));                                                                  // a blunt pale muzzle
+    ctx.beginPath(); for (let i = 0; i < 7; i++) { const q = (i - 3) * 0.72; ctx.moveTo(0.9 - Math.abs(q) * 0.25, q * 0.8); ctx.lineTo(-3.4 + Math.abs(q) * 0.3, q * 1.5); } ink(ctx, P.trim, 0.5);      // the pale crest between the ears
+    ctx.beginPath(); for (const s of [-1, 1]) for (const q of [0.2, 0.6]) { ctx.moveTo(3.7, s * 1.2); ctx.lineTo(3.9 - q * 2.4, s * (4 + q)); } faint(ctx, P.trim, 0.3, 0.8);                               // whiskers
+    eyes(ctx, 2, 1.95, 0.5, T('#0c0808'));
+    RS(ctx);
+  };
+
   Object.assign(KITS, {
+    fowler: { cloth: '#a05a30', trim: '#e8d09a', armor: 'leather', head: 'cap', hair: '#5a3a22', beard: 1, weapon: 'bow', back: 'quiver', birds: 1 },
+    porcupine: { custom: 'porcupine', fit: 0.94, cloth: '#7a6450', trim: '#f4ead0', quill: '#4a382c', claw: '#d8ccb0', nose: '#1e1616' },
     goat: { custom: 'goat', fit: 0.92, cloth: '#e2dccc', trim: '#8a6a44', horn: '#8a7456', hoof: '#2e2620' },
     crow: { custom: 'crow', fit: 1.02, cloth: '#2c2f3e', trim: '#c8a468', sheen: '#5a6aa0', beak: '#4a4c56', eye: '#e8e4d8', cord: '#c23a30', brass: '#e0b850' },
     ostrich: { custom: 'ostrich', fit: 0.86, cloth: '#2e2a30', trim: '#b03a30', plume: '#f2ece0', skin: '#d89a8a', beak: '#e0b070' },
