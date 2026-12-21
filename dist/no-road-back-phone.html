@@ -6035,7 +6035,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     const count = 3;
     const types = this.pickPoiTypes(count);
     let dangers = count === 3 ? [0, 1, 2] : rng.pick([[1, 2], [0, 1], [0, 2], [1, 2], [1, 1]]);
-    if (n < 2) dangers = count === 3 ? [0, 1, 1] : [0, 1];
     dangers = rng.shuffle(dangers);
     // One road in every land is marched at night, whichever of the three is taken. Which one is drawn when the land's
     // first road is laid out: never the lord's road, and in the first land not before the third road, where the other
