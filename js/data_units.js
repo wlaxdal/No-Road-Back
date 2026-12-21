@@ -75,8 +75,8 @@
     desc: 'Nobody asks what is in the pot. Everybody comes back for more.', adesc: 'Hot Broth: allies nearby have 8% more max health.' });
   def('youngbull', { tier: 1, name: 'Young Bull', cost: 44, role: 'cav', hp: 118, dmg: 13, cd: 1.5, speed: 82, armor: 6, r: 13, mass: 2.6, shape: 'beast', color: '#5a3426', tags: ['beast', 'cav'], abil: { id: 'charge', cd: 9, speed: 380, dist: 300, mul: 2, knock: 260, min: 80, max: 360, first: true, name: 'Bull Rush' },
     desc: 'Half grown, wholly offended.', adesc: 'Bull Rush: charges the first enemy in its way for 200% attack damage and throws it back.' });
-  def('firepot', { tier: 1, name: 'Firepot Thrower', cost: 44, role: 'siege', hp: 66, dmg: 14, cd: 2.6, range: 215, minRange: 60, speed: 52, armor: 2, r: 10, mass: 1, shape: 'bomb', color: '#c8682e', proj: { kind: 'firepot', speed: 280, lob: true, aoe: 32 },
-    desc: 'Eyebrows are the first thing the trade takes.', adesc: 'Lobs a pot of fire a short way onto a small area.' });
+  def('firepot', { tier: 1, name: 'Firepot Thrower', cost: 44, role: 'siege', hp: 66, dmg: 14, cd: 2.6, range: 215, minRange: 60, speed: 52, armor: 2, r: 10, mass: 1, shape: 'bomb', color: '#c8682e', proj: { kind: 'firepot', speed: 280, lob: true, aoe: 32, burn: [3, 3] },
+    desc: 'Eyebrows are the first thing the trade takes.', adesc: 'Lobs a pot of fire a short way onto a small area, setting it alight.' });
 
   // ---------------- Tier 2: Uncommon ----------------
   def('chirurgeon', { tier: 2, name: 'Field Surgeon', cost: 80, role: 'support', hp: 72, dmg: 5, cd: 1.5, range: 170, speed: 56, armor: 0, r: 9.5, mass: 0.9, dtype: 'magic', shape: 'holy', color: '#d8e8e0', proj: { kind: 'orb', speed: 380 }, abil: { id: 'purify', cd: 9, r: 150, amt: 12 },

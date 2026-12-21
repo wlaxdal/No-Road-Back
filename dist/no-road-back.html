@@ -1181,8 +1181,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     desc: 'Nobody asks what is in the pot. Everybody comes back for more.', adesc: 'Hot Broth: allies nearby have 8% more max health.' });
   def('youngbull', { tier: 1, name: 'Young Bull', cost: 44, role: 'cav', hp: 118, dmg: 13, cd: 1.5, speed: 82, armor: 6, r: 13, mass: 2.6, shape: 'beast', color: '#5a3426', tags: ['beast', 'cav'], abil: { id: 'charge', cd: 9, speed: 380, dist: 300, mul: 2, knock: 260, min: 80, max: 360, first: true, name: 'Bull Rush' },
     desc: 'Half grown, wholly offended.', adesc: 'Bull Rush: charges the first enemy in its way for 200% attack damage and throws it back.' });
-  def('firepot', { tier: 1, name: 'Firepot Thrower', cost: 44, role: 'siege', hp: 66, dmg: 14, cd: 2.6, range: 215, minRange: 60, speed: 52, armor: 2, r: 10, mass: 1, shape: 'bomb', color: '#c8682e', proj: { kind: 'firepot', speed: 280, lob: true, aoe: 32 },
-    desc: 'Eyebrows are the first thing the trade takes.', adesc: 'Lobs a pot of fire a short way onto a small area.' });
+  def('firepot', { tier: 1, name: 'Firepot Thrower', cost: 44, role: 'siege', hp: 66, dmg: 14, cd: 2.6, range: 215, minRange: 60, speed: 52, armor: 2, r: 10, mass: 1, shape: 'bomb', color: '#c8682e', proj: { kind: 'firepot', speed: 280, lob: true, aoe: 32, burn: [3, 3] },
+    desc: 'Eyebrows are the first thing the trade takes.', adesc: 'Lobs a pot of fire a short way onto a small area, setting it alight.' });
 
   // ---------------- Tier 2: Uncommon ----------------
   def('chirurgeon', { tier: 2, name: 'Field Surgeon', cost: 80, role: 'support', hp: 72, dmg: 5, cd: 1.5, range: 170, speed: 56, armor: 0, r: 9.5, mass: 0.9, dtype: 'magic', shape: 'holy', color: '#d8e8e0', proj: { kind: 'orb', speed: 380 }, abil: { id: 'purify', cd: 9, r: 150, amt: 12 },
@@ -4591,12 +4591,13 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   };
 
   // ---------------------------------------------------------------- movers
+  // a charge runs dist, or as far as its target if that is farther (user, 2026-12-21: none stops short)
   A.charge = function (S, u, a) {
     const t = u.target;
     if (!t || t.dead || u.root > 0) return false;
     const dx = t.x - u.x, dy = t.y - u.y, d = Math.sqrt(dx * dx + dy * dy);
     if (d < a.min + t.r || d > a.max) return false;
-    u.charge = { vx: dx / d * a.speed, vy: dy / d * a.speed, t: Math.min(a.dist, d + 165) / a.speed, dmg: u.dmg * a.mul, knock: a.knock, hit: [], sx: u.x, sy: u.y,
+    u.charge = { vx: dx / d * a.speed, vy: dy / d * a.speed, t: Math.min(Math.max(a.dist, d), d + 165) / a.speed, dmg: u.dmg * a.mul, knock: a.knock, hit: [], sx: u.x, sy: u.y,
       stun1: a.stun1, fear: a.fear, slow: a.slow, shock: a.shock ? u.dmg * a.shock : 0, after: a.after, first: !!a.first };
     u.face = Math.atan2(dy, dx);
     S.emit({ t: 'charge', x: u.x, y: u.y, r: u.r, team: u.team });

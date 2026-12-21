@@ -305,12 +305,13 @@
   };
 
   // ---------------------------------------------------------------- movers
+  // a charge runs dist, or as far as its target if that is farther (user, 2026-12-21: none stops short)
   A.charge = function (S, u, a) {
     const t = u.target;
     if (!t || t.dead || u.root > 0) return false;
     const dx = t.x - u.x, dy = t.y - u.y, d = Math.sqrt(dx * dx + dy * dy);
     if (d < a.min + t.r || d > a.max) return false;
-    u.charge = { vx: dx / d * a.speed, vy: dy / d * a.speed, t: Math.min(a.dist, d + 165) / a.speed, dmg: u.dmg * a.mul, knock: a.knock, hit: [], sx: u.x, sy: u.y,
+    u.charge = { vx: dx / d * a.speed, vy: dy / d * a.speed, t: Math.min(Math.max(a.dist, d), d + 165) / a.speed, dmg: u.dmg * a.mul, knock: a.knock, hit: [], sx: u.x, sy: u.y,
       stun1: a.stun1, fear: a.fear, slow: a.slow, shock: a.shock ? u.dmg * a.shock : 0, after: a.after, first: !!a.first };
     u.face = Math.atan2(dy, dx);
     S.emit({ t: 'charge', x: u.x, y: u.y, r: u.r, team: u.team });
