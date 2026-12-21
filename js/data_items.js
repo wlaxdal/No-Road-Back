@@ -196,7 +196,7 @@
   // relics and vintages (kind 'invest', called wagers until 2026-12-20) are sold together, mixed, at every stop that sells
   // either: the altar, the Holy Shrine, the moneylender's and the War Shrine (user, 2026-12-20)
   G.MIX_POOL = G.RELIC_POOL.concat(G.INVEST_POOL);
-  G.RELIC_SHOPS = { camp: G.MIX_POOL, altar: G.MIX_POOL, healer: G.MIX_POOL, moneylender: G.MIX_POOL, shrine: G.MIX_POOL, sanctuary: G.MIX_POOL };      // (sanctuary: a lord's stop; user, 2026-12-21)
+  G.RELIC_SHOPS = { altar: G.MIX_POOL, healer: G.MIX_POOL, moneylender: G.MIX_POOL, shrine: G.MIX_POOL, sanctuary: G.MIX_POOL };      // (sanctuary: a lord's stop; none at the campsite: user, 2026-12-21)
 
   // Investments whose bonus grows with every stage carried, all read the same way:
   //   [mod: each soldier's or g: the company's, stat ('a+b': both), value now, gain per stage, up to, whom (cond),

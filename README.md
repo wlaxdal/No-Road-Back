@@ -33,7 +33,7 @@ then visit http://localhost:5173.
 - Soldiers do **not** gain experience or levels. The company grows by who you hire, relics, and permanent blessings from the War Shrine.
 - The enemy grows every road; the march always ends eventually. The goal is distance.
 - Risk pays: perilous roads, pacts, investments, lairs and the moneylender all hurt now and pay later.
-- Relics work at once; vintages start at little or nothing and grow. Both are sold, half and half, at every stop, a lord's ground too (the Campsite, which is always the first stop and never seen again, the Altar of Pacts, the Holy Shrine, the Moneylender and the War Shrine): each lays out four, and one may be bought per visit. Recruits wait at every stop but a lord's.
+- Relics work at once; vintages start at little or nothing and grow. Both are sold, half and half, at every stop, a lord's ground too, except the Campsite, which is always the first stop and never seen again: each lays out five, and one may be bought per visit. Recruits wait at every stop.
 - Summons are neither bought nor sold: as each lord's road begins, one of two of the land's rarity, or a purse of gold, may be taken, free.
 
 Controls: `Space` pause, `F` speed, `Tab` in effect, `D` damage meter, `M` mute, `Esc` menu. Everything can also be clicked or tapped.

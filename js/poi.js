@@ -182,9 +182,9 @@
     // From the third road, each other condition comes up on about one road in ten (only Fogbound is left: Big Game, the
     // Narrow Pass, Teeming and Ambush Alley are gone, user 2026-12-17, and fog kept the share it had)
     const mods = Object.keys(G.ROAD_MODS).filter(k => k !== 'night');
-    // One sign hides where it leads at the campsite and at a lord's stop, always, and none does anywhere else: there four
-    // kinds of stop share three signs, while at any other the three signs are the three kinds it is not (user, 2026-12-21)
-    const veil = n === 1 || fresh ? rng.int(0, count - 1) : -1;
+    // One sign hides where it leads at a lord's stop, always, and none does anywhere else, the campsite included (user,
+    // 2026-12-21)
+    const veil = fresh ? rng.int(0, count - 1) : -1;
     return types.map((t, i) => ({
       danger: dangers[i], mod: night ? 'night' : n >= 2 && rng.chance(0.1 * mods.length) ? rng.pick(mods) : null, poi: t, known: i !== veil, fresh,
     }));
@@ -231,7 +231,7 @@
   // soldiers on the roll (a sellsword hired for one stage does not take up a place)
   P.headcount = function () { let c = 0; for (const u of this.run.roster) if (!u.temp) c += G.placesOf(u.def); return c; };      // places taken: two for a soldier across two posts
   P.makeReward = function (title, text, options) { return { type: 'reward', title, text, options, taken: false }; };
-  // Every stop, a lord's too (user, 2026-12-21), sells relics and vintages, mixed (G.RELIC_SHOPS): the first stop's campsite, the altar, the Holy Shrine, the moneylender's and the War
+  // Every stop but the campsite, a lord's too (user, 2026-12-21), sells relics and vintages, mixed (G.RELIC_SHOPS): the altar, the Holy Shrine, the moneylender's and the War
   // Shrine (user, 2026-12-20; each sold one kind or the other before). Every shelf laid out is half of each, the fifth of either kind.
   // Each lays out five, never one the company already carries, and there is no fresh look at them (user, 2026-12-21).
   // One of the five may be bought; then the rest of the shelf is shut. A relic's price rises along the road on the same curve as the items do,
@@ -338,7 +338,7 @@
     const run = this.run, rng = run.rng, n = run.legsDone;
     switch (type) {
       case 'recruit': return { type, offers: this.rollOffers(5) };
-      case 'camp': return { type };      // (its relics and vintages: makePoi. It offers nothing else)
+      case 'camp': return { type };      // (recruits by the fire, and nothing else)
       case 'healer': return { type };      // (its relics: makePoi; user 2026-12-18, no more items)
       case 'shrine': return this.makeEventPoi('shrine_war');      // (its relics and vintages: makePoi)
       case 'altar': return this.makeEventPoi('altar');
@@ -772,10 +772,11 @@
     if ((s.panels || []).some(p => p.type === 'event' && p.ev === 'lair')) { this.panels = this.panels.filter(p => p.title !== 'The Hoard'); this.fight = null; }   // stood at a Monster Lair: its fight and its hoard go with it
     const ahead = this.roads;
     if (ahead) for (const r of ahead) { if (r.poi === 'camp' || gone[r.poi]) r.poi = 'event'; if (r.poi === 'event') r.poi = ['shrine', 'healer', 'altar', 'moneylender'].find(t => t !== (run.lastPoi || [])[0] && !ahead.some(o => o.poi === t)) || 'moneylender'; if (r.mod && !G.ROAD_MODS[r.mod]) r.mod = null; }     // a road to one leads to a stop that stands, and a condition since retired (Big Game, the Narrow Pass, Teeming, Ambush Alley) is none
+    if (ahead && (run.lastPoi || [])[0] === 'camp') for (const r of ahead) r.known = true;      // no hidden sign at the campsite
     for (const p of this.panels) {                                         // ...and any still on offer
       if (p.type === 'smith' || p.type === 'merchant') p.type = 'camp';
-      { const k = p.type === 'camp' ? 'camp' : p.type === 'healer' || p.type === 'sanctuary' ? p.type : p.type === 'event' && p.ev === 'shrine_war' ? 'shrine' : null;      // a shrine's items, from before it sold relics and vintages
-        delete p.cons; delete p.shop; delete p.rr; if (k) { if (!p.relicShelf) { p.relicShelf = this.relicOffers(G.SHELF, G.RELIC_SHOPS[k]); p.relicFrom = k; } } }
+      { const k = p.type === 'healer' || p.type === 'sanctuary' ? p.type : p.type === 'event' && p.ev === 'shrine_war' ? 'shrine' : null;      // a shrine's items, from before it sold relics and vintages
+        delete p.cons; delete p.shop; delete p.rr; if (p.type === 'camp') delete p.relicShelf; if (k) { if (!p.relicShelf) { p.relicShelf = this.relicOffers(G.SHELF, G.RELIC_SHOPS[k]); p.relicFrom = k; } } }
       if (p.relic) { if (G.RELIC_SHOPS[p.ev] && !p.relicShelf && G.RELICS[p.relic.id]) p.relicShelf = [p.relic]; delete p.relic; }     // a save from when most stops sold a relic
       if (p.relicShelf) {
         p.relicShelf = p.relicShelf.filter(o => G.RELICS[o.id]);
