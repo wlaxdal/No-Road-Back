@@ -55,7 +55,7 @@
     paladin: { cloth: '#f0e6b8', trim: '#d8a82a', armor: 'plate', head: 'great', weapon: 'hammer', off: 'kite', glow: '#fff0a0', halo: 1 },
     ranger: { cloth: '#2f6a3c', trim: '#a8c890', armor: 'leather', head: 'hood', weapon: 'bow', back: 'cloakquiver', long: 1 },
     stormcaller: { cloth: '#3a68c8', trim: '#d0e4ff', armor: 'robe', head: 'hood', weapon: 'staff', top: 'spark', glow: '#9fc4ff' },
-    necromancer: { cloth: '#4a3a66', trim: '#9af0b0', armor: 'robe', head: 'hood', weapon: 'staff', top: 'skull', glow: '#8af0a0' },
+    necromancer: { cloth: '#26222a', trim: '#9af0b0', armor: 'robe', head: 'hood', weapon: 'staff', top: 'skull', glow: '#8af0a0' },
     druid: { cloth: '#4f8a44', trim: '#c8a86a', armor: 'robe', head: 'antler', weapon: 'staff', top: 'leaf', glow: '#a8f080' },
     alchemist: { cloth: '#7a9a2a', trim: '#e8f0a0', armor: 'leather', head: 'goggles', weapon: 'bomb', back: 'pack' },
     ballista: { custom: 'ballista', fit: 0.86, cloth: '#9a7b55', trim: '#d8c8a0' },
@@ -69,7 +69,7 @@
     archmage: { cloth: '#6a3ac8', trim: '#ffd75a', armor: 'robe', head: 'hat', weapon: 'staff', top: 'star', glow: '#d0a8ff', back: 'cloak' },
     golem: { custom: 'golem', fit: 0.8, cloth: '#8f9aa0', trim: '#ffd060' },
     bloodknight: { cloth: '#8a1626', trim: '#1e1a20', armor: 'plate', head: 'horned', weapon: 'great', back: 'cloak' },
-    shadowblade: { cloth: '#2e2a44', trim: '#8a78c8', armor: 'leather', head: 'mask', weapon: 'daggers', back: 'cloak', dark: 1 },
+    shadowblade: { cloth: '#1c1a22', trim: '#c83a4a', armor: 'leather', head: 'mask', weapon: 'katana', dark: 1 },      // no cloak, one long blade, red trim: not the Rogue (user, 2026-12-21)
     priestess: { cloth: '#fff2c4', trim: '#e0b84a', armor: 'robe', head: 'circlet', weapon: 'staff', top: 'sun', glow: '#fff6c0', halo: 1 },
     giant: { cloth: '#8a6a44', trim: '#5a4630', armor: 'fur', head: 'bald', weapon: 'boulder', skin: '#c9a078' },
     chronomancer: { cloth: '#2a9a90', trim: '#f0e0a0', armor: 'robe', head: 'hood', weapon: 'staff', top: 'hourglass', glow: '#7ff0e0' },
@@ -2128,7 +2128,7 @@
   Object.assign(KITS, {
     levy: { cloth: '#7a8a5a', trim: '#c8b880', armor: 'tunic', head: 'cap', weapon: 'short', off: 'kite' },
     torchbearer: { cloth: '#a85a2a', trim: '#f0c860', armor: 'tunic', head: 'hair', weapon: 'club', flameBlade: 'tip' },
-    hedgemage: { cloth: '#6a5aa8', trim: '#d8c8f0', armor: 'robe', head: 'hood', weapon: 'staff', top: 'orb', glow: '#b8a0ff' },
+    hedgemage: { cloth: '#5e6e3a', trim: '#d8d0a0', armor: 'robe', head: 'hood', weapon: 'staff', top: 'orb', glow: '#c8f080' },      // hedge green (user, 2026-12-21: three purple hoods before)
     outrider: { custom: 'mount', fit: 0.84, cloth: '#8a6a3a', trim: '#e0d0a0', mount: { hide: '#9a7a5a', mane: '#4a3424', rider: 'outriderRider' } },
     chirurgeon: { cloth: '#d8e0d8', trim: '#a83a3a', armor: 'robe', head: 'cap', weapon: 'short', off: 'book', back: 'pack' },
     warox: { custom: 'ox', fit: 0.92, cloth: '#7a5a3c', trim: '#e8e0c8' },
@@ -2139,7 +2139,8 @@
     drake: { custom: 'dragon', wingLen: 15, fit: 0.66, cloth: '#c8862a', trim: '#f0e0a0' },
     cataphract: { custom: 'mount', fit: 0.84, cloth: '#b8a050', trim: '#f4e8b0', mount: { hide: '#5a4a3a', mane: '#1e1814', capa: 1, chamfron: 1, rider: 'cataphractRider' } },
     mammoth: { custom: 'mammoth', fit: 0.86, cloth: '#6a4a36', trim: '#f0e8d0', riderKit: 'mahoutRider' },
-    stormgiant: { cloth: '#4a6ab8', trim: '#e0ecff', armor: 'robe', head: 'wild', weapon: 'staff', top: 'spark', glow: '#a8c8ff', skin: '#a8b8d8', hair: '#f0f6ff', beard: 1 },
+    stormgiant: { cloth: '#4a6ab8', trim: '#7d8fb4', armor: 'fur',      // in furs: not the Spark Adept (user, 2026-12-21)
+      head: 'wild', weapon: 'staff', top: 'spark', glow: '#a8c8ff', skin: '#a8b8d8', hair: '#f0f6ff', beard: 1 },
     templar: { cloth: '#e8e0d0', trim: '#a8262a', armor: 'plate', head: 'great', weapon: 'sword', off: 'tower' },
     plaguedoctor: { cloth: '#2a2e2a', trim: '#8ad06a', armor: 'robe', head: 'mask', weapon: 'bomb', back: 'pack', dark: 1 },
     valkyrie: { custom: 'winged', fit: 0.9, cloth: '#d8c070', trim: '#f4f0e0', armor: 'mail', head: 'helm', weapon: 'spear', off: 'round', wings: { len: 24, cols: ['#c8c0b0', '#ffffff'] } },
@@ -2156,8 +2157,9 @@
     dragoncannon: { custom: 'bombard', fit: 0.86, cloth: '#8a3a2a', trim: '#f0c040' },
     beastking: { cloth: '#8a5a24', trim: '#f0e0b0', armor: 'fur', head: 'antler', weapon: 'spear', back: 'cloak', paint: '#c83a2a' },
     oracle: { cloth: '#c8b0f0', trim: '#fff6c0', armor: 'robe', head: 'circlet', weapon: 'staff', top: 'hourglass', glow: '#e0d0ff', halo: 1 },
-    deadeye: { cloth: '#2a5a4a', trim: '#c8b070', armor: 'leather', head: 'hood', weapon: 'bow', back: 'cloakquiver', long: 1 },
-    juggernaut: { cloth: '#5a5e6a', trim: '#f0a040', armor: 'plate', head: 'dwarf', weapon: 'hammer', off: 'tower', build: 1.16, spikes: '#3a3e4a' },
+    deadeye: { cloth: '#6a2a2a', trim: '#e0c070', armor: 'leather', head: 'tricorn', weapon: 'bow', back: 'quiver', long: 1 },      // a hat and red: not the Ranger (user, 2026-12-21)
+    juggernaut: { cloth: '#34363e', trim: '#f0a040', armor: 'plate', head: 'great',      // shut in a great helm: not the Ironbreaker (user, 2026-12-21)
+      weapon: 'hammer', off: 'tower', build: 1.16, spikes: '#3a3e4a' },
     voidmagus: { cloth: '#3a1a6a', trim: '#c080ff', armor: 'robe', head: 'hood', weapon: 'staff', top: 'star', glow: '#b060ff', eyes: '#d0a0ff', back: 'cloak', dark: 1 },
     spiderqueen: { custom: 'spider', fit: 0.8, cloth: '#3a2a3a', trim: '#e03a8a', sp: { abd: 1.3, mark: 'stripe', fang: 1.5 } },
     broodling: { custom: 'spider', fit: 0.8, cloth: '#3a2a3a', trim: '#e03a8a', sp: { abd: 0.8 } },
@@ -2272,7 +2274,8 @@
     rocklobber: { cloth: '#94744c', trim: '#ddd0b0', armor: 'tunic', jerkin: 1, head: 'hair', hair: '#4a3020', beard: 1, weapon: 'sling', cable: 1, back: 'rocksack', build: 1.14, brawn: 1.3, rock: '#8e8a82' },
     longbowman: { cloth: '#4a6a3a', trim: '#d8c890', armor: 'leather', head: 'feather', weapon: 'bow', back: 'quiver', long: 1 },
     retiarius: { cloth: '#b88a4a', trim: '#e8d8a0', armor: 'sash', head: 'bald', weapon: 'spear', off: 'round', build: 1.04 },
-    hexer: { cloth: '#5a2a6a', trim: '#c890e0', armor: 'robe', head: 'hood', weapon: 'staff', top: 'skull', glow: '#c070f0', dark: 1, eyes: '#e0a0ff' },
+    hexer: { cloth: '#5a2a6a', trim: '#c890e0', armor: 'robe', head: 'wild', hair: '#3a2a3a', weapon: 'staff', top: 'rune',      // wild hair and a rune: not the Gravecaller (user, 2026-12-21)
+      glow: '#c070f0', dark: 1, eyes: '#e0a0ff' },
     timberwolf: { custom: 'wolf', cloth: '#7a7468', trim: '#3a3630', eye: '#f0c040' },
     lancer: { custom: 'mount', fit: 0.84, cloth: '#4a6aa8', trim: '#e0e0e8', mount: { hide: '#8a6a4a', mane: '#2a1e14', rider: 'lancerRider' } },
     hussar: { custom: 'mount', fit: 0.84, cloth: '#a83a3a', trim: '#f0c860', mount: { hide: '#3a2a20', mane: '#120c0a', capa: 1, rider: 'hussarRider' } },
@@ -2284,7 +2287,8 @@
     stormbow: { cloth: '#2a4a6a', trim: '#a8d8ff', armor: 'leather', head: 'hood', weapon: 'bow', back: 'cloakquiver', long: 1 },
     headsman: { cloth: '#2a2228', trim: '#5a4a4a', armor: 'leather', head: 'mask', weapon: 'axe2', build: 1.1, dark: 1 },
     glacierwarden: { cloth: '#9ad0e8', trim: '#f0faff', armor: 'plate', head: 'great', weapon: 'mace', off: 'tower', glow: '#bfeaff', build: 1.16, spikes: '#e0f6ff', eyes: '#bfeaff' },
-    phantom: { cloth: '#3a3a5a', trim: '#c0c0e8', armor: 'leather', head: 'hood', weapon: 'daggers', back: 'cloak', dark: 1, eyes: '#e0e8ff', ghostly: 0.8 },
+    phantom: { cloth: '#aab4cc', trim: '#eef2ff', armor: 'leather', head: 'hood', weapon: 'daggers', back: 'cloak',      // pale: not the Unseen (user, 2026-12-21)
+      eyes: '#e0e8ff', ghostly: 0.8 },
     stormrider: { custom: 'mount', fit: 0.84, cloth: '#3a5ab8', trim: '#e0ecff', mount: { hide: '#2a2e3a', mane: '#a8c8ff', chamfron: 1, eye: '#a8e0ff', rider: 'stormRiderK' } },
     astromancer: { cloth: '#2a2a6a', trim: '#f0e0a0', armor: 'robe', head: 'hat', weapon: 'staff', top: 'star', glow: '#c8c0ff', beard: 1, hair: '#e0e0e8' },
     paleastronomer: { cloth: '#d8d8e8', trim: '#3a3a6a', armor: 'robe', head: 'circlet', weapon: 'staff', top: 'orb', glow: '#a8a8ff', skin: '#f0f0f8', hair: '#ffffff', eyes: '#c8c8ff', back: 'cloak', crown: 1 },
