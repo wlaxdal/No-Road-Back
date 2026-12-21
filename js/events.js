@@ -16,7 +16,7 @@
   function scarAll(g, f) { for (const u of g.run.roster) scarUnit(g, u, f); }
   function mendAll(g, f) { for (const u of g.run.roster) { g.sim.mend(u, f); u.hp = u.maxHp; } }
   function cureAll(g) { for (const u of g.run.roster) { u.affl.length = 0; g.sim.recalc(u); u.hp = u.maxHp; } }
-  function bless(g, k, amt) { g.run.bless[k] = (g.run.bless[k] || 0) + amt; g.refreshRelics(); }
+  function bless(g, k, amt) { g.run.bless[k] = (g.run.bless[k] || 0) + amt; g.run.blessN = (g.run.blessN || 0) + 1; g.refreshRelics(); }      // (blessN: how many were earned, the number on the star)
   function randUnits(g, n) { return g.run.rng.sample(g.run.roster, Math.min(n, g.run.roster.length)); }
   function afflictUnits(g, n, id) { const out = []; for (const u of randUnits(g, n)) if (g.sim.afflict(u, id)) out.push(u.name); return out; }
   function names(a) { return a.length ? a.join(', ') : 'No one'; }
@@ -30,7 +30,7 @@
   function weakest(g) { let b = null; for (const u of g.run.roster) if (!u.temp && (!b || (u.def.cost || 0) < (b.def.cost || 0))) b = u; return b; }
   function killUnit(g, u) {
     g.run.lost++;
-    g.run.fallen.push({ name: u.name, type: u.def.id, level: u.level, leg: g.run.legsDone, forge: u.forge, mt: u.mt || null, bn: -1 });
+    g.run.fallen.push({ name: u.name, type: u.def.id, level: u.level, leg: g.run.legsDone, forge: u.forge, mt: u.mt || null, bn: g.run.battleN || 0 });
     g.removeUnit(u); u.dead = true;
     const us = g.sim.units, i = us.indexOf(u);
     if (i >= 0) us.splice(i, 1);
@@ -326,6 +326,17 @@
     dmg: [0.08, 0.10, 0.12], as: [0.05, 0.06, 0.08], crit: [0.04, 0.05, 0.06], critDmg: [0.20, 0.25, 0.30],
     ap: [0.10, 0.12, 0.15], ls: [0.03, 0.04, 0.05], dotAmp: [0.15, 0.20, 0.25],
     pierce: [0.08, 0.10, 0.12], preyDmg: [0.10, 0.12, 0.15], hp: [0.05, 0.06, 0.08], heal: [0.10, 0.12, 0.15],
+  };
+  // how many gifts a save from before they were counted (2026-12-21) holds: the fewest that add up to each
+  G.blessCount = function (b) {
+    let n = 0;
+    for (const k in b) {
+      const v = Math.round(b[k] * 1000); if (!(v > 0)) continue;
+      const w = (GIFT[k] || []).map(x => Math.round(x * 1000)), best = [0];
+      for (let i = 1; i <= v; i++) best[i] = Math.min(...w.map(x => i >= x ? best[i - x] + 1 : Infinity));
+      n += w.length && best[v] < Infinity ? best[v] : 1;
+    }
+    return n;
   };
   const NOTE = { crit: ' on attacks', ls: ' on attacks', preyDmg: ' (stunned, rooted, slowed or terrified)' };
   const SHRINE_SCARS = 0.08;

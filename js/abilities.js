@@ -399,7 +399,7 @@
   A.bloodrage = function (S, u, a) {
     const t = u.target;
     if (!t || u.hp < u.maxHp * 0.3 || dist(u, t) > u.r + t.r + 60) return false;
-    u.hp -= u.maxHp * a.cost; if (u.team === 0) S.mTaken(u, u.maxHp * a.cost);
+    u.hp -= u.maxHp * a.cost; if (u.team === 0) S.mTaken(u, u.maxHp * a.cost, 'oth');
     S.haste(u, a.haste, a.dur); S.might(u, a.might, a.dur);
     S.emit({ t: 'ring', x: u.x, y: u.y, r: u.r + 20, c: '#f33' });
     return true;

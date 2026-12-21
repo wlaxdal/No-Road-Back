@@ -175,24 +175,28 @@
     viewMid() { return { x: CFG.W / 2, y: this.anchor.y - CFG.ANCHOR_SY + CFG.H / 2 + (this.pan || 0) }; }
 
     // ---- damage meter: per soldier, for the current battle (b) and the whole run (r) ----
-    static mzero() { return { atk: 0, abil: 0, dot: 0, sum: 0, oth: 0, heal: 0, taken: 0, t: 0 }; }
+    // damage dealt by its source, then healing (h_) and damage taken (t_) the same way (user, 2026-12-21): their totals, and
+    // the parts of them: attacks (life steal), abilities, over time (burn and poison; regeneration), and the rest
+    static mzero() { return { atk: 0, abil: 0, dot: 0, sum: 0, oth: 0, heal: 0, h_atk: 0, h_abil: 0, h_dot: 0, h_oth: 0, taken: 0, t_atk: 0, t_abil: 0, t_dot: 0, t_oth: 0, t: 0 }; }
+    // into the whole march, and into the battle while there is one (what the land does between two belongs to neither)
+    mPut(m, k, v) { if (this.combat) m.b[k] += v; m.r[k] += v; }
     mrec(u) { return u.mt || (u.mt = { b: Sim.mzero(), r: Sim.mzero() }); }
     mAdd(src, v, kind) {
       let u = src;
       if (u && u.summon && !u.called) { u = u.owner; kind = 'sum'; }
       const m = u && u.called ? this.cm : u && u.team === 0 && !u.summon ? this.mrec(u) : this.mx;
-      m.b[kind] += v; m.r[kind] += v;
+      this.mPut(m, kind, v);
     }
     // health won back outside heal(): getting up again, a Phoenix reborn, a wound closing by itself (all in the audit of 2026-12-20)
-    mGain(src, t, h0) { if (t.team === 0 && this.combat && t.hp > h0) this.mHeal(src, t.hp - Math.max(0, h0)); }
-    mTaken(t, v) { const m = t.called ? this.cm : this.mrec(t); m.b.taken += v; m.r.taken += v; }
+    mGain(src, t, h0, kind) { if (t.team === 0 && this.combat && t.hp > h0) this.mHeal(src, t.hp - Math.max(0, h0), kind); }
+    mTaken(t, v, kind) { const m = t.called ? this.cm : this.mrec(t); this.mPut(m, 'taken', v); this.mPut(m, 't_' + kind, v); }
     // what a charge, a leap's landing or a last burst does is an ability's, whenever it falls
     asAbil(f) { const k = this.kind; this.kind = 'abil'; f(); this.kind = k; }
-    mHeal(src, v) {
+    mHeal(src, v, kind) {
       let u = src;
       if (u && u.summon && !u.called) u = u.owner;
       const m = u && u.called ? this.cm : u && u.team === 0 && !u.summon ? this.mrec(u) : this.mx;
-      m.b.heal += v; m.r.heal += v;
+      this.mPut(m, 'heal', v); this.mPut(m, 'h_' + (kind || 'oth'), v);
     }
     slotPos(u, out) {
       const s = u.slot, sp = CFG.SLOT * this.spread;
@@ -571,7 +575,7 @@
       const b = t.hp;
       t.hp = Math.min(t.maxHp, t.hp + amt);
       const done = t.hp - b;
-      if (done > 0 && t.team === 0 && this.combat) this.mHeal(src, done);
+      if (done > 0 && t.team === 0 && this.combat) this.mHeal(src, done, src && this.kind === 'abil' ? 'abil' : 'oth');
       if (done > 0.5 && this.fxOn) this.emit({ t: 'heal', x: t.x, y: t.y - t.r, n: done, ab: this.kind === 'abil' ? 1 : 0 });      // ab: an ability's (its cast has the sound)
       return done;
     }
@@ -726,15 +730,16 @@
           t.maxHp = t.baseMaxHp * (1 - t.scar);
         }
       }
-      if (t.team === 1) { if (!src || src.team === 0) this.mAdd(src, Math.min(dealt, room), o && o.thorn ? 'oth' : this.kind); }
-      else if ((!t.summon || t.called) && amt > 0) this.mTaken(t, Math.min(dealt, room));      // (a killing blow counts for the health that was left, as it does for whoever dealt it)
+      const mk = o && o.thorn || (!src && this.kind !== 'dot') ? 'oth' : this.kind;      // (no one's: an item, or the land itself)
+      if (t.team === 1) { if (!src || src.team === 0) this.mAdd(src, Math.min(dealt, room), mk); }
+      else if ((!t.summon || t.called) && amt > 0) this.mTaken(t, Math.min(dealt, room), mk);      // (a killing blow counts for the health that was left, as it does for whoever dealt it)
       if (src && !src.dead && o && !o.thorn) {
         if (o.melee || o.proj) {
           let ls = src.ls;
           if (src.team === 0 && this.lastStand) ls += 0.15;
           if (src.team === 0 && src.hp < src.maxHp * 0.5) ls += this.host.g('bloodlust');
           const cls = crit && src.team === 0 ? this.host.g('critLs') : 0;        // a Bloodletter's Chalice: a critical hit heals a share of itself, ranged or not
-          if ((ls > 0 || cls > 0) && amt > 0 && !src.def.noHeal) { const h0 = src.hp; src.hp = Math.min(src.maxHp, src.hp + amt * (ls * (o.melee ? 1 : 0.5) + cls) * this.healMul(src)); if (src.team === 0 && src.hp > h0) this.mHeal(src, src.hp - h0); }
+          if ((ls > 0 || cls > 0) && amt > 0 && !src.def.noHeal) { const h0 = src.hp; src.hp = Math.min(src.maxHp, src.hp + amt * (ls * (o.melee ? 1 : 0.5) + cls) * this.healMul(src)); if (src.team === 0 && src.hp > h0) this.mHeal(src, src.hp - h0, this.kind); }
           if (o.melee && t.thorns > 0) this.damage(t, src, dealt * t.thorns, 'phys', { thorn: true });
           if (o.melee && t.chillT > 0 && !src.dead) this.slow(src, t.chillF, 2);      // a Frozen Aegis: whoever strikes it is slowed
           const list = o.onHit || src.onHit;
@@ -776,7 +781,7 @@
       if (t.dead) return;
       if (!expire) {
         if (t.def.rebirth && !t.rebirthUsed) {
-          t.rebirthUsed = true; t.hp = Math.min(t.maxHp, t.maxHp * 0.6 * this.healMul(t)); this.mGain(t, t, 0); this.cleanse(t);
+          t.rebirthUsed = true; t.hp = Math.min(t.maxHp, t.maxHp * 0.6 * this.healMul(t)); this.mGain(t, t, 0, 'abil'); this.cleanse(t);
           this.asAbil(() => this.blast(t, t.side, t.x, t.y, t.def.rebirth.r, t.def.rebirth.dmg * t.ap, 'magic', { burn: [8, 3], knock: 275, kind: 'fire' }));
           this.emit({ t: 'revive', x: t.x, y: t.y, r: t.r });
           return;
@@ -786,7 +791,7 @@
           for (let i = 0; i < al.length; i++) {
             const p = al[i];
             if (p.def.resurrect && !p.resUsed && !p.dead && p !== t && p.team === 0) {
-              p.resUsed = true; t.hp = Math.min(t.maxHp, t.maxHp * 0.4 * this.healMul(t)); this.mGain(p, t, 0); this.cleanse(t); this.guard(t, 0.5, 5);
+              p.resUsed = true; t.hp = Math.min(t.maxHp, t.maxHp * 0.4 * this.healMul(t)); this.mGain(p, t, 0, 'abil'); this.cleanse(t); this.guard(t, 0.5, 5);
               this.emit({ t: 'revive', x: t.x, y: t.y, r: t.r }); this.emit({ t: 'beam', x: p.x, y: p.y, x2: t.x, y2: t.y, c: '#fff6c0' });
               return;
             }
@@ -809,7 +814,7 @@
             const a = rand() * 6.283;
             this.spawnEnemy(od.split.type, t.x + Math.cos(a) * t.r * 0.6, t.y + Math.sin(a) * t.r * 0.6, { hpMul: (t.champ ? t.hpMul / G.champOf(t.def).hp : t.hpMul) / G.FOE.hp, dmgMul: (t.champ ? t.dmgMul / G.champOf(t.def).dmg : t.dmgMul) / G.FOE.dmg, wave: t.wave, summon: true });
           }
-          if (od.explode) this.blast(t, t.side, t.x, t.y, od.explode.r, od.explode.dmg * t.ap, od.explode.dtype || 'magic', { burn: od.explode.burn, knock: 200, kind: 'fire' });
+          if (od.explode) this.asAbil(() => this.blast(t, t.side, t.x, t.y, od.explode.r, od.explode.dmg * t.ap, od.explode.dtype || 'magic', { burn: od.explode.burn, knock: 200, kind: 'fire' }));
           if (od.buff) { const al = this.alliesNear(t.side, t.x, t.y, od.buff.r); for (const v of al) { this.haste(v, od.buff.haste, od.buff.dur); this.might(v, od.buff.might, od.buff.dur); } }
         }
         if (t.wave) t.wave.alive--;
@@ -1372,7 +1377,7 @@
       const s = u.def.suicide;
       u.dead = true; u.hp = 0;
       if (u.wave) { u.wave.alive--; this.waveCheck.push(u.wave); }
-      this.blast(u, u.side, u.x, u.y, s.r, s.dmg * u.ap, 'phys', { knock: s.knock, kind: 'fire' });
+      this.asAbil(() => this.blast(u, u.side, u.x, u.y, s.r, s.dmg * u.ap, 'phys', { knock: s.knock, kind: 'fire' }));
       this.emit({ t: 'death', x: u.x, y: u.y, r: u.r, team: u.team, c: u.def.color, tags: u.def.tags, s: u.def.shape });
     }
 
@@ -1382,7 +1387,7 @@
       ch.hit.push(t.id);
       let dmg = ch.dmg;
       if (t.def.brace && t.stun <= 0) {
-        this.damage(t, c, t.dmg * 2.2, 'phys', { melee: true });
+        this.asAbil(() => this.damage(t, c, t.dmg * 2.2, 'phys', { melee: true }));
         c.charge = null; this.stun(c, 0.6, t); dmg *= 0.4;
         this.emit({ t: 'status', x: c.x, y: c.y, r: c.r, k: 'brace' });
       }
@@ -1475,7 +1480,7 @@
         if (u.burnT > 0) { u.burnT -= 0.5; this.kind = 'dot'; this.damage(u.burnSrc && u.burnSrc.team !== u.team ? u.burnSrc : null, u, u.burnD * 0.5, 'magic', null); this.kind = 'atk'; if (u.dead) return; }
         if (u.poisT > 0) { u.poisT -= 0.5; this.kind = 'dot'; this.damage(u.poisSrc && u.poisSrc.team !== u.team ? u.poisSrc : null, u, u.poisD * 0.5, 'magic', null); this.kind = 'atk'; if (u.dead) return; }
         if (u.team === 0 && this.bRegen > 0 && !u.def.noHeal && u.hp < u.maxHp) { const b = u.hp; u.hp = Math.min(u.maxHp, u.hp + u.baseMaxHp * this.bRegen * 0.5 * this.healMul(u)); this.mGain(null, u, b); }   // Mending Scroll: in a fight or on the march
-        if (u.tonicT > 0) { u.tonicT -= 0.5; if (!u.def.noHeal && u.hp < u.maxHp) { const b = u.hp; u.hp = Math.min(u.maxHp, u.hp + u.baseMaxHp * u.tonicR * 0.5 * this.healMul(u)); if (u.team === 0 && this.combat) this.mHeal(u.tonicS, u.hp - b); } }    // Mending Tonic: the same, for one
+        if (u.tonicT > 0) { u.tonicT -= 0.5; if (!u.def.noHeal && u.hp < u.maxHp) { const b = u.hp; u.hp = Math.min(u.maxHp, u.hp + u.baseMaxHp * u.tonicR * 0.5 * this.healMul(u)); if (u.team === 0 && this.combat) this.mHeal(u.tonicS, u.hp - b, u.tonicS ? 'abil' : 'oth'); } }    // Mending Tonic: the same, for one
         if (this.combat) {
           const ar = u.def.noHeal ? 0 : u.aRegen, rg = u.regen + ar;
           if (rg > 0 && u.hp < u.maxHp) {
@@ -1483,8 +1488,8 @@
             u.hp = Math.min(u.maxHp, u.hp + full * 0.5 * this.healMul(u));
             if (u.team === 0 && u.hp > b) {      // an aura's share is its owner's healing (Druid, Treant), the rest the soldier's own
               const got = u.hp - b, au = ar > 0 && u.aRegS ? got * Math.min(1, u.maxHp * ar / full) : 0;
-              if (au > 0) this.mHeal(u.aRegS, au);
-              if (got > au) this.mHeal(u, got - au);
+              if (au > 0) this.mHeal(u.aRegS, au, 'dot');
+              if (got > au) this.mHeal(u, got - au, 'dot');
             }
           }
         }

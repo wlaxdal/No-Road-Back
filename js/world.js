@@ -174,7 +174,7 @@
       this.run = {
         seed, rng: new U.RNG(seed), lands: (function () { const r = new U.RNG(seed ^ 0x51ed27); return G.BIOMES.map(function () { return r.next() < 0.5 ? 1 : 0; }); })(), landLock: G.devLands ? G.devLands() : null, gold: wb.gold, cap: BAL.START_CAP, relics: [], cons: Object.assign({}, wb.kit || {}), stage: {},
         roster: [], fallen: [], legsDone: 0, biome: 0, cycle: 0, dist: 0, time: 0, kills: 0, goldEarned: 0, lost: 0, bosses: 0, recruited: 0, capBought: 0,
-        debts: [], debtN: 0, invests: [], investN: 0, calls: [], callPaid: [], mods: {}, bless: { dmg: 0, hp: 0, as: 0, acd: 0, crit: 0 }, warband: wb.id, lastPoi: [], trail: [], usedEvents: [], phoenixUsed: false, champs: 0,
+        debts: [], debtN: 0, invests: [], investN: 0, calls: [], callPaid: [], mods: {}, bless: { dmg: 0, hp: 0, as: 0, acd: 0, crit: 0 }, blessN: 0, warband: wb.id, lastPoi: [], trail: [], usedEvents: [], phoenixUsed: false, champs: 0,
       };
       this.sim = new G.Sim(this); this.leg = null; this.prevSite = null;
       this.panels = []; this.muster = null; this.roads = null; this.fight = null; this.waveId = 0; this.obsChunk = null;
@@ -229,8 +229,11 @@
     }
     // a soldier can be sent away at a stop, for nothing (user, 2026-12-19: sold for half its price before)
     sellPrice(u) { return 0; }
+    // what a soldier who goes on living leaves behind in the Metrics (user, 2026-12-21: every number checked)
+    tallyLeft(u) { if (u.mt) (this.run.left || (this.run.left = [])).push({ name: u.name, type: u.def.id, mt: u.mt, bn: this.run.battleN || 0 }); }
     dismiss(u) {
       if (this.run.roster.length <= 1) return false;
+      this.tallyLeft(u);
       this.removeUnit(u);
       u.dead = true;
       const us = this.sim.units, i = us.indexOf(u);

@@ -281,14 +281,14 @@
     const box = col.querySelector('.loglist'); box.scrollTop = box.scrollHeight;
   };
 
-  // ================================================================ the damage meters ("Metrics"): this battle and the whole march, side by side
+  // ================================================================ the Metrics (damage, healing and damage taken, by source): this battle and the whole march, side by side
   P.openMeters = function () {
     const g = this.g, self = this;
     if (!g.run || g.state === 'menu') return;      // (also from the defeat screen: user, 2026-12-20)
     this.openModal();
     const b = this.meterRows('b'), r = this.meterRows('r');
-    this.el.modal.innerHTML = '<div class="panel" style="width:680px"><div class="phead"><h2>Metrics</h2></div><div class="pbody"><div class="mkey">' + b.head + '</div><div class="meters">' +
-      '<div><div class="sec">' + (g.sim.combat ? 'This battle' : 'Last battle') + '</div><div class="mcol">' + b.rows + '</div></div>' +
+    this.el.modal.innerHTML = '<div class="panel" style="width:800px"><div class="phead"><h2>Metrics</h2></div><div class="pbody"><div class="mkey">' + b.head + '</div><div class="meters">' +
+      '<div><div class="sec">' + (g.sim.combat && g.state !== 'over' ? 'This battle' : 'Last battle') + '</div><div class="mcol">' + b.rows + '</div></div>' +
       '<div><div class="sec">Whole march</div><div class="mcol">' + r.rows + '</div></div>' +
       '</div></div><div class="pfoot"><span class="sp"></span><button class="btn primary" data-a="close">Close</button></div></div>';
     this.mhandlers = { close: function () { self.closeModal(); } };
@@ -308,6 +308,8 @@
     }
     return best;
   };
+  // counters (user, 2026-12-21): a round pip for each, a wide one for every five
+  const pipsOf = function (n) { return n > 0 ? '<span class="cnt' + (n > 5 && n % 5 ? ' two' : '') + '">' + '<i></i>'.repeat(n > 5 ? n % 5 : n) + (n > 5 ? '<u></u>' + '<i class="v"></i>'.repeat(Math.floor(n / 5)) : '') + '</span>' : ''; };
   const bag0 = P.renderBag;
   P.renderBag = function () { bag0.call(this); this.renderEffects(); };
   P.renderEffects = function () {
@@ -323,14 +325,14 @@
     for (const o of run.debts) it.push(['gold:debt:' + o.id, ic('coin'), Math.max(0, o.due - run.legsDone), 'bad']);      // each debt, its roads to go
     for (const o of run.invests) it.push(['gold:invest:' + o.id, ic('coin'), Math.max(0, o.due - run.legsDone), 'stage']);     // each investment, its roads to go
     const b = run.bless || {};
-    if (G.BLESS.some(function (x) { return b[x.k]; })) it.push(['bless:all', G.icon('star', '', G.ICON_TINT.star), '', '']);     // shrine blessings, for good
+    if (G.BLESS.some(function (x) { return b[x.k]; })) it.push(['bless:all', G.icon('star', '', G.ICON_TINT.star), '', '', pipsOf(run.blessN || 0)]);     // shrine blessings, for good, and a counter for each one earned
     for (const r of run.relics) { const d = G.RELICS[r.id], left = d.timer > 0 && r.c < d.timer ? d.timer - r.c : 0; it.push(['relic:' + r.id, ia.relicIcon(r.id, 44, G.pactDone(r)), left || '', left ? 'bad' : '']); }
     const hold = this.fxHold || {};       // places kept empty while their picture is on its way (a fulfilled pact: ui_stop.js pactShow)
     // the room in the box (in its own pixels, as a long phone's zoomed sidebar measures them too): it changes with the
     // window, and while a lord's bar stands above it
     const box = this.el.fxbox || (this.el.fxbox = $('fxbox')), bw = box.clientWidth, bh = box.clientHeight;
     let sig = bw + 'x' + bh + '|';
-    for (const e of it) sig += e[0] + e[2] + e[3] + (hold[e[0]] ? '~' : '') + '|';
+    for (const e of it) sig += e[0] + e[2] + e[3] + (e[4] || '') + (hold[e[0]] ? '~' : '') + '|';
     if (sig === this.fxSig) return;
     this.fxSig = sig;
     let fit = { s: FX_MAX, g: 4, n: Infinity };      // (not laid out yet: as they were)
