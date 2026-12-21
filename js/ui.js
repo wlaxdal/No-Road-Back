@@ -72,21 +72,28 @@
   let GAME = null;
   function prospect(d, lvl) {
     const sim = GAME && GAME.run && GAME.sim, u = { id: -1, def: d, team: 0, side: 0, level: lvl || 1, scar: 0, affl: [], slot: null, forge: 0, grown: 0, legs: 0, avN: 0, kills: 0, m: {}, champ: null,
-      summon: !!d.called, called: !!d.called, sumMul: 1, hpMul: 1, dmgMul: 1, hp: 1e9, aAs: 0, aDmg: 0, aArmor: 0, hasteT: 0, mightT: 0, weakT: 0, abT: d.abils.map(function () { return 0; }) };
+      summon: !!d.called, called: !!d.called, sumMul: 1, hpMul: 1, dmgMul: 1, hp: 1e9, aAs: 0, aDmg: 0, aArmor: 0, aRegen: 0, aAcd: 0, aHp: 0, hasteT: 0, mightT: 0, weakT: 0, abT: d.abils.map(function () { return 0; }) };
     if (sim) sim.recalc(u);
     else { u.hp = u.maxHp = d.hp; u.dmg = d.dmg; u.ap = 1; u.acd = 1; u.asMul = 1; u.armor = d.armor || 0; u.range = d.range; u.crit = d.crit || 0; u.dodge = d.dodge || 0; u.ls = d.lifesteal || 0; u.thorns = d.thorns || 0; u.regen = d.regen || 0; u.onHit = d.onHit ? [d.onHit] : null; u.auras = d.aura ? [d.aura] : null; u.immune = d.immune || null; }
     return u;
   }
-  // what one of them can do, line by line, in the words of a soldier's card
-  function unitLines(d, lvl) {
-    const u = prospect(d, lvl), p = [];
+  // the figures not every unit has, by name: under a recruit's abilities, and in the compendium
+  function rareStats(u) {
+    const p = [];
     if (u.crit > 0) p.push(['Crit', pct(u.crit) + ' x2']);
     if (u.dodge > 0) p.push(['Dodge', pct(u.dodge)]);
     if (u.ls > 0) p.push(['Lifesteal', pct(u.ls)]);
     if (u.thorns > 0) p.push(['Thorns', pct(u.thorns)]);
     if (u.regen > 0) p.push(['Regen', (u.regen * 100).toFixed(1) + '%/s']);
-    return '<div class="ulines">' + abilityLines(u, false, true) + traits(u).concat(p).map(traitLine).join('') + '</div>';
+    return p;
   }
+  // what one of them can do, line by line, in the words of a soldier's card
+  function unitLines(d, lvl) {
+    const u = prospect(d, lvl);
+    return '<div class="ulines">' + abilityLines(u, false, true) + traits(u).concat(rareStats(u)).map(traitLine).join('') + '</div>';
+  }
+  // a kind of soldier, not one in the squad: a starting company's, one who fell (user, 2026-12-21). title: its own name, if it had one
+  function typeTip(d, title) { return '<h4>' + ic(d, 34) + (title || d.name) + '</h4><div class="tsub" style="color:' + TC(d.tier) + '">' + G.ROLE_NAMES[d.role] + '</div><div class="cstat">' + defStats(d, 1) + '</div><div class="ta">' + unitLines(d, 1) + '</div>'; }
   function callCard(d) { return '<h4>' + d.name + '</h4><div class="k" style="color:' + TC(d.tier) + '">' + callSub(d) + '</div><div class="s">' + defStats(d, 1) + '</div>' + unitLines(d, 1); }
   const CALL_USE = '<div class="ta"><em>In battle, drag it onto the field. Departs when the battle ends.</em></div>';
   // a unit's type, as a small white glyph in a corner of its portrait in shops, offers and the Status panel (user,
@@ -104,7 +111,7 @@
   // a recruit's figures on its card at a stop, as pictures: health, attack damage, attack every, armor, range or melee
   function defStats(d, lvl) {
     const u = prospect(d, lvl), s = function (k, v) { return '<span class="ds">' + G.icon(k, 'ii') + v + '</span>'; };
-    return s('heart', Math.round(u.maxHp)) + s('swords', Math.round(u.dmg)) + s('hourglass', +(d.cd / u.asMul).toFixed(2) + 's') + (Math.abs(u.ap - 1) > 0.004 && usesSpell(d) ? s('spark', pct(u.ap)) : '') +
+    return s('heart', Math.round(u.maxHp)) + s('swords', Math.round(u.dmg) + (d.dtype === 'magic' ? ' magic' : '')) + s('hourglass', +(d.cd / u.asMul).toFixed(2) + 's') + (Math.abs(u.ap - 1) > 0.004 && usesSpell(d) ? s('spark', pct(u.ap)) : '') +
       (u.armor ? s('shield', Math.round(u.armor)) : '') + (u.range > 60 ? s('arrow', Math.round(u.range)) : s('dagger', 'melee'));
   }
 
@@ -156,8 +163,9 @@
     }
     if (d.flying) t.push(['Flying', 'flies over the line and most hazards']);
     if (d.cleave) t.push(['Cleave', 'blows also hit those beside the target, for ' + v.hit(0.7)]);
-    if (d.proj && d.proj.aoe) t.push(['Explosive shot', 'bursts over an area' + (d.proj.burn ? ', burning for ' + v.dot(d.proj.burn) : '') + (d.proj.knock ? ', knocking back' : '')]);
-    if (d.proj && d.proj.pierce) t.push(['Piercing shot', 'passes through several foes' + (d.proj.apierce ? ', ignores ' + pct(d.proj.apierce) + ' armor' : '')]);
+    if (d.proj && d.proj.aoe) t.push(['Explosive shot', 'bursts over an area' + (d.proj.burn ? ', burning for ' + v.dot(d.proj.burn) : '') + (d.proj.poison ? ', poisoning for ' + v.dot(d.proj.poison) : '') + (d.proj.knock ? ', knocking back' : '')]);
+    if (d.proj && d.proj.pierce) t.push(['Piercing shot', 'hits ' + (d.proj.pierce > 9 ? 'every foe' : 'up to ' + (d.proj.pierce + 1) + ' foes') + ' in a line, 15% weaker after each' + (d.proj.apierce ? '; ignores ' + pct(d.proj.apierce) + ' armor' : '') + (d.proj.knock ? '; knocks back' : '')]);
+    else if (d.proj && d.proj.apierce) t.push(['Armor-breaker', 'shots ignore ' + pct(d.proj.apierce) + ' armor']);
     if (longReach(d)) t.push(REACH_T.slice());
     if (d.brace) t.push(['Brace', 'stops charges dead']);
     if (d.antiLarge) t.push(['Giant-killer', '+' + pct(d.antiLarge - 1) + ' damage to large soldiers and riders']);      // (enemies only: sim.js)
@@ -169,8 +177,8 @@
     if (d.avenge) t.push(['Take up the sword', '+' + pct(d.avenge.dmg) + ' attack damage, +' + pct(d.avenge.as) + ' attack speed per ally fallen this battle' + (u.avN ? ' (now ' + u.avN + '/' + d.avenge.max + ')' : ' (max ' + d.avenge.max + ')')]);
     if (d.burst) t.push(['Midas Touch', 'what it slays bursts, hurting those around it for ' + v.hit(d.burst.mul)]);
     if (d.grow) t.push(['Promising', 'becomes a ' + G.UNITS[d.grow.into].name + ' after ' + d.grow.legs + ' roads' + (u.team === 0 && !u.summon ? ' (' + Math.max(0, d.grow.legs - u.grown) + ' left)' : '')]);
-    if (d.resurrect) t.push(['Intercession', 'once a battle, saves a dying ally']);
-    if (d.rebirth) t.push(['Rebirth', 'once a battle, rises again in flame']);
+    if (d.resurrect) t.push(['Intercession', 'once a battle, saves a dying ally at 40% health; it takes 50% less damage for 5s']);
+    if (d.rebirth) t.push(['Rebirth', 'once a battle, rises again at 60% health in a burst of flame: ' + v.sp(d.rebirth.dmg) + ' damage, burning for ' + v.dot([8, 3])]);
     if (d.noHeal) t.push(['Unliving', 'cannot be healed']);
     if (d.minRange) t.push([d.role === 'siege' && d.shape !== 'sling' && d.shape !== 'bomb' ? 'Siege engine' : 'Lobbed', 'cannot fire closer than ' + d.minRange]);
     if (d.mpierce) t.push(['Armor-breaker', 'blows ignore ' + pct(d.mpierce) + ' armor']);
@@ -184,8 +192,8 @@
     if (d.onDeath) {
       const od = d.onDeath;
       if (od.split) t.push(['Brood', 'bursts into ' + od.split.n + ' ' + G.ENEMIES[od.split.type].name + 's when killed']);
-      if (od.explode) t.push(['Death burst', 'explodes when killed for ' + v.sp(od.explode.dmg)]);
-      if (od.buff) t.push(['Death cry', 'its death enrages nearby allies']);
+      if (od.explode) t.push(['Death burst', 'explodes when killed for ' + v.sp(od.explode.dmg) + (od.explode.burn ? ', burning for ' + v.dot(od.explode.burn) : '')]);
+      if (od.buff) t.push(['Death cry', 'its death makes nearby allies attack ' + pct(od.buff.haste - 1) + ' faster and deal ' + pct(od.buff.might - 1) + ' more damage for ' + sec(od.buff.dur)]);
     }
     if (d.enrage) t.push(['Enrage', 'below ' + pct(d.enrage.at) + ' health, +' + pct(d.enrage.as - 1) + ' attack speed']);
     if (d.prefer && PREFER[d.prefer]) t.push(PREFER[d.prefer]);
@@ -194,7 +202,8 @@
     if (u.immune && u.immune.length) t.push(['Immune to', u.immune.map(function (k) { return IMMUNE[k] || k; }).join(', ')]);
     return t;
   }
-  function conditions(u) {
+  const rate = function (f) { return '+' + +(f * 100).toFixed(1) + '% health/s'; };
+  function conditions(u) {      // everything on it now: each lasting state in sim.js has its line here
     const s = [];
     const bad = function (x) { s.push('<span class="st bad">' + x + '</span>'); }, good = function (x) { s.push('<span class="st good">' + x + '</span>'); };
     if (u.down) bad('Down: rises after the battle');
@@ -208,14 +217,22 @@
     if (u.silT > 0) bad('Silenced');
     if (u.charmT > 0) bad('Charmed');
     if (u.vulnT > 0) bad('Exposed +' + pct(u.vulnF - 1) + ' damage taken');
+    if (u.weakT > 0) bad('Weakened -' + pct(1 - u.weakF) + ' damage dealt');
+    if (u.wanted && GAME && GAME.run && GAME.g('wanted') > 0) bad('Wanted +' + pct(GAME.g('wanted')) + ' damage taken');      // (a Bounty Board)
     if (u.tauntT > 0) bad('Taunted');
     if (u.guardT > 0) good('Braced -' + pct(1 - u.guardF) + ' damage taken');
     if (u.hasteT > 0) good('Hastened +' + pct(u.hasteF - 1));
     if (u.mightT > 0) good('Mighty +' + pct(u.mightF - 1));
+    if (u.chillT > 0) good('Icy: slows attackers ' + pct(u.chillF));
+    if (u.wind) good('Second wind +' + pct(GAME.g('secondWind')) + ' attack speed');
+    if (u.tonicT > 0) good('Mending ' + rate(u.tonicR));
     if (u.invisT > 0) good('Unseen');
     if (u.aDmg > 0) good('Inspired +' + pct(u.aDmg) + ' damage');
     if (u.aAs > 0) good('Quickened +' + pct(u.aAs));
     if (u.aArmor > 0) good('Shielded +' + Math.round(u.aArmor) + ' armor');
+    if (u.aRegen > 0) good('Tended ' + rate(u.aRegen));
+    if (u.aAcd > 0) good('Focused: abilities recharge ' + pct(u.aAcd) + ' faster');
+    if (u.aHp > 0) good('Fed +' + pct(u.aHp) + ' max health');
     return s;
   }
   // a card's figures: a picture and a number for each common one (How to play has the key), a short word for the rare ones
@@ -383,7 +400,7 @@
         self.el.menu.classList.add('hidden'); self.el.left.classList.remove('hidden'); self.el.right.classList.remove('hidden');
         self.hideOverlay(); self.closeModal(true); self.exitForm(true);
         R.reset(); self.sel = null; self.form = false; R.ui.sel = null; R.ui.form = false; self.selH = null; self.el.formhint.classList.add('hidden'); self.paused = false; self.cache = {}; self.meterH = null; self.el.toasts.innerHTML = '';
-        self.fxHold = {}; self.bagHold = {}; for (const e of document.querySelectorAll('.pactshow, .lootshow, .lootspark')) e.remove();      // a pact's or an item's picture still on its way from the last march
+        self.fxHold = {}; self.bagHold = {}; self.g.lootFly = false; for (const e of document.querySelectorAll('.pactshow, .lootshow, .lootspark')) e.remove();      // a pact's or an item's picture still on its way from the last march
         self.bagSig = null; self.fxSig = null; self.rosterSig = null; self.formSig = ''; self.frozen = null; self.showTip(null);
         const it = g.sim && g.sim.intro;          // at the opening of a march the land's name shows as the view settles
         R.titleCard(g.biome.name, '', false, it ? it.hold + it.dur - 0.8 : 0);
@@ -676,13 +693,18 @@
     }
     tipHtml(key, pinned) {
       const g = this.g, i = key.indexOf(':'), kind = key.slice(0, i), id = key.slice(i + 1);
+      if (kind === 'type') {        // a starting company's soldier, before its march: nothing of the last one counts
+        const was = g.run; g.run = null;
+        try { return G.UNITS[id] ? typeTip(G.UNITS[id]) : ''; } finally { g.run = was; }
+      }
       if (!g.run) return '';
+      if (kind === 'fell') { const f = (g.run.fallen || [])[+id], d = f && G.UNITS[f.type]; return d ? typeTip(d, f.name + ' <small>the ' + d.name + '</small>') : ''; }
       if (kind === 'unit') {
         const u = this.findUnit(+id);
         this.R.ui.hoverU = u;
         return u ? unitTip(g, u, pinned ? this.sellHtml(u) : '') : '';
       }
-      if (kind === 'call') {        // the token in a summons slot, on its card in everything in effect (the slots themselves have no tooltip)
+      if (kind === 'call') {        // the token in a summons slot, there or on its card in everything in effect
         const cid = g.run.calls && g.run.calls[+id], d = cid && G.UNITS[cid];
         if (!d) return '';
         return pinned ? this.callCard(+id) : callTip(d, '') + CALL_USE;
@@ -849,5 +871,5 @@
   };
 
   G.UI = UI;
-  G.uih = { callCard: callCard, callTip: callTip, face: face, typeTag: typeTag, tagged: tagged, unitLines: unitLines, usesSpell: usesSpell, $: $, TC: TC, pct: pct, coin: coin, itemCard: itemCard, dot: dot, ic: ic, kv: kv, hpBar: hpBar, unitName: unitName, woes: woes, defStats: defStats, traits: traits, traitLine: traitLine, abilityLines: abilityLines, conditions: conditions, statIcons: statIcons, WHY: WHY };
+  G.uih = { callCard: callCard, callTip: callTip, face: face, typeTag: typeTag, tagged: tagged, unitLines: unitLines, rareStats: rareStats, usesSpell: usesSpell, $: $, TC: TC, pct: pct, coin: coin, itemCard: itemCard, dot: dot, ic: ic, kv: kv, hpBar: hpBar, unitName: unitName, woes: woes, defStats: defStats, traits: traits, traitLine: traitLine, abilityLines: abilityLines, conditions: conditions, statIcons: statIcons, WHY: WHY };
 })(typeof window !== 'undefined' ? window : globalThis);

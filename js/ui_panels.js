@@ -223,7 +223,7 @@
     let h = '<div class="panel wide"><div class="phead"><h2>Choose a Company</h2></div><div class="pbody"><div class="wbs">';
     list.forEach(function (w, i) {
       let us = '';
-      for (const id of w.units) us += '<div class="wbu"><img alt="" src="' + pic(id) + '"><b>' + G.UNITS[id].name + '</b></div>';
+      for (const id of w.units) us += '<div class="wbu" data-tk="type:' + id + '"><img alt="" src="' + pic(id) + '"><b>' + G.UNITS[id].name + '</b></div>';
       h += '<div class="wbx" data-a="wb" data-i="' + i + '"><div class="wb">' + us + '<div class="wbg"><span class="g"><i class="coin"></i>' + w.gold + '</span></div></div></div>';
     });
     h += '</div></div><div class="pfoot"><button class="btn" data-a="back">Back</button><span class="sp"></span><button class="btn fsi" data-a="full" title="Fullscreen">' + I('full') + '</button></div></div>';

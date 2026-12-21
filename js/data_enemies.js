@@ -259,7 +259,7 @@
   def('sandstone_colossus', { name: 'Sandstone Colossus', grp: 'heavy', u: 3, hp: 740, dmg: 40, cd: 2.1, speed: 44, armor: 30, r: 23, mass: 9, shape: 'golem', color: '#c8a870', cleave: 42, immune: ['poison'], tags: ['construct', 'large'],
     abil: { id: 'slam', cd: 10, r: 95, mul: 1.0, knock: 300, stun: 0.7 } });
   def('dune_wurm', { name: 'Dune Wurm', grp: 'heavy', u: 4, hp: 1350, dmg: 62, cd: 2.2, speed: 56, armor: 20, r: 30, mass: 13, shape: 'dragon', color: '#b8905a', cleave: 50, tags: ['beast', 'large'],
-    abil: { id: 'dive', name: 'Burrow', text: 'Dives under the sand and bursts up beneath a distant soldier: {hit} damage, stunning those above.', cd: 9, mul: 1.2, aoe: 90, stun: 0.8, range: 360, knock: 240 } });
+    abil: { id: 'dive', name: 'Burrow', text: 'Dives under the sand and bursts up beneath a distant soldier: {hit} damage, stunning those above for 0.8s.', cd: 9, mul: 1.2, aoe: 90, stun: 0.8, range: 360, knock: 240 } });
   def('buried_king', { name: 'Amun-Sek, the Buried King', boss: true, bm: 0.5, hp: 6200, dmg: 60, cd: 1.5, speed: 62, armor: 30, r: 32, mass: 14, shape: 'sword', color: '#d8b040', cleave: 52, onHit: { burn: [7, 3], knock: 160 }, tags: ['undead', 'large'], immune: ['charm', 'fear', 'burn'],
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'firerain', name: 'Wrath of the Sun', cd: 11, aoe: 95, dmg: 44, burn: [7, 3], range: 500, delay: 1.3, n: 3 },
@@ -283,7 +283,7 @@
   def('storm_tyrant', { name: 'Vael, the Storm Tyrant', boss: true, bm: 0.55, hp: 8200, dmg: 74, cd: 1.5, speed: 66, armor: 35, r: 34, mass: 15, shape: 'wing', color: '#2a3a8a', cleave: 58, onHit: { stun: [0.2, 0.6], knock: 180 }, tags: ['storm', 'large'], immune: ['charm', 'fear'],
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'chain', name: 'Tempest', cd: 7, dmg: 62, n: 8, jump: 170, fall: 0.9, range: 440 },
-      { id: 'nova', name: 'Thunderclap', text: 'A shockwave for {dmg} damage that hurls back and slows everything around.', cd: 9, r: 170, dmg: 56, dtype: 'magic', slow: [0.4, 3], knock: 260 },
+      { id: 'nova', name: 'Thunderclap', text: 'A shockwave for {dmg} damage that hurls back everything around and slows it 40% for 3s.', cd: 9, r: 170, dmg: 56, dtype: 'magic', slow: [0.4, 3], knock: 260 },
       { id: 'callhelp', cd: 14, types: ['spark_sprite', 'spark_sprite', 'cliff_lynx', 'storm_zealot', 'storm_zealot', 'cliff_lynx'], n: 6 },
       { id: 'dive', name: 'Skyfall', cd: 10, mul: 1.5, aoe: 110, stun: 1.0, range: 420, knock: 280 }] });
 

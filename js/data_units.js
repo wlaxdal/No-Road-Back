@@ -299,7 +299,7 @@
   def('lastguard', { tier: 6, name: 'The Last Guard', cost: 1150, role: 'tank', hp: 1500, dmg: 44, cd: 1.1, speed: 56, armor: 55, r: 12.5, mass: 5, shape: 'shield', color: '#8a8a98', cleave: 24, avenge: { dmg: 0.2, as: 0.12, max: 8 }, immune: ['knock', 'stun', 'fear'],
     abil: { id: 'shieldwall', cd: 9, dur: 5, r: 160, taunt: 4 },
     desc: 'Has outlived every banner he ever served. He is tired of it.', adesc: 'Each time one of your soldiers falls in a battle he gains +20% attack damage and +12% attack speed (up to 8 times). Taunts nearby enemies.' });
-  def('goldking', { tier: 6, name: 'The Gilded King', cost: 1300, role: 'ranged', hp: 900, dmg: 44, cd: 1.0, range: 250, speed: 56, armor: 30, r: 11, mass: 1.6, shape: 'holy', color: '#f0c040', proj: { kind: 'shot', speed: 760 }, burst: { r: 70, mul: 0.6 }, pierce: 1,
+  def('goldking', { tier: 6, name: 'The Gilded King', cost: 1300, role: 'ranged', hp: 900, dmg: 44, cd: 1.0, range: 250, speed: 56, armor: 30, r: 11, mass: 1.6, shape: 'holy', color: '#f0c040', proj: { kind: 'shot', speed: 760 }, burst: { r: 70, mul: 0.6 },
     abil: { id: 'mark', cd: 7, range: 360, vuln: 1.5, dur: 7, name: 'Bounty', text: 'Puts a price on the strongest enemy in reach: it takes 50% more damage from every source for 7s.' },
     desc: 'He does not fight wars. He buys them, and keeps the change.', adesc: 'Midas Touch: an enemy he slays bursts into gold, hurting those around it. Bounty: the strongest enemy in reach takes 50% more damage for 7s.' });
 
@@ -363,7 +363,7 @@
   def('trebuchet', { tier: 4, name: 'Trebuchet', cost: 435, role: 'siege', hp: 220, dmg: 95, cd: 5.5, range: 560, minRange: 140, speed: 26, armor: 15, r: 22, mass: 8, wide: true, shape: 'ballista', color: '#7a5a3a', proj: { kind: 'boulder', speed: 300, lob: true, aoe: 80, knock: 240 },
     desc: 'It took a town to build and it takes a wall to answer.', adesc: 'The longest range there is. Stones crush a wide area. Very slow.' });
   def('silverback', { tier: 4, name: 'Silverback', cost: 450, role: 'melee', hp: 600, dmg: 40, cd: 1.5, speed: 70, armor: 20, r: 23, mass: 9, wide: true, shape: 'beast', color: '#3a3a40', cleave: 36, tags: ['beast', 'large'],
-    abils: [{ id: 'slam', cd: 9, r: 90, mul: 1.1, stun: 0.8, knock: 100, name: 'Pound' }, { id: 'palm', cd: 7, mul: 1.5, stun: 0.3, knock: 520, name: 'Hurl', text: 'A blow for {hit} damage that throws its target far back.' }],
+    abils: [{ id: 'slam', cd: 9, r: 90, mul: 1.1, stun: 0.8, knock: 100, name: 'Pound' }, { id: 'palm', cd: 7, mul: 1.5, stun: 0.3, knock: 520, name: 'Hurl', text: 'A blow for {hit} damage that throws its target far back and stuns it for 0.3s.' }],
     desc: 'It was the mountain\'s before it was anyone\'s.', adesc: 'Cleaves. Pound: a slam around itself that stuns for 0.8s. Hurl: throws one enemy far back.' });
   def('giantscorpion', { tier: 4, name: 'Giant Scorpion', cost: 270, role: 'skirm', hp: 250, dmg: 26, cd: 0.9, speed: 100, armor: 25, r: 14, mass: 2.2, shape: 'beast', color: '#b8904a', tags: ['beast'], abil: { id: 'sting', cd: 7, mul: 1.6, stun: 1.5, poison: [14, 4] },
     desc: 'The pincers are only there to hold you still.', adesc: 'Sting: 160% attack damage that stuns for 1.5s and poisons.' });

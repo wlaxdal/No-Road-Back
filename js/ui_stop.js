@@ -117,7 +117,7 @@
     let done = false;
     const land = function () {
       if (done || !self.bagHold || self.bagHold !== hold) return;
-      done = true;
+      done = true; self.g.lootFly = false;
       if (hold[id] > 1) hold[id]--; else delete hold[id];
       self.bagSig = null;
       if (!self.g.run) return;
@@ -127,6 +127,7 @@
     };
     hold[id] = (hold[id] || 0) + 1;
     if (this.auto || D.hidden || !D.body.animate || !ia || !b || !b.width || (root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches)) { land(); return; }
+    this.g.lootFly = true;
     A.play('loot', 0);
     this.bagSig = null; this.renderBag();
     const cell = this.el.bag.querySelector('.cell[data-slot="' + this.g.syncSlots().indexOf(id) + '"]') || this.el.bag, t = cell.getBoundingClientRect();
@@ -413,7 +414,7 @@
   };
 
   // ================================================================ a stop, on the field
-  P.hideOverlay = function () { if (this.sac) this.sacEnd(); this.giftRoad = null; const ov = this.el.overlay; ov.classList.add('hidden'); ov.classList.remove('stop', 'ghost'); ov.innerHTML = ''; this.panelKey = ''; this.stopSel = null; this.stopItems = null; this.arr = null; };
+  P.hideOverlay = function () { if (this.sac) this.sacEnd(); this.giftRoad = null; const ov = this.el.overlay; ov.classList.add('hidden'); ov.classList.remove('stop', 'ghost', 'hovering'); this.stopHov = null; ov.innerHTML = ''; this.panelKey = ''; this.stopSel = null; this.stopItems = null; this.arr = null; };
   P.onPoi = function () {
     const g = this.g;
     if (!g.panels.length && !g.roads) { g.closePanel(); return; }
@@ -595,6 +596,7 @@
   P.signsUp = function (cb) {
     const self = this, ov = this.el.overlay;
     this.arriveEnd();
+    this.stopHover(null);
     const pp = ov.querySelector('.pop'); if (pp) { pp.remove(); this.stopSel = null; this.stopH = null; }      // the sign's card goes with it
     const t = this.liftUp('.sroads .fb.sign', 0);
     if (!t) { cb(); return; }
@@ -853,6 +855,7 @@
     const ov = this.el.overlay, fresh = !ov.firstChild || !ov.classList.contains('stop'), hadRoads = !fresh && !!ov.querySelector('.sroads');
     // A stop is drawn again after every tap, purchase and change of post. Building it all afresh each time (every picture
     // decoded again) is a missed frame or several on a phone, just as a soldier sets off: only what has changed is touched.
+    const hc = ov.querySelector('.pop.hov'); if (hc) hc.remove();
     if (fresh) ov.innerHTML = h;
     else if (h !== this.stopH) { const t = document.createElement('template'); t.innerHTML = h; mKids(ov, t.content); const pp = ov.querySelector('.pop'); if (pp) pp._placed = null; }
     this.stopH = h;
@@ -876,9 +879,18 @@
       },
       go: function () { self.stopSel = null; self.leave(); },
     };
+    this.hoverCard(!!hc);
     this.placeStop();
+    if (hc && this.stopSel && this.stopSel === this.stopHov) { const pp = ov.querySelector('.pop'); if (pp) pp.style.animation = 'none'; }      // the card is already there: it only gains its last line
     if (!this.stopBound) {
       this.stopBound = true;
+      // a mouse resting on something shows its card (user, 2026-12-21); a finger's first tap does, as ever
+      ov.addEventListener('pointermove', function (e) {
+        if (e.pointerType === 'touch') return;
+        const b = !e.buttons && e.target.closest ? e.target.closest('.fb[data-k]') : null;
+        self.stopHover(b && /^(u|r|gf|road)\d+$/.test(b.dataset.k) ? b.dataset.k : null);
+      });
+      ov.addEventListener('pointerleave', function () { self.stopHover(null); });
       ov.addEventListener('pointerdown', function () { self.arriveEnd(); }, true);      // a click as the stop arrives: it is all there at once
       this.bindShopDrag();
       document.addEventListener('pointerdown', function (e) {
@@ -887,6 +899,22 @@
         self.stopSel = null; if (self.g.state === 'poi' && !self.form) self.stopView();
       });
     }
+  };
+  // the card of what the mouse rests on, over any other card that a click left open; it goes as the mouse does
+  P.stopHover = function (k) {
+    if (k && this.arr && this.arr.some(function (a) { return a.playState === 'running'; })) k = null;      // still dropping in: its place is not yet its own
+    if (k === (this.stopHov || null)) return;
+    this.stopHov = k; this.hoverCard(false);
+  };
+  P.hoverCard = function (still) {
+    const ov = this.el.overlay, k = this.stopHov, it = k && this.stopItems && this.stopItems[k], old = ov.querySelector('.pop.hov');
+    if (old) old.remove();
+    const show = !!it && k !== this.stopSel && !this.leaving && !this.form && !this.sac && ov.classList.contains('stop') && !!ov.querySelector('.fb[data-k="' + k + '"]');
+    ov.classList.toggle('hovering', show);
+    if (!show) return;
+    const c = document.createElement('div'); c.className = 'pop hov'; if (still) c.style.animation = 'none';
+    c.innerHTML = it.pop + (it.why && !it.shut ? '<div class="why">' + it.why + '</div>' : '');
+    ov.appendChild(c); this.placeStop();
   };
   // Buying by hand: an item dragged from the rug to the backpack is bought (and put in the cell it is dropped on, if that
   // one is free for it); a soldier dragged from the hiring line onto the field is hired and stands at the post they are
@@ -919,7 +947,7 @@
       if (!d) return;
       if (!d.moved) {
         if (Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) <= 9) return;
-        d.moved = true; self.showTip(null);
+        d.moved = true; self.showTip(null); self.stopHover(null);
         const im = d.el.querySelector('img');
         if (im) { d.ghost = im.cloneNode(); d.ghost.className = 'bagghost'; const r = im.getBoundingClientRect(); d.ghost.style.width = r.width + 'px'; d.ghost.style.height = r.height + 'px'; document.body.appendChild(d.ghost); }
         if (d.unit) { const m = self.g.muster, o = m && m.offers[d.i]; R.ui.buyWide = !!(o && G.UNITS[o.unit].wide); R.ui.form = true; }
@@ -997,8 +1025,12 @@
       const ml = at ? Math.round(at.x * R.zoom + CFG.W / 2) : 96, mt = at ? Math.round((site.wy + R.scroll + at.y - 5 - R.camY) * R.zoom) : 430, mz = at ? (R.zoom / 0.9).toFixed(3) : '1', mk = ml + ',' + mt + ',' + mz;
       if (mu._at !== mk) { mu._at = mk; mu.style.left = ml + 'px'; mu.style.top = mt + 'px'; mu.style.setProperty('--mz', mz); }
     }
-    const pop = ov.querySelector('.pop'), on = ov.querySelector('.fb.on');
+    this.placePop(ov.querySelector('.pop:not(.hov)'), ov.querySelector('.fb.on'));
+    if (this.stopHov) this.placePop(ov.querySelector('.pop.hov'), ov.querySelector('.fb[data-k="' + this.stopHov + '"]'));
+  };
+  P.placePop = function (pop, on) {
     if (!pop || !on) return;
+    const ov = this.el.overlay, R = this.R;
     if (pop._placed === on && pop._z === R.zoom) return;      // measured and placed once; measuring forces a layout
     pop._placed = on; pop._z = R.zoom;
     const o = ov.getBoundingClientRect(), b = on.getBoundingClientRect(), k = o.width / ov.offsetWidth || 1;

@@ -807,6 +807,7 @@
       t.dead = true; t.hp = 0; t.charge = null;
       if (t.wave) this.waveCheck.push(t.wave);
       if (t.called) { this.emit({ t: 'depart', x: t.x, y: t.y, r: t.r, tier: t.def.tier, fell: !expire, u: t }); return; }      // a summons goes back where it came from, fallen or not
+      if (t.team === 1) this.lastFell = { x: t.x, wy: t.y - this.scroll, r: t.r };
       if (t.loot) this.host.dropLoot(t);      // what it carried, however it went
       if (expire) { this.emit({ t: 'poof', x: t.x, y: t.y, r: t.r, c: '#aaa' }); if (t.wave) t.wave.alive--; return; }
       const d = t.def;

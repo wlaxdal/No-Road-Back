@@ -561,6 +561,8 @@ b { font-weight: 700; }
 .pop { position: absolute; visibility: hidden; width: 240px; z-index: 3; padding: 10px 12px 9px; border-radius: 0; font-size: 12.5px; line-height: 1.4;
   background: var(--grain), linear-gradient(180deg, #2b2118, #18120d); background-blend-mode: overlay, normal; border: 1px solid var(--edge);
   box-shadow: inset 0 0 0 1px rgba(201, 160, 88, .45), inset 0 2px 0 rgba(255, 230, 186, .08), 0 14px 30px rgba(0, 0, 0, .65); animation: popin .16s ease-out; }
+#overlay.stop .pop.hov { pointer-events: none; z-index: 4; }      /* what the mouse rests on: seen, never in the way */
+#overlay.hovering .pop:not(.hov) { opacity: 0; pointer-events: none; }
 @keyframes popin { from { opacity: 0; transform: scale(.96); } }
 .pop h4 { font: 700 16px/1.2 var(--serif); color: #fbefd2; text-shadow: 0 1px 0 #000; }
 /* the title on a black band; a card's kind line (or a road's foes) joins the band */

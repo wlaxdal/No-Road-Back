@@ -38,7 +38,7 @@
 <script>window.G = {};</script>
 <script src="js/util.js"></script><script src="js/data_units.js"></script><script src="js/data_enemies.js"></script><script src="js/data_items.js"></script>
 <script src="js/sim.js"></script><script src="js/abilities.js"></script><script src="js/world.js"></script><script src="js/poi.js"></script><script src="js/events.js"></script>
-<script src="js/audio.js"></script><script src="js/music.js"></script><script src="js/figures.js"></script><script src="js/itemart.js"></script><script src="js/sumart.js"></script><script src="js/sumfig.js"></script><script src="js/sumfig2.js"></script><script src="js/portraits.js"></script><script src="js/ui.js"></script>
+<script src="js/audio.js"></script><script src="js/music.js"></script><script src="js/figures.js"></script><script src="js/itemart.js"></script><script src="js/sumart.js"></script><script src="js/sumart2.js"></script><script src="js/sumart3.js"></script><script src="js/offerart.js"></script><script src="js/sumfig.js"></script><script src="js/sumfig2.js"></script><script src="js/sumfig3.js"></script><script src="js/sumfig4.js"></script><script src="js/sumfig5.js"></script><script src="js/figbeasts.js"></script><script src="js/figbeasts2.js"></script><script src="js/figmachines.js"></script><script src="js/figcommons.js"></script><script src="js/portraits.js"></script><script src="js/portbeasts.js"></script><script src="js/portbeasts2.js"></script><script src="js/portmachines.js"></script><script src="js/portcommons.js"></script><script src="js/icons.js"></script><script src="js/ui.js"></script>
 <script>
 (function () {
   // Everything here is read straight from the game's own tables, so the page is always up to date with the game.
@@ -53,13 +53,13 @@
     sections.push({ id: id, title: title, n: n, html: '<section id="' + id + '"><h2>' + title + '<small>' + n + '</small></h2>' + (note ? '<p class="note">' + note + '</p>' : '') + h + '</section>' });
   };
   // a soldier or an enemy: its numbers, what it can do, and its traits, in the game's own words
-  const fake = function (d, champ) { return { def: d, team: d.side, champ: champ || null, onHit: d.onHit ? [d.onHit] : null, auras: d.aura ? [d.aura] : null, immune: d.immune || null, acd: 1, abT: [], grown: 0 }; };
+  const fake = function (d, champ) { return { def: d, team: d.side, champ: champ || null, onHit: d.onHit ? [d.onHit] : null, auras: d.aura ? [d.aura] : null, immune: d.immune || null, acd: 1, abT: [], grown: 0, crit: d.crit || 0, dodge: d.dodge || 0, ls: d.lifesteal || 0, thorns: d.thorns || 0, regen: d.regen || 0 }; };
   const unitBody = function (d) {
     const u = fake(d);
     let h = '<div class="st">' + stat('Health', d.hp) + stat('Attack damage', d.dmg > 0 ? d.dmg + (d.dtype === 'magic' ? ' magic' : '') : '-') + stat('Every', d.dmg > 0 ? d.cd + 's' : '-') +
-      stat(d.range > 60 ? 'Range' : 'Reach', d.range > 60 ? d.range : 'melee') + stat('Armor', d.armor || 0) + stat('Speed', d.speed) + (d.flying ? stat('', 'flying') : '') + (d.wide ? stat('', 'two posts wide') : '') + '</div>';
+      stat(d.range > 60 ? 'Range' : 'Reach', d.range > 60 ? d.range : 'melee') + stat('Armor', d.armor || 0) + stat('Speed', d.speed) + (d.flying ? stat('', 'flying') : '') + (d.wide ? stat('', 'takes 2 places') : '') + '</div>';
     let ab = ''; try { ab = H.abilityLines(u, false); } catch (e) { ab = ''; }
-    let tr = []; try { tr = H.traits(u); } catch (e) { tr = []; }
+    let tr = []; try { tr = H.traits(u).concat(H.rareStats(u)); } catch (e) { tr = []; }
     if (ab || tr.length) { h += '<div class="ab">' + ab; for (const t of tr) h += '<div><b>' + t[0] + '</b>: ' + t[1] + '</div>'; h += '</div>'; }
     if (d.adesc && !ab && !tr.length) h += '<div class="ab">' + esc(d.adesc) + '</div>';
     if (d.desc) h += '<div class="fl">' + esc(d.desc) + '</div>';
@@ -73,9 +73,8 @@
       const list = G.RECRUITABLE.map(function (id) { return G.UNITS[id]; }).filter(function (d) { return (d.tier || 1) === t; });
       groups.push([G.TIERS[t].name, list.map(function (d) { return card(G.TIERS[t].color, icon(d) + esc(d.name), d.id, G.ROLE_NAMES[d.role] + ' &middot; ' + d.cost + ' gold', unitBody(d)); })]);
     }
-    const others = Object.keys(G.UNITS).filter(function (k) { return !G.ENEMIES[k] && G.RECRUITABLE.indexOf(k) < 0 && !G.UNITS[k].called; }).map(function (k) { return G.UNITS[k]; });
-    groups.push(['Summoned and companion allies', others.map(function (d) { return card('#8fd0a0', icon(d) + esc(d.name), d.id, 'Cannot be hired', unitBody(d)); })]);
-    section('soldiers', 'Soldiers', 'Everyone who can march under your banner, by rarity. Numbers are before relics, tempering and blessings.', groups);
+    groups.unshift(['Starting company', G.STARTERS.map(function (id) { return G.UNITS[id]; }).map(function (d) { return card(G.TIERS[d.tier].color, icon(d) + esc(d.name), d.id, G.ROLE_NAMES[d.role] + ' &middot; never for hire', unitBody(d)); })]);
+    section('soldiers', 'Soldiers', 'Everyone who can march under your banner, by rarity. Numbers are before relics, vintages, pacts and blessings.', groups);
   })();
 
   // ---------------- summons
@@ -113,7 +112,7 @@
       let tr = []; try { tr = H.traits(fake(d, a)); } catch (e) { tr = []; }
       return card('#ffd040', esc(a.name), a.id, 'Champion', '<div class="tx">' + tr.map(function (t) { return (t[0].indexOf('Champion') === 0 ? '' : '<b>' + t[0] + '</b>: ') + t[1]; }).join('<br>') + '</div>');
     });
-    section('champions', 'Champions', 'A champion is an ordinary enemy of the land with one of these marks. Slaying one earns renown.', [['', cards]]);
+    section('champions', 'Champions', 'A champion is an ordinary enemy of the land with one of these marks.', [['', cards]]);
   })();
 
   // ---------------- lands and their hazards
@@ -140,7 +139,7 @@
         '<div class="tx"><b>Enemies</b>: ' + b.enemies.map(function (k) { return esc(G.ENEMIES[k].name); }).join(', ') + '</div>' +
         '<div class="ab"><b>Hazard</b>: ' + (hz ? (hz.name || HZ[hz.kind] || hz.kind) + ' <em>(in battle only, every ' + hz.every[0] + '-' + hz.every[1] + 's of fighting, ' + hz.warn + 's warning, radius ' + hz.r + ')</em><br>' + p.join('; ') : 'none') + '</div>');
     });
-    section('lands', 'Lands', 'The seven lands of a march, in order, each with its own strike at the column.', [['', cards, true]]);
+    section('lands', 'Lands', 'The fourteen lands: a march crosses seven at a time, each with its own strike at the column.', [['', cards, true]]);
   })();
 
   // ---------------- items
@@ -148,19 +147,19 @@
     const groups = G.CAT_ORDER.map(function (cat) {
       const C = G.CONS_CATS[cat];
       const list = G.CONS_IDS.map(function (id) { return G.CONSUMABLES[id]; }).filter(function (c) { return c.cat === cat; });
-      return [C.name, list.map(function (c) { return card(C.col, (G.ItemArt ? G.ItemArt.img(c.id, 34) + ' ' : '') + esc(c.name), c.id, c.tag + ' &middot; ' + c.price + ' gold', '<div class="tx">' + esc(c.desc) + '</div>'); })];
+      return [C.name, list.map(function (c) { return card(C.col, (G.ItemArt ? G.ItemArt.img(c.id, 34) + ' ' : '') + esc(c.name), c.id, c.tag, '<div class="tx">' + esc(c.desc) + '</div>'); })];
     });
-    section('items', 'Items', 'Sold at trading posts; carried in the backpack and usable at any time on the march. Prices are base prices (40% cheaper at the start, rising to 7% dearer a road from road 8 on).', groups);
+    section('items', 'Items', 'Dropped by the fallen, one a road; carried in the backpack and usable at any time on the march.', groups);
   })();
 
   // ---------------- relics
   (function () {
-    const KIND = { boon: ['Relics', '#e3a94a'], cursed: ['Cursed relics', '#c05a5a'], pact: ['Pacts', '#b672ea'], invest: ['Wagers', '#62c46e'] };
+    const KIND = { boon: ['Relics', '#e3a94a'], pact: ['Pacts', '#b672ea'], invest: ['Vintages', '#62c46e'] };
     const groups = Object.keys(KIND).map(function (k) {
       const list = Object.keys(G.RELICS).map(function (id) { return G.RELICS[id]; }).filter(function (r) { return (r.kind || 'boon') === k; });
       return [KIND[k][0], list.map(function (r) { return card(KIND[k][1], (G.ItemArt ? G.ItemArt.relicImg(r.id, 34) + ' ' : '') + esc(r.name), r.id, r.timer ? r.timer + ' roads' : '', '<div class="tx">' + esc(r.desc) + '</div>'); })];
     });
-    section('relics', 'Relics', '', groups);
+    section('relics', 'Relics, vintages and pacts', '', groups);
   })();
 
   // ---------------- afflictions

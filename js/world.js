@@ -27,7 +27,7 @@
     itemCost: function (n) { const late = 1 + BAL.ITEM_COST * n; return n >= 8 ? late : 0.6 + (1 + BAL.ITEM_COST * 8 - 0.6) * n / 8; },             // shop prices of items rise with every stage
     gold: function (n) { return BAL.G0 + BAL.G1 * n; },                   // expected gold dropped over stage n
     maxUnits: function (n) { return Math.min(130, 36 + n * 3); },         // body-count cap per leg (excess budget makes each enemy tougher)
-    QUICK_MARCH: 2.6, MUSTER: 4, MUSTER_COST: 1.3,              // soldiers offered for hire at every stop
+    QUICK_MARCH: 2.6, MUSTER: 5, MUSTER_COST: 1.3,              // soldiers offered for hire at every stop
     DANGER: [0.6, 1.0, 1.3], DANGER_GOLD: [0.85, 1.0, 1.25],      // a road's strength and gold by its danger (quiet, average, perilous)...
     DANGER_CAP: [0.85, 1, 1],       // ...and its share of the most enemies a road holds (maxUnits): a quiet road holds fewer
     BOSS_SHARE: 0.42,       // a boss is worth this share of its leg's whole threat budget...
@@ -38,7 +38,7 @@
     COLLECT_LATE: 0.75,     // ...of which they bring this much from the twenty-first road on, and never more men than COLLECT_MAX: past that each of them, the
     COLLECT_MAX: 24,        // chief too, is stronger instead (user, 2026-12-21: 87 came at once on road 32, and nearly always won)
     LORD_PLACE: [1],      // squad places gained for every lord slain, up to MAX_CAP: the only way the squad grows (see arrive)
-    START_VALUE: 160,                                    // worth of every starting company (soldiers + gold)
+    START_VALUE: 160, START_BONUS: 10,                                    // worth of every starting company (soldiers + gold)
   };
 
   G.ROAD_MODS = {
@@ -164,6 +164,7 @@
         units.sort((a, b) => G.UNITS[b].cost - G.UNITS[a].cost);
         out.push({ id: 'c' + k, name: 'Company ' + (k + 1), units, gold: BAL.START_VALUE - spent, value: BAL.START_VALUE, relic: null, kit: { sip: 1, bandage: 1 } });      // every company sets out with one draught and one roll of bandages
       }
+      for (const o of out) o.gold += BAL.START_BONUS;      // a little more for each, on top (user, 2026-12-21)
       out.sort((a, b) => a.gold - b.gold);      // laid out by the gold they come with, the least on the left (user, 2026-12-19)
       return out;
     }
@@ -311,11 +312,16 @@
       }
       return run.loot.ids[n % N];
     }
-    // what an enemy carried, into the backpack: the interface shows it fall and fly there (ui_stop.js lootFx)
+    // what an enemy carried is won as it falls, but kept until its battle is over, clear of the fighting (user, 2026-12-21)
     dropLoot(t) {
       const id = t.loot, leg = this.leg; t.loot = null;
-      if (!id || !leg || leg.loot !== id) return;
-      leg.loot = null;
+      if (id && leg && leg.loot === id) leg.lootDue = true;
+    }
+    // into the backpack, from where the last of them fell: the interface shows it fall and fly there (ui_stop.js lootFx)
+    giveLoot(t) {
+      const leg = this.leg, id = leg.loot;
+      if (!id) return;
+      leg.loot = null; leg.lootDue = false;
       this.addCons(id, 1, true);
       this.fire('loot', { id, x: t.x, y: t.y, r: t.r });
     }
@@ -655,6 +661,7 @@
       const sim = this.sim, run = this.run, leg = this.leg;
       sim.step(dt);
       run.time += dt;
+      if (leg.lootDue && !sim.combat && sim.enemyCount === 0) { const f = sim.lastFell; this.giveLoot(f ? { x: f.x, y: f.wy + sim.scroll, r: f.r } : { x: sim.anchor.x, y: sim.anchor.y - 90, r: 12 }); }
       if (this.introHold > 0) this.introHold -= dt;
       if (sim.moved > 0) { leg.dist += sim.moved; run.dist += sim.moved; }
       // One battle at a time. A warband is sprung by distance, but never while another battle is still being fought,
@@ -707,7 +714,7 @@
         sim.marchOn = false;
         if (allSpawned && sim.enemyCount === 0 && !leg.done) {
           leg.endT = (leg.endT || 0) + dt;
-          if (leg.endT > 1.2) { leg.done = true; this.arrive(); }
+          if (leg.endT > (this.lootFly ? 5 : 1.2)) { leg.done = true; this.arrive(); }      // (lootFly: an item is on its way to the backpack, and the stop waits for it)
         }
       }
       this.syncObstacles();

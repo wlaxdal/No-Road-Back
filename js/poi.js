@@ -229,17 +229,17 @@
   P.headcount = function () { let c = 0; for (const u of this.run.roster) if (!u.temp) c += G.placesOf(u.def); return c; };      // places taken: two for a soldier across two posts
   P.makeReward = function (title, text, options) { return { type: 'reward', title, text, options, taken: false }; };
   // Every stop, a lord's too (user, 2026-12-21), sells relics and vintages, mixed (G.RELIC_SHOPS): the first stop's campsite, the altar, the Holy Shrine, the moneylender's and the War
-  // Shrine (user, 2026-12-20; each sold one kind or the other before). Every shelf laid out is half of each.
-  // Each lays out four, never one the company already carries, and there is no fresh look at them (user, 2026-12-21).
-  // One of the four may be bought; then the rest of the shelf is shut. A relic's price rises along the road on the same curve as the items do,
+  // Shrine (user, 2026-12-20; each sold one kind or the other before). Every shelf laid out is half of each, the fifth of either kind.
+  // Each lays out five, never one the company already carries, and there is no fresh look at them (user, 2026-12-21).
+  // One of the five may be bought; then the rest of the shelf is shut. A relic's price rises along the road on the same curve as the items do,
   // less a fifth through the first land, that discount shrinking over the second to none from the tenth road on (user,
   // 2026-12-18: at the first land's altar a summons and a relic are both within reach). About 100 after the first road,
   // 150 after the fourth, 248 after the eighth, 294 after the tenth and 415 after the twentieth; vintages cost the same
   P.relicOff = function (legs) { const N = G.BAL.LEGS_PER_BIOME; return 0.2 * Math.max(0, Math.min(1, (2 * N - legs) / N)); };
   P.relicBase = function (legs) { return 173 * G.BAL.itemCost(legs) * (1 - this.relicOff(legs)); };
   P.relicOffers = function (n, pool, avoid) {        // avoid: the ones just shown, not shown again while there are others
-    if (pool === G.MIX_POOL) {                        // half relics, half vintages, the one making up for the other if it runs short; their places mixed
-      const h = Math.ceil(n / 2), have = p => p.filter(id => !this.hasRelic(id)).length;
+    if (pool === G.MIX_POOL) {                        // half relics, half vintages (the odd one either), the one making up for the other if it runs short; their places mixed
+      const h = Math.floor(n / 2) + (n % 2 && this.run.rng.chance(0.5) ? 1 : 0), have = p => p.filter(id => !this.hasRelic(id)).length;
       let a = Math.min(h, have(G.RELIC_POOL)), b = Math.min(n - a, have(G.INVEST_POOL)); a = Math.min(n - b, have(G.RELIC_POOL));
       const out = this.relicOffers(a, G.RELIC_POOL, avoid).concat(this.relicOffers(b, G.INVEST_POOL, avoid));
       return this.run.rng.sample(out, out.length);
@@ -252,9 +252,10 @@
   };
   // what a relic for sale costs
   P.relicPrice = function (o) { return o.price; };
+  G.SHELF = 5;      // relics and vintages laid out at a stop (user, 2026-12-21; four before)
   P.makePoi = function (type) {
     const p = this.makePoi0(type);
-    if (p && G.RELIC_SHOPS[type]) { p.relicShelf = this.relicOffers(4, G.RELIC_SHOPS[type]); p.relicFrom = type; }      // (the kind of stop: a War Shrine's panel is the event 'shrine_war')
+    if (p && G.RELIC_SHOPS[type]) { p.relicShelf = this.relicOffers(G.SHELF, G.RELIC_SHOPS[type]); p.relicFrom = type; }      // (the kind of stop: a War Shrine's panel is the event 'shrine_war')
     return p;
   };
 
@@ -567,7 +568,7 @@
     sim.clearBoons(); sim.combat = false; sim.reserves = false; sim.joined = false; sim.vel = 0;
     sim.panWant = 0; sim.zoomWant = 1; sim.zoomBase = 1; sim.panHold = 0; sim.zoomHold = 0;      // the stop is framed close at once, wherever the last fight drew the view
     sim.reviveDowned();
-    if (leg.loot) this.dropLoot({ loot: leg.loot, x: sim.anchor.x, y: sim.anchor.y - 90, r: 12 });      // (whoever had it was never met: it is found all the same)
+    if (leg.loot) this.giveLoot({ x: sim.anchor.x, y: sim.anchor.y - 90, r: 12 });      // (whoever had it was never met: it is found all the same)
     // would-be soldiers wait at every stop (G.HIRES)
     const shop = !leg.skirmish && !!leg.road && !!G.HIRES[leg.road.poi];
     this.muster = shop ? { type: 'recruit', n: BAL.MUSTER, offers: this.musterOffers() } : null;
@@ -771,7 +772,7 @@
     for (const p of this.panels) {                                         // ...and any still on offer
       if (p.type === 'smith' || p.type === 'merchant') p.type = 'camp';
       { const k = p.type === 'camp' ? 'camp' : p.type === 'healer' || p.type === 'sanctuary' ? p.type : p.type === 'event' && p.ev === 'shrine_war' ? 'shrine' : null;      // a shrine's items, from before it sold relics and vintages
-        delete p.cons; delete p.shop; delete p.rr; if (k) { if (!p.relicShelf) { p.relicShelf = this.relicOffers(4, G.RELIC_SHOPS[k]); p.relicFrom = k; } } }
+        delete p.cons; delete p.shop; delete p.rr; if (k) { if (!p.relicShelf) { p.relicShelf = this.relicOffers(G.SHELF, G.RELIC_SHOPS[k]); p.relicFrom = k; } } }
       if (p.relic) { if (G.RELIC_SHOPS[p.ev] && !p.relicShelf && G.RELICS[p.relic.id]) p.relicShelf = [p.relic]; delete p.relic; }     // a save from when most stops sold a relic
       if (p.relicShelf) {
         p.relicShelf = p.relicShelf.filter(o => G.RELICS[o.id]);

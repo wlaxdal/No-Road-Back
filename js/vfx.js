@@ -300,6 +300,8 @@
     sil: ['#d0d0d0', function (c) { c.strokeStyle = '#e0e0e0'; c.lineWidth = 1.3; c.beginPath(); c.arc(0, 0, 3, 0.5, Math.PI - 0.5); c.moveTo(-3.4, -3.4); c.lineTo(3.4, 3.4); c.stroke(); }],
     vuln: ['#ff6a5a', function (c) { c.fillStyle = '#ff6a5a'; c.beginPath(); c.moveTo(-3.4, -3.6); c.lineTo(3.4, -3.6); c.lineTo(3.4, 0.4); c.quadraticCurveTo(2.6, 3.4, 0, 4.4); c.quadraticCurveTo(-2.6, 3.4, -3.4, 0.4); c.closePath(); c.fill(); c.strokeStyle = '#2a0a08'; c.lineWidth = 1.1; c.beginPath(); c.moveTo(0.8, -3.6); c.lineTo(-0.9, -0.6); c.lineTo(0.9, 0.6); c.lineTo(-0.5, 4); c.stroke(); }],
     charm: ['#ff8ac0', function (c) { c.fillStyle = '#ff8ac0'; c.beginPath(); c.moveTo(0, 4); c.bezierCurveTo(-6, -0.5, -3, -5, 0, -1.6); c.bezierCurveTo(3, -5, 6, -0.5, 0, 4); c.fill(); }],
+    // weakened, it deals less: a sword snapped in two
+    weak: ['#e0a878', function (c) { c.strokeStyle = '#f0c8a0'; c.lineWidth = 1.7; c.lineCap = 'round'; c.beginPath(); c.moveTo(-3.6, 3.8); c.lineTo(-0.6, 0.6); c.moveTo(1.4, -0.4); c.lineTo(3.8, -3.6); c.stroke(); c.lineWidth = 1.3; c.beginPath(); c.moveTo(-3.8, 0.8); c.lineTo(-0.8, 3.8); c.stroke(); }],
     // a price on its head (a Bounty Board): crosshairs
     wanted: ['#ff4a3a', function (c) { c.strokeStyle = '#ff5a48'; c.lineWidth = 1.3; c.beginPath(); c.arc(0, 0, 3, 0, TAU); c.moveTo(0, -4.6); c.lineTo(0, -1.6); c.moveTo(0, 1.6); c.lineTo(0, 4.6); c.moveTo(-4.6, 0); c.lineTo(-1.6, 0); c.moveTo(1.6, 0); c.lineTo(4.6, 0); c.stroke(); }]
   };
@@ -323,7 +325,7 @@
   function status(ctx, u, x, y, t) {
     ST.length = 0;
     if (u.stun > 0) ST.push('stun'); if (u.root > 0) ST.push('root'); if (u.burnT > 0) ST.push('burn'); if (u.poisT > 0) ST.push('pois');
-    if (u.slowT > 0) ST.push('slow'); if (u.fearT > 0) ST.push('fear'); if (u.silT > 0) ST.push('sil'); if (u.vulnT > 0) ST.push('vuln'); if (u.charmT > 0) ST.push('charm'); if (u.wanted) ST.push('wanted');
+    if (u.slowT > 0) ST.push('slow'); if (u.fearT > 0) ST.push('fear'); if (u.silT > 0) ST.push('sil'); if (u.vulnT > 0) ST.push('vuln'); if (u.weakT > 0) ST.push('weak'); if (u.charmT > 0) ST.push('charm'); if (u.wanted) ST.push('wanted');
     const n = Math.min(ST.length, 5); if (!n) return;
     const sp = 9, x0 = x - (n - 1) * sp / 2;
     for (let i = 0; i < n; i++) {

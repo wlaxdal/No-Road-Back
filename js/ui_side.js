@@ -160,7 +160,7 @@
       const id = calls[i], d = id && G.UNITS[id];
       if (!d) { h += '<div class="cs none"></div>'; continue; }
       const f = H.face(id, 52);
-      h += '<div class="cs full' + (live ? ' live' : '') + (i === sel ? ' sel' : '') + '" data-slot="' + i + '" style="--tc:' + H.TC(d.tier) + '">' + (f ? '<img alt="" src="' + f + '">' : '<i style="background:' + d.color + '"></i>') + '</div>';
+      h += '<div class="cs full' + (live ? ' live' : '') + (i === sel ? ' sel' : '') + '" data-slot="' + i + '" data-tk="call:' + i + '" style="--tc:' + H.TC(d.tier) + '">' + (f ? '<img alt="" src="' + f + '">' : '<i style="background:' + d.color + '"></i>') + '</div>';
     }
     box.innerHTML = h;
     if (!this.callBound) this.bindCalls();
@@ -403,7 +403,7 @@
     // and those who are gone, the latest first, in grey
     for (let i = run.fallen.length - 1; i >= 0; i--) {
       const f = run.fallen[i], d = G.UNITS[f.type], s = d ? face(d.id, 40) : '';
-      sec.fallen.push(efCard('fallen:' + i, 'gone', s ? H.tagged('<img class="efi" alt="" src="' + s + '">', d) : glyph('skull'), f.name + ' <small>' + (d ? d.name : f.type) + '</small>', '', 'Road ' + (f.leg + 1)));
+      sec.fallen.push(efCard('fallen:' + i, 'gone', s ? H.tagged('<img class="efi" alt="" src="' + s + '">', d) : glyph('skull'), f.name + ' <small>' + (d ? d.name : f.type) + '</small>', '', 'Road ' + (f.leg + 1), null, '', d ? 'fell:' + i : ''));
     }
     let h = '';
     for (const k in EFSEC) if (sec[k].length) h += '<div class="sec" data-s="' + k + '">' + EFSEC[k] + '</div><div class="' + (k === 'squad' ? 'efsq' : 'efgrid') + '">' + sec[k].join('') + '</div>';
