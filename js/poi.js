@@ -198,7 +198,9 @@
   // the odds, in percent, of Common, Uncommon, Rare, Epic, Legendary and Ancient at the stop that ends that road: the
   // first row the first road's (the campsite), the last from the 41st road on. (The 26th's adds up to 95 as
   // it was given: its odds are shared out in the same proportions.)
-  G.HIRE_ODDS = [[100], [90, 10], [80, 20], [70, 30], [60, 30, 10], [50, 35, 15], [40, 40, 20], [30, 45, 25], [20, 50, 30], [10, 55, 35],
+  // (Roads 2-10 given about twice the Uncommon, the Rare as it was and the Common cut to make room, none after the seventh
+  // road: user, 2026-12-21.)
+  G.HIRE_ODDS = [[100], [80, 20], [60, 40], [40, 60], [30, 60, 10], [15, 70, 15], [0, 80, 20], [0, 75, 25], [0, 70, 30], [0, 65, 35],
     [0, 60, 40], [0, 50, 50], [0, 40, 60], [0, 30, 70], [0, 20, 75, 5], [0, 10, 80, 10], [0, 0, 85, 15], [0, 0, 80, 20], [0, 0, 75, 25], [0, 0, 70, 30],
     [0, 0, 65, 35], [0, 0, 60, 40], [0, 0, 55, 45], [0, 0, 50, 50], [0, 0, 45, 50, 5], [0, 0, 35, 50, 10], [0, 0, 30, 55, 15], [0, 0, 25, 55, 20], [0, 0, 20, 55, 25], [0, 0, 10, 60, 30],
     [0, 0, 0, 60, 40], [0, 0, 0, 50, 50], [0, 0, 0, 40, 60], [0, 0, 0, 30, 70], [0, 0, 0, 20, 80], [0, 0, 0, 10, 85, 5], [0, 0, 0, 0, 90, 10], [0, 0, 0, 0, 80, 20], [0, 0, 0, 0, 70, 30], [0, 0, 0, 0, 60, 40],

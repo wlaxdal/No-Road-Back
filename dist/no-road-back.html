@@ -6113,7 +6113,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   // the odds, in percent, of Common, Uncommon, Rare, Epic, Legendary and Ancient at the stop that ends that road: the
   // first row the first road's (the campsite), the last from the 41st road on. (The 26th's adds up to 95 as
   // it was given: its odds are shared out in the same proportions.)
-  G.HIRE_ODDS = [[100], [90, 10], [80, 20], [70, 30], [60, 30, 10], [50, 35, 15], [40, 40, 20], [30, 45, 25], [20, 50, 30], [10, 55, 35],
+  // (Roads 2-10 given about twice the Uncommon, the Rare as it was and the Common cut to make room, none after the seventh
+  // road: user, 2026-12-21.)
+  G.HIRE_ODDS = [[100], [80, 20], [60, 40], [40, 60], [30, 60, 10], [15, 70, 15], [0, 80, 20], [0, 75, 25], [0, 70, 30], [0, 65, 35],
     [0, 60, 40], [0, 50, 50], [0, 40, 60], [0, 30, 70], [0, 20, 75, 5], [0, 10, 80, 10], [0, 0, 85, 15], [0, 0, 80, 20], [0, 0, 75, 25], [0, 0, 70, 30],
     [0, 0, 65, 35], [0, 0, 60, 40], [0, 0, 55, 45], [0, 0, 50, 50], [0, 0, 45, 50, 5], [0, 0, 35, 50, 10], [0, 0, 30, 55, 15], [0, 0, 25, 55, 20], [0, 0, 20, 55, 25], [0, 0, 10, 60, 30],
     [0, 0, 0, 60, 40], [0, 0, 0, 50, 50], [0, 0, 0, 40, 60], [0, 0, 0, 30, 70], [0, 0, 0, 20, 80], [0, 0, 0, 10, 85, 5], [0, 0, 0, 0, 90, 10], [0, 0, 0, 0, 80, 20], [0, 0, 0, 0, 70, 30], [0, 0, 0, 0, 60, 40],
@@ -7531,6 +7533,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     ui_recruit: { label: 'Recruited', grp: 'Interface', pv: 0, max: 2, flat: 1, fn: function (A) { A.noise(0.03, 0.1, 2400, 'bandpass', 0, 1.5); A.noise(0.03, 0.1, 2400, 'bandpass', 0.06, 1.5); A.tone(294, 0.12, 'triangle', 0.09, 0, 0.12); A.tone(392, 0.25, 'triangle', 0.09, 0, 0.24); } },
     ui_forge: { label: 'Forged', grp: 'Interface', pv: 0, max: 2, flat: 1, fn: function (A) { A.metal(1150, 0.35, 0.09); A.noise(0.03, 0.14, 3000, 'highpass'); A.tone(120, 0.08, 'sine', 0.2, 70); A.metal(1150, 0.3, 0.06, 0.22); A.noise(0.03, 0.1, 3000, 'highpass', 0.22); } },
     ui_pick: { label: 'A choice made', grp: 'Interface', pv: 0, max: 2, flat: 1, fn: function (A) { A.sweep(0.12, 0.05, 2000, 4000, 'bandpass'); A.tone(440, 0.2, 'sine', 0.07, 0, 0.08); A.tone(660, 0.25, 'sine', 0.05, 0, 0.14); } },
+    ui_unit: { label: 'A unit clicked', grp: 'Interface', pv: 0.05, max: 1, flat: 1, fn: function (A) { A.tone(340, 0.07, 'sine', 0.035, 250); A.noise(0.012, 0.012, 1100, 'lowpass'); } },      // one soft tap: it is heard often (user, 2026-12-21)
     ui_road: { label: 'A road taken', grp: 'Interface', pv: 0, max: 1, flat: 1, fn: function (A) { for (let i = 0; i < 3; i++) A.noise(0.05, 0.14, 500, 'lowpass', i * 0.14); A.tone(294, 0.2, 'triangle', 0.07, 0, 0.1); A.tone(440, 0.4, 'triangle', 0.07, 0, 0.3); } },
     ui_drop: { label: 'A soldier takes a post', grp: 'Interface', pv: 0.08, max: 2, flat: 1, fn: function (A) { A.tone(200, 0.05, 'sine', 0.14, 120); A.noise(0.02, 0.06, 1500, 'bandpass'); } },
     relic: { label: 'A relic claimed', grp: 'Interface', pv: 0, max: 1, flat: 1, fn: function (A) { [392, 494, 587, 784, 988].forEach(function (f, i) { A.tone(f, 0.4, 'triangle', 0.08, 0, i * 0.1); }); A.metal(784, 1.6, 0.06, 0.5, 1); A.sweep(1.0, 0.04, 3000, 9000, 'highpass', 0.3); } },
@@ -28516,7 +28519,9 @@ drum() { /* the drum is part of the music now */ },
   }
   // a kind of soldier, not one in the squad: a starting company's, one who fell (user, 2026-12-21). title: its own name, if it had one
   function typeTip(d, title) { return '<h4>' + ic(d, 34) + (title || d.name) + '</h4><div class="tsub" style="color:' + TC(d.tier) + '">' + G.ROLE_NAMES[d.role] + '</div><div class="cstat">' + defStats(d, 1) + '</div><div class="ta">' + unitLines(d, 1) + '</div>'; }
-  function callCard(d) { return '<h4>' + d.name + '</h4><div class="k" style="color:' + TC(d.tier) + '">' + callSub(d) + '</div><div class="s">' + defStats(d, 1) + '</div>' + unitLines(d, 1); }
+  // a summons on offer: what it is of itself, with none of the player's boosts counted (user, 2026-12-21); its token's card counts them
+  function callCard(d) { return plainly(function () { return '<h4>' + d.name + '</h4><div class="k" style="color:' + TC(d.tier) + '">' + callSub(d) + '</div><div class="s">' + defStats(d, 1) + '</div>' + unitLines(d, 1); }); }
+  function plainly(f) { const was = GAME && GAME.run; if (!was) return f(); GAME.run = null; try { return f(); } finally { GAME.run = was; } }
   const CALL_USE = '<div class="ta"><em>In battle, drag it onto the field. Departs when the battle ends.</em></div>';
   // a unit's type, as a small white glyph in a corner of its portrait in shops, offers and the Status panel (user,
   // 2026-12-18; never on the squad in the sidebar): a summons by its kind, anyone else by role
@@ -28533,7 +28538,7 @@ drum() { /* the drum is part of the music now */ },
   // a recruit's figures on its card at a stop, as pictures: health, attack damage, attack every, armor, range or melee
   function defStats(d, lvl) {
     const u = prospect(d, lvl), o = bare(u) || u, s = function (k, v) { return '<span class="ds">' + G.icon(k, 'ii') + v + '</span>'; };
-    return s('heart', tint(Math.round(u.maxHp), Math.round(o.maxHp))) + s('swords', tint(Math.round(u.dmg), Math.round(o.dmg)) + (d.dtype === 'magic' ? ' magic' : '')) + s('hourglass', tint(+(d.cd / u.asMul).toFixed(2), +(d.cd / o.asMul).toFixed(2), true) + 's') + (Math.abs(u.ap - 1) > 0.004 && usesSpell(d) ? s('spark', tint(pct(u.ap), pct(o.ap))) : '') +
+    return s('heart', tint(Math.round(u.maxHp), Math.round(o.maxHp))) + s('swords', tint(Math.round(u.dmg), Math.round(o.dmg)) + (d.dtype === 'magic' ? '&nbsp;magic' : '')) + s('hourglass', tint(+(d.cd / u.asMul).toFixed(2), +(d.cd / o.asMul).toFixed(2), true) + 's') + (Math.abs(u.ap - 1) > 0.004 && usesSpell(d) ? s('spark', tint(pct(u.ap), pct(o.ap))) : '') +
       (u.armor ? s('shield', tint(Math.round(u.armor), Math.round(o.armor))) : '') + (u.range > 60 ? s('arrow', tint(Math.round(u.range), Math.round(o.range))) : s('dagger', 'melee'));
   }
 
@@ -28808,7 +28813,7 @@ drum() { /* the drum is part of the music now */ },
         if (self.sac) { self.sacPick(u); return; }                   // the one to be sacrificed
         // a portrait only ever selects: soldiers change posts only by being dragged on the field
         if (u === self.sel) self.select(null);
-        else { A.play('ui_pick', 0); self.select(u, self.g.state !== 'poi'); }
+        else { A.play('ui_unit', 0); self.select(u, self.g.state !== 'poi'); }
       });
     }
     hook() {
@@ -29002,7 +29007,7 @@ drum() { /* the drum is part of the music now */ },
     // a click on a unit of the field (or of the squad list), or on a post of the grid: it only ever selects. A soldier
     // goes to another post, or trades places with another, only by being dragged there (see ptr)
     clickField(u) {
-      if (u && u !== this.sel) { A.play('ui_pick', 0); this.select(u); } else this.select(null);
+      if (u && u !== this.sel) { A.play('ui_unit', 0); this.select(u); } else this.select(null);
     }
     // At a stop one of your own soldiers can be dismissed from its card (the selected one's, or under a finger the pinned one),
     // for no gold (user, 2026-12-19: sold before): a click asks, a second click sends it away. Never the last soldier, nor a
@@ -29098,7 +29103,7 @@ drum() { /* the drum is part of the music now */ },
       const mine = this.movable(u) && !this.auto && this.canForm();
       // one of your own, with no other soldier waiting to be sent somewhere: pick it up
       if (mine) {
-        if (u !== was || !this.form) { A.play('ui_pick', 0); this.select(u); }
+        if (u !== was || !this.form) { A.play('ui_unit', 0); this.select(u); }
         if (this.sel === u && this.form) {
           this.held = u; this.heldWasSel = u === was; this.dragMoved = false; this.downX = p.x; this.downY = p.y;
           try { this.el.cv.setPointerCapture(e.pointerId); } catch (err) { /* not every pointer can be captured */ }
@@ -30845,7 +30850,7 @@ drum() { /* the drum is part of the music now */ },
     this.select(null);                // whoever was picked is let go, a soldier or a token
     if (was === i) return;
     this.callSel = i; this.callSig = null;
-    A.play('ui_pick', 0);
+    A.play('ui_unit', 0);
     this.renderCalls(); this.selH = null; this.renderSel();
   };
   P.callUp = function (i, x, y) {

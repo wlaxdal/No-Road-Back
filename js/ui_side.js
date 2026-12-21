@@ -214,7 +214,7 @@
     this.select(null);                // whoever was picked is let go, a soldier or a token
     if (was === i) return;
     this.callSel = i; this.callSig = null;
-    A.play('ui_pick', 0);
+    A.play('ui_unit', 0);
     this.renderCalls(); this.selH = null; this.renderSel();
   };
   P.callUp = function (i, x, y) {

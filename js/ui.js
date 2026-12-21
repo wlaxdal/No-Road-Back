@@ -139,7 +139,9 @@
   }
   // a kind of soldier, not one in the squad: a starting company's, one who fell (user, 2026-12-21). title: its own name, if it had one
   function typeTip(d, title) { return '<h4>' + ic(d, 34) + (title || d.name) + '</h4><div class="tsub" style="color:' + TC(d.tier) + '">' + G.ROLE_NAMES[d.role] + '</div><div class="cstat">' + defStats(d, 1) + '</div><div class="ta">' + unitLines(d, 1) + '</div>'; }
-  function callCard(d) { return '<h4>' + d.name + '</h4><div class="k" style="color:' + TC(d.tier) + '">' + callSub(d) + '</div><div class="s">' + defStats(d, 1) + '</div>' + unitLines(d, 1); }
+  // a summons on offer: what it is of itself, with none of the player's boosts counted (user, 2026-12-21); its token's card counts them
+  function callCard(d) { return plainly(function () { return '<h4>' + d.name + '</h4><div class="k" style="color:' + TC(d.tier) + '">' + callSub(d) + '</div><div class="s">' + defStats(d, 1) + '</div>' + unitLines(d, 1); }); }
+  function plainly(f) { const was = GAME && GAME.run; if (!was) return f(); GAME.run = null; try { return f(); } finally { GAME.run = was; } }
   const CALL_USE = '<div class="ta"><em>In battle, drag it onto the field. Departs when the battle ends.</em></div>';
   // a unit's type, as a small white glyph in a corner of its portrait in shops, offers and the Status panel (user,
   // 2026-12-18; never on the squad in the sidebar): a summons by its kind, anyone else by role
@@ -156,7 +158,7 @@
   // a recruit's figures on its card at a stop, as pictures: health, attack damage, attack every, armor, range or melee
   function defStats(d, lvl) {
     const u = prospect(d, lvl), o = bare(u) || u, s = function (k, v) { return '<span class="ds">' + G.icon(k, 'ii') + v + '</span>'; };
-    return s('heart', tint(Math.round(u.maxHp), Math.round(o.maxHp))) + s('swords', tint(Math.round(u.dmg), Math.round(o.dmg)) + (d.dtype === 'magic' ? ' magic' : '')) + s('hourglass', tint(+(d.cd / u.asMul).toFixed(2), +(d.cd / o.asMul).toFixed(2), true) + 's') + (Math.abs(u.ap - 1) > 0.004 && usesSpell(d) ? s('spark', tint(pct(u.ap), pct(o.ap))) : '') +
+    return s('heart', tint(Math.round(u.maxHp), Math.round(o.maxHp))) + s('swords', tint(Math.round(u.dmg), Math.round(o.dmg)) + (d.dtype === 'magic' ? '&nbsp;magic' : '')) + s('hourglass', tint(+(d.cd / u.asMul).toFixed(2), +(d.cd / o.asMul).toFixed(2), true) + 's') + (Math.abs(u.ap - 1) > 0.004 && usesSpell(d) ? s('spark', tint(pct(u.ap), pct(o.ap))) : '') +
       (u.armor ? s('shield', tint(Math.round(u.armor), Math.round(o.armor))) : '') + (u.range > 60 ? s('arrow', tint(Math.round(u.range), Math.round(o.range))) : s('dagger', 'melee'));
   }
 
@@ -431,7 +433,7 @@
         if (self.sac) { self.sacPick(u); return; }                   // the one to be sacrificed
         // a portrait only ever selects: soldiers change posts only by being dragged on the field
         if (u === self.sel) self.select(null);
-        else { A.play('ui_pick', 0); self.select(u, self.g.state !== 'poi'); }
+        else { A.play('ui_unit', 0); self.select(u, self.g.state !== 'poi'); }
       });
     }
     hook() {
@@ -625,7 +627,7 @@
     // a click on a unit of the field (or of the squad list), or on a post of the grid: it only ever selects. A soldier
     // goes to another post, or trades places with another, only by being dragged there (see ptr)
     clickField(u) {
-      if (u && u !== this.sel) { A.play('ui_pick', 0); this.select(u); } else this.select(null);
+      if (u && u !== this.sel) { A.play('ui_unit', 0); this.select(u); } else this.select(null);
     }
     // At a stop one of your own soldiers can be dismissed from its card (the selected one's, or under a finger the pinned one),
     // for no gold (user, 2026-12-19: sold before): a click asks, a second click sends it away. Never the last soldier, nor a
@@ -721,7 +723,7 @@
       const mine = this.movable(u) && !this.auto && this.canForm();
       // one of your own, with no other soldier waiting to be sent somewhere: pick it up
       if (mine) {
-        if (u !== was || !this.form) { A.play('ui_pick', 0); this.select(u); }
+        if (u !== was || !this.form) { A.play('ui_unit', 0); this.select(u); }
         if (this.sel === u && this.form) {
           this.held = u; this.heldWasSel = u === was; this.dragMoved = false; this.downX = p.x; this.downY = p.y;
           try { this.el.cv.setPointerCapture(e.pointerId); } catch (err) { /* not every pointer can be captured */ }
