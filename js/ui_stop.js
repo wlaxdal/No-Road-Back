@@ -334,25 +334,29 @@
   // A squad place won from a lord (user, 2026-12-19, in place of the relic that was offered): a soldier's mark comes up
   // large over the field in time with the three beats of the lord's ground on arrival (audio.js s_lord_*: 0s, 0.4s, 0.8s): its body on
   // the first, its head on the second, and on the third it flies to the squad count, which only then shows the new place.
-  P.placeFx = function (n) {
+  // With the squad already as large as it can be, the prize is n gold (gold): a great coin does the same, and flies to the purse.
+  P.placeFx = function (n, gold) {
     const self = this, cv = this.el.cv, b = cv && cv.getBoundingClientRect();
     const land = function () {
-      self.capHold = 0; self.rosterSig = null;
+      self.capHold = 0; self.goldHold = 0; self.rosterSig = null;
       if (!self.g.run) return;
-      self.renderRoster(); self.squadCount();
-      const el = document.getElementById('capv');
+      if (!gold) { self.renderRoster(); self.squadCount(); }
+      const el = gold ? self.purseEl() : document.getElementById('capv');
       if (el) { el.classList.add('got'); setTimeout(function () { el.classList.remove('got'); }, 460); }
     };
     if (this.auto || !document.body.animate || !b || !b.width || (root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches)) { land(); return; }
-    this.capHold = n; this.rosterSig = null;
+    if (gold) this.goldHold = n; else { this.capHold = n; this.rosterSig = null; }
+    this.prizeT = performance.now() + 1500;      // what is for sale comes only when the prize has landed (arriveFx)
+    if (gold) A.play('st_coins', 0, { at: 1.42 });
     const S = Math.round(Math.max(110, Math.min(170, b.width * 0.17))), x = b.left + b.width / 2 - S / 2, y = b.top + b.height * 0.42 - S / 2;
     const box = document.createElement('div');
-    box.className = 'placeshow';
+    box.className = 'placeshow' + (gold ? ' gold' : '');
     box.style.left = x + 'px'; box.style.top = y + 'px'; box.style.width = box.style.height = S + 'px';
     box.innerHTML = '<i class="psr"></i><svg viewBox="0 0 24 24"><defs><linearGradient id="plg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c8"/><stop offset=".5" stop-color="#e9c56e"/><stop offset="1" stop-color="#a87a2c"/></linearGradient></defs>' +
-      '<path class="pb" d="M3.5 22c0-5.6 3.6-9.1 8.5-9.1s8.5 3.5 8.5 9.1z"/><circle class="ph" cx="12" cy="7.3" r="4.3"/></svg>' + (n > 1 ? '<b>+' + n + '</b>' : '');
+      (gold ? '<g class="pb"><circle cx="12" cy="12" r="10.4"/><circle class="rim" cx="12" cy="12" r="8.2"/></g><path class="ph" d="M6.9 15.9V8.7l2.7 2.5L12 7.3l2.4 3.9 2.7-2.5v7.2z"/>' :
+        '<path class="pb" d="M3.5 22c0-5.6 3.6-9.1 8.5-9.1s8.5 3.5 8.5 9.1z"/><circle class="ph" cx="12" cy="7.3" r="4.3"/>') + '</svg>' + (n > 1 ? '<b>+' + n + '</b>' : '');
     document.body.appendChild(box);
-    const t = (document.getElementById('capv') || this.purseEl()).getBoundingClientRect();
+    const t = ((!gold && document.getElementById('capv')) || this.purseEl()).getBoundingClientRect();
     const dx = t.left + Math.min(t.width / 2, 12) - (x + S / 2), dy = t.top + t.height / 2 - (y + S / 2), s = Math.max(0.1, 20 / S);
     const pop = [{ transform: 'scale(.2)', opacity: 0, filter: 'brightness(3)' }, { transform: 'scale(1.18)', opacity: 1, filter: 'brightness(1.7)', offset: 0.45 }, { transform: 'scale(1)', opacity: 1, filter: 'brightness(1)' }];
     const o = { duration: 300, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' };
@@ -538,23 +542,24 @@
       const o = parseFloat(getComputedStyle(el).opacity);
       list.push(el.animate(keys(isNaN(o) ? 1 : o), { duration: dur * 1000, delay: Math.max(0, at) * 1000, fill: 'backwards' }));
     };
-    let t = 0.05;
+    const wait = Math.max(0, ((this.prizeT || 0) - performance.now()) / 1000);      // a lord's prize first, on its way to the squad count or the purse
+    let t = 0.05 + wait;
     if (!signsOnly) {
       // the choices come in by themselves, on their own clock (--el: how long they have already stood)
       const so = ov.querySelector('.sopts');
-      let shop = 0.06;
+      let shop = 0.06 + wait;
       if (so) {
         const cs = getComputedStyle(so), v = function (k, d) { const x = parseFloat(cs.getPropertyValue(k)); return isNaN(x) ? d : x; };
         const n = so.querySelectorAll('.fb.act').length, el = v('--el', 0), a0 = v('--a0', 0.3), as = v('--as', 0.15), ad = v('--ad', 1);
-        t = Math.max(0.05, a0 + n * as - el);
-        shop = Math.max(0.06, a0 + (n - 1) * as + Math.min(0.25, 0.2 * ad) - el);
+        t = Math.max(t, a0 + n * as - el);
+        shop = Math.max(shop, a0 + (n - 1) * as + Math.min(0.25, 0.2 * ad) - el);
       }
       const cap = ov.querySelector('.smid .scap');
       if (cap) { go(cap, GROW, 0.05, 0.3); t = Math.max(t, 0.12); }
       const pills = ov.querySelectorAll('.spills .fb');
       for (let i = 0; i < pills.length; i++) go(pills[i], GROW, t + i * 0.06, 0.32);
       if (pills.length) shop = Math.max(shop, t + (pills.length - 1) * 0.06 + 0.1);
-      // then what is for sale, down both sides at once: each cloth, its wares from the bottom up, the button for a fresh lot
+      // then what is for sale, down both sides at once: each cloth, its wares from the bottom up
       let any = false;
       const cols = ov.querySelectorAll('.scol');
       for (let c = 0; c < cols.length; c++) {
@@ -657,7 +662,7 @@
       if (self.did(g.buyRelic(p, i), 'relic')) { self.fly(r, self.fxEl('relic:' + id), src); self.payFx(r, cost); }
     }; };
 
-    let opts = '', okind = '', title = '', sub = '', cap = '', acts = '', pills = '', heads = '', relicW = '', relicRe = '';
+    let opts = '', okind = '', title = '', sub = '', cap = '', acts = '', pills = '', heads = '', relicW = '';
     if (p) {
       const D = G.POI[p.type];
       title = D ? D.name : ''; sub = D ? D.desc : '';
@@ -672,10 +677,6 @@
           go: 'buy', cost: rp, why: shut || can ? '' : 'Not enough gold.', shut: shut, act: buyRelic(i), dim: shut || !can,
         });
       });
-      if (p.relicShelf && g.canRerollRelics(p)) {      // new relics and vintages for twice what new wares cost, until one is bought
-        const rc = g.relicRerollCost(p);
-        relicRe = '<button class="fb reroll shop' + (run.gold >= rc ? '' : ' dim') + '" data-a="rerollrelic" title="New relics and vintages"><em>' + G.icon('reroll') + '</em>' + price(rc, run.gold >= rc) + '</button>';
-      }
       // ---- what each kind of stop does
       if (p.type === 'healer') {
         // the Holy Shrine: one of three kindnesses from the Sisters of the Lamp, two free and one for gold (poi.js holyAction),
@@ -806,7 +807,7 @@
           act: function (el) { const r = el ? el.getBoundingClientRect() : null; if (self.did(g.buyUnit(m, i), 'ui_recruit')) { self.flyHire(r, pf); self.payFx(r, o.price); } },
         });
       });
-      muster = '<div class="swares hire">' + row + '</div>';      // (no fresh look at them: user, 2026-12-19)
+      muster = '<div class="swares hire">' + row + '</div>';      // (no fresh look at them, nor at relics and vintages: user, 2026-12-19 and 2026-12-21)
     }
 
     // ---- the roads onward
@@ -839,7 +840,7 @@
 
     // who can be hired down the left side, what is for sale down the right, the roads and any choice at the top
     let h = muster ? '<div class="scol left">' + muster + '</div>' : '';
-    if (acts || relicW) h += '<div class="scol right">' + (relicW ? '<div class="swares relic">' + relicW + '</div>' + relicRe : '') + (acts ? '<div class="sacts">' + acts + '</div>' : '') + '</div>';
+    if (acts || relicW) h += '<div class="scol right">' + (relicW ? '<div class="swares relic">' + relicW + '</div>' : '') + (acts ? '<div class="sacts">' + acts + '</div>' : '') + '</div>';
     const here = p && p.type === 'reward' && g.leg ? G.POI[g.leg.isBoss ? 'sanctuary' : g.leg.road && g.leg.road.poi] : null;      // a prize waiting on arrival: the place is still named
     if (this.stopAnnounce && title) { this.stopAnnounce = false; const lb = document.getElementById('stoplabel'); lb.textContent = (here ? here.name : title).replace(/&amp;/g, '&').replace(/&#39;/g, "'"); lb.classList.remove('show'); void lb.offsetWidth; lb.classList.add('show'); }
     if (signs || chest) h += '<div class="sroads' + (chest ? ' chestrow' : '') + '">' + (signs || chest) + '</div>';
@@ -873,9 +874,6 @@
         it.act(el);
         if (self.g.state === 'poi') self.stopView();
       },
-      // a fresh look, paid for: the coins go into the button
-      reroll: function (i, el) { const r = el ? el.getBoundingClientRect() : null, c = m ? g.rerollCost(m) : 0; if (self.did(g.reroll(m), 'ui_reroll')) { self.payFx(r, c); self.stopSel = null; self.stopView(); const q = self.el.overlay.querySelectorAll('.ware.unit'); for (let i = 0; i < q.length; i++) q[i].classList.add('in'); } },
-      rerollrelic: function (i, el) { const r = el ? el.getBoundingClientRect() : null, c = p && p.relicShelf ? g.relicRerollCost(p) : 0; if (self.did(g.rerollRelics(p), 'ui_reroll')) { self.payFx(r, c); self.stopSel = null; self.stopView(); const q = self.el.overlay.querySelectorAll('.swares.relic .ware'); for (let i = 0; i < q.length; i++) q[i].classList.add('in'); } },      // only the new relics (or wagers) come in
       go: function () { self.stopSel = null; self.leave(); },
     };
     this.placeStop();

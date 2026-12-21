@@ -243,6 +243,11 @@ b { font-weight: 700; }
 .placeshow { position: fixed; z-index: 98; pointer-events: none; display: flex; }
 .placeshow svg { position: relative; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 5px 12px rgba(0, 0, 0, .7)) drop-shadow(0 0 10px rgba(244, 200, 83, .55)); }
 .placeshow svg path, .placeshow svg circle { fill: url(#plg); stroke: #2a1806; stroke-width: .7; stroke-linejoin: round; transform-box: fill-box; transform-origin: 50% 100%; opacity: 0; }
+.placeshow g.pb { transform-box: fill-box; transform-origin: 50% 100%; opacity: 0; }
+.placeshow.gold svg circle { opacity: 1; }
+.placeshow.gold svg .rim { fill: none; stroke: #7a5518; stroke-width: .8; }
+.placeshow.gold svg .ph { fill: #7a5518; stroke: none; }
+.placeshow.gold b { right: auto; top: 100%; left: 50%; transform: translateX(-50%); font-size: 34px; }
 .placeshow b { position: absolute; right: -8%; top: 4%; font: 700 30px var(--serif); color: var(--gold); text-shadow: 0 2px 0 #000; }
 .placeshow .psr { position: absolute; inset: -48%; border-radius: 50%; opacity: 0;
   background: radial-gradient(closest-side, rgba(255, 226, 150, .5), rgba(244, 200, 83, .16) 55%, transparent 74%), repeating-conic-gradient(rgba(255, 236, 180, .4) 0 6deg, transparent 6deg 24deg); }
@@ -262,6 +267,9 @@ b { font-weight: 700; }
   background: radial-gradient(ellipse at 50% 0%, rgba(255, 220, 160, .12), transparent 70%), var(--ironv); border: 1px solid var(--edge);
   box-shadow: inset 0 1px 0 rgba(255, 230, 186, .16), inset 0 0 0 1px rgba(201, 160, 88, .18), inset 0 -3px 0 rgba(0, 0, 0, .35), 0 3px 5px rgba(0, 0, 0, .5); transition: filter .1s, transform .06s, color .1s; }
 .ibtn:hover { filter: brightness(1.25); color: #fff0c8; }
+#bmeter:not(.on) rect:nth-child(1) { fill: #d8b661; }      /* the colours of the meters' own words: attack, healed, taken */
+#bmeter:not(.on) rect:nth-child(2) { fill: #7cc489; }
+#bmeter:not(.on) rect:nth-child(3) { fill: #dc7f70; }
 .ibtn:active { transform: translateY(2px); }
 .ibtn svg { width: 34px; height: 34px; fill: currentColor; pointer-events: none; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .55)); }
 .ibtn .spd { position: absolute; left: 0; right: 0; bottom: 9px; text-align: center; font: 700 12.5px/1 var(--serif); letter-spacing: .04em; opacity: .75; pointer-events: none; }
@@ -390,22 +398,9 @@ b { font-weight: 700; }
 .fxi .utag .ico { width: 72%; height: 72%; }
 .fb.ware.unit img { border-radius: 0; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .5)); }      /* no square edge: the portrait has its own rounded frame in the colour of its rarity */
 .fb.ware.sold { height: 76px; flex: none; background: rgba(0, 0, 0, .25); border: 1px dashed rgba(255, 220, 160, .22); box-shadow: inset 0 2px 6px rgba(0, 0, 0, .4); cursor: default; pointer-events: none; }
-.fb.ware.in { animation: recin .35s ease-out; }
-@keyframes recin { from { transform: translateY(-22px); opacity: 0; } to { transform: none; opacity: 1; } }
 .fb .pr { display: flex; align-items: center; font: 700 13px/1.15 var(--serif); white-space: nowrap; text-shadow: 0 1px 0 #000; }
 .fb .pr .coin { width: 10px; height: 10px; margin-right: 3px; }
 .fb .n { position: absolute; right: 3px; top: 2px; padding: 0 4px; border-radius: 0; font: 700 10.5px/14px var(--sans); color: #fff; background: rgba(8, 6, 4, .8); }
-
-/* ---- a fresh lot: an iron disc of a button below the cloth */
-.fb.reroll { width: 62px; height: 70px; flex-direction: column; justify-content: center; gap: 4px; padding: 4px; display: flex; align-items: center; align-self: center; border-radius: 0;
-  background: var(--ironv); border: 1px solid var(--edge); box-shadow: inset 0 1px 0 rgba(255, 230, 186, .16), inset 0 0 0 1px rgba(201, 160, 88, .2), 0 4px 8px rgba(0, 0, 0, .5); transition: filter .1s, transform .06s; }
-.fb.reroll em { font-style: normal; display: flex; color: #e4cc98; }
-.fb.reroll em .ico { width: 28px; height: 28px; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .55)); transition: transform .35s cubic-bezier(.3, 1.4, .5, 1); }
-.fb.reroll:hover { filter: brightness(1.25); }
-.fb.reroll:hover em .ico { transform: rotate(180deg); }
-.fb.reroll:active { transform: translateY(2px); }
-.fb.reroll .g { font: 700 12.5px/1 var(--serif); display: flex; align-items: center; }
-.fb.reroll .coin { width: 10px; height: 10px; margin-right: 3px; }
 
 /* ---- signposts: the roads onward */
 .sroads { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); display: flex; gap: 46px; }
@@ -417,7 +412,7 @@ b { font-weight: 700; }
 .fb.sign::after { content: ''; position: absolute; left: 50%; top: 100%; width: 8px; height: 14px; margin-left: -4px; background: linear-gradient(90deg, #3a2410, #6a4626 45%, #3a2410); border: 1.5px solid #1c1208; border-top: 0; }
 .fb.sign:hover, .fb.sign.on { transform: translateY(-3px); filter: brightness(1.12); border-color: var(--brass2); }
 .fb.sign .iic { filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .55)); }
-.sign .dgr { display: flex; align-items: center; gap: 5px; height: 22px; padding: 0 6px 0 3px; border-radius: 0; background: rgba(20, 12, 5, .45); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .5); }
+.sign .dgr { display: flex; align-items: center; gap: 5px; height: 22px; padding: 0 6px 0 3px; border-radius: 0; background: var(--band); box-shadow: 0 0 0 1px rgba(201, 160, 88, .3); }
 .sign .arw { width: 21px; height: 21px; fill: #f6e8c4; stroke: #24170c; stroke-width: 1.3; stroke-linejoin: round; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6)); }
 .sign .dg { display: flex; gap: 4px; height: 10px; }
 .sign .dg i { width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 10%, var(--dc) 45%); box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .7), 0 0 6px var(--dc); }
@@ -1837,7 +1832,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     abil: { id: 'slam', cd: 10, r: 80, mul: 1.2, knock: 220, stun: 0.5 } });
   def('collector_enforcer', { name: 'Enforcer', grp: 'line', u: 9, hp: 135, dmg: 14, cd: 1.25, speed: 60, armor: 18, r: 11.5, mass: 1.9, shape: 'hammer', color: '#4a4658', tags: ['collector'] });
   def('collector_bailiff', { name: 'Bailiff', grp: 'ranged', u: 9, hp: 64, dmg: 15, cd: 2.0, range: 255, speed: 56, armor: 5, r: 10, mass: 1, shape: 'xbow', color: '#5a5040', proj: { kind: 'bolt', speed: 700 }, tags: ['collector'] });
-  def('collector_reaver', { name: 'Repossessor', grp: 'flank', u: 9, hp: 78, dmg: 10, cd: 0.8, speed: 102, armor: 6, r: 10, mass: 1, shape: 'dagger', color: '#3a3440', prefer: 'back', tags: ['collector'] });
+  def('collector_reaver', { name: 'Repossessor', grp: 'flank', u: 9, hp: 109, dmg: 12.5, cd: 0.8, speed: 102, armor: 6, r: 10, mass: 1, shape: 'dagger', color: '#3a3440', prefer: 'back', tags: ['collector'] });
   G.COLLECTORS = { chief: 'collector_chief', band: [['collector_enforcer', 0.5], ['collector_bailiff', 0.27], ['collector_reaver', 0.23]] };
 
   // ============ Biome 2: The Gloomweald (spiders & dark fey) ============
@@ -2446,7 +2441,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   // relics and vintages (kind 'invest', called wagers until 2026-12-20) are sold together, mixed, at every stop that sells
   // either: the altar, the Holy Shrine, the moneylender's and the War Shrine (user, 2026-12-20)
   G.MIX_POOL = G.RELIC_POOL.concat(G.INVEST_POOL);
-  G.RELIC_SHOPS = { camp: G.MIX_POOL, altar: G.MIX_POOL, healer: G.MIX_POOL, moneylender: G.MIX_POOL, shrine: G.MIX_POOL };
+  G.RELIC_SHOPS = { camp: G.MIX_POOL, altar: G.MIX_POOL, healer: G.MIX_POOL, moneylender: G.MIX_POOL, shrine: G.MIX_POOL, sanctuary: G.MIX_POOL };      // (sanctuary: a lord's stop; user, 2026-12-21)
 
   // Investments whose bonus grows with every stage carried, all read the same way:
   //   [mod: each soldier's or g: the company's, stat ('a+b': both), value now, gain per stage, up to, whom (cond),
@@ -5118,6 +5113,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     BOSS_ESCORT: 0.1, BOSS_LEAD: [0.14, 0.18],
     CHAMP_COST: 2.1,
     COLLECT_SHARE: 0.6,     // the collectors' strength, as a share of an average road's (a champion's warband is 0.26); 0.42 before (user, 2026-12-19: buffed)
+    COLLECT_LATE: 0.75,     // ...of which they bring this much from the twenty-first road on, and never more men than COLLECT_MAX: past that each of them, the
+    COLLECT_MAX: 24,        // chief too, is stronger instead (user, 2026-12-21: 87 came at once on road 32, and nearly always won)
     LORD_PLACE: [1],      // squad places gained for every lord slain, up to MAX_CAP: the only way the squad grows (see arrive)
     START_VALUE: 160,                                    // worth of every starting company (soldiers + gold)
   };
@@ -5199,6 +5196,8 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       return true;
     }
     canCarry(id) { const have = this.run.cons[id] || 0; return have > 0 ? have < BAL.STACK : this.bagCount() < this.bagCap; }
+    // what the lord of this land carries; and as much again is the prize for slaying one with a squad that can grow no more (arrive)
+    lordGold() { return 80 + 30 * this.run.biome; }
     addGold(n, x, y) {
       n = Math.round(n);        // nothing adds to gold any more: what is found is what there is
       if (n <= 0) return 0;
@@ -5486,11 +5485,13 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     // road of that number would send, whatever else is on it (user, 2026-12-21).
     collectWave(leg, at) {
       const C = G.COLLECTORS, E = G.ENEMIES, as = this.scaleOf(leg, BAL.budget(leg.n), 1), Bu = as.Bu, units = [{ type: C.chief, lead: true }];
-      const left = Math.max(0, Bu * BAL.COLLECT_SHARE - E[C.chief].cost);
-      for (const b of C.band) { const n = Math.max(b[0] === 'collector_enforcer' ? 2 : 1, Math.round(left * b[1] / E[b[0]].cost)); for (let i = 0; i < n; i++) units.push({ type: b[0] }); }
+      const share = Bu * BAL.COLLECT_SHARE * (leg.n >= 20 ? BAL.COLLECT_LATE : 1), left = Math.max(0, share - E[C.chief].cost);
+      let men = 0; for (const b of C.band) men += left * b[1] / E[b[0]].cost;
+      const few = Math.min(1, (BAL.COLLECT_MAX - 1) / Math.max(1, men));
+      for (const b of C.band) { const n = Math.max(b[0] === 'collector_enforcer' ? 2 : 1, Math.round(left * few * b[1] / E[b[0]].cost)); for (let i = 0; i < n; i++) units.push({ type: b[0] }); }
       // early on even the smallest band (the chief and four) is more than its share: each of them is then that much less
       let cost = 0; for (const s of units) cost += E[s.type].cost;
-      const scale = Math.sqrt(Math.min(1, Bu * BAL.COLLECT_SHARE / cost));
+      const scale = few < 1 && share > cost ? Math.pow(share / cost, 0.75) : Math.sqrt(Math.min(1, share / cost));      // (too many to come: the rest of the strength goes into those who do, and somewhat less of it, for it counts for more in fewer men)
       return { scale, hpMul: as.hp, dmgMul: as.dmg, id: ++this.waveId, at, type: 'collect', groups: [{ delay: 0, side: 'top', units }], open: units.length, triggered: false, spawned: false, cleared: false, alive: 0, t: 0, elite: false, boss: false, collect: true };
     }
     pickUnits(pool, classes, budget, out) {
@@ -5689,7 +5690,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
         if (quill) this.refreshRelics();
       }
       if (d.boss) {
-        this.addGold(80 + 30 * run.biome, e.x, e.y);
+        this.addGold(this.lordGold(), e.x, e.y);
       } else if (e.champ) {
         run.champs++;
         this.addGold((e.goldVal || 0) + 14 + 2 * this.leg.n, e.x, e.y);
@@ -6053,7 +6054,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   // how many squad places a soldier takes: two for one that stands across two posts (user, 2026-12-19)
   G.placesOf = function (d) { return d && d.wide ? 2 : 1; };
   P.roomFor = function (d) { return this.headcount() + G.placesOf(typeof d === 'string' ? G.UNITS[d] : d) <= this.cap; };
-  // soldiers for hire, at every stop but a lord's: of the road's rarities, and dearer with every road (BAL.hireCost)
+  // soldiers for hire, at every stop: of the road's rarities, and dearer with every road (BAL.hireCost)
   P.rollOffers = function (k) {
     const rng = this.run.rng, od = this.hireOdds(), tiers = od.map((p, i) => i + 1).filter(t => od[t - 1] > 0 && G.RECRUITABLE.some(id => G.UNITS[id].tier === t));
     const out = [], up = BAL.hireCost(this.run.legsDone);
@@ -6071,9 +6072,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   // soldiers on the roll (a sellsword hired for one stage does not take up a place)
   P.headcount = function () { let c = 0; for (const u of this.run.roster) if (!u.temp) c += G.placesOf(u.def); return c; };      // places taken: two for a soldier across two posts
   P.makeReward = function (title, text, options) { return { type: 'reward', title, text, options, taken: false }; };
-  // Every stop but a lord's sells relics and vintages, mixed (G.RELIC_SHOPS): the first stop's campsite, the altar, the Holy Shrine, the moneylender's and the War
+  // Every stop, a lord's too (user, 2026-12-21), sells relics and vintages, mixed (G.RELIC_SHOPS): the first stop's campsite, the altar, the Holy Shrine, the moneylender's and the War
   // Shrine (user, 2026-12-20; each sold one kind or the other before). Every shelf laid out is half of each.
-  // Each lays out four, never one the company already carries, and a fresh look costs what new wares do (rerollRelics).
+  // Each lays out four, never one the company already carries, and there is no fresh look at them (user, 2026-12-21).
   // One of the four may be bought; then the rest of the shelf is shut. A relic's price rises along the road on the same curve as the items do,
   // less a fifth through the first land, that discount shrinking over the second to none from the tenth road on (user,
   // 2026-12-18: at the first land's altar a summons and a relic are both within reach). About 100 after the first road,
@@ -6157,24 +6158,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     calls.push(id); paid.push(0);
     return true;
   };
-  // A fresh look at a shelf of relics and vintages, for what new wares or recruits cost: more with every look at this
-  // shelf (user, 2026-12-17). None once one has been bought from it, its shelf being shut
-  P.relicPool = function (poi) { return poi ? G.RELIC_SHOPS[poi.relicFrom] || G.RELIC_SHOPS[poi.ev] || G.RELIC_SHOPS[poi.type] || null : null; };
-  P.canRerollRelics = function (poi) {      // until one is bought from the shelf (user, 2026-12-20), and never at the Campsite (user, 2026-12-21)
-    const pool = this.relicPool(poi);
-    return !!pool && poi.type !== 'camp' && !!poi.relicShelf && !this.relicBought(poi) && pool.filter(id => !this.hasRelic(id)).length > poi.relicShelf.length;
-  };
-  P.relicRerollCost = function (poi) { return 2 * this.rerollBase(poi.rrRelic || 0); };      // twice what new wares cost, rising the same way (user, 2026-12-20)
-  P.rerollRelics = function (poi) {
-    const pool = this.relicPool(poi);
-    if (!pool || !poi.relicShelf || !this.canRerollRelics(poi)) return 'sold';
-    if (this.relicBought(poi)) return 'one';
-    const c = this.relicRerollCost(poi);
-    if (this.run.gold < c) return 'gold';
-    this.run.gold -= c; poi.rrRelic = (poi.rrRelic || 0) + 1;
-    poi.relicShelf = this.relicOffers(4, pool, poi.relicShelf.map(o => o.id));
-    return true;
-  };
   // why a summons cannot be called up now ('' when it can): only in a battle
   P.callBlock = function () { return this.state === 'march' && this.sim.combat ? '' : 'calm'; };
   // call up the summons in slot i: at (x, y) on the field when it was dragged there, else in the middle of the view
@@ -6194,7 +6177,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
   P.makePoi0 = function (type) {
     const run = this.run, rng = run.rng, n = run.legsDone;
     switch (type) {
-      case 'recruit': return { type, offers: this.rollOffers(5), rerolls: 0 };
+      case 'recruit': return { type, offers: this.rollOffers(5) };
       case 'camp': return { type };      // (its relics and vintages: makePoi. It offers nothing else)
       case 'healer': return { type };      // (its relics: makePoi; user 2026-12-18, no more items)
       case 'shrine': return this.makeEventPoi('shrine_war');      // (its relics and vintages: makePoi)
@@ -6202,7 +6185,7 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
       case 'moneylender': return this.makeEventPoi('moneylender');
       case 'sanctuary': {
         for (const u of run.roster) { this.sim.mend(u, 0.35); if (u.affl.length) { u.affl.shift(); this.sim.recalc(u); } u.hp = u.maxHp; }
-        return { type };      // (no soldier comes with it: user, 2026-12-18; nor a relic: user, 2026-12-19. The squad place is the prize: arrive)
+        return { type };      // (no soldier comes with it free: user, 2026-12-18; nor a relic: user, 2026-12-19. The squad place is the prize, or gold: arrive. Its shops are those of any stop)
       }
       default: return this.makeEventPoi(this.pickEvent());
     }
@@ -6218,22 +6201,10 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     this.addRecruit(o.unit, 1, false, { paid: o.price });
     return true;
   };
-  // the few who wait at every stop but a lord's (user, 2026-12-18: at the shrines, the altar and the moneylender's too,
+  // the few who wait at every stop (user, 2026-12-18: at the shrines, the altar and the moneylender's too,
   // where summons were sold): hiring on the road costs more than it did at a mustering post
-  G.HIRES = { camp: 1, healer: 1, shrine: 1, altar: 1, moneylender: 1 };      // the stops where soldiers can be hired
+  G.HIRES = { camp: 1, healer: 1, shrine: 1, altar: 1, moneylender: 1, sanctuary: 1 };      // the stops where soldiers can be hired: all of them, a lord's too (sanctuary; user, 2026-12-21)
   P.musterOffers = function () { const o = this.rollOffers(BAL.MUSTER); for (const x of o) x.price = Math.round(x.price * BAL.MUSTER_COST); return o; };
-  // what a fresh look costs: more with every look at this stop, and more the farther north the stop is (as the purse grows)
-  P.rerollBase = function (k) { return Math.round((5 + 5 * k) * (1 + 0.15 * this.run.legsDone)); };
-  P.rerollCost = function (poi) { return this.rerollBase(poi.rerolls); };
-  P.reroll = function (poi) {
-    if (poi) return 'sold';      // no fresh look at the soldiers for hire (user, 2026-12-19: only a shop's items)
-    const c = this.rerollCost(poi);
-    if (this.run.gold < c) return 'gold';
-    this.run.gold -= c; poi.rerolls++; poi.offers = poi.n ? this.musterOffers() : this.rollOffers(5);
-    return true;
-  };
-  
-
   P.relicBought = function (poi) { return !!(poi && poi.relicShelf && poi.relicShelf.some(o => o.sold)); };      // this visit's one relic
   P.buyRelic = function (poi, i) {
     const o = poi.relicShelf && poi.relicShelf[i];
@@ -6441,9 +6412,9 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     sim.panWant = 0; sim.zoomWant = 1; sim.zoomBase = 1; sim.panHold = 0; sim.zoomHold = 0;      // the stop is framed close at once, wherever the last fight drew the view
     sim.reviveDowned();
     if (leg.loot) this.dropLoot({ loot: leg.loot, x: sim.anchor.x, y: sim.anchor.y - 90, r: 12 });      // (whoever had it was never met: it is found all the same)
-    // would-be soldiers wait at every stop but a lord's (G.HIRES)
-    const shop = !leg.skirmish && !leg.isBoss && !!leg.road && !!G.HIRES[leg.road.poi];
-    this.muster = shop ? { type: 'recruit', n: BAL.MUSTER, offers: this.musterOffers(), rerolls: 0 } : null;
+    // would-be soldiers wait at every stop (G.HIRES)
+    const shop = !leg.skirmish && !!leg.road && !!G.HIRES[leg.road.poi];
+    this.muster = shop ? { type: 'recruit', n: BAL.MUSTER, offers: this.musterOffers() } : null;
     for (const u of sim.units) if (u.summon && u.life > 0) u.dead = true;
     for (const u of sim.units) if (u.called && !u.dead) sim.kill(u, null, true);      // a summons never follows the column to a stop
     sim.units = sim.units.filter(u => !u.dead);
@@ -6488,15 +6459,18 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     }
     this.healUp();
     if (leg.isBoss) {
+      const purse = this.lordGold();
       run.bosses++; run.biome++; run.cycle = Math.floor(run.biome / G.BIOMES.length);
       const was = Math.min(BAL.MAX_CAP, run.cap);      // every lord slain: one more place in the squad, to twelve
       run.cap = Math.min(BAL.MAX_CAP, run.cap + (BAL.LORD_PLACE[run.bosses - 1] || 1));
       const more = run.cap - was;
       if (more > 0) this.toast('+' + more + ' squad place' + (more > 1 ? 's' : ''), 'gold');
+      else { this.addGold(purse); this.toast('+' + purse + ' gold', 'gold'); }      // no place left to win: the lord's own gold over again (user, 2026-12-21)
       const levy = run.relics.find(r => r.id === 'conq_levy');
       if (levy && (levy.k || 0) < 3) { levy.k = (levy.k || 0) + 1; this.refreshRelics(); this.toast('Conqueror\'s Levy: +8% attack speed', 'gold'); }
       this.panels.push(this.makePoi('sanctuary'));      // after a pact's prize, if one is due: nothing waits behind the sanctuary
       if (more > 0) this.fire('place', more);      // the prize, seen coming: a soldier's mark that flies to the squad count (ui_stop.js placeFx)
+      else this.fire('lordgold', purse);      // or a great coin, to the purse
       sim.emit({ t: 'sitefx', c: '#fff0a0', s: '\u271A', big: 1 });      // and its healing is seen: light over every soldier
       sim.recalcTeam();
     } else {
@@ -6629,13 +6603,13 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     this.panels = (s.panels || []).filter(p => p.type !== 'event' || G.EVENTS[p.ev]);      // an event retired since the save was made is gone
     this.roads = s.roads || null; this.muster = s.muster || null; this.fight = s.fight || null;
     { const at = (run.lastPoi || [])[0];      // saved at a stop that sold summons: its recruits wait there now
-      if (!this.muster && !this.fight && G.HIRES[at]) this.muster = { type: 'recruit', n: BAL.MUSTER, offers: this.musterOffers(), rerolls: 0 }; }
+      if (!this.muster && !this.fight && G.HIRES[at]) this.muster = { type: 'recruit', n: BAL.MUSTER, offers: this.musterOffers() }; }
     if ((s.panels || []).some(p => p.type === 'event' && p.ev === 'lair')) { this.panels = this.panels.filter(p => p.title !== 'The Hoard'); this.fight = null; }   // stood at a Monster Lair: its fight and its hoard go with it
     const ahead = this.roads;
     if (ahead) for (const r of ahead) { if (r.poi === 'camp' || gone[r.poi]) r.poi = 'event'; if (r.poi === 'event') r.poi = ['shrine', 'healer', 'altar', 'moneylender'].find(t => t !== (run.lastPoi || [])[0] && !ahead.some(o => o.poi === t)) || 'moneylender'; if (r.mod && !G.ROAD_MODS[r.mod]) r.mod = null; }     // a road to one leads to a stop that stands, and a condition since retired (Big Game, the Narrow Pass, Teeming, Ambush Alley) is none
     for (const p of this.panels) {                                         // ...and any still on offer
       if (p.type === 'smith' || p.type === 'merchant') p.type = 'camp';
-      { const k = p.type === 'camp' ? 'camp' : p.type === 'healer' ? 'healer' : p.type === 'event' && p.ev === 'shrine_war' ? 'shrine' : null;      // a shrine's items, from before it sold relics and vintages
+      { const k = p.type === 'camp' ? 'camp' : p.type === 'healer' || p.type === 'sanctuary' ? p.type : p.type === 'event' && p.ev === 'shrine_war' ? 'shrine' : null;      // a shrine's items, from before it sold relics and vintages
         delete p.cons; delete p.shop; delete p.rr; if (k) { if (!p.relicShelf) { p.relicShelf = this.relicOffers(4, G.RELIC_SHOPS[k]); p.relicFrom = k; } } }
       if (p.relic) { if (G.RELIC_SHOPS[p.ev] && !p.relicShelf && G.RELICS[p.relic.id]) p.relicShelf = [p.relic]; delete p.relic; }     // a save from when most stops sold a relic
       if (p.relicShelf) {
@@ -7462,7 +7436,6 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
     ui_open: { label: 'A panel opens', grp: 'Interface', pv: 0.05, max: 1, flat: 1, fn: function (A) { A.sweep(0.14, 0.06, 1800, 3600, 'bandpass', 0, 2); } },
     ui_buy: { label: 'Bought', grp: 'Interface', pv: 0, max: 2, flat: 1, fn: function (A) { A.metal(3000, 0.08, 0.03); A.metal(3600, 0.08, 0.03, 0.06); A.metal(2800, 0.1, 0.03, 0.12); A.tone(180, 0.06, 'sine', 0.14, 110, 0.18); } },
     ui_recruit: { label: 'Recruited', grp: 'Interface', pv: 0, max: 2, flat: 1, fn: function (A) { A.noise(0.03, 0.1, 2400, 'bandpass', 0, 1.5); A.noise(0.03, 0.1, 2400, 'bandpass', 0.06, 1.5); A.tone(294, 0.12, 'triangle', 0.09, 0, 0.12); A.tone(392, 0.25, 'triangle', 0.09, 0, 0.24); } },
-    ui_reroll: { label: 'New faces', grp: 'Interface', pv: 0.05, max: 2, flat: 1, fn: function (A) { for (let i = 0; i < 4; i++) A.sweep(0.05, 0.06, 2000, 4200, 'bandpass', i * 0.06, 2); } },
     ui_forge: { label: 'Forged', grp: 'Interface', pv: 0, max: 2, flat: 1, fn: function (A) { A.metal(1150, 0.35, 0.09); A.noise(0.03, 0.14, 3000, 'highpass'); A.tone(120, 0.08, 'sine', 0.2, 70); A.metal(1150, 0.3, 0.06, 0.22); A.noise(0.03, 0.1, 3000, 'highpass', 0.22); } },
     ui_pick: { label: 'A choice made', grp: 'Interface', pv: 0, max: 2, flat: 1, fn: function (A) { A.sweep(0.12, 0.05, 2000, 4000, 'bandpass'); A.tone(440, 0.2, 'sine', 0.07, 0, 0.08); A.tone(660, 0.25, 'sine', 0.05, 0, 0.14); } },
     ui_road: { label: 'A road taken', grp: 'Interface', pv: 0, max: 1, flat: 1, fn: function (A) { for (let i = 0; i < 3; i++) A.noise(0.05, 0.14, 500, 'lowpass', i * 0.14); A.tone(294, 0.2, 'triangle', 0.07, 0, 0.1); A.tone(440, 0.4, 'triangle', 0.07, 0, 0.3); } },
@@ -27543,7 +27516,6 @@ drum() { /* the drum is part of the music now */ },
     // an affliction: a heart with a crack down it
     broken: '<path fill-rule="evenodd" d="M12 20.6c-.3 0-.6-.1-.8-.3C8 17.8 3.2 14 3.2 9.3c0-2.7 2.1-4.8 4.7-4.8 1.7 0 3.2.9 4.1 2.3.9-1.4 2.4-2.3 4.1-2.3 2.6 0 4.7 2.1 4.7 4.8 0 4.7-4.8 8.5-8 11-.2.2-.5.3-.8.3zM11.2 6.9L9 11.6l2.5 2.4-1.8 3.6L12 20.1l-.6-2.5 1.9-3.7-2.4-2.4 2.1-4.6z"/>',
     lock: '<path fill-rule="evenodd" d="M7 10.2V7.6a5 5 0 0 1 10 0v2.6h.8c.9 0 1.6.7 1.6 1.6v8.1c0 .9-.7 1.6-1.6 1.6H6.2c-.9 0-1.6-.7-1.6-1.6v-8.1c0-.9.7-1.6 1.6-1.6zm2.5 0h5V7.6a2.5 2.5 0 0 0-5 0z"/>',
-    reroll: S('<path d="M19.3 10.4A7.4 7.4 0 0 0 6.3 7.1M4.7 13.6a7.4 7.4 0 0 0 13 3.3"/>', 2.5) + '<path d="M4.4 9.4l4.4-1.5-4-3.2zM19.6 14.6l-4.4 1.5 4 3.2z"/>',
     arrow: '<path d="M12 2l8 9h-5v11H9V11H4z"/>',
     question: S('<path d="M8.4 8.6a3.8 3.8 0 1 1 5.9 3.2c-1.3.9-2.3 1.6-2.3 3.3"/>', 2.9) + '<circle cx="12" cy="19.6" r="1.8"/>',
     check: S('<path d="M4.5 12.5l5 5L19.5 6.5"/>', 3),
@@ -27978,6 +27950,7 @@ drum() { /* the drum is part of the music now */ },
       g.on('payout', function (o) { self.payoutFx(o); });
       g.on('pactdone', function (r) { self.pactFx(r); });
       g.on('place', function (n) { self.placeFx(n); });
+      g.on('lordgold', function (n) { self.placeFx(n, true); });
       g.on('debt', function () { self.debtFx(); });
       g.on('unpaid', function () { A.play('st_debt', 0, { at: 0.4 }); });
       // the collectors come on as a lord does, for a moment, with no name across the field
@@ -28361,7 +28334,7 @@ drum() { /* the drum is part of the music now */ },
       const run = g.run, sim = g.sim, leg = g.leg, march = g.state === 'march';
       let alive = 0, down = 0, hired = 0;
       for (const u of run.roster) { if (u.temp) hired++; else if (u.down) down++; else if (!u.dead) alive++; }
-      this.set('goldv', run.gold);
+      this.set('goldv', Math.max(0, run.gold - (this.goldHold || 0)));
       this.html('roadv', 'League <b>' + (Math.floor(g.leagues) + 1) + '</b>');      // the league the column is marching through, from 1
       this.squadCount();
       this.paceIcon();
@@ -29047,25 +29020,29 @@ drum() { /* the drum is part of the music now */ },
   // A squad place won from a lord (user, 2026-12-19, in place of the relic that was offered): a soldier's mark comes up
   // large over the field in time with the three beats of the lord's ground on arrival (audio.js s_lord_*: 0s, 0.4s, 0.8s): its body on
   // the first, its head on the second, and on the third it flies to the squad count, which only then shows the new place.
-  P.placeFx = function (n) {
+  // With the squad already as large as it can be, the prize is n gold (gold): a great coin does the same, and flies to the purse.
+  P.placeFx = function (n, gold) {
     const self = this, cv = this.el.cv, b = cv && cv.getBoundingClientRect();
     const land = function () {
-      self.capHold = 0; self.rosterSig = null;
+      self.capHold = 0; self.goldHold = 0; self.rosterSig = null;
       if (!self.g.run) return;
-      self.renderRoster(); self.squadCount();
-      const el = document.getElementById('capv');
+      if (!gold) { self.renderRoster(); self.squadCount(); }
+      const el = gold ? self.purseEl() : document.getElementById('capv');
       if (el) { el.classList.add('got'); setTimeout(function () { el.classList.remove('got'); }, 460); }
     };
     if (this.auto || !document.body.animate || !b || !b.width || (root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches)) { land(); return; }
-    this.capHold = n; this.rosterSig = null;
+    if (gold) this.goldHold = n; else { this.capHold = n; this.rosterSig = null; }
+    this.prizeT = performance.now() + 1500;      // what is for sale comes only when the prize has landed (arriveFx)
+    if (gold) A.play('st_coins', 0, { at: 1.42 });
     const S = Math.round(Math.max(110, Math.min(170, b.width * 0.17))), x = b.left + b.width / 2 - S / 2, y = b.top + b.height * 0.42 - S / 2;
     const box = document.createElement('div');
-    box.className = 'placeshow';
+    box.className = 'placeshow' + (gold ? ' gold' : '');
     box.style.left = x + 'px'; box.style.top = y + 'px'; box.style.width = box.style.height = S + 'px';
     box.innerHTML = '<i class="psr"></i><svg viewBox="0 0 24 24"><defs><linearGradient id="plg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c8"/><stop offset=".5" stop-color="#e9c56e"/><stop offset="1" stop-color="#a87a2c"/></linearGradient></defs>' +
-      '<path class="pb" d="M3.5 22c0-5.6 3.6-9.1 8.5-9.1s8.5 3.5 8.5 9.1z"/><circle class="ph" cx="12" cy="7.3" r="4.3"/></svg>' + (n > 1 ? '<b>+' + n + '</b>' : '');
+      (gold ? '<g class="pb"><circle cx="12" cy="12" r="10.4"/><circle class="rim" cx="12" cy="12" r="8.2"/></g><path class="ph" d="M6.9 15.9V8.7l2.7 2.5L12 7.3l2.4 3.9 2.7-2.5v7.2z"/>' :
+        '<path class="pb" d="M3.5 22c0-5.6 3.6-9.1 8.5-9.1s8.5 3.5 8.5 9.1z"/><circle class="ph" cx="12" cy="7.3" r="4.3"/>') + '</svg>' + (n > 1 ? '<b>+' + n + '</b>' : '');
     document.body.appendChild(box);
-    const t = (document.getElementById('capv') || this.purseEl()).getBoundingClientRect();
+    const t = ((!gold && document.getElementById('capv')) || this.purseEl()).getBoundingClientRect();
     const dx = t.left + Math.min(t.width / 2, 12) - (x + S / 2), dy = t.top + t.height / 2 - (y + S / 2), s = Math.max(0.1, 20 / S);
     const pop = [{ transform: 'scale(.2)', opacity: 0, filter: 'brightness(3)' }, { transform: 'scale(1.18)', opacity: 1, filter: 'brightness(1.7)', offset: 0.45 }, { transform: 'scale(1)', opacity: 1, filter: 'brightness(1)' }];
     const o = { duration: 300, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' };
@@ -29251,23 +29228,24 @@ drum() { /* the drum is part of the music now */ },
       const o = parseFloat(getComputedStyle(el).opacity);
       list.push(el.animate(keys(isNaN(o) ? 1 : o), { duration: dur * 1000, delay: Math.max(0, at) * 1000, fill: 'backwards' }));
     };
-    let t = 0.05;
+    const wait = Math.max(0, ((this.prizeT || 0) - performance.now()) / 1000);      // a lord's prize first, on its way to the squad count or the purse
+    let t = 0.05 + wait;
     if (!signsOnly) {
       // the choices come in by themselves, on their own clock (--el: how long they have already stood)
       const so = ov.querySelector('.sopts');
-      let shop = 0.06;
+      let shop = 0.06 + wait;
       if (so) {
         const cs = getComputedStyle(so), v = function (k, d) { const x = parseFloat(cs.getPropertyValue(k)); return isNaN(x) ? d : x; };
         const n = so.querySelectorAll('.fb.act').length, el = v('--el', 0), a0 = v('--a0', 0.3), as = v('--as', 0.15), ad = v('--ad', 1);
-        t = Math.max(0.05, a0 + n * as - el);
-        shop = Math.max(0.06, a0 + (n - 1) * as + Math.min(0.25, 0.2 * ad) - el);
+        t = Math.max(t, a0 + n * as - el);
+        shop = Math.max(shop, a0 + (n - 1) * as + Math.min(0.25, 0.2 * ad) - el);
       }
       const cap = ov.querySelector('.smid .scap');
       if (cap) { go(cap, GROW, 0.05, 0.3); t = Math.max(t, 0.12); }
       const pills = ov.querySelectorAll('.spills .fb');
       for (let i = 0; i < pills.length; i++) go(pills[i], GROW, t + i * 0.06, 0.32);
       if (pills.length) shop = Math.max(shop, t + (pills.length - 1) * 0.06 + 0.1);
-      // then what is for sale, down both sides at once: each cloth, its wares from the bottom up, the button for a fresh lot
+      // then what is for sale, down both sides at once: each cloth, its wares from the bottom up
       let any = false;
       const cols = ov.querySelectorAll('.scol');
       for (let c = 0; c < cols.length; c++) {
@@ -29370,7 +29348,7 @@ drum() { /* the drum is part of the music now */ },
       if (self.did(g.buyRelic(p, i), 'relic')) { self.fly(r, self.fxEl('relic:' + id), src); self.payFx(r, cost); }
     }; };
 
-    let opts = '', okind = '', title = '', sub = '', cap = '', acts = '', pills = '', heads = '', relicW = '', relicRe = '';
+    let opts = '', okind = '', title = '', sub = '', cap = '', acts = '', pills = '', heads = '', relicW = '';
     if (p) {
       const D = G.POI[p.type];
       title = D ? D.name : ''; sub = D ? D.desc : '';
@@ -29385,10 +29363,6 @@ drum() { /* the drum is part of the music now */ },
           go: 'buy', cost: rp, why: shut || can ? '' : 'Not enough gold.', shut: shut, act: buyRelic(i), dim: shut || !can,
         });
       });
-      if (p.relicShelf && g.canRerollRelics(p)) {      // new relics and vintages for twice what new wares cost, until one is bought
-        const rc = g.relicRerollCost(p);
-        relicRe = '<button class="fb reroll shop' + (run.gold >= rc ? '' : ' dim') + '" data-a="rerollrelic" title="New relics and vintages"><em>' + G.icon('reroll') + '</em>' + price(rc, run.gold >= rc) + '</button>';
-      }
       // ---- what each kind of stop does
       if (p.type === 'healer') {
         // the Holy Shrine: one of three kindnesses from the Sisters of the Lamp, two free and one for gold (poi.js holyAction),
@@ -29519,7 +29493,7 @@ drum() { /* the drum is part of the music now */ },
           act: function (el) { const r = el ? el.getBoundingClientRect() : null; if (self.did(g.buyUnit(m, i), 'ui_recruit')) { self.flyHire(r, pf); self.payFx(r, o.price); } },
         });
       });
-      muster = '<div class="swares hire">' + row + '</div>';      // (no fresh look at them: user, 2026-12-19)
+      muster = '<div class="swares hire">' + row + '</div>';      // (no fresh look at them, nor at relics and vintages: user, 2026-12-19 and 2026-12-21)
     }
 
     // ---- the roads onward
@@ -29552,7 +29526,7 @@ drum() { /* the drum is part of the music now */ },
 
     // who can be hired down the left side, what is for sale down the right, the roads and any choice at the top
     let h = muster ? '<div class="scol left">' + muster + '</div>' : '';
-    if (acts || relicW) h += '<div class="scol right">' + (relicW ? '<div class="swares relic">' + relicW + '</div>' + relicRe : '') + (acts ? '<div class="sacts">' + acts + '</div>' : '') + '</div>';
+    if (acts || relicW) h += '<div class="scol right">' + (relicW ? '<div class="swares relic">' + relicW + '</div>' : '') + (acts ? '<div class="sacts">' + acts + '</div>' : '') + '</div>';
     const here = p && p.type === 'reward' && g.leg ? G.POI[g.leg.isBoss ? 'sanctuary' : g.leg.road && g.leg.road.poi] : null;      // a prize waiting on arrival: the place is still named
     if (this.stopAnnounce && title) { this.stopAnnounce = false; const lb = document.getElementById('stoplabel'); lb.textContent = (here ? here.name : title).replace(/&amp;/g, '&').replace(/&#39;/g, "'"); lb.classList.remove('show'); void lb.offsetWidth; lb.classList.add('show'); }
     if (signs || chest) h += '<div class="sroads' + (chest ? ' chestrow' : '') + '">' + (signs || chest) + '</div>';
@@ -29586,9 +29560,6 @@ drum() { /* the drum is part of the music now */ },
         it.act(el);
         if (self.g.state === 'poi') self.stopView();
       },
-      // a fresh look, paid for: the coins go into the button
-      reroll: function (i, el) { const r = el ? el.getBoundingClientRect() : null, c = m ? g.rerollCost(m) : 0; if (self.did(g.reroll(m), 'ui_reroll')) { self.payFx(r, c); self.stopSel = null; self.stopView(); const q = self.el.overlay.querySelectorAll('.ware.unit'); for (let i = 0; i < q.length; i++) q[i].classList.add('in'); } },
-      rerollrelic: function (i, el) { const r = el ? el.getBoundingClientRect() : null, c = p && p.relicShelf ? g.relicRerollCost(p) : 0; if (self.did(g.rerollRelics(p), 'ui_reroll')) { self.payFx(r, c); self.stopSel = null; self.stopView(); const q = self.el.overlay.querySelectorAll('.swares.relic .ware'); for (let i = 0; i < q.length; i++) q[i].classList.add('in'); } },      // only the new relics (or wagers) come in
       go: function () { self.stopSel = null; self.leave(); },
     };
     this.placeStop();

@@ -35,6 +35,8 @@
     BOSS_ESCORT: 0.1, BOSS_LEAD: [0.14, 0.18],
     CHAMP_COST: 2.1,
     COLLECT_SHARE: 0.6,     // the collectors' strength, as a share of an average road's (a champion's warband is 0.26); 0.42 before (user, 2026-12-19: buffed)
+    COLLECT_LATE: 0.75,     // ...of which they bring this much from the twenty-first road on, and never more men than COLLECT_MAX: past that each of them, the
+    COLLECT_MAX: 24,        // chief too, is stronger instead (user, 2026-12-21: 87 came at once on road 32, and nearly always won)
     LORD_PLACE: [1],      // squad places gained for every lord slain, up to MAX_CAP: the only way the squad grows (see arrive)
     START_VALUE: 160,                                    // worth of every starting company (soldiers + gold)
   };
@@ -116,6 +118,8 @@
       return true;
     }
     canCarry(id) { const have = this.run.cons[id] || 0; return have > 0 ? have < BAL.STACK : this.bagCount() < this.bagCap; }
+    // what the lord of this land carries; and as much again is the prize for slaying one with a squad that can grow no more (arrive)
+    lordGold() { return 80 + 30 * this.run.biome; }
     addGold(n, x, y) {
       n = Math.round(n);        // nothing adds to gold any more: what is found is what there is
       if (n <= 0) return 0;
@@ -403,11 +407,13 @@
     // road of that number would send, whatever else is on it (user, 2026-12-21).
     collectWave(leg, at) {
       const C = G.COLLECTORS, E = G.ENEMIES, as = this.scaleOf(leg, BAL.budget(leg.n), 1), Bu = as.Bu, units = [{ type: C.chief, lead: true }];
-      const left = Math.max(0, Bu * BAL.COLLECT_SHARE - E[C.chief].cost);
-      for (const b of C.band) { const n = Math.max(b[0] === 'collector_enforcer' ? 2 : 1, Math.round(left * b[1] / E[b[0]].cost)); for (let i = 0; i < n; i++) units.push({ type: b[0] }); }
+      const share = Bu * BAL.COLLECT_SHARE * (leg.n >= 20 ? BAL.COLLECT_LATE : 1), left = Math.max(0, share - E[C.chief].cost);
+      let men = 0; for (const b of C.band) men += left * b[1] / E[b[0]].cost;
+      const few = Math.min(1, (BAL.COLLECT_MAX - 1) / Math.max(1, men));
+      for (const b of C.band) { const n = Math.max(b[0] === 'collector_enforcer' ? 2 : 1, Math.round(left * few * b[1] / E[b[0]].cost)); for (let i = 0; i < n; i++) units.push({ type: b[0] }); }
       // early on even the smallest band (the chief and four) is more than its share: each of them is then that much less
       let cost = 0; for (const s of units) cost += E[s.type].cost;
-      const scale = Math.sqrt(Math.min(1, Bu * BAL.COLLECT_SHARE / cost));
+      const scale = few < 1 && share > cost ? Math.pow(share / cost, 0.75) : Math.sqrt(Math.min(1, share / cost));      // (too many to come: the rest of the strength goes into those who do, and somewhat less of it, for it counts for more in fewer men)
       return { scale, hpMul: as.hp, dmgMul: as.dmg, id: ++this.waveId, at, type: 'collect', groups: [{ delay: 0, side: 'top', units }], open: units.length, triggered: false, spawned: false, cleared: false, alive: 0, t: 0, elite: false, boss: false, collect: true };
     }
     pickUnits(pool, classes, budget, out) {
@@ -606,7 +612,7 @@
         if (quill) this.refreshRelics();
       }
       if (d.boss) {
-        this.addGold(80 + 30 * run.biome, e.x, e.y);
+        this.addGold(this.lordGold(), e.x, e.y);
       } else if (e.champ) {
         run.champs++;
         this.addGold((e.goldVal || 0) + 14 + 2 * this.leg.n, e.x, e.y);

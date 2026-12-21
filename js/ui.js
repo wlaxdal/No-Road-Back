@@ -397,6 +397,7 @@
       g.on('payout', function (o) { self.payoutFx(o); });
       g.on('pactdone', function (r) { self.pactFx(r); });
       g.on('place', function (n) { self.placeFx(n); });
+      g.on('lordgold', function (n) { self.placeFx(n, true); });
       g.on('debt', function () { self.debtFx(); });
       g.on('unpaid', function () { A.play('st_debt', 0, { at: 0.4 }); });
       // the collectors come on as a lord does, for a moment, with no name across the field
@@ -780,7 +781,7 @@
       const run = g.run, sim = g.sim, leg = g.leg, march = g.state === 'march';
       let alive = 0, down = 0, hired = 0;
       for (const u of run.roster) { if (u.temp) hired++; else if (u.down) down++; else if (!u.dead) alive++; }
-      this.set('goldv', run.gold);
+      this.set('goldv', Math.max(0, run.gold - (this.goldHold || 0)));
       this.html('roadv', 'League <b>' + (Math.floor(g.leagues) + 1) + '</b>');      // the league the column is marching through, from 1
       this.squadCount();
       this.paceIcon();

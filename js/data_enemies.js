@@ -36,7 +36,7 @@
     abil: { id: 'slam', cd: 10, r: 80, mul: 1.2, knock: 220, stun: 0.5 } });
   def('collector_enforcer', { name: 'Enforcer', grp: 'line', u: 9, hp: 135, dmg: 14, cd: 1.25, speed: 60, armor: 18, r: 11.5, mass: 1.9, shape: 'hammer', color: '#4a4658', tags: ['collector'] });
   def('collector_bailiff', { name: 'Bailiff', grp: 'ranged', u: 9, hp: 64, dmg: 15, cd: 2.0, range: 255, speed: 56, armor: 5, r: 10, mass: 1, shape: 'xbow', color: '#5a5040', proj: { kind: 'bolt', speed: 700 }, tags: ['collector'] });
-  def('collector_reaver', { name: 'Repossessor', grp: 'flank', u: 9, hp: 78, dmg: 10, cd: 0.8, speed: 102, armor: 6, r: 10, mass: 1, shape: 'dagger', color: '#3a3440', prefer: 'back', tags: ['collector'] });
+  def('collector_reaver', { name: 'Repossessor', grp: 'flank', u: 9, hp: 109, dmg: 12.5, cd: 0.8, speed: 102, armor: 6, r: 10, mass: 1, shape: 'dagger', color: '#3a3440', prefer: 'back', tags: ['collector'] });
   G.COLLECTORS = { chief: 'collector_chief', band: [['collector_enforcer', 0.5], ['collector_bailiff', 0.27], ['collector_reaver', 0.23]] };
 
   // ============ Biome 2: The Gloomweald (spiders & dark fey) ============
