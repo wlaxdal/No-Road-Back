@@ -737,6 +737,52 @@
       path(function () { c.moveTo(57, 31); c.quadraticCurveTo(61, 17, 52, 8); }, null, 'rgba(255,255,255,0.75)', 1.8);
       star(58, 42, 4.6, '#fff6c0'); star(45, 50, 3.2, '#ffffff');
     },
+    // for casters (2026-12-22)
+    seer_lens: function () {      // a monocle of violet glass on a brass rim, a star caught in it
+      glow(30, 30, 28, 'rgba(190,140,255,0.5)');
+      path(function () { c.moveTo(44, 42); c.quadraticCurveTo(52, 52, 58, 60); }, null, INK, 3.6); path(function () { c.moveTo(44, 42); c.quadraticCurveTo(52, 52, 58, 60); }, null, '#d9b04a', 1.6);
+      circ(28, 28, 19, grad(9, 9, 47, 47, '#ffe680', '#8a6410'), INK, 2.2);
+      circ(28, 28, 14.5, grad(14, 14, 42, 42, 'rgba(230,210,255,0.9)', 'rgba(110,60,190,0.9)'), INK, 1.6);
+      star(28, 28, 8, '#ffffff'); star(28, 28, 4, '#e0c8ff');
+      path(function () { c.arc(28, 28, 11, 3.6, 4.6); }, null, 'rgba(255,255,255,0.7)', 1.6);
+      star(52, 12, 2.8, '#e8d0ff');
+    },
+    witch_brand: function () {      // a branding iron, its sigil glowing violet-hot
+      glow(38, 26, 24, 'rgba(210,90,255,0.55)');
+      line([8, 58, 30, 36], INK, 6); line([8, 58, 30, 36], '#5a3a28', 3.6);
+      rr(4, 52, 10, 10, 2, '#3a2418', INK, 1.6);
+      circ(40, 24, 15, grad(26, 10, 54, 38, '#4a4458', '#1c1a24'), INK, 2.2);
+      c.save(); c.translate(40, 24); for (let i = 0; i < 5; i++) { const a0 = -Math.PI / 2 + i * TAU * 2 / 5, a1 = a0 + TAU * 2 / 5; line([Math.cos(a0) * 10, Math.sin(a0) * 10, Math.cos(a1) * 10, Math.sin(a1) * 10], '#f0a0ff', 2.2); } c.restore();
+      circ(40, 24, 10.5, null, '#c060ff', 1.2);
+    },
+    ember_script: function () {      // a scroll whose writing burns
+      paper([12, 12, 50, 12, 50, 50, 12, 50]); rr(8, 8, 46, 7, 3.5, '#c9ad74', INK, 2); rr(8, 47, 46, 7, 3.5, '#c9ad74', INK, 2);
+      for (const y of [21, 27, 33, 39]) line([17, y, 30 + (y % 4) * 3, y], '#b8401e', 1.8);
+      flame(40, 32, 0.95, '#ff7a2a', '#ffe08a');
+    },
+    whirring_cogwheel: function () {      // a brass cog turning, with a blur of motion round it
+      glow(32, 32, 28, 'rgba(255,210,120,0.35)');
+      path(function () { c.arc(32, 32, 26, -0.4, 1.2); }, null, 'rgba(255,230,170,0.55)', 2); path(function () { c.arc(32, 32, 26, 2.7, 4.3); }, null, 'rgba(255,230,170,0.55)', 2);
+      c.save(); c.translate(32, 32); c.rotate(0.2);
+      for (let i = 0; i < 10; i++) { c.save(); c.rotate(i * TAU / 10); rr(-3.6, -22, 7.2, 8, 1.5, '#c9962a', INK, 1.6); c.restore(); }
+      c.restore();
+      circ(32, 32, 16, grad(16, 16, 48, 48, '#ffe27a', '#9a6a14'), INK, 2.2);
+      circ(32, 32, 6, '#2a2018', INK, 1.6);
+      for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + 0.6; circ(32 + Math.cos(a) * 11, 32 + Math.sin(a) * 11, 1.6, '#6a4a10', null); }
+    },
+    codex_omens: function () {      // a tome with an open eye on its cover
+      glow(32, 32, 30, 'rgba(180,140,255,0.45)');
+      book('#2a2a6a', '#d9b04a');
+      oval(33, 32, 11, 6.4, '#f0e8ff', INK, 1.6); circ(33, 32, 4.4, grad(29, 28, 37, 36, '#c8a0ff', '#5a2a9a'), INK, 1.2); circ(33, 32, 1.6, '#14121a', null);
+      star(33, 19, 2.6, '#e8d0ff'); star(33, 45, 2.2, '#e8d0ff');
+      star(8, 12, 2.4, '#e8d0ff');
+    },
+    ashen_codex: function () {      // a charred tome, embers rising from it
+      glow(32, 36, 30, 'rgba(255,120,40,0.4)');
+      book('#4a3a32', '#b8401e');
+      flame(33, 34, 0.75, '#ff7a2a', '#ffe08a');
+      circ(18, 8, 1.6, '#ffb060', null); circ(46, 5, 1.3, '#ffd080', null); circ(56, 14, 1.1, '#ff9040', null);
+    },
     grimoire: function () {
       glow(32, 32, 30, 'rgba(200,150,255,0.5)');
       book('#5a2a9a', '#d9b04a');

@@ -111,18 +111,18 @@
   relic('vampiric_chalice', { name: 'Bloodlust Charm', desc: '+15% life steal below half health.', g: { bloodlust: 0.15 } });
   relic('thorned_banner', { name: 'Thorned Banner', desc: 'Melee attacks poison for 60% of attack damage over 3s.', onHit: { poisonPct: [0.6, 3] }, cond: 'melee' });      // (a share of attack damage since 2026-12-21: a flat 12 before, user)
   relic('sands_haste', { name: 'Sands of Haste', desc: 'Ability cooldowns 15% shorter.', mod: { acd: -0.15 } });
-  relic('phoenix_ember', { name: 'Assassin\'s Whetstone', desc: '+6% critical chance. Critical hits deal 2.5 times damage instead of double.', mod: { crit: 0.06 }, g: { critDmg: 0.5 } });
+  relic('phoenix_ember', { name: 'Assassin\'s Whetstone', desc: 'Critical hits deal 2.6 times damage instead of double (attacks and spells).', g: { critDmg: 0.6 } });      // (its +6% crit chance went: critical damage only, as it now serves spells too. User, 2026-12-22)
   relic('giants_belt', { name: 'Giant\'s Belt', desc: 'All units gain +15% max health.', mod: { hp: 0.15 } });
   relic('holy_symbol', { name: 'Holy Symbol', desc: 'Healing is 30% stronger. +12% damage to undead and demons.', mod: { heal: 0.3 }, g: { holy: 0.12 } });
   relic('stormglass', { name: 'Stormglass Rod', desc: '+20% spell power.', mod: { ap: 0.2 } });
-  relic('lucky_clover', { name: 'Four-Leaf Clover', desc: '+8% critical chance on attacks.', mod: { crit: 0.08 } });
+  relic('lucky_clover', { name: 'Four-Leaf Clover', desc: '+8% attack critical chance.', mod: { crit: 0.08 } });
   relic('merc_contract', { name: 'Mercenary Contract', desc: 'Each attack a soldier lands in a row on the same enemy deals 5% more damage (to +25%).', g: { focus: 0.05 } });
   relic('vanguard_boots', { name: 'Veterans\' Roll', desc: '+1% attack damage and max health per road a soldier has marched with you (max +16%).', g: { veteran: 0.01 } });
   relic('oil_flasks', { name: 'Pitch Arrows', desc: 'Ranged attacks burn for 60% of attack damage over 3s.', onHit: { burnPct: [0.6, 3] }, cond: 'ranged' });
   relic('frost_rune', { name: 'Frost Rune', desc: 'Melee attacks slow enemies by 20%.', onHit: { slow: [0.2, 1.5] }, cond: 'melee' });
   relic('grave_bell', { name: 'Bodkin Points', desc: 'Your soldiers\' attacks ignore 50% of enemy armor.', g: { pierce: 0.5 } });
   relic('brazen_horn', { name: 'Brazen Bull', desc: 'Melee attacks have a 10% chance to stun for 1s.', onHit: { stun: [0.1, 1] }, cond: 'melee' });
-  relic('caltrops', { name: 'Bloodletter\'s Chalice', desc: '+6% critical chance. 25% life steal on critical hits.', mod: { crit: 0.06 }, g: { critLs: 0.25 } });
+  relic('caltrops', { name: 'Bloodletter\'s Chalice', desc: '+6% attack critical chance. 25% life steal on attack critical hits.', mod: { crit: 0.06 }, g: { critLs: 0.25 } });
   relic('martyr', { name: 'Martyr\'s Reliquary', desc: 'When a soldier goes down, the rest heal 3% and deal +8% damage for 3s.', g: { martyr: 1 } });
   relic('satchel', { name: 'Jackal\'s Grin', desc: 'Attacks have a 20% chance to strike twice.', g: { twice: 0.2 } });
   relic('monocle', { name: 'Marking Dye', desc: 'Ranged attacks mark targets: +12% damage taken for 3s.', onHit: { vuln: [1.12, 3] }, cond: 'ranged' });
@@ -146,6 +146,11 @@
   // struck before they know it, and struck while they are held: the Harpoon's and the Jaws' effects, at once (user, 2026-12-21)
   relic('dark_lantern', { name: 'Shuttered Lantern', desc: '+25% damage to enemies at full health.', g: { freshDmg: 0.25 } });
   relic('poacher_snare', { name: 'Poacher\'s Snare', desc: '+25% damage to stunned, rooted, slowed or terrified enemies.', g: { preyDmg: 0.25 } });
+  // for casters: what spells could not have (user, 2026-12-22). Spell crit is spells' own: attack crit never reaches them; critical damage is for both
+  relic('seer_lens', { name: 'Seer\'s Lens', desc: '+10% spell critical chance.', g: { spellCrit: 0.10 } });
+  relic('witch_brand', { name: 'Witch\'s Brand', desc: 'Enemies struck by a spell take +12% damage from every source for 3s. Stacks with marks.', g: { brand: 0.12 } });
+  relic('ember_script', { name: 'Ember Script', desc: 'Damaging spells burn for 30% of their damage over 3s.', g: { spellBurn: 0.30 } });
+  relic('whirring_cogwheel', { name: 'Whirring Cogwheel', desc: 'Each attack a soldier lands takes 0.3s off its ability cooldowns.', g: { cogwheel: 0.3 } });
   // investments, called wagers wherever the player reads it (the gold put in with the moneylender stays an Investment): weak now, strong later. Only the moneylender sells them. All grow with every road
   // carried, as INVEST_GROW (below) says (or, the quill, with every champion and lord slain).
   relic('world_seed', { name: 'Seed of the World Tree', kind: 'invest', desc: '-10% max health now. Grows +2.5% max health every road (to +50%).', grows: 1 });
@@ -154,8 +159,8 @@
   relic('grimoire', { name: 'Grimoire of Slow Mastery', kind: 'invest', desc: '-15% spell power now. Grows +3% every road (to +60%).', grows: 1 });
   relic('whetstone_ages', { name: 'Whetstone of Ages', kind: 'invest', desc: '-10% attack damage now. +3% every road (to +50%).', grows: 1 });
   relic('drill_metronome', { name: 'Drillmaster\'s Metronome', kind: 'invest', desc: '-10% attack speed now. +2.5% every road (to +40%).', grows: 1 });
-  relic('loaded_dice', { name: 'Loaded Dice', kind: 'invest', desc: '+1% critical chance on attacks every road (to +20%).', grows: 1 });
-  relic('cutthroat_razor', { name: 'Cutthroat\'s Razor', kind: 'invest', desc: '+6% critical chance. +5% critical damage every road (to +100%: triple damage).', grows: 1 });
+  relic('loaded_dice', { name: 'Loaded Dice', kind: 'invest', desc: '+1% attack critical chance every road (to +20%).', grows: 1 });
+  relic('cutthroat_razor', { name: 'Cutthroat\'s Razor', kind: 'invest', desc: '+5% critical damage every road, attacks and spells (to +100%: triple damage).', grows: 1 });      // (its +6% crit chance went: user, 2026-12-22)
   relic('sapper_auger', { name: 'Sapper\'s Auger', kind: 'invest', desc: 'Attacks ignore 4% more armor every road (to 80%).', grows: 1 });
   relic('leech_jar', { name: 'Leech Jar', kind: 'invest', desc: '+0.8% life steal on attacks every road (to 16%).', grows: 1 });
   relic('crownbreaker', { name: 'Ember Maul', kind: 'invest', desc: '+3% damage to burning or poisoned enemies every road (to +60%).', grows: 1 });
@@ -163,7 +168,7 @@
   relic('reaper_glass', { name: 'Reaper\'s Hourglass', kind: 'invest', desc: '+3% damage to enemies below 35% health every road (to +60%).', grows: 1 });
   relic('trapper_jaws', { name: 'Trapper\'s Jaws', kind: 'invest', desc: '+3% damage to stunned, rooted, slowed or terrified enemies every road (to +60%).', grows: 1 });
   relic('fletcher_quiver', { name: 'Fletcher\'s Quiver', kind: 'invest', desc: 'Ranged attacks slow enemies by 2.5% more every road (to 50%).', grows: 1 });
-  relic('duelist_gauntlet', { name: 'Duelist\'s Gauntlet', kind: 'invest', desc: 'Melee soldiers: +1.5% critical chance on attacks every road (to +30%).', grows: 1 });
+  relic('duelist_gauntlet', { name: 'Duelist\'s Gauntlet', kind: 'invest', desc: 'Melee soldiers: +1.5% attack critical chance every road (to +30%).', grows: 1 });
   relic('summoner_censer', { name: 'Phalanx Censer', kind: 'invest', desc: 'Spears, halberds and other long arms mark targets: +2.5% damage taken every road (to +50%).', grows: 1 });
   relic('herbal_mortar', { name: 'Herbalist\'s Mortar', kind: 'invest', desc: '+5% healing every road (to +80%).', grows: 1 });
   relic('clockwork_heart', { name: 'Clockwork Heart', kind: 'invest', desc: 'Ability cooldowns 10% longer now. 2% shorter every road (to 30% shorter).', grows: 1 });
@@ -178,6 +183,8 @@
   relic('conq_levy', { name: 'Conqueror\'s Levy', kind: 'invest', desc: '+8% attack speed for every lord slain while carried (to +24%).', grows: 1 });
   relic('trophy_rack', { name: 'Trophy Rack', kind: 'invest', desc: '+4% attack damage for every lord slain this run.', g: { trophy: 0.04 } });
   relic('fence_token', { name: 'Cairn of the Fallen', kind: 'invest', desc: '+2% attack damage for every soldier fallen this run (to +24%).', g: { fallen: 0.02 } });   // in the Fence's Token's place (and id)
+  relic('codex_omens', { name: 'Codex of Omens', kind: 'invest', desc: '+1.5% spell critical chance every road (to +30%).', grows: 1 });      // (user, 2026-12-22: for casters)
+  relic('ashen_codex', { name: 'Ashen Codex', kind: 'invest', desc: 'Damaging spells burn for 3% of their damage every road (to 60% over 3s).', grows: 1 });      // (user, 2026-12-22: for casters)
   // pacts (from the Altar of Pacts): a burden for some legs, then a permanent boon
   relic('pact_iron', { name: 'Pact of Iron', kind: 'pact', desc: 'Burden (4 roads): -15% attack damage. Then: +14% attack damage, permanent.', timer: 4 });
   relic('pact_flesh', { name: 'Pact of Flesh', kind: 'pact', desc: 'Burden (4 roads): -15% max health. Then: +17% max health, permanent.', timer: 4 });
@@ -208,14 +215,16 @@
     grimoire: ['mod', 'ap', -0.15, 0.03, 0.60, null, '% spell power'],
     whetstone_ages: ['mod', 'dmg', -0.10, 0.03, 0.50, null, '% attack damage'],
     drill_metronome: ['mod', 'as', -0.10, 0.025, 0.40, null, '% attack speed'],
-    loaded_dice: ['mod', 'crit', 0, 0.01, 0.20, null, '% critical chance'],
+    loaded_dice: ['mod', 'crit', 0, 0.01, 0.20, null, '% attack critical chance'],
+    codex_omens: ['g', 'spellCrit', 0, 0.015, 0.30, null, '% spell critical chance'],
+    ashen_codex: ['g', 'spellBurn', 0, 0.03, 0.60, null, '% of spell damage as burn'],
     sapper_auger: ['g', 'pierce', 0, 0.04, 0.80, null, '# of armor ignored'],
     leech_jar: ['mod', 'ls', 0, 0.008, 0.16, null, '% life steal'],
     crownbreaker: ['g', 'dotDmg', 0, 0.03, 0.60, null, '% damage to burning or poisoned enemies'],
     giant_harpoon: ['g', 'freshDmg', 0, 0.02, 0.40, null, '% damage to enemies at full health'],
     reaper_glass: ['mod', 'exec', 0, 0.03, 0.60, null, '% damage to the badly wounded'],
     trapper_jaws: ['g', 'preyDmg', 0, 0.03, 0.60, null, '% damage to disabled enemies'],
-    duelist_gauntlet: ['mod', 'crit', 0, 0.015, 0.30, 'melee', '% melee critical chance'],      // (was melee attack speed: the Metronome's, for fewer. User, 2026-12-19)
+    duelist_gauntlet: ['mod', 'crit', 0, 0.015, 0.30, 'melee', '% melee attack critical chance'],      // (was melee attack speed: the Metronome's, for fewer. User, 2026-12-19)
     herbal_mortar: ['mod', 'heal', 0, 0.05, 0.80, null, '% healing'],
     clockwork_heart: ['mod', 'acd', -0.10, 0.02, 0.30, null, '% ability cooldowns', 1],
     plague_brazier: ['g', 'dotAmp', 0, 0.06, 1.20, null, '% burn and poison'],
@@ -254,7 +263,7 @@
       // (these two were the Whetstone's attack damage for fewer soldiers; now what their attacks do to the enemy. User, 2026-12-19)
       case 'fletcher_quiver': { const v = Math.min(0.50, 0.025 * c), o = { cond: 'ranged', now: 'Ranged attacks slow by ' + Math.round(v * 1000) / 10 + '%' }; if (v > 0) o.onHit = { slow: [v, 1.5] }; return o; }
       case 'summoner_censer': { const v = Math.min(0.50, 0.025 * c), o = { cond: 'reach', now: 'Long arms mark for +' + Math.round(v * 100) + '% damage taken' }; if (v > 0) o.onHit = { vuln: [1 + v, 3] }; return o; }
-      case 'cutthroat_razor': { const v = Math.min(1, 0.05 * c); return { mod: { crit: 0.06 }, g: { critDmg: v }, now: '+6% critical chance, +' + Math.round(v * 100) + '% critical damage' }; }      // the chance from the first, so the growing damage has crits to work on (2026-12-20)
+      case 'cutthroat_razor': { const v = Math.min(1, 0.05 * c); return { g: { critDmg: v }, now: '+' + Math.round(v * 100) + '% critical damage' }; }      // (no critical chance of its own since 2026-12-22: critical damage only, for attacks and spells)
       case 'chronicler_quill': { const v = Math.min(0.25, 0.01 * (inst.k || 0)); return { mod: { dmg: v }, now: '+' + Math.round(v * 100) + '% attack damage' }; }      // k: champions and lords slain while carried
       case 'conq_levy': { const n = Math.min(3, inst.k || 0); return { mod: { as: 0.08 * n }, now: '+' + 8 * n + '% attack speed' }; }
       case 'trophy_rack': return { g: d.g, now: '+' + Math.round(d.g.trophy * ((run && run.bosses) || 0) * 100) + '% attack damage' };

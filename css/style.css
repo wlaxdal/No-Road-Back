@@ -1084,3 +1084,6 @@ i.bface { display: inline-block; background: rgba(0, 0, 0, .3); }
 .bmore { font-style: normal; font-size: 20px; line-height: 1; color: rgba(201, 160, 88, .45); margin-left: 2px; }
 .tr1:hover .bmore, .btab tr:hover .bmore { color: var(--brass2); }
 .btab .bm { width: 14px; padding-left: 0; text-align: right; }
+/* a soldier's card on the field and the mini meter: partly see-through, so the fight stays in view (user, 2026-12-22) */
+#tip.see { background: linear-gradient(180deg, rgba(36, 28, 21, .8), rgba(18, 14, 10, .8)); }
+#tip.see > h4:first-child, #tip.see > h4:first-child + .tsub { background: rgba(11, 8, 6, .82); }

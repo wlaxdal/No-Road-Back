@@ -55,6 +55,7 @@
       this.cam = 0; this.camT = 0; this.zoom = 1; this.zoomWant = 1; this.zoomHold = 0; this.pan = 0; this.panWant = 0; this.panHold = 0;
       this.zoomBase = 1;               // the march view's zoom (squadZoom), or 1 at a stop: what the view comes back to after a fight
       this.intro = null;               // the opening of a march: the view starts close on the squad and eases out (world newRun)
+      this.spellC = false;      // what is being dealt now is a spell: an ability that runs on spell power (Seer's Lens, Witch's Brand, Ember Script)
       this.kind = 'atk'; this.mx = { b: Sim.mzero(), r: Sim.mzero() };   // damage meter: what is dealing damage right now; items + unowned allies
       this.cm = { b: Sim.mzero(), r: Sim.mzero() };                    // ...and the summons called up, all together
       this.grid = new U.Grid(80, 28, 40);
@@ -88,7 +89,7 @@
         stun: 0, root: 0, slowT: 0, slowF: 1, burnT: 0, burnD: 0, burnSrc: null, poisT: 0, poisD: 0, poisSrc: null, fearT: 0, silT: 0,
         hasteT: 0, hasteF: 1, mightT: 0, mightF: 1, vulnT: 0, vulnF: 1, tauntT: 0, tauntBy: null,
         guardT: 0, guardF: 1, invisT: 0, chanT: 0,
-        weakT: 0, weakF: 1, chillT: 0, chillF: 1, ecl: null,      // weakened (deals less), a cold guard (those who strike it are slowed), an Eclipse it is holding up
+        weakT: 0, weakF: 1, chillT: 0, chillF: 1, venT: 0, venP: 0, ecl: null,      // weakened (deals less), a cold guard (those who strike it are slowed), an Eclipse it is holding up
         charge: null, leap: null,
         summon: false, owner: null, life: 0, sumMul: 1,
         hpMul: 1, dmgMul: 1, champ: null, wave: null, grp: null, enraged: false,
@@ -555,7 +556,7 @@
       t.kx += nx * f; t.ky += ny * f;
       if (t.charge) t.charge = null;
     }
-    cleanse(t) { t.stun = 0; t.root = 0; t.slowT = 0; t.fearT = 0; t.silT = 0; t.burnT = 0; t.poisT = 0; t.vulnT = 0; t.weakT = 0; }
+    cleanse(t) { t.stun = 0; t.root = 0; t.slowT = 0; t.fearT = 0; t.silT = 0; t.burnT = 0; t.poisT = 0; t.vulnT = 0; t.brandT = 0; t.weakT = 0; }
     afflict(t, id) {
       if (t.dead || t.team !== 0 || t.summon || this.isImmune(t, 'afflict')) return false;
       if (!G.AFFLICTIONS[id] || t.affl.indexOf(id) >= 0 || t.affl.length >= 3) return false;
@@ -670,6 +671,8 @@
       if (t.dead || amt <= 0 || t.leap) return 0;
       if (src && src.team === t.team && src !== t) return 0;   // never hurt your own
       let crit = false;
+      // a spell of a soldier's: an ability on spell power, not an attack (bolts and blasts count; burns and thorns do not)
+      const spell = !!src && src.team === 0 && this.spellC && this.kind === 'abil' && !(o && (o.melee || o.proj || o.thorn));
       if (src) {
         let mul = 1 + src.aDmg;
         if (src.mightT > 0) mul *= src.mightF;
@@ -705,10 +708,12 @@
         if (src.team === 0 && o && (o.melee || o.proj) && !o.crit && this.host.g('cadence')) { src.atkN++; if (src.atkN >= 4) { src.atkN = 0; beat = true; } }      // a Drill Whistle: every 4th attack
         if (o && o.crit) crit = true;
         else if (o && (o.melee || o.proj) && (beat || (src.crit > 0 && rand() < src.crit))) { crit = true; mul *= 2 + (src.team === 0 ? this.host.g('critDmg') : 0); }
+        else if (spell && rand() < this.host.g('spellCrit')) { crit = true; mul *= 2 + this.host.g('critDmg'); }      // a Seer's Lens, a Codex of Omens: spells' own critical chance (attack crit never reaches them)
         amt *= mul;
       }
       let taken = t.taken;
       if (t.vulnT > 0) taken *= t.vulnF;
+      if (t.brandT > 0) taken *= t.brandF;      // a Witch's Brand: a layer of its own, on top of any mark
       if (t.guardT > 0) taken *= t.guardF;
       if (t.def.pavise && o && (o.proj || o.bolt)) taken *= 1 - t.def.pavise;      // an Arbalester behind the pavise: shots do less
       if (t.team === 0) taken *= this.bTaken;
@@ -742,10 +747,18 @@
           const cls = crit && src.team === 0 ? this.host.g('critLs') : 0;        // a Bloodletter's Chalice: a critical hit heals a share of itself, ranged or not
           if ((ls > 0 || cls > 0) && amt > 0 && !src.def.noHeal) { const h0 = src.hp; src.hp = Math.min(src.maxHp, src.hp + amt * (ls * (o.melee ? 1 : 0.5) + cls) * this.healMul(src)); if (src.team === 0 && src.hp > h0) this.mHeal(src, src.hp - h0, 'atk'); }      // always Life steal in the metrics, an ability's strike too (user, 2026-12-21)
           if (o.melee && t.thorns > 0) this.damage(t, src, dealt * t.thorns, 'phys', { thorn: true });
+          // a Whirring Cogwheel: each attack landed on the soldier's own target winds its abilities on
+          if (src.team === 0 && this.kind !== 'abil' && t === src.target && src.abT && src.abT.length) { const k = this.host.g('cogwheel'); if (k) for (let i = 0; i < src.abT.length; i++) if (src.abT[i] > 0) src.abT[i] = Math.max(0, src.abT[i] - k); }
           if (o.melee && t.chillT > 0 && !src.dead) this.slow(src, t.chillF, 2);      // a Frozen Aegis: whoever strikes it is slowed
+          if (o.melee && t.venT > 0 && !src.dead) this.poison(src, t.venP, 3, t);      // an Elder Treant's Thornwall: whoever strikes it is poisoned
           const list = o.onHit || src.onHit;
           if (list && !t.dead) this.applyOnHit(src, t, list, o);
         }
+      }
+      if (spell && !t.dead) {
+        const H = this.host; let k;
+        if ((k = H.g('brand'))) { t.brandT = 3; t.brandF = 1 + k; }
+        if ((k = H.g('spellBurn')) && amt > 0) this.burn(t, dealt * k / 3, 3, src);      // an Ember Script, an Ashen Codex: a share of the spell, burnt in over 3s
       }
       if (this.fxOn) this.emit({ t: 'hit', x: t.x, y: t.y - t.r, n: dealt, crit, team: t.team, big: dealt > t.maxHp * 0.18, phys: dtype === 'phys', melee: !!(o && o.melee), w: src ? src.def.shape : null, arm: t.armor >= 30, blk: t.guardT > 0, gc: G.goreOf ? G.goreOf(t.def.tags) : null, sx: src ? t.x - src.x : 0, sy: src ? t.y - src.y : 0 });
       if (t.hp <= 0) {
@@ -882,6 +895,7 @@
         if (fx.fear) this.fear(e, fx.fear, src);
         if (fx.silence) this.silence(e, fx.silence);
         if (fx.vuln) this.vuln(e, fx.vuln[0], fx.vuln[1]);
+        if (fx.weak) this.weak(e, 1 - fx.weak[0], fx.weak[1]);      // [share less damage dealt, seconds]
         if (fx.knock) { const dd = d || 1; this.knock(e, dx / dd, dy / dd, fx.knock * (1 - 0.5 * Math.min(1, d / (r + e.r))), src); }
         if (fx.pull && d > 18) this.knock(e, -dx / d, -dy / d, fx.pull * Math.pow(e.mass, 0.75) * Math.min(1, d / 90), null);      // eases off over the last body-width
       }
@@ -935,7 +949,7 @@
       const p = {
         kind: pd.kind, x: u.x, y: u.y, side: u.side, src: u, dmg, dtype: u.def.dtype, r: pd.r || 4, pierce: pd.pierce || 0, apierce: pd.apierce || 0,
         knock: pd.knock || 0, life: 2, hit: null, target: t, onHit: u.onHit, arc: !!(o && o.arc), crit: !!(o && o.crit), silence: (o && o.silence) || 0, afflict: (o && o.afflict) || null,
-        root: (o && o.root) || 0, slow: (o && o.slow) || null, stun: (o && o.stun) || 0, spell: !!(o && o.spell),
+        root: (o && o.root) || 0, slow: (o && o.slow) || null, stun: (o && o.stun) || 0, spell: !!(o && o.spell), weak: (o && o.weak) || null,
         lob: false, vx: 0, vy: 0, speed: pd.speed, h: 0, burn: pd.burn || null, poison: pd.poison || null, splash: pd.lob ? 0 : (pd.aoe || 0) * (1 + (u.m.aoe || 0)),
       };
       const dx = t.x - u.x, dy = t.y - u.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
@@ -949,7 +963,7 @@
         p.life = p.pierce > 2 ? (u.range + 140) / pd.speed : d / pd.speed + 0.5;
       }
       if (u.def.swoop) { u.swX = t.x; u.swY = t.y; }      // (where the Crow is seen to fly to: render.js)
-      p.mk = this.kind; this.projs.push(p);
+      p.mk = this.kind; p.sp = this.spellC; this.projs.push(p);
       if (this.fxOn) this.emit({ t: 'shoot', x: u.x, y: u.y, k: pd.kind });
       return p;
     }
@@ -961,18 +975,18 @@
         T: Math.max(0.35, d / (spec.speed || 340)), tt: 0, aoe: (spec.aoe || 0) * (1 + (u.m.aoe || 0)), arcH: Math.min(120, 30 + d * 0.3), h: 0,
         spec, knock: spec.knock || 0, onHit: null,
       };
-      p.mk = this.kind; this.projs.push(p);
+      p.mk = this.kind; p.sp = this.spellC; this.projs.push(p);
       if (this.fxOn) this.emit({ t: 'shoot', x: u.x, y: u.y, k: spec.kind });
       return p;
     }
     land(p) {
-      this.kind = p.mk || 'atk';
+      this.kind = p.mk || 'atk'; this.spellC = !!p.sp;
       const sp = p.spec;
       if (p.aoe > 0) this.blast(p.src, p.side, p.tx, p.ty, p.aoe, p.dmg, p.dtype, sp ? sp : { knock: p.knock, kind: p.kind, burn: p.burn, poison: p.poison,
         atk: p.src && p.src.team === 0 ? { proj: true, onHit: p.onHit } : null });      // a soldier's lobbed attack is an attack like any other: it can crit, leech and carry what relics put on attacks (2026-12-20)
     }
     projHit(p, e) {
-      this.kind = p.mk || 'atk';
+      this.kind = p.mk || 'atk'; this.spellC = !!p.sp;
       const dg = e.dodge + (e.team === 0 ? this.bDodge : 0);
       if (dg > 0 && !p.arc && rand() < dg * 0.6) { this.emit({ t: 'miss', x: e.x, y: e.y - e.r }); return; }
       // a spell that flies as a bolt (Arcane Missiles, a hex) is still a spell: no life steal, no critical hit, nothing that
@@ -989,6 +1003,7 @@
       if (p.root) { this.root(e, p.root, p.src); this.emit({ t: 'status', x: e.x, y: e.y, r: e.r, k: 'pin' }); }
       if (p.slow) this.slow(e, p.slow[0], p.slow[1]);
       if (p.stun) this.stun(e, p.stun, p.src);
+      if (p.weak) this.weak(e, 1 - p.weak[0], p.weak[1]);
       if (p.afflict && rand() < p.afflict[1]) this.afflict(e, p.afflict[0]);
     }
     updateProjs(dt) {
@@ -1044,7 +1059,7 @@
     // A zone is a telegraphed, one-time area effect: a ring on the ground for z.warn seconds, then a single burst.
     // Nothing lingers on the ground afterwards - what it does to those caught in it (burn, slow, poison...) rides on them.
     addZone(z) {
-      z.t = 0; z.warn = z.warn > 0 ? z.warn : 0.05; z.w0 = z.warn; z.neutral = !!z.neutral;
+      z.t = 0; z.warn = z.warn > 0 ? z.warn : 0.05; z.w0 = z.warn; z.neutral = !!z.neutral; z.sp = this.spellC;
       this.zones.push(z);
       if (this.fxOn) this.emit({ t: 'zone', x: z.x, y: z.y, r: z.r, k: z.kind, n: z.neutral, w: z.warn });
       return z;
@@ -1052,6 +1067,7 @@
     burstZone(z) {
       const b = z.burst || {};
       if (z.neutral) { this.neutralBurst(z, b); return; }
+      this.spellC = !!z.sp;
       this.blast(z.src, z.side, z.x, z.y, z.r, b.dmg || 0, b.dtype || 'magic', b);
       if (b.heal || b.haste || b.might) {
         const al = this.alliesNear(z.side, z.x, z.y, z.r);
@@ -1077,7 +1093,7 @@
         const b = bs[i];
         b.t += dt;
         if (!b.fired && b.t >= b.delay) {
-          b.fired = true;
+          b.fired = true; this.spellC = !!b.sp;
           const ex = b.x + Math.cos(b.ang) * b.len, ey = b.y + Math.sin(b.ang) * b.len;
           const foes = this.teams[1 - b.side];
           for (let k = 0; k < foes.length; k++) {
@@ -1085,8 +1101,12 @@
             if (e.dead || e.leap) continue;
             if (segDist(e.x, e.y, b.x, b.y, ex, ey) <= b.width * 0.5 + e.r) {
               this.damage(b.src, e, b.dmg, 'magic', null);
-              if (!e.dead) { if (b.slow) this.slow(e, b.slow[0], b.slow[1]); if (b.burn) this.burn(e, b.burn[0], b.burn[1], b.src); if (b.stun) this.stun(e, b.stun, b.src); }
+              if (!e.dead) { if (b.slow) this.slow(e, b.slow[0], b.slow[1]); if (b.burn) this.burn(e, b.burn[0], b.burn[1], b.src); if (b.stun) this.stun(e, b.stun, b.src); if (b.knock) this.knock(e, Math.cos(b.ang), Math.sin(b.ang), b.knock, b.src); }
             }
+          }
+          if (b.heal > 0 && b.src && !b.src.dead) {      // an Aurora: the same ribbon of light mends the allies it crosses
+            const al = this.teams[b.side];
+            for (let k = 0; k < al.length; k++) { const v = al[k]; if (v.dead || v.leap || v.def.noHeal) continue; if (segDist(v.x, v.y, b.x, b.y, ex, ey) <= b.width * 0.5 + v.r) this.heal(b.src, v, b.heal); }
           }
           this.emit({ t: 'beamfire', x: b.x, y: b.y, x2: ex, y2: ey, w: b.width, k: b.kind });
         }
@@ -1115,7 +1135,7 @@
       }
       this.emit({ t: 'boom', x: z.x, y: z.y, r: z.r, k: z.kind || 'fire' });
     }
-    addBeam(b) { b.t = 0; b.fired = false; this.beams.push(b); this.emit({ t: 'beamwarn', b }); }
+    addBeam(b) { b.t = 0; b.fired = false; b.sp = this.spellC; this.beams.push(b); this.emit({ t: 'beamwarn', b }); }
 
     // ------------------------------------------------------------------ boons: squad-wide effects of battle items
     addBoon(id, dur) { if (!(this.boons[id] > dur)) this.boons[id] = dur; this.calcBoons(); }
@@ -1401,6 +1421,7 @@
       this.knock(t, nx, ny, ch.knock, c);
       if (!t.dead) {
         if (ch.stun1 && ch.hit.length === 1) this.stun(t, ch.stun1, c);      // a Lancer: the first one struck
+        if (ch.stun) this.stun(t, ch.stun, c);      // a Thunder Bison: every one struck
         if (ch.fear) this.fear(t, ch.fear, c);
         if (ch.slow) this.slow(t, ch.slow[0], ch.slow[1]);
       }
@@ -1436,14 +1457,14 @@
       if (e.tick <= 0) {
         e.tick += 1;
         const foes = this.teams[1 - u.side];
-        this.kind = 'abil';
+        this.kind = 'abil'; this.spellC = true;
         for (let i = foes.length - 1; i >= 0; i--) {
           const f = foes[i];
           if (!f || f.dead || f.leap || !f.inF) continue;
           this.slow(f, e.slow, 1.3);
           this.damage(u, f, e.dmg, 'magic', null);
         }
-        this.kind = 'atk';
+        this.kind = 'atk'; this.spellC = false;
       }
       if (e.t <= 0) { u.ecl = null; this.emit({ t: 'eclipse', off: 1 }); }
     }
@@ -1460,8 +1481,10 @@
       u.wind = this.combat && u.team === 0 && !u.down && u.hp < u.maxHp / 3 && (!u.summon || u.called) && this.host.g('secondWind') > 0;      // a Charm of Second Wind, while below a third
       if (u.mightT > 0) u.mightT -= dt;
       if (u.vulnT > 0) u.vulnT -= dt;
+      if (u.brandT > 0) u.brandT -= dt;
       if (u.weakT > 0) u.weakT -= dt;
       if (u.chillT > 0) u.chillT -= dt;
+      if (u.venT > 0) u.venT -= dt;
       if (u.ecl) this.eclipse(u, dt);
       if (u.tauntT > 0) u.tauntT -= dt;
       if (u.guardT > 0) u.guardT -= dt;
@@ -1507,7 +1530,7 @@
         u.x = L.sx + (L.tx - L.sx) * f; u.y = L.sy + (L.ty - L.sy) * f; u.h = L.drag ? 0 : Math.sin(Math.PI * f) * L.H;
         if (f >= 1) {
           u.leap = null; u.h = 0;
-          if (L.land) this.asAbil(() => this.blast(u, u.side, u.x, u.y, L.land.aoe, L.land.dmg, u.def.dtype, { stun: L.land.stun, knock: L.land.knock, silence: L.land.silence, kind: L.land.kind || 'slam' }));
+          if (L.land) this.asAbil(() => this.blast(u, u.side, u.x, u.y, L.land.aoe, L.land.dmg, u.def.dtype, { stun: L.land.stun, knock: L.land.knock, silence: L.land.silence, weak: L.land.weak, kind: L.land.kind || 'slam' }));
         }
         return;
       }
@@ -1532,9 +1555,9 @@
           if (u.abT[i] > 0) { u.abT[i] -= dt * (1 + u.aAcd); continue; }
           if (!can) continue;
           const a = ab[i];
-          this.kind = 'abil';
+          this.kind = 'abil'; this.spellC = (G.ABIL_USES[a.id] || 'spell power') !== 'attack damage';
           const res = G.ABIL[a.id](this, u, a);
-          this.kind = 'atk';
+          this.kind = 'atk'; this.spellC = false;
           if (res) {
             u.abT[i] = res === 'reset' ? 0.7 : a.cd * u.acd * (0.9 + 0.2 * rand()); if (i === 0) u.abW = false;
             u.castA = 0.45;
@@ -1694,7 +1717,7 @@
       this.updateProjs(dt);
       this.kind = 'abil';
       this.updateZones(dt);
-      this.kind = 'atk';
+      this.kind = 'atk'; this.spellC = false;
       if (this.combat) for (let i = 0; i < t0.length; i++) { const u = t0[i]; if (u.team === 0 && !u.summon && !u.down) { const m = this.mrec(u); m.b.t += dt; m.r.t += dt; } }
 
       // sweep the dead

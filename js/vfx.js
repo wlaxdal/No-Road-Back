@@ -563,7 +563,7 @@
           R.shake = Math.max(R.shake, 5);
           return true;
         }
-        const c = e.k === 'ice' ? '#bfeaff' : e.k === 'void' ? '#c080ff' : e.k === 'sun' ? '#fff0a0' : '#e8a0ff';
+        const c = e.k === 'ice' ? '#bfeaff' : e.k === 'aurora' ? '#9affd8' : e.k === 'tide' ? '#6ac8ff' : e.k === 'void' ? '#c080ff' : e.k === 'sun' ? '#fff0a0' : '#e8a0ff';
         add({ k: 'beamfx', x: e.x, y: e.y, x2: e.x2, y2: e.y2, life: 0.4, c, w: e.w, heavy: 1 });
         add({ k: 'flash', x: e.x, y: e.y, r: e.w * 1.2, life: 0.3, c: '#ffffff', grow: 0.4 });
         const dx = e.x2 - e.x, dy = e.y2 - e.y, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d;

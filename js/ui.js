@@ -112,7 +112,9 @@
     return a.map(function (x, i) { return i % 2 && x !== b[i] ? '<i class="' + ((parseFloat(x) > parseFloat(b[i])) !== !!less ? 'up' : 'dn') + '">' + x + '</i>' : x; }).join('');
   }
   // the figures not every unit has, by name: under a recruit's abilities, and in the compendium
-  const RARE = [['Crit', 'crit', function (v) { return pct(v) + ' x2'; }], ['Dodge', 'dodge', pct], ['Lifesteal', 'ls', pct], ['Thorns', 'thorns', pct], ['Regen', 'regen', function (v) { return (v * 100).toFixed(1) + '%/s'; }]];
+  // (attack crit: spells have their own, from a Seer's Lens or a Codex of Omens; the times is the critical damage, for both)
+  const critX = function () { return 'x' + Math.round((2 + (GAME && GAME.run ? GAME.g('critDmg') : 0)) * 10) / 10; };
+  const RARE = [['Attack crit', 'crit', function (v) { return pct(v) + ' ' + critX(); }], ['Dodge', 'dodge', pct], ['Lifesteal', 'ls', pct], ['Thorns', 'thorns', pct], ['Regen', 'regen', function (v) { return (v * 100).toFixed(1) + '%/s'; }]];
   function rareStats(u) { return RARE.filter(function (r) { return u[r[1]] > 0; }).map(function (r) { return [r[0], r[2](u[r[1]])]; }); }
   // everything a unit can do, line by line: its own, then under a heading of their own what your boosts give it.
   // rare: with the figures above (a soldier in the squad has them among its figures)
@@ -129,6 +131,7 @@
       if (!(v > 0)) continue;
       if (!(w > 0)) gift.push([r[0], r[2](v)]); else if (rare) h += traitLine([r[0], tint(r[2](v), r[2](w))]);
     }
+    if (GAME && GAME.run && u.team === 0 && GAME.g('spellCrit') > 0 && (u.def.abils || []).some(function (a) { return (G.ABIL_USES[a.id] || 'spell power') !== 'attack damage'; })) gift.push(['Spell crit', pct(GAME.g('spellCrit')) + ' ' + critX()]);
     if (gift.length) h += '<div class="bst"><h5>' + G.icon('star', 'ii') + 'From your boosts</h5>' + gift.map(traitLine).join('') + '</div>';
     return h;
   }
@@ -858,6 +861,7 @@
       const h = this.tipHtml(key, pinned);
       if (!h) { tip.classList.add('hidden'); return; }
       if (this.tipH !== h) { this.tipH = h; tip.innerHTML = h; }
+      tip.classList.toggle('see', /^(unit|mini):/.test(key));      // a soldier's card and the mini meter: the field shows through (user, 2026-12-22)
       tip.classList.remove('hidden');
       // place it beside the pointer, inside the stage
       const SW = G.stageW || CFG.STAGE_W, z = G.uiZoom || 1;

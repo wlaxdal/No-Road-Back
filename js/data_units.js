@@ -445,11 +445,11 @@
     abil: { id: 'shieldwall', cd: 10, dur: 4, r: 110, taunt: 3, name: 'Withdraw' },
     desc: 'Older than the road, and slower.', adesc: 'Cannot be knocked back. Withdraw: taunts nearby enemies and takes 60% less damage for 4s.' });
   summon('jelly', { name: 'Lantern Jelly', tier: 1, sum: 'support', cd: 1.5, range: 190, r: 11, flying: true, color: '#5fe0d0', proj: { kind: 'orb', speed: 380 },
-    abil: { id: 'healpulse', cd: 6, amt: H(1, 0.4), r: 140, name: 'Soothing Glow' },
+    abil: { id: 'healpulse', cd: 5, amt: H(1, 1), r: 150, name: 'Soothing Glow' },
     desc: 'It drifts as if the air were water.', adesc: 'Soothing Glow: heals every ally around it.' });
-  summon('moonfox', { name: 'Moon Fox', tier: 1, sum: 'beast', cd: 0.8, r: 11, speed: 128, dodge: 0.15, prefer: 'back', color: '#c8d4e8',
-    abil: { id: 'backstab', cd: 6, crit: 2.5, flank: 1.6, name: 'Ambush' },
-    desc: 'Two tails, and both of them lie.', adesc: 'Dodges 15% of attacks. Ambush: 250% attack damage, more against a foe fighting someone else.' });
+  summon('moonfox', { name: 'Moon Fox', tier: 1, sum: 'beast', dpk: 0.85, cd: 0.8, r: 11, speed: 128, dodge: 0.1, prefer: 'back', color: '#c8d4e8',
+    abil: { id: 'backstab', cd: 6, crit: 2, flank: 1.6, name: 'Ambush' },
+    desc: 'Two tails, and both of them lie.', adesc: 'Dodges 10% of attacks. Ambush: 200% attack damage, more against a foe fighting someone else.' });
   // ---------------- Uncommon ----------------
   summon('basilisk', { name: 'Crested Basilisk', tier: 2, sum: 'striker', cd: 1, r: 13, color: '#7fae3a', onHit: { stun: [0.15, 0.8] },
     abil: { id: 'palm', cd: 6, mul: 2.2, knock: 300, stun: 1, name: 'Tail Lash' },
@@ -466,7 +466,7 @@
   summon('lark', { name: 'Dawn Lark', tier: 2, sum: 'support', cd: 1.4, range: 200, r: 11, flying: true, color: '#f0c060', proj: { kind: 'note', speed: 400 },
     abils: [{ id: 'warsong', cd: 12, r: 200, haste: 1.3, dur: 5, name: 'Dawnsong' }, { id: 'heal', cd: 4, amt: H(2, 0.3), range: 220, name: 'Mend' }],
     desc: 'Its song is the first light.', adesc: 'Dawnsong: nearby allies attack 30% faster for 5s. Mend: heals the most hurt ally in range.' });
-  summon('bramblestag', { name: 'Bramble Stag', tier: 2, sum: 'beast', hpk: 1.5, dpk: 1.5, role: 'cav', cd: 1, r: 14, speed: 120, color: '#8a6a3a',
+  summon('bramblestag', { name: 'Bramble Stag', tier: 2, sum: 'beast', hpk: 1.35, dpk: 1.25, role: 'cav', cd: 1, r: 14, speed: 120, color: '#8a6a3a',
     abil: { id: 'charge', cd: 6, speed: 420, dist: 300, mul: 2.2, knock: 200, min: 90, max: 380, name: 'Antler Charge' },
     desc: 'The wood sends it when the wood is angry.', adesc: 'Antler Charge: 220% attack damage through a line of enemies.' });
   // ---------------- Rare ----------------
@@ -480,8 +480,8 @@
     abil: { id: 'roots', cd: 8, dmg: D(3, 1.2), aoe: 90, dur: 2.5, range: 260, name: 'Sleep Dust' },
     desc: 'Lamps go out where it has flown.', adesc: 'Sleep Dust: holds every enemy in an area fast for 2.5s.' });
   summon('crystalgolem', { name: 'Crystal Golem', tier: 3, sum: 'guardian', r: 16, speed: 48, color: '#b8a0f0', immune: ['knock'],
-    abils: [{ id: 'shieldwall', cd: 10, dur: 4, r: 130, taunt: 3.5, name: 'Crystal Wall' }, { id: 'bulwark', cd: 12, r: 160, cut: 0.25, dur: 4.5, name: 'Prism Ward' }],
-    desc: 'Grown, not built, in a cave no one finds twice.', adesc: 'Crystal Wall: taunts and takes 60% less damage for 4s. Prism Ward: allies nearby take 25% less damage for 4.5s.' });
+    abils: [{ id: 'shieldwall', cd: 10, dur: 4, r: 130, taunt: 3.5, name: 'Crystal Wall' }, { id: 'bulwark', cd: 12, r: 160, cut: 0.2, dur: 4.5, name: 'Prism Ward' }],
+    desc: 'Grown, not built, in a cave no one finds twice.', adesc: 'Crystal Wall: taunts and takes 60% less damage for 4s. Prism Ward: allies nearby take 20% less damage for 4.5s.' });
   summon('unicorn', { name: 'Silver Unicorn', tier: 3, sum: 'support', cd: 1.4, range: 210, r: 13, speed: 96, color: '#f0f0ff', proj: { kind: 'holy', speed: 420 },
     abil: { id: 'chainheal', cd: 4, amt: H(3, 0.3), n: 3, range: 240, name: 'Horn Light' },
     desc: 'It came because it was needed. It will not stay.', adesc: 'Horn Light: a heal that leaps between 3 hurt allies.' });
@@ -502,20 +502,20 @@
     abils: [{ id: 'shieldwall', cd: 10, dur: 4.5, r: 130, taunt: 4, name: 'Brace' }, { id: 'slam', cd: 9, r: 90, mul: 1.4, stun: 1.2, knock: 80, name: 'Horn Toss' }],
     desc: 'Iron is a soft metal, to it.', adesc: 'Brace: taunts and takes 60% less damage for 4.5s. Horn Toss: 140% attack damage around it, stunning.' });
   summon('kirin', { name: 'Golden Kirin', tier: 4, sum: 'support', cd: 1.4, range: 220, r: 14, speed: 100, color: '#e8c060', proj: { kind: 'holy', speed: 420 },
-    abils: [{ id: 'heal', cd: 3, amt: H(4, 0.3), range: 230, name: 'Blessing' }, { id: 'purify', cd: 9, r: 170, amt: H(4, 0.15), name: 'Cleansing Light' }],
+    abils: [{ id: 'heal', cd: 3, amt: H(4, 0.25), range: 230, name: 'Blessing' }, { id: 'purify', cd: 9, r: 170, amt: H(4, 0.15), name: 'Cleansing Light' }],
     desc: 'It walks on grass without bending it.', adesc: 'Blessing: heals the most hurt ally. Cleansing Light: allies nearby shake off burning, poison, slows, stuns and fear.' });
-  summon('ninetail', { name: 'Nine-Tail Fox', tier: 4, sum: 'beast', cd: 0.8, r: 13, speed: 135, dodge: 0.2, prefer: 'back', color: '#f0d8a0', onHit: { burn: [D(4, 0.12), 3] },
-    abil: { id: 'dive', cd: 7, mul: 2.2, aoe: 60, stun: 0.5, range: 380, knock: 100, name: 'Foxfire Leap' },
-    desc: 'Each tail is a hundred years. It has all nine.', adesc: 'Dodges 20% of attacks; its bite burns. Foxfire Leap: pounces on a distant foe for 220% attack damage.' });
+  summon('ninetail', { name: 'Nine-Tail Fox', tier: 4, sum: 'beast', dpk: 0.85, cd: 0.8, r: 13, speed: 135, dodge: 0.15, prefer: 'back', color: '#f0d8a0', onHit: { burn: [D(4, 0.12), 3] },
+    abil: { id: 'dive', cd: 7, mul: 1.9, aoe: 60, stun: 0.5, range: 380, knock: 100, name: 'Foxfire Leap' },
+    desc: 'Each tail is a hundred years. It has all nine.', adesc: 'Dodges 15% of attacks; its bite burns. Foxfire Leap: pounces on a distant foe for 190% attack damage.' });
   // ---------------- Legendary ----------------
   summon('naga', { name: 'Naga Dervish', tier: 5, sum: 'striker', cd: 0.9, r: 16, color: '#3aa8a0', cleave: 22,
     abil: { id: 'bladedance', cd: 7, hits: 7, mul: 1.5, range: 160, name: 'Four-Blade Dance' },
     desc: 'Four arms, four blades, and not one of them idle.', adesc: 'Its blades sweep neighbours too. Four-Blade Dance: 7 cuts among the enemies around it, 3 at most on a lone enemy.' });
-  summon('gorgon', { name: 'Gorgon', tier: 5, sum: 'marksman', cd: 1.3, range: 320, r: 15, color: '#5a8a4a', proj: { kind: 'arrow', speed: 720 }, onHit: { slow: [0.3, 2] },
-    abil: { id: 'silence', cd: 7, mul: 3, dur: 3, range: 360, name: 'Stone Gaze' },
-    desc: 'Her arrows are the kind part.', adesc: 'Her arrows slow. Stone Gaze: 300% attack damage on a caster, who is silenced for 3s.' });
+  summon('gorgon', { name: 'Gorgon', tier: 5, sum: 'marksman', dpk: 1.25, cd: 1.3, range: 320, r: 15, color: '#5a8a4a', proj: { kind: 'arrow', speed: 720 }, onHit: { slow: [0.3, 2] },
+    abil: { id: 'silence', cd: 6, mul: 3.8, dur: 3, range: 360, name: 'Stone Gaze' },
+    desc: 'Her arrows are the kind part.', adesc: 'Her arrows slow. Stone Gaze: 380% attack damage on a caster, who is silenced for 3s.' });
   summon('stormdjinn', { name: 'Storm Djinn', tier: 5, sum: 'caster', cd: 1.4, range: 280, r: 15, flying: true, color: '#5a8ae8', proj: { kind: 'spark', speed: 520 },
-    abil: { id: 'chain', cd: 5, dmg: D(5, 1.6), n: 6, jump: 140, fall: 0.85, range: 300, name: 'Tempest' },
+    abil: { id: 'chain', cd: 4.5, dmg: D(5, 1.9), n: 6, jump: 140, fall: 0.85, range: 300, name: 'Tempest' },
     desc: 'Bound to a lamp for an age. Free for an hour.', adesc: 'Tempest: lightning leaps between 6 enemies.' });
   summon('lunamoth', { name: 'Luna Moth', tier: 5, sum: 'support', cd: 1.4, range: 220, r: 14, flying: true, color: '#b8f0c8', proj: { kind: 'orb', speed: 400 },
     abils: [{ id: 'healpulse', cd: 6, amt: H(5, 0.25), r: 170, name: 'Moonlight' }, { id: 'warsong', cd: 13, r: 220, haste: 1.25, might: 1.15, dur: 5, name: 'Night Hymn' }],
@@ -528,7 +528,7 @@
     desc: 'It carries its fortress, and the fortress breathes.', adesc: 'Cannot be knocked back. Shell Wall: taunts and takes 60% less damage for 5s. Steam Breath: a scalding cone.' });
   // ---------------- Ancient ----------------
   summon('ifrit', { name: 'Ifrit', tier: 6, sum: 'striker', cd: 1, r: 18, flying: true, color: '#e8481e', cleave: 24, onHit: { burn: [D(6, 0.1), 3] },
-    abils: [{ id: 'bladedance', cd: 7, hits: 6, mul: 1.6, range: 170, name: 'Cinder Whirl' }, { id: 'nova', cd: 9, r: 120, dmg: D(6, 1.5), burn: [D(6, 0.1), 3], name: 'Firestorm', text: 'A burst of flame around it: {dmg} damage{dots}.' }],
+    abils: [{ id: 'bladedance', cd: 7, hits: 6, mul: 1.45, range: 170, name: 'Cinder Whirl' }, { id: 'nova', cd: 9, r: 120, dmg: D(6, 1.5), burn: [D(6, 0.1), 3], name: 'Firestorm', text: 'A burst of flame around it: {dmg} damage{dots}.' }],
     desc: 'Fire that learned to hate.', adesc: 'Its blades sweep and burn. Cinder Whirl: 6 cuts around it, 3 at most on a lone enemy. Firestorm: a burst of flame around it.' });
   summon('sunsphinx', { name: 'Sun Sphinx', tier: 6, sum: 'marksman', cd: 1.3, range: 320, r: 19, color: '#e8c070', proj: { kind: 'holy', speed: 700 },
     abil: { id: 'beam', cd: 7, dmg: D(6, 3.5), len: 520, width: 50, delay: 1, name: 'Sun Gaze' },
@@ -554,14 +554,14 @@
     abil: { id: 'volley', cd: 7, n: 3, name: 'Dart Volley' },
     desc: 'The brighter the frog, the shorter the fight.', adesc: 'Its darts poison. Dart Volley: 3 extra darts at enemies in range.' });
   summon('dewsprite', { name: 'Dew Sprite', tier: 1, sum: 'caster', cd: 1.4, range: 240, r: 10, flying: true, color: '#8ae0e8', proj: { kind: 'ice', speed: 460 },
-    abil: { id: 'frost', cd: 7, dmg: D(1, 1.4), aoe: 60, slow: [0.35, 3], range: 250, name: 'Splash', text: 'A burst of cold water: {dmg} damage, slowed 35% for 3s.' },
+    abil: { id: 'frost', cd: 6, dmg: D(1, 1.7), aoe: 60, slow: [0.35, 3], range: 250, name: 'Splash', text: 'A burst of cold water: {dmg} damage, slowed 35% for 3s.' },
     desc: 'Born each morning, and cross about it.', adesc: 'Splash: a burst that slows enemies 35% for 3s.' });
   summon('clayidol', { name: 'Clay Idol', tier: 1, sum: 'guardian', r: 14.5, speed: 46, color: '#b8704a', immune: ['poison'],
     abil: { id: 'shieldwall', cd: 10, dur: 4, r: 110, taunt: 3, name: 'Graven Stare' },
     desc: 'Somebody prayed to it once. It remembers.', adesc: 'Graven Stare: taunts nearby enemies and takes 60% less damage for 4s.' });
   summon('hearthcricket', { name: 'Hearth Cricket', tier: 1, sum: 'support', cd: 1.5, range: 190, r: 10.5, color: '#c87a3a', proj: { kind: 'note', speed: 400 },
-    abil: { id: 'warsong', cd: 9, r: 150, haste: 1.2, dur: 4, name: 'Hearth Song' },
-    desc: 'Luck in the house, they say. It works on the road too.', adesc: 'Hearth Song: nearby allies attack 20% faster for 4s.' });
+    abil: { id: 'warsong', cd: 8, r: 200, haste: 1.4, dur: 6, name: 'Hearth Song' },
+    desc: 'Luck in the house, they say. It works on the road too.', adesc: 'Hearth Song: nearby allies attack 40% faster for 6s.' });
   summon('ashjackal', { name: 'Ash Jackal', tier: 1, sum: 'beast', cd: 0.8, r: 11.5, speed: 126, prefer: 'busy', color: '#8a8a8a',
     abil: { id: 'backstab', cd: 6, crit: 2.2, flank: 1.8, name: 'Hamstring' },
     desc: 'It follows fires, for what they leave.', adesc: 'Hamstring: 220% attack damage, more against a foe fighting someone else.' });
@@ -569,7 +569,7 @@
   summon('mongoose', { name: 'Copper Mongoose', tier: 2, sum: 'striker', cd: 0.7, r: 11.5, speed: 110, dodge: 0.3, color: '#c8783a',
     abil: { id: 'bladedance', cd: 7, hits: 4, mul: 1.2, range: 110, name: 'Flurry', text: 'A flurry of 4 bites, {hit} damage each, shared among the enemies around it, 3 at most on a lone enemy.' },
     desc: 'It has never lost to anything with fangs.', adesc: 'Dodges 30% of attacks. Flurry: 4 bites shared among the enemies around it, 3 at most on a lone enemy.' });
-  summon('needlewasp', { name: 'Needle Wasp', tier: 2, sum: 'marksman', hpk: 1.4, dpk: 1.45, cd: 1.1, range: 270, r: 11, flying: true, color: '#e8b830', proj: { kind: 'dart', speed: 680 },
+  summon('needlewasp', { name: 'Needle Wasp', tier: 2, sum: 'marksman', hpk: 1.4, dpk: 1.35, cd: 1.1, range: 270, r: 11, flying: true, color: '#e8b830', proj: { kind: 'dart', speed: 680 },
     abil: { id: 'volley', cd: 5, n: 3, name: 'Triple Sting' },
     desc: 'The sting grows back by the time it has turned round.', adesc: 'Triple Sting: 3 extra stings at enemies in range.' });
   summon('cinderimp', { name: 'Cinder Imp', tier: 2, sum: 'caster', hpk: 1.4, cd: 1.4, range: 240, r: 10.5, color: '#3a2a2a', proj: { kind: 'fire', speed: 440 }, onHit: { burn: [3, 2] },
@@ -579,11 +579,11 @@
     abil: { id: 'tongue', cd: 6, dmg: D(2, 1.4), range: 330, name: 'Tongue', text: 'Drags a distant enemy into its jaws: {dmg} damage.' },
     desc: 'It waits. Things come to it.', adesc: 'Tongue: drags a distant enemy into its jaws.' });
   summon('prayerheron', { name: 'Prayer Heron', tier: 2, sum: 'support', cd: 1.5, range: 210, r: 11.5, color: '#e8ecf0', proj: { kind: 'orb', speed: 400 },
-    abil: { id: 'heal', cd: 3.5, amt: H(2, 0.32), range: 230, name: 'Still Water' },
+    abil: { id: 'heal', cd: 3, amt: H(2, 0.5), range: 230, name: 'Still Water' },
     desc: 'It stands on one leg and the wounded stand on two.', adesc: 'Still Water: mends the most badly hurt ally in range.' });
   summon('redlynx', { name: 'Red Lynx', tier: 2, sum: 'beast', cd: 0.85, r: 12, speed: 122, prefer: 'back', color: '#b8603a',
-    abil: { id: 'dive', cd: 7, mul: 2.0, aoe: 30, stun: 0.4, range: 380, knock: 0 },
-    desc: 'You see the ears. Then you do not.', adesc: 'Pounce: leaps onto a distant marksman or caster for 200% attack damage.' });
+    abil: { id: 'dive', cd: 7, mul: 1.7, aoe: 30, stun: 0.4, range: 380, knock: 0 },
+    desc: 'You see the ears. Then you do not.', adesc: 'Pounce: leaps onto a distant marksman or caster for 170% attack damage.' });
   // ---------------- Rare ----------------
   summon('glassscorpion', { name: 'Glass Scorpion', tier: 3, sum: 'striker', cd: 1, r: 13, color: '#a8e0c8',
     abil: { id: 'sting', cd: 6, mul: 1.8, stun: 1.2, name: 'Glass Sting' },
@@ -598,7 +598,7 @@
     abil: { id: 'shieldwall', cd: 10, dur: 4, r: 130, taunt: 3.5, name: 'Hunker' },
     desc: 'The cliff got up and walked.', adesc: 'Melee attackers take 30% of their damage back. Hunker: taunts nearby enemies and takes 60% less damage for 4s.' });
   summon('sunkoi', { name: 'Sun Koi', tier: 3, sum: 'support', cd: 1.5, range: 200, r: 12, flying: true, color: '#f0a030', proj: { kind: 'orb', speed: 400 },
-    abil: { id: 'purify', cd: 7, r: 150, amt: H(3, 0.14), name: 'Golden Ripple', text: 'Heals nearby allies for {heal} and cleanses them.' },
+    abil: { id: 'purify', cd: 6, r: 160, amt: H(3, 0.25), name: 'Golden Ripple', text: 'Heals nearby allies for {heal} and cleanses them.' },
     desc: 'It swam up the waterfall, and kept going.', adesc: 'Golden Ripple: heals nearby allies and cleanses them.' });
   summon('ghostelk', { name: 'Ghost Elk', tier: 3, sum: 'beast', cd: 1, r: 14, speed: 116, color: '#b8d8f0', immune: ['poison'],
     abil: { id: 'charge', cd: 7, speed: 440, dist: 330, mul: 2.2, knock: 200, min: 90, max: 400, fear: 1.5, name: 'Haunting Charge' },
@@ -610,9 +610,9 @@
   summon('spinewyvern', { name: 'Spine Wyvern', tier: 4, sum: 'marksman', cd: 1.3, range: 290, r: 14, flying: true, color: '#8a8a5a', proj: { kind: 'spine', speed: 700, pierce: 3, apierce: 0.3 },
     abil: { id: 'volley', cd: 6, n: 4, name: 'Spine Burst' },
     desc: 'It sheds them faster than it grows them, somehow.', adesc: 'Spines pass through several enemies. Spine Burst: 4 extra spines at enemies in range.' });
-  summon('wailingshade', { name: 'Wailing Shade', tier: 4, sum: 'caster', cd: 1.4, range: 250, r: 12, flying: true, color: '#8a8aa8', proj: { kind: 'shadow', speed: 480 }, immune: ['poison', 'fear'],
-    abil: { id: 'scream', cd: 9, r: 120, fear: 2.5, name: 'Wail' },
-    desc: 'It has forgotten whom it mourns, and mourns louder for it.', adesc: 'Wail: terrifies nearby enemies for 2.5s.' });
+  summon('wailingshade', { name: 'Wailing Shade', tier: 4, sum: 'caster', dpk: 1.6, cd: 1.4, range: 250, r: 12, flying: true, color: '#8a8aa8', proj: { kind: 'shadow', speed: 480 }, immune: ['poison', 'fear'],
+    abil: { id: 'scream', cd: 8, r: 200, fear: 3, silence: 2, name: 'Wail' },
+    desc: 'It has forgotten whom it mourns, and mourns louder for it.', adesc: 'Wail: terrifies nearby enemies for 3s and silences them for 2s.' });
   summon('standingstone', { name: 'Standing Stone', tier: 4, sum: 'guardian', r: 18, speed: 40, color: '#8a9a9a', immune: ['knock', 'poison', 'fear'],
     abil: { id: 'bulwark', cd: 9, r: 150, cut: 0.3, dur: 4, name: 'Old Ward' },
     desc: 'Nobody remembers who raised it. It remembers them.', adesc: 'Old Ward: every ally nearby takes 30% less damage for 4s.' });
@@ -627,8 +627,8 @@
     abil: { id: 'gale', cd: 6, n: 4, mul: 1.5, range: 240, fx: 'bolt', name: 'Lightning Dash' },
     desc: 'The stripes are where the lightning got in.', adesc: 'Lightning Dash: dashes through up to 4 enemies, 150% attack damage each.' });
   summon('glacierwyvern', { name: 'Glacier Wyvern', tier: 5, sum: 'marksman', cd: 1.3, range: 300, r: 17, flying: true, color: '#a8d8f0', proj: { kind: 'ice', speed: 660 }, onHit: { slow: [0.25, 1.5] },
-    abil: { id: 'aimed', cd: 6, mul: 2.4, range: 360, stun: 1.5, kind: 'ice', name: 'Deep Freeze' },
-    desc: 'It nests where the ice has never once melted.', adesc: 'Its shots slow. Deep Freeze: 240% attack damage on the most valuable target, stunned for 1.5s.' });
+    abil: { id: 'aimed', cd: 6, mul: 2.8, range: 360, stun: 1.5, kind: 'ice', name: 'Deep Freeze' },
+    desc: 'It nests where the ice has never once melted.', adesc: 'Its shots slow. Deep Freeze: 280% attack damage on the most valuable target, stunned for 1.5s.' });
   summon('voidjelly', { name: 'Void Jelly', tier: 5, sum: 'caster', cd: 1.4, range: 260, r: 14, flying: true, color: '#5a3a9a', proj: { kind: 'shadow', speed: 480 },
     abil: { id: 'vortex', cd: 9, dmg: D(5, 3), r: 110, pull: 300, delay: 0.9, range: 300, name: 'Collapse', text: 'After a short warning, enemies in a wide area are pulled together for {dmg} damage.' },
     desc: 'It drifts between the stars, and sometimes between you.', adesc: 'Collapse: enemies in a wide area are pulled together for {dmg} damage.' });
@@ -636,14 +636,14 @@
     abils: [{ id: 'shieldwall', cd: 10, dur: 5, r: 150, taunt: 4, name: 'Stand Guard' }, { id: 'scream', cd: 9, r: 130, fear: 2.5, name: 'Roar' }],
     desc: 'It sat at the gate four hundred years. It was not asleep.', adesc: 'Stand Guard: taunts nearby enemies and takes 60% less damage for 5s. Roar: terrifies nearby enemies for 2.5s.' });
   summon('moonhare', { name: 'Moon Hare', tier: 5, sum: 'support', cd: 1.4, range: 220, r: 13, speed: 86, color: '#e8ecff', proj: { kind: 'orb', speed: 460 },
-    abil: { id: 'moonlight', cd: 7, r: 170, amt: H(5, 0.14), haste: 1.25, dur: 4 },
-    desc: 'It comes down when the moon is full, and is gone by morning.', adesc: 'Moonlight: heals nearby allies; they attack 25% faster for 4s.' });
+    abil: { id: 'moonlight', cd: 6, r: 180, amt: H(5, 0.22), haste: 1.3, dur: 5 },
+    desc: 'It comes down when the moon is full, and is gone by morning.', adesc: 'Moonlight: heals nearby allies; they attack 30% faster for 5s.' });
   summon('frostmammoth', { name: 'Frost Mammoth', tier: 5, sum: 'beast', cd: 1.4, r: 22, speed: 84, color: '#c8dce8', immune: ['knock'], cleave: 34,
     abil: { id: 'charge', cd: 8, speed: 380, dist: 330, mul: 2.4, knock: 380, min: 80, max: 400, slow: [0.5, 3], name: 'Glacial Charge' },
     desc: 'The last winter never ended. It walks in it still.', adesc: 'Cleaves. Glacial Charge: 240% attack damage through a line; those struck are slowed 50% for 3s.' });
   // ---------------- Ancient ----------------
-  summon('garuda', { name: 'Garuda', tier: 6, sum: 'striker', cd: 0.9, r: 19, speed: 118, flying: true, color: '#e84a2a', prefer: 'back', immune: ['fear'],
-    abils: [{ id: 'dive', cd: 7, mul: 2.4, aoe: 70, stun: 1, range: 460, knock: 200, name: 'Stoop' }, { id: 'bladedance', cd: 6, hits: 6, mul: 1.3, range: 130, name: 'Talon Storm', text: 'A storm of 6 strikes, {hit} damage each, shared among the enemies around it, 3 at most on a lone enemy.' }],
+  summon('garuda', { name: 'Garuda', tier: 6, sum: 'striker', dpk: 0.85, cd: 0.9, r: 19, speed: 118, flying: true, color: '#e84a2a', prefer: 'back', immune: ['fear'],
+    abils: [{ id: 'dive', cd: 7, mul: 2.1, aoe: 70, stun: 0.7, range: 460, knock: 200, name: 'Stoop' }, { id: 'bladedance', cd: 6, hits: 6, mul: 0.9, range: 130, name: 'Talon Storm', text: 'A storm of 6 strikes, {hit} damage each, shared among the enemies around it, 3 at most on a lone enemy.' }],
     desc: 'Its wings hide the sun. Its shadow is the kinder half.', adesc: 'Flying. Stoop: falls on a distant marksman or caster. Talon Storm: 6 strikes shared among the enemies around it, 3 at most on a lone enemy.' });
   summon('quetzal', { name: 'Quetzal', tier: 6, sum: 'marksman', cd: 1.2, range: 310, r: 19, flying: true, color: '#2ab87a', proj: { kind: 'holy', speed: 680 },
     abil: { id: 'beam', cd: 8, dmg: D(6, 4), len: 560, width: 54, delay: 0.9, kind: 'sun', name: 'Sunbeam', text: 'After 0.9s, a beam of sunlight strikes everything along a line for {dmg} damage.' },
@@ -655,11 +655,249 @@
     abils: [{ id: 'shieldwall', cd: 10, dur: 5, r: 170, taunt: 4, name: 'Bear the Weight' }, { id: 'slam', cd: 8, r: 130, mul: 2.2, stun: 1.2, knock: 260, name: 'World Drop' }],
     desc: 'It was told to hold the sky up. It put it down for you.', adesc: 'Bear the Weight: taunts nearby enemies and takes 60% less damage for 5s. World Drop: a slam that stuns for 1.2s.' });
   summon('whitehart', { name: 'White Hart', tier: 6, sum: 'support', cd: 1.4, range: 230, r: 17, speed: 90, color: '#f4f4ec', proj: { kind: 'holy', speed: 520 },
-    abil: { id: 'purify', cd: 7, r: 900, amt: H(6, 0.12), name: 'Grace', text: 'Heals every ally for {heal} and cleanses them.' },
+    abil: { id: 'purify', cd: 6, r: 900, amt: H(6, 0.24), name: 'Grace', text: 'Heals every ally for {heal} and cleanses them.' },
     desc: 'Kings hunted it all their lives. It let none of them close.', adesc: 'Grace: heals every ally and cleanses them.' });
   summon('fenrir', { name: 'Fenrir', tier: 6, sum: 'beast', cd: 1.1, r: 23, speed: 112, color: '#4a4a54', cleave: 36, immune: ['fear', 'root'],
     abils: [{ id: 'charge', cd: 7, speed: 460, dist: 400, mul: 2.6, knock: 340, min: 90, max: 460 }, { id: 'warsong', cd: 10, r: 260, might: 1.25, dur: 5, name: 'Howl' }],
     desc: 'The chain held until the day it mattered.', adesc: 'Cleaves. Charge: 260% attack damage through a line. Howl: nearby allies deal 25% more damage for 5s.' });
+
+  // ================ the third calling: one more of each kind at each rarity (user, 2026-12-22) ================
+  // ---------------- Common ----------------
+  summon('tinbeetle', { name: 'Tin Beetle', tier: 1, sum: 'striker', cd: 1, r: 12, color: '#8a9aa8', mpierce: 0.3,
+    abil: { id: 'backstab', cd: 6, crit: 2.0, name: 'Snap', text: 'A snap of its jaws for {hit} damage.' },
+    desc: 'Wound up once, long ago. It has not run down.', adesc: 'Jaws ignore 30% armor. Snap: a bite for 200% attack damage.' });
+  summon('pebblemonkey', { name: 'Pebble Monkey', tier: 1, sum: 'marksman', cd: 1.1, range: 250, r: 11, color: '#a8784a', proj: { kind: 'stone', speed: 520 },
+    abil: { id: 'volley', cd: 6, n: 3, name: 'Stone Shower' },
+    desc: 'It never runs out of stones, or of reasons.', adesc: 'Stone Shower: 3 extra stones at enemies in range.' });
+  summon('staticmote', { name: 'Static Mote', tier: 1, sum: 'caster', cd: 1.4, range: 240, r: 10, flying: true, color: '#e8f070', proj: { kind: 'spark', speed: 460 },
+    abil: { id: 'chain', cd: 5, dmg: D(1, 1.6), n: 3, jump: 120, fall: 0.85, range: 260, name: 'Zap' },
+    desc: 'It crackles when it is pleased, and when it is not.', adesc: 'Zap: lightning leaps between 3 enemies.' });
+  summon('granitesnail', { name: 'Granite Snail', tier: 1, sum: 'guardian', r: 14, speed: 48, color: '#9a8a6a', immune: ['knock'],
+    abil: { id: 'shieldwall', cd: 10, dur: 4, r: 110, taunt: 3, name: 'Seal Shell' },
+    desc: 'It has been crossing this road for a hundred years.', adesc: 'Cannot be knocked back. Seal Shell: taunts nearby enemies and takes 60% less damage for 4s.' });
+  summon('fireflies', { name: 'Firefly Swarm', tier: 1, sum: 'support', cd: 1.5, range: 200, r: 11, flying: true, color: '#f0e060', proj: { kind: 'orb', speed: 380 },
+    abil: { id: 'heal', cd: 3.5, amt: H(1, 0.8), range: 220, name: 'Warm Light' },
+    desc: 'A hundred small lamps that agree on one thing.', adesc: 'Warm Light: heals the most hurt ally in range.' });
+  summon('marshotter', { name: 'Marsh Otter', tier: 1, sum: 'beast', cd: 0.8, r: 11, speed: 124, dodge: 0.15, color: '#7a5a3a',
+    abil: { id: 'backstab', cd: 6, crit: 2.2, name: 'Dive Bite', text: 'Darts in for {hit} damage.' },
+    desc: 'Slippery in water, and out of it.', adesc: 'Dodges 15% of attacks. Dive Bite: 220% attack damage.' });
+  // ---------------- Uncommon ----------------
+  summon('sparknewt', { name: 'Spark Newt', tier: 2, sum: 'striker', dpk: 0.9, cd: 0.9, r: 11, speed: 104, color: '#4ab0d8', onHit: { stun: [0.12, 0.4] },
+    abil: { id: 'dive', cd: 7, mul: 1.8, aoe: 30, range: 320, knock: 0, name: 'Static Leap' },
+    desc: 'Touch it once. Only once.', adesc: 'Its bite may stun for 0.4s. Static Leap: jumps onto a distant foe for 180% attack damage.' });
+  summon('inksquid', { name: 'Ink Squid', tier: 2, sum: 'marksman', cd: 1.3, range: 260, r: 12, color: '#5a4a7a', proj: { kind: 'shadow', speed: 500 },
+    abil: { id: 'aimed', cd: 6, mul: 2.0, range: 320, weak: [0.3, 3], kind: 'shadow', name: 'Ink Shot' },
+    desc: 'It writes its threats in the air.', adesc: 'Ink Shot: 200% attack damage; the target deals 30% less damage for 3s.' });
+  summon('frostpixie', { name: 'Frost Pixie', tier: 2, sum: 'caster', cd: 1.5, range: 240, r: 10, flying: true, color: '#bfe8ff', proj: { kind: 'ice', speed: 420 },
+    abil: { id: 'frost', cd: 7, dmg: D(2, 1.6), aoe: 70, slow: [0.4, 3], range: 260, name: 'Frost Nova', text: 'A burst of frost on a group of enemies: {dmg} damage, slowed 40% for 3s.' },
+    desc: 'It leaves rime on everything it laughs at.', adesc: 'Frost Nova: a burst on a group of enemies, slowing them 40% for 3s.' });
+  summon('sapling', { name: 'Sapling Treant', tier: 2, sum: 'guardian', r: 15, speed: 46, color: '#6a9a4a',
+    abil: { id: 'shieldwall', cd: 10, dur: 4, r: 120, taunt: 3, root: 1.5, name: 'Rootgrasp' },
+    desc: 'Young, but it has already decided where it stands.', adesc: 'Rootgrasp: taunts nearby enemies, roots them for 1.5s and takes 60% less damage for 4s.' });
+  summon('drumfrog', { name: 'Drum Frog', tier: 2, sum: 'support', cd: 1.4, range: 200, r: 12, color: '#5a8a3a', proj: { kind: 'note', speed: 400 },
+    abil: { id: 'warsong', cd: 8, r: 180, might: 1.25, dur: 7, name: 'Croak Beat' },
+    desc: 'Its throat is a war drum. Its belly is a bigger one.', adesc: 'Croak Beat: nearby allies deal 25% more damage for 7s.' });
+  summon('laughhyena', { name: 'Laughing Hyena', tier: 2, sum: 'beast', cd: 0.8, r: 12, speed: 122, color: '#b89a5a',
+    abil: { id: 'backstab', cd: 6, crit: 2.0, pack: 0.15, name: 'Pack Snap' },
+    desc: 'It is not laughing with you.', adesc: 'Pack Snap: 200% attack damage, 15% more for each other ally on the same foe.' });
+  // ---------------- Rare ----------------
+  summon('thornraptor', { name: 'Thornback Raptor', tier: 3, sum: 'striker', cd: 0.9, r: 14, speed: 112, color: '#6a8a3a',
+    abil: { id: 'sting', cd: 6, mul: 2.4, poison: [D(3, 0.36), 3], name: 'Rend' },
+    desc: 'The thorns are for show. The claws are not.', adesc: 'Rend: 240% attack damage, and the wound poisons.' });
+  summon('lightningeel', { name: 'Lightning Eel', tier: 3, sum: 'marksman', cd: 1.2, range: 270, r: 13, color: '#3a6a9a', proj: { kind: 'spark', speed: 620, aoe: 40 },
+    abil: { id: 'chain', cd: 6, dmg: D(3, 2.2), n: 3, jump: 130, fall: 0.85, range: 290, name: 'Discharge' },
+    desc: 'It hums in the dark water, and then it does not.', adesc: 'Its shots spark onto those beside the target. Discharge: lightning leaps between 3 enemies.' });
+  summon('sanddjinni', { name: 'Sand Djinni', tier: 3, sum: 'caster', cd: 1.5, range: 250, r: 13, flying: true, color: '#d8b070', proj: { kind: 'arcane', speed: 420 },
+    abil: { id: 'enfeeble', cd: 8, dmg: D(3, 1.6), aoe: 80, weak: 0.2, dur: 4, range: 280, name: 'Sandstorm' },
+    desc: 'It grants no wishes. It takes eyes.', adesc: 'Sandstorm: enemies in an area are hurt and deal 20% less damage for 4s.' });
+  summon('ironpangolin', { name: 'Iron Pangolin', tier: 3, sum: 'guardian', r: 16, speed: 48, color: '#7a6a5a', thorns: 0.25,
+    abils: [{ id: 'shieldwall', cd: 10, dur: 4, r: 130, taunt: 3.5, name: 'Curl' }, { id: 'bulwark', cd: 11, r: 150, cut: 0.2, dur: 4, name: 'Scale Shield' }],
+    desc: 'Every scale is a blade laid flat.', adesc: 'Melee attackers take 25% of their damage back. Curl: taunts and takes 60% less damage for 4s. Scale Shield: allies nearby take 20% less damage for 4s.' });
+  summon('peacock', { name: 'Rainbow Peacock', tier: 3, sum: 'support', cd: 1.4, range: 210, r: 14, color: '#3a8ac8', proj: { kind: 'holy', speed: 420 },
+    abils: [{ id: 'bulwark', cd: 9, r: 170, cut: 0.3, dur: 5, name: 'Display' }, { id: 'rally', cd: 9, r: 160, name: 'Bright Call' }],
+    desc: 'Look at it. No, really, look at it.', adesc: 'Display: nearby allies take 30% less damage for 5s. Bright Call: nearby allies shake off stuns, fear and slows.' });
+  summon('blightleopard', { name: 'Blight Leopard', tier: 3, sum: 'beast', cd: 0.9, r: 14, speed: 120, color: '#c89a5a',
+    abil: { id: 'sting', cd: 6, mul: 2.6, poison: [D(3, 0.3), 3], name: 'Maul' },
+    desc: 'Its spots are not spots.', adesc: 'Maul: 260% attack damage, and the wound poisons.' });
+  // ---------------- Epic ----------------
+  summon('minotaur', { name: 'Brass Minotaur', tier: 4, sum: 'striker', cd: 1.2, r: 17, speed: 88, color: '#b8863a', cleave: 26,
+    abil: { id: 'palm', cd: 7, mul: 2.8, knock: 300, stun: 0.3, name: 'Gore' },
+    desc: 'Cast in a forge that was also a maze.', adesc: 'Cleaves. Gore: 280% attack damage, knocking the foe back.' });
+  summon('ironroc', { name: 'Iron Roc', tier: 4, sum: 'marksman', cd: 1.4, range: 290, r: 16, flying: true, color: '#7a7a80', proj: { kind: 'shot', speed: 700 },
+    abil: { id: 'lobshot', cd: 8, dmg: D(4, 2.5), aoe: 70, knock: 150, stun: 1, range: 320, name: 'Boulder Drop' },
+    desc: 'It nests on cliffs and drops the cliffs.', adesc: 'Boulder Drop: a boulder on a cluster of enemies, stunning for 1s.' });
+  summon('hexowl', { name: 'Hex Owl', tier: 4, sum: 'caster', cd: 1.4, range: 260, r: 13, flying: true, color: '#6a4a8a', proj: { kind: 'hex', speed: 440 },
+    abil: { id: 'acid', cd: 8, aoe: 80, dur: 5, vuln: 1.2, dmg: D(4, 1), poison: [D(4, 0.1), 5], range: 280, name: 'Hex Cloud' },
+    desc: 'It asks who. It already knows.', adesc: 'Hex Cloud: enemies in an area take 20% more damage from every source for 5s.' });
+  summon('bastionrhino', { name: 'Bastion Rhino', tier: 4, sum: 'guardian', r: 19, speed: 56, color: '#8a8a90', immune: ['knock'],
+    abils: [{ id: 'shieldwall', cd: 10, dur: 4.5, r: 140, taunt: 3.5, name: 'Horn Wall' }, { id: 'slam', cd: 8, r: 110, mul: 1.0, knock: 320, name: 'Trample' }],
+    desc: 'A wall that charges.', adesc: 'Cannot be knocked back. Horn Wall: taunts and takes 60% less damage for 4.5s. Trample: knocks back every enemy around it.' });
+  summon('dryad', { name: 'Blossom Dryad', tier: 4, sum: 'support', cd: 1.4, range: 220, r: 13, color: '#f0a0c0', proj: { kind: 'holy', speed: 420 },
+    abil: { id: 'bloom', cd: 8, r: 200, rate: 0.06, dur: 6, name: 'Bloom' },
+    desc: 'Where she has walked, the wounds close and the grass is greener.', adesc: 'Bloom: every ally around it heals 6% of its health a second for 6s.' });
+  summon('gryphon', { name: 'Gryphon', tier: 4, sum: 'beast', dpk: 0.85, cd: 1, r: 16, speed: 120, flying: true, prefer: 'back', color: '#c8a060',
+    abil: { id: 'dive', cd: 7, mul: 2.1, aoe: 40, stun: 0.6, range: 440, knock: 0, name: 'Swoop' },
+    desc: 'Half eagle, half lion, all of it hungry.', adesc: 'Flying. Swoop: falls on a distant marksman or caster for 210% attack damage, stunning for 0.6s.' });
+  // ---------------- Legendary ----------------
+  summon('sabredrake', { name: 'Sabre Drake', tier: 5, sum: 'striker', cd: 0.9, r: 17, speed: 104, color: '#4a6a8a', onHit: { burn: [D(5, 0.08), 3] },
+    abil: { id: 'bladedance', cd: 6, hits: 6, mul: 1.4, range: 150, name: 'Rending Spin' },
+    desc: 'Its wings are edged, and it knows how to turn.', adesc: 'Its claws burn. Rending Spin: 6 cuts among the enemies around it, 3 at most on a lone enemy.' });
+  summon('cometfalcon', { name: 'Comet Falcon', tier: 5, sum: 'marksman', cd: 1.1, range: 310, r: 14, flying: true, color: '#f0c060', proj: { kind: 'holy', speed: 760, pierce: 3 },
+    abil: { id: 'volley', cd: 6, n: 6, name: 'Starfall Volley' },
+    desc: 'It stoops from above the clouds, still burning.', adesc: 'Its shots pass through several enemies. Starfall Volley: 6 extra shots at enemies in range.' });
+  summon('auroraserpent', { name: 'Aurora Serpent', tier: 5, sum: 'caster', cd: 1.4, range: 280, r: 16, flying: true, color: '#7ae0c0', proj: { kind: 'arcane', speed: 460 },
+    abil: { id: 'beam', cd: 8, dmg: D(5, 2.6), heal: H(5, 0.25), len: 480, width: 56, delay: 0.7, kind: 'aurora', name: 'Aurora' },
+    desc: 'The northern lights, given a spine.', adesc: 'Aurora: a ribbon of light along a line hurts the enemies and heals the allies on it.' });
+  summon('eldertreant', { name: 'Elder Treant', tier: 5, sum: 'guardian', r: 20, speed: 42, color: '#4a6a32',
+    abils: [{ id: 'shieldwall', cd: 10, dur: 4, r: 150, taunt: 3, venom: D(5, 0.12), name: 'Thornwall' }, { id: 'roots', cd: 11, dmg: D(5, 0.8), aoe: 90, dur: 1.5, range: 260, name: 'Root Field' }],
+    desc: 'It was old when the forest was young.', adesc: 'Thornwall: taunts and takes 60% less damage for 4s; melee attackers are poisoned. Root Field: roots every enemy in an area for 1.5s.' });
+  summon('silvercrane', { name: 'Silver Crane', tier: 5, sum: 'support', cd: 1.4, range: 240, r: 15, flying: true, color: '#e8eef8', proj: { kind: 'holy', speed: 440 },
+    abil: { id: 'chainheal', cd: 5, amt: H(5, 0.2), n: 4, range: 260, cleanse: true, name: 'Crane Dance' },
+    desc: 'It dances once a year. Today is the day.', adesc: 'Crane Dance: a heal that leaps between the 4 most hurt allies and cleanses them.' });
+  summon('thunderbison', { name: 'Thunder Bison', tier: 5, sum: 'beast', cd: 1.1, r: 20, speed: 100, color: '#5a4a3a', immune: ['knock'],
+    abil: { id: 'charge', cd: 8, speed: 420, dist: 330, mul: 2.6, knock: 260, min: 90, max: 420, stun: 1, name: 'Stampede' },
+    desc: 'One bison is a stampede.', adesc: 'Cannot be knocked back. Stampede: 260% attack damage through a line, stunning for 1s.' });
+  // ---------------- Ancient ----------------
+  summon('behemoth', { name: 'Behemoth', tier: 6, sum: 'striker', dpk: 0.92, cd: 1.3, r: 26, speed: 72, color: '#6a5a4a', cleave: 40, immune: ['knock'],
+    abils: [{ id: 'spikes', cd: 8, dmg: D(6, 2.1), len: 360, width: 60, delay: 0.6, stun: 1, name: 'Earthsplitter', text: 'After a moment, the earth splits along a line: {dmg} damage, stunning for 1s.' }, { id: 'slam', cd: 9, r: 130, mul: 1.7, knock: 220, name: 'Stomp' }],
+    desc: 'The ground remembers where it has walked.', adesc: 'Cleaves; cannot be knocked back. Earthsplitter: the earth splits along a line, stunning for 1s. Stomp: 170% attack damage around it.' });
+  summon('skyleviathan', { name: 'Sky Leviathan', tier: 6, sum: 'marksman', cd: 1.4, range: 320, r: 22, flying: true, color: '#3a7ab8', proj: { kind: 'ice', speed: 640 },
+    abils: [{ id: 'beam', cd: 8, dmg: D(6, 3.2), len: 540, width: 60, delay: 1.5, knock: 260, kind: 'tide', name: 'Tidal Lance' }, { id: 'frost', cd: 7, dmg: D(6, 1.2), aoe: 90, slow: [0.4, 3], range: 320, name: 'Rain Squall', text: 'A squall over a group of enemies: {dmg} damage, slowed 40% for 3s.' }],
+    desc: 'It swims through the sky as if the sea had risen.', adesc: 'Tidal Lance: charges 1.5s, then a jet of water along a line hurls everything aside. Rain Squall: a burst that slows.' });
+  summon('eclipsedragon', { name: 'Eclipse Dragon', tier: 6, sum: 'caster', cd: 1.4, range: 300, r: 22, flying: true, color: '#2a1a3a', proj: { kind: 'shadow', speed: 480 },
+    abils: [{ id: 'eclipse', cd: 16, dur: 6, dmg: D(6, 0.4), slow: 0.3, name: 'Black Sun' }, { id: 'meteor', cd: 8, dmg: D(6, 1.8), aoe: 110, delay: 1.1, range: 330, name: 'Meteor' }],
+    desc: 'When it spreads its wings, the day goes out.', adesc: 'Black Sun: for 6s every enemy is slowed 30% and hurt each second. Meteor: after a warning, a strike on an area.' });
+  summon('steamtitan', { name: 'Steam Titan', tier: 6, sum: 'guardian', r: 25, speed: 42, color: '#c8963a', immune: ['knock', 'stun'],
+    abils: [{ id: 'shieldwall', cd: 10, dur: 5, r: 170, taunt: 5, name: 'Unbreakable' }, { id: 'nova', cd: 9, r: 140, dmg: D(6, 1.5), burn: [D(6, 0.08), 3], knock: 260, name: 'Steam Vent', text: 'A blast of steam around it: {dmg} damage{dots}, hurling foes back.' }],
+    desc: 'Built to guard a harbour. The harbour is gone.', adesc: 'Cannot be knocked back or stunned. Unbreakable: taunts and takes 60% less damage for 5s. Steam Vent: a scalding blast around it.' });
+  summon('treeofages', { name: 'Tree of Ages', tier: 6, sum: 'support', cd: 1.4, range: 240, r: 24, speed: 30, color: '#5a8a4a', proj: { kind: 'holy', speed: 420 },
+    abils: [{ id: 'hearthfire', cd: 10, rate: 0.09, dur: 4, name: 'Sap of Life' }, { id: 'warsong', cd: 10, r: 240, might: 1.3, dur: 6, name: 'Deep Roots' }],
+    desc: 'Every king of the old road was crowned beneath it.', adesc: 'Sap of Life: every ally is cleansed and heals 36% over 4s. Deep Roots: nearby allies deal 30% more damage for 6s.' });
+  summon('sunwolf', { name: 'Sun Wolf', tier: 6, sum: 'beast', cd: 1, r: 21, speed: 116, color: '#f0b040', cleave: 34,
+    abils: [{ id: 'dive', cd: 7, mul: 2.3, aoe: 80, range: 460, knock: 150, weak: [0.3, 4], name: 'Swallow the Sun' }, { id: 'breath', cd: 8, dmg: D(6, 1.2), len: 150, arc: 0.6, burn: [D(6, 0.1), 3], name: 'Solar Flare' }],
+    desc: 'It chases the sun across the sky. One day it will catch it.', adesc: 'Cleaves. Swallow the Sun: leaps onto a foe for 230% attack damage; enemies around it deal 30% less damage for 4s. Solar Flare: a cone of fire.' });
+
+  // ================ the fourth calling: one more of each kind at each rarity, again (user, 2026-12-22) ================
+  // (Each from mechanics already in the game, most new to summons: every-Nth-hit, opening blows, riposte, grit, frenzy,
+  // finishers, life steal, pavises, auras, and the Mark, Hex, Mire, Drain, Prison, Rain of Fire, Thunderclap, Barrage,
+  // Arrow Storm, Poultice, Benediction, Rune of Stone, Time Warp, Consecrate, Rally, Blood Rage and War Cry.)
+  // ---------------- Common ----------------
+  summon('gamecock', { name: 'Gamecock', tier: 1, sum: 'striker', dpk: 0.9, cd: 0.8, r: 10.5, speed: 104, color: '#c8402a',
+    nth: { n: 3, mul: 2, name: 'Spur Kick' },
+    abil: { id: 'warcry', cd: 10, r: 110, fear: 1, might: 1.1, dur: 4, name: 'Dawn Call' },
+    desc: 'It crows at dawn, and at anything else that moves.', adesc: 'Every 3rd hit deals 200% damage. Dawn Call: terrifies nearby enemies for 1s; allies hit 10% harder for 4s.' });
+  summon('echobat', { name: 'Echo Bat', tier: 1, sum: 'marksman', cd: 1.1, range: 260, r: 10, flying: true, color: '#5a4a6a', proj: { kind: 'shadow', speed: 520 },
+    abil: { id: 'mark', cd: 8, range: 320, vuln: 1.2, dur: 5, name: 'Echolocate' },
+    desc: 'It sees with its ears, and it has heard you.', adesc: 'Echolocate: the strongest enemy in reach takes 20% more damage from every source for 5s.' });
+  summon('raincloud', { name: 'Rain Cloud', tier: 1, sum: 'caster', cd: 1.5, range: 240, r: 11, flying: true, color: '#9aa8c0', proj: { kind: 'ice', speed: 440 },
+    abil: { id: 'thunderclap', cd: 8, dmg: D(1, 1.6), aoe: 55, stun: 0.5, range: 260, name: 'Little Thunder' },
+    desc: 'It follows whoever it likes least.', adesc: 'Little Thunder: thunder strikes an area, stunning for 0.5s.' });
+  summon('pillbug', { name: 'Pillbug', tier: 1, sum: 'guardian', r: 13.5, speed: 50, color: '#6a6a78', pavise: 0.4,
+    abil: { id: 'shieldwall', cd: 10, dur: 3.5, r: 110, taunt: 2.5, name: 'Roll Up' },
+    desc: 'Small, round, and entirely unimpressed.', adesc: 'Takes 40% less damage from shots. Roll Up: taunts nearby enemies and takes 60% less damage for 3.5s.' });
+  summon('bumblebee', { name: 'Bumblebee', tier: 1, sum: 'support', cd: 1.4, range: 190, r: 10.5, flying: true, color: '#f0c030', proj: { kind: 'orb', speed: 400 },
+    abil: { id: 'poultice', cd: 4, amt: H(1, 1), dur: 5, range: 220, name: 'Honey Salve' },
+    desc: 'Busy, buzzing, and very sorry about your wound.', adesc: 'Honey Salve: heals a hurt ally over 5s.' });
+  summon('skunk', { name: 'Skunk', tier: 1, sum: 'beast', cd: 0.8, r: 11, speed: 120, color: '#2a2a2a',
+    abil: { id: 'enfeeble', cd: 8, range: 80, aoe: 70, weak: 0.25, dur: 4, name: 'Musk Spray' },
+    desc: 'Nobody wants to fight it. Nobody wants to stand beside it either.', adesc: 'Musk Spray: enemies in an area deal 25% less damage for 4s.' });
+  // ---------------- Uncommon ----------------
+  summon('crocodile', { name: 'River Crocodile', tier: 2, sum: 'striker', hpk: 1.1, cd: 1.1, r: 14, speed: 80, color: '#4a6a3a', opening: 1.8,
+    abil: { id: 'drown', cd: 8, dmg: D(2, 1.6), dur: 1.5, range: 70, name: 'Death Roll', text: 'Seizes the most dangerous enemy in reach and rolls it under: {dmg} damage, stunned for 1.5s.' },
+    desc: 'It has waited at this ford longer than there has been a road.', adesc: 'Its first bite on each enemy deals 180% damage. Death Roll: seizes the most dangerous enemy in reach, stunning it for 1.5s.' });
+  summon('pistolshrimp', { name: 'Pistol Shrimp', tier: 2, sum: 'marksman', cd: 1.4, range: 250, r: 11, color: '#e86a4a', proj: { kind: 'orb', speed: 560 }, onHit: { knock: 120 },
+    abil: { id: 'aimed', cd: 6, mul: 2.4, range: 320, stun: 0.8, kind: 'orb', name: 'Snap Shot' },
+    desc: 'One snap of its claw, and the air itself cracks.', adesc: 'Its shots knock foes back. Snap Shot: 240% attack damage on the most valuable target, stunning for 0.8s.' });
+  summon('slime', { name: 'Green Slime', tier: 2, sum: 'caster', hpk: 1.3, cd: 1.5, range: 230, r: 12, speed: 50, color: '#7ab84a', proj: { kind: 'acid', speed: 400 }, onHit: { slow: [0.2, 1.5] },
+    abil: { id: 'mire', cd: 5, aoe: 80, slow: [0.5, 3], poison: [D(2, 1), 4], range: 250, name: 'Slime Puddle' },
+    desc: 'It eats whatever is thrown at it, and it is thrown everything.', adesc: 'Its spit slows. Slime Puddle: enemies in an area are slowed 50% for 3s and poisoned.' });
+  summon('gargoyle', { name: 'Gargoyle', tier: 2, sum: 'guardian', r: 15, speed: 50, color: '#7a7a82', riposte: 0.3, immune: ['poison'],
+    abil: { id: 'shieldwall', cd: 10, dur: 4.5, r: 120, taunt: 3.5, name: 'Stone Skin' },
+    desc: 'Three hundred years on a cathedral roof. It is glad to stretch.', adesc: 'Immune to poison. Strikes back at 30% of melee blows. Stone Skin: taunts nearby enemies and takes 60% less damage for 4.5s.' });
+  summon('nymph', { name: 'Spring Nymph', tier: 2, sum: 'support', cd: 1.4, range: 210, r: 11, color: '#7ad8c8', proj: { kind: 'orb', speed: 420 },
+    abil: { id: 'benediction', cd: 3.5, range: 240, heal: 0.45, name: 'Spring Water' },
+    desc: 'Every spring has one. This one followed you out.', adesc: 'Spring Water: heals the most hurt ally in range for 45% of their health and cleanses them.' });
+  summon('cassowary', { name: 'Cassowary', tier: 2, sum: 'beast', cd: 0.9, r: 13, speed: 124, color: '#2a3a6a', opening: 2,
+    abil: { id: 'sting', cd: 6, mul: 2.2, stun: 0.5, name: 'Dagger Kick' },
+    desc: 'It never learned to fly, because it never needed to.', adesc: 'Its first kick on each enemy deals 200% damage. Dagger Kick: 220% attack damage, stunning for 0.5s.' });
+  // ---------------- Rare ----------------
+  summon('oni', { name: 'Red Oni', tier: 3, sum: 'striker', hpk: 1.1, cd: 1.2, r: 15, speed: 84, color: '#c83a2a', riposte: 0.3,
+    abil: { id: 'palm', cd: 7, mul: 2.6, knock: 260, stun: 0.6, name: 'Iron Club' },
+    desc: 'It came down from the mountain for the wine, and stayed for the fight.', adesc: 'Strikes back at 30% of melee blows. Iron Club: 260% attack damage, stunning for 0.6s and knocking back.' });
+  summon('dragonfly', { name: 'Dragonfly', tier: 3, sum: 'marksman', cd: 1.1, range: 280, r: 12, flying: true, color: '#4ab8c8', proj: { kind: 'spark', speed: 680 },
+    abil: { id: 'missiles', cd: 6, n: 4, dmg: D(3, 0.9), name: 'Static Darts' },
+    desc: 'It hovers wherever the storm is about to break.', adesc: 'Static Darts: 4 bolts at once into the enemies in range.' });
+  summon('mosquito', { name: 'Blood Mosquito', tier: 3, sum: 'caster', cd: 1.4, range: 240, r: 11, flying: true, color: '#8a2a3a', proj: { kind: 'dart', speed: 600 },
+    abil: { id: 'drain', cd: 5, dmg: D(3, 1.8), heal: 0.8, range: 270, name: 'Siphon' },
+    desc: 'It takes from them and gives to you. It keeps a little.', adesc: 'Siphon: drains an enemy and heals a hurt ally for 80% of it.' });
+  summon('muskox', { name: 'Musk Ox', tier: 3, sum: 'guardian', r: 17, speed: 52, color: '#5a4a3a', immune: ['knock'], aura: { r: 140, armor: 10 },
+    abil: { id: 'shieldwall', cd: 10, dur: 4, r: 130, taunt: 3.5, name: 'Ring of Horns' },
+    desc: 'When the wolves come, it does not run. It turns around.', adesc: 'Allies near it have +10 armor. Cannot be knocked back. Ring of Horns: taunts nearby enemies and takes 60% less damage for 4s.' });
+  summon('spiritbear', { name: 'Spirit Bear', tier: 3, sum: 'support', hpk: 1.3, cd: 1.4, range: 210, r: 15, speed: 70, color: '#e0eef8', proj: { kind: 'holy', speed: 420 }, aura: { r: 150, regen: 0.015 },
+    abil: { id: 'runeshield', cd: 4, cut: 0.45, dur: 4, range: 260, name: 'Spirit Ward' },
+    desc: 'White as the first snow, and as quiet.', adesc: 'Allies near it mend 1.5% health a second. Spirit Ward: a hurt or exposed ally takes 45% less damage for 4s.' });
+  summon('wolverine', { name: 'Wolverine', tier: 3, sum: 'beast', cd: 0.8, r: 13, speed: 118, color: '#4a3a2a', frenzy: 0.6,
+    abil: { id: 'bloodrage', cd: 12, cost: 0.08, dur: 5, haste: 1.4, might: 1.3, name: 'Berserk' },
+    desc: 'Pound for pound, the worst thing in the forest.', adesc: 'Faster the more it is hurt (up to +60%). Berserk: spends 8% health to attack 40% faster and deal 30% more damage for 5s.' });
+  // ---------------- Epic ----------------
+  summon('sandshark', { name: 'Sand Shark', tier: 4, sum: 'striker', dpk: 0.85, cd: 0.9, r: 15, speed: 108, color: '#c8b080', lifesteal: 0.1, cull: [0.35, 1.3],
+    abil: { id: 'dive', cd: 7, mul: 2.1, aoe: 50, stun: 0.6, range: 400, knock: 0, name: 'Breach' },
+    desc: 'The dunes have a fin in them.', adesc: 'Heals for 10% of the damage it deals; +30% damage to enemies below 35% health. Breach: bursts up under a distant marksman or caster for 210% attack damage, stunning for 0.6s.' });
+  summon('blackswan', { name: 'Black Swan', tier: 4, sum: 'marksman', cd: 1.3, range: 290, r: 14, flying: true, color: '#2a2a30', proj: { kind: 'quill', speed: 700, pierce: 2 },
+    abil: { id: 'curse', cd: 8, range: 320, weak: 0.35, dur: 5, name: 'Ill Omen' },
+    desc: 'Seeing one was always bad luck. For someone.', adesc: 'Its feathers pierce up to 3 foes in a line. Ill Omen: the hardest-hitting enemy in range deals 35% less damage for 5s.' });
+  summon('grimoire', { name: 'Living Grimoire', tier: 4, sum: 'caster', dpk: 1.6, cd: 1.4, range: 260, r: 12, flying: true, color: '#7a4a2a', proj: { kind: 'arcane', speed: 460 },
+    abil: { id: 'prison', cd: 8, n: 5, dur: 4, name: 'Binding Script', text: 'Binds 5 enemies in written chains: held fast for 4s and silenced for 2.4s.' },
+    desc: 'Every page is a law, and every law is a chain.', adesc: 'Binding Script: 5 enemies are held fast for 4s and silenced for 2.4s.' });
+  summon('whiteelephant', { name: 'White Elephant', tier: 4, sum: 'guardian', r: 20, speed: 52, color: '#e8e4dc', immune: ['knock'],
+    abils: [{ id: 'shieldwall', cd: 10, dur: 4.5, r: 140, taunt: 4, name: 'Tusk Wall' }, { id: 'consecrate', cd: 10, r: 120, heal: 0.08, dmg: D(4, 1.2), name: 'Blessed Ground' }],
+    desc: 'Kings went to war over one. This one went to war for you.', adesc: 'Cannot be knocked back. Tusk Wall: taunts nearby enemies and takes 60% less damage for 4.5s. Blessed Ground: heals allies around it for 8% of their health and sears the enemies there.' });
+  summon('hummingbird', { name: 'Jewel Hummingbird', tier: 4, sum: 'support', cd: 1.3, range: 210, r: 10, flying: true, color: '#3ad8a0', proj: { kind: 'orb', speed: 480 },
+    abil: { id: 'timewarp', cd: 7, r: 220, dur: 6, slow: 0.5, haste: 1.5, range: 280, name: 'Quickened Hour' },
+    desc: 'Its heart beats a thousand times a minute. Yours will try to keep up.', adesc: 'Quickened Hour: enemies caught in it are slowed 50% and allies hastened 50% for 6s.' });
+  summon('nightmare', { name: 'Nightmare', tier: 4, sum: 'beast', role: 'cav', cd: 1, r: 16, speed: 124, color: '#1a1418', onHit: { burn: [D(4, 0.1), 3] }, immune: ['fear', 'burn'],
+    abil: { id: 'charge', cd: 7, speed: 460, dist: 320, mul: 2.2, knock: 220, min: 90, max: 400, fear: 1.2, name: 'Night Gallop' },
+    desc: 'Its hoofbeats are the sound you hear just before waking.', adesc: 'Its hooves burn. Night Gallop: 220% attack damage through a line, terrifying those struck for 1.2s.' });
+  // ---------------- Legendary ----------------
+  summon('yeti', { name: 'Yeti', tier: 5, sum: 'striker', hpk: 1.1, cd: 1.1, r: 19, speed: 88, color: '#e8eef0', cleave: 26, grit: 0.4, immune: ['slow'],
+    nth: { n: 4, stun: 0.6, knock: 120, name: 'Crushing Blow' },
+    abil: { id: 'slam', cd: 8, r: 100, mul: 1.6, stun: 0.6, knock: 160, name: 'Avalanche' },
+    desc: 'Nobody who has seen it up close has said so.', adesc: 'Cleaves. Cannot be slowed. +40% attack speed below half health. Every 4th hit stuns for 0.6s. Avalanche: 160% attack damage around itself, stunning for 0.6s.' });
+  summon('cyclops', { name: 'Cyclops', tier: 5, sum: 'marksman', hpk: 1.3, cd: 1.5, range: 300, r: 19, speed: 58, color: '#a87a5a', proj: { kind: 'boulder', speed: 420, lob: true, aoe: 40 },
+    abil: { id: 'barrage', cd: 10, n: 5, mul: 0.9, aoe: 40, spread: 70, range: 380, min: 100, kind: 'boulder', knock: 100, name: 'Rockslide' },
+    desc: 'It has one eye, and it is on you.', adesc: 'Its boulders burst over an area. Rockslide: 5 boulders over an area, 90% attack damage each.' });
+  summon('firemanta', { name: 'Fire Manta', tier: 5, sum: 'caster', cd: 1.4, range: 280, r: 17, flying: true, color: '#5a4a48', proj: { kind: 'fire', speed: 480 },
+    abil: { id: 'firerain', cd: 8, n: 6, aoe: 50, dmg: D(5, 1.7), burn: [D(5, 0.1), 3], range: 320, delay: 0.8, name: 'Ember Rain' },
+    desc: 'It glides on the heat of burning towns.', adesc: 'Ember Rain: after a short warning, falling embers strike 6 areas, burning.' });
+  summon('lamassu', { name: 'Lamassu', tier: 5, sum: 'guardian', r: 20, speed: 50, color: '#c8b080', immune: ['knock', 'fear'],
+    abils: [{ id: 'shieldwall', cd: 10, dur: 5, r: 150, taunt: 4, name: 'Gate Guard' }, { id: 'runeshield', cd: 5, cut: 0.3, dur: 4, range: 260, name: 'Warding Wings' }],
+    desc: 'It guarded the gate of a city that is now sand. It is guarding still.', adesc: 'Cannot be knocked back or terrified. Gate Guard: taunts nearby enemies and takes 60% less damage for 5s. Warding Wings: a hurt or exposed ally takes 30% less damage for 4s.' });
+  summon('pegasus', { name: 'Pegasus', tier: 5, sum: 'support', cd: 1.3, range: 230, r: 17, speed: 90, flying: true, color: '#f4f4ff', proj: { kind: 'holy', speed: 480 }, aura: { r: 150, dmg: 0.12 },
+    abil: { id: 'divine', cd: 9, heal: 0.15, dmg: D(5, 1.4), r: 220, name: 'Radiant Wings' },
+    desc: 'Where it lands, the ground remembers it was once a meadow.', adesc: 'Allies near it deal 12% more damage. Radiant Wings: heals nearby allies for 15% of their health and smites the enemies among them.' });
+  summon('tyrantlizard', { name: 'Tyrant Lizard', tier: 5, sum: 'beast', hpk: 1.2, cd: 1.2, r: 22, speed: 100, color: '#6a7a3a', cleave: 30, immune: ['knock'],
+    abils: [{ id: 'sting', cd: 6, mul: 3, stun: 1, name: 'Crushing Bite' }, { id: 'scream', cd: 12, r: 140, fear: 2, name: 'Tyrant Roar' }],
+    desc: 'First the ground shakes, then the trees, then you.', adesc: 'Cleaves. Cannot be knocked back. Crushing Bite: 300% attack damage, stunning for 1s. Tyrant Roar: terrifies nearby enemies for 2s.' });
+  // ---------------- Ancient ----------------
+  summon('nemeanlion', { name: 'Nemean Lion', tier: 6, sum: 'striker', dpk: 0.92, cd: 1, r: 22, speed: 112, color: '#e0a840', cleave: 34, pavise: 0.5, immune: ['knock', 'fear'],
+    abils: [{ id: 'dive', cd: 7, mul: 2.3, aoe: 80, stun: 0.7, range: 440, knock: 160, name: 'Great Pounce' }, { id: 'warcry', cd: 12, r: 180, fear: 2, might: 1.15, dur: 5, name: 'Roar' }],
+    desc: 'No blade has ever cut its hide. Many have tried.', adesc: 'Cleaves. Takes 50% less damage from shots. Great Pounce: leaps onto a distant marksman or caster for 230% attack damage, stunning for 0.7s. Roar: terrifies nearby enemies for 2s; allies hit 15% harder for 5s.' });
+  summon('starcentaur', { name: 'Star Centaur', tier: 6, sum: 'marksman', cd: 1.2, range: 330, r: 20, speed: 100, color: '#3a4a8a', proj: { kind: 'arrow', speed: 780, apierce: 0.4 },
+    abils: [{ id: 'arrowstorm', cd: 9, range: 380, aoe: 70, n: 4, delay: 0.6, gap: 0.7, mul: 1.2, name: 'Starfall Arrows' }, { id: 'mark', cd: 8, range: 380, vuln: 1.25, dur: 6, name: "Hunter's Star" }],
+    desc: 'It drew its bow before the first star was lit.', adesc: "Arrows ignore 40% armor. Starfall Arrows: 4 waves of arrows on an area, 120% attack damage each. Hunter's Star: the strongest enemy in reach takes 25% more damage from every source for 6s." });
+  summon('kraken', { name: 'Kraken', tier: 6, sum: 'caster', hpk: 1.3, cd: 1.4, range: 270, r: 24, speed: 50, color: '#6a3a5a', proj: { kind: 'shadow', speed: 460 }, immune: ['knock'],
+    abils: [{ id: 'vortex', cd: 10, dmg: D(6, 2.6), r: 120, pull: 300, delay: 0.9, range: 300, name: 'Maelstrom', text: 'After a short warning, a whirlpool wrenches every enemy in a wide area to its centre for {dmg} damage.' },
+      { id: 'drown', cd: 7, dmg: D(6, 2.2), dur: 2, range: 300, name: 'Pull Under' }],
+    desc: 'Sailors pray to it. It does not listen.', adesc: 'Maelstrom: after a short warning, enemies in a wide area are wrenched together and crushed. Pull Under: the most dangerous enemy in reach is dragged under and stunned for 2s.' });
+  summon('walkingkeep', { name: 'Walking Keep', tier: 6, sum: 'guardian', r: 25, speed: 36, color: '#8a8478', pavise: 0.5, immune: ['knock', 'stun', 'fear', 'poison'],
+    abils: [{ id: 'shieldwall', cd: 10, dur: 5, r: 170, taunt: 5, name: 'Raise the Gate' }, { id: 'arrowstorm', cd: 9, range: 340, aoe: 70, n: 3, delay: 0.6, gap: 0.8, mul: 1.5, name: 'Arrow Slits' }],
+    desc: 'Somebody built a castle. The castle decided to leave.', adesc: 'Takes 50% less damage from shots. Cannot be knocked back, stunned, terrified or poisoned. Raise the Gate: taunts nearby enemies and takes 60% less damage for 5s. Arrow Slits: 3 waves of arrows on an area.' });
+  summon('fenghuang', { name: 'Fenghuang', tier: 6, sum: 'support', cd: 1.3, range: 240, r: 18, flying: true, color: '#e85a8a', proj: { kind: 'holy', speed: 500 }, aura: { r: 180, hp: 0.15, acd: 0.15 },
+    abils: [{ id: 'benediction', cd: 4, range: 280, heal: 0.3, name: 'Grace Feather' }, { id: 'rally', cd: 8, r: 200, name: 'Song of Harmony' }],
+    desc: 'It comes only in times of peace. It came anyway.', adesc: 'Allies near it have +15% max health and 15% faster ability cooldowns. Grace Feather: heals the most hurt ally in range for 30% of their health and cleanses them. Song of Harmony: nearby allies shake off stuns, fear and slows.' });
+  summon('sleipnir', { name: 'Sleipnir', tier: 6, sum: 'beast', cd: 0.9, r: 21, speed: 150, color: '#c8c8d0', immune: ['knock', 'slow', 'root'], aura: { r: 180, as: 0.2 },
+    abil: { id: 'gale', cd: 6, n: 6, mul: 1.7, range: 280, name: 'Eight-Legged Gallop' },
+    desc: 'Eight legs, and every one of them in a hurry.', adesc: 'Allies near it attack 20% faster. Cannot be knocked back, slowed or rooted. Eight-Legged Gallop: dashes through up to 6 enemies, 170% attack damage each.' });
 
   G.SUMMONS = Object.keys(T).filter(function (id) { return T[id].called; });
 
