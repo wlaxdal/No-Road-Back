@@ -337,6 +337,7 @@ b { font-weight: 700; }
   background: linear-gradient(180deg, rgba(30, 23, 17, .9), rgba(16, 12, 9, .9)); border: 1px solid var(--edge); border-radius: 0; box-shadow: inset 0 0 0 1px rgba(201, 160, 88, .3), 0 6px 16px rgba(0, 0, 0, .5); }
 #unitinfo h4 { font-size: 13.5px; }
 #unitinfo .tg { grid-template-columns: repeat(2, auto); gap: 2px 18px; }
+#unitinfo .tg > .l { grid-column: 1 / -1; }      /* a long figure (a champion's health) on a line of its own: two side by side would not fit */
 #unitinfo > h4:first-child { margin: -7px -9px 6px; padding: 6px 9px 5px; background: var(--band); border-bottom: var(--bandln); }
 #unitinfo > h4:first-child:has(+ .tsub) { margin-bottom: 0; padding-bottom: 2px; border-bottom: 0; }
 #unitinfo > h4:first-child + .tsub { margin: 0 -9px 6px; padding: 0 9px 5px; background: var(--band); border-bottom: var(--bandln); }
@@ -931,7 +932,8 @@ i.up, i.dn { font-style: inherit; color: #86e07c; } i.dn { color: #ff8f78; }
 .tipc .tg { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 2px 15px; margin: 6px 0 4px; }
 .tipc .tg div { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
 .tipc .tg span { color: var(--dim); }
-/* each figure's picture (How to play has the key), or a short word for a rare one */
+.tipc .tg > .w { grid-column: 1 / -1; }      /* a named figure (Regen, Attack crit) on a line of its own, never pushing a column past the edge */
+/* each figure's picture, or a short word for a rare one */
 .tipc .tg > div > span { display: inline-flex; align-items: center; color: #ecd08e; font: 700 12.5px var(--serif); font-variant-caps: all-small-caps; letter-spacing: .06em; }
 .tipc .tg > div > span > .ico { width: 1.15em; height: 1.15em; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .55)); }
 .tipc .tg b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -6362,10 +6364,25 @@ window.addEventListener('error', function (e) {
       o.squad = (run.roster || []).map(u => ({ t: u.def.id, s: Math.round((u.scar || 0) * 100) / 100, a: u.affl || null }));
       // the march's standout: the soldier who dealt and healed the most over the whole march, fallen or not (its portrait
       // stands by the name on the boards; user, 2026-12-22)
-      let top = 0; o.best = null;
-      const rate = (t, mt) => { const m = mt && mt.r; if (!m) return; const v = m.atk + m.abil + m.dot + m.sum + m.oth + m.heal; if (v > top) { top = v; o.best = t; } };
-      for (const u of run.roster || []) rate(u.def.id, u.mt);
-      for (const f of (run.fallen || []).concat(run.left || [])) rate(f.type, f.mt);
+      // And its outstanding soldiers, the standout first (user, 2026-12-22: the boards show them in place of the squad it ended
+      // with): up to eight, each by what it did best against the most anyone did of it - damage dealt, healing done or damage
+      // taken - so the most of each is always among them. t: its kind, k: what it did best (d, h, t, as the Metrics), v: how much
+      const recs = [], mx = { d: 1, h: 1, t: 1 };
+      const add = (type, mt) => { const m = mt && mt.r; if (!m) return; const v = { d: m.atk + m.abil + m.dot + m.sum + m.oth, h: m.heal, t: m.taken }; for (const k in mx) if (v[k] > mx[k]) mx[k] = v[k]; recs.push({ type, v }); };
+      for (const u of run.roster || []) add(u.def.id, u.mt);
+      for (const f of (run.fallen || []).concat(run.left || [])) add(f.type, f.mt);
+      // (a measure no one did much of - a little life steal in a squad with no healer - is not the most of anything: each counts
+      // against at least a fifth of the greatest of the three)
+      const floor = Math.max(mx.d, mx.h, mx.t) * 0.2; for (const k in mx) if (mx[k] < floor) mx[k] = floor;
+      let best = null;
+      for (const r of recs) {
+        r.k = 'd'; for (const q of ['h', 't']) if (r.v[q] / mx[q] > r.v[r.k] / mx[r.k]) r.k = q;
+        r.s = r.v[r.k] / mx[r.k]; r.sum = r.v.d / mx.d + r.v.h / mx.h + r.v.t / mx.t;
+        if (r.v.d + r.v.h > (best ? best.v.d + best.v.h : 0)) best = r;      // the standout: the most dealt and healed together
+      }
+      o.best = best ? best.type : null;
+      const rest = recs.filter(r => r !== best && r.s >= 0.01).sort((a, b) => b.s - a.s || b.sum - a.sum);
+      o.top = (best ? [best] : []).concat(rest).slice(0, 8).map(r => ({ t: r.type, k: r.k, v: Math.round(r.v[r.k]) }));
       return o;
     }
     gameOver() {
@@ -8293,7 +8310,13 @@ window.addEventListener('error', function (e) {
     sarcane: { label: 'Spell: arcane', grp: 'Spells', pv: 0.06, max: 3, fn: function (A) { A.tone(520, 0.2, 'triangle', 0.09, 1100); A.tone(780, 0.2, 'sine', 0.05, 1650, 0.03); } },
     sspark: { label: 'Spell: lightning', grp: 'Spells', pv: 0.1, max: 3, fn: function (A) { for (let i = 0; i < 3; i++) A.noise(0.03, 0.1, 3000 + Math.random() * 2500, 'bandpass', i * 0.035, 4); A.tone(1400, 0.08, 'square', 0.04, 500); } },
     sshadow: { label: 'Spell: shadow or void', grp: 'Spells', pv: 0.08, max: 3, fn: function (A) { A.tone(260, 0.3, 'sawtooth', 0.07, 70); A.sweep(0.3, 0.07, 1500, 300, 'bandpass', 0, 2); } },
-    sholy: { label: 'Spell: holy', grp: 'Spells', pv: 0.03, max: 2, fn: function (A) { A.metal(880, 0.5, 0.06, 0, 1); A.tone(1320, 0.3, 'sine', 0.05); } },
+    // the holy bolt (the High Priestess's, the Seraph's and every holy caster's attack): soft since 2026-12-22, a low breath of air and a round tone
+    // that fades in (user: it rang a bright bell, A.metal(880, 0.5, 0.06, 0, 1) with a 1320 Hz tone over it, on every attack). Measured
+    // against the bell: 11 dB lower at its peak, 8 dB less in all, half as bright (centroid 720 Hz, not 1320), half as long, 28 ms to come in, not 7
+    sholy: { label: 'Spell: holy', grp: 'Spells', pv: 0.05, max: 2, fn: function (A) {
+      A.sweep(0.2, 0.02, 700, 1400, 'bandpass', 0, 0.8);
+      A.soft = 1; A.att = 0.03; A.tone(660, 0.24, 'sine', 0.035); A.tone(990, 0.18, 'sine', 0.01, 0, 0.02); A.soft = 0; A.att = 0;
+    } },
     sacid: { label: 'Spell: acid or gas', grp: 'Spells', pv: 0.1, max: 3, fn: function (A) { A.tone(300, 0.06, 'sine', 0.1, 700); A.tone(380, 0.06, 'sine', 0.08, 820, 0.07); A.noise(0.1, 0.05, 1800, 'bandpass', 0.02, 3); } },
     // ---- how things die
     dhuman: { label: 'Death: a man', grp: 'Deaths', pv: 0.12, max: 3, fn: function (A) { A.tone(170, 0.22, 'sawtooth', 0.09, 80); A.noise(0.12, 0.14, 350, 'lowpass', 0.05); } },
@@ -8524,8 +8547,9 @@ window.addEventListener('error', function (e) {
       const o = c.createOscillator(), g = c.createGain();
       o.type = type || 'sine'; o.frequency.setValueAtTime(freq * k, t);
       if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, slide * k), t + dur);
-      if (this.soft && !this.rise) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || 0.2, t + 0.008); }      // the land's sounds come in without a click
-      else { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.2, t + (this.rise ? dur * 0.92 : 0.008)); }
+      const at = this.att || 0.008;      // (att: a slower fade-in, for a soft sound such as the holy bolt's)
+      if (this.soft && !this.rise) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || 0.2, t + at); }      // the land's sounds come in without a click
+      else { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.2, t + (this.rise ? dur * 0.92 : at)); }
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       o.connect(g); g.connect(this.out || this.bus.sfx); this.hold(o, this.cur || '_', t, dur); o.start(t); o.stop(t + dur + 0.03);
     },
@@ -8582,11 +8606,11 @@ window.addEventListener('error', function (e) {
       const bus = (o && o.bus) || S.bus || 'sfx', lead = bus === 'amb' ? AMB_LEAD : 0;
       tail.connect(this.bus[bus]);
       if (o && o.rev || S.rev) { const sg = c.createGain(); sg.gain.value = (o && o.rev) || S.rev; tail.connect(sg); sg.connect(this.reverb); }
-      this.out = out; this.cur = name; this.t0 = ((o && o.at) || 0) + lead; this.pitch = S.pv ? 1 + (Math.random() * 2 - 1) * S.pv : 1; this.arg = (o && o.d) || 0; this.rise = 0; this.soft = bus === 'amb' ? 1 : 0;
+      this.out = out; this.cur = name; this.t0 = ((o && o.at) || 0) + lead; this.pitch = S.pv ? 1 + (Math.random() * 2 - 1) * S.pv : 1; this.arg = (o && o.d) || 0; this.rise = 0; this.att = 0; this.soft = bus === 'amb' ? 1 : 0;
       const f = this.files[name];
       if (f && f.buf) { const src = c.createBufferSource(); src.buffer = f.buf; src.playbackRate.value = this.pitch; src.connect(out); this.hold(src, name, now + lead, f.buf.duration); src.start(now + lead); }
       else { const v0 = this.vq.length; S.fn(this); if (!S.parts) S.parts = Math.max(1, this.vq.length - v0); }
-      this.out = null; this.cur = null; this.t0 = 0; this.pitch = 1; this.rise = 0; this.soft = 0;
+      this.out = null; this.cur = null; this.t0 = 0; this.pitch = 1; this.rise = 0; this.att = 0; this.soft = 0;
       return true;
     },
     // ---------------- ambience: the land, its weather, the night, and the tramp of the column ----------------
@@ -9683,7 +9707,7 @@ drum() { /* the drum is part of the music now */ },
     ['lord', 'Last of the Line', 'steel', 'Bb', 'harm', 148, [0, 0, 5, 5, 3, 3, 4, 4], 2184, { L: 'strings', Lv: 0.085, C: 'cello', Civ: 0, Cko: -1, kit: 'timp', ap: 'ost', pvc: 'pow', po: -1, g: 1.748 }],
     // the champions' fight since 2026-12-18, in place of To Arms, for strings (its level an estimate, not yet measured)
     ['battle', 'The Line Holds', 'steel', 'Bb', 'harm', 120, [0, 0, 5, 5, 3, 3, 4, 4], 2179, { kit: 'timp', ap: 'ost', L: 'strings', Lo: -1, C: 'horn', Cm: 'guide', Cv: 0.03, p: 'tremstr', pv: 0.009, po: -1, g: 1.1 }],
-    // the fight of the second cycle and on, in place of To Arms (the user's pick from the late fights, 2026-12-21; its level from a rough check)
+    // the fight from the fourth land on (the second cycle until 2026-12-22), in place of To Arms (the user's pick from the late fights, 2026-12-21; its level from a rough check)
     ['battle', 'Veterans\' Wrath', 'steel', 'Ab', 'phry', 146, [0, 0, 1, 1, 5, 5, 6, 6], 2309, { L: 'tremstr', Lo: -1, Lv: 0.085, C: 'cello', Civ: 0, Cko: 0, pvc: 'pow', po: -1, kit: 'three', g: 1.126 }],
   ];
 
@@ -9810,7 +9834,7 @@ drum() { /* the drum is part of the music now */ },
   const SCENES = [{ id: 'title', name: 'Title screen', note: 'the title screen and choosing a company' }]
     .concat(LANDS.map(function (l, i) { return { id: l, name: NAMES[l], note: 'land ' + (i + 1) + ', on the march', land: 1 }; }))
     .concat([{ id: 'night', name: 'Night roads', note: 'marching on each land\'s night road' }, { id: 'stop', name: 'Stops', note: 'at any stop' },
-      { id: 'battle', name: 'Fights', note: 'a fight on the road; once a champion is in it, To Arms, for strings' }, { id: 'lord', name: 'Lord fights', note: 'a land\'s lord' },
+      { id: 'battle', name: 'Fights', note: 'a fight on the road; once a champion is in it, The Line Holds; from land 4, Veterans\' Wrath' }, { id: 'lord', name: 'Lord fights', note: 'a land\'s lord' },
       { id: 'victory', name: 'A lord falls', note: 'from a lord\'s fall to the next road, the sanctuary too' }, { id: 'defeat', name: 'Defeat', note: 'when the march ends' }]);
   const ISLAND = {}; LANDS.forEach(function (l) { ISLAND[l] = 1; });
 
@@ -9837,7 +9861,7 @@ drum() { /* the drum is part of the music now */ },
   if (root.addEventListener) root.addEventListener('storage', function (e) { if (e.key === PICKS) usePicks(); });
   // A fight with a champion in it (champ) plays the champions' fight, CHAMP_FIGHT, while it is picked, and any other fight
   // the other fights picked: To Arms for a fight, The Line Holds once a champion is in it (the user's choice, 2026-12-18; To Arms, for strings before)
-  // From the second cycle of lands on (late), a fight without a champion plays Veterans' Wrath, LATE_FIGHT (user, 2026-12-21)
+  // From the fourth land on (late), a fight without a champion plays Veterans' Wrath, LATE_FIGHT (user, 2026-12-21; from land 8, the second cycle, until 2026-12-22)
   const CHAMP_FIGHT = 'battle_2179', LATE_FIGHT = 'battle_2309';
   function pool(scn, champ, late) {
     const all = ALL[scn] || ALL.title, p = all.filter(function (t) { return A.picks.indexOf(t.id) >= 0; }), q = p.length ? p : all;
@@ -10112,7 +10136,7 @@ drum() { /* the drum is part of the music now */ },
     if (!on) { if (M.cur) { park(M, M.cur, now); fade(M.cur.deck, 0, now, 0.4); M.cur = null; } M.want = ''; this.now = null; return; }
     const scn = held ? held.scn : st.mood === 'march' ? (ISLAND[st.biome] ? st.biome : 'greenwood') : SCN[st.mood] || 'title';
     const champ = !held && scn === 'battle' && !!st.champ;      // and a champion joining a fight brings in the champions' fight
-    const late = !held && scn === 'battle' && !!st.late;      // the second cycle on: its own fight
+    const late = !held && scn === 'battle' && !!st.late;      // the fourth land on: its own fight
     const want = held ? 'held:' + held.id + ':' + (st.from || 0) : scn + (champ ? '+champ' : '') + (late ? '+late' : '');
     if (M.want !== want || (M.cur && M.cur.done)) {
       const old = M.cur, war = !!WAR[scn], wasWar = !!(old && WAR[old.scn]), deck = M.decks[old && old.deck === M.decks[0] ? 1 : 0];
@@ -39775,7 +39799,10 @@ drum() { /* the drum is part of the music now */ },
     // a whole number that rounds the same with and without the boosts is still marked when the boosts move it by 1% or more
     // (user, 2026-12-22: +20% attack damage less a pact's -15% showed 12 against 11.5, both "12", and looked unboosted)
     const TR = function (f, fm) { fm = fm || function (v) { return String(Math.round(v)); }; const a = f(u, sim), b = f(o, os), s = fm(a), t = fm(b); return s === t && b > 0 && Math.abs(a / b - 1) >= 0.01 ? '<i class="' + (a > b ? 'up' : 'dn') + '">' + s + '</i>' : tint(s, t); };
-    const cell = function (k, v) { return '<div><span>' + (G.ICONS[k] ? G.icon(k) : k) + '</span><b>' + v + '</b></div>'; };
+    // a figure that would not fit beside another goes on a line of its own (user, 2026-12-22: a champion's Regen line widened the
+    // first column and pushed the second past the card's edge): a named one (Regen, Attack crit, Life steal, Ward) always (w), and on
+    // the narrow card at the foot of the field one of 11 letters or more (l: a champion's 13149/14362), where two of 10 just fit
+    const cell = function (k, v) { const nm = !G.ICONS[k], c = nm ? 'w' : String(v).replace(/<[^>]*>/g, '').length >= 11 ? 'l' : ''; return '<div' + (c ? ' class="' + c + '"' : '') + '><span>' + (nm ? k : G.icon(k)) + '</span><b>' + v + '</b></div>'; };
     const red = function (a) { return a > 0 ? ' <span class="dim">(-' + pct(1 - 100 / (100 + a)) + ')</span>' : ''; };
     let h = '<div class="tg">';
     h += cell('heart', (u.down ? 0 : Math.min(Math.round(u.maxHp), Math.ceil(u.hp))) + '/' + TR(function (x) { return x.maxHp; }));
@@ -40436,7 +40463,7 @@ drum() { /* the drum is part of the music now */ },
     // a fight with a champion in it, from the moment one is seen in it to its end: the band plays the champions' fight
     if (S.mood !== 'battle') S.champ = false;
     else if (!S.champ) for (const x of sim.units) if (x.team === 1 && x.champ && !x.dead) { S.champ = true; break; }
-    S.late = run && g.run.cycle > 0;      // the second cycle of lands on: Veterans' Wrath for its fights
+    S.late = run && g.run.biome >= 3;      // from land 4 on (the Barrowlands; user, 2026-12-22: land 8, the second cycle, before): Veterans' Wrath for its fights
     S.pace = run && g.state === 'march' && this.speed < 1 ? this.speed : 1;      // half speed on the road: half tempo too
     A.music(dt, S);
     // what the band is playing, always in sight: in the right sidebar on the march, in the corner of the title screen
@@ -42711,9 +42738,14 @@ drum() { /* the drum is part of the music now */ },
   function fxView(fx) {
     const ia = G.ItemArt, out = [];
     const sec = function (t, body) { if (body) out.push('<section class="cxs"><h3>' + t + '</h3>' + body + '</section>'); };
-    const tile = function (tk, src, label) { return src ? '<div class="fxt" data-tk="cx:' + tk + '"><img alt="" src="' + src + '">' + (label ? '<i>' + label + '</i>' : '') + '</div>' : ''; };
-    const sq = (fx.squad || []).filter(function (u) { return G.UNITS[u.t]; });      // each soldier, with its scars
-    sec('Squad', sq.length ? '<div class="fxg">' + sq.map(function (u) { return tile('u:' + u.t, H.face(u.t, 48), u.s ? G.icon('drop', 'ii') + Math.round(u.s * 100) + '%' : ''); }).join('') + '</div>' : '');
+    const tile = function (tk, src, label) { return src ? '<div class="fxt"' + (tk ? ' data-tk="cx:' + tk + '"' : '') + '><img alt="" src="' + src + '">' + (label ? '<i>' + label + '</i>' : '') + '</div>' : ''; };
+    // its outstanding soldiers, each with what it did best, in the Metrics' colours, and no card (user, 2026-12-22: in place of the
+    // squad it ended with). Posted before the eight were kept: its one standout, if it has one
+    const MK = { d: ['swords', '#ecd08e'], h: ['cross', '#7cc489'], t: ['shield', '#dc7f70'] };
+    const fmt = function (v) { return v >= 100000 ? (v / 1000).toFixed(0) + 'k' : v >= 10000 ? (v / 1000).toFixed(1) + 'k' : String(Math.round(v)); };      // (as the Metrics)
+    const top = (fx.top || []).filter(function (u) { return G.UNITS[u.t] && MK[u.k]; });
+    const os = top.length ? top.map(function (u) { return tile(null, H.face(u.t, 48), G.icon(MK[u.k][0], 'ii', MK[u.k][1]) + fmt(u.v)); }) : fx.best && G.UNITS[fx.best] ? [tile(null, H.face(fx.best, 48))] : [];
+    sec('Outstanding soldiers', os.length ? '<div class="fxg">' + os.join('') + '</div>' : '');
     const rel = (fx.relics || []).filter(function (r) { return G.RELICS[r.id]; });
     sec('Relics, vintages and pacts', rel.length ? '<div class="fxg">' + rel.map(function (r) { return tile('r:' + r.id, ia ? ia.relicIcon(r.id, 48, r.done || G.pactDone(r)) : ''); }).join('') + '</div>' : '');
     const calls = (fx.calls || []).filter(function (id) { return G.UNITS[id]; });

@@ -775,10 +775,25 @@
       o.squad = (run.roster || []).map(u => ({ t: u.def.id, s: Math.round((u.scar || 0) * 100) / 100, a: u.affl || null }));
       // the march's standout: the soldier who dealt and healed the most over the whole march, fallen or not (its portrait
       // stands by the name on the boards; user, 2026-12-22)
-      let top = 0; o.best = null;
-      const rate = (t, mt) => { const m = mt && mt.r; if (!m) return; const v = m.atk + m.abil + m.dot + m.sum + m.oth + m.heal; if (v > top) { top = v; o.best = t; } };
-      for (const u of run.roster || []) rate(u.def.id, u.mt);
-      for (const f of (run.fallen || []).concat(run.left || [])) rate(f.type, f.mt);
+      // And its outstanding soldiers, the standout first (user, 2026-12-22: the boards show them in place of the squad it ended
+      // with): up to eight, each by what it did best against the most anyone did of it - damage dealt, healing done or damage
+      // taken - so the most of each is always among them. t: its kind, k: what it did best (d, h, t, as the Metrics), v: how much
+      const recs = [], mx = { d: 1, h: 1, t: 1 };
+      const add = (type, mt) => { const m = mt && mt.r; if (!m) return; const v = { d: m.atk + m.abil + m.dot + m.sum + m.oth, h: m.heal, t: m.taken }; for (const k in mx) if (v[k] > mx[k]) mx[k] = v[k]; recs.push({ type, v }); };
+      for (const u of run.roster || []) add(u.def.id, u.mt);
+      for (const f of (run.fallen || []).concat(run.left || [])) add(f.type, f.mt);
+      // (a measure no one did much of - a little life steal in a squad with no healer - is not the most of anything: each counts
+      // against at least a fifth of the greatest of the three)
+      const floor = Math.max(mx.d, mx.h, mx.t) * 0.2; for (const k in mx) if (mx[k] < floor) mx[k] = floor;
+      let best = null;
+      for (const r of recs) {
+        r.k = 'd'; for (const q of ['h', 't']) if (r.v[q] / mx[q] > r.v[r.k] / mx[r.k]) r.k = q;
+        r.s = r.v[r.k] / mx[r.k]; r.sum = r.v.d / mx.d + r.v.h / mx.h + r.v.t / mx.t;
+        if (r.v.d + r.v.h > (best ? best.v.d + best.v.h : 0)) best = r;      // the standout: the most dealt and healed together
+      }
+      o.best = best ? best.type : null;
+      const rest = recs.filter(r => r !== best && r.s >= 0.01).sort((a, b) => b.s - a.s || b.sum - a.sum);
+      o.top = (best ? [best] : []).concat(rest).slice(0, 8).map(r => ({ t: r.type, k: r.k, v: Math.round(r.v[r.k]) }));
       return o;
     }
     gameOver() {

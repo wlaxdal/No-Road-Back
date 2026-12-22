@@ -293,7 +293,13 @@
     sarcane: { label: 'Spell: arcane', grp: 'Spells', pv: 0.06, max: 3, fn: function (A) { A.tone(520, 0.2, 'triangle', 0.09, 1100); A.tone(780, 0.2, 'sine', 0.05, 1650, 0.03); } },
     sspark: { label: 'Spell: lightning', grp: 'Spells', pv: 0.1, max: 3, fn: function (A) { for (let i = 0; i < 3; i++) A.noise(0.03, 0.1, 3000 + Math.random() * 2500, 'bandpass', i * 0.035, 4); A.tone(1400, 0.08, 'square', 0.04, 500); } },
     sshadow: { label: 'Spell: shadow or void', grp: 'Spells', pv: 0.08, max: 3, fn: function (A) { A.tone(260, 0.3, 'sawtooth', 0.07, 70); A.sweep(0.3, 0.07, 1500, 300, 'bandpass', 0, 2); } },
-    sholy: { label: 'Spell: holy', grp: 'Spells', pv: 0.03, max: 2, fn: function (A) { A.metal(880, 0.5, 0.06, 0, 1); A.tone(1320, 0.3, 'sine', 0.05); } },
+    // the holy bolt (the High Priestess's, the Seraph's and every holy caster's attack): soft since 2026-12-22, a low breath of air and a round tone
+    // that fades in (user: it rang a bright bell, A.metal(880, 0.5, 0.06, 0, 1) with a 1320 Hz tone over it, on every attack). Measured
+    // against the bell: 11 dB lower at its peak, 8 dB less in all, half as bright (centroid 720 Hz, not 1320), half as long, 28 ms to come in, not 7
+    sholy: { label: 'Spell: holy', grp: 'Spells', pv: 0.05, max: 2, fn: function (A) {
+      A.sweep(0.2, 0.02, 700, 1400, 'bandpass', 0, 0.8);
+      A.soft = 1; A.att = 0.03; A.tone(660, 0.24, 'sine', 0.035); A.tone(990, 0.18, 'sine', 0.01, 0, 0.02); A.soft = 0; A.att = 0;
+    } },
     sacid: { label: 'Spell: acid or gas', grp: 'Spells', pv: 0.1, max: 3, fn: function (A) { A.tone(300, 0.06, 'sine', 0.1, 700); A.tone(380, 0.06, 'sine', 0.08, 820, 0.07); A.noise(0.1, 0.05, 1800, 'bandpass', 0.02, 3); } },
     // ---- how things die
     dhuman: { label: 'Death: a man', grp: 'Deaths', pv: 0.12, max: 3, fn: function (A) { A.tone(170, 0.22, 'sawtooth', 0.09, 80); A.noise(0.12, 0.14, 350, 'lowpass', 0.05); } },
@@ -524,8 +530,9 @@
       const o = c.createOscillator(), g = c.createGain();
       o.type = type || 'sine'; o.frequency.setValueAtTime(freq * k, t);
       if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, slide * k), t + dur);
-      if (this.soft && !this.rise) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || 0.2, t + 0.008); }      // the land's sounds come in without a click
-      else { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.2, t + (this.rise ? dur * 0.92 : 0.008)); }
+      const at = this.att || 0.008;      // (att: a slower fade-in, for a soft sound such as the holy bolt's)
+      if (this.soft && !this.rise) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || 0.2, t + at); }      // the land's sounds come in without a click
+      else { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.2, t + (this.rise ? dur * 0.92 : at)); }
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       o.connect(g); g.connect(this.out || this.bus.sfx); this.hold(o, this.cur || '_', t, dur); o.start(t); o.stop(t + dur + 0.03);
     },
@@ -582,11 +589,11 @@
       const bus = (o && o.bus) || S.bus || 'sfx', lead = bus === 'amb' ? AMB_LEAD : 0;
       tail.connect(this.bus[bus]);
       if (o && o.rev || S.rev) { const sg = c.createGain(); sg.gain.value = (o && o.rev) || S.rev; tail.connect(sg); sg.connect(this.reverb); }
-      this.out = out; this.cur = name; this.t0 = ((o && o.at) || 0) + lead; this.pitch = S.pv ? 1 + (Math.random() * 2 - 1) * S.pv : 1; this.arg = (o && o.d) || 0; this.rise = 0; this.soft = bus === 'amb' ? 1 : 0;
+      this.out = out; this.cur = name; this.t0 = ((o && o.at) || 0) + lead; this.pitch = S.pv ? 1 + (Math.random() * 2 - 1) * S.pv : 1; this.arg = (o && o.d) || 0; this.rise = 0; this.att = 0; this.soft = bus === 'amb' ? 1 : 0;
       const f = this.files[name];
       if (f && f.buf) { const src = c.createBufferSource(); src.buffer = f.buf; src.playbackRate.value = this.pitch; src.connect(out); this.hold(src, name, now + lead, f.buf.duration); src.start(now + lead); }
       else { const v0 = this.vq.length; S.fn(this); if (!S.parts) S.parts = Math.max(1, this.vq.length - v0); }
-      this.out = null; this.cur = null; this.t0 = 0; this.pitch = 1; this.rise = 0; this.soft = 0;
+      this.out = null; this.cur = null; this.t0 = 0; this.pitch = 1; this.rise = 0; this.att = 0; this.soft = 0;
       return true;
     },
     // ---------------- ambience: the land, its weather, the night, and the tramp of the column ----------------

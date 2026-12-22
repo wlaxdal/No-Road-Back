@@ -902,7 +902,7 @@
     ['lord', 'Last of the Line', 'steel', 'Bb', 'harm', 148, [0, 0, 5, 5, 3, 3, 4, 4], 2184, { L: 'strings', Lv: 0.085, C: 'cello', Civ: 0, Cko: -1, kit: 'timp', ap: 'ost', pvc: 'pow', po: -1, g: 1.748 }],
     // the champions' fight since 2026-12-18, in place of To Arms, for strings (its level an estimate, not yet measured)
     ['battle', 'The Line Holds', 'steel', 'Bb', 'harm', 120, [0, 0, 5, 5, 3, 3, 4, 4], 2179, { kit: 'timp', ap: 'ost', L: 'strings', Lo: -1, C: 'horn', Cm: 'guide', Cv: 0.03, p: 'tremstr', pv: 0.009, po: -1, g: 1.1 }],
-    // the fight of the second cycle and on, in place of To Arms (the user's pick from the late fights, 2026-12-21; its level from a rough check)
+    // the fight from the fourth land on (the second cycle until 2026-12-22), in place of To Arms (the user's pick from the late fights, 2026-12-21; its level from a rough check)
     ['battle', 'Veterans\' Wrath', 'steel', 'Ab', 'phry', 146, [0, 0, 1, 1, 5, 5, 6, 6], 2309, { L: 'tremstr', Lo: -1, Lv: 0.085, C: 'cello', Civ: 0, Cko: 0, pvc: 'pow', po: -1, kit: 'three', g: 1.126 }],
   ];
 
@@ -1029,7 +1029,7 @@
   const SCENES = [{ id: 'title', name: 'Title screen', note: 'the title screen and choosing a company' }]
     .concat(LANDS.map(function (l, i) { return { id: l, name: NAMES[l], note: 'land ' + (i + 1) + ', on the march', land: 1 }; }))
     .concat([{ id: 'night', name: 'Night roads', note: 'marching on each land\'s night road' }, { id: 'stop', name: 'Stops', note: 'at any stop' },
-      { id: 'battle', name: 'Fights', note: 'a fight on the road; once a champion is in it, To Arms, for strings' }, { id: 'lord', name: 'Lord fights', note: 'a land\'s lord' },
+      { id: 'battle', name: 'Fights', note: 'a fight on the road; once a champion is in it, The Line Holds; from land 4, Veterans\' Wrath' }, { id: 'lord', name: 'Lord fights', note: 'a land\'s lord' },
       { id: 'victory', name: 'A lord falls', note: 'from a lord\'s fall to the next road, the sanctuary too' }, { id: 'defeat', name: 'Defeat', note: 'when the march ends' }]);
   const ISLAND = {}; LANDS.forEach(function (l) { ISLAND[l] = 1; });
 
@@ -1056,7 +1056,7 @@
   if (root.addEventListener) root.addEventListener('storage', function (e) { if (e.key === PICKS) usePicks(); });
   // A fight with a champion in it (champ) plays the champions' fight, CHAMP_FIGHT, while it is picked, and any other fight
   // the other fights picked: To Arms for a fight, The Line Holds once a champion is in it (the user's choice, 2026-12-18; To Arms, for strings before)
-  // From the second cycle of lands on (late), a fight without a champion plays Veterans' Wrath, LATE_FIGHT (user, 2026-12-21)
+  // From the fourth land on (late), a fight without a champion plays Veterans' Wrath, LATE_FIGHT (user, 2026-12-21; from land 8, the second cycle, until 2026-12-22)
   const CHAMP_FIGHT = 'battle_2179', LATE_FIGHT = 'battle_2309';
   function pool(scn, champ, late) {
     const all = ALL[scn] || ALL.title, p = all.filter(function (t) { return A.picks.indexOf(t.id) >= 0; }), q = p.length ? p : all;
@@ -1331,7 +1331,7 @@
     if (!on) { if (M.cur) { park(M, M.cur, now); fade(M.cur.deck, 0, now, 0.4); M.cur = null; } M.want = ''; this.now = null; return; }
     const scn = held ? held.scn : st.mood === 'march' ? (ISLAND[st.biome] ? st.biome : 'greenwood') : SCN[st.mood] || 'title';
     const champ = !held && scn === 'battle' && !!st.champ;      // and a champion joining a fight brings in the champions' fight
-    const late = !held && scn === 'battle' && !!st.late;      // the second cycle on: its own fight
+    const late = !held && scn === 'battle' && !!st.late;      // the fourth land on: its own fight
     const want = held ? 'held:' + held.id + ':' + (st.from || 0) : scn + (champ ? '+champ' : '') + (late ? '+late' : '');
     if (M.want !== want || (M.cur && M.cur.done)) {
       const old = M.cur, war = !!WAR[scn], wasWar = !!(old && WAR[old.scn]), deck = M.decks[old && old.deck === M.decks[0] ? 1 : 0];

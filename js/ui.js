@@ -306,7 +306,10 @@
     // a whole number that rounds the same with and without the boosts is still marked when the boosts move it by 1% or more
     // (user, 2026-12-22: +20% attack damage less a pact's -15% showed 12 against 11.5, both "12", and looked unboosted)
     const TR = function (f, fm) { fm = fm || function (v) { return String(Math.round(v)); }; const a = f(u, sim), b = f(o, os), s = fm(a), t = fm(b); return s === t && b > 0 && Math.abs(a / b - 1) >= 0.01 ? '<i class="' + (a > b ? 'up' : 'dn') + '">' + s + '</i>' : tint(s, t); };
-    const cell = function (k, v) { return '<div><span>' + (G.ICONS[k] ? G.icon(k) : k) + '</span><b>' + v + '</b></div>'; };
+    // a figure that would not fit beside another goes on a line of its own (user, 2026-12-22: a champion's Regen line widened the
+    // first column and pushed the second past the card's edge): a named one (Regen, Attack crit, Life steal, Ward) always (w), and on
+    // the narrow card at the foot of the field one of 11 letters or more (l: a champion's 13149/14362), where two of 10 just fit
+    const cell = function (k, v) { const nm = !G.ICONS[k], c = nm ? 'w' : String(v).replace(/<[^>]*>/g, '').length >= 11 ? 'l' : ''; return '<div' + (c ? ' class="' + c + '"' : '') + '><span>' + (nm ? k : G.icon(k)) + '</span><b>' + v + '</b></div>'; };
     const red = function (a) { return a > 0 ? ' <span class="dim">(-' + pct(1 - 100 / (100 + a)) + ')</span>' : ''; };
     let h = '<div class="tg">';
     h += cell('heart', (u.down ? 0 : Math.min(Math.round(u.maxHp), Math.ceil(u.hp))) + '/' + TR(function (x) { return x.maxHp; }));
@@ -967,7 +970,7 @@
     // a fight with a champion in it, from the moment one is seen in it to its end: the band plays the champions' fight
     if (S.mood !== 'battle') S.champ = false;
     else if (!S.champ) for (const x of sim.units) if (x.team === 1 && x.champ && !x.dead) { S.champ = true; break; }
-    S.late = run && g.run.cycle > 0;      // the second cycle of lands on: Veterans' Wrath for its fights
+    S.late = run && g.run.biome >= 3;      // from land 4 on (the Barrowlands; user, 2026-12-22: land 8, the second cycle, before): Veterans' Wrath for its fights
     S.pace = run && g.state === 'march' && this.speed < 1 ? this.speed : 1;      // half speed on the road: half tempo too
     A.music(dt, S);
     // what the band is playing, always in sight: in the right sidebar on the march, in the corner of the title screen

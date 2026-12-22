@@ -196,9 +196,14 @@
   function fxView(fx) {
     const ia = G.ItemArt, out = [];
     const sec = function (t, body) { if (body) out.push('<section class="cxs"><h3>' + t + '</h3>' + body + '</section>'); };
-    const tile = function (tk, src, label) { return src ? '<div class="fxt" data-tk="cx:' + tk + '"><img alt="" src="' + src + '">' + (label ? '<i>' + label + '</i>' : '') + '</div>' : ''; };
-    const sq = (fx.squad || []).filter(function (u) { return G.UNITS[u.t]; });      // each soldier, with its scars
-    sec('Squad', sq.length ? '<div class="fxg">' + sq.map(function (u) { return tile('u:' + u.t, H.face(u.t, 48), u.s ? G.icon('drop', 'ii') + Math.round(u.s * 100) + '%' : ''); }).join('') + '</div>' : '');
+    const tile = function (tk, src, label) { return src ? '<div class="fxt"' + (tk ? ' data-tk="cx:' + tk + '"' : '') + '><img alt="" src="' + src + '">' + (label ? '<i>' + label + '</i>' : '') + '</div>' : ''; };
+    // its outstanding soldiers, each with what it did best, in the Metrics' colours, and no card (user, 2026-12-22: in place of the
+    // squad it ended with). Posted before the eight were kept: its one standout, if it has one
+    const MK = { d: ['swords', '#ecd08e'], h: ['cross', '#7cc489'], t: ['shield', '#dc7f70'] };
+    const fmt = function (v) { return v >= 100000 ? (v / 1000).toFixed(0) + 'k' : v >= 10000 ? (v / 1000).toFixed(1) + 'k' : String(Math.round(v)); };      // (as the Metrics)
+    const top = (fx.top || []).filter(function (u) { return G.UNITS[u.t] && MK[u.k]; });
+    const os = top.length ? top.map(function (u) { return tile(null, H.face(u.t, 48), G.icon(MK[u.k][0], 'ii', MK[u.k][1]) + fmt(u.v)); }) : fx.best && G.UNITS[fx.best] ? [tile(null, H.face(fx.best, 48))] : [];
+    sec('Outstanding soldiers', os.length ? '<div class="fxg">' + os.join('') + '</div>' : '');
     const rel = (fx.relics || []).filter(function (r) { return G.RELICS[r.id]; });
     sec('Relics, vintages and pacts', rel.length ? '<div class="fxg">' + rel.map(function (r) { return tile('r:' + r.id, ia ? ia.relicIcon(r.id, 48, r.done || G.pactDone(r)) : ''); }).join('') + '</div>' : '');
     const calls = (fx.calls || []).filter(function (id) { return G.UNITS[id]; });
