@@ -14,6 +14,9 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<!-- the loading screen: shown while the rest of the page (the whole game, one file) is still arriving, then removed by main.js -->
+<div id="boot"><h1>NO ROAD BACK</h1><p>Loading&hellip;</p></div>
+<script>setTimeout(function () { var p = document.querySelector('#boot p'); if (p) p.innerHTML = 'Still loading&hellip; a slow connection'; }, 8000);</script>
 <div id="safe"></div>
 <div id="stage">
   <!-- left sidebar: the march and the squad -->

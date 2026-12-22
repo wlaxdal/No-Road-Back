@@ -187,4 +187,7 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden && game.state === 'march' && !ui.auto) ui.paused = true; last = performance.now(); });
 
   window.EM = { game: game, ui: ui, R: R, perf: perf, fast: fast, advance: advance, rep: REP };
+  // all here and laid out: the loading screen goes
+  document.body.classList.add('ready');
+  { const b = document.getElementById('boot'); if (b) b.remove(); }
 })();

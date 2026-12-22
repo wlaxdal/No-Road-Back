@@ -1041,3 +1041,11 @@ body.compact .tboard.tr { right: calc(24px / var(--z)); }
 body.compact .tboard .tr1:nth-child(n+9) { display: none; }
 .tboard h3 span .dleft { font-style: italic; color: var(--brass2); }
 .mbtns .btn small .dleft { color: var(--brass2); }
+/* the loading screen (index.html #boot): the name and "Loading..." on the title's dark ground, until main.js has laid the game out */
+#boot { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh;
+  background: radial-gradient(ellipse at 50% 38%, #2a2018 0%, #17110c 52%, #080605 100%); }
+#boot h1 { margin: 0; font: 400 min(9vw, 10vh)/1 var(--serif); letter-spacing: .04em; white-space: nowrap;
+  background: linear-gradient(180deg, #f6e2a8, #c9a058 55%, #8a6a32); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 #000); }
+#boot p { margin: 0; font: italic min(2.4vw, 3vh) var(--serif); color: #b8a37a; letter-spacing: .06em; animation: bootp 1.6s ease-in-out infinite; }
+@keyframes bootp { 50% { opacity: .45; } }
+body:not(.ready) #stage { visibility: hidden; }
