@@ -2166,7 +2166,15 @@
     }
 
     const face = down ? (u.cface != null ? u.cface : 0.6 + (id % 7) * 0.8) : u.face + turn;
-    const rec = fl ? 3 : 0, s0 = r / 10 * (k.fit || 1), s = s0 * (1 + (u.flying ? 0 : S.bounce * 0.035));
+    // the flinch when struck: eased in and out rather than a jump back and a jump home, and no bigger on a big body; a
+    // champion beset by several at once shook from blow to blow (user, 2026-12-22)
+    let rec = 0;
+    if (!plain && !down) {
+      const dt = u.recT != null ? Math.min(0.1, Math.max(0, t - u.recT)) : 0; u.recT = t;
+      u.recD = (u.recD || 0) + ((fl ? 3 : 0) - (u.recD || 0)) * Math.min(1, dt * 22);
+      rec = u.recD;
+    }
+    const s0 = r / 10 * (k.fit || 1), s = s0 * (1 + (u.flying ? 0 : S.bounce * 0.035)), rs = Math.min(s, 1);
 
     // ---- on the ground: shadow and the ring that marks a soldier of yours
     if (!plain) {
@@ -2181,7 +2189,7 @@
       }
     }
     SV(ctx);
-    ctx.translate(x - Math.cos(face) * rec * s, y - Math.sin(face) * rec * s);
+    ctx.translate(x - Math.cos(face) * rec * rs, y - Math.sin(face) * rec * rs);
     lfig(u, face - turn);      // (the light keeps to where they stand: a look about is too small a turn to change it)
     RT(ctx, face + (fl ? ((id & 1) ? 0.22 : -0.22) : 0)); ctx.scale(s, s);
     ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = OUT; ctx.lineWidth = PW;

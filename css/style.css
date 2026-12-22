@@ -1074,3 +1074,4 @@ body:not(.ready) #stage { visibility: hidden; }
 #tip .mini .mh .d, #tip .mini .mh .h, #tip .mini .mh .t { text-align: right; }
 #tip .mini .more { font-size: 10.5px; color: var(--dim); text-align: right; padding-top: 3px; border-top: 1px solid rgba(74, 59, 41, .55); }
 #tip .mfoot { margin-top: 5px; font-size: 10.5px; color: var(--dim); font-style: italic; }
+#tip:has(.mini) { max-width: none; }      /* the mini meter sets its own width: the tooltip grows round it, not the numbers past its edge */
