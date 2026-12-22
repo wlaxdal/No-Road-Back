@@ -113,7 +113,7 @@
       '<button class="btn primary" data-a="close">Resume</button>' +
       '<div class="mrow"><button class="btn" data-a="sound">Sound: ' + (A.on ? 'on' : 'off') + '</button><button class="btn" data-a="defvol">Default volume</button></div>' +
       '<div class="vols">' + [['master', 'Volume'], ['sfx', 'Effects'], ['amb', 'Ambience'], ['music', 'Music']].map(function (v) { return '<label><span>' + v[1] + '</span><input type="range" min="0" max="100" step="1" data-vol="' + v[0] + '" value="' + Math.round(A.vols[v[0]] * 100) + '"><b>' + Math.round(A.vols[v[0]] * 100) + '</b></label>'; }).join('') + '</div>' +
-      '<button class="btn" data-a="full">Fullscreen</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '<button class="btn danger" data-a="quit">' + (this.quitArmed ? 'Confirm: abandon' : 'Abandon march') + '</button>' +
+      '<button class="btn" data-a="codex">Compendium</button><button class="btn" data-a="full">Fullscreen</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '<button class="btn danger" data-a="quit">' + (this.quitArmed ? 'Confirm: abandon' : 'Abandon march') + '</button>' +
       '<p class="dim" style="font-size:12px;text-align:center;margin-top:2px">Saved at every stop.</p></div></div></div>';
     const sl = this.el.modal.querySelectorAll('input[data-vol]');
     for (let i = 0; i < sl.length; i++) {
@@ -126,6 +126,7 @@
       // every slider back to where a new player finds it
       defvol: function () { A.init(); const D = A.DEFVOLS || { master: 0.5, sfx: 1, amb: 1, music: 1 }; for (const k in D) A.setVol(k, D[k]); self.cache = {}; self.openPause(); A.play('coin', 0); },
       full: function () { self.fullscreen(); },
+      codex: function () { self.quitArmed = false; A.play('ui_open', 0); self.openCodex(null, 'halt'); },
       dev: function () { self.quitArmed = false; self.openDev(); },
       quit: function () {
         if (!self.quitArmed) { self.quitArmed = true; self.openPause(); return; }
@@ -202,7 +203,7 @@
     const save = G.loadSave(), best = G.loadBest();
     let h = '<div class="title"><h1>NO ROAD BACK</h1><div class="orn"></div></div><div class="mbtns">';
     if (save) h += '<button class="btn primary" data-a="cont">Continue<small>Road ' + (save.run.legsDone + 1) + ' &middot; ' + G.icon('person', 'ii') + save.roster.length + '</small></button>';
-    h += '<button class="btn' + (save ? '' : ' primary') + '" data-a="new">New march</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '</div>';
+    h += '<button class="btn' + (save ? '' : ' primary') + '" data-a="new">New march</button><button class="btn" data-a="codex">Compendium</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '</div>';
     // full screen: a small button in the corner; the best march: a crown and how far it went
     h += '<button class="btn fsb" data-a="full" title="Fullscreen">' + I('full') + '</button>';
     h += '<div class="best">' + (best ? G.icon('crown', 'ii') + '<b>' + best.leagues + ' leagues</b>' : 'No marches yet.') + '</div>';
@@ -211,6 +212,7 @@
     this.handlers = {
       cont: function () { const s = G.loadSave(); if (s) { try { g.restore(s); } catch (e) { G.clearSave(); g.state = 'menu'; self.showMenu(); self.toast('Save unreadable.', 'bad'); } } },
       new: function () { self.showWarbands(); },
+      codex: function () { A.play('ui_open', 0); self.openCodex(null, 'menu'); },
       full: function () { self.fullscreen(); },
       dev: function () { self.openDev(); },
     };

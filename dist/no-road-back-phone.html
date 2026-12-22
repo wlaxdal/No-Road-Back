@@ -965,6 +965,28 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
 /* ---- the second cycle of lands on: the league band burns red (user, 2026-12-21) */
 body.dread #roadv { background: linear-gradient(#3e0905, #1a0201); border-color: #7a1a10; color: #d88c7a; box-shadow: 0 0 12px rgba(210, 30, 14, .4); }
 body.dread #roadv b { color: #ffd2bc; text-shadow: 0 1px 0 #000, 0 0 8px rgba(255, 60, 30, .7); }
+/* ---- the Compendium (ui_codex.js): tabs on a black band, written pages, and the codex of tiles (user, 2026-12-21) */
+.panel.codex { height: calc(min(660px, 704px / var(--z))); }
+.cxtabs { display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 26px 0; padding-bottom: 9px; border-bottom: var(--bandln); }
+.cxtabs .btn.on { background: var(--band); color: var(--brass2); border-color: var(--brass); box-shadow: inset 0 -2px 0 var(--brass); }
+.cxb { padding-top: 6px; }
+.cxs { margin: 12px 0 16px; }
+.cxs h3 { display: flex; align-items: center; height: 24px; padding: 0 10px; margin: 0 0 8px; background: var(--band); border-bottom: var(--bandln);
+  font: 700 15px/1 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .14em; color: var(--brass2); text-shadow: 0 1px 0 #000; }
+.cxs h3 .cxn { margin-left: auto; font-size: 13px; letter-spacing: .04em; color: var(--dim); font-variant-numeric: lining-nums tabular-nums; }
+.cxs dl { display: grid; grid-template-columns: minmax(130px, max-content) 1fr; gap: 6px 16px; margin: 0 4px; }
+.cxs dt { font: 700 14.5px/1.35 var(--serif); color: var(--brass2); }
+.cxs dd { margin: 0; font-size: 14px; line-height: 1.4; color: #ddd3bc; }
+.cxs dd b { color: #f4e6c4; }
+.cxg { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.cxt { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 3px 5px; background: rgba(0, 0, 0, .28); border: 1px solid rgba(201, 160, 88, .18); border-bottom: 2px solid var(--tc); cursor: default; }
+.cxt:hover { background: rgba(201, 160, 88, .1); border-color: rgba(201, 160, 88, .45); border-bottom-color: var(--tc); }
+.cxt .cxp { width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; }
+.cxt .cxp img { width: 56px; height: 56px; }
+.cxt b { font: 600 12px/1.15 var(--serif); text-align: center; color: #e8dcc0; min-height: 2.3em; display: flex; align-items: center; }
+.cxt.un { opacity: .55; border-bottom-color: rgba(201, 160, 88, .2); }
+.cxt.un .cxp { font: 700 30px var(--serif); color: rgba(201, 160, 88, .4); background: rgba(0, 0, 0, .35); }
+.cxt.un b { color: var(--dim); }
 </style>
 </head>
 <body>
@@ -28629,6 +28651,11 @@ drum() { /* the drum is part of the music now */ },
   }
   // a kind of soldier, not one in the squad: a starting company's, one who fell (user, 2026-12-21). title: its own name, if it had one
   function typeTip(d, title) { return '<h4>' + ic(d, 34) + (title || d.name) + '</h4><div class="tsub" style="color:' + TC(d.tier) + '">' + G.ROLE_NAMES[d.role] + '</div><div class="cstat">' + defStats(d, 1) + '</div><div class="ta">' + unitLines(d, 1) + '</div>'; }
+  // a kind of foe, as the Compendium shows it: what it does, not its numbers (they grow every road)
+  function foeTip(d) {
+    const tags = (d.tags || []).filter(function (t) { return t !== 'caster'; }).map(cap);
+    return '<h4>' + ic(d, 34) + d.name + '</h4><div class="tsub" style="color:' + (d.boss ? '#ff6a5a' : '#ff9a8a') + '">' + (d.boss ? 'Lord' : 'Foe') + (tags.length ? ' &middot; ' + tags.join(' &middot; ') : '') + '</div><div class="ta">' + unitLines(d, 1) + '</div>';
+  }
   // a summons on offer, a recruit for hire: what it is of itself, with none of the player's boosts counted (user, 2026-12-21);
   // a summons token's card and a soldier's in the squad count them
   function callCard(d) { return plainly(function () { return '<h4>' + d.name + '</h4><div class="k" style="color:' + TC(d.tier) + '">' + callSub(d) + '</div><div class="s">' + defStats(d, 1) + '</div>' + unitLines(d, 1); }); }
@@ -29242,6 +29269,7 @@ drum() { /* the drum is part of the music now */ },
     }
     tipHtml(key, pinned) {
       const g = this.g, i = key.indexOf(':'), kind = key.slice(0, i), id = key.slice(i + 1);
+      if (kind === 'cx') return this.codexTip ? this.codexTip(id) : '';      // a tile of the Compendium's codex
       if (kind === 'type') {        // a starting company's soldier, before its march: nothing of the last one counts
         const was = g.run; g.run = null;
         try { return G.UNITS[id] ? typeTip(G.UNITS[id]) : ''; } finally { g.run = was; }
@@ -29353,6 +29381,7 @@ drum() { /* the drum is part of the music now */ },
       const g = this.g;
       if (!g.run || g.state === 'menu') { if (this.dreadOn) { this.dreadOn = false; document.body.classList.remove('dread'); } this.ambience(dt); return; }
       const run = g.run, sim = g.sim, leg = g.leg, march = g.state === 'march';
+      if (this.codexScan) this.codexScan(dt);      // what is met on the march goes into the Compendium's codex
       let alive = 0, down = 0, hired = 0;
       for (const u of run.roster) { if (u.temp) hired++; else if (u.down) down++; else if (!u.dead) alive++; }
       this.set('goldv', Math.max(0, run.gold - (this.goldHold || 0)));
@@ -29421,7 +29450,7 @@ drum() { /* the drum is part of the music now */ },
   };
 
   G.UI = UI;
-  G.uih = { plainly: plainly, callCard: callCard, callTip: callTip, face: face, typeTag: typeTag, tagged: tagged, unitLines: unitLines, rareStats: rareStats, usesSpell: usesSpell, $: $, TC: TC, pct: pct, coin: coin, itemCard: itemCard, dot: dot, ic: ic, kv: kv, hpBar: hpBar, unitName: unitName, woes: woes, defStats: defStats, traits: traits, traitLine: traitLine, abilityLines: abilityLines, conditions: conditions, statIcons: statIcons, WHY: WHY };
+  G.uih = { typeTip: typeTip, foeTip: foeTip, plainly: plainly, callCard: callCard, callTip: callTip, face: face, typeTag: typeTag, tagged: tagged, unitLines: unitLines, rareStats: rareStats, usesSpell: usesSpell, $: $, TC: TC, pct: pct, coin: coin, itemCard: itemCard, dot: dot, ic: ic, kv: kv, hpBar: hpBar, unitName: unitName, woes: woes, defStats: defStats, traits: traits, traitLine: traitLine, abilityLines: abilityLines, conditions: conditions, statIcons: statIcons, WHY: WHY };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -29541,7 +29570,7 @@ drum() { /* the drum is part of the music now */ },
       '<button class="btn primary" data-a="close">Resume</button>' +
       '<div class="mrow"><button class="btn" data-a="sound">Sound: ' + (A.on ? 'on' : 'off') + '</button><button class="btn" data-a="defvol">Default volume</button></div>' +
       '<div class="vols">' + [['master', 'Volume'], ['sfx', 'Effects'], ['amb', 'Ambience'], ['music', 'Music']].map(function (v) { return '<label><span>' + v[1] + '</span><input type="range" min="0" max="100" step="1" data-vol="' + v[0] + '" value="' + Math.round(A.vols[v[0]] * 100) + '"><b>' + Math.round(A.vols[v[0]] * 100) + '</b></label>'; }).join('') + '</div>' +
-      '<button class="btn" data-a="full">Fullscreen</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '<button class="btn danger" data-a="quit">' + (this.quitArmed ? 'Confirm: abandon' : 'Abandon march') + '</button>' +
+      '<button class="btn" data-a="codex">Compendium</button><button class="btn" data-a="full">Fullscreen</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '<button class="btn danger" data-a="quit">' + (this.quitArmed ? 'Confirm: abandon' : 'Abandon march') + '</button>' +
       '<p class="dim" style="font-size:12px;text-align:center;margin-top:2px">Saved at every stop.</p></div></div></div>';
     const sl = this.el.modal.querySelectorAll('input[data-vol]');
     for (let i = 0; i < sl.length; i++) {
@@ -29554,6 +29583,7 @@ drum() { /* the drum is part of the music now */ },
       // every slider back to where a new player finds it
       defvol: function () { A.init(); const D = A.DEFVOLS || { master: 0.5, sfx: 1, amb: 1, music: 1 }; for (const k in D) A.setVol(k, D[k]); self.cache = {}; self.openPause(); A.play('coin', 0); },
       full: function () { self.fullscreen(); },
+      codex: function () { self.quitArmed = false; A.play('ui_open', 0); self.openCodex(null, 'halt'); },
       dev: function () { self.quitArmed = false; self.openDev(); },
       quit: function () {
         if (!self.quitArmed) { self.quitArmed = true; self.openPause(); return; }
@@ -29630,7 +29660,7 @@ drum() { /* the drum is part of the music now */ },
     const save = G.loadSave(), best = G.loadBest();
     let h = '<div class="title"><h1>NO ROAD BACK</h1><div class="orn"></div></div><div class="mbtns">';
     if (save) h += '<button class="btn primary" data-a="cont">Continue<small>Road ' + (save.run.legsDone + 1) + ' &middot; ' + G.icon('person', 'ii') + save.roster.length + '</small></button>';
-    h += '<button class="btn' + (save ? '' : ' primary') + '" data-a="new">New march</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '</div>';
+    h += '<button class="btn' + (save ? '' : ' primary') + '" data-a="new">New march</button><button class="btn" data-a="codex">Compendium</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '</div>';
     // full screen: a small button in the corner; the best march: a crown and how far it went
     h += '<button class="btn fsb" data-a="full" title="Fullscreen">' + I('full') + '</button>';
     h += '<div class="best">' + (best ? G.icon('crown', 'ii') + '<b>' + best.leagues + ' leagues</b>' : 'No marches yet.') + '</div>';
@@ -29639,6 +29669,7 @@ drum() { /* the drum is part of the music now */ },
     this.handlers = {
       cont: function () { const s = G.loadSave(); if (s) { try { g.restore(s); } catch (e) { G.clearSave(); g.state = 'menu'; self.showMenu(); self.toast('Save unreadable.', 'bad'); } } },
       new: function () { self.showWarbands(); },
+      codex: function () { A.play('ui_open', 0); self.openCodex(null, 'menu'); },
       full: function () { self.fullscreen(); },
       dev: function () { self.openDev(); },
     };
@@ -31183,6 +31214,286 @@ drum() { /* the drum is part of the music now */ },
       if (e0 && pb) pb.scrollTop = sect ? e0.offsetTop - pb.offsetTop - 6 : e0.offsetTop - pb.offsetTop - (pb.clientHeight - e0.offsetHeight) / 2;
     }
   };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+// NO ROAD BACK - the Compendium's written pages (ui_codex.js): [section, [[term, what it means], ...]] per tab.
+// Every number here is the game's own (checked against sim.js, world.js, poi.js, events.js and data_items.js on
+// 2026-12-21): change one there, change it here.
+(function (root) {
+  'use strict';
+  root.G.CODEX_TEXT = {
+    stats: [
+      ['What boosts raise', [
+        ['Attack damage', 'Attacks, and weapon abilities such as Volley, Slam and Charge.'],
+        ['Spell power', 'Spells and heals, and the burns and poisons a unit\'s own blows leave.'],
+        ['Damage', 'Everything: attacks, abilities, spells. Each such boost multiplies on its own.'],
+        ['Attack speed', 'Attacks only.'],
+        ['Ability cooldowns', 'Every ability. At most 60% shorter.'],
+        ['Adding up', 'Boosts to the same stat add together, then multiply. No stat falls below 20% of its own (speeds 30%).'],
+      ]],
+      ['Defence', [
+        ['Armor', 'Cuts physical damage: taken × 100 / (100 + armor). Never cuts magic, burns or poisons.'],
+        ['Max health', 'Raised by boosts, lowered by scars.'],
+        ['Dodge', 'At most 60%. Shots are dodged less often; lobbed shots never.'],
+      ]],
+      ['Strikes', [
+        ['Critical hits', 'Double damage, more with crit damage boosts. Only attacks crit, never spells. Most soldiers start at 0%.'],
+        ['Life steal', 'Heals by a share of attack damage dealt. Shots steal half. Spells never steal.'],
+        ['Long reach', 'Spears and pikes strike from behind the front rank.'],
+      ]],
+      ['Healing', [
+        ['Healing boosts', 'Raise every heal: spells, regeneration, life steal, items.'],
+        ['After a fight', 'Everyone recovers 7% of max health a second.'],
+        ['At a stop', 'Full health.'],
+      ]],
+    ],
+    effects: [
+      ['On the field', [
+        ['Burn, Poison', 'Damage over time, as magic: armor never cuts it. One of each at a time; a new one takes over only if it holds more damage.'],
+        ['Slow', 'Slower movement. Lords feel half of it.'],
+        ['Stun', 'Does nothing. Champions shrug off part of it, lords most.'],
+        ['Root', 'Cannot move. Flyers are never rooted.'],
+        ['Silence', 'No abilities.'],
+        ['Fear', 'Runs away, no abilities. Lords are never afraid.'],
+        ['Knockback', 'Heavy bodies, champions and lords are hard to move.'],
+        ['Vulnerable', 'Takes more damage.'],
+        ['Weakened', 'Deals less damage.'],
+        ['Haste, Might', 'Faster attacks; more damage.'],
+        ['Guard', 'Takes less damage.'],
+        ['Stacking', 'One of each kind at a time. A stronger one takes over; a weaker one waits.'],
+      ]],
+      ['Wounds', [
+        ['Scars', 'Every blow scars a little: lost max health, up to 60%. Summons never scar.'],
+        ['Struck down', 'A soldier with under 60% scars is only struck down: +20% scars and an injury, and they rise after the fight.'],
+        ['Death', 'Struck down at 60% scars: gone for good.'],
+        ['Afflictions', 'At most three each, until mended.'],
+      ]],
+      ['Afflictions', [
+        ['Maimed Arm', '-20% attack damage.'],
+        ['Limp', '-30% movement speed.'],
+        ['Cursed', 'Takes +20% damage.'],
+        ['Envenomed', '-20% attack speed.'],
+        ['Soul-Drained', '-15% max health.'],
+        ['Frostbite', '-25% movement speed, -10% attack speed.'],
+        ['Hexed', '+50% ability cooldowns.'],
+        ['Shaken', '-10% attack damage, takes +10% damage.'],
+      ]],
+      ['Champions', [
+        ['Champion', 'Three times the health, half again the damage, and one mark:'],
+        ['Hulking', 'More health, bigger, knocks back.'],
+        ['Vampiric', 'Heavy life steal, faster attacks.'],
+        ['Frenzied', 'Much faster attacks.'],
+        ['Warded', 'Now and then takes half damage for a while.'],
+        ['Venomous, Blazing', 'Poisons, burns.'],
+        ['Frostbound', 'Slows, and may stun.'],
+        ['Commanding', 'Nearby foes deal +25% damage.'],
+        ['Regenerating', 'Heals 2% a second.'],
+        ['Thorned', 'Returns 40% of melee damage.'],
+        ['Swift', 'Faster in all things.'],
+      ]],
+    ],
+    march: [
+      ['The road north', [
+        ['Leagues', 'The distance marched: your score.'],
+        ['Lands', 'Five roads each. The fifth ends at the lord.'],
+        ['Battles', 'The column halts when foes come and marches on when the field is clear.'],
+        ['Guardian', 'A champion and its warband wait at the end of most roads.'],
+        ['After the seventh lord', 'The march goes on through darker lands, stronger every land.'],
+      ]],
+      ['Choosing a road', [
+        ['Quiet Road', 'Weaker foes, less gold, no champion at the end.'],
+        ['Average Road', 'As it comes.'],
+        ['Perilous Road', 'Stronger foes, more gold, always an extra champion.'],
+        ['Night, Fog', 'Darker going. The foes are the same.'],
+        ['The hidden sign', 'At a lord\'s stop one road keeps its stop secret.'],
+      ]],
+      ['The squad', [
+        ['Places', 'Eight to start, one more for each lord, twelve at most. A lord beyond that pays gold.'],
+        ['Wide soldiers', 'Take two places and two posts side by side.'],
+        ['Posts', 'Drag a soldier to a post, or onto another to swap. Locked while foes are on the field.'],
+        ['Dismiss', 'From a soldier\'s card at a stop. No gold back.'],
+        ['Rarity', 'Better soldiers come for hire the farther you march. Prices rise every road.'],
+      ]],
+      ['Gold and gear', [
+        ['Gold', 'From fallen foes, champions and lords. The Moneylender deals in it too.'],
+        ['Items', 'One drops on every road. Use them any time; drop one on a soldier for one alone. A full backpack sells what comes.'],
+        ['Summons', 'Before each lord\'s road a chest offers three; take one. Drag it onto the field in battle. It fights that battle only, and holds off defeat while it stands.'],
+      ]],
+      ['Saving', [
+        ['When', 'At every stop, and as the column sets out.'],
+        ['Leaving mid-road', 'Continue marches that road again from its start.'],
+      ]],
+    ],
+    stops: [
+      ['Every stop', [
+        ['Recruits', 'Five for hire at every stop.'],
+        ['Relics and vintages', 'A shelf of five at every stop but the Campsite. One may be bought.'],
+        ['Relic', 'Works at once, for good.'],
+        ['Vintage', 'Grows with every road it is carried. Some start out costing you.'],
+        ['One choice', 'Each stop\'s own offer is taken once.'],
+      ]],
+      ['The stops', [
+        ['Campsite', 'The first stop only. Recruits.'],
+        ['Holy Shrine', 'Mend: every soldier loses 40% of their scars. Cleanse: every affliction gone. Restore, for gold: both, wholly.'],
+        ['War Shrine', 'A gift for the whole squad, for good, for a sacrifice: blood (scars on everyone), marks (afflictions on two), or a life.'],
+        ['Altar of Pacts', 'A burden for four roads, then a lasting reward. One of the three always pays in max health.'],
+        ['Moneylender', 'Invest small or large and be paid double or more some roads later. Or borrow, and owe half again.'],
+        ['A lord\'s stop', 'A squad place, mending for all (35% of scars, the oldest affliction, full health), recruits, and a shelf.'],
+      ]],
+      ['Debts', [
+        ['When due', 'Pay, or refuse.'],
+        ['Unpaid', 'The Moneylender\'s collectors wait on the next road. They carry no gold.'],
+      ]],
+    ],
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+// NO ROAD BACK - the Compendium: what every stat and effect means, how the march works, and a codex of everything met on
+// it (user, 2026-12-21). Opened from the title screen and the Halt menu. The codex shows what has been seen on some
+// march (kept in noroadback_seen); the rest stands as a dark shape with a question mark.
+(function (root) {
+  'use strict';
+  const G = root.G, A = G.Audio, H = G.uih;
+  const P = G.UI.prototype;
+  const SEEN_KEY = 'noroadback_seen';
+
+  // ------------------------------------------------------------------ what has been seen, on any march
+  // u: soldiers and summons met (hired, offered, fought beside), f: foes met, r: relics, vintages and pacts seen, i: items held
+  let SEEN = null, dirty = false, saveT = 0;
+  function seen() {
+    if (SEEN) return SEEN;
+    try { SEEN = JSON.parse(localStorage.getItem(SEEN_KEY) || 'null'); } catch (e) { SEEN = null; }
+    if (!SEEN || typeof SEEN !== 'object') SEEN = {};
+    for (const k of ['u', 'f', 'r', 'i']) if (!SEEN[k] || typeof SEEN[k] !== 'object') SEEN[k] = {};
+    return SEEN;
+  }
+  function mark(k, id) { const s = seen(); if (id && !s[k][id]) { s[k][id] = 1; dirty = true; } }
+  function flush() { if (!dirty) return; dirty = false; try { localStorage.setItem(SEEN_KEY, JSON.stringify(SEEN)); } catch (e) { /* storage blocked */ } }
+  // looked over every so often while a march is on: who is on the field, in the squad, on offer, and what is carried
+  P.codexScan = function (dt) {
+    saveT += dt; if (saveT < 1) return; saveT = 0;
+    const g = this.g, run = g.run; if (!run) return;
+    if (g.sim) for (const u of g.sim.units) { if (u.team === 1) mark('f', u.def.id); else if (G.UNITS[u.def.id]) mark('u', u.def.id); }
+    for (const u of run.roster) mark('u', u.def.id);
+    for (const id of run.calls || []) mark('u', id);
+    if (run.gift && run.gift.ids) for (const id of run.gift.ids) mark('u', id);
+    for (const r of run.relics || []) mark('r', r.id);
+    for (const id in run.cons || {}) mark('i', id);
+    if (g.muster && g.muster.offers) for (const o of g.muster.offers) if (o.unit) mark('u', o.unit);
+    for (const p of g.panels || []) {
+      for (const o of p.relicShelf || []) mark('r', o.id);
+      for (const o of p.options || []) { if (o.kind === 'relic' && o.id) mark('r', o.id); if (o.kind === 'unit' && o.id) mark('u', o.id); }
+      if (p.d && p.d.pacts) for (const id of p.d.pacts) mark('r', typeof id === 'string' ? id : id.id);
+    }
+    flush();
+  };
+
+  // ------------------------------------------------------------------ the pages
+  const TABS = [['stats', 'Stats'], ['effects', 'Effects'], ['march', 'The March'], ['stops', 'Stops'],
+    ['soldiers', 'Soldiers'], ['summons', 'Summons'], ['foes', 'Foes'], ['relics', 'Relics'], ['items', 'Items']];
+  // the written pages: [section, [[term, what it means], ...]] (filled from G.CODEX_TEXT, js/codex_text.js)
+  const TEXT = function () { return G.CODEX_TEXT || {}; };
+
+  function textPage(id) {
+    const secs = TEXT()[id] || [];
+    return secs.map(function (s) {
+      return '<section class="cxs"><h3>' + s[0] + '</h3><dl>' + s[1].map(function (e) { return '<dt>' + e[0] + '</dt><dd>' + e[1] + '</dd>'; }).join('') + '</dl></section>';
+    }).join('');
+  }
+  // a tile: its picture, its name, its colour; unseen, a shape and a question mark
+  function tile(k, id, name, col, src) {
+    const known = !!seen()[k.charAt(0) === 's' ? 'u' : k][id];
+    if (!known) return '<div class="cxt un" style="--tc:' + col + '"><div class="cxp">?</div><b>?</b></div>';
+    return '<div class="cxt" data-tk="cx:' + k + ':' + id + '" style="--tc:' + col + '"><div class="cxp"><img alt="" src="' + (src || '') + '"></div><b>' + name + '</b></div>';
+  }
+  function group(title, tiles, total, got) {
+    return '<section class="cxs"><h3>' + title + '<span class="cxn">' + got + ' / ' + total + '</span></h3><div class="cxg">' + tiles + '</div></section>';
+  }
+  function byTier(ids, k) {
+    const out = [];
+    for (let t = 1; t <= 6; t++) {
+      const list = ids.filter(function (id) { return G.UNITS[id].tier === t; }).sort(function (a, b) { return G.UNITS[a].name < G.UNITS[b].name ? -1 : 1; });
+      if (!list.length) continue;
+      const tc = G.TIERS[t].color;
+      out.push(group(G.TIERS[t].name, list.map(function (id) { return tile(k, id, G.UNITS[id].name, tc, H.face(id, 64)); }).join(''), list.length, list.filter(function (id) { return seen().u[id]; }).length));
+    }
+    return out.join('');
+  }
+  function soldiersPage() {
+    const ids = Object.keys(G.UNITS).filter(function (id) { const d = G.UNITS[id]; return d.tier > 0 && !d.called && (G.RECRUITABLE.indexOf(id) >= 0 || G.STARTERS.indexOf(id) >= 0); });
+    return byTier(ids, 'u');
+  }
+  function summonsPage() { return byTier(Object.keys(G.UNITS).filter(function (id) { return G.UNITS[id].called; }), 's'); }
+  function foesPage() {
+    const S = seen().f, out = [], done = {};
+    const lands = G.BIOMES.concat(G.BIOMES_ALT || []);
+    for (const b of lands) {
+      const ids = (b.enemies || []).concat(b.boss ? [b.boss] : []).filter(function (id) { return G.ENEMIES[id] && !done[id]; });
+      if (!ids.length) continue;
+      for (const id of ids) done[id] = 1;
+      out.push(group(b.name, ids.map(function (id) { const d = G.ENEMIES[id]; return tile('f', id, d.name, d.boss ? '#ff6a5a' : '#c9a058', H.face(id, 64)); }).join(''), ids.length, ids.filter(function (id) { return S[id]; }).length));
+    }
+    const rest = Object.keys(G.ENEMIES).filter(function (id) { return !done[id] && !G.ENEMIES[id].hide; });
+    if (rest.length) out.push(group('Elsewhere', rest.map(function (id) { const d = G.ENEMIES[id]; return tile('f', id, d.name, d.boss ? '#ff6a5a' : '#c9a058', H.face(id, 64)); }).join(''), rest.length, rest.filter(function (id) { return S[id]; }).length));
+    return out.join('');
+  }
+  function relicsPage() {
+    const S = seen().r, ia = G.ItemArt, out = [];
+    for (const kind of [['boon', 'Relics'], ['invest', 'Vintages'], ['pact', 'Pacts']]) {
+      const ids = Object.keys(G.RELICS).filter(function (id) { const r = G.RELICS[id]; return (r.kind === kind[0] || (kind[0] === 'boon' && r.kind === 'order')) && !r.hide; })
+        .sort(function (a, b) { return G.RELICS[a].name < G.RELICS[b].name ? -1 : 1; });
+      if (!ids.length) continue;
+      out.push(group(kind[1], ids.map(function (id) { return tile('r', id, G.RELICS[id].name, kind[0] === 'pact' ? '#c05a5a' : kind[0] === 'invest' ? '#d8c070' : '#c9a058', ia ? ia.relicIcon(id, 64) : ''); }).join(''), ids.length, ids.filter(function (id) { return S[id]; }).length));
+    }
+    return out.join('');
+  }
+  function itemsPage() {
+    const S = seen().i, ia = G.ItemArt, out = [];
+    for (const cat of G.CAT_ORDER || Object.keys(G.CONS_CATS)) {
+      const c = G.CONS_CATS[cat]; if (!c) continue;
+      const ids = Object.keys(G.CONSUMABLES).filter(function (id) { return G.CONSUMABLES[id].cat === cat && !G.CONSUMABLES[id].hide; });
+      if (!ids.length) continue;
+      out.push(group(c.name, ids.map(function (id) { return tile('i', id, G.CONSUMABLES[id].name, c.col, ia ? ia.icon(id, 64) : ''); }).join(''), ids.length, ids.filter(function (id) { return S[id]; }).length));
+    }
+    return out.join('');
+  }
+  const PAGES = { soldiers: soldiersPage, summons: summonsPage, foes: foesPage, relics: relicsPage, items: itemsPage };
+
+  // the card of a codex tile (on hover, or a tap)
+  P.codexTip = function (key) {
+    const k = key.split(':'), kind = k[0], id = k[1];
+    if (kind === 'u' && G.UNITS[id]) return H.plainly(function () { return H.typeTip(G.UNITS[id]); });
+    if (kind === 's' && G.UNITS[id]) return H.callCard(G.UNITS[id]);
+    if (kind === 'f' && G.ENEMIES[id]) return H.plainly(function () { return H.foeTip(G.ENEMIES[id]); });
+    if (kind === 'r' && G.RELICS[id]) { const r = G.RELICS[id]; return '<h4>' + r.name + '</h4><div class="k">' + ({ boon: 'Relic', order: 'Relic', invest: 'Vintage', pact: 'Pact' }[r.kind] || '') + '</div><div>' + r.desc + '</div>'; }
+    if (kind === 'i' && G.CONSUMABLES[id]) return H.itemCard(G.CONSUMABLES[id]);
+    return '';
+  };
+
+  // ------------------------------------------------------------------ the panel
+  // from: 'menu' (the title screen) or 'halt' (the Halt menu): where Back goes
+  P.openCodex = function (tab, from) {
+    const self = this;
+    tab = tab || this.codexTab || 'stats'; this.codexTab = tab;
+    if (from) this.codexFrom = from;
+    this.openModal(); this.showTip(null);
+    const body = PAGES[tab] ? PAGES[tab]() : textPage(tab);
+    this.el.modal.innerHTML = '<div class="panel wide codex"><div class="phead"><h2>Compendium</h2></div>' +
+      '<div class="cxtabs">' + TABS.map(function (t) { return '<button class="btn small' + (t[0] === tab ? ' on' : '') + '" data-a="tab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="pbody cxb">' + (body || '<p class="dim">Nothing here yet.</p>') + '</div>' +
+      '<div class="pfoot"><button class="btn" data-a="back">Back</button></div></div>';
+    const pb = this.el.modal.querySelector('.cxb'); if (pb && this.codexScroll && this.codexScroll[tab]) pb.scrollTop = this.codexScroll[tab];
+    this.mhandlers = {
+      tab: function (i, b) { self.keepCodexScroll(); A.play('ui_pick', 0); self.openCodex(b.dataset.t); },
+      back: function () { self.keepCodexScroll(); A.play('ui_pick', 0); if (self.codexFrom === 'halt') self.openPause(); else self.closeModal(); },
+    };
+  };
+  P.keepCodexScroll = function () { const pb = this.el.modal.querySelector('.cxb'); if (pb) (this.codexScroll || (this.codexScroll = {}))[this.codexTab] = pb.scrollTop; };
+  G.codexSeen = seen;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>

@@ -139,6 +139,11 @@
   }
   // a kind of soldier, not one in the squad: a starting company's, one who fell (user, 2026-12-21). title: its own name, if it had one
   function typeTip(d, title) { return '<h4>' + ic(d, 34) + (title || d.name) + '</h4><div class="tsub" style="color:' + TC(d.tier) + '">' + G.ROLE_NAMES[d.role] + '</div><div class="cstat">' + defStats(d, 1) + '</div><div class="ta">' + unitLines(d, 1) + '</div>'; }
+  // a kind of foe, as the Compendium shows it: what it does, not its numbers (they grow every road)
+  function foeTip(d) {
+    const tags = (d.tags || []).filter(function (t) { return t !== 'caster'; }).map(cap);
+    return '<h4>' + ic(d, 34) + d.name + '</h4><div class="tsub" style="color:' + (d.boss ? '#ff6a5a' : '#ff9a8a') + '">' + (d.boss ? 'Lord' : 'Foe') + (tags.length ? ' &middot; ' + tags.join(' &middot; ') : '') + '</div><div class="ta">' + unitLines(d, 1) + '</div>';
+  }
   // a summons on offer, a recruit for hire: what it is of itself, with none of the player's boosts counted (user, 2026-12-21);
   // a summons token's card and a soldier's in the squad count them
   function callCard(d) { return plainly(function () { return '<h4>' + d.name + '</h4><div class="k" style="color:' + TC(d.tier) + '">' + callSub(d) + '</div><div class="s">' + defStats(d, 1) + '</div>' + unitLines(d, 1); }); }
@@ -752,6 +757,7 @@
     }
     tipHtml(key, pinned) {
       const g = this.g, i = key.indexOf(':'), kind = key.slice(0, i), id = key.slice(i + 1);
+      if (kind === 'cx') return this.codexTip ? this.codexTip(id) : '';      // a tile of the Compendium's codex
       if (kind === 'type') {        // a starting company's soldier, before its march: nothing of the last one counts
         const was = g.run; g.run = null;
         try { return G.UNITS[id] ? typeTip(G.UNITS[id]) : ''; } finally { g.run = was; }
@@ -863,6 +869,7 @@
       const g = this.g;
       if (!g.run || g.state === 'menu') { if (this.dreadOn) { this.dreadOn = false; document.body.classList.remove('dread'); } this.ambience(dt); return; }
       const run = g.run, sim = g.sim, leg = g.leg, march = g.state === 'march';
+      if (this.codexScan) this.codexScan(dt);      // what is met on the march goes into the Compendium's codex
       let alive = 0, down = 0, hired = 0;
       for (const u of run.roster) { if (u.temp) hired++; else if (u.down) down++; else if (!u.dead) alive++; }
       this.set('goldv', Math.max(0, run.gold - (this.goldHold || 0)));
@@ -931,5 +938,5 @@
   };
 
   G.UI = UI;
-  G.uih = { plainly: plainly, callCard: callCard, callTip: callTip, face: face, typeTag: typeTag, tagged: tagged, unitLines: unitLines, rareStats: rareStats, usesSpell: usesSpell, $: $, TC: TC, pct: pct, coin: coin, itemCard: itemCard, dot: dot, ic: ic, kv: kv, hpBar: hpBar, unitName: unitName, woes: woes, defStats: defStats, traits: traits, traitLine: traitLine, abilityLines: abilityLines, conditions: conditions, statIcons: statIcons, WHY: WHY };
+  G.uih = { typeTip: typeTip, foeTip: foeTip, plainly: plainly, callCard: callCard, callTip: callTip, face: face, typeTag: typeTag, tagged: tagged, unitLines: unitLines, rareStats: rareStats, usesSpell: usesSpell, $: $, TC: TC, pct: pct, coin: coin, itemCard: itemCard, dot: dot, ic: ic, kv: kv, hpBar: hpBar, unitName: unitName, woes: woes, defStats: defStats, traits: traits, traitLine: traitLine, abilityLines: abilityLines, conditions: conditions, statIcons: statIcons, WHY: WHY };
 })(typeof window !== 'undefined' ? window : globalThis);

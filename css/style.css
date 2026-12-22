@@ -951,3 +951,25 @@ body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
 /* ---- the second cycle of lands on: the league band burns red (user, 2026-12-21) */
 body.dread #roadv { background: linear-gradient(#3e0905, #1a0201); border-color: #7a1a10; color: #d88c7a; box-shadow: 0 0 12px rgba(210, 30, 14, .4); }
 body.dread #roadv b { color: #ffd2bc; text-shadow: 0 1px 0 #000, 0 0 8px rgba(255, 60, 30, .7); }
+/* ---- the Compendium (ui_codex.js): tabs on a black band, written pages, and the codex of tiles (user, 2026-12-21) */
+.panel.codex { height: calc(min(660px, 704px / var(--z))); }
+.cxtabs { display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 26px 0; padding-bottom: 9px; border-bottom: var(--bandln); }
+.cxtabs .btn.on { background: var(--band); color: var(--brass2); border-color: var(--brass); box-shadow: inset 0 -2px 0 var(--brass); }
+.cxb { padding-top: 6px; }
+.cxs { margin: 12px 0 16px; }
+.cxs h3 { display: flex; align-items: center; height: 24px; padding: 0 10px; margin: 0 0 8px; background: var(--band); border-bottom: var(--bandln);
+  font: 700 15px/1 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .14em; color: var(--brass2); text-shadow: 0 1px 0 #000; }
+.cxs h3 .cxn { margin-left: auto; font-size: 13px; letter-spacing: .04em; color: var(--dim); font-variant-numeric: lining-nums tabular-nums; }
+.cxs dl { display: grid; grid-template-columns: minmax(130px, max-content) 1fr; gap: 6px 16px; margin: 0 4px; }
+.cxs dt { font: 700 14.5px/1.35 var(--serif); color: var(--brass2); }
+.cxs dd { margin: 0; font-size: 14px; line-height: 1.4; color: #ddd3bc; }
+.cxs dd b { color: #f4e6c4; }
+.cxg { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.cxt { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 3px 5px; background: rgba(0, 0, 0, .28); border: 1px solid rgba(201, 160, 88, .18); border-bottom: 2px solid var(--tc); cursor: default; }
+.cxt:hover { background: rgba(201, 160, 88, .1); border-color: rgba(201, 160, 88, .45); border-bottom-color: var(--tc); }
+.cxt .cxp { width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; }
+.cxt .cxp img { width: 56px; height: 56px; }
+.cxt b { font: 600 12px/1.15 var(--serif); text-align: center; color: #e8dcc0; min-height: 2.3em; display: flex; align-items: center; }
+.cxt.un { opacity: .55; border-bottom-color: rgba(201, 160, 88, .2); }
+.cxt.un .cxp { font: 700 30px var(--serif); color: rgba(201, 160, 88, .4); background: rgba(0, 0, 0, .35); }
+.cxt.un b { color: var(--dim); }
