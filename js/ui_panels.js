@@ -212,12 +212,12 @@
     // full screen: a small button in the corner; the best march: a crown and how far it went
     h += '<button class="btn fsb" data-a="full" title="Fullscreen">' + I('full') + '</button>';
     // the two boards, either side of the buttons: all time on the left, today's Daily Road on the right (user, 2026-12-22)
-    h += '<div class="tboard tl"><h3 data-a="boards">All time</h3><div class="tbl"></div></div><div class="tboard tr"><h3 data-a="dboard">Daily Road<span title="' + today + ' (UTC)"><i class="dleft">' + G.dailyLeft() + '</i> left</span></h3><div class="tbl"></div></div>';
+    h += '<div class="tboard tl"><h3 data-a="boards">All time</h3><div class="tbl"></div></div><div class="tboard tr"><h3 data-a="dboard">Daily Road<span title="' + today + ' (Eastern)"><i class="dleft">' + G.dailyLeft() + '</i> left</span></h3><div class="tbl"></div></div>';
     h += '<div class="best">' + (best ? G.icon('crown', 'ii') + '<b>' + best.leagues + ' leagues</b>' : 'No marches yet.') + '</div>';
     this.el.menu.innerHTML = h;
     this.el.menu.classList.remove('hidden');
     if (this.fillTitleBoards) this.fillTitleBoards();
-    // the countdown to the next Daily Road ticks while the title is up; at midnight (UTC) the title is drawn afresh for the new road
+    // the countdown to the next Daily Road ticks while the title is up; at midnight (Eastern) the title is drawn afresh for the new road
     clearInterval(this.dlTick);
     this.dlTick = setInterval(function () {
       if (self.g.state !== 'menu' || !self.el.menu.querySelector('.dleft')) { clearInterval(self.dlTick); return; }

@@ -837,18 +837,25 @@
     if (!st) return null;
     try { const s = st.getItem('noroadback_best'); return s ? JSON.parse(s) : null; } catch (e) { return null; }
   };
-  // The Daily Road: one march a day for everyone, its seed taken from the UTC date; only the first attempt counts
-  // (user, 2026-12-21). noroadback_daily keeps today's: { date, leagues } (leagues null while it is under way)
-  G.dailyDate = function () { return new Date().toISOString().slice(0, 10); };
-  // how long until the next Daily Road (the next UTC midnight): "5h 12m", "12m"
+  // The Daily Road: one march a day for everyone; only the first attempt counts (user, 2026-12-21). Its day turns at
+  // midnight in New York, Eastern time (user, 2026-12-22; before, midnight UTC). Its seed comes from that date, salted
+  // anew with the change so no Eastern day repeats a road already marched under UTC. noroadback_daily_et keeps today's:
+  // { date, leagues } (leagues null while it is under way)
+  function eastern(t) {
+    try {
+      const p = {}; for (const x of new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(t))) p[x.type] = x.value;
+      return { date: p.year + '-' + p.month + '-' + p.day, secs: (+p.hour % 24) * 3600 + +p.minute * 60 + +p.second };
+    } catch (e) { const d = new Date(t - 5 * 3600000); return { date: d.toISOString().slice(0, 10), secs: d.getUTCHours() * 3600 + d.getUTCMinutes() * 60 + d.getUTCSeconds() }; }      // no time zones here: Eastern standard time
+  }
+  G.dailyDate = function () { return eastern(Date.now()).date; };
+  // how long until the next Daily Road (the next midnight in New York): "5h 12m", "12m"
   G.dailyLeft = function () {
-    const now = Date.now(), d = new Date(now); d.setUTCHours(24, 0, 0, 0);
-    const m = Math.max(1, Math.ceil((d.getTime() - now) / 60000)), h = Math.floor(m / 60);
+    const m = Math.max(1, Math.ceil((86400 - eastern(Date.now()).secs) / 60)), h = Math.floor(m / 60);
     return h ? h + 'h ' + (m % 60) + 'm' : m + 'm';
   };
-  G.dailySeed = function (date) { let h = 2166136261; const s = 'nrb-daily-' + date; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 1) || 1; };
-  G.loadDaily = function () { const st = store(); try { const o = st && JSON.parse(st.getItem('noroadback_daily') || 'null'); return o && o.date ? o : null; } catch (e) { return null; } };
-  G.saveDaily = function (o) { const st = store(); if (st) try { st.setItem('noroadback_daily', JSON.stringify(o)); } catch (e) { /* ignore */ } };
+  G.dailySeed = function (date) { let h = 2166136261; const s = 'nrb-daily-et-' + date; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 1) || 1; };
+  G.loadDaily = function () { const st = store(); try { const o = st && JSON.parse(st.getItem('noroadback_daily_et') || 'null'); return o && o.date ? o : null; } catch (e) { return null; } };
+  G.saveDaily = function (o) { const st = store(); if (st) try { st.setItem('noroadback_daily_et', JSON.stringify(o)); st.removeItem('noroadback_daily'); } catch (e) { /* ignore */ } };
   G.saveBest = function (sum) {
     const st = store();
     if (!st) return false;

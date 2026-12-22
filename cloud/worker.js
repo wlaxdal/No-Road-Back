@@ -21,7 +21,8 @@ function cleanName(s) {
   for (const w of BAD) if (fold.indexOf(w) >= 0) return null;
   return s;
 }
-function today() { return new Date().toISOString().slice(0, 10); }
+// the Daily Road's day: the date in New York (it turns at midnight Eastern time), as the game counts it (js/poi.js)
+function today() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
 function dayShift(d, n) { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
 function json(o, status) { return new Response(JSON.stringify(o), { status: status || 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }); }
 async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 32); }
