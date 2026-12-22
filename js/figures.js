@@ -1170,9 +1170,74 @@
     ell(ctx, 0, 0, 2.4 * p, 1.65 * p, col);
     seg(ctx, 1.1 * p, -0.5 * p, 2.1 * p, -0.5 * p, d, 0.25, 0.8); seg(ctx, 1.1 * p, 0.5 * p, 2.1 * p, 0.5 * p, d, 0.25, 0.8);
   }
+  // ---- a wild boar (user, 2026-12-22: it read as a bear): a wedge, all shoulder, the rump slight; a mane of bristles down
+  // the spine; a long snout ending in a flat disc, small pointed ears, tusks curling out of the jaw; small trotters
+  const HOOF = '#2a2018';
+  function hoof2(ctx, p, col) {
+    ell(ctx, 0.4 * p, 0, 1.25 * p, 0.95 * p, col);
+    seg(ctx, 0.5 * p, 0, 1.6 * p, 0, tones(col).hi, 0.3, 0.7);
+  }
+  function pigBody(ctx, S, o) {
+    const P = S.P, L = o.len, W = o.wid, fur = P.cloth, fu = tones(fur), l = sun();
+    ctx.beginPath(); ctx.moveTo(L * 1.02, 0);
+    ctx.bezierCurveTo(L * 1.02, -W * 1.22, L * 0.38, -W * 1.24, -L * 0.18, -W * 0.98);
+    ctx.bezierCurveTo(-L * 0.62, -W * 0.8, -L * 1.0, -W * 0.74, -L * 1.0, 0);
+    ctx.bezierCurveTo(-L * 1.0, W * 0.74, -L * 0.62, W * 0.8, -L * 0.18, W * 0.98);
+    ctx.bezierCurveTo(L * 0.38, W * 1.24, L * 1.02, W * 1.22, L * 1.02, 0);
+    ctx.closePath(); FS(ctx, fur);
+    ctx.globalAlpha = BASEA * 0.55; ctx.beginPath(); ctx.ellipse(L * 0.12, 0, L * 0.86, W * 0.5, 0, 0, TAU); ctx.fillStyle = P.clothD; ctx.fill(); ctx.globalAlpha = BASEA;      // the dark stripe of the back
+    for (let i = 0; i < 9; i++) {                           // a grizzled coat: short pale hairs on the flanks
+      const x = L * (0.7 - i * 0.17), s = i % 2 ? 1 : -1, y = s * W * (0.62 + ((i * 37) % 5) * 0.04);
+      seg(ctx, x, y, x - 1.3, y + s * 0.35, fu.hi, 0.35, 0.45);
+    }
+    curve(ctx, L * 0.8, l[1] * W * 0.7, 0, l[1] * W * 0.72, -L * 0.8, l[1] * W * 0.52, fu.hi, 0.6, 0.45);
+    curve(ctx, L * 0.8, -l[1] * W * 0.86, 0, -l[1] * W * 0.8, -L * 0.82, -l[1] * W * 0.64, fu.deep, 0.7, 0.4);
+  }
+  // the mane: coarse bristles standing up along the spine, longest over the shoulders
+  function pigMane(ctx, S, o) {
+    const L = o.len, x0 = L * 1.08, x1 = -L * 0.5, n = 17, mane = mix(S.P.clothD, '#120c0a', 0.45);
+    const pts = [x0 + 0.4, 0];
+    for (const s of [-1, 1]) for (let j = 0; j <= n; j++) {
+      const i = s < 0 ? j : n - j, q = i / n, x = x0 + (x1 - x0) * q;
+      const h = 0.35 + 1.55 * Math.sin(Math.min(1, q * 1.7) * Math.PI * 0.5) * (1 - q * 0.6);
+      pts.push(x - (i % 2 ? 0.7 : 0), s * h * (i % 2 ? 1 : 0.6));
+    }
+    pts.push(x1 - 0.8, 0);
+    poly(ctx, pts, mane);
+  }
+  function pigHead(ctx, S, o, bite, st) {
+    const P = S.P, fur = P.cloth, dark = P.clothD, hs = o.head, fu = tones(fur);
+    const U = st === 0 || st === 1, M = st === 0 || st === 2, O = st === 0 || st === 3;
+    if (U) castSh(ctx, 1.6 * hs, 0, 4.6 * hs, 3.2 * hs, 0.9, 0.24);
+    if (M) {                                                // the lower jaw, seen as it drops
+      const g = 1.5 + bite * 0.7;
+      ctx.beginPath(); ctx.moveTo(0.6 * hs, -2.2 * hs); ctx.lineTo(5.4 * hs, -g * hs * 0.8); ctx.quadraticCurveTo(6.1 * hs, 0, 5.4 * hs, g * hs * 0.8); ctx.lineTo(0.6 * hs, 2.2 * hs); ctx.closePath(); FS(ctx, P.clothL);
+    }
+    if (!O) return;
+    for (const s of [-1, 1]) {                              // small ears, pricked and pointed back
+      poly(ctx, [-0.2 * hs, s * 2.5 * hs, -3.6 * hs, s * 4.9 * hs, -2.6 * hs, s * 1.4 * hs], dark);
+      seg(ctx, -0.9 * hs, s * 2.5 * hs, -3 * hs, s * 4 * hs, tones(dark).hi, 0.35, 0.5);
+    }
+    ctx.beginPath(); ctx.moveTo(-2.9 * hs, 0);              // the skull drawn out into the snout
+    ctx.bezierCurveTo(-2.9 * hs, -2.8 * hs, -1.3 * hs, -3.2 * hs, 0.4 * hs, -3 * hs);
+    ctx.quadraticCurveTo(2 * hs, -2.7 * hs, 3 * hs, -1.75 * hs);
+    ctx.lineTo(5.9 * hs, -1.2 * hs); ctx.quadraticCurveTo(6.2 * hs, 0, 5.9 * hs, 1.2 * hs); ctx.lineTo(3 * hs, 1.75 * hs);
+    ctx.quadraticCurveTo(2 * hs, 2.7 * hs, 0.4 * hs, 3 * hs);
+    ctx.bezierCurveTo(-1.3 * hs, 3.2 * hs, -2.9 * hs, 2.8 * hs, -2.9 * hs, 0);
+    ctx.closePath(); FS(ctx, fur);
+    curve(ctx, -2.4 * hs, 0, 1.4 * hs, 0, 5.4 * hs, 0, fu.lo, 0.7, 0.5);                       // the ridge of the snout
+    for (const x of [3.4, 4.2, 5]) seg(ctx, x * hs, -0.8 * hs, x * hs, 0.8 * hs, fu.lo, 0.3, 0.45);    // its wrinkles
+    const sn = S.T('#9a7268');
+    ell(ctx, 6.15 * hs, 0, 0.7 * hs, 1.4 * hs, sn);                                               // the flat disc of the nose
+    dot(ctx, 6.35 * hs, -0.5 * hs, 0.28 * hs, '#2a1614'); dot(ctx, 6.35 * hs, 0.5 * hs, 0.28 * hs, '#2a1614');
+    for (const s of [-1, 1]) { dot(ctx, 1.1 * hs, s * 2.05 * hs, 0.5 * hs, '#140e0e'); dot(ctx, 1.25 * hs, s * 1.95 * hs, 0.17 * hs, 'rgba(255,255,255,0.8)'); }
+    const tk = S.T('#f0ead0');
+    for (const s of [-1, 1]) poly(ctx, [3.9 * hs, s * 1.45 * hs, 5.2 * hs, s * 2.2 * hs, 4.5 * hs, s * 3.7 * hs, 4.4 * hs, s * 2.5 * hs, 3.5 * hs, s * 1.9 * hs], tk);   // tusks curling up out of the jaw
+  }
   // the body: deep in the chest, drawn in at the loins
   function qbody(ctx, S, o) {
     if (qold(o)) { qbody0(ctx, S, o); return; }
+    if (o.pig) { pigBody(ctx, S, o); return; }
     const P = S.P, L = o.len, W = o.wid, fur = P.cloth, fu = tones(fur), l = sun();
     ctx.beginPath(); ctx.moveTo(L * 0.98, 0);
     ctx.bezierCurveTo(L * 0.95, -W * 1.12, L * 0.3, -W * 1.1, -L * 0.1, -W * 0.8);
@@ -1192,6 +1257,7 @@
   function qback(ctx, S, o) {
     if (qold(o)) { qback0(ctx, S, o); return; }
     const P = S.P, L = o.len, W = o.wid, hs = o.head;
+    if (o.pig) { castSh(ctx, L * 0.92, 0, 3.1 * hs, 3.4 * hs, 0.8, 0.22); ell(ctx, L * 0.9, 0, 2.9 * hs, 3.3 * hs, P.cloth); pigMane(ctx, S, o); return; }
     if (o.bristle) { for (let i = 0; i < 6; i++) poly(ctx, [-L * 0.7 + i * L * 0.24, -0.9, -L * 0.7 + i * L * 0.24 - 1.4, 0, -L * 0.7 + i * L * 0.24, 0.9], P.clothD, true); }
     castSh(ctx, L * 0.92, 0, 2.9 * hs, 3.1 * hs, 0.8, 0.22);
     ell(ctx, L * 0.9, 0, 2.6 * hs, 3.0 * hs, P.cloth);
@@ -1201,6 +1267,7 @@
   // 1 the shadow under it, 2 the muzzle, 3 what lies over that (skull, ears, nose, eyes, teeth once they show, tusks, horns)
   function qhead(ctx, S, o, bite, st) {
     if (qold(o)) { qhead0(ctx, S, o, bite, st); return; }
+    if (o.pig) { pigHead(ctx, S, o, bite, st); return; }
     const P = S.P, fur = P.cloth, dark = P.clothD, hs = o.head;
     const U = st === 0 || st === 1, M = st === 0 || st === 2, O = st === 0 || st === 3;
     if (U) castSh(ctx, 0, 0, 3.9 * hs, 3.5 * hs, 0.9, 0.24);
@@ -1254,16 +1321,20 @@
       if (s > 0) { if (e > 0) mf = d; else mb = d; }
       const px = e * L * 0.62 + d, wy = W + (e > 0 ? 0.6 : 0.4) + (down ? 1.2 : bound > 0 ? gather * (e > 0 ? -0.3 : 0.6) - reach * 0.7 : 0), py = s * wy, p = o.paw * (1 + up * 0.1);
       if (old) { limb(ctx, e * L * 0.5, s * W * 0.6, px - e * 0.5, py - s * 0.6, 2.6 * o.paw, dark); part(ctx, kn, P_PAW, TN, 0, px, py, paw, 2.5 * o.paw, 1.7 * o.paw, dark); continue; }
-      limb(ctx, (e > 0 ? L * 0.42 : -L * 0.48) * sx, by + s * W * 0.7, px - e * 0.5, py - s * 0.3, (e > 0 ? 2.1 : 2.4) * o.paw, dark);
-      if (up > 0.05 && p !== o.paw) { SV(ctx); ctx.translate(px, py); ctx.scale(p / o.paw, p / o.paw); part(ctx, kn, P_PAW, TN, 0, 0, 0, paw2, o.paw, dark); RS(ctx); }
-      else part(ctx, kn, P_PAW, TN, 0, px, py, paw2, o.paw, dark);
+      limb(ctx, (e > 0 ? L * 0.42 : -L * 0.48) * sx, by + s * W * 0.7, px - e * 0.5, py - s * 0.3, (e > 0 ? 2.1 : 2.4) * o.paw * (o.pig ? 0.8 : 1), dark);
+      const pf = o.pig ? hoof2 : paw2, pc = o.pig ? HOOF : dark;
+      if (up > 0.05 && p !== o.paw) { SV(ctx); ctx.translate(px, py); ctx.scale(p / o.paw, p / o.paw); part(ctx, kn, P_PAW, TN, 0, 0, 0, pf, o.paw, pc); RS(ctx); }
+      else part(ctx, kn, P_PAW, TN, 0, px, py, pf, o.paw, pc);
     }
     if (o.tail) {                                           // out behind at a run, level at a trot, slack when down; only a hound at rest wags
       const b = -L * sx, wag = o.wags && !S.ready && amp < 0.05;
       const ty = down ? 1.4 : bound > 0 ? Math.sin(beat) * 0.35 : amp > 0.05 ? walk * 0.7 : wag ? Math.sin(t * 8 + id) * 1.8 : Math.sin(t * 1.9 + id) * 0.8;
       const ty2 = down ? 4 : bound > 0 ? Math.sin(beat - 1) * 0.9 : amp > 0.05 ? Math.sin(ph - 0.9) * amp * 1.3 : wag ? Math.sin(t * 8 + id + 1) * 3 : Math.sin(t * 1.9 + id - 0.8) * 1.8;
       const x1 = b - 3 - reach * 0.6, x2 = b - 5.8 - reach * 1.6 + gather * 0.8;
+      if (o.pig) { const ex = b - 1.9, ey = ty2 * 0.35; curve(ctx, b + 0.8, by, b - 0.6, by * 0.6 + ty * 0.4, ex, ey, tones(fur).out, 1.1); curve(ctx, b + 0.8, by, b - 0.6, by * 0.6 + ty * 0.4, ex, ey, P.clothD, 0.55); ell(ctx, ex - 0.3, ey, 0.75, 0.55, tones(P.clothD).deep); }
+      else {
       curve(ctx, b + 1, by, x1, by * 0.6 + ty, x2, ty2, tones(fur).out, 2.5); curve(ctx, b + 1, by, x1, by * 0.6 + ty, x2, ty2, fur, 1.5); curve(ctx, b - 2.6, by * 0.6 + ty * 0.75, x1 - 1, ty * 0.9 + by * 0.3, x2 + 0.1, ty2, P.clothL, 0.7);
+      }
     }
     SV(ctx); ctx.translate(0, by); if (yaw) RT(ctx, yaw); ctx.scale(sx, sy);
     part(ctx, kn, P_QBODY, TN, 0, 0, 0, qbody, S, o);
@@ -1923,7 +1994,7 @@
   CUSTOM.wolf = function (ctx, S) { const k = S.k, b = k.big ? 1.25 : 1; quadruped(ctx, S, { len: 7.8 * b, wid: 3.7 * b, head: 0.9 * b, paw: 0.9 * b, tail: 1, eye: k.eye, flame: k.flame, bristle: k.big, rider: k.riderKit && SUB[k.riderKit] }); };
   CUSTOM.ox = function (ctx, S) { quadruped(ctx, S, { len: 9.4, wid: 5.4, head: 1.1, paw: 1.1, round: 1, tail: 1, horns: 1, collar: 1, gait: 'tread' }); };
   CUSTOM.mammoth = function (ctx, S) { const k = S.k; quadruped(ctx, S, { len: 9.6, wid: 6.2, head: 1.2, paw: 1.35, round: 1, tusks: 1, trunk: 1, flap: 1, bristle: 1, gait: 'tread', rider: k.riderKit && SUB[k.riderKit], rs: 0.56 }); };
-  CUSTOM.boar = function (ctx, S) { const k = S.k; quadruped(ctx, S, { len: 8.4, wid: 5, head: 1.05, paw: 0.9, tusks: 1, bristle: 1, round: 1, gait: 'roll', heavy: 0.55, rider: k.riderKit && SUB[k.riderKit], rs: 0.6 }); };
+  CUSTOM.boar = function (ctx, S) { const k = S.k; quadruped(ctx, S, { len: 8.4, wid: 5, head: 1.05, paw: 0.9, pig: 1, tail: 1, gait: 'roll', heavy: 0.55, rider: k.riderKit && SUB[k.riderKit], rs: 0.6 }); };
 
   // a spider's leg is one stiff bent piece, turned about the hip: here pointing along +x, on the right side
   function sleg(ctx, L, col) {

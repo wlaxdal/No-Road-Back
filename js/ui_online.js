@@ -119,30 +119,56 @@
       if (w < 170) b.style.display = 'none'; else b.style.width = w + 'px';
     }
   };
-  // quiet: open without a sound or a fetch, when a march is opened over it at once
-  P.openBoards = function (tab, quiet) {
+  // a date a number of days on (or back): "2026-12-21" -> "2026-12-20"
+  function shiftDay(d, n) { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
+  // the Leaderboard: All time, the Daily Road (today's, or an earlier day's: ‹ and › step through them), and Past days, the
+  // Daily Roads that were marched with each one's winner (user, 2026-12-22).
+  // quiet: open without a sound or a fetch, when a march is opened over it at once. date: which day's Daily Road; with a tab
+  // named and no date, today's; with neither, the day shown last (back from a march opened on it)
+  P.openBoards = function (tab, quiet, date) {
     const self = this, best = G.loadBest(), dl = G.loadDaily(), today = G.dailyDate();
+    if (date) this.boardDate = date; else if (tab || !this.boardDate) this.boardDate = today;
     tab = tab || this.boardTab || 'all'; this.boardTab = tab;
+    const day = this.boardDate > today ? today : this.boardDate, isToday = day === today;
     const mine = tab === 'all' ? (best ? best.leagues + ' leagues' : 'No marches yet.') : dl && dl.date === today ? (dl.leagues != null ? dl.leagues + ' leagues' : 'Under way') : 'Not marched yet.';
+    const sub = tab === 'all' ? 'All time' : tab === 'days' ? 'Past Daily Roads' : 'The Daily Road &middot; ' + (isToday ? 'today' : day);
+    let top = '';
+    if (tab === 'daily') top = '<div class="bday"><button class="btn small" data-a="day" data-n="-1" title="The day before">&lsaquo;</button><b>' + (isToday ? 'Today' : day) + '</b>' +
+      '<button class="btn small" data-a="day" data-n="1" title="The day after"' + (isToday ? ' disabled' : '') + '>&rsaquo;</button></div>';
+    if (tab === 'all' || (tab === 'daily' && isToday)) top += '<div class="bmine">' + G.icon('crown', 'ii') + '<span>Your ' + (tab === 'all' ? 'best' : 'march today') + '</span><b>' + mine + '</b></div>';
     this.openModal(); this.showTip(null);
-    this.el.modal.innerHTML = '<div class="panel narrow boards"><div class="phead"><h2>Leaderboard</h2><div class="sub">' + (tab === 'all' ? 'All time' : 'The Daily Road &middot; ' + today) + '</div></div>' +
-      '<div class="cxtabs"><button class="btn small' + (tab === 'all' ? ' on' : '') + '" data-a="tab" data-t="all">All time</button><button class="btn small' + (tab === 'daily' ? ' on' : '') + '" data-a="tab" data-t="daily">Daily Road</button></div>' +
-      '<div class="pbody"><div class="bmine">' + G.icon('crown', 'ii') + '<span>Your ' + (tab === 'all' ? 'best' : 'march today') + '</span><b>' + mine + '</b></div><div class="blist"><p class="dim bsoon">' + (API === null ? WHY.offline : 'Loading...') + '</p></div></div>' +
+    this.el.modal.innerHTML = '<div class="panel narrow boards"><div class="phead"><h2>Leaderboard</h2><div class="sub">' + sub + '</div></div>' +
+      '<div class="cxtabs">' + [['all', 'All time'], ['daily', 'Daily Road'], ['days', 'Past days']].map(function (t) { return '<button class="btn small' + (tab === t[0] ? ' on' : '') + '" data-a="tab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="pbody">' + top + '<div class="blist"><p class="dim bsoon">' + (API === null ? WHY.offline : 'Loading...') + '</p></div></div>' +
       '<div class="pfoot"><button class="btn" data-a="back">Back</button></div></div>';
     this.mhandlers = {
       tab: function (i, b) { A.play('ui_pick', 0); self.openBoards(b.dataset.t); },
+      day: function (i, b) { A.play('ui_pick', 0); self.openBoards('daily', false, shiftDay(day, +b.dataset.n)); },
+      pick: function (i, b) { A.play('ui_pick', 0); self.openBoards('daily', false, b.dataset.d); },
       back: function () { A.play('ui_pick', 0); self.closeModal(); },
       run: function (i, b) { A.play('ui_open', 0); self.openRun(+b.dataset.id); },
     };
     if (API === null || quiet) return;
-    const ask = tab === 'daily' ? 'top?board=daily&date=' + today : 'top?board=all';
-    call(ask).then(function (r) {
-      const list = self.el.modal.querySelector('.boards .blist'); if (!list || self.boardTab !== tab) return;
-      if (!r.rows.length) { list.innerHTML = '<p class="dim bsoon">No marches posted yet.</p>'; return; }
-      list.innerHTML = '<table class="btab"><tbody>' + r.rows.map(function (x, i) {
+    const list = function () { return self.el.modal.querySelector('.boards .blist'); };
+    const still = function () { return self.boardTab === tab && (tab !== 'daily' || self.boardDate === day); };
+    const fail = function () { const l = list(); if (l) l.innerHTML = '<p class="dim bsoon">' + WHY.offline + '</p>'; };
+    if (tab === 'days') {
+      call('days').then(function (r) {
+        const l = list(); if (!l || !still()) return;
+        if (!r.days.length) { l.innerHTML = '<p class="dim bsoon">No Daily Road has been posted yet.</p>'; return; }
+        l.innerHTML = '<table class="btab"><tbody>' + r.days.map(function (x) {
+          return '<tr data-a="pick" data-d="' + esc(x.date) + '"><td class="bdt">' + (x.date === today ? 'Today' : esc(x.date)) + '</td><td class="bn">' + G.icon('crown', 'ii') + esc(x.name) + '</td><td class="bl"><b>' + x.leagues + '</b> leagues</td><td class="bd">' + x.n + ' marched</td></tr>';
+        }).join('') + '</tbody></table>';
+      }, fail);
+      return;
+    }
+    call(tab === 'daily' ? 'top?board=daily&date=' + day : 'top?board=all').then(function (r) {
+      const l = list(); if (!l || !still()) return;
+      if (!r.rows.length) { l.innerHTML = '<p class="dim bsoon">' + (tab === 'daily' && !isToday ? 'No one posted that day.' : 'No marches posted yet.') + '</p>'; return; }
+      l.innerHTML = '<table class="btab"><tbody>' + r.rows.map(function (x, i) {
         return '<tr data-a="run" data-id="' + x.id + '"><td class="br">' + (i + 1) + '</td><td class="bn">' + esc(x.name) + '</td><td class="bl"><b>' + x.leagues + '</b> leagues</td><td class="bd">' + x.roads + ' roads &middot; ' + x.lords + ' lords</td></tr>';
       }).join('') + '</tbody></table>';
-    }, function () { const list = self.el.modal.querySelector('.boards .blist'); if (list) list.innerHTML = '<p class="dim bsoon">' + WHY.offline + '</p>'; });
+    }, fail);
   };
 
   // a march on the board: what it marched with at the end (its effects display, as kept with the score)

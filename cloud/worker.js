@@ -1,6 +1,7 @@
 // NO ROAD BACK - the leaderboard (Cloudflare Worker + D1). The game is served from public/; this answers /api:
 //   GET  /api/config                       -> { turnstile: site key or '' , today }
 //   GET  /api/top?board=all|daily&date=D   -> { rows: [{ id, name, leagues, roads, lords, secs }], today }
+//   GET  /api/days                         -> { days: [{ date, n, leagues, name }] }: each Daily Road that had posts, newest first, with its winner
 //   GET  /api/run/:id                      -> { id, name, leagues, roads, lords, secs, daily, fx }
 //   POST /api/score                        -> { ok, id, rank } or { error }
 // No accounts: a name and a random device id the game keeps. Addresses are kept only as salted hashes, for the rate
@@ -98,6 +99,12 @@ async function top(url, env) {
   return json({ board, rows: rows.results || [], today: today() });
 }
 
+// the Daily Roads that were marched: how many posted, and who went farthest (SQLite takes the name from the MAX row)
+async function days(env) {
+  const r = await env.DB.prepare('SELECT daily AS date, COUNT(*) AS n, MAX(leagues) AS leagues, name FROM scores WHERE daily IS NOT NULL GROUP BY daily ORDER BY daily DESC LIMIT 90').all();
+  return json({ days: r.results || [], today: today() });
+}
+
 async function run(id, env) {
   const r = await env.DB.prepare('SELECT id, name, leagues, roads, lords, secs, daily, fx FROM scores WHERE id = ?').bind(id).first();
   if (!r) return json({ error: 'not found' }, 404);
@@ -113,6 +120,7 @@ export default {
     try {
       if (req.method === 'GET' && p === '/api/config') return json({ turnstile: env.TURNSTILE_SITE || '', today: today() });
       if (req.method === 'GET' && p === '/api/top') return await top(url, env);
+      if (req.method === 'GET' && p === '/api/days') return await days(env);
       const m = p.match(/^\/api\/run\/(\d{1,12})$/);
       if (req.method === 'GET' && m) return await run(+m[1], env);
       if (req.method === 'POST' && p === '/api/score') return await postScore(req, env);

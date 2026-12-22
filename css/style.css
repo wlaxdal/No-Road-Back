@@ -1050,3 +1050,10 @@ body.compact .tboard .tr1:nth-child(n+9) { display: none; }
 @keyframes bootp { 50% { opacity: .45; } }
 body:not(.ready) #stage { visibility: hidden; }
 #boot p button { margin-left: .6em; padding: .25em .9em; font: inherit; font-style: normal; color: #f4e6c4; background: #2a1e12; border: 1px solid #c9a058; cursor: pointer; }
+/* the Leaderboard's day: ‹ the day before, the day, › the day after; Past days' rows */
+.boards .bday { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 12px 0 4px; }
+.boards .bday b { min-width: 120px; text-align: center; font: 700 17px var(--serif); color: var(--brass2); }
+.boards .bday .btn { font-size: 18px; line-height: 1; padding: 4px 12px; }
+.boards .bday .btn:disabled { opacity: .3; cursor: default; filter: none; }
+.btab .bdt { width: 110px; color: var(--brass2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.btab .bn .ii { width: 15px; height: 15px; margin-right: 6px; vertical-align: -2px; color: var(--brass2); }
