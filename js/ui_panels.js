@@ -207,16 +207,23 @@
     let h = '<div class="title"><h1>NO ROAD BACK</h1><div class="orn"></div></div><div class="mbtns">';
     if (save) h += '<button class="btn primary" data-a="cont">' + (save.run.daily ? 'Continue Daily' : 'Continue') + '<small>Road ' + (save.run.legsDone + 1) + ' &middot; ' + G.icon('person', 'ii') + save.roster.length + '</small></button>';
     h += '<button class="btn' + (save ? '' : ' primary') + '" data-a="new">New march</button>';
-    h += '<button class="btn" data-a="daily">Daily Road<small>' + (dDone ? (dl.leagues != null ? 'Marched today &middot; ' + dl.leagues + ' leagues' : 'Under way') : 'One march for all, today') + '</small></button>';
+    h += '<button class="btn" data-a="daily">Daily Road<small>' + (dDone ? (dl.leagues != null ? dl.leagues + ' leagues &middot; next in <span class="dleft">' + G.dailyLeft() + '</span>' : 'Under way') : 'One march for all &middot; <span class="dleft">' + G.dailyLeft() + '</span> left') + '</small></button>';
     h += '<div class="mrow"><button class="btn" data-a="boards">Leaderboard</button><button class="btn" data-a="codex">Compendium</button></div>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '</div>';
     // full screen: a small button in the corner; the best march: a crown and how far it went
     h += '<button class="btn fsb" data-a="full" title="Fullscreen">' + I('full') + '</button>';
     // the two boards, either side of the buttons: all time on the left, today's Daily Road on the right (user, 2026-12-22)
-    h += '<div class="tboard tl"><h3 data-a="boards">All time</h3><div class="tbl"></div></div><div class="tboard tr"><h3 data-a="dboard">Daily Road<span>' + today + '</span></h3><div class="tbl"></div></div>';
+    h += '<div class="tboard tl"><h3 data-a="boards">All time</h3><div class="tbl"></div></div><div class="tboard tr"><h3 data-a="dboard">Daily Road<span title="' + today + ' (UTC)"><i class="dleft">' + G.dailyLeft() + '</i> left</span></h3><div class="tbl"></div></div>';
     h += '<div class="best">' + (best ? G.icon('crown', 'ii') + '<b>' + best.leagues + ' leagues</b>' : 'No marches yet.') + '</div>';
     this.el.menu.innerHTML = h;
     this.el.menu.classList.remove('hidden');
     if (this.fillTitleBoards) this.fillTitleBoards();
+    // the countdown to the next Daily Road ticks while the title is up; at midnight (UTC) the title is drawn afresh for the new road
+    clearInterval(this.dlTick);
+    this.dlTick = setInterval(function () {
+      if (self.g.state !== 'menu' || !self.el.menu.querySelector('.dleft')) { clearInterval(self.dlTick); return; }
+      if (G.dailyDate() !== today) { if (!self.modalOpen) self.showMenu(); return; }
+      const t = G.dailyLeft(); for (const e of self.el.menu.querySelectorAll('.dleft')) e.textContent = t;
+    }, 15000);
     this.handlers = {
       cont: function () { const s = G.loadSave(); if (s) { try { g.restore(s); } catch (e) { G.clearSave(); g.state = 'menu'; self.showMenu(); self.toast('Save unreadable.', 'bad'); } } },
       new: function () { self.showWarbands(); },

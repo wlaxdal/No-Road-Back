@@ -840,6 +840,12 @@
   // The Daily Road: one march a day for everyone, its seed taken from the UTC date; only the first attempt counts
   // (user, 2026-12-21). noroadback_daily keeps today's: { date, leagues } (leagues null while it is under way)
   G.dailyDate = function () { return new Date().toISOString().slice(0, 10); };
+  // how long until the next Daily Road (the next UTC midnight): "5h 12m", "12m"
+  G.dailyLeft = function () {
+    const now = Date.now(), d = new Date(now); d.setUTCHours(24, 0, 0, 0);
+    const m = Math.max(1, Math.ceil((d.getTime() - now) / 60000)), h = Math.floor(m / 60);
+    return h ? h + 'h ' + (m % 60) + 'm' : m + 'm';
+  };
   G.dailySeed = function (date) { let h = 2166136261; const s = 'nrb-daily-' + date; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 1) || 1; };
   G.loadDaily = function () { const st = store(); try { const o = st && JSON.parse(st.getItem('noroadback_daily') || 'null'); return o && o.date ? o : null; } catch (e) { return null; } };
   G.saveDaily = function (o) { const st = store(); if (st) try { st.setItem('noroadback_daily', JSON.stringify(o)); } catch (e) { /* ignore */ } };

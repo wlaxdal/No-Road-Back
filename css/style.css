@@ -1039,3 +1039,5 @@ body.compact .tboard { zoom: var(--z); top: calc(232px / var(--z)); width: 300px
 body.compact .tboard.tl { left: calc(24px / var(--z)); }
 body.compact .tboard.tr { right: calc(24px / var(--z)); }
 body.compact .tboard .tr1:nth-child(n+9) { display: none; }
+.tboard h3 span .dleft { font-style: italic; color: var(--brass2); }
+.mbtns .btn small .dleft { color: var(--brass2); }
