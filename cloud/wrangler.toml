@@ -13,7 +13,7 @@ run_worker_first = ["/api/*"]
 [[d1_databases]]
 binding = "DB"
 database_name = "nrb-scores"
-database_id = "REPLACE_WITH_THE_ID_FROM_wrangler_d1_create"
+database_id = "06aa2206-4639-4386-91fb-f5b753c9d3dc"
 
 [vars]
 # Turnstile's public site key (Cloudflare dashboard > Turnstile); leave empty to post without the check
