@@ -161,10 +161,12 @@
   // on its card at a stop, in the same words
   const REACH_T = ['Long reach', 'strikes from behind the first rank'];
   function longReach(d) { return d.range <= 60 && d.reach > 18; }
+  // attack damage as cards show it: to a tenth under 20, where a tenth is a real share of a blow, whole above (user, 2026-12-22)
+  function adm(v) { return v < 19.95 ? String(Math.round(v * 10) / 10) : String(Math.round(v)); }
   // a recruit's figures on its card at a stop, as pictures: health, attack damage, attack every, armor, range or melee
   function defStats(d, lvl) {
     const u = prospect(d, lvl), o = bare(u) || u, s = function (k, v) { return '<span class="ds">' + G.icon(k, 'ii') + v + '</span>'; };
-    return s('heart', tint(Math.round(u.maxHp), Math.round(o.maxHp))) + s('swords', tint(Math.round(u.dmg), Math.round(o.dmg)) + (d.dtype === 'magic' ? '&nbsp;magic' : '')) + s('hourglass', tint(+(d.cd / u.asMul).toFixed(2), +(d.cd / o.asMul).toFixed(2), true) + 's') + (Math.abs(u.ap - 1) > 0.004 && usesSpell(d) ? s('spark', tint(pct(u.ap), pct(o.ap))) : '') +
+    return s('heart', tint(Math.round(u.maxHp), Math.round(o.maxHp))) + s('swords', tint(adm(u.dmg), adm(o.dmg)) + (d.dtype === 'magic' ? '&nbsp;magic' : '')) + s('hourglass', tint(+(d.cd / u.asMul).toFixed(2), +(d.cd / o.asMul).toFixed(2), true) + 's') + (Math.abs(u.ap - 1) > 0.004 && usesSpell(d) ? s('spark', tint(pct(u.ap), pct(o.ap))) : '') +
       (u.armor ? s('shield', tint(Math.round(u.armor), Math.round(o.armor))) : '') + (u.range > 60 ? s('arrow', tint(Math.round(u.range), Math.round(o.range))) : s('dagger', 'melee'));
   }
 
@@ -294,16 +296,19 @@
   function statGrid(g, u) {
     const d = u.def, sim = g.sim, o = bare(u) || u, os = o.sim || sim;
     const T = function (f, less) { return tint(f(u, sim), f(o, os), less); };
+    // a whole number that rounds the same with and without the boosts is still marked when the boosts move it by 1% or more
+    // (user, 2026-12-22: +20% attack damage less a pact's -15% showed 12 against 11.5, both "12", and looked unboosted)
+    const TR = function (f, fm) { fm = fm || function (v) { return String(Math.round(v)); }; const a = f(u, sim), b = f(o, os), s = fm(a), t = fm(b); return s === t && b > 0 && Math.abs(a / b - 1) >= 0.01 ? '<i class="' + (a > b ? 'up' : 'dn') + '">' + s + '</i>' : tint(s, t); };
     const cell = function (k, v) { return '<div><span>' + (G.ICONS[k] ? G.icon(k) : k) + '</span><b>' + v + '</b></div>'; };
     const red = function (a) { return a > 0 ? ' <span class="dim">(-' + pct(1 - 100 / (100 + a)) + ')</span>' : ''; };
     let h = '<div class="tg">';
-    h += cell('heart', (u.down ? 0 : Math.min(Math.round(u.maxHp), Math.ceil(u.hp))) + '/' + T(function (x) { return Math.round(x.maxHp); }));
-    h += cell('swords', d.dmg > 0 ? T(function (x, s) { return Math.round(x.dmg * G.outMul(x, s)); }) + (d.dtype === 'magic' ? ' magic' : '') : '-');
+    h += cell('heart', (u.down ? 0 : Math.min(Math.round(u.maxHp), Math.ceil(u.hp))) + '/' + TR(function (x) { return x.maxHp; }));
+    h += cell('swords', d.dmg > 0 ? TR(function (x, s) { return x.dmg * G.outMul(x, s); }, adm) + (d.dtype === 'magic' ? ' magic' : '') : '-');
     h += cell('hourglass', d.dmg > 0 ? T(function (x, s) { return (d.cd / Math.max(0.1, s.asEff(x))).toFixed(2); }, true) + 's' : '-');
     if (usesSpell(d)) h += cell('spark', T(function (x) { return pct(x.ap); }));
-    h += cell(u.range > 60 ? 'arrow' : 'dagger', u.range > 60 ? T(function (x) { return Math.round(x.range); }) : 'melee');
-    h += cell('shield', T(function (x) { return Math.round(x.armor + (x.aArmor || 0)); }) + red(u.armor + (u.aArmor || 0)));
-    h += cell('boot', T(function (x) { return Math.round(x.speed); }));
+    h += cell(u.range > 60 ? 'arrow' : 'dagger', u.range > 60 ? TR(function (x) { return x.range; }) : 'melee');
+    h += cell('shield', TR(function (x) { return x.armor + (x.aArmor || 0); }) + red(u.armor + (u.aArmor || 0)));
+    h += cell('boot', TR(function (x) { return x.speed; }));
     if (u.ward > 0) h += cell('Ward', T(function (x) { return Math.round(x.ward); }) + red(u.ward));
     for (const r of RARE) if (u[r[1]] > 0 && o[r[1]] > 0) h += cell(r[0], T(function (x) { return r[2](x[r[1]]); }));
     return h + '</div>';

@@ -57,16 +57,16 @@
       march: function () { self.closeModal(true); self.takeRoad(i, true); },
     };
   };
-  // the chest on a lord's road with every summons slot full: the same red word, and the way back (to dismiss a summons
-  // and take one after all). User, 2026-12-20
-  P.askGift = function (i) {
+  // the lord's chest with every summons slot full: leave it, or go back (to dismiss a summons and take one after all).
+  // User, 2026-12-20
+  P.askGift = function () {
     const self = this, g = this.g;
     this.openModal(); A.play('ui_open', 0);
-    this.el.modal.innerHTML = '<div class="panel ask"><p class="askq">Offer not yet taken, march anyways?</p>' +
-      '<div class="pfoot"><button class="btn primary" data-a="stay">Take an offer</button><button class="btn danger" data-a="march">March anyways</button></div></div>';
+    this.el.modal.innerHTML = '<div class="panel ask"><p class="askq">Summons slots full. Leave the chest?</p>' +
+      '<div class="pfoot"><button class="btn primary" data-a="stay">Make room</button><button class="btn danger" data-a="leave">Leave it</button></div></div>';
     this.mhandlers = {
       stay: function () { self.stopSel = null; self.closeModal(); },
-      march: function () { self.closeModal(true); if (g.leaveGift()) { self.stopSel = null; self.stopView(); self.marchLord(i, 0.1); } },
+      leave: function () { self.closeModal(true); if (g.leaveGift()) { g.save(); self.stopSel = null; self.giftEnd(0.05); } },
     };
   };
   P.takeRoad = function (i, sure) {
@@ -74,27 +74,15 @@
     if (!road || this.leaving) return;
     if (this.askDebt()) return;                    // a debt due is answered before the column moves
     if (!sure && this.offerLeft()) { this.askMarch(i); return; }
-    // a lord's road: first its summons, three to choose from (ui_stop.js stopView), then the column sets out (marchLord)
-    // (user, 2026-12-18: a chest comes down where the signs stood, and holds them until it is clicked open)
-    const gift = this.giftRoad == null && g.giftDue(road);
     A.play('ui_road', 0);
     // whichever road is taken, the signs are drawn back up first (user, 2026-12-18)
     this.signsUp(function () {
       if (g.state !== 'poi' || !g.roads || g.roads[i] !== road) return;
-      if (gift) { self.giftRoad = i; self.giftOpen = self.giftOpening = false; g.giftOffer(); g.save(); self.stopSel = null; self.stopAnnounce = true; self.stopView(); self.chestDrop(); return; }
       if (road.fresh) {
         self.leaving = true; self.el.fade.classList.add('on');
         setTimeout(function () { g.depart(i); self.el.fade.classList.remove('on'); self.leaving = false; }, 480);
       } else g.depart(i);
     });
-  };
-
-  // the column sets out on a lord's road once its summons is taken (wait: seconds, for the token to reach its slot)
-  P.marchLord = function (i, wait) {
-    const g = this.g, self = this;
-    this.leaving = true;
-    this.liftUp('.sroads .fb.chest', Math.max(0, (wait || 0) - 0.34));      // the chest is drawn up as the column sets out
-    setTimeout(function () { self.leaving = false; self.giftRoad = null; self.giftOpen = false; if (g.state === 'poi' && g.roads && g.roads[i]) { A.play('ui_road', 0); g.depart(i); } }, (wait || 0) * 1000);
   };
 
   // ------------------------------------------------------------------ modal: squad / pause / help
@@ -184,7 +172,7 @@
     this.el.modal.innerHTML = '<div class="panel"><div class="phead"><h2>How to Play</h2></div><div class="pbody"><div class="help">' +
       sect('arrow', 'The march', ['The column marches north on its own, and <b>halts to fight</b>.', 'Foes come from ahead and both flanks, unannounced.', 'Each road ends at a guardian or a lord. Then a stop.', 'Foes grow stronger every road, whether you do or not.']) +
       sect('flask', 'Backpack', ['<b>Any item, any time</b>: click it, or drag it onto the field or the squad.', 'Drag a healing item onto a soldier or its portrait to treat that one.', 'Glowing: in effect. Dim: not now.', 'One item drops on every road, from a random enemy.']) +
-      sect('egg', 'Summons', ['As each lord\'s road begins, take one of three, free.', 'Click a token to see its card. In battle, drag it onto the field to call up its summons.', 'It fights with your relics and boons, and <b>departs when the battle ends</b>.', 'If every soldier falls, the march goes on <b>while a summons stands</b>.', 'One slot at first, a second after the third lord, a third after the sixth.']) +
+      sect('egg', 'Summons', ['Each lord slain leaves a chest: take one of three, free.', 'Click a token to see its card. In battle, drag it onto the field to call up its summons.', 'It fights with your relics and boons, and <b>departs when the battle ends</b>.', 'If every soldier falls, the march goes on <b>while a summons stands</b>.', 'One slot at first, a second after the third lord, a third after the sixth.']) +
       sect('person', 'Posts', ['Out of battle, drag a soldier to a post. Drop on a soldier to swap.', 'In battle the ranks are locked.']) +
       sect('heart', 'Wounds', ['Health returns after a battle. ' + ii('drop') + '<b>Scars</b> cut max health until mended.', 'Struck down: rises after the battle, badly scarred.', 'Struck down at 60% scars (red edge): <b>dies</b>.', 'Mend at Holy Shrines and after each lord, or with items.']) +
       sect('coin', 'Stops', ['Wares and recruits hang at the sides; roads are the signs.', 'Click once to look, again to buy, hire or go.', 'Dots on a sign: danger. More danger, more gold.', 'Sell a soldier or a summons from its card.']) +

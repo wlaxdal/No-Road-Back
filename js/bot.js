@@ -108,13 +108,13 @@
           const i = this.pickRoad(g.roads);
           const road = g.roads[i];
           this.cool = 0;
-          if (g.giftDue(road)) this.gift();
+          if (g.giftDue()) this.gift();
           g.depart(i);
           return;
         } else return;
       }
     }
-    // the offer as a lord's road begins: the rarer summons while a slot is free, else the gold
+    // the chest after a lord falls: a summons while a slot is free, else it is passed by
     gift() {
       const g = this.g, gf = g.giftOffer();
       if ((g.run.calls || []).length >= g.callSlots()) { g.leaveGift(); return; }

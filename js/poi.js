@@ -273,8 +273,11 @@
   // summons fights beside the squad, with the squad's relics and boons, and departs when the battle is over.
   // the rarities of the summons in each land, the first land first; from the ninth land on, the last of them (as the
   // user set them out, 2026-12-17)
-  G.CALL_TIERS = [[1], [1, 2], [2, 3], [3], [3, 4], [4, 5], [5], [5, 6], [6]];
-  P.callTiers = function () { const T = G.CALL_TIERS; return T[Math.max(0, Math.min(T.length - 1, this.run.biome || 0))]; };
+  // (Since 2026-12-22, user: the chest comes when a lord falls, and holds one rarity alone, by how many lords have
+  // fallen: the 1st and 2nd Common, the 3rd and 4th Uncommon, the 5th Rare, the 6th Epic, the 7th Legendary, from the 8th
+  // Ancient. Before, it came as a lord's road began and went by the land, two rarities side by side in most.)
+  G.CALL_TIERS = [1, 1, 2, 2, 3, 4, 5, 6];
+  P.callTiers = function () { const T = G.CALL_TIERS; return [T[Math.max(0, Math.min(T.length - 1, (this.run.bosses || 1) - 1))]]; };
   P.callSlots = function () { return 3; };      // all three from the start (user, 2026-12-20: before, one, then a second and third at 3 and 6 lords slain)
   P.callOffers = function (k, avoid) {        // avoid: the tokens just shown, not shown again while there are others
     const run = this.run, rng = run.rng, tiers = this.callTiers(), out = [];      // the land the column is in (run.biome: lords slain)
@@ -300,13 +303,14 @@
   P.giftOffer = function () {
     const run = this.run; let gf = run.gift;
     // (No purse of gold in it any more: three summons, one to take. User, 2026-12-20.)
-    if (!gf || gf.land !== run.biome) gf = run.gift = { land: run.biome, ids: this.callOffers(3).map(o => o.id), done: false };
+    if (!gf || gf.boss !== run.bosses) gf = run.gift = { boss: run.bosses, ids: this.callOffers(3).map(o => o.id), done: false };      // one chest for every lord slain
     else if (gf.ids.length < 3) { const more = this.callOffers(3, gf.ids).map(o => o.id); for (let i = 0; gf.ids.length < 3 && i < more.length; i++) if (gf.ids.indexOf(more[i]) < 0) gf.ids.push(more[i]); }      // one rolled when it was two summons and gold
     return gf;
   };
   // (With every slot full the chest comes all the same: a summons can be dismissed to make room, or the offer marched
   // past, leaveGift. User, 2026-12-20.)
-  P.giftDue = function (road) { const gf = this.run.gift; return !!(road && road.boss) && !(gf && gf.land === this.run.biome && gf.done); };
+  // the chest is due at the stop after a lord falls, until a summons is taken from it or it is passed by
+  P.giftDue = function () { const run = this.run, gf = run.gift; return run.bosses > 0 && !(gf && gf.boss === run.bosses && gf.done); };
   P.leaveGift = function () { const gf = this.giftOffer(); if (gf.done) return false; gf.done = true; gf.took = 'none'; return true; };
   P.takeGift = function (i) {      // i: which of the summons
     const run = this.run, gf = this.giftOffer();
@@ -659,7 +663,7 @@
     if (this.fight) { const f = this.fight; this.fight = null; this.startSkirmish(f); return 'fight'; }
     if (this.panels.length) { this.fire('poi'); this.save(); return 'poi'; }
     if (!this.roads) this.roads = this.genRoads();
-    if (this.roads && this.roads.some(r => r.boss)) this.giftOffer();      // the lord's chest is filled now, and saved: nothing done at the stop can change it
+    if (this.giftDue()) this.giftOffer();      // the lord's chest is filled now, and saved: nothing done at the stop can change it
     this.fire('roads'); this.save();
     return 'roads';
   };

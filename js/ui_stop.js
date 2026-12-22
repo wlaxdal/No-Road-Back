@@ -414,7 +414,7 @@
   };
 
   // ================================================================ a stop, on the field
-  P.hideOverlay = function () { if (this.sac) this.sacEnd(); this.giftRoad = null; const ov = this.el.overlay; ov.classList.add('hidden'); ov.classList.remove('stop', 'ghost', 'hovering'); this.stopHov = null; ov.innerHTML = ''; this.panelKey = ''; this.stopSel = null; this.stopItems = null; this.arr = null; };
+  P.hideOverlay = function () { if (this.sac) this.sacEnd(); this.giftOpen = false; const ov = this.el.overlay; ov.classList.add('hidden'); ov.classList.remove('stop', 'ghost', 'hovering'); this.stopHov = null; ov.innerHTML = ''; this.panelKey = ''; this.stopSel = null; this.stopItems = null; this.arr = null; };
   P.onPoi = function () {
     const g = this.g;
     if (!g.panels.length && !g.roads) { g.closePanel(); return; }
@@ -604,6 +604,13 @@
     this.leaving = true;
     setTimeout(function () { self.leaving = false; cb(); }, t * 1000 + 30);
   };
+  // a summons taken from the lord's chest, or the chest passed by: it goes up, and the stop comes down in its place
+  P.giftEnd = function (wait) {
+    const self = this;
+    this.leaving = true;
+    const t = this.liftUp('.sroads .fb.chest', wait || 0);
+    setTimeout(function () { self.leaving = false; self.giftOpen = false; self.stopSel = null; if (self.g.state === 'poi') self.stopView(); }, ((wait || 0) + t) * 1000 + 30);
+  };
   // the chest comes down where the signs stood
   P.chestDrop = function () {
     const ch = this.el.overlay.querySelector('.fb.chest');
@@ -623,7 +630,7 @@
     this.giftOpening = true; A.play('chest_lock', 0);
     setTimeout(function () {
       self.giftOpening = false;
-      if (self.giftRoad == null || self.g.state !== 'poi') return;
+      if (self.g.state !== 'poi' || !self.g.giftDue()) return;
       self.giftOpen = true; A.play('chest_open', 0);
       self.stopView();
       const ch = self.el.overlay.querySelector('.fb.chest');
@@ -650,8 +657,10 @@
       return (later ? bd + gd : gd + bd) + (cost ? '<span class="neg">' + price(cost, run.gold >= cost) + '</span>' : '');
     };
     if (g.syncRoads()) g.save();
-    // a lord's road, chosen: its summons first (P.takeRoad), and nothing else of the stop while they wait
-    const gr = this.giftRoad, gRoad = gr != null && !g.fight && g.roads ? g.roads[gr] : null, gift = gRoad && gRoad.boss ? g.giftOffer() : null;
+    // a lord has fallen: once the prize is taken and the roads are known, the chest comes down where the signs will stand,
+    // and nothing else of the stop shows until a summons is taken from it (user, 2026-12-22: before, it came as a lord's
+    // road was chosen)
+    const gift = !g.fight && g.roads && g.giftDue() ? g.giftOffer() : null;
     const p = gift ? null : g.panels[0] || null, roads = g.fight || gift ? null : g.roads, m = g.fight || gift ? null : g.muster;      // no road out once a fight has been picked
     const items = this.stopItems = {};
     const ia = IA();
@@ -766,7 +775,7 @@
     // (user, 2026-12-18). A summons flies into its slot, the gold into the purse, and the column sets out. With every
     // slot full only the gold can be taken
     if (gift) {
-      okind = 'gift'; title = 'The Lord\'s Road';
+      okind = 'gift'; title = 'The Lord\'s Chest';
       const fullC = (run.calls || []).length >= g.callSlots();
       if (!gift.done && !self.giftOpen) okind = '';      // the chest is still shut: nothing laid out yet
       else if (!gift.done) {
@@ -777,13 +786,13 @@
             pop: H.callCard(d), go: 'take', dim: fullC,
             one: !document.body.classList.contains('touch'),      // with a mouse one click takes it, its card shown on the way; a touch screen still taps twice (user, 2026-12-21)
             act: function (el) {
-              if ((run.calls || []).length >= g.callSlots()) { self.askGift(gr); return; }      // no room: march past it, or go back and make some
+              if ((run.calls || []).length >= g.callSlots()) { self.askGift(); return; }      // no room: pass it by, or go back and make some
               const r = medal(el);
               if (!self.did(g.takeGift(i), 'calltoken')) return;
               self.callSig = null; self.renderCalls();
               const cs = self.el.sums.querySelectorAll('.cs.full'), slot = cs[cs.length - 1];
               self.fly(r, slot || self.el.sums, pf, slot && slot.querySelector('img'));      // into its slot, over its circle
-              self.marchLord(gr, 0.56);      // and the column sets out as it lands
+              self.giftEnd(0.4);      // and the chest goes up, and the stop comes down
             },
           });
         });
@@ -795,7 +804,7 @@
     let chest = '';
     if (gift) {
       const open = !!self.giftOpen || gift.done, oa = G.OfferArt;
-      chest = fb('chest', 'chest' + (open ? ' open' : self.giftOpening ? ' shake' : ''), '<img class="chi" alt="" src="' + (oa ? oa.icon(open ? 'chest_open' : 'chest_shut', 120) : '') + '">', { one: 1, pop: '<h4>The Lord\'s Road</h4>', go: 'open', act: function () { if (open && !gift.done && (run.calls || []).length >= g.callSlots()) self.askGift(gr); else self.openChest(); } });
+      chest = fb('chest', 'chest' + (open ? ' open' : self.giftOpening ? ' shake' : ''), '<img class="chi" alt="" src="' + (oa ? oa.icon(open ? 'chest_open' : 'chest_shut', 120) : '') + '">', { one: 1, pop: '<h4>The Lord\'s Chest</h4>', go: 'open', act: function () { if (open && !gift.done && (run.calls || []).length >= g.callSlots()) self.askGift(); else self.openChest(); } });
     }
 
     // ---- whoever waits to be hired
@@ -854,7 +863,7 @@
     else h += '<div class="pop">' + sel.pop + (sel.shut ? '' : sel.bare ? (sel.full ? '<div class="why">' + sel.full + '</div>' : '<div class="ipr">' + price(sel.cost, !sel.why) + '</div>') :
       sel.why ? '<div class="why">' + sel.why + '</div>' : '<div class="go">' + sel.go.charAt(0).toUpperCase() + sel.go.slice(1) + (sel.cost != null ? coin(sel.cost) : '') + '</div>') + '</div>';
 
-    const ov = this.el.overlay, fresh = !ov.firstChild || !ov.classList.contains('stop'), hadRoads = !fresh && !!ov.querySelector('.sroads');
+    const ov = this.el.overlay, fresh = !ov.firstChild || !ov.classList.contains('stop'), hadRoads = !fresh && !!ov.querySelector('.sroads .fb.sign'), hadChest = !fresh && !!ov.querySelector('.fb.chest');
     // A stop is drawn again after every tap, purchase and change of post. Building it all afresh each time (every picture
     // decoded again) is a missed frame or several on a phone, just as a soldier sets off: only what has changed is touched.
     const hc = ov.querySelector('.pop.hov'); if (hc) hc.remove();
@@ -864,7 +873,8 @@
     ov.classList.add('stop'); ov.classList.remove('hidden');
     this.fitStop();
     if (fresh) this.arriveFx(ov, false);              // the stop appears: everything arrives in order
-    else if (signs && !hadRoads) this.arriveFx(ov, true);      // the roads open later: their signs drop in
+    else if (chest && !hadChest) this.chestDrop();      // the prize taken: the lord's chest comes down
+    else if (signs && !hadRoads) this.arriveFx(ov, !hadChest);      // the roads open later: their signs drop in (after the chest, the whole stop)
     ov.classList.toggle('ghost', !!(this.form || this.sac));      // out of the way while the ranks are set, or a soldier picked
     this.panelKey = 'stop';
     this.handlers = {

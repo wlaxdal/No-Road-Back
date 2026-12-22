@@ -6351,8 +6351,11 @@ window.addEventListener('error', function (e) {
   // summons fights beside the squad, with the squad's relics and boons, and departs when the battle is over.
   // the rarities of the summons in each land, the first land first; from the ninth land on, the last of them (as the
   // user set them out, 2026-12-17)
-  G.CALL_TIERS = [[1], [1, 2], [2, 3], [3], [3, 4], [4, 5], [5], [5, 6], [6]];
-  P.callTiers = function () { const T = G.CALL_TIERS; return T[Math.max(0, Math.min(T.length - 1, this.run.biome || 0))]; };
+  // (Since 2026-12-22, user: the chest comes when a lord falls, and holds one rarity alone, by how many lords have
+  // fallen: the 1st and 2nd Common, the 3rd and 4th Uncommon, the 5th Rare, the 6th Epic, the 7th Legendary, from the 8th
+  // Ancient. Before, it came as a lord's road began and went by the land, two rarities side by side in most.)
+  G.CALL_TIERS = [1, 1, 2, 2, 3, 4, 5, 6];
+  P.callTiers = function () { const T = G.CALL_TIERS; return [T[Math.max(0, Math.min(T.length - 1, (this.run.bosses || 1) - 1))]]; };
   P.callSlots = function () { return 3; };      // all three from the start (user, 2026-12-20: before, one, then a second and third at 3 and 6 lords slain)
   P.callOffers = function (k, avoid) {        // avoid: the tokens just shown, not shown again while there are others
     const run = this.run, rng = run.rng, tiers = this.callTiers(), out = [];      // the land the column is in (run.biome: lords slain)
@@ -6378,13 +6381,14 @@ window.addEventListener('error', function (e) {
   P.giftOffer = function () {
     const run = this.run; let gf = run.gift;
     // (No purse of gold in it any more: three summons, one to take. User, 2026-12-20.)
-    if (!gf || gf.land !== run.biome) gf = run.gift = { land: run.biome, ids: this.callOffers(3).map(o => o.id), done: false };
+    if (!gf || gf.boss !== run.bosses) gf = run.gift = { boss: run.bosses, ids: this.callOffers(3).map(o => o.id), done: false };      // one chest for every lord slain
     else if (gf.ids.length < 3) { const more = this.callOffers(3, gf.ids).map(o => o.id); for (let i = 0; gf.ids.length < 3 && i < more.length; i++) if (gf.ids.indexOf(more[i]) < 0) gf.ids.push(more[i]); }      // one rolled when it was two summons and gold
     return gf;
   };
   // (With every slot full the chest comes all the same: a summons can be dismissed to make room, or the offer marched
   // past, leaveGift. User, 2026-12-20.)
-  P.giftDue = function (road) { const gf = this.run.gift; return !!(road && road.boss) && !(gf && gf.land === this.run.biome && gf.done); };
+  // the chest is due at the stop after a lord falls, until a summons is taken from it or it is passed by
+  P.giftDue = function () { const run = this.run, gf = run.gift; return run.bosses > 0 && !(gf && gf.boss === run.bosses && gf.done); };
   P.leaveGift = function () { const gf = this.giftOffer(); if (gf.done) return false; gf.done = true; gf.took = 'none'; return true; };
   P.takeGift = function (i) {      // i: which of the summons
     const run = this.run, gf = this.giftOffer();
@@ -6737,7 +6741,7 @@ window.addEventListener('error', function (e) {
     if (this.fight) { const f = this.fight; this.fight = null; this.startSkirmish(f); return 'fight'; }
     if (this.panels.length) { this.fire('poi'); this.save(); return 'poi'; }
     if (!this.roads) this.roads = this.genRoads();
-    if (this.roads && this.roads.some(r => r.boss)) this.giftOffer();      // the lord's chest is filled now, and saved: nothing done at the stop can change it
+    if (this.giftDue()) this.giftOffer();      // the lord's chest is filled now, and saved: nothing done at the stop can change it
     this.fire('roads'); this.save();
     return 'roads';
   };
@@ -7531,13 +7535,13 @@ window.addEventListener('error', function (e) {
           const i = this.pickRoad(g.roads);
           const road = g.roads[i];
           this.cool = 0;
-          if (g.giftDue(road)) this.gift();
+          if (g.giftDue()) this.gift();
           g.depart(i);
           return;
         } else return;
       }
     }
-    // the offer as a lord's road begins: the rarer summons while a slot is free, else the gold
+    // the chest after a lord falls: a summons while a slot is free, else it is passed by
     gift() {
       const g = this.g, gf = g.giftOffer();
       if ((g.run.calls || []).length >= g.callSlots()) { g.leaveGift(); return; }
@@ -28885,10 +28889,12 @@ drum() { /* the drum is part of the music now */ },
   // on its card at a stop, in the same words
   const REACH_T = ['Long reach', 'strikes from behind the first rank'];
   function longReach(d) { return d.range <= 60 && d.reach > 18; }
+  // attack damage as cards show it: to a tenth under 20, where a tenth is a real share of a blow, whole above (user, 2026-12-22)
+  function adm(v) { return v < 19.95 ? String(Math.round(v * 10) / 10) : String(Math.round(v)); }
   // a recruit's figures on its card at a stop, as pictures: health, attack damage, attack every, armor, range or melee
   function defStats(d, lvl) {
     const u = prospect(d, lvl), o = bare(u) || u, s = function (k, v) { return '<span class="ds">' + G.icon(k, 'ii') + v + '</span>'; };
-    return s('heart', tint(Math.round(u.maxHp), Math.round(o.maxHp))) + s('swords', tint(Math.round(u.dmg), Math.round(o.dmg)) + (d.dtype === 'magic' ? '&nbsp;magic' : '')) + s('hourglass', tint(+(d.cd / u.asMul).toFixed(2), +(d.cd / o.asMul).toFixed(2), true) + 's') + (Math.abs(u.ap - 1) > 0.004 && usesSpell(d) ? s('spark', tint(pct(u.ap), pct(o.ap))) : '') +
+    return s('heart', tint(Math.round(u.maxHp), Math.round(o.maxHp))) + s('swords', tint(adm(u.dmg), adm(o.dmg)) + (d.dtype === 'magic' ? '&nbsp;magic' : '')) + s('hourglass', tint(+(d.cd / u.asMul).toFixed(2), +(d.cd / o.asMul).toFixed(2), true) + 's') + (Math.abs(u.ap - 1) > 0.004 && usesSpell(d) ? s('spark', tint(pct(u.ap), pct(o.ap))) : '') +
       (u.armor ? s('shield', tint(Math.round(u.armor), Math.round(o.armor))) : '') + (u.range > 60 ? s('arrow', tint(Math.round(u.range), Math.round(o.range))) : s('dagger', 'melee'));
   }
 
@@ -29018,16 +29024,19 @@ drum() { /* the drum is part of the music now */ },
   function statGrid(g, u) {
     const d = u.def, sim = g.sim, o = bare(u) || u, os = o.sim || sim;
     const T = function (f, less) { return tint(f(u, sim), f(o, os), less); };
+    // a whole number that rounds the same with and without the boosts is still marked when the boosts move it by 1% or more
+    // (user, 2026-12-22: +20% attack damage less a pact's -15% showed 12 against 11.5, both "12", and looked unboosted)
+    const TR = function (f, fm) { fm = fm || function (v) { return String(Math.round(v)); }; const a = f(u, sim), b = f(o, os), s = fm(a), t = fm(b); return s === t && b > 0 && Math.abs(a / b - 1) >= 0.01 ? '<i class="' + (a > b ? 'up' : 'dn') + '">' + s + '</i>' : tint(s, t); };
     const cell = function (k, v) { return '<div><span>' + (G.ICONS[k] ? G.icon(k) : k) + '</span><b>' + v + '</b></div>'; };
     const red = function (a) { return a > 0 ? ' <span class="dim">(-' + pct(1 - 100 / (100 + a)) + ')</span>' : ''; };
     let h = '<div class="tg">';
-    h += cell('heart', (u.down ? 0 : Math.min(Math.round(u.maxHp), Math.ceil(u.hp))) + '/' + T(function (x) { return Math.round(x.maxHp); }));
-    h += cell('swords', d.dmg > 0 ? T(function (x, s) { return Math.round(x.dmg * G.outMul(x, s)); }) + (d.dtype === 'magic' ? ' magic' : '') : '-');
+    h += cell('heart', (u.down ? 0 : Math.min(Math.round(u.maxHp), Math.ceil(u.hp))) + '/' + TR(function (x) { return x.maxHp; }));
+    h += cell('swords', d.dmg > 0 ? TR(function (x, s) { return x.dmg * G.outMul(x, s); }, adm) + (d.dtype === 'magic' ? ' magic' : '') : '-');
     h += cell('hourglass', d.dmg > 0 ? T(function (x, s) { return (d.cd / Math.max(0.1, s.asEff(x))).toFixed(2); }, true) + 's' : '-');
     if (usesSpell(d)) h += cell('spark', T(function (x) { return pct(x.ap); }));
-    h += cell(u.range > 60 ? 'arrow' : 'dagger', u.range > 60 ? T(function (x) { return Math.round(x.range); }) : 'melee');
-    h += cell('shield', T(function (x) { return Math.round(x.armor + (x.aArmor || 0)); }) + red(u.armor + (u.aArmor || 0)));
-    h += cell('boot', T(function (x) { return Math.round(x.speed); }));
+    h += cell(u.range > 60 ? 'arrow' : 'dagger', u.range > 60 ? TR(function (x) { return x.range; }) : 'melee');
+    h += cell('shield', TR(function (x) { return x.armor + (x.aArmor || 0); }) + red(u.armor + (u.aArmor || 0)));
+    h += cell('boot', TR(function (x) { return x.speed; }));
     if (u.ward > 0) h += cell('Ward', T(function (x) { return Math.round(x.ward); }) + red(u.ward));
     for (const r of RARE) if (u[r[1]] > 0 && o[r[1]] > 0) h += cell(r[0], T(function (x) { return r[2](x[r[1]]); }));
     return h + '</div>';
@@ -29753,16 +29762,16 @@ drum() { /* the drum is part of the music now */ },
       march: function () { self.closeModal(true); self.takeRoad(i, true); },
     };
   };
-  // the chest on a lord's road with every summons slot full: the same red word, and the way back (to dismiss a summons
-  // and take one after all). User, 2026-12-20
-  P.askGift = function (i) {
+  // the lord's chest with every summons slot full: leave it, or go back (to dismiss a summons and take one after all).
+  // User, 2026-12-20
+  P.askGift = function () {
     const self = this, g = this.g;
     this.openModal(); A.play('ui_open', 0);
-    this.el.modal.innerHTML = '<div class="panel ask"><p class="askq">Offer not yet taken, march anyways?</p>' +
-      '<div class="pfoot"><button class="btn primary" data-a="stay">Take an offer</button><button class="btn danger" data-a="march">March anyways</button></div></div>';
+    this.el.modal.innerHTML = '<div class="panel ask"><p class="askq">Summons slots full. Leave the chest?</p>' +
+      '<div class="pfoot"><button class="btn primary" data-a="stay">Make room</button><button class="btn danger" data-a="leave">Leave it</button></div></div>';
     this.mhandlers = {
       stay: function () { self.stopSel = null; self.closeModal(); },
-      march: function () { self.closeModal(true); if (g.leaveGift()) { self.stopSel = null; self.stopView(); self.marchLord(i, 0.1); } },
+      leave: function () { self.closeModal(true); if (g.leaveGift()) { g.save(); self.stopSel = null; self.giftEnd(0.05); } },
     };
   };
   P.takeRoad = function (i, sure) {
@@ -29770,27 +29779,15 @@ drum() { /* the drum is part of the music now */ },
     if (!road || this.leaving) return;
     if (this.askDebt()) return;                    // a debt due is answered before the column moves
     if (!sure && this.offerLeft()) { this.askMarch(i); return; }
-    // a lord's road: first its summons, three to choose from (ui_stop.js stopView), then the column sets out (marchLord)
-    // (user, 2026-12-18: a chest comes down where the signs stood, and holds them until it is clicked open)
-    const gift = this.giftRoad == null && g.giftDue(road);
     A.play('ui_road', 0);
     // whichever road is taken, the signs are drawn back up first (user, 2026-12-18)
     this.signsUp(function () {
       if (g.state !== 'poi' || !g.roads || g.roads[i] !== road) return;
-      if (gift) { self.giftRoad = i; self.giftOpen = self.giftOpening = false; g.giftOffer(); g.save(); self.stopSel = null; self.stopAnnounce = true; self.stopView(); self.chestDrop(); return; }
       if (road.fresh) {
         self.leaving = true; self.el.fade.classList.add('on');
         setTimeout(function () { g.depart(i); self.el.fade.classList.remove('on'); self.leaving = false; }, 480);
       } else g.depart(i);
     });
-  };
-
-  // the column sets out on a lord's road once its summons is taken (wait: seconds, for the token to reach its slot)
-  P.marchLord = function (i, wait) {
-    const g = this.g, self = this;
-    this.leaving = true;
-    this.liftUp('.sroads .fb.chest', Math.max(0, (wait || 0) - 0.34));      // the chest is drawn up as the column sets out
-    setTimeout(function () { self.leaving = false; self.giftRoad = null; self.giftOpen = false; if (g.state === 'poi' && g.roads && g.roads[i]) { A.play('ui_road', 0); g.depart(i); } }, (wait || 0) * 1000);
   };
 
   // ------------------------------------------------------------------ modal: squad / pause / help
@@ -29880,7 +29877,7 @@ drum() { /* the drum is part of the music now */ },
     this.el.modal.innerHTML = '<div class="panel"><div class="phead"><h2>How to Play</h2></div><div class="pbody"><div class="help">' +
       sect('arrow', 'The march', ['The column marches north on its own, and <b>halts to fight</b>.', 'Foes come from ahead and both flanks, unannounced.', 'Each road ends at a guardian or a lord. Then a stop.', 'Foes grow stronger every road, whether you do or not.']) +
       sect('flask', 'Backpack', ['<b>Any item, any time</b>: click it, or drag it onto the field or the squad.', 'Drag a healing item onto a soldier or its portrait to treat that one.', 'Glowing: in effect. Dim: not now.', 'One item drops on every road, from a random enemy.']) +
-      sect('egg', 'Summons', ['As each lord\'s road begins, take one of three, free.', 'Click a token to see its card. In battle, drag it onto the field to call up its summons.', 'It fights with your relics and boons, and <b>departs when the battle ends</b>.', 'If every soldier falls, the march goes on <b>while a summons stands</b>.', 'One slot at first, a second after the third lord, a third after the sixth.']) +
+      sect('egg', 'Summons', ['Each lord slain leaves a chest: take one of three, free.', 'Click a token to see its card. In battle, drag it onto the field to call up its summons.', 'It fights with your relics and boons, and <b>departs when the battle ends</b>.', 'If every soldier falls, the march goes on <b>while a summons stands</b>.', 'One slot at first, a second after the third lord, a third after the sixth.']) +
       sect('person', 'Posts', ['Out of battle, drag a soldier to a post. Drop on a soldier to swap.', 'In battle the ranks are locked.']) +
       sect('heart', 'Wounds', ['Health returns after a battle. ' + ii('drop') + '<b>Scars</b> cut max health until mended.', 'Struck down: rises after the battle, badly scarred.', 'Struck down at 60% scars (red edge): <b>dies</b>.', 'Mend at Holy Shrines and after each lord, or with items.']) +
       sect('coin', 'Stops', ['Wares and recruits hang at the sides; roads are the signs.', 'Click once to look, again to buy, hire or go.', 'Dots on a sign: danger. More danger, more gold.', 'Sell a soldier or a summons from its card.']) +
@@ -30421,7 +30418,7 @@ drum() { /* the drum is part of the music now */ },
   };
 
   // ================================================================ a stop, on the field
-  P.hideOverlay = function () { if (this.sac) this.sacEnd(); this.giftRoad = null; const ov = this.el.overlay; ov.classList.add('hidden'); ov.classList.remove('stop', 'ghost', 'hovering'); this.stopHov = null; ov.innerHTML = ''; this.panelKey = ''; this.stopSel = null; this.stopItems = null; this.arr = null; };
+  P.hideOverlay = function () { if (this.sac) this.sacEnd(); this.giftOpen = false; const ov = this.el.overlay; ov.classList.add('hidden'); ov.classList.remove('stop', 'ghost', 'hovering'); this.stopHov = null; ov.innerHTML = ''; this.panelKey = ''; this.stopSel = null; this.stopItems = null; this.arr = null; };
   P.onPoi = function () {
     const g = this.g;
     if (!g.panels.length && !g.roads) { g.closePanel(); return; }
@@ -30611,6 +30608,13 @@ drum() { /* the drum is part of the music now */ },
     this.leaving = true;
     setTimeout(function () { self.leaving = false; cb(); }, t * 1000 + 30);
   };
+  // a summons taken from the lord's chest, or the chest passed by: it goes up, and the stop comes down in its place
+  P.giftEnd = function (wait) {
+    const self = this;
+    this.leaving = true;
+    const t = this.liftUp('.sroads .fb.chest', wait || 0);
+    setTimeout(function () { self.leaving = false; self.giftOpen = false; self.stopSel = null; if (self.g.state === 'poi') self.stopView(); }, ((wait || 0) + t) * 1000 + 30);
+  };
   // the chest comes down where the signs stood
   P.chestDrop = function () {
     const ch = this.el.overlay.querySelector('.fb.chest');
@@ -30630,7 +30634,7 @@ drum() { /* the drum is part of the music now */ },
     this.giftOpening = true; A.play('chest_lock', 0);
     setTimeout(function () {
       self.giftOpening = false;
-      if (self.giftRoad == null || self.g.state !== 'poi') return;
+      if (self.g.state !== 'poi' || !self.g.giftDue()) return;
       self.giftOpen = true; A.play('chest_open', 0);
       self.stopView();
       const ch = self.el.overlay.querySelector('.fb.chest');
@@ -30657,8 +30661,10 @@ drum() { /* the drum is part of the music now */ },
       return (later ? bd + gd : gd + bd) + (cost ? '<span class="neg">' + price(cost, run.gold >= cost) + '</span>' : '');
     };
     if (g.syncRoads()) g.save();
-    // a lord's road, chosen: its summons first (P.takeRoad), and nothing else of the stop while they wait
-    const gr = this.giftRoad, gRoad = gr != null && !g.fight && g.roads ? g.roads[gr] : null, gift = gRoad && gRoad.boss ? g.giftOffer() : null;
+    // a lord has fallen: once the prize is taken and the roads are known, the chest comes down where the signs will stand,
+    // and nothing else of the stop shows until a summons is taken from it (user, 2026-12-22: before, it came as a lord's
+    // road was chosen)
+    const gift = !g.fight && g.roads && g.giftDue() ? g.giftOffer() : null;
     const p = gift ? null : g.panels[0] || null, roads = g.fight || gift ? null : g.roads, m = g.fight || gift ? null : g.muster;      // no road out once a fight has been picked
     const items = this.stopItems = {};
     const ia = IA();
@@ -30773,7 +30779,7 @@ drum() { /* the drum is part of the music now */ },
     // (user, 2026-12-18). A summons flies into its slot, the gold into the purse, and the column sets out. With every
     // slot full only the gold can be taken
     if (gift) {
-      okind = 'gift'; title = 'The Lord\'s Road';
+      okind = 'gift'; title = 'The Lord\'s Chest';
       const fullC = (run.calls || []).length >= g.callSlots();
       if (!gift.done && !self.giftOpen) okind = '';      // the chest is still shut: nothing laid out yet
       else if (!gift.done) {
@@ -30784,13 +30790,13 @@ drum() { /* the drum is part of the music now */ },
             pop: H.callCard(d), go: 'take', dim: fullC,
             one: !document.body.classList.contains('touch'),      // with a mouse one click takes it, its card shown on the way; a touch screen still taps twice (user, 2026-12-21)
             act: function (el) {
-              if ((run.calls || []).length >= g.callSlots()) { self.askGift(gr); return; }      // no room: march past it, or go back and make some
+              if ((run.calls || []).length >= g.callSlots()) { self.askGift(); return; }      // no room: pass it by, or go back and make some
               const r = medal(el);
               if (!self.did(g.takeGift(i), 'calltoken')) return;
               self.callSig = null; self.renderCalls();
               const cs = self.el.sums.querySelectorAll('.cs.full'), slot = cs[cs.length - 1];
               self.fly(r, slot || self.el.sums, pf, slot && slot.querySelector('img'));      // into its slot, over its circle
-              self.marchLord(gr, 0.56);      // and the column sets out as it lands
+              self.giftEnd(0.4);      // and the chest goes up, and the stop comes down
             },
           });
         });
@@ -30802,7 +30808,7 @@ drum() { /* the drum is part of the music now */ },
     let chest = '';
     if (gift) {
       const open = !!self.giftOpen || gift.done, oa = G.OfferArt;
-      chest = fb('chest', 'chest' + (open ? ' open' : self.giftOpening ? ' shake' : ''), '<img class="chi" alt="" src="' + (oa ? oa.icon(open ? 'chest_open' : 'chest_shut', 120) : '') + '">', { one: 1, pop: '<h4>The Lord\'s Road</h4>', go: 'open', act: function () { if (open && !gift.done && (run.calls || []).length >= g.callSlots()) self.askGift(gr); else self.openChest(); } });
+      chest = fb('chest', 'chest' + (open ? ' open' : self.giftOpening ? ' shake' : ''), '<img class="chi" alt="" src="' + (oa ? oa.icon(open ? 'chest_open' : 'chest_shut', 120) : '') + '">', { one: 1, pop: '<h4>The Lord\'s Chest</h4>', go: 'open', act: function () { if (open && !gift.done && (run.calls || []).length >= g.callSlots()) self.askGift(); else self.openChest(); } });
     }
 
     // ---- whoever waits to be hired
@@ -30861,7 +30867,7 @@ drum() { /* the drum is part of the music now */ },
     else h += '<div class="pop">' + sel.pop + (sel.shut ? '' : sel.bare ? (sel.full ? '<div class="why">' + sel.full + '</div>' : '<div class="ipr">' + price(sel.cost, !sel.why) + '</div>') :
       sel.why ? '<div class="why">' + sel.why + '</div>' : '<div class="go">' + sel.go.charAt(0).toUpperCase() + sel.go.slice(1) + (sel.cost != null ? coin(sel.cost) : '') + '</div>') + '</div>';
 
-    const ov = this.el.overlay, fresh = !ov.firstChild || !ov.classList.contains('stop'), hadRoads = !fresh && !!ov.querySelector('.sroads');
+    const ov = this.el.overlay, fresh = !ov.firstChild || !ov.classList.contains('stop'), hadRoads = !fresh && !!ov.querySelector('.sroads .fb.sign'), hadChest = !fresh && !!ov.querySelector('.fb.chest');
     // A stop is drawn again after every tap, purchase and change of post. Building it all afresh each time (every picture
     // decoded again) is a missed frame or several on a phone, just as a soldier sets off: only what has changed is touched.
     const hc = ov.querySelector('.pop.hov'); if (hc) hc.remove();
@@ -30871,7 +30877,8 @@ drum() { /* the drum is part of the music now */ },
     ov.classList.add('stop'); ov.classList.remove('hidden');
     this.fitStop();
     if (fresh) this.arriveFx(ov, false);              // the stop appears: everything arrives in order
-    else if (signs && !hadRoads) this.arriveFx(ov, true);      // the roads open later: their signs drop in
+    else if (chest && !hadChest) this.chestDrop();      // the prize taken: the lord's chest comes down
+    else if (signs && !hadRoads) this.arriveFx(ov, !hadChest);      // the roads open later: their signs drop in (after the chest, the whole stop)
     ov.classList.toggle('ghost', !!(this.form || this.sac));      // out of the way while the ranks are set, or a soldier picked
     this.panelKey = 'stop';
     this.handlers = {
@@ -31587,7 +31594,7 @@ drum() { /* the drum is part of the music now */ },
       ['Gold and gear', [
         ['Gold', 'From fallen foes, champions and lords. The Moneylender deals in it too.'],
         ['Items', 'One drops on every road. Use them any time; drop one on a soldier for one alone. A full backpack sells what comes.'],
-        ['Summons', 'Before each lord\'s road a chest offers three; take one. Drag it onto the field in battle. It fights that battle only, and holds off defeat while it stands.'],
+        ['Summons', 'Each lord slain leaves a chest of three; take one. Lords 1-2: Common. 3-4: Uncommon. 5: Rare. 6: Epic. 7: Legendary. 8 on: Ancient. Drag it onto the field in battle. It fights that battle only, and holds off defeat while it stands.'],
       ]],
       ['Saving', [
         ['When', 'At every stop, and as the column sets out.'],
