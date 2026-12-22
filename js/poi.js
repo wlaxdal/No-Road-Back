@@ -861,7 +861,16 @@
     const m = Math.max(1, Math.ceil((86400 - eastern(Date.now()).secs) / 60)), h = Math.floor(m / 60);
     return h ? h + 'h ' + (m % 60) + 'm' : m + 'm';
   };
-  G.dailySeed = function (date) { let h = 2166136261; const s = 'nrb-daily-et-' + date; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 1) || 1; };
+  // A Daily Road begun afresh during its day, its midnight turn kept (user, 2026-12-22: "reset the daily run now"): the date, and
+  // how many times. Each gives that day a new road, and every device its first attempt again (a march begun on the road before
+  // can still be finished, but not posted)
+  G.DAILY_RESETS = { '2026-12-22': 1 };
+  G.dailyGen = function (date) { return G.DAILY_RESETS[date] || 0; };
+  G.dailySeed = function (date) { const n = G.dailyGen(date); let h = 2166136261; const s = 'nrb-daily-et-' + date + (n ? '#' + n : ''); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 1) || 1; };
+  // this device's march of today's Daily Road, or null (one kept from before a reset is not today's); and whether a march is
+  // one of the Daily Road as it now stands, its result to be posted
+  G.dailyMine = function () { const o = G.loadDaily(), d = G.dailyDate(); return o && o.date === d && (o.gen || 0) === G.dailyGen(d) ? o : null; };
+  G.dailyLive = function (sum) { return !!(sum && sum.daily && sum.seed === G.dailySeed(sum.daily)); };
   G.loadDaily = function () { const st = store(); try { const o = st && JSON.parse(st.getItem('noroadback_daily_et') || 'null'); return o && o.date ? o : null; } catch (e) { return null; } };
   G.saveDaily = function (o) { const st = store(); if (st) try { st.setItem('noroadback_daily_et', JSON.stringify(o)); st.removeItem('noroadback_daily'); } catch (e) { /* ignore */ } };
   G.saveBest = function (sum) {

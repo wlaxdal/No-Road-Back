@@ -170,7 +170,7 @@
     this.el.left.classList.add('hidden'); this.el.right.classList.add('hidden');
     const save = G.loadSave(), best = G.loadBest();
     // the march (Continue / New march), the Daily Road, then the Leaderboard and the Compendium side by side (user, 2026-12-21)
-    const today = G.dailyDate(), dl = G.loadDaily(), dDone = dl && dl.date === today;
+    const today = G.dailyDate(), dl = G.dailyMine(), dDone = !!dl;
     this.daily = null;
     let h = '<div class="title"><h1>NO ROAD BACK</h1><div class="orn"></div></div><div class="mbtns">';
     if (save) h += '<button class="btn primary" data-a="cont">' + (save.run.daily ? 'Continue Daily' : 'Continue') + '<small>' + (save.onRoad != null ? 'Left on the road' : 'Road ' + (save.run.legsDone + 1) + ' &middot; ' + G.icon('person', 'ii') + save.roster.length) + '</small></button>';
@@ -197,8 +197,7 @@
       new: function () { self.showWarbands(); },
       // today's road, once: after that, the button shows how it went and opens the day's board
       daily: function () {
-        const d = G.loadDaily();
-        if (d && d.date === G.dailyDate()) { A.play('ui_open', 0); self.openBoards('daily'); return; }
+        if (G.dailyMine()) { A.play('ui_open', 0); self.openBoards('daily'); return; }
         if (G.loadSave()) { self.toast('A march is under way. Finish it first.', 'bad'); return; }
         self.daily = G.dailyDate(); self.seed = G.dailySeed(self.daily); self.showWarbands();
       },
@@ -244,14 +243,14 @@
     if (DEV) try { localStorage.removeItem(BACK_KEY); } catch (e) { /* no storage */ }      // a new march: nothing to go back to
     this.g.newRun(this.seed || undefined, wb);
     this.seed = 0;
-    if (this.daily) { this.g.run.daily = this.daily; G.saveDaily({ date: this.daily, leagues: null }); this.daily = null; }      // the first attempt is the one that counts
+    if (this.daily) { this.g.run.daily = this.daily; G.saveDaily({ date: this.daily, gen: G.dailyGen(this.daily), leagues: null }); this.daily = null; }      // the first attempt is the one that counts
     A.play('begin', 0);
   };
   P.showOver = function (sum) {
     const self = this;
     G.clearSave();
     const prev = G.loadBest(), isBest = G.saveBest(sum);
-    if (sum.daily) { const d = G.loadDaily(); if (d && d.date === sum.daily) G.saveDaily({ date: sum.daily, leagues: sum.leagues }); }
+    if (G.dailyLive(sum)) { const d = G.loadDaily(); if (d && d.date === sum.daily && (d.gen || 0) === G.dailyGen(sum.daily)) G.saveDaily({ date: sum.daily, gen: d.gen || 0, leagues: sum.leagues }); }
     A.play('over', 0);
     this.closeModal(true); this.exitForm(true);
     setTimeout(function () {

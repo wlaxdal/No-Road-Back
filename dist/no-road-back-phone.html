@@ -7270,7 +7270,16 @@ window.addEventListener('error', function (e) {
     const m = Math.max(1, Math.ceil((86400 - eastern(Date.now()).secs) / 60)), h = Math.floor(m / 60);
     return h ? h + 'h ' + (m % 60) + 'm' : m + 'm';
   };
-  G.dailySeed = function (date) { let h = 2166136261; const s = 'nrb-daily-et-' + date; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 1) || 1; };
+  // A Daily Road begun afresh during its day, its midnight turn kept (user, 2026-12-22: "reset the daily run now"): the date, and
+  // how many times. Each gives that day a new road, and every device its first attempt again (a march begun on the road before
+  // can still be finished, but not posted)
+  G.DAILY_RESETS = { '2026-12-22': 1 };
+  G.dailyGen = function (date) { return G.DAILY_RESETS[date] || 0; };
+  G.dailySeed = function (date) { const n = G.dailyGen(date); let h = 2166136261; const s = 'nrb-daily-et-' + date + (n ? '#' + n : ''); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 1) || 1; };
+  // this device's march of today's Daily Road, or null (one kept from before a reset is not today's); and whether a march is
+  // one of the Daily Road as it now stands, its result to be posted
+  G.dailyMine = function () { const o = G.loadDaily(), d = G.dailyDate(); return o && o.date === d && (o.gen || 0) === G.dailyGen(d) ? o : null; };
+  G.dailyLive = function (sum) { return !!(sum && sum.daily && sum.seed === G.dailySeed(sum.daily)); };
   G.loadDaily = function () { const st = store(); try { const o = st && JSON.parse(st.getItem('noroadback_daily_et') || 'null'); return o && o.date ? o : null; } catch (e) { return null; } };
   G.saveDaily = function (o) { const st = store(); if (st) try { st.setItem('noroadback_daily_et', JSON.stringify(o)); st.removeItem('noroadback_daily'); } catch (e) { /* ignore */ } };
   G.saveBest = function (sum) {
@@ -40652,7 +40661,7 @@ drum() { /* the drum is part of the music now */ },
     this.el.left.classList.add('hidden'); this.el.right.classList.add('hidden');
     const save = G.loadSave(), best = G.loadBest();
     // the march (Continue / New march), the Daily Road, then the Leaderboard and the Compendium side by side (user, 2026-12-21)
-    const today = G.dailyDate(), dl = G.loadDaily(), dDone = dl && dl.date === today;
+    const today = G.dailyDate(), dl = G.dailyMine(), dDone = !!dl;
     this.daily = null;
     let h = '<div class="title"><h1>NO ROAD BACK</h1><div class="orn"></div></div><div class="mbtns">';
     if (save) h += '<button class="btn primary" data-a="cont">' + (save.run.daily ? 'Continue Daily' : 'Continue') + '<small>' + (save.onRoad != null ? 'Left on the road' : 'Road ' + (save.run.legsDone + 1) + ' &middot; ' + G.icon('person', 'ii') + save.roster.length) + '</small></button>';
@@ -40679,8 +40688,7 @@ drum() { /* the drum is part of the music now */ },
       new: function () { self.showWarbands(); },
       // today's road, once: after that, the button shows how it went and opens the day's board
       daily: function () {
-        const d = G.loadDaily();
-        if (d && d.date === G.dailyDate()) { A.play('ui_open', 0); self.openBoards('daily'); return; }
+        if (G.dailyMine()) { A.play('ui_open', 0); self.openBoards('daily'); return; }
         if (G.loadSave()) { self.toast('A march is under way. Finish it first.', 'bad'); return; }
         self.daily = G.dailyDate(); self.seed = G.dailySeed(self.daily); self.showWarbands();
       },
@@ -40726,14 +40734,14 @@ drum() { /* the drum is part of the music now */ },
     if (DEV) try { localStorage.removeItem(BACK_KEY); } catch (e) { /* no storage */ }      // a new march: nothing to go back to
     this.g.newRun(this.seed || undefined, wb);
     this.seed = 0;
-    if (this.daily) { this.g.run.daily = this.daily; G.saveDaily({ date: this.daily, leagues: null }); this.daily = null; }      // the first attempt is the one that counts
+    if (this.daily) { this.g.run.daily = this.daily; G.saveDaily({ date: this.daily, gen: G.dailyGen(this.daily), leagues: null }); this.daily = null; }      // the first attempt is the one that counts
     A.play('begin', 0);
   };
   P.showOver = function (sum) {
     const self = this;
     G.clearSave();
     const prev = G.loadBest(), isBest = G.saveBest(sum);
-    if (sum.daily) { const d = G.loadDaily(); if (d && d.date === sum.daily) G.saveDaily({ date: sum.daily, leagues: sum.leagues }); }
+    if (G.dailyLive(sum)) { const d = G.loadDaily(); if (d && d.date === sum.daily && (d.gen || 0) === G.dailyGen(sum.daily)) G.saveDaily({ date: sum.daily, gen: d.gen || 0, leagues: sum.leagues }); }
     A.play('over', 0);
     this.closeModal(true); this.exitForm(true);
     setTimeout(function () {
@@ -42607,6 +42615,7 @@ drum() { /* the drum is part of the music now */ },
   P.postBox = function (sum) {
     if (API === null) return '';
     if (sum.unranked) return '<div class="npost dim">A test march: not posted.</div>';
+    if (sum.daily && !G.dailyLive(sum)) return '<div class="npost dim">That Daily Road was reset: not posted.</div>';      // (begun on the road before a reset)
     return '<div class="npost"><input class="nname" maxlength="16" placeholder="Your name" value="' + esc(getName()) + '" spellcheck="false" autocomplete="off">' +
       '<button class="btn primary" data-a="post">Post' + (sum.daily ? ' to the Daily Road' : '') + '</button><div class="nts"></div><div class="nmsg"></div></div>';
   };
@@ -42678,11 +42687,11 @@ drum() { /* the drum is part of the music now */ },
   // quiet: open without a sound or a fetch, when a march is opened over it at once. date: which day's Daily Road; with a tab
   // named and no date, today's; with neither, the day shown last (back from a march opened on it)
   P.openBoards = function (tab, quiet, date) {
-    const self = this, best = G.loadBest(), dl = G.loadDaily(), today = G.dailyDate();
+    const self = this, best = G.loadBest(), dl = G.dailyMine(), today = G.dailyDate();
     if (date) this.boardDate = date; else if (tab || !this.boardDate) this.boardDate = today;
     tab = tab || this.boardTab || 'all'; this.boardTab = tab;
     const day = this.boardDate > today ? today : this.boardDate, isToday = day === today;
-    const mine = tab === 'all' ? (best ? best.leagues + ' leagues' : 'No marches yet.') : dl && dl.date === today ? (dl.leagues != null ? dl.leagues + ' leagues' : 'Under way') : 'Not marched yet.';
+    const mine = tab === 'all' ? (best ? best.leagues + ' leagues' : 'No marches yet.') : dl ? (dl.leagues != null ? dl.leagues + ' leagues' : 'Under way') : 'Not marched yet.';
     const sub = tab === 'all' ? 'All time' : tab === 'days' ? 'Past Daily Roads' : 'The Daily Road &middot; ' + (isToday ? 'today' : day);
     let top = '';
     if (tab === 'daily') top = '<div class="bday"><button class="btn small" data-a="day" data-n="-1" title="The day before">&lsaquo;</button><b>' + (isToday ? 'Today' : day) + '</b>' +

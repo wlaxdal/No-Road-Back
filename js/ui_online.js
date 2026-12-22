@@ -64,6 +64,7 @@
   P.postBox = function (sum) {
     if (API === null) return '';
     if (sum.unranked) return '<div class="npost dim">A test march: not posted.</div>';
+    if (sum.daily && !G.dailyLive(sum)) return '<div class="npost dim">That Daily Road was reset: not posted.</div>';      // (begun on the road before a reset)
     return '<div class="npost"><input class="nname" maxlength="16" placeholder="Your name" value="' + esc(getName()) + '" spellcheck="false" autocomplete="off">' +
       '<button class="btn primary" data-a="post">Post' + (sum.daily ? ' to the Daily Road' : '') + '</button><div class="nts"></div><div class="nmsg"></div></div>';
   };
@@ -135,11 +136,11 @@
   // quiet: open without a sound or a fetch, when a march is opened over it at once. date: which day's Daily Road; with a tab
   // named and no date, today's; with neither, the day shown last (back from a march opened on it)
   P.openBoards = function (tab, quiet, date) {
-    const self = this, best = G.loadBest(), dl = G.loadDaily(), today = G.dailyDate();
+    const self = this, best = G.loadBest(), dl = G.dailyMine(), today = G.dailyDate();
     if (date) this.boardDate = date; else if (tab || !this.boardDate) this.boardDate = today;
     tab = tab || this.boardTab || 'all'; this.boardTab = tab;
     const day = this.boardDate > today ? today : this.boardDate, isToday = day === today;
-    const mine = tab === 'all' ? (best ? best.leagues + ' leagues' : 'No marches yet.') : dl && dl.date === today ? (dl.leagues != null ? dl.leagues + ' leagues' : 'Under way') : 'Not marched yet.';
+    const mine = tab === 'all' ? (best ? best.leagues + ' leagues' : 'No marches yet.') : dl ? (dl.leagues != null ? dl.leagues + ' leagues' : 'Under way') : 'Not marched yet.';
     const sub = tab === 'all' ? 'All time' : tab === 'days' ? 'Past Daily Roads' : 'The Daily Road &middot; ' + (isToday ? 'today' : day);
     let top = '';
     if (tab === 'daily') top = '<div class="bday"><button class="btn small" data-a="day" data-n="-1" title="The day before">&lsaquo;</button><b>' + (isToday ? 'Today' : day) + '</b>' +
