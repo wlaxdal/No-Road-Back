@@ -88,6 +88,14 @@
   };
 
   // ------------------------------------------------------------------ the boards
+  // a row's portrait: the march's standout soldier, or (posted before that was kept) the rarest of its squad
+  function rowFace(x, px) {
+    let id = x.best && G.UNITS[x.best] ? x.best : null;
+    if (!id) { let sq = []; try { sq = JSON.parse(x.squad || '[]') || []; } catch (e) { /* none */ }
+      for (const u of sq) { const d = u && G.UNITS[u.t]; if (d && (!id || (d.tier || 0) > (G.UNITS[id].tier || 0))) id = u.t; } }
+    return id ? '<img class="bface" alt="" src="' + H.face(id, px) + '">' : '<i class="bface"></i>';
+  }
+  const MORE = '<em class="bmore">&rsaquo;</em>';      // a row opens its march
   // the title's two boards: the top ten of each, a row opening that march
   P.fillTitleBoards = function () {
     const self = this, menu = this.el.menu;
@@ -99,8 +107,9 @@
         if (!el.isConnected) return;
         const rows = r.rows.slice(0, 10);
         el.innerHTML = rows.length ? rows.map(function (x, i) {
-          return '<div class="tr1" data-a="trun" data-t="' + board + '" data-id="' + x.id + '"><i>' + (i + 1) + '</i><span>' + esc(x.name) + '</span><b>' + x.leagues + '</b></div>';
+          return '<div class="tr1" data-a="trun" data-t="' + board + '" data-id="' + x.id + '" title="See this march"><i>' + (i + 1) + '</i>' + rowFace(x, 48) + '<span>' + esc(x.name) + '</span><b>' + x.leagues + '</b>' + MORE + '</div>';
         }).join('') : '<p class="tq">' + (board === 'daily' ? 'No one has marched it yet.' : 'No marches posted yet.') + '</p>';
+        self.fitTitleBoards();      // (fitted again once filled: at the first fit the title may not have been laid out yet)
       }, function () { if (el.isConnected) el.innerHTML = '<p class="tq">Offline</p>'; });
     };
     fill('tl', 'all'); fill('tr', 'daily');
@@ -166,7 +175,7 @@
       const l = list(); if (!l || !still()) return;
       if (!r.rows.length) { l.innerHTML = '<p class="dim bsoon">' + (tab === 'daily' && !isToday ? 'No one posted that day.' : 'No marches posted yet.') + '</p>'; return; }
       l.innerHTML = '<table class="btab"><tbody>' + r.rows.map(function (x, i) {
-        return '<tr data-a="run" data-id="' + x.id + '"><td class="br">' + (i + 1) + '</td><td class="bn">' + esc(x.name) + '</td><td class="bl"><b>' + x.leagues + '</b> leagues</td><td class="bd">' + x.roads + ' roads &middot; ' + x.lords + ' lords</td></tr>';
+        return '<tr data-a="run" data-id="' + x.id + '" title="See this march"><td class="br">' + (i + 1) + '</td><td class="bn">' + rowFace(x, 56) + esc(x.name) + '</td><td class="bl"><b>' + x.leagues + '</b> leagues</td><td class="bd">' + x.roads + ' roads &middot; ' + x.lords + ' lords</td><td class="bm">' + MORE + '</td></tr>';
       }).join('') + '</tbody></table>';
     }, fail);
   };

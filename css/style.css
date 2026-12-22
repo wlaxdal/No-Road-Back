@@ -1076,3 +1076,11 @@ body:not(.ready) #stage { visibility: hidden; }
 #tip .mfoot { margin-top: 5px; font-size: 10.5px; color: var(--dim); font-style: italic; }
 #tip:has(.mini) { max-width: none; }      /* the mini meter sets its own width: the tooltip grows round it, not the numbers past its edge */
 .halt .hwarn { font-size: 12px; text-align: center; margin: 2px 0 0; color: #e08a6a; }      /* the Halt menu on the road: only stops are saved */
+/* board rows: the march's standout soldier by the name, and a mark that the row opens the march (user, 2026-12-22) */
+.tboard .tr1 { align-items: center; }
+.tboard .tr1 .bface { width: 26px; height: 26px; flex: none; border-radius: 5px; box-shadow: 0 0 0 1px rgba(201, 160, 88, .35); }
+.btab .bn .bface { width: 30px; height: 30px; border-radius: 5px; margin-right: 9px; vertical-align: middle; box-shadow: 0 0 0 1px rgba(201, 160, 88, .35); }
+i.bface { display: inline-block; background: rgba(0, 0, 0, .3); }
+.bmore { font-style: normal; font-size: 20px; line-height: 1; color: rgba(201, 160, 88, .45); margin-left: 2px; }
+.tr1:hover .bmore, .btab tr:hover .bmore { color: var(--brass2); }
+.btab .bm { width: 14px; padding-left: 0; text-align: right; }

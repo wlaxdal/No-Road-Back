@@ -85,16 +85,18 @@ async function postScore(req, env) {
   return json({ ok: true, id: r.id, rank: rank ? rank.n : null });
 }
 
+// what a board row needs for its portrait: the march's standout soldier, or its squad (for marches posted before it was kept)
+const FACE = "json_extract(fx, '$.best') AS best, json_extract(fx, '$.squad') AS squad";
 async function top(url, env) {
   const board = url.searchParams.get('board') === 'daily' ? 'daily' : 'all';
   let rows;
   if (board === 'daily') {
     const d = url.searchParams.get('date') || today();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return json({ error: 'date' }, 400);
-    rows = await env.DB.prepare('SELECT id, name, leagues, roads, lords, secs FROM scores WHERE daily = ? ORDER BY leagues DESC, at ASC LIMIT ?').bind(d, TOP).all();
+    rows = await env.DB.prepare('SELECT id, name, leagues, roads, lords, secs, ' + FACE + ' FROM scores WHERE daily = ? ORDER BY leagues DESC, at ASC LIMIT ?').bind(d, TOP).all();
   } else {
     // each device's best march once (SQLite takes the other columns from the row that holds the MAX)
-    rows = await env.DB.prepare('SELECT id, name, MAX(leagues) AS leagues, roads, lords, secs FROM scores GROUP BY device ORDER BY leagues DESC, at ASC LIMIT ?').bind(TOP).all();
+    rows = await env.DB.prepare('SELECT id, name, MAX(leagues) AS leagues, roads, lords, secs, ' + FACE + ' FROM scores GROUP BY device ORDER BY leagues DESC, at ASC LIMIT ?').bind(TOP).all();
   }
   return json({ board, rows: rows.results || [], today: today() });
 }

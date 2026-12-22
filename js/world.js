@@ -773,6 +773,12 @@
       o.mods = run.mods || {}; o.invests = (run.invests || []).map(v => ({ amt: v.amt, due: v.due, big: !!v.big }));
       o.calls = (run.calls || []).slice(); o.cons = Object.assign({}, run.cons || {}); o.cap = run.cap;
       o.squad = (run.roster || []).map(u => ({ t: u.def.id, s: Math.round((u.scar || 0) * 100) / 100, a: u.affl || null }));
+      // the march's standout: the soldier who dealt and healed the most over the whole march, fallen or not (its portrait
+      // stands by the name on the boards; user, 2026-12-22)
+      let top = 0; o.best = null;
+      const rate = (t, mt) => { const m = mt && mt.r; if (!m) return; const v = m.atk + m.abil + m.dot + m.sum + m.oth + m.heal; if (v > top) { top = v; o.best = t; } };
+      for (const u of run.roster || []) rate(u.def.id, u.mt);
+      for (const f of (run.fallen || []).concat(run.left || [])) rate(f.type, f.mt);
       return o;
     }
     gameOver() {

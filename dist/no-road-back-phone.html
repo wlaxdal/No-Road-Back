@@ -1090,6 +1090,14 @@ body:not(.ready) #stage { visibility: hidden; }
 #tip .mfoot { margin-top: 5px; font-size: 10.5px; color: var(--dim); font-style: italic; }
 #tip:has(.mini) { max-width: none; }      /* the mini meter sets its own width: the tooltip grows round it, not the numbers past its edge */
 .halt .hwarn { font-size: 12px; text-align: center; margin: 2px 0 0; color: #e08a6a; }      /* the Halt menu on the road: only stops are saved */
+/* board rows: the march's standout soldier by the name, and a mark that the row opens the march (user, 2026-12-22) */
+.tboard .tr1 { align-items: center; }
+.tboard .tr1 .bface { width: 26px; height: 26px; flex: none; border-radius: 5px; box-shadow: 0 0 0 1px rgba(201, 160, 88, .35); }
+.btab .bn .bface { width: 30px; height: 30px; border-radius: 5px; margin-right: 9px; vertical-align: middle; box-shadow: 0 0 0 1px rgba(201, 160, 88, .35); }
+i.bface { display: inline-block; background: rgba(0, 0, 0, .3); }
+.bmore { font-style: normal; font-size: 20px; line-height: 1; color: rgba(201, 160, 88, .45); margin-left: 2px; }
+.tr1:hover .bmore, .btab tr:hover .bmore { color: var(--brass2); }
+.btab .bm { width: 14px; padding-left: 0; text-align: right; }
 </style>
 </head>
 <body>
@@ -6056,6 +6064,12 @@ window.addEventListener('error', function (e) {
       o.mods = run.mods || {}; o.invests = (run.invests || []).map(v => ({ amt: v.amt, due: v.due, big: !!v.big }));
       o.calls = (run.calls || []).slice(); o.cons = Object.assign({}, run.cons || {}); o.cap = run.cap;
       o.squad = (run.roster || []).map(u => ({ t: u.def.id, s: Math.round((u.scar || 0) * 100) / 100, a: u.affl || null }));
+      // the march's standout: the soldier who dealt and healed the most over the whole march, fallen or not (its portrait
+      // stands by the name on the boards; user, 2026-12-22)
+      let top = 0; o.best = null;
+      const rate = (t, mt) => { const m = mt && mt.r; if (!m) return; const v = m.atk + m.abil + m.dot + m.sum + m.oth + m.heal; if (v > top) { top = v; o.best = t; } };
+      for (const u of run.roster || []) rate(u.def.id, u.mt);
+      for (const f of (run.fallen || []).concat(run.left || [])) rate(f.type, f.mt);
       return o;
     }
     gameOver() {
@@ -31874,6 +31888,14 @@ drum() { /* the drum is part of the music now */ },
   };
 
   // ------------------------------------------------------------------ the boards
+  // a row's portrait: the march's standout soldier, or (posted before that was kept) the rarest of its squad
+  function rowFace(x, px) {
+    let id = x.best && G.UNITS[x.best] ? x.best : null;
+    if (!id) { let sq = []; try { sq = JSON.parse(x.squad || '[]') || []; } catch (e) { /* none */ }
+      for (const u of sq) { const d = u && G.UNITS[u.t]; if (d && (!id || (d.tier || 0) > (G.UNITS[id].tier || 0))) id = u.t; } }
+    return id ? '<img class="bface" alt="" src="' + H.face(id, px) + '">' : '<i class="bface"></i>';
+  }
+  const MORE = '<em class="bmore">&rsaquo;</em>';      // a row opens its march
   // the title's two boards: the top ten of each, a row opening that march
   P.fillTitleBoards = function () {
     const self = this, menu = this.el.menu;
@@ -31885,8 +31907,9 @@ drum() { /* the drum is part of the music now */ },
         if (!el.isConnected) return;
         const rows = r.rows.slice(0, 10);
         el.innerHTML = rows.length ? rows.map(function (x, i) {
-          return '<div class="tr1" data-a="trun" data-t="' + board + '" data-id="' + x.id + '"><i>' + (i + 1) + '</i><span>' + esc(x.name) + '</span><b>' + x.leagues + '</b></div>';
+          return '<div class="tr1" data-a="trun" data-t="' + board + '" data-id="' + x.id + '" title="See this march"><i>' + (i + 1) + '</i>' + rowFace(x, 48) + '<span>' + esc(x.name) + '</span><b>' + x.leagues + '</b>' + MORE + '</div>';
         }).join('') : '<p class="tq">' + (board === 'daily' ? 'No one has marched it yet.' : 'No marches posted yet.') + '</p>';
+        self.fitTitleBoards();      // (fitted again once filled: at the first fit the title may not have been laid out yet)
       }, function () { if (el.isConnected) el.innerHTML = '<p class="tq">Offline</p>'; });
     };
     fill('tl', 'all'); fill('tr', 'daily');
@@ -31952,7 +31975,7 @@ drum() { /* the drum is part of the music now */ },
       const l = list(); if (!l || !still()) return;
       if (!r.rows.length) { l.innerHTML = '<p class="dim bsoon">' + (tab === 'daily' && !isToday ? 'No one posted that day.' : 'No marches posted yet.') + '</p>'; return; }
       l.innerHTML = '<table class="btab"><tbody>' + r.rows.map(function (x, i) {
-        return '<tr data-a="run" data-id="' + x.id + '"><td class="br">' + (i + 1) + '</td><td class="bn">' + esc(x.name) + '</td><td class="bl"><b>' + x.leagues + '</b> leagues</td><td class="bd">' + x.roads + ' roads &middot; ' + x.lords + ' lords</td></tr>';
+        return '<tr data-a="run" data-id="' + x.id + '" title="See this march"><td class="br">' + (i + 1) + '</td><td class="bn">' + rowFace(x, 56) + esc(x.name) + '</td><td class="bl"><b>' + x.leagues + '</b> leagues</td><td class="bd">' + x.roads + ' roads &middot; ' + x.lords + ' lords</td><td class="bm">' + MORE + '</td></tr>';
       }).join('') + '</tbody></table>';
     }, fail);
   };
