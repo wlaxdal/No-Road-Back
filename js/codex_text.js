@@ -11,7 +11,8 @@
         ['Damage', 'Everything: attacks, abilities, spells. Each such boost multiplies on its own.'],
         ['Attack speed', 'Attacks only.'],
         ['Ability cooldowns', 'Every ability. At most 60% shorter.'],
-        ['Adding up', 'Boosts to the same stat add together, then multiply. No stat falls below 20% of its own (speeds 30%).'],
+        ['Adding up', 'Boosts to one stat are summed: +10% and +15% attack damage make +25%. Damage boosts are the exception: each multiplies on its own.'],
+        ['Lowest', 'Penalties never take a stat below 20% of its base. Attack and movement speed: 30%.'],
       ]],
       ['Defence', [
         ['Armor', 'Cuts physical damage: taken × 100 / (100 + armor). Never cuts magic, burns or poisons.'],
@@ -45,7 +46,7 @@
         ['Stacking', 'One of each kind at a time. A stronger one takes over; a weaker one waits.'],
       ]],
       ['Wounds', [
-        ['Scars', 'Every blow scars a little: lost max health, up to 60%. Summons never scar.'],
+        ['Scars', 'Every blow scars a little: lost max health, up to 60%.'],
         ['Struck down', 'A soldier with under 60% scars is only struck down: +20% scars and an injury, and they rise after the fight.'],
         ['Death', 'Struck down at 60% scars: gone for good.'],
         ['Afflictions', 'At most three each, until mended.'],

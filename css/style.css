@@ -993,3 +993,49 @@ body.dread #roadv b { color: #ffd2bc; text-shadow: 0 1px 0 #000, 0 0 8px rgba(25
 .cxt.un { opacity: .55; border-bottom-color: rgba(201, 160, 88, .2); }
 .cxt.un .cxp { font: 700 30px var(--serif); color: rgba(201, 160, 88, .4); background: rgba(0, 0, 0, .35); }
 .cxt.un b { color: var(--dim); }
+/* ---- the online leaderboard (ui_online.js): posting from the end of a march, the boards, and a march's effects */
+.npost { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin: 14px 0 2px; }
+.npost.dim { font: italic 14px var(--serif); }
+.npost .nname { width: 220px; padding: 9px 12px; font: 16px var(--serif); color: var(--brass2); background: var(--band); border: 1px solid var(--edge); border-bottom: var(--bandln); outline: none; }
+.npost .nname:focus { border-color: var(--brass); }
+.npost .nname::placeholder { color: var(--dim); font-style: italic; }
+.npost .nts:empty { display: none; }
+.npost .nmsg { flex-basis: 100%; text-align: center; min-height: 1.2em; font: italic 14px var(--serif); color: #e8a090; }
+.npost .nok { display: flex; align-items: center; gap: 8px; font: 17px var(--serif); color: var(--brass2); }
+.npost .nok .ii { width: 20px; height: 20px; }
+.boards .blist { max-height: calc(380px / var(--z)); overflow-y: auto; }
+.btab { width: 100%; border-collapse: collapse; font: 15px var(--serif); }
+.btab tr { cursor: pointer; border-bottom: 1px solid rgba(201, 160, 88, .14); }
+.btab tr:hover { background: rgba(201, 160, 88, .1); }
+.btab td { padding: 8px 8px; }
+.btab .br { width: 34px; text-align: right; color: var(--dim); font-variant-numeric: tabular-nums; }
+.btab tr:nth-child(-n+3) .br { color: var(--brass2); font-weight: 700; }
+.btab .bn { color: #f0e2c2; }
+.btab .bl { text-align: right; color: var(--dim); white-space: nowrap; }
+.btab .bl b { color: var(--brass2); font-size: 16px; }
+.btab .bd { text-align: right; color: var(--dim); font-size: 13px; white-space: nowrap; }
+.fxg { display: flex; flex-wrap: wrap; gap: 6px; }
+.fxt { position: relative; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .3); border: 1px solid rgba(201, 160, 88, .22); }
+.fxt img { width: 48px; height: 48px; }
+.fxt i { position: absolute; right: 1px; bottom: 0; font: 700 11px var(--sans); font-style: normal; color: #f4e6c4; text-shadow: 0 1px 2px #000, 0 0 2px #000; }
+/* the title's two boards, either side of the buttons (user, 2026-12-22): all time left, the Daily Road right */
+.tboard { position: absolute; top: 330px; width: 330px; z-index: 1; background: linear-gradient(180deg, rgba(20, 14, 9, .72), rgba(10, 7, 5, .6)); border: 1px solid rgba(201, 160, 88, .3);
+  box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .3), 0 4px 14px rgba(0, 0, 0, .5); }
+.tboard.tl { left: 40px; }
+.tboard.tr { right: 40px; }
+.tboard h3 { display: flex; align-items: baseline; gap: 10px; margin: 0; padding: 8px 14px; background: var(--band); border-bottom: var(--bandln); cursor: pointer;
+  font: 700 16px/1 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .14em; color: var(--brass2); text-shadow: 0 1px 0 #000; }
+.tboard h3:hover { color: #fff6da; }
+.tboard h3 span { margin-left: auto; font: italic 12px var(--serif); letter-spacing: .02em; color: var(--dim); font-variant-caps: normal; }
+.tboard .tbl { padding: 4px 0 6px; min-height: 60px; }
+.tboard .tr1 { display: flex; align-items: baseline; gap: 10px; padding: 4px 14px; cursor: pointer; font: 15px var(--serif); }
+.tboard .tr1:hover { background: rgba(201, 160, 88, .1); }
+.tboard .tr1 i { width: 18px; text-align: right; font-style: normal; color: var(--dim); font-variant-numeric: tabular-nums; }
+.tboard .tr1:nth-child(-n+3) i { color: var(--brass2); font-weight: 700; }
+.tboard .tr1 span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #f0e2c2; }
+.tboard .tr1 b { color: var(--brass2); font-variant-numeric: tabular-nums; }
+.tboard .tq { margin: 14px; text-align: center; font: italic 14px var(--serif); color: var(--dim); }
+body.compact .tboard { zoom: var(--z); top: calc(232px / var(--z)); width: 300px; }
+body.compact .tboard.tl { left: calc(24px / var(--z)); }
+body.compact .tboard.tr { right: calc(24px / var(--z)); }
+body.compact .tboard .tr1:nth-child(n+9) { display: none; }

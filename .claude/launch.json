@@ -4,8 +4,19 @@
     {
       "name": "no-road-back",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["server.js"],
+      "runtimeArgs": [
+        "server.js"
+      ],
       "port": 5173
+    },
+    {
+      "name": "nrb-cloud-local",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "cloud/local.js",
+        "8787"
+      ],
+      "port": 8787
     }
   ]
 }

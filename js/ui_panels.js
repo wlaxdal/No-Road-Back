@@ -211,9 +211,12 @@
     h += '<div class="mrow"><button class="btn" data-a="boards">Leaderboard</button><button class="btn" data-a="codex">Compendium</button></div>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '</div>';
     // full screen: a small button in the corner; the best march: a crown and how far it went
     h += '<button class="btn fsb" data-a="full" title="Fullscreen">' + I('full') + '</button>';
+    // the two boards, either side of the buttons: all time on the left, today's Daily Road on the right (user, 2026-12-22)
+    h += '<div class="tboard tl"><h3 data-a="boards">All time</h3><div class="tbl"></div></div><div class="tboard tr"><h3 data-a="dboard">Daily Road<span>' + today + '</span></h3><div class="tbl"></div></div>';
     h += '<div class="best">' + (best ? G.icon('crown', 'ii') + '<b>' + best.leagues + ' leagues</b>' : 'No marches yet.') + '</div>';
     this.el.menu.innerHTML = h;
     this.el.menu.classList.remove('hidden');
+    if (this.fillTitleBoards) this.fillTitleBoards();
     this.handlers = {
       cont: function () { const s = G.loadSave(); if (s) { try { g.restore(s); } catch (e) { G.clearSave(); g.state = 'menu'; self.showMenu(); self.toast('Save unreadable.', 'bad'); } } },
       new: function () { self.showWarbands(); },
@@ -225,6 +228,8 @@
         self.daily = G.dailyDate(); self.seed = G.dailySeed(self.daily); self.showWarbands();
       },
       boards: function () { A.play('ui_open', 0); self.openBoards('all'); },
+      dboard: function () { A.play('ui_open', 0); self.openBoards('daily'); },
+      trun: function (i, b) { A.play('ui_open', 0); self.openBoards(b.dataset.t, true); self.openRun(+b.dataset.id, true); },
       codex: function () { A.play('ui_open', 0); self.openCodex(null, 'menu'); },
       full: function () { self.fullscreen(); },
       dev: function () { self.openDev(); },
@@ -259,21 +264,6 @@
       full: function () { self.fullscreen(); },
     };
   };
-  // the Leaderboard: all-time and today's Daily Road. Until the boards are online it shows only the player's own marks
-  P.openBoards = function (tab) {
-    const self = this, best = G.loadBest(), dl = G.loadDaily(), today = G.dailyDate();
-    tab = tab || 'all';
-    const mine = tab === 'all' ? (best ? best.leagues + ' leagues' : 'No marches yet.') : dl && dl.date === today ? (dl.leagues != null ? dl.leagues + ' leagues' : 'Under way') : 'Not marched yet.';
-    this.openModal(); this.showTip(null);
-    this.el.modal.innerHTML = '<div class="panel narrow boards"><div class="phead"><h2>Leaderboard</h2><div class="sub">' + (tab === 'all' ? 'All time' : 'The Daily Road &middot; ' + today) + '</div></div>' +
-      '<div class="cxtabs"><button class="btn small' + (tab === 'all' ? ' on' : '') + '" data-a="tab" data-t="all">All time</button><button class="btn small' + (tab === 'daily' ? ' on' : '') + '" data-a="tab" data-t="daily">Daily Road</button></div>' +
-      '<div class="pbody"><div class="bmine">' + G.icon('crown', 'ii') + '<span>Your ' + (tab === 'all' ? 'best' : 'march today') + '</span><b>' + mine + '</b></div><p class="dim bsoon">The boards open soon.</p></div>' +
-      '<div class="pfoot"><button class="btn" data-a="back">Back</button></div></div>';
-    this.mhandlers = {
-      tab: function (i, b) { A.play('ui_pick', 0); self.openBoards(b.dataset.t); },
-      back: function () { A.play('ui_pick', 0); self.closeModal(); },
-    };
-  };
   P.startRun = function (wb) {
     G.clearSave();
     if (DEV) try { localStorage.removeItem(BACK_KEY); } catch (e) { /* no storage */ }      // a new march: nothing to go back to
@@ -297,12 +287,13 @@
       const h = '<div class="phead"><h2>The March Ends</h2><div class="sub">' + sum.biome + (sum.cycle ? ' &middot; cycle ' + (sum.cycle + 1) : '') + '</div></div><div class="pbody"><p class="story">' + ep + '</p><div class="stats">' +
         st(sum.leagues, 'Leagues') + st(sum.legs, 'Roads') + st(sum.bosses, 'Lords slain') + st(mins + ' min', 'Time') +
         st(sum.kills, 'Kills') + st(sum.champs || 0, 'Champions') + st(sum.recruited, 'Enlisted') + st(sum.lost, 'Buried') + '</div>' +
-        '<p class="overrec ' + (isBest ? 'g' : 'dim') + '">' + (isBest ? 'New record!' : prev ? 'Best: ' + prev.leagues + ' leagues' : '') + '</p></div>' +
+        '<p class="overrec ' + (isBest ? 'g' : 'dim') + '">' + (isBest ? 'New record!' : prev ? 'Best: ' + prev.leagues + ' leagues' : '') + '</p>' + (self.postBox ? self.postBox(sum) : '') + '</div>' +
         '<div class="pfoot">' + (back ? '<button class="btn" data-a="goback">Back to road ' + back.road + '</button>' : '') + '<button class="btn" data-a="meters">Metrics</button><span class="sp"></span><button class="btn" data-a="menu">Title</button><button class="btn primary" data-a="again">March again</button></div>';
       self.render('over', h, {
         menu: function () { self.g.state = 'menu'; self.showMenu(); },
         goback: function () { self.devGoBack(); },
         meters: function () { self.openMeters(); },
+        post: function () { self.postScore(sum); },
         again: function () { self.g.state = 'menu'; self.showMenu(); self.showWarbands(); },
       }, 'narrow');
     }, 1600);

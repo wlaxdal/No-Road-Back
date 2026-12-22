@@ -1,0 +1,24 @@
+# NO ROAD BACK - the game and its leaderboard on Cloudflare: one Worker serves the game (public/) and the /api routes.
+# Secrets are never written here; set them with `npx wrangler secret put NAME` (see the list at the end).
+name = "no-road-back"
+main = "worker.js"
+compatibility_date = "2025-12-01"
+
+# the game itself: written by `node tools/bundle.js` (index.html = the PC layout, phone/index.html = the phone layout)
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nrb-scores"
+database_id = "REPLACE_WITH_THE_ID_FROM_wrangler_d1_create"
+
+[vars]
+# Turnstile's public site key (Cloudflare dashboard > Turnstile); leave empty to post without the check
+TURNSTILE_SITE = ""
+
+# Secrets (npx wrangler secret put ...):
+#   TURNSTILE_SECRET  Turnstile's secret key; without it posts are not checked
+#   SALT              any long random text; addresses are kept only as hashes made with it

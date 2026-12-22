@@ -1,0 +1,177 @@
+// NO ROAD BACK - the leaderboard, online (user, 2026-12-21): posting a march's leagues with its effects display, and the
+// All time and Daily Road boards. The server is cloud/worker.js, on the same site as the game; opened from a file, or a
+// server without it, the boards say they are offline and the game is otherwise unchanged.
+// No accounts: a name the player types and a random id kept on this device (noroadback_device).
+(function (root) {
+  'use strict';
+  const G = root.G, A = G.Audio, H = G.uih;
+  const P = G.UI.prototype;
+  const esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+
+  // ------------------------------------------------------------------ talking to the server
+  const API = (function () {
+    try { const q = new URLSearchParams(location.search).get('api'); if (q && /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(q)) return q; } catch (e) { /* no location */ }
+    return typeof location !== 'undefined' && /^https?:$/.test(location.protocol) ? '' : null;
+  })();
+  function store() { try { return localStorage; } catch (e) { return null; } }
+  function device() {
+    const st = store(); let d = st && st.getItem('noroadback_device');
+    if (!d || !/^[a-f0-9]{32}$/.test(d)) {
+      const b = new Uint8Array(16); crypto.getRandomValues(b); d = Array.from(b, function (x) { return x.toString(16).padStart(2, '0'); }).join('');
+      if (st) try { st.setItem('noroadback_device', d); } catch (e) { /* blocked */ }
+    }
+    return d;
+  }
+  function getName() { const st = store(); return (st && st.getItem('noroadback_name')) || ''; }
+  function setName(n) { const st = store(); if (st) try { st.setItem('noroadback_name', n); } catch (e) { /* blocked */ } }
+  function call(path, body) {
+    if (API === null) return Promise.reject(new Error('offline'));
+    const o = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {};
+    return fetch(API + '/api/' + path, o).then(function (r) {
+      const ct = r.headers.get('Content-Type') || '';
+      if (ct.indexOf('json') < 0) throw new Error('offline');
+      return r.json().then(function (j) { if (!r.ok) { const e = new Error(j.error || 'error'); e.code = j.error; throw e; } return j; });
+    });
+  }
+  let CONF = null;
+  function config() { return CONF ? Promise.resolve(CONF) : call('config').then(function (c) { CONF = c; return c; }); }
+
+  // Turnstile, Cloudflare's check that a person is posting: loaded only when a march is posted, and only if the server has
+  // a site key. It stays out of sight unless it needs the player to tick it
+  let tsLoad = null;
+  function turnstile(el) {
+    return config().then(function (c) {
+      if (!c.turnstile) return '';
+      if (!tsLoad) tsLoad = new Promise(function (ok, no) {
+        const s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true;
+        s.onload = function () { ok(); }; s.onerror = function () { tsLoad = null; no(new Error('check')); };
+        document.head.appendChild(s);
+      });
+      return tsLoad.then(function () {
+        return new Promise(function (ok, no) {
+          el.innerHTML = '';
+          root.turnstile.render(el, { sitekey: c.turnstile, appearance: 'interaction-only', theme: 'dark', callback: ok, 'error-callback': function () { no(new Error('check')); } });
+        });
+      });
+    });
+  }
+  const WHY = { name: 'That name will not do. 2-16 letters, numbers, spaces.', 'daily taken': 'Today\'s Daily Road is already posted from here.', 'slow down': 'Too many posts. Try again shortly.',
+    check: 'The check failed. Try again.', offline: 'The boards are offline.', version: 'This version of the game is out of date.', daily: 'That Daily Road is over.' };
+  function why(e) { return WHY[e && (e.code || e.message)] || 'Could not post. Try again.'; }
+
+  // ------------------------------------------------------------------ posting, from the end-of-march panel
+  // the panel's part: a name box and Post, or why this march cannot be posted
+  P.postBox = function (sum) {
+    if (API === null) return '';
+    if (sum.unranked) return '<div class="npost dim">A test march: not posted.</div>';
+    return '<div class="npost"><input class="nname" maxlength="16" placeholder="Your name" value="' + esc(getName()) + '" spellcheck="false" autocomplete="off">' +
+      '<button class="btn primary" data-a="post">Post' + (sum.daily ? ' to the Daily Road' : '') + '</button><div class="nts"></div><div class="nmsg"></div></div>';
+  };
+  P.postScore = function (sum) {
+    const ov = this.el.overlay, box = ov.querySelector('.npost'); if (!box || box.dataset.busy) return;
+    const inp = box.querySelector('.nname'), msg = box.querySelector('.nmsg'), btn = box.querySelector('[data-a=post]');
+    const name = (inp.value || '').replace(/\s+/g, ' ').trim();
+    if (name.length < 2) { msg.textContent = WHY.name; inp.focus(); return; }
+    box.dataset.busy = '1'; btn.disabled = true; msg.textContent = 'Posting...'; setName(name);
+    const self = this;
+    turnstile(box.querySelector('.nts')).then(function (token) {
+      return call('score', { name: name, device: device(), leagues: sum.leagues, roads: sum.legs, lords: sum.bosses, secs: Math.round(sum.time), daily: sum.daily || null, seed: sum.seed, ver: sum.ver, fx: sum.fx, token: token });
+    }).then(function (r) {
+      A.play('ui_pick', 0);
+      sum.posted = r.id;
+      box.innerHTML = '<div class="nok">' + G.icon('crown', 'ii') + 'Posted &middot; <b>#' + r.rank + '</b> ' + (sum.daily ? 'today' : 'of all time') + '</div><button class="btn small" data-a="boards">Leaderboard</button>';
+      self.handlers.boards = function () { self.openBoards(sum.daily ? 'daily' : 'all'); };
+    }, function (e) {
+      delete box.dataset.busy; btn.disabled = false; msg.textContent = why(e);
+      if (e && e.code === 'daily taken') { btn.remove(); inp.remove(); }
+    });
+  };
+
+  // ------------------------------------------------------------------ the boards
+  // the title's two boards: the top ten of each, a row opening that march
+  P.fillTitleBoards = function () {
+    const self = this, menu = this.el.menu;
+    const fill = function (cls, board) {
+      const el = menu.querySelector('.tboard.' + cls + ' .tbl'); if (!el) return;
+      if (API === null) { el.innerHTML = '<p class="tq">Offline</p>'; return; }
+      el.innerHTML = '<p class="tq">...</p>';
+      call(board === 'daily' ? 'top?board=daily&date=' + G.dailyDate() : 'top?board=all').then(function (r) {
+        if (!el.isConnected) return;
+        const rows = r.rows.slice(0, 10);
+        el.innerHTML = rows.length ? rows.map(function (x, i) {
+          return '<div class="tr1" data-a="trun" data-t="' + board + '" data-id="' + x.id + '"><i>' + (i + 1) + '</i><span>' + esc(x.name) + '</span><b>' + x.leagues + '</b></div>';
+        }).join('') : '<p class="tq">' + (board === 'daily' ? 'No one has marched it yet.' : 'No marches posted yet.') + '</p>';
+      }, function () { if (el.isConnected) el.innerHTML = '<p class="tq">Offline</p>'; });
+    };
+    fill('tl', 'all'); fill('tr', 'daily');
+    this.fitTitleBoards();
+    if (!this.tbFit) { this.tbFit = true; window.addEventListener('resize', function () { setTimeout(function () { self.fitTitleBoards(); }, 60); }); }
+  };
+  // the boards take the room either side of the buttons, no more: narrower where the stage is narrow, gone if too narrow
+  P.fitTitleBoards = function () {
+    const menu = this.el.menu, mb = menu.querySelector('.mbtns'); if (!mb) return;
+    const m = mb.getBoundingClientRect();
+    for (const b of menu.querySelectorAll('.tboard')) {
+      b.style.width = ''; b.style.display = '';
+      const r = b.getBoundingClientRect(), room = b.classList.contains('tl') ? m.left - 14 - r.left : r.right - (m.right + 14);
+      if (r.width <= room) continue;
+      const k = room / r.width, w = parseFloat(getComputedStyle(b).width) * k;
+      if (w < 170) b.style.display = 'none'; else b.style.width = w + 'px';
+    }
+  };
+  // quiet: open without a sound or a fetch, when a march is opened over it at once
+  P.openBoards = function (tab, quiet) {
+    const self = this, best = G.loadBest(), dl = G.loadDaily(), today = G.dailyDate();
+    tab = tab || this.boardTab || 'all'; this.boardTab = tab;
+    const mine = tab === 'all' ? (best ? best.leagues + ' leagues' : 'No marches yet.') : dl && dl.date === today ? (dl.leagues != null ? dl.leagues + ' leagues' : 'Under way') : 'Not marched yet.';
+    this.openModal(); this.showTip(null);
+    this.el.modal.innerHTML = '<div class="panel narrow boards"><div class="phead"><h2>Leaderboard</h2><div class="sub">' + (tab === 'all' ? 'All time' : 'The Daily Road &middot; ' + today) + '</div></div>' +
+      '<div class="cxtabs"><button class="btn small' + (tab === 'all' ? ' on' : '') + '" data-a="tab" data-t="all">All time</button><button class="btn small' + (tab === 'daily' ? ' on' : '') + '" data-a="tab" data-t="daily">Daily Road</button></div>' +
+      '<div class="pbody"><div class="bmine">' + G.icon('crown', 'ii') + '<span>Your ' + (tab === 'all' ? 'best' : 'march today') + '</span><b>' + mine + '</b></div><div class="blist"><p class="dim bsoon">' + (API === null ? WHY.offline : 'Loading...') + '</p></div></div>' +
+      '<div class="pfoot"><button class="btn" data-a="back">Back</button></div></div>';
+    this.mhandlers = {
+      tab: function (i, b) { A.play('ui_pick', 0); self.openBoards(b.dataset.t); },
+      back: function () { A.play('ui_pick', 0); self.closeModal(); },
+      run: function (i, b) { A.play('ui_open', 0); self.openRun(+b.dataset.id); },
+    };
+    if (API === null || quiet) return;
+    const ask = tab === 'daily' ? 'top?board=daily&date=' + today : 'top?board=all';
+    call(ask).then(function (r) {
+      const list = self.el.modal.querySelector('.boards .blist'); if (!list || self.boardTab !== tab) return;
+      if (!r.rows.length) { list.innerHTML = '<p class="dim bsoon">No marches posted yet.</p>'; return; }
+      list.innerHTML = '<table class="btab"><tbody>' + r.rows.map(function (x, i) {
+        return '<tr data-a="run" data-id="' + x.id + '"><td class="br">' + (i + 1) + '</td><td class="bn">' + esc(x.name) + '</td><td class="bl"><b>' + x.leagues + '</b> leagues</td><td class="bd">' + x.roads + ' roads &middot; ' + x.lords + ' lords</td></tr>';
+      }).join('') + '</tbody></table>';
+    }, function () { const list = self.el.modal.querySelector('.boards .blist'); if (list) list.innerHTML = '<p class="dim bsoon">' + WHY.offline + '</p>'; });
+  };
+
+  // a march on the board: what it marched with at the end (its effects display, as kept with the score)
+  // fromTitle: Back closes it, as it was opened straight from the title's board
+  P.openRun = function (id, fromTitle) {
+    const self = this;
+    this.el.modal.innerHTML = '<div class="panel narrow boards"><div class="phead"><h2>Loading...</h2></div><div class="pbody"></div><div class="pfoot"><button class="btn" data-a="back">Back</button></div></div>';
+    this.mhandlers = { back: function () { A.play('ui_pick', 0); if (fromTitle) self.closeModal(); else self.openBoards(); } };
+    call('run/' + id).then(function (r) {
+      const p = self.el.modal.querySelector('.boards'); if (!p) return;
+      p.querySelector('.phead').innerHTML = '<h2>' + esc(r.name) + '</h2><div class="sub">' + r.leagues + ' leagues &middot; ' + r.roads + ' roads &middot; ' + r.lords + ' lords' + (r.daily ? ' &middot; Daily Road ' + esc(r.daily) : '') + '</div>';
+      p.querySelector('.pbody').innerHTML = fxView(r.fx || {});
+    }, function () { const b = self.el.modal.querySelector('.boards .pbody'); if (b) b.innerHTML = '<p class="dim bsoon">' + WHY.offline + '</p>'; });
+  };
+  // the effects display, from effectsSnap (world.js); anything this version does not know is left out
+  function fxView(fx) {
+    const ia = G.ItemArt, out = [];
+    const sec = function (t, body) { if (body) out.push('<section class="cxs"><h3>' + t + '</h3>' + body + '</section>'); };
+    const tile = function (tk, src, label) { return src ? '<div class="fxt" data-tk="cx:' + tk + '"><img alt="" src="' + src + '">' + (label ? '<i>' + label + '</i>' : '') + '</div>' : ''; };
+    const sq = (fx.squad || []).filter(function (u) { return G.UNITS[u.t]; });      // each soldier, with its scars
+    sec('Squad', sq.length ? '<div class="fxg">' + sq.map(function (u) { return tile('u:' + u.t, H.face(u.t, 48), u.s ? Math.round(u.s * 100) + '%' : ''); }).join('') + '</div>' : '');
+    const rel = (fx.relics || []).filter(function (r) { return G.RELICS[r.id]; });
+    sec('Relics, vintages and pacts', rel.length ? '<div class="fxg">' + rel.map(function (r) { return tile('r:' + r.id, ia ? ia.relicIcon(r.id, 48, r.done) : ''); }).join('') + '</div>' : '');
+    const calls = (fx.calls || []).filter(function (id) { return G.UNITS[id]; });
+    sec('Summons', calls.length ? '<div class="fxg">' + calls.map(function (id) { return tile('s:' + id, H.face(id, 48)); }).join('') + '</div>' : '');
+    const cons = Object.keys(fx.cons || {}).filter(function (id) { return G.CONSUMABLES[id] && fx.cons[id] > 0; });
+    sec('Backpack', cons.length ? '<div class="fxg">' + cons.map(function (id) { return tile('i:' + id, ia ? ia.icon(id, 48) : '', '×' + fx.cons[id]); }).join('') + '</div>' : '');
+    const bl = Object.keys(fx.bless || {}).filter(function (k) { return G.BLESS_OF[k] && fx.bless[k]; });
+    sec('Blessings/Trainings', bl.length ? '<dl>' + bl.map(function (k) { return '<dt>' + G.blessText(k, fx.bless[k]) + '</dt><dd></dd>'; }).join('') + '</dl>' : '');
+    return out.join('') || '<p class="dim bsoon">Nothing kept.</p>';
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

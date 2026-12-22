@@ -1007,6 +1007,52 @@ body.dread #roadv b { color: #ffd2bc; text-shadow: 0 1px 0 #000, 0 0 8px rgba(25
 .cxt.un { opacity: .55; border-bottom-color: rgba(201, 160, 88, .2); }
 .cxt.un .cxp { font: 700 30px var(--serif); color: rgba(201, 160, 88, .4); background: rgba(0, 0, 0, .35); }
 .cxt.un b { color: var(--dim); }
+/* ---- the online leaderboard (ui_online.js): posting from the end of a march, the boards, and a march's effects */
+.npost { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin: 14px 0 2px; }
+.npost.dim { font: italic 14px var(--serif); }
+.npost .nname { width: 220px; padding: 9px 12px; font: 16px var(--serif); color: var(--brass2); background: var(--band); border: 1px solid var(--edge); border-bottom: var(--bandln); outline: none; }
+.npost .nname:focus { border-color: var(--brass); }
+.npost .nname::placeholder { color: var(--dim); font-style: italic; }
+.npost .nts:empty { display: none; }
+.npost .nmsg { flex-basis: 100%; text-align: center; min-height: 1.2em; font: italic 14px var(--serif); color: #e8a090; }
+.npost .nok { display: flex; align-items: center; gap: 8px; font: 17px var(--serif); color: var(--brass2); }
+.npost .nok .ii { width: 20px; height: 20px; }
+.boards .blist { max-height: calc(380px / var(--z)); overflow-y: auto; }
+.btab { width: 100%; border-collapse: collapse; font: 15px var(--serif); }
+.btab tr { cursor: pointer; border-bottom: 1px solid rgba(201, 160, 88, .14); }
+.btab tr:hover { background: rgba(201, 160, 88, .1); }
+.btab td { padding: 8px 8px; }
+.btab .br { width: 34px; text-align: right; color: var(--dim); font-variant-numeric: tabular-nums; }
+.btab tr:nth-child(-n+3) .br { color: var(--brass2); font-weight: 700; }
+.btab .bn { color: #f0e2c2; }
+.btab .bl { text-align: right; color: var(--dim); white-space: nowrap; }
+.btab .bl b { color: var(--brass2); font-size: 16px; }
+.btab .bd { text-align: right; color: var(--dim); font-size: 13px; white-space: nowrap; }
+.fxg { display: flex; flex-wrap: wrap; gap: 6px; }
+.fxt { position: relative; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .3); border: 1px solid rgba(201, 160, 88, .22); }
+.fxt img { width: 48px; height: 48px; }
+.fxt i { position: absolute; right: 1px; bottom: 0; font: 700 11px var(--sans); font-style: normal; color: #f4e6c4; text-shadow: 0 1px 2px #000, 0 0 2px #000; }
+/* the title's two boards, either side of the buttons (user, 2026-12-22): all time left, the Daily Road right */
+.tboard { position: absolute; top: 330px; width: 330px; z-index: 1; background: linear-gradient(180deg, rgba(20, 14, 9, .72), rgba(10, 7, 5, .6)); border: 1px solid rgba(201, 160, 88, .3);
+  box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .3), 0 4px 14px rgba(0, 0, 0, .5); }
+.tboard.tl { left: 40px; }
+.tboard.tr { right: 40px; }
+.tboard h3 { display: flex; align-items: baseline; gap: 10px; margin: 0; padding: 8px 14px; background: var(--band); border-bottom: var(--bandln); cursor: pointer;
+  font: 700 16px/1 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .14em; color: var(--brass2); text-shadow: 0 1px 0 #000; }
+.tboard h3:hover { color: #fff6da; }
+.tboard h3 span { margin-left: auto; font: italic 12px var(--serif); letter-spacing: .02em; color: var(--dim); font-variant-caps: normal; }
+.tboard .tbl { padding: 4px 0 6px; min-height: 60px; }
+.tboard .tr1 { display: flex; align-items: baseline; gap: 10px; padding: 4px 14px; cursor: pointer; font: 15px var(--serif); }
+.tboard .tr1:hover { background: rgba(201, 160, 88, .1); }
+.tboard .tr1 i { width: 18px; text-align: right; font-style: normal; color: var(--dim); font-variant-numeric: tabular-nums; }
+.tboard .tr1:nth-child(-n+3) i { color: var(--brass2); font-weight: 700; }
+.tboard .tr1 span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #f0e2c2; }
+.tboard .tr1 b { color: var(--brass2); font-variant-numeric: tabular-nums; }
+.tboard .tq { margin: 14px; text-align: center; font: italic 14px var(--serif); color: var(--dim); }
+body.compact .tboard { zoom: var(--z); top: calc(232px / var(--z)); width: 300px; }
+body.compact .tboard.tl { left: calc(24px / var(--z)); }
+body.compact .tboard.tr { right: calc(24px / var(--z)); }
+body.compact .tboard .tr1:nth-child(n+9) { display: none; }
 </style>
 </head>
 <body>
@@ -29026,6 +29072,7 @@ drum() { /* the drum is part of the music now */ },
     }
     key(e) {
       if (e.ctrlKey || e.metaKey || e.altKey || !e.key) return;     // leave the browser's own shortcuts alone
+      if (e.target && e.target.closest && e.target.closest('input, textarea')) { if (e.key === 'Enter' && e.target.classList.contains('nname')) this.postScore(this.g.summary); return; }      // typing a name
       const k = e.key.toLowerCase(), g = this.g;
       if (k === 'escape') {
         if (this.sac) { this.sacEnd(); if (g.state === 'poi') this.stopView(); return; }
@@ -29694,9 +29741,12 @@ drum() { /* the drum is part of the music now */ },
     h += '<div class="mrow"><button class="btn" data-a="boards">Leaderboard</button><button class="btn" data-a="codex">Compendium</button></div>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '</div>';
     // full screen: a small button in the corner; the best march: a crown and how far it went
     h += '<button class="btn fsb" data-a="full" title="Fullscreen">' + I('full') + '</button>';
+    // the two boards, either side of the buttons: all time on the left, today's Daily Road on the right (user, 2026-12-22)
+    h += '<div class="tboard tl"><h3 data-a="boards">All time</h3><div class="tbl"></div></div><div class="tboard tr"><h3 data-a="dboard">Daily Road<span>' + today + '</span></h3><div class="tbl"></div></div>';
     h += '<div class="best">' + (best ? G.icon('crown', 'ii') + '<b>' + best.leagues + ' leagues</b>' : 'No marches yet.') + '</div>';
     this.el.menu.innerHTML = h;
     this.el.menu.classList.remove('hidden');
+    if (this.fillTitleBoards) this.fillTitleBoards();
     this.handlers = {
       cont: function () { const s = G.loadSave(); if (s) { try { g.restore(s); } catch (e) { G.clearSave(); g.state = 'menu'; self.showMenu(); self.toast('Save unreadable.', 'bad'); } } },
       new: function () { self.showWarbands(); },
@@ -29708,6 +29758,8 @@ drum() { /* the drum is part of the music now */ },
         self.daily = G.dailyDate(); self.seed = G.dailySeed(self.daily); self.showWarbands();
       },
       boards: function () { A.play('ui_open', 0); self.openBoards('all'); },
+      dboard: function () { A.play('ui_open', 0); self.openBoards('daily'); },
+      trun: function (i, b) { A.play('ui_open', 0); self.openBoards(b.dataset.t, true); self.openRun(+b.dataset.id, true); },
       codex: function () { A.play('ui_open', 0); self.openCodex(null, 'menu'); },
       full: function () { self.fullscreen(); },
       dev: function () { self.openDev(); },
@@ -29742,21 +29794,6 @@ drum() { /* the drum is part of the music now */ },
       full: function () { self.fullscreen(); },
     };
   };
-  // the Leaderboard: all-time and today's Daily Road. Until the boards are online it shows only the player's own marks
-  P.openBoards = function (tab) {
-    const self = this, best = G.loadBest(), dl = G.loadDaily(), today = G.dailyDate();
-    tab = tab || 'all';
-    const mine = tab === 'all' ? (best ? best.leagues + ' leagues' : 'No marches yet.') : dl && dl.date === today ? (dl.leagues != null ? dl.leagues + ' leagues' : 'Under way') : 'Not marched yet.';
-    this.openModal(); this.showTip(null);
-    this.el.modal.innerHTML = '<div class="panel narrow boards"><div class="phead"><h2>Leaderboard</h2><div class="sub">' + (tab === 'all' ? 'All time' : 'The Daily Road &middot; ' + today) + '</div></div>' +
-      '<div class="cxtabs"><button class="btn small' + (tab === 'all' ? ' on' : '') + '" data-a="tab" data-t="all">All time</button><button class="btn small' + (tab === 'daily' ? ' on' : '') + '" data-a="tab" data-t="daily">Daily Road</button></div>' +
-      '<div class="pbody"><div class="bmine">' + G.icon('crown', 'ii') + '<span>Your ' + (tab === 'all' ? 'best' : 'march today') + '</span><b>' + mine + '</b></div><p class="dim bsoon">The boards open soon.</p></div>' +
-      '<div class="pfoot"><button class="btn" data-a="back">Back</button></div></div>';
-    this.mhandlers = {
-      tab: function (i, b) { A.play('ui_pick', 0); self.openBoards(b.dataset.t); },
-      back: function () { A.play('ui_pick', 0); self.closeModal(); },
-    };
-  };
   P.startRun = function (wb) {
     G.clearSave();
     if (DEV) try { localStorage.removeItem(BACK_KEY); } catch (e) { /* no storage */ }      // a new march: nothing to go back to
@@ -29780,12 +29817,13 @@ drum() { /* the drum is part of the music now */ },
       const h = '<div class="phead"><h2>The March Ends</h2><div class="sub">' + sum.biome + (sum.cycle ? ' &middot; cycle ' + (sum.cycle + 1) : '') + '</div></div><div class="pbody"><p class="story">' + ep + '</p><div class="stats">' +
         st(sum.leagues, 'Leagues') + st(sum.legs, 'Roads') + st(sum.bosses, 'Lords slain') + st(mins + ' min', 'Time') +
         st(sum.kills, 'Kills') + st(sum.champs || 0, 'Champions') + st(sum.recruited, 'Enlisted') + st(sum.lost, 'Buried') + '</div>' +
-        '<p class="overrec ' + (isBest ? 'g' : 'dim') + '">' + (isBest ? 'New record!' : prev ? 'Best: ' + prev.leagues + ' leagues' : '') + '</p></div>' +
+        '<p class="overrec ' + (isBest ? 'g' : 'dim') + '">' + (isBest ? 'New record!' : prev ? 'Best: ' + prev.leagues + ' leagues' : '') + '</p>' + (self.postBox ? self.postBox(sum) : '') + '</div>' +
         '<div class="pfoot">' + (back ? '<button class="btn" data-a="goback">Back to road ' + back.road + '</button>' : '') + '<button class="btn" data-a="meters">Metrics</button><span class="sp"></span><button class="btn" data-a="menu">Title</button><button class="btn primary" data-a="again">March again</button></div>';
       self.render('over', h, {
         menu: function () { self.g.state = 'menu'; self.showMenu(); },
         goback: function () { self.devGoBack(); },
         meters: function () { self.openMeters(); },
+        post: function () { self.postScore(sum); },
         again: function () { self.g.state = 'menu'; self.showMenu(); self.showWarbands(); },
       }, 'narrow');
     }, 1600);
@@ -31287,7 +31325,8 @@ drum() { /* the drum is part of the music now */ },
         ['Damage', 'Everything: attacks, abilities, spells. Each such boost multiplies on its own.'],
         ['Attack speed', 'Attacks only.'],
         ['Ability cooldowns', 'Every ability. At most 60% shorter.'],
-        ['Adding up', 'Boosts to the same stat add together, then multiply. No stat falls below 20% of its own (speeds 30%).'],
+        ['Adding up', 'Boosts to one stat are summed: +10% and +15% attack damage make +25%. Damage boosts are the exception: each multiplies on its own.'],
+        ['Lowest', 'Penalties never take a stat below 20% of its base. Attack and movement speed: 30%.'],
       ]],
       ['Defence', [
         ['Armor', 'Cuts physical damage: taken × 100 / (100 + armor). Never cuts magic, burns or poisons.'],
@@ -31321,7 +31360,7 @@ drum() { /* the drum is part of the music now */ },
         ['Stacking', 'One of each kind at a time. A stronger one takes over; a weaker one waits.'],
       ]],
       ['Wounds', [
-        ['Scars', 'Every blow scars a little: lost max health, up to 60%. Summons never scar.'],
+        ['Scars', 'Every blow scars a little: lost max health, up to 60%.'],
         ['Struck down', 'A soldier with under 60% scars is only struck down: +20% scars and an injury, and they rise after the fight.'],
         ['Death', 'Struck down at 60% scars: gone for good.'],
         ['Afflictions', 'At most three each, until mended.'],
@@ -31550,6 +31589,186 @@ drum() { /* the drum is part of the music now */ },
   };
   P.keepCodexScroll = function () { const pb = this.el.modal.querySelector('.cxb'); if (pb) (this.codexScroll || (this.codexScroll = {}))[this.codexTab] = pb.scrollTop; };
   G.codexSeen = seen;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+// NO ROAD BACK - the leaderboard, online (user, 2026-12-21): posting a march's leagues with its effects display, and the
+// All time and Daily Road boards. The server is cloud/worker.js, on the same site as the game; opened from a file, or a
+// server without it, the boards say they are offline and the game is otherwise unchanged.
+// No accounts: a name the player types and a random id kept on this device (noroadback_device).
+(function (root) {
+  'use strict';
+  const G = root.G, A = G.Audio, H = G.uih;
+  const P = G.UI.prototype;
+  const esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+
+  // ------------------------------------------------------------------ talking to the server
+  const API = (function () {
+    try { const q = new URLSearchParams(location.search).get('api'); if (q && /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(q)) return q; } catch (e) { /* no location */ }
+    return typeof location !== 'undefined' && /^https?:$/.test(location.protocol) ? '' : null;
+  })();
+  function store() { try { return localStorage; } catch (e) { return null; } }
+  function device() {
+    const st = store(); let d = st && st.getItem('noroadback_device');
+    if (!d || !/^[a-f0-9]{32}$/.test(d)) {
+      const b = new Uint8Array(16); crypto.getRandomValues(b); d = Array.from(b, function (x) { return x.toString(16).padStart(2, '0'); }).join('');
+      if (st) try { st.setItem('noroadback_device', d); } catch (e) { /* blocked */ }
+    }
+    return d;
+  }
+  function getName() { const st = store(); return (st && st.getItem('noroadback_name')) || ''; }
+  function setName(n) { const st = store(); if (st) try { st.setItem('noroadback_name', n); } catch (e) { /* blocked */ } }
+  function call(path, body) {
+    if (API === null) return Promise.reject(new Error('offline'));
+    const o = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {};
+    return fetch(API + '/api/' + path, o).then(function (r) {
+      const ct = r.headers.get('Content-Type') || '';
+      if (ct.indexOf('json') < 0) throw new Error('offline');
+      return r.json().then(function (j) { if (!r.ok) { const e = new Error(j.error || 'error'); e.code = j.error; throw e; } return j; });
+    });
+  }
+  let CONF = null;
+  function config() { return CONF ? Promise.resolve(CONF) : call('config').then(function (c) { CONF = c; return c; }); }
+
+  // Turnstile, Cloudflare's check that a person is posting: loaded only when a march is posted, and only if the server has
+  // a site key. It stays out of sight unless it needs the player to tick it
+  let tsLoad = null;
+  function turnstile(el) {
+    return config().then(function (c) {
+      if (!c.turnstile) return '';
+      if (!tsLoad) tsLoad = new Promise(function (ok, no) {
+        const s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true;
+        s.onload = function () { ok(); }; s.onerror = function () { tsLoad = null; no(new Error('check')); };
+        document.head.appendChild(s);
+      });
+      return tsLoad.then(function () {
+        return new Promise(function (ok, no) {
+          el.innerHTML = '';
+          root.turnstile.render(el, { sitekey: c.turnstile, appearance: 'interaction-only', theme: 'dark', callback: ok, 'error-callback': function () { no(new Error('check')); } });
+        });
+      });
+    });
+  }
+  const WHY = { name: 'That name will not do. 2-16 letters, numbers, spaces.', 'daily taken': 'Today\'s Daily Road is already posted from here.', 'slow down': 'Too many posts. Try again shortly.',
+    check: 'The check failed. Try again.', offline: 'The boards are offline.', version: 'This version of the game is out of date.', daily: 'That Daily Road is over.' };
+  function why(e) { return WHY[e && (e.code || e.message)] || 'Could not post. Try again.'; }
+
+  // ------------------------------------------------------------------ posting, from the end-of-march panel
+  // the panel's part: a name box and Post, or why this march cannot be posted
+  P.postBox = function (sum) {
+    if (API === null) return '';
+    if (sum.unranked) return '<div class="npost dim">A test march: not posted.</div>';
+    return '<div class="npost"><input class="nname" maxlength="16" placeholder="Your name" value="' + esc(getName()) + '" spellcheck="false" autocomplete="off">' +
+      '<button class="btn primary" data-a="post">Post' + (sum.daily ? ' to the Daily Road' : '') + '</button><div class="nts"></div><div class="nmsg"></div></div>';
+  };
+  P.postScore = function (sum) {
+    const ov = this.el.overlay, box = ov.querySelector('.npost'); if (!box || box.dataset.busy) return;
+    const inp = box.querySelector('.nname'), msg = box.querySelector('.nmsg'), btn = box.querySelector('[data-a=post]');
+    const name = (inp.value || '').replace(/\s+/g, ' ').trim();
+    if (name.length < 2) { msg.textContent = WHY.name; inp.focus(); return; }
+    box.dataset.busy = '1'; btn.disabled = true; msg.textContent = 'Posting...'; setName(name);
+    const self = this;
+    turnstile(box.querySelector('.nts')).then(function (token) {
+      return call('score', { name: name, device: device(), leagues: sum.leagues, roads: sum.legs, lords: sum.bosses, secs: Math.round(sum.time), daily: sum.daily || null, seed: sum.seed, ver: sum.ver, fx: sum.fx, token: token });
+    }).then(function (r) {
+      A.play('ui_pick', 0);
+      sum.posted = r.id;
+      box.innerHTML = '<div class="nok">' + G.icon('crown', 'ii') + 'Posted &middot; <b>#' + r.rank + '</b> ' + (sum.daily ? 'today' : 'of all time') + '</div><button class="btn small" data-a="boards">Leaderboard</button>';
+      self.handlers.boards = function () { self.openBoards(sum.daily ? 'daily' : 'all'); };
+    }, function (e) {
+      delete box.dataset.busy; btn.disabled = false; msg.textContent = why(e);
+      if (e && e.code === 'daily taken') { btn.remove(); inp.remove(); }
+    });
+  };
+
+  // ------------------------------------------------------------------ the boards
+  // the title's two boards: the top ten of each, a row opening that march
+  P.fillTitleBoards = function () {
+    const self = this, menu = this.el.menu;
+    const fill = function (cls, board) {
+      const el = menu.querySelector('.tboard.' + cls + ' .tbl'); if (!el) return;
+      if (API === null) { el.innerHTML = '<p class="tq">Offline</p>'; return; }
+      el.innerHTML = '<p class="tq">...</p>';
+      call(board === 'daily' ? 'top?board=daily&date=' + G.dailyDate() : 'top?board=all').then(function (r) {
+        if (!el.isConnected) return;
+        const rows = r.rows.slice(0, 10);
+        el.innerHTML = rows.length ? rows.map(function (x, i) {
+          return '<div class="tr1" data-a="trun" data-t="' + board + '" data-id="' + x.id + '"><i>' + (i + 1) + '</i><span>' + esc(x.name) + '</span><b>' + x.leagues + '</b></div>';
+        }).join('') : '<p class="tq">' + (board === 'daily' ? 'No one has marched it yet.' : 'No marches posted yet.') + '</p>';
+      }, function () { if (el.isConnected) el.innerHTML = '<p class="tq">Offline</p>'; });
+    };
+    fill('tl', 'all'); fill('tr', 'daily');
+    this.fitTitleBoards();
+    if (!this.tbFit) { this.tbFit = true; window.addEventListener('resize', function () { setTimeout(function () { self.fitTitleBoards(); }, 60); }); }
+  };
+  // the boards take the room either side of the buttons, no more: narrower where the stage is narrow, gone if too narrow
+  P.fitTitleBoards = function () {
+    const menu = this.el.menu, mb = menu.querySelector('.mbtns'); if (!mb) return;
+    const m = mb.getBoundingClientRect();
+    for (const b of menu.querySelectorAll('.tboard')) {
+      b.style.width = ''; b.style.display = '';
+      const r = b.getBoundingClientRect(), room = b.classList.contains('tl') ? m.left - 14 - r.left : r.right - (m.right + 14);
+      if (r.width <= room) continue;
+      const k = room / r.width, w = parseFloat(getComputedStyle(b).width) * k;
+      if (w < 170) b.style.display = 'none'; else b.style.width = w + 'px';
+    }
+  };
+  // quiet: open without a sound or a fetch, when a march is opened over it at once
+  P.openBoards = function (tab, quiet) {
+    const self = this, best = G.loadBest(), dl = G.loadDaily(), today = G.dailyDate();
+    tab = tab || this.boardTab || 'all'; this.boardTab = tab;
+    const mine = tab === 'all' ? (best ? best.leagues + ' leagues' : 'No marches yet.') : dl && dl.date === today ? (dl.leagues != null ? dl.leagues + ' leagues' : 'Under way') : 'Not marched yet.';
+    this.openModal(); this.showTip(null);
+    this.el.modal.innerHTML = '<div class="panel narrow boards"><div class="phead"><h2>Leaderboard</h2><div class="sub">' + (tab === 'all' ? 'All time' : 'The Daily Road &middot; ' + today) + '</div></div>' +
+      '<div class="cxtabs"><button class="btn small' + (tab === 'all' ? ' on' : '') + '" data-a="tab" data-t="all">All time</button><button class="btn small' + (tab === 'daily' ? ' on' : '') + '" data-a="tab" data-t="daily">Daily Road</button></div>' +
+      '<div class="pbody"><div class="bmine">' + G.icon('crown', 'ii') + '<span>Your ' + (tab === 'all' ? 'best' : 'march today') + '</span><b>' + mine + '</b></div><div class="blist"><p class="dim bsoon">' + (API === null ? WHY.offline : 'Loading...') + '</p></div></div>' +
+      '<div class="pfoot"><button class="btn" data-a="back">Back</button></div></div>';
+    this.mhandlers = {
+      tab: function (i, b) { A.play('ui_pick', 0); self.openBoards(b.dataset.t); },
+      back: function () { A.play('ui_pick', 0); self.closeModal(); },
+      run: function (i, b) { A.play('ui_open', 0); self.openRun(+b.dataset.id); },
+    };
+    if (API === null || quiet) return;
+    const ask = tab === 'daily' ? 'top?board=daily&date=' + today : 'top?board=all';
+    call(ask).then(function (r) {
+      const list = self.el.modal.querySelector('.boards .blist'); if (!list || self.boardTab !== tab) return;
+      if (!r.rows.length) { list.innerHTML = '<p class="dim bsoon">No marches posted yet.</p>'; return; }
+      list.innerHTML = '<table class="btab"><tbody>' + r.rows.map(function (x, i) {
+        return '<tr data-a="run" data-id="' + x.id + '"><td class="br">' + (i + 1) + '</td><td class="bn">' + esc(x.name) + '</td><td class="bl"><b>' + x.leagues + '</b> leagues</td><td class="bd">' + x.roads + ' roads &middot; ' + x.lords + ' lords</td></tr>';
+      }).join('') + '</tbody></table>';
+    }, function () { const list = self.el.modal.querySelector('.boards .blist'); if (list) list.innerHTML = '<p class="dim bsoon">' + WHY.offline + '</p>'; });
+  };
+
+  // a march on the board: what it marched with at the end (its effects display, as kept with the score)
+  // fromTitle: Back closes it, as it was opened straight from the title's board
+  P.openRun = function (id, fromTitle) {
+    const self = this;
+    this.el.modal.innerHTML = '<div class="panel narrow boards"><div class="phead"><h2>Loading...</h2></div><div class="pbody"></div><div class="pfoot"><button class="btn" data-a="back">Back</button></div></div>';
+    this.mhandlers = { back: function () { A.play('ui_pick', 0); if (fromTitle) self.closeModal(); else self.openBoards(); } };
+    call('run/' + id).then(function (r) {
+      const p = self.el.modal.querySelector('.boards'); if (!p) return;
+      p.querySelector('.phead').innerHTML = '<h2>' + esc(r.name) + '</h2><div class="sub">' + r.leagues + ' leagues &middot; ' + r.roads + ' roads &middot; ' + r.lords + ' lords' + (r.daily ? ' &middot; Daily Road ' + esc(r.daily) : '') + '</div>';
+      p.querySelector('.pbody').innerHTML = fxView(r.fx || {});
+    }, function () { const b = self.el.modal.querySelector('.boards .pbody'); if (b) b.innerHTML = '<p class="dim bsoon">' + WHY.offline + '</p>'; });
+  };
+  // the effects display, from effectsSnap (world.js); anything this version does not know is left out
+  function fxView(fx) {
+    const ia = G.ItemArt, out = [];
+    const sec = function (t, body) { if (body) out.push('<section class="cxs"><h3>' + t + '</h3>' + body + '</section>'); };
+    const tile = function (tk, src, label) { return src ? '<div class="fxt" data-tk="cx:' + tk + '"><img alt="" src="' + src + '">' + (label ? '<i>' + label + '</i>' : '') + '</div>' : ''; };
+    const sq = (fx.squad || []).filter(function (u) { return G.UNITS[u.t]; });      // each soldier, with its scars
+    sec('Squad', sq.length ? '<div class="fxg">' + sq.map(function (u) { return tile('u:' + u.t, H.face(u.t, 48), u.s ? Math.round(u.s * 100) + '%' : ''); }).join('') + '</div>' : '');
+    const rel = (fx.relics || []).filter(function (r) { return G.RELICS[r.id]; });
+    sec('Relics, vintages and pacts', rel.length ? '<div class="fxg">' + rel.map(function (r) { return tile('r:' + r.id, ia ? ia.relicIcon(r.id, 48, r.done) : ''); }).join('') + '</div>' : '');
+    const calls = (fx.calls || []).filter(function (id) { return G.UNITS[id]; });
+    sec('Summons', calls.length ? '<div class="fxg">' + calls.map(function (id) { return tile('s:' + id, H.face(id, 48)); }).join('') + '</div>' : '');
+    const cons = Object.keys(fx.cons || {}).filter(function (id) { return G.CONSUMABLES[id] && fx.cons[id] > 0; });
+    sec('Backpack', cons.length ? '<div class="fxg">' + cons.map(function (id) { return tile('i:' + id, ia ? ia.icon(id, 48) : '', '×' + fx.cons[id]); }).join('') + '</div>' : '');
+    const bl = Object.keys(fx.bless || {}).filter(function (k) { return G.BLESS_OF[k] && fx.bless[k]; });
+    sec('Blessings/Trainings', bl.length ? '<dl>' + bl.map(function (k) { return '<dt>' + G.blessText(k, fx.bless[k]) + '</dt><dd></dd>'; }).join('') + '</dl>' : '');
+    return out.join('') || '<p class="dim bsoon">Nothing kept.</p>';
+  }
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>

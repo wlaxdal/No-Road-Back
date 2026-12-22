@@ -488,6 +488,7 @@
     }
     key(e) {
       if (e.ctrlKey || e.metaKey || e.altKey || !e.key) return;     // leave the browser's own shortcuts alone
+      if (e.target && e.target.closest && e.target.closest('input, textarea')) { if (e.key === 'Enter' && e.target.classList.contains('nname')) this.postScore(this.g.summary); return; }      // typing a name
       const k = e.key.toLowerCase(), g = this.g;
       if (k === 'escape') {
         if (this.sac) { this.sacEnd(); if (g.state === 'poi') this.stopView(); return; }

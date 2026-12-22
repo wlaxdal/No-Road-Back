@@ -21,3 +21,8 @@ const write = function (name, h) {
 write('no-road-back.html', html);
 if (html.split('<head>').length !== 2) throw new Error('index.html should have one <head>');
 write('no-road-back-phone.html', html.replace('<head>', '<head>\n<script>window.NRB_PHONE = 1;</script>'));
+// the same two, as the site on Cloudflare serves them (cloud/wrangler.toml): / and /phone/
+const pub = path.join(ROOT, 'cloud', 'public');
+fs.mkdirSync(path.join(pub, 'phone'), { recursive: true });
+fs.copyFileSync(path.join(ROOT, 'dist', 'no-road-back.html'), path.join(pub, 'index.html'));
+fs.copyFileSync(path.join(ROOT, 'dist', 'no-road-back-phone.html'), path.join(pub, 'phone', 'index.html'));
