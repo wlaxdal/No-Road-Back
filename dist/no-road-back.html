@@ -3404,7 +3404,7 @@ window.addEventListener('error', function (e) {
       let taken = t.taken;
       if (t.vulnT > 0) taken *= t.vulnF;
       if (t.guardT > 0) taken *= t.guardF;
-      if (t.def.pavise && o && o.proj) taken *= 1 - t.def.pavise;      // an Arbalester behind the pavise: shots do less
+      if (t.def.pavise && o && (o.proj || o.bolt)) taken *= 1 - t.def.pavise;      // an Arbalester behind the pavise: shots do less
       if (t.team === 0) taken *= this.bTaken;
       if (dtype === 'phys') {
         let ar = t.armor + t.aArmor;
@@ -3629,7 +3629,7 @@ window.addEventListener('error', function (e) {
       const p = {
         kind: pd.kind, x: u.x, y: u.y, side: u.side, src: u, dmg, dtype: u.def.dtype, r: pd.r || 4, pierce: pd.pierce || 0, apierce: pd.apierce || 0,
         knock: pd.knock || 0, life: 2, hit: null, target: t, onHit: u.onHit, arc: !!(o && o.arc), crit: !!(o && o.crit), silence: (o && o.silence) || 0, afflict: (o && o.afflict) || null,
-        root: (o && o.root) || 0, slow: (o && o.slow) || null, stun: (o && o.stun) || 0,
+        root: (o && o.root) || 0, slow: (o && o.slow) || null, stun: (o && o.stun) || 0, spell: !!(o && o.spell),
         lob: false, vx: 0, vy: 0, speed: pd.speed, h: 0, burn: pd.burn || null, poison: pd.poison || null, splash: pd.lob ? 0 : (pd.aoe || 0) * (1 + (u.m.aoe || 0)),
       };
       const dx = t.x - u.x, dy = t.y - u.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
@@ -3669,7 +3669,9 @@ window.addEventListener('error', function (e) {
       this.kind = p.mk || 'atk';
       const dg = e.dodge + (e.team === 0 ? this.bDodge : 0);
       if (dg > 0 && !p.arc && rand() < dg * 0.6) { this.emit({ t: 'miss', x: e.x, y: e.y - e.r }); return; }
-      this.damage(p.src, e, p.dmg, p.dtype, { proj: true, apierce: p.apierce, onHit: p.onHit, crit: p.crit });
+      // a spell that flies as a bolt (Arcane Missiles, a hex) is still a spell: no life steal, no critical hit, nothing that
+      // rides on attacks (user, 2026-12-22: the Hedge Mage's missiles leeched and crit as shots before)
+      this.damage(p.src, e, p.dmg, p.dtype, p.spell ? { bolt: true, apierce: p.apierce } : { proj: true, apierce: p.apierce, onHit: p.onHit, crit: p.crit });
       if (p.splash > 0) {                                   // a bolt that bursts: those beside the victim take half
         const near = this.enemiesNear(p.side, e.x, e.y, p.splash);
         for (let i = 0; i < near.length; i++) if (near[i] !== e) this.damage(p.src, near[i], p.dmg * 0.5, p.dtype, null);
@@ -4454,7 +4456,7 @@ window.addEventListener('error', function (e) {
     if (!pd) return false;
     const list = S.enemiesNear(u.side, u.x, u.y, u.range + u.r);
     if (!list.length) return false;
-    for (let i = 0; i < a.n; i++) { const p = S.fire(u, list[Math.floor(rand() * list.length)], pd, a.dmg * u.ap, null); if (p) { p.onHit = null; p.dtype = 'magic'; } }
+    for (let i = 0; i < a.n; i++) { const p = S.fire(u, list[Math.floor(rand() * list.length)], pd, a.dmg * u.ap, { spell: true }); if (p) { p.onHit = null; p.dtype = 'magic'; } }
     return true;
   };
   A.aimed = function (S, u, a) {
@@ -4894,7 +4896,7 @@ window.addEventListener('error', function (e) {
     let t = u.target;
     if (!t || !valid(u, t) || dist(u, t) > a.range + t.r) t = S.nearestEnemy(u, a.range);
     if (!t) return false;
-    S.fire(u, t, { kind: 'hex', speed: 420 }, a.dmg * u.ap, { arc: true, afflict: a.afflict });
+    S.fire(u, t, { kind: 'hex', speed: 420 }, a.dmg * u.ap, { arc: true, afflict: a.afflict, spell: true });
     return true;
   };
   A.scream = function (S, u, a) {

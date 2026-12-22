@@ -29,7 +29,7 @@
     if (!pd) return false;
     const list = S.enemiesNear(u.side, u.x, u.y, u.range + u.r);
     if (!list.length) return false;
-    for (let i = 0; i < a.n; i++) { const p = S.fire(u, list[Math.floor(rand() * list.length)], pd, a.dmg * u.ap, null); if (p) { p.onHit = null; p.dtype = 'magic'; } }
+    for (let i = 0; i < a.n; i++) { const p = S.fire(u, list[Math.floor(rand() * list.length)], pd, a.dmg * u.ap, { spell: true }); if (p) { p.onHit = null; p.dtype = 'magic'; } }
     return true;
   };
   A.aimed = function (S, u, a) {
@@ -469,7 +469,7 @@
     let t = u.target;
     if (!t || !valid(u, t) || dist(u, t) > a.range + t.r) t = S.nearestEnemy(u, a.range);
     if (!t) return false;
-    S.fire(u, t, { kind: 'hex', speed: 420 }, a.dmg * u.ap, { arc: true, afflict: a.afflict });
+    S.fire(u, t, { kind: 'hex', speed: 420 }, a.dmg * u.ap, { arc: true, afflict: a.afflict, spell: true });
     return true;
   };
   A.scream = function (S, u, a) {
