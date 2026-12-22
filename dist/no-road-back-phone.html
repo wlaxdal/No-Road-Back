@@ -846,13 +846,32 @@ i.up, i.dn { font-style: inherit; color: #86e07c; } i.dn { color: #ff8f78; }
 .title .orn .ico { width: 20px; height: 20px; filter: drop-shadow(0 1px 0 #000); }
 .title p { margin-top: 10px; font: italic 20px var(--serif); color: #c8b896; letter-spacing: .02em; text-shadow: 0 2px 4px #000; }
 /* the title's buttons: plain lines of lettering, every letter the same height (user, 2026-12-19) */
-.mbtns { position: absolute; left: 50%; top: 372px; transform: translateX(-50%); width: 420px; display: flex; flex-direction: column; gap: 0; }
-.mbtns .btn, .mbtns .btn.primary { background: none; border: 0; border-bottom: 1px solid rgba(201, 160, 88, .35); box-shadow: none; padding: 19px 0; font-size: 27px; font-weight: 400; text-transform: uppercase; letter-spacing: .16em; color: var(--brass2); text-shadow: 0 2px 0 #000; }
-.mbtns .btn.primary { color: #fff0c4; }
-.mbtns .btn:hover { filter: none; color: #fff6da; background: linear-gradient(90deg, transparent, rgba(236, 200, 120, .1), transparent); }
-.mbtns .btn:active { transform: none; }
+/* the title's buttons: dark plates with a thin brass frame and a small diamond at each end - plainly buttons, still quiet
+   beside the name (user, 2026-12-21); the march's own button the brightest */
+.mbtns { position: absolute; left: 50%; top: 330px; transform: translateX(-50%); width: 440px; display: flex; flex-direction: column; gap: 12px; }
+.mbtns .btn, .mbtns .btn.primary { background: linear-gradient(180deg, rgba(52, 38, 22, .62), rgba(16, 11, 7, .78)); border: 1px solid rgba(201, 160, 88, .42);
+  box-shadow: inset 0 1px 0 rgba(236, 208, 142, .14), inset 0 0 0 3px rgba(0, 0, 0, .35), inset 0 0 0 4px rgba(201, 160, 88, .12), 0 3px 10px rgba(0, 0, 0, .55);
+  padding: 15px 0; font-size: 25px; font-weight: 400; text-transform: uppercase; letter-spacing: .16em; color: var(--brass2); text-shadow: 0 2px 0 #000; transition: border-color .15s, box-shadow .15s, color .15s; }
+.mbtns .btn::before, .mbtns .btn::after { content: ''; position: absolute; top: 50%; width: 7px; height: 7px; margin-top: -4px; background: var(--brass3); border: 1px solid var(--brass); transform: rotate(45deg); box-shadow: 0 0 0 2px rgba(0, 0, 0, .6); }
+.mbtns .btn::before { left: -5px; }
+.mbtns .btn::after { right: -5px; }
+.mbtns .btn.primary { color: #fff0c4; border-color: rgba(236, 200, 120, .7); background: linear-gradient(180deg, rgba(78, 56, 28, .7), rgba(22, 15, 8, .82));
+  box-shadow: inset 0 1px 0 rgba(255, 232, 170, .22), inset 0 0 0 3px rgba(0, 0, 0, .3), inset 0 0 0 4px rgba(236, 200, 120, .2), inset 0 0 22px rgba(236, 180, 90, .12), 0 3px 12px rgba(0, 0, 0, .6); }
+.mbtns .btn.primary::before, .mbtns .btn.primary::after { background: var(--brass2); }
+.mbtns .btn:hover { filter: none; color: #fff6da; border-color: rgba(236, 208, 142, .8);
+  box-shadow: inset 0 1px 0 rgba(255, 232, 170, .24), inset 0 0 0 3px rgba(0, 0, 0, .3), inset 0 0 0 4px rgba(236, 200, 120, .25), inset 0 0 26px rgba(236, 180, 90, .16), 0 3px 14px rgba(0, 0, 0, .6); }
+.mbtns .btn:active { transform: translateY(1px); }
+.mbtns .mrow { display: flex; gap: 12px; }
+.mbtns .mrow .btn:first-child::after, .mbtns .mrow .btn:last-child::before { display: none; }
+.mbtns .mrow .btn { flex: 1; padding: 11px 0; font-size: 17px; letter-spacing: .12em; }
 .mbtns .btn small { font-size: 15px; letter-spacing: .02em; margin-top: 4px; text-transform: none; color: var(--dim); opacity: 1; }
-.mbtns .btn[data-a=dev] { padding: 11px 0; font-size: 15px; color: var(--dim); border-bottom: 0; }
+.mbtns .btn[data-a=dev] { padding: 4px 0; font-size: 13px; color: var(--dim); border: 0; background: none; box-shadow: none; }
+.mbtns .btn[data-a=dev]::before, .mbtns .btn[data-a=dev]::after { display: none; }
+/* the Leaderboard (openBoards): the player's own mark on a band, until the boards are online */
+.boards .bmine { display: flex; align-items: center; gap: 10px; padding: 12px 14px; margin: 14px 0 10px; background: var(--band); border: 1px solid var(--edge); border-bottom: var(--bandln); font: 16px var(--serif); color: var(--dim); }
+.boards .bmine .ii { width: 20px; height: 20px; color: var(--brass2); }
+.boards .bmine b { margin-left: auto; font-size: 19px; color: var(--brass2); }
+.boards .bsoon { text-align: center; font-style: italic; margin: 18px 0 8px; }
 .pfoot .btn.fsi { padding: 8px 10px; line-height: 0; font-size: 18px; }      /* full screen, at the foot of the company screen */
 .best { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; font: italic 14px var(--serif); color: var(--dim); text-shadow: 0 1px 2px #000; }
 .best b { font-style: normal; color: var(--brass2); }
@@ -950,9 +969,10 @@ body.big .scap { font-size: 15px; } body.big .fb.pill { font-size: 16px; padding
 body.big #capv { font-size: 19px; gap: 6px; } body.big #capv b { font-size: 21px; } body.big #capv .cico { width: 20px; height: 20px; }      /* as large as the gold beside it */
 body.compact .title { top: 34px; }
 body.compact .title h1 { font-size: 96px; }
-body.compact .mbtns { zoom: var(--z); top: calc(262px / var(--z)); width: 340px; }
-body.compact .mbtns .btn { padding: 14px 0; font-size: 22px; }
-body.compact .mbtns .btn[data-a=dev] { padding: 7px 0; font-size: 13px; }
+body.compact .mbtns { zoom: var(--z); top: calc(232px / var(--z)); width: 360px; gap: 10px; }
+body.compact .mbtns .btn { padding: 11px 0; font-size: 21px; }
+body.compact .mbtns .mrow .btn { padding: 9px 0; font-size: 15px; }
+body.compact .mbtns .btn[data-a=dev] { padding: 3px 0; font-size: 12px; }
 body.compact .best { bottom: 16px; font-size: 17px; }
 body.compact .phead { padding: 8px 13px 7px; } body.compact .phead::before { left: 10px; } body.compact .phead h2 { font-size: 21px; }
 body.compact .pbody { padding: 10px 18px; }
@@ -6793,6 +6813,12 @@ body.dread #roadv b { color: #ffd2bc; text-shadow: 0 1px 0 #000, 0 0 8px rgba(25
     if (!st) return null;
     try { const s = st.getItem('noroadback_best'); return s ? JSON.parse(s) : null; } catch (e) { return null; }
   };
+  // The Daily Road: one march a day for everyone, its seed taken from the UTC date; only the first attempt counts
+  // (user, 2026-12-21). noroadback_daily keeps today's: { date, leagues } (leagues null while it is under way)
+  G.dailyDate = function () { return new Date().toISOString().slice(0, 10); };
+  G.dailySeed = function (date) { let h = 2166136261; const s = 'nrb-daily-' + date; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 1) || 1; };
+  G.loadDaily = function () { const st = store(); try { const o = st && JSON.parse(st.getItem('noroadback_daily') || 'null'); return o && o.date ? o : null; } catch (e) { return null; } };
+  G.saveDaily = function (o) { const st = store(); if (st) try { st.setItem('noroadback_daily', JSON.stringify(o)); } catch (e) { /* ignore */ } };
   G.saveBest = function (sum) {
     const st = store();
     if (!st) return false;
@@ -29658,9 +29684,14 @@ drum() { /* the drum is part of the music now */ },
     this.hideOverlay(); this.exitForm(true); this.showTip(null);
     this.el.left.classList.add('hidden'); this.el.right.classList.add('hidden');
     const save = G.loadSave(), best = G.loadBest();
+    // the march (Continue / New march), the Daily Road, then the Leaderboard and the Compendium side by side (user, 2026-12-21)
+    const today = G.dailyDate(), dl = G.loadDaily(), dDone = dl && dl.date === today;
+    this.daily = null;
     let h = '<div class="title"><h1>NO ROAD BACK</h1><div class="orn"></div></div><div class="mbtns">';
-    if (save) h += '<button class="btn primary" data-a="cont">Continue<small>Road ' + (save.run.legsDone + 1) + ' &middot; ' + G.icon('person', 'ii') + save.roster.length + '</small></button>';
-    h += '<button class="btn' + (save ? '' : ' primary') + '" data-a="new">New march</button><button class="btn" data-a="codex">Compendium</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '</div>';
+    if (save) h += '<button class="btn primary" data-a="cont">' + (save.run.daily ? 'Continue Daily' : 'Continue') + '<small>Road ' + (save.run.legsDone + 1) + ' &middot; ' + G.icon('person', 'ii') + save.roster.length + '</small></button>';
+    h += '<button class="btn' + (save ? '' : ' primary') + '" data-a="new">New march</button>';
+    h += '<button class="btn" data-a="daily">Daily Road<small>' + (dDone ? (dl.leagues != null ? 'Marched today &middot; ' + dl.leagues + ' leagues' : 'Under way') : 'One march for all, today') + '</small></button>';
+    h += '<div class="mrow"><button class="btn" data-a="boards">Leaderboard</button><button class="btn" data-a="codex">Compendium</button></div>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '</div>';
     // full screen: a small button in the corner; the best march: a crown and how far it went
     h += '<button class="btn fsb" data-a="full" title="Fullscreen">' + I('full') + '</button>';
     h += '<div class="best">' + (best ? G.icon('crown', 'ii') + '<b>' + best.leagues + ' leagues</b>' : 'No marches yet.') + '</div>';
@@ -29669,6 +29700,14 @@ drum() { /* the drum is part of the music now */ },
     this.handlers = {
       cont: function () { const s = G.loadSave(); if (s) { try { g.restore(s); } catch (e) { G.clearSave(); g.state = 'menu'; self.showMenu(); self.toast('Save unreadable.', 'bad'); } } },
       new: function () { self.showWarbands(); },
+      // today's road, once: after that, the button shows how it went and opens the day's board
+      daily: function () {
+        const d = G.loadDaily();
+        if (d && d.date === G.dailyDate()) { A.play('ui_open', 0); self.openBoards('daily'); return; }
+        if (G.loadSave()) { self.toast('A march is under way. Finish it first.', 'bad'); return; }
+        self.daily = G.dailyDate(); self.seed = G.dailySeed(self.daily); self.showWarbands();
+      },
+      boards: function () { A.play('ui_open', 0); self.openBoards('all'); },
       codex: function () { A.play('ui_open', 0); self.openCodex(null, 'menu'); },
       full: function () { self.fullscreen(); },
       dev: function () { self.openDev(); },
@@ -29679,7 +29718,7 @@ drum() { /* the drum is part of the music now */ },
     const seed = this.seed || ((Date.now() ^ (Math.random() * 0x7fffffff)) & 0x7fffffff) || 1;
     const list = G.Game.rollCompanies(seed);
     const pic = function (id) { return (G.Portrait && G.Portrait.icon(id, 144)) || (G.Fig ? G.Fig.icon(id, 144) : ''); };
-    let h = '<div class="panel wide"><div class="phead"><h2>Choose a Company</h2></div><div class="pbody"><div class="wbs">';
+    let h = '<div class="panel wide"><div class="phead"><h2>Choose a Company</h2>' + (this.daily ? '<div class="sub">The Daily Road &middot; ' + this.daily + '</div>' : '') + '</div><div class="pbody"><div class="wbs">';
     list.forEach(function (w, i) {
       let us = '';
       for (const id of w.units) us += '<div class="wbu" data-tk="type:' + id + '"><img alt="" src="' + pic(id) + '"><b>' + G.UNITS[id].name + '</b></div>';
@@ -29699,8 +29738,23 @@ drum() { /* the drum is part of the music now */ },
           setTimeout(function () { f.classList.remove('white', 'slow'); self.starting = false; }, 1100);
         }, 620);
       },
-      back: function () { self.showMenu(); },
+      back: function () { if (self.daily) self.seed = 0; self.showMenu(); },
       full: function () { self.fullscreen(); },
+    };
+  };
+  // the Leaderboard: all-time and today's Daily Road. Until the boards are online it shows only the player's own marks
+  P.openBoards = function (tab) {
+    const self = this, best = G.loadBest(), dl = G.loadDaily(), today = G.dailyDate();
+    tab = tab || 'all';
+    const mine = tab === 'all' ? (best ? best.leagues + ' leagues' : 'No marches yet.') : dl && dl.date === today ? (dl.leagues != null ? dl.leagues + ' leagues' : 'Under way') : 'Not marched yet.';
+    this.openModal(); this.showTip(null);
+    this.el.modal.innerHTML = '<div class="panel narrow boards"><div class="phead"><h2>Leaderboard</h2><div class="sub">' + (tab === 'all' ? 'All time' : 'The Daily Road &middot; ' + today) + '</div></div>' +
+      '<div class="cxtabs"><button class="btn small' + (tab === 'all' ? ' on' : '') + '" data-a="tab" data-t="all">All time</button><button class="btn small' + (tab === 'daily' ? ' on' : '') + '" data-a="tab" data-t="daily">Daily Road</button></div>' +
+      '<div class="pbody"><div class="bmine">' + G.icon('crown', 'ii') + '<span>Your ' + (tab === 'all' ? 'best' : 'march today') + '</span><b>' + mine + '</b></div><p class="dim bsoon">The boards open soon.</p></div>' +
+      '<div class="pfoot"><button class="btn" data-a="back">Back</button></div></div>';
+    this.mhandlers = {
+      tab: function (i, b) { A.play('ui_pick', 0); self.openBoards(b.dataset.t); },
+      back: function () { A.play('ui_pick', 0); self.closeModal(); },
     };
   };
   P.startRun = function (wb) {
@@ -29708,12 +29762,14 @@ drum() { /* the drum is part of the music now */ },
     if (DEV) try { localStorage.removeItem(BACK_KEY); } catch (e) { /* no storage */ }      // a new march: nothing to go back to
     this.g.newRun(this.seed || undefined, wb);
     this.seed = 0;
+    if (this.daily) { this.g.run.daily = this.daily; G.saveDaily({ date: this.daily, leagues: null }); this.daily = null; }      // the first attempt is the one that counts
     A.play('begin', 0);
   };
   P.showOver = function (sum) {
     const self = this;
     G.clearSave();
     const prev = G.loadBest(), isBest = G.saveBest(sum);
+    if (sum.daily) { const d = G.loadDaily(); if (d && d.date === sum.daily) G.saveDaily({ date: sum.daily, leagues: sum.leagues }); }
     A.play('over', 0);
     this.closeModal(true); this.exitForm(true);
     setTimeout(function () {

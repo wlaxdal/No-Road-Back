@@ -837,6 +837,12 @@
     if (!st) return null;
     try { const s = st.getItem('noroadback_best'); return s ? JSON.parse(s) : null; } catch (e) { return null; }
   };
+  // The Daily Road: one march a day for everyone, its seed taken from the UTC date; only the first attempt counts
+  // (user, 2026-12-21). noroadback_daily keeps today's: { date, leagues } (leagues null while it is under way)
+  G.dailyDate = function () { return new Date().toISOString().slice(0, 10); };
+  G.dailySeed = function (date) { let h = 2166136261; const s = 'nrb-daily-' + date; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 1) || 1; };
+  G.loadDaily = function () { const st = store(); try { const o = st && JSON.parse(st.getItem('noroadback_daily') || 'null'); return o && o.date ? o : null; } catch (e) { return null; } };
+  G.saveDaily = function (o) { const st = store(); if (st) try { st.setItem('noroadback_daily', JSON.stringify(o)); } catch (e) { /* ignore */ } };
   G.saveBest = function (sum) {
     const st = store();
     if (!st) return false;

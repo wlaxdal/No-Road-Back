@@ -201,9 +201,14 @@
     this.hideOverlay(); this.exitForm(true); this.showTip(null);
     this.el.left.classList.add('hidden'); this.el.right.classList.add('hidden');
     const save = G.loadSave(), best = G.loadBest();
+    // the march (Continue / New march), the Daily Road, then the Leaderboard and the Compendium side by side (user, 2026-12-21)
+    const today = G.dailyDate(), dl = G.loadDaily(), dDone = dl && dl.date === today;
+    this.daily = null;
     let h = '<div class="title"><h1>NO ROAD BACK</h1><div class="orn"></div></div><div class="mbtns">';
-    if (save) h += '<button class="btn primary" data-a="cont">Continue<small>Road ' + (save.run.legsDone + 1) + ' &middot; ' + G.icon('person', 'ii') + save.roster.length + '</small></button>';
-    h += '<button class="btn' + (save ? '' : ' primary') + '" data-a="new">New march</button><button class="btn" data-a="codex">Compendium</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '</div>';
+    if (save) h += '<button class="btn primary" data-a="cont">' + (save.run.daily ? 'Continue Daily' : 'Continue') + '<small>Road ' + (save.run.legsDone + 1) + ' &middot; ' + G.icon('person', 'ii') + save.roster.length + '</small></button>';
+    h += '<button class="btn' + (save ? '' : ' primary') + '" data-a="new">New march</button>';
+    h += '<button class="btn" data-a="daily">Daily Road<small>' + (dDone ? (dl.leagues != null ? 'Marched today &middot; ' + dl.leagues + ' leagues' : 'Under way') : 'One march for all, today') + '</small></button>';
+    h += '<div class="mrow"><button class="btn" data-a="boards">Leaderboard</button><button class="btn" data-a="codex">Compendium</button></div>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '</div>';
     // full screen: a small button in the corner; the best march: a crown and how far it went
     h += '<button class="btn fsb" data-a="full" title="Fullscreen">' + I('full') + '</button>';
     h += '<div class="best">' + (best ? G.icon('crown', 'ii') + '<b>' + best.leagues + ' leagues</b>' : 'No marches yet.') + '</div>';
@@ -212,6 +217,14 @@
     this.handlers = {
       cont: function () { const s = G.loadSave(); if (s) { try { g.restore(s); } catch (e) { G.clearSave(); g.state = 'menu'; self.showMenu(); self.toast('Save unreadable.', 'bad'); } } },
       new: function () { self.showWarbands(); },
+      // today's road, once: after that, the button shows how it went and opens the day's board
+      daily: function () {
+        const d = G.loadDaily();
+        if (d && d.date === G.dailyDate()) { A.play('ui_open', 0); self.openBoards('daily'); return; }
+        if (G.loadSave()) { self.toast('A march is under way. Finish it first.', 'bad'); return; }
+        self.daily = G.dailyDate(); self.seed = G.dailySeed(self.daily); self.showWarbands();
+      },
+      boards: function () { A.play('ui_open', 0); self.openBoards('all'); },
       codex: function () { A.play('ui_open', 0); self.openCodex(null, 'menu'); },
       full: function () { self.fullscreen(); },
       dev: function () { self.openDev(); },
@@ -222,7 +235,7 @@
     const seed = this.seed || ((Date.now() ^ (Math.random() * 0x7fffffff)) & 0x7fffffff) || 1;
     const list = G.Game.rollCompanies(seed);
     const pic = function (id) { return (G.Portrait && G.Portrait.icon(id, 144)) || (G.Fig ? G.Fig.icon(id, 144) : ''); };
-    let h = '<div class="panel wide"><div class="phead"><h2>Choose a Company</h2></div><div class="pbody"><div class="wbs">';
+    let h = '<div class="panel wide"><div class="phead"><h2>Choose a Company</h2>' + (this.daily ? '<div class="sub">The Daily Road &middot; ' + this.daily + '</div>' : '') + '</div><div class="pbody"><div class="wbs">';
     list.forEach(function (w, i) {
       let us = '';
       for (const id of w.units) us += '<div class="wbu" data-tk="type:' + id + '"><img alt="" src="' + pic(id) + '"><b>' + G.UNITS[id].name + '</b></div>';
@@ -242,8 +255,23 @@
           setTimeout(function () { f.classList.remove('white', 'slow'); self.starting = false; }, 1100);
         }, 620);
       },
-      back: function () { self.showMenu(); },
+      back: function () { if (self.daily) self.seed = 0; self.showMenu(); },
       full: function () { self.fullscreen(); },
+    };
+  };
+  // the Leaderboard: all-time and today's Daily Road. Until the boards are online it shows only the player's own marks
+  P.openBoards = function (tab) {
+    const self = this, best = G.loadBest(), dl = G.loadDaily(), today = G.dailyDate();
+    tab = tab || 'all';
+    const mine = tab === 'all' ? (best ? best.leagues + ' leagues' : 'No marches yet.') : dl && dl.date === today ? (dl.leagues != null ? dl.leagues + ' leagues' : 'Under way') : 'Not marched yet.';
+    this.openModal(); this.showTip(null);
+    this.el.modal.innerHTML = '<div class="panel narrow boards"><div class="phead"><h2>Leaderboard</h2><div class="sub">' + (tab === 'all' ? 'All time' : 'The Daily Road &middot; ' + today) + '</div></div>' +
+      '<div class="cxtabs"><button class="btn small' + (tab === 'all' ? ' on' : '') + '" data-a="tab" data-t="all">All time</button><button class="btn small' + (tab === 'daily' ? ' on' : '') + '" data-a="tab" data-t="daily">Daily Road</button></div>' +
+      '<div class="pbody"><div class="bmine">' + G.icon('crown', 'ii') + '<span>Your ' + (tab === 'all' ? 'best' : 'march today') + '</span><b>' + mine + '</b></div><p class="dim bsoon">The boards open soon.</p></div>' +
+      '<div class="pfoot"><button class="btn" data-a="back">Back</button></div></div>';
+    this.mhandlers = {
+      tab: function (i, b) { A.play('ui_pick', 0); self.openBoards(b.dataset.t); },
+      back: function () { A.play('ui_pick', 0); self.closeModal(); },
     };
   };
   P.startRun = function (wb) {
@@ -251,12 +279,14 @@
     if (DEV) try { localStorage.removeItem(BACK_KEY); } catch (e) { /* no storage */ }      // a new march: nothing to go back to
     this.g.newRun(this.seed || undefined, wb);
     this.seed = 0;
+    if (this.daily) { this.g.run.daily = this.daily; G.saveDaily({ date: this.daily, leagues: null }); this.daily = null; }      // the first attempt is the one that counts
     A.play('begin', 0);
   };
   P.showOver = function (sum) {
     const self = this;
     G.clearSave();
     const prev = G.loadBest(), isBest = G.saveBest(sum);
+    if (sum.daily) { const d = G.loadDaily(); if (d && d.date === sum.daily) G.saveDaily({ date: sum.daily, leagues: sum.leagues }); }
     A.play('over', 0);
     this.closeModal(true); this.exitForm(true);
     setTimeout(function () {
