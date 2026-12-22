@@ -659,6 +659,7 @@
     if (this.fight) { const f = this.fight; this.fight = null; this.startSkirmish(f); return 'fight'; }
     if (this.panels.length) { this.fire('poi'); this.save(); return 'poi'; }
     if (!this.roads) this.roads = this.genRoads();
+    if (this.roads && this.roads.some(r => r.boss)) this.giftOffer();      // the lord's chest is filled now, and saved: nothing done at the stop can change it
     this.fire('roads'); this.save();
     return 'roads';
   };
@@ -699,12 +700,30 @@
     else { run.collect = (run.collect || 0) + 1; this.fire('unpaid'); this.toast((can ? 'Debt refused' : 'Debt unpaid') + ': the collectors are coming', 'bad'); }
     run.debts = run.debts.filter(o => o !== d);
   };
+  // Every soldier sets out from a stop the same way, whether or not the game was reloaded there: at their post, their
+  // attack and ability timers drawn afresh. So a road started again from its save is fought with the same dice (2026-12-21)
+  // (each is made again from what a save keeps of them, as a reload makes them: nothing of the last fight is carried on)
+  // The battle itself is begun afresh too, as a reload begins it: only the ground marched, the Metrics' items and summons
+  // and the count of who has been on the field go on (and the fallen lie where they fell)
+  P.freshStart = function () {
+    const old = this.sim, run = this.run, sim = this.sim = new G.Sim(this);
+    sim.scroll = old.scroll; sim.nextId = old.nextId; sim.mx = old.mx; sim.cm = old.cm;
+    for (const u of old.units) if (u.dead) sim.units.push(u);
+    run.roster = run.roster.map(function (u) { const n = sim.addPlayer(u.def.id, packUnit(u)); n.id = u.id; return n; });
+    sim.spread = 1;
+    this.updateFrontRow(); sim.recalcTeam();
+    for (const u of run.roster) u.hp = u.maxHp;
+    this.snapToSlots();
+    this.fire('reseat');
+  };
   P.depart = function (i) {
     const road = this.roads && this.roads[i];
     if (!road) return false;
     while (this.debtDue()) this.settleDebt(true);      // never asked (a bot, the autopilot): it pays
+    this.save(i);      // the run is saved as it sets out, with the road it took: a reload on the road starts that road again, from here (user, 2026-12-21)
     this.fire('depart', i);                // (while the stop still stands: the dev build keeps it, ui_panels.js devKeep)
-    this.roads = null; this.panels = [];
+    this.roads = null; this.panels = []; this.muster = null;      // (the stop's recruits are left behind with it)
+    this.freshStart();
     this.startLeg(road);
     if (road.fresh) this.fire('biome', this.biome);
     return true;
@@ -712,19 +731,21 @@
 
   // ================================================================ save / load
   G.SAVE_V = 12;
-  function packUnit(u) { return { type: u.def.id, name: u.name, level: u.level, xp: u.xp, scar: u.scar, affl: u.affl, slot: u.slot, forge: u.forge, grown: u.grown, legs: u.legs || 0, kills: u.kills, paid: u.paid || 0, mt: u.mt ? u.mt.r : null, mb: u.mt ? u.mt.b : null, temp: !!u.temp }; }
+  function packUnit(u) { return { id: u.id, type: u.def.id, name: u.name, level: u.level, xp: u.xp, scar: u.scar, affl: u.affl, slot: u.slot, forge: u.forge, grown: u.grown, legs: u.legs || 0, kills: u.kills, paid: u.paid || 0, mt: u.mt ? u.mt.r : null, mb: u.mt ? u.mt.b : null, temp: !!u.temp }; }
   P.serialize = function () {
     const run = this.run, o = {};
     for (const k in run) if (k !== 'rng' && k !== 'roster') o[k] = run[k];
-    return { v: G.SAVE_V, run: o, rs: run.rng.s, cs: G.rng.s, roster: run.roster.map(packUnit), panels: this.panels, muster: this.muster || null, roads: this.roads, fight: this.fight, scroll: this.sim.scroll, spread: this.sim.spread, wid: this.waveId, grid: 7, mx: this.sim.mx, cm: this.sim.cm };
+    return { v: G.SAVE_V, run: o, rs: run.rng.s, cs: G.rng.s, roster: run.roster.map(packUnit), nid: this.sim.nextId, panels: this.panels, muster: this.muster || null, roads: this.roads, fight: this.fight, scroll: this.sim.scroll, spread: this.sim.spread, wid: this.waveId, grid: 7, mx: this.sim.mx, cm: this.sim.cm };
   };
   // storage may be missing (headless) or blocked (private mode, sandboxed frames): never let it throw
   function store() { try { return typeof localStorage !== 'undefined' && localStorage ? localStorage : null; } catch (e) { return null; } }
-  P.save = function () {
-    if (this.noSave) return;
+  // Saved only at a stop (and as the column leaves one: onRoad, the road taken). Nothing on the road is ever saved, so a
+  // reload there goes back to the start of the road (user, 2026-12-21: a lost fight could be undone before)
+  P.save = function (onRoad) {
+    if (this.noSave || this.state !== 'poi' || !this.run) return;
     const st = store();
     if (!st) return;
-    try { st.setItem('noroadback_save', JSON.stringify(this.serialize())); } catch (e) { /* storage full or blocked */ }
+    try { const o = this.serialize(); if (onRoad != null) o.onRoad = onRoad; st.setItem('noroadback_save', JSON.stringify(o)); } catch (e) { /* storage full or blocked */ }
   };
   P.restore = function (s) {
     const run = this.run = Object.assign({}, s.run);
@@ -733,7 +754,9 @@
     { const RETIRED = { onager: 'firepot' }, now = function (o, k) { if (o && RETIRED[o[k]]) o[k] = RETIRED[o[k]]; };
       for (const u of s.roster || []) now(u, 'type');
       for (const f of (run.fallen || []).concat(run.left || [])) now(f, 'type');
-      for (const o of (s.muster && s.muster.offers) || []) now(o, 'unit'); }
+      for (const o of (s.muster && s.muster.offers) || []) now(o, 'unit');
+      s.roster = (s.roster || []).filter(function (u) { return !!G.UNITS[u.type]; });      // any other kind no longer in the game: gone from the squad, rather than the run lost
+      if (s.muster && s.muster.offers) s.muster.offers = s.muster.offers.filter(function (o) { return !o.unit || !!G.UNITS[o.unit]; }); }
     run.relics = (run.relics || []).filter(r => G.RELICS[r.id]);          // relics retired since the save was made...
     run.rng = new U.RNG(1); run.rng.s = s.rs;
     G.rng = new U.RNG(1); G.rng.s = s.cs;
@@ -762,11 +785,13 @@
     this.syncSlots();
     this.waveId = s.wid || 0; this.obsChunk = null;
     this.refreshRelics();
-    for (const p of s.roster) { const u = this.sim.addPlayer(p.type, p); run.roster.push(u); }
+    for (const p of s.roster) { const u = this.sim.addPlayer(p.type, p); if (p.id) u.id = p.id; run.roster.push(u); }
+    if (s.nid) this.sim.nextId = Math.max(s.nid, this.sim.nextId);
     if (s.grid !== 7) this.formUp();   // a save from an older grid (eight across, five deep): form up afresh
     this.updateFrontRow(); this.sim.recalcTeam();
     for (const u of run.roster) u.hp = u.maxHp;
     this.snapToSlots();
+    G.rng.s = s.cs;      // the fights' dice as they were saved: rebuilding the squad above drew on them (a reload played other fights before)
     for (const p of s.panels || []) if (p.type === 'event' && G.OLD_SHRINES.indexOf(p.ev) >= 0) { p.ev = 'shrine_war'; p.d = {}; }     // the shrines before the War Shrine: it stands there now
     this.panels = (s.panels || []).filter(p => p.type !== 'event' || G.EVENTS[p.ev]);      // an event retired since the save was made is gone
     this.roads = s.roads || null; this.muster = s.muster || null; this.fight = s.fight || null;
@@ -796,11 +821,15 @@
     if (!this.panels.length && !this.roads) this.roads = this.genRoads();
     this.fire('start');
     this.fire(this.panels.length ? 'poi' : 'roads');
+    if (s.onRoad != null && this.roads && this.roads[s.onRoad]) {
+      if (run.daily) { this.gameOver(); return; }      // a daily march left on the road ends there (user, 2026-12-21)
+      this.depart(s.onRoad);
+    }
   };
   G.loadSave = function () {
     const st = store();
     if (!st) return null;
-    try { const s = st.getItem('noroadback_save'); const o = s ? JSON.parse(s) : null; return o && o.v === G.SAVE_V ? o : null; } catch (e) { return null; }
+    try { const s = st.getItem('noroadback_save'); const o = s ? JSON.parse(s) : null; return o && o.v > 0 && o.v <= G.SAVE_V && o.run && o.roster ? o : null; } catch (e) { return null; }      // older saves too: restore brings them up to date
   };
   G.clearSave = function () { const st = store(); if (st) try { st.removeItem('noroadback_save'); } catch (e) { /* ignore */ } };
   G.loadBest = function () {

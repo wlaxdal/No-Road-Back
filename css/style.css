@@ -948,3 +948,6 @@ body.compact .wbs { padding: 4px 6px 0; } body.compact .wb { padding: 8px 14px 3
 body.compact .wbu img { width: 60px; height: 60px; } body.compact .wbg { margin-top: 6px; padding-top: 6px; }
 body.compact #stage:has(#menu:not(.hidden) .panel) #nptitle { display: none; }      /* it would sit on the panel's Back button */
 body.compact #nptitle { zoom: var(--z); left: 10px; bottom: 8px; }
+/* ---- the second cycle of lands on: the league band burns red (user, 2026-12-21) */
+body.dread #roadv { background: linear-gradient(#3e0905, #1a0201); border-color: #7a1a10; color: #d88c7a; box-shadow: 0 0 12px rgba(210, 30, 14, .4); }
+body.dread #roadv b { color: #ffd2bc; text-shadow: 0 1px 0 #000, 0 0 8px rgba(255, 60, 30, .7); }

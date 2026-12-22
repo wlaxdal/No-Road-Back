@@ -902,6 +902,8 @@
     ['lord', 'Last of the Line', 'steel', 'Bb', 'harm', 148, [0, 0, 5, 5, 3, 3, 4, 4], 2184, { L: 'strings', Lv: 0.085, C: 'cello', Civ: 0, Cko: -1, kit: 'timp', ap: 'ost', pvc: 'pow', po: -1, g: 1.748 }],
     // the champions' fight since 2026-12-18, in place of To Arms, for strings (its level an estimate, not yet measured)
     ['battle', 'The Line Holds', 'steel', 'Bb', 'harm', 120, [0, 0, 5, 5, 3, 3, 4, 4], 2179, { kit: 'timp', ap: 'ost', L: 'strings', Lo: -1, C: 'horn', Cm: 'guide', Cv: 0.03, p: 'tremstr', pv: 0.009, po: -1, g: 1.1 }],
+    // the fight of the second cycle and on, in place of To Arms (the user's pick from the late fights, 2026-12-21; its level from a rough check)
+    ['battle', 'Veterans\' Wrath', 'steel', 'Ab', 'phry', 146, [0, 0, 1, 1, 5, 5, 6, 6], 2309, { L: 'tremstr', Lo: -1, Lv: 0.085, C: 'cello', Civ: 0, Cko: 0, pvc: 'pow', po: -1, kit: 'three', g: 1.126 }],
   ];
 
   // ---------------- building the list ----------------
@@ -1054,11 +1056,13 @@
   if (root.addEventListener) root.addEventListener('storage', function (e) { if (e.key === PICKS) usePicks(); });
   // A fight with a champion in it (champ) plays the champions' fight, CHAMP_FIGHT, while it is picked, and any other fight
   // the other fights picked: To Arms for a fight, The Line Holds once a champion is in it (the user's choice, 2026-12-18; To Arms, for strings before)
-  const CHAMP_FIGHT = 'battle_2179';
-  function pool(scn, champ) {
+  // From the second cycle of lands on (late), a fight without a champion plays Veterans' Wrath, LATE_FIGHT (user, 2026-12-21)
+  const CHAMP_FIGHT = 'battle_2179', LATE_FIGHT = 'battle_2309';
+  function pool(scn, champ, late) {
     const all = ALL[scn] || ALL.title, p = all.filter(function (t) { return A.picks.indexOf(t.id) >= 0; }), q = p.length ? p : all;
     if (scn !== 'battle') return q;
-    const c = q.filter(function (t) { return t.id === CHAMP_FIGHT; }), o = q.filter(function (t) { return t.id !== CHAMP_FIGHT; });
+    if (late && !champ && BYID[LATE_FIGHT]) return [BYID[LATE_FIGHT]];
+    const c = q.filter(function (t) { return t.id === CHAMP_FIGHT; }), o = q.filter(function (t) { return t.id !== CHAMP_FIGHT && t.id !== LATE_FIGHT; });
     return champ ? (c.length ? c : q) : (o.length ? o : q);
   }
   // a land's next tune: one not yet heard there, and once all have been, the one heard longest ago, so that none comes
@@ -1074,7 +1078,7 @@
     if (t) heard(t);
     return t;
   }
-  function pickTrack(scn, not, champ) { const p = pool(scn, champ); if (p.length < 2) return p[0]; let t; do { t = p[Math.floor(Math.random() * p.length)]; } while (t === not); return t; }
+  function pickTrack(scn, not, champ, late) { const p = pool(scn, champ, late); if (p.length < 2) return p[0]; let t; do { t = p[Math.floor(Math.random() * p.length)]; } while (t === not); return t; }
 
   // ---------------- the band itself ----------------
   // two decks, so one track can fade while the next begins; each has a channel per kind of part, placed left or right and
@@ -1327,7 +1331,8 @@
     if (!on) { if (M.cur) { park(M, M.cur, now); fade(M.cur.deck, 0, now, 0.4); M.cur = null; } M.want = ''; this.now = null; return; }
     const scn = held ? held.scn : st.mood === 'march' ? (ISLAND[st.biome] ? st.biome : 'greenwood') : SCN[st.mood] || 'title';
     const champ = !held && scn === 'battle' && !!st.champ;      // and a champion joining a fight brings in the champions' fight
-    const want = held ? 'held:' + held.id + ':' + (st.from || 0) : scn + (champ ? '+champ' : '');
+    const late = !held && scn === 'battle' && !!st.late;      // the second cycle on: its own fight
+    const want = held ? 'held:' + held.id + ':' + (st.from || 0) : scn + (champ ? '+champ' : '') + (late ? '+late' : '');
     if (M.want !== want || (M.cur && M.cur.done)) {
       const old = M.cur, war = !!WAR[scn], wasWar = !!(old && WAR[old.scn]), deck = M.decks[old && old.deck === M.decks[0] ? 1 : 0];
       let at = now + 0.08;
@@ -1341,8 +1346,8 @@
       else {
         const sv = M.saved[scn], fresh = old && old.done && old.scn === scn;
         if (sv && !fresh && (RESUME[scn] || ISLAND[scn]) && pool(scn).indexOf(sv.src) >= 0 && now - sv.left < 300 && sv.bar < sv.tr.len) P = start(M, sv.src, scn, deck, at, { bar: sv.bar }, now);
-        else P = start(M, ISLAND[scn] ? landTrack(M, scn, fresh ? old.src : sv && sv.src) : pickTrack(scn, fresh ? old.src : sv && sv.src, champ), scn, deck, at, fresh && old.src.follow === 'land' ? { after: old.tr } : {}, now);
-        P.champ = champ;
+        else P = start(M, ISLAND[scn] ? landTrack(M, scn, fresh ? old.src : sv && sv.src) : pickTrack(scn, fresh ? old.src : sv && sv.src, champ, late), scn, deck, at, fresh && old.src.follow === 'land' ? { after: old.tr } : {}, now);
+        P.champ = champ; P.late = late;
       }
       if (war && !wasWar && !held) stinger(this, M, P, now);
       if (ISLAND[scn]) M.land = P.tr;
@@ -1362,10 +1367,10 @@
   // the next (or the last) track of what is being played
   A.skip = function (dir) {
     const M = this.mus, P = M && M.cur; if (!P || P.held) return false;
-    const p = pool(P.scn, P.champ); if (p.length < 2) return false;
+    const p = pool(P.scn, P.champ, P.late); if (p.length < 2) return false;
     const t = p[(p.indexOf(P.src) + (dir < 0 ? -1 : 1) + p.length) % p.length], now = M.c.currentTime;
     fade(P.deck, 0, now, 0.12);
-    M.cur = start(M, t, P.scn, M.decks[P.deck === M.decks[0] ? 1 : 0], now + 0.25, {}, now); M.cur.champ = P.champ;
+    M.cur = start(M, t, P.scn, M.decks[P.deck === M.decks[0] ? 1 : 0], now + 0.25, {}, now); M.cur.champ = P.champ; M.cur.late = P.late;
     if (ISLAND[P.scn]) M.land = M.cur.tr;
     this.now = nowOf(M.cur); return true;
   };

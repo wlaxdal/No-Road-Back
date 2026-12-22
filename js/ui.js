@@ -414,7 +414,7 @@
       };
       this.el.overlay.addEventListener('click', function (e) { dispatch(self.handlers, e); });
       this.el.menu.addEventListener('click', function (e) { dispatch(self.handlers, e); });
-      this.el.modal.addEventListener('click', function (e) { if (e.target === self.el.modal) { self.closeModal(); return; } dispatch(self.mhandlers, e); });
+      this.el.modal.addEventListener('click', function (e) { if (e.target === self.el.modal) { if (!self.modalStay) self.closeModal(); return; } dispatch(self.mhandlers, e); });
       // the sidebars
       this.logTab = 'log';
       this.el.bag.addEventListener('click', function (e) { const b = e.target.closest ? e.target.closest('[data-use]') : null; if (b) self.use(b.dataset.use); });
@@ -451,6 +451,10 @@
         R.titleCard(g.biome.name, '', false, it ? it.hold + it.dur - 0.8 : 0);
         self.buildMarks(g.leg);
       });
+      g.on('reseat', function () {      // the squad made afresh as it sets out (poi.js freshStart): nothing may still point at the soldiers it was
+        self.exitForm(true); self.sel = null; R.ui.sel = null; R.ui.hover = null; R.ui.hoverU = null; R.ui.dropU = null; self.selH = null; self.held = null;
+        self.rosterSig = null; self.fxSig = null; self.callSig = null; self.formSig = ''; self.showTip(null);
+      });
       g.on('leg', function (leg) { self.hideOverlay(); self.buildMarks(leg); });
       g.on('boss', function (u) { R.lordEnter(u, 'Lord of ' + g.leg.biome.name.replace(/^The /, 'the '), (g.leg.biome.lord || LORD_COL[g.leg.biome.id]), function () { A.play('boss', 0); }); });
       g.on('wild', function (side) { A.play('wild', 1.5, { x: side === 'left' ? 0 : 880 }); });      // a rustle on the side they come from
@@ -470,7 +474,11 @@
       g.on('collectors', function (u) { R.lordEnter(u, '', '#e0b040', function () { A.play('champion', 0); }); self.toast('The collectors have come', 'bad'); });
       g.on('roads', function () { self.showRoads(); });
       g.on('depart', function () { self.devKeep(); });
-      g.on('biome', function (b) { R.biomeCard(b); A.play('biome', 0); });
+      g.on('biome', function (b) {      // a new land; the first of a new cycle comes in under a blood moon (user, 2026-12-21)
+        const run = g.run, dread = !!run && run.cycle > 0 && run.biome % G.BIOMES.length === 0;
+        R.biomeCard(b, dread ? 2.9 : 0);
+        if (dread) { R.dreadIn(); A.play('dread', 0); } else A.play('biome', 0);
+      });
       g.on('over', function (sum) { self.showOver(sum); });
     }
     key(e) {
@@ -478,7 +486,7 @@
       const k = e.key.toLowerCase(), g = this.g;
       if (k === 'escape') {
         if (this.sac) { this.sacEnd(); if (g.state === 'poi') this.stopView(); return; }
-        if (this.modalOpen) this.closeModal(); else if (this.sel || this.callSel != null) this.select(null); else if (g.run && g.state !== 'menu' && g.state !== 'over') this.openPause();
+        if (this.modalOpen) { if (!this.modalStay) this.closeModal(); } else if (this.sel || this.callSel != null) this.select(null); else if (g.run && g.state !== 'menu' && g.state !== 'over') this.openPause();
         return;
       }
       if (!g.run || g.state === 'menu' || g.state === 'over') return;
@@ -657,7 +665,7 @@
       calls.splice(i, 1); if (g.run.callPaid) g.run.callPaid.splice(i, 1);
       A.play('ui_pick', 0);
       this.callSel = null; this.callSig = null; this.selH = null; this.renderCalls(); this.renderSel(); this.showTip(null);
-      g.save(); if (g.state === 'poi') this.refreshOverlay();
+      if (g.state === 'poi') { g.save(); this.refreshOverlay(); }      // (never saved on the road: a reload there would keep the road's gains and march it again)
     }
     sellClick(id, el) {
       const g = this.g, u = this.findUnit(id);
@@ -853,12 +861,13 @@
     }
     update(dt) {
       const g = this.g;
-      if (!g.run || g.state === 'menu') { this.ambience(dt); return; }
+      if (!g.run || g.state === 'menu') { if (this.dreadOn) { this.dreadOn = false; document.body.classList.remove('dread'); } this.ambience(dt); return; }
       const run = g.run, sim = g.sim, leg = g.leg, march = g.state === 'march';
       let alive = 0, down = 0, hired = 0;
       for (const u of run.roster) { if (u.temp) hired++; else if (u.down) down++; else if (!u.dead) alive++; }
       this.set('goldv', Math.max(0, run.gold - (this.goldHold || 0)));
-      this.html('roadv', 'League <b>' + (Math.floor(g.leagues) + 1) + '</b>');      // the league the column is marching through, from 1
+      this.html('roadv', 'League <b>' + (Math.floor(g.leagues) + 1) + '</b>');
+      const dr = g.run.cycle > 0; if (this.dreadOn !== dr) { this.dreadOn = dr; document.body.classList.toggle('dread', dr); }      // the second cycle on: the league band burns red      // the league the column is marching through, from 1
       this.squadCount();
       this.paceIcon();
       this.cls('pausev', 'hidden', !(this.paused && march && !this.modalOpen));
@@ -911,6 +920,7 @@
     // a fight with a champion in it, from the moment one is seen in it to its end: the band plays the champions' fight
     if (S.mood !== 'battle') S.champ = false;
     else if (!S.champ) for (const x of sim.units) if (x.team === 1 && x.champ && !x.dead) { S.champ = true; break; }
+    S.late = run && g.run.cycle > 0;      // the second cycle of lands on: Veterans' Wrath for its fights
     S.pace = run && g.state === 'march' && this.speed < 1 ? this.speed : 1;      // half speed on the road: half tempo too
     A.music(dt, S);
     // what the band is playing, always in sight: in the right sidebar on the march, in the corner of the title screen

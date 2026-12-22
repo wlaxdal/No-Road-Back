@@ -60,6 +60,9 @@
   G.figBake = qs.get('figs') !== 'live';
   if (qs.get('trees') === 'live') G.Scene.kept(false);
   if (qs.get('seed')) ui.seed = +qs.get('seed') || 0;
+  // a march begun with any test switch (or in the dev build) is marked unranked: no leaderboard takes it (user, 2026-12-21)
+  const TEST = ['seed', 'biome', 'auto', 'speed', 'wb', 'skill'].some(function (k) { return qs.get(k) !== null; });
+  { const nr = game.newRun.bind(game); game.newRun = function (seed, wb) { nr(seed, wb); if (TEST || G.DEV) game.run.unranked = true; }; }
   if (qs.get('speed')) { ui.maxSpeed = Math.max(3, Math.min(12, +qs.get('speed') || 3)); ui.speed = Math.min(ui.maxSpeed, +qs.get('speed') || 1); }
   if (qs.get('biome')) {                                   // &biome=0..13: start the run in that land (7-13: the other land of each pair)
     const sr = ui.startRun.bind(ui);
@@ -126,6 +129,7 @@
       else if (game.state === 'poi' && !ui.modalOpen && !ui.form) { poiT += dt; if (poiT > 0.7) { poiT = 0; bot.handlePoi(); } }
     }
   }
+  function report(e) { if (!report.n) report.n = 0; if (report.n++ < 3) console.error(e); }      // (an error reporter for the online game will hook in here)
   function frame(now) {
     let dt = (now - last) / 1000;
     const raw = dt;
@@ -144,15 +148,15 @@
     const t0 = performance.now();
     // the player's zoom answers while the game is held, too (nothing else of the view moves then)
     if (game.run && game.state === 'march' && (ui.paused || ui.halt || ui.grip) && game.sim && game.sim.zoomUserT > 0) game.sim.updateCam(dt);
-    advance(dt);
+    try { advance(dt); } catch (e) { report(e); }      // one bad step must never stop the game: it is let go, and the next one taken
     const t1 = performance.now();
     R.consumeFx();
     R.acc = game.state === 'march' && !ui.paused && !ui.halt && !ui.grip ? Math.min(acc, STEP) : 0;   // time the world still owes the screen: the ground glides on by that much
     // one picture that cannot be drawn must never stop the game: the frame is given up, the canvas set right, and the
     // next one drawn (a colour no canvas could read froze the Glass Garden: user, 2026-12-19)
     try { R.draw((ui.paused || ui.halt || ui.grip) && game.state === 'march' ? 0 : dt); }
-    catch (e) { if (!frame.warned) { frame.warned = 1; console.error(e); } const c = R.ctx; if (c) { if (c.reset) c.reset(); else { for (let i = 0; i < 40; i++) c.restore(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; } } }
-    ui.update(dt);
+    catch (e) { report(e); R.hold = false; const c = R.ctx; if (c) { if (c.reset) c.reset(); else { for (let i = 0; i < 40; i++) c.restore(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; } } }
+    try { ui.update(dt); } catch (e) { report(e); }
     const t2 = performance.now();
     perf.sim += t1 - t0; perf.draw += t2 - t1; perf.n++;
     if (REP && raw > 0) REP.add(raw * 1000, t1 - t0, t2 - t1);

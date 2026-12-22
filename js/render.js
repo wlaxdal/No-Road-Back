@@ -69,7 +69,8 @@
     }
     reset() { this.lord = null; this.hold = false; this.lastScroll = null; this.flashT = 0; this.ui.hoverU = null; this.parts.length = 0; this.warns.length = 0; this.tiles = {}; this.tileOrder = []; this.amb.length = 0; this.shake = 0; G.Fig.flush(); G.Scene.flush(); }
     warn(side) { for (const w of this.warns) if (w.side === side) { w.t = 2.6; return; } this.warns.push({ side, t: 2.6 }); }
-    biomeCard(b) { this.card = { name: b.name, t: 0 }; this.tiles = {}; this.tileOrder = []; this.amb.length = 0; this.wx = null; this.siteCache = {}; this.siteOrder = []; G.Fig.flush(); G.Scene.flush(); }      // (a new land: the last one's foes and trees are forgotten)
+    biomeCard(b, delay) { this.card = { name: b.name, t: -(delay || 0), dread: !!(this.game.run && this.game.run.cycle > 0) }; this.tiles = {}; this.tileOrder = []; this.amb.length = 0; this.wx = null; this.siteCache = {}; this.siteOrder = []; G.Fig.flush(); G.Scene.flush(); }      // (a new land: the last one's foes and trees are forgotten)
+    dreadIn() { this.dreadT = 0; this.shake = Math.max(this.shake, 12); }      // the first land of a new cycle: a blood moon rises over the field
     titleCard(name, sub, low, delay) { this.card = { name, sub, t: -(delay || 0), low: !!low }; }      // delay: seconds before it shows
     // the lord of a land does not simply walk on: when it comes into sight the fight holds its breath for a moment
     lordEnter(u, sub, col, onRoar) { this.lord = { u, sub, col: col || '#ff7a50', onRoar, t: -1, wait: 0, roared: false }; }
@@ -312,6 +313,7 @@
       ctx.setTransform(q, 0, 0, q, 0, 0);
       if (wide) this.edgeMist(ctx);
       this.drawAmbience(ctx, dt, biome, leg);
+      this.drawDread(ctx, dt);
       this.drawLord();
       this.drawCard(dt);
     }
@@ -877,6 +879,47 @@
         this.flashT -= dt;
       }
     }
+    // From the second cycle of lands on, the endless march: the field is drawn redder and closes in at its edges in a dark
+    // crimson that slowly beats, and as each new cycle begins a blood moon rises over it, eclipsed, and sinks again (user, 2026-12-21)
+    drawDread(ctx, dt) {
+      const run = this.game.run, cyc = run ? run.cycle : 0, W = CFG.W, H = CFG.H;
+      if (cyc < 1) { this.dreadT = null; return; }
+      let t = this.dreadT, k = 1;
+      if (t != null) { t = this.dreadT = t + dt; if (t > 4.4) this.dreadT = t = null; else k = Math.min(1, Math.max(0, (t - 2.2) / 2)); }
+      // the lasting look: a little redder, and a beating crimson dark at the edges (a touch deeper each cycle)
+      const deep = Math.min(1, 0.8 + 0.2 * cyc), beat = 0.88 + 0.12 * Math.sin(this.time * 1.7) * Math.sin(this.time * 0.6 + 1);
+      if (k > 0) {
+        ctx.fillStyle = 'rgba(46,2,0,' + (0.26 * k * deep).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H);      // (a veil, not a multiply: the ground is drawn on a canvas of its own beneath)
+        const gr = ctx.createRadialGradient(W / 2, H / 2, H * 0.28, W / 2, H / 2, Math.hypot(W, H) * 0.54), a = k * deep * beat;
+        gr.addColorStop(0, 'rgba(110,8,2,0)'); gr.addColorStop(0.4, 'rgba(110,8,2,' + (0.3 * a).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(36,0,0,' + (0.9 * a).toFixed(3) + ')');
+        ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+        // and embers rise through it, slowly, each in its own time
+        const T = this.time;
+        for (let i = 0; i < 28; i++) {
+          const sp = 16 + (i % 5) * 7, y = H + 20 - ((T * sp + i * 173) % (H + 40)), x = ((i * 0.618) % 1) * W + Math.sin(T * 0.6 + i * 2.1) * 24;
+          const f = (0.3 + 0.4 * Math.abs(Math.sin(T * 2.3 + i))) * k, s = 1.2 + (i % 3) * 0.6;
+          ctx.fillStyle = 'rgba(255,' + (70 + (i % 4) * 25) + ',30,' + f.toFixed(3) + ')'; ctx.fillRect(x - s / 2, y - s / 2, s, s);
+        }
+      }
+      if (t == null) return;
+      // the crossing: a red flash, the field dark, and the moon
+      if (t < 0.35) { ctx.fillStyle = 'rgba(200,24,12,' + (0.55 * (1 - t / 0.35)).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
+      const env = t < 0.4 ? t / 0.4 : t > 3 ? Math.max(0, 1 - (t - 3) / 1.4) : 1;
+      ctx.fillStyle = 'rgba(12,0,0,' + (0.6 * env).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H);
+      const cx = W / 2, cy = H * 0.42, r = 58 + 12 * Math.min(1, t / 3), m = env * Math.min(1, t / 0.6);
+      if (m <= 0) return;
+      ctx.save(); ctx.translate(cx, cy);
+      ctx.globalAlpha = m * 0.5; ctx.strokeStyle = '#ff3a20'; ctx.lineWidth = 2;
+      for (let i = 0; i < 12; i++) { const a = i * TAU / 12 + t * 0.12, l = r * (1.6 + 0.5 * Math.sin(t * 2 + i * 1.7)); ctx.beginPath(); ctx.moveTo(Math.cos(a) * r * 1.15, Math.sin(a) * r * 1.15); ctx.lineTo(Math.cos(a) * l, Math.sin(a) * l); ctx.stroke(); }
+      ctx.globalAlpha = m;
+      const halo = ctx.createRadialGradient(0, 0, r * 0.9, 0, 0, r * 2.4); halo.addColorStop(0, 'rgba(255,50,24,0.55)'); halo.addColorStop(1, 'rgba(255,20,10,0)');
+      ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(0, 0, r * 2.4, 0, TAU); ctx.fill();
+      const disc = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r); disc.addColorStop(0, '#e0442a'); disc.addColorStop(0.7, '#a01808'); disc.addColorStop(1, '#5a0802');
+      ctx.fillStyle = disc; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+      const e = Math.min(1, t / 2.4), ex = (1 - e) * r * 1.9 + e * r * 0.16, ey = -(1 - e) * r * 0.5 - e * r * 0.08;      // the dark that slides over it, leaving a crescent
+      ctx.fillStyle = '#0a0000'; ctx.beginPath(); ctx.arc(ex, ey, r * 0.98, 0, TAU); ctx.fill();
+      ctx.restore(); ctx.globalAlpha = 1;
+    }
     drawWarns(ctx, dt) {
       const W = this.warns;
       for (let i = W.length - 1; i >= 0; i--) {
@@ -910,14 +953,14 @@
       ctx.fillStyle = gr; ctx.fillRect(0, top, W, h);
       ctx.globalAlpha = a;
       const lw = (low ? 190 : 270) * Math.min(1, c.t / 0.7);
-      ctx.fillStyle = '#c9a058';
+      ctx.fillStyle = c.dread ? '#c0281a' : '#c9a058';
       for (const y of [top + 8, top + h - 9]) {
         ctx.fillRect(mid - lw, y, lw * 2, 1.3);
         ctx.save(); ctx.translate(mid, y + 0.6); ctx.rotate(Math.PI / 4); ctx.fillRect(-3.2, -3.2, 6.4, 6.4); ctx.restore();
       }
       ctx.textAlign = 'center';
       ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,0.55)';
-      ctx.font = '700 ' + (low ? 30 : 44) + 'px ' + SERIF; ctx.fillStyle = low ? '#ffb4a0' : '#f6e8c6';
+      ctx.font = '700 ' + (low ? 30 : 44) + 'px ' + SERIF; ctx.fillStyle = low ? '#ffb4a0' : c.dread ? '#ffc8b4' : '#f6e8c6';
       const ny = low ? 603 : sub ? 324 : top + h / 2 + 15;
       ctx.strokeText(c.name, mid, ny); ctx.fillText(c.name, mid, ny);
       if (sub) { ctx.font = 'italic ' + (low ? 15 : 19) + 'px ' + SERIF; ctx.fillStyle = '#cdbf9c'; ctx.fillText(c.sub, mid, low ? 627 : 362); }

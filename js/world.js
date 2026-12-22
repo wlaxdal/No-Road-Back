@@ -764,6 +764,17 @@
       return out;
     }
 
+    // what was in effect when the march ended, as the Status panel shows it: kept with the score, for a leaderboard to show
+    // what each march used (user, 2026-12-21). Small: ids and counts only
+    effectsSnap() {
+      const run = this.run, o = {};
+      o.relics = (run.relics || []).map(r => { const x = { id: r.id }; if (r.c != null) x.c = r.c; if (r.k != null) x.k = r.k; if (r.done) x.done = 1; return x; });
+      o.bless = {}; for (const k in run.bless || {}) if (run.bless[k]) o.bless[k] = run.bless[k];
+      o.mods = run.mods || {}; o.invests = (run.invests || []).map(v => ({ amt: v.amt, due: v.due, big: !!v.big }));
+      o.calls = (run.calls || []).slice(); o.cons = Object.assign({}, run.cons || {}); o.cap = run.cap;
+      o.squad = (run.roster || []).map(u => ({ t: u.def.id, s: Math.round((u.scar || 0) * 100) / 100, a: u.affl || null }));
+      return o;
+    }
     gameOver() {
       const run = this.run;
       this.state = 'over';
@@ -771,6 +782,7 @@
       const sum = this.summary = {
         leagues: Math.round(this.leagues * 10) / 10, legs: run.legsDone, biome: this.biome.name, cycle: run.cycle, time: run.time, kills: run.kills,
         gold: run.goldEarned, lost: run.lost, bosses: run.bosses, recruited: run.recruited, champs: run.champs,
+        fx: this.effectsSnap(), seed: run.seed, daily: run.daily || null, unranked: !!run.unranked, ver: G.SAVE_V,
       };
       this.fire('over', sum);
     }

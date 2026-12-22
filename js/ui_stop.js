@@ -438,7 +438,8 @@
     this.el.modal.innerHTML = '<div class="panel ask"><p class="askq">Your debt is due: ' + d.amt + ' gold.</p>' +
       '<div class="pfoot"><button class="btn primary" data-a="pay">Pay ' + d.amt + '</button><button class="btn danger" data-a="refuse">Refuse</button></div>' +
       '<p class="asknote">Refuse, and the collectors come.</p></div>';
-    const done = function (pay) { self.closeModal(true); g.settleDebt(pay); g.debtDue(); g.save(); self.refreshOverlay(); self.askDebt(); };      // and the next, if another is due
+    this.modalStay = true;      // to be answered: no Esc or click beside it
+    const done = function (pay) { self.modalStay = false; self.closeModal(true); g.settleDebt(pay); g.debtDue(); g.save(); self.refreshOverlay(); self.askDebt(); };      // and the next, if another is due
     this.mhandlers = { pay: function () { done(true); }, refuse: function () { done(false); } };
     return true;
   };

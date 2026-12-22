@@ -135,7 +135,7 @@
   };
   // The dev menu: the pages that show what the game is made of. They open in a new tab, so a march under way is not lost.
   // (The single-file build has no such pages beside it, so it has no dev menu.)
-  const DEV = typeof document !== 'undefined' && !!document.querySelector('script[src*="ui_panels"]');
+  const DEV = typeof document !== 'undefined' && !!document.querySelector('script[src*="ui_panels"]'); G.DEV = DEV;
   const DEV_PAGES = [['compendium.html', 'Compendium', 'Every unit, land, item, relic and stop.'],
     ['sounds.html', 'Sounds and music', 'Every sound, track and ambience.'],
     ['portraits.html', 'Portraits', 'Every soldier and enemy.'],
