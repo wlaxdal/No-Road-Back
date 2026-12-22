@@ -11,7 +11,7 @@
         ['Damage', 'Everything: attacks, abilities, spells. Each such boost multiplies on its own.'],
         ['Attack speed', 'Attacks only.'],
         ['Ability cooldowns', 'Every ability. At most 60% shorter.'],
-        ['Adding up', 'Boosts to one stat are summed: +10% and +15% attack damage make +25%. Damage boosts are the exception: each multiplies on its own.'],
+        ['Adding up', 'Specific stat boosts add up (+10% and +15% make +25%); general damage boosts multiply instead.'],
         ['Lowest', 'Penalties never take a stat below 20% of its base. Attack and movement speed: 30%.'],
       ]],
       ['Defence', [
@@ -32,7 +32,7 @@
     ],
     effects: [
       ['On the field', [
-        ['Burn, Poison', 'Damage over time, as magic: armor never cuts it. One of each at a time; a new one takes over only if it holds more damage.'],
+        ['Burn, Poison', 'Magic damage over time, never cut by armor. One of each, replaced only by one with more damage.'],
         ['Slow', 'Slower movement. Lords feel half of it.'],
         ['Stun', 'Does nothing. Champions shrug off part of it, lords most.'],
         ['Root', 'Cannot move. Flyers are never rooted.'],
