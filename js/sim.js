@@ -768,11 +768,14 @@
           t.kb = { x: dx / d, y: dy / d, f: Math.min(1, dealt / t.maxHp) * (bl ? 1.7 : o && o.melee ? 1 : 0.4) + (bl ? 0.5 : o && o.melee ? 0.25 : 0.08) };
         }
         this.kill(t, src);
-      } else if (t.team === 0) {
-        if (!t.summon && !t.nearDeath && t.hp < t.maxHp * 0.15) { t.nearDeath = true; this.emit({ t: 'status', x: t.x, y: t.y, r: t.r, k: 'peril' }); }
-        if (!t.windUsed && t.hp < t.maxHp / 3 && (!t.summon || t.called) && this.host.g('secondWind')) { t.windUsed = true; this.emit({ t: 'cast', x: t.x, y: t.y, r: t.r, k: 'warcry', team: 0 }); }      // a Charm of Second Wind: its first breath in a battle (the speed itself: asEff)
-      } else if (t.def.enrage && !t.enraged && t.hp < t.maxHp * t.def.enrage.at) {
-        t.enraged = true; this.emit({ t: 'enrage', x: t.x, y: t.y, r: t.r });
+      } else {
+        if (t.team === 0) {
+          if (!t.summon && !t.nearDeath && t.hp < t.maxHp * 0.15) { t.nearDeath = true; this.emit({ t: 'status', x: t.x, y: t.y, r: t.r, k: 'peril' }); }
+          if (!t.windUsed && t.hp < t.maxHp / 3 && (!t.summon || t.called) && this.host.g('secondWind')) { t.windUsed = true; this.emit({ t: 'cast', x: t.x, y: t.y, r: t.r, k: 'warcry', team: 0 }); }      // a Charm of Second Wind: its first breath in a battle (the speed itself: asEff)
+        }
+        if (t.def.enrage && !t.enraged && t.hp < t.maxHp * t.def.enrage.at) {      // a soldier's too (the Cinder Primordial's, which never came before 2026-12-22)
+          t.enraged = true; this.emit({ t: 'enrage', x: t.x, y: t.y, r: t.r });
+        }
       }
       return dealt;
     }
@@ -1175,7 +1178,7 @@
         if (u.dead) continue;
         u.idleT = 0;
         if (u.team !== 0) continue;
-        u.resUsed = false; u.rebirthUsed = false; u.nearDeath = false; u.grudge = null; u.windUsed = false; u.again = false; u.abAgain = 0;
+        u.resUsed = false; u.rebirthUsed = false; u.nearDeath = false; u.grudge = null; u.windUsed = false; u.again = false; u.abAgain = 0; u.enraged = false;
         if (u.avN) { u.avN = 0; this.recalc(u); }
       }
     }
@@ -1510,7 +1513,7 @@
         if (u.team === 0 && this.bRegen > 0 && !u.def.noHeal && u.hp < u.maxHp) { const b = u.hp; u.hp = Math.min(u.maxHp, u.hp + u.baseMaxHp * this.bRegen * 0.5 * this.healMul(u)); this.mGain(null, u, b); }   // Mending Scroll: in a fight or on the march
         if (u.tonicT > 0) { u.tonicT -= 0.5; if (!u.def.noHeal && u.hp < u.maxHp) { const b = u.hp; u.hp = Math.min(u.maxHp, u.hp + u.baseMaxHp * u.tonicR * 0.5 * this.healMul(u)); if (u.team === 0 && this.combat) this.mHeal(u.tonicS, u.hp - b, u.tonicS ? 'abil' : 'oth'); } }    // Mending Tonic: the same, for one
         if (this.combat) {
-          const ar = u.def.noHeal ? 0 : u.aRegen, rg = u.regen + ar;
+          const ar = u.def.noHeal ? 0 : u.aRegen, rg = u.def.noHeal ? 0 : u.regen + ar;      // (unliving: no Pilgrim's Staff either)
           if (rg > 0 && u.hp < u.maxHp) {
             const ir = Math.min(rg, u.iRegen || 0), full = u.maxHp * (rg - ir) + u.baseMaxHp * ir, b = u.hp;
             u.hp = Math.min(u.maxHp, u.hp + full * 0.5 * this.healMul(u));

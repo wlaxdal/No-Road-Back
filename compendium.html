@@ -84,7 +84,7 @@
       const list = G.SUMMONS.map(function (id) { return G.UNITS[id]; }).filter(function (d) { return d.tier === t; });
       groups.push([G.TIERS[t].name, list.map(function (d) { return card(G.TIERS[t].color, icon(d) + esc(d.name), d.id, G.SUM_ROLE[d.sum].name, unitBody(d)); })]);
     }
-    section('summons', 'Summons', 'Offered as tokens when the column sets out on a lord\'s road: two of the land\'s rarity beside a purse of gold, one of the three to take, free; rarer farther north. Called up in battle, from one of up to three slots (the second opens after the third lord, the third after the sixth); a summons fights with the squad\'s relics and boons, and departs when the battle ends. If every soldier falls, the march goes on while a summons stands.', groups);
+    section('summons', 'Summons', 'Each lord slain leaves a chest of three; take one, free. Lords 1-2: Common. 3-4: Uncommon. 5: Rare. 6: Epic. 7: Legendary. 8 on: Ancient. Three slots; dismiss one from its card to make room. Called up in battle by dragging it onto the field, a summons fights with the squad\'s relics and boons for 30 seconds, that battle only. If every soldier falls, the march goes on while a summons stands.', groups);
   })();
 
   // ---------------- enemies

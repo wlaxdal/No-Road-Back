@@ -9,7 +9,7 @@
   const TC = H.TC, pct = H.pct, coin = H.coin, itemCard = H.itemCard, defStats = H.defStats;
   const KIND = { boon: 'Relic', order: 'Relic', invest: 'Vintage', pact: 'Pact' };
   const KCOL = { boon: '#e3a94a', order: '#e3a94a', invest: '#62c46e', pact: '#b672ea' };
-  const FOES = ['Few enemies', 'More enemies', 'Many enemies'];
+  const FOES = ['Few enemies', 'Some enemies', 'Many enemies'];
   const DCOL = ['#6fd47a', '#e3a94a', '#ff6a5a'];
   const IA = function () { return G.ItemArt; };
   const face = function (id, px) { return (G.Portrait && G.Portrait.icon(id, px)) || ''; };
@@ -107,6 +107,8 @@
       if (c && self.g.moveSlot(was.slot, +c.dataset.slot)) { A.play('ui_pick', 0); self.bagSig = null; self.renderBag(); if (self.g.state === 'poi') self.g.save(); }
     });
     bag.addEventListener('pointercancel', drop);
+    bag.addEventListener('lostpointercapture', function () { if (d && d.moved) drop(); });      // (a release that never came would hold the march)
+    window.addEventListener('blur', function () { if (d) drop(); });
   };
   // The road's item (user, 2026-12-21): it springs out of the enemy that carried it, spinning like a tossed coin, lands on
   // the road and hops once, stands there a moment in a crown of light with its name under it, then winds up through a loop
@@ -816,7 +818,7 @@
         if (o.sold) { row += '<div class="fb ware sold"></div>'; return; }
         const d = G.UNITS[o.unit], tc = TC(d.tier), full = !g.roomFor(d), can = run.gold >= o.price && !full, pf = face(o.unit, 92) || standing(o.unit);
         row += fb('u' + i, 'ware unit', tile(H.tagged('<img class="iic" alt="" style="width:46px;height:46px;--tc:' + tc + '" src="' + pf + '">', d), price(o.price, can)), {
-          pop: '<h4>' + d.name + '</h4><div class="k" style="color:' + tc + '">' + G.ROLE_NAMES[d.role] + '</div>' + H.plainly(function () { return '<div class="s">' + defStats(d, o.level) + '</div>' + H.unitLines(d, o.level); }) + (G.placesOf(d) > 1 ? '<div class="trl"><b>Large</b>: takes 2 squad places</div>' : ''),
+          pop: '<h4>' + d.name + '</h4><div class="k" style="color:' + tc + '">' + G.ROLE_NAMES[d.role] + '</div>' + H.plainly(function () { return '<div class="s">' + defStats(d, o.level) + '</div>' + H.unitLines(d, o.level); }) + (G.placesOf(d) > 1 ? '<div class="trl"><b>Wide</b>: takes 2 squad places</div>' : ''),
           go: 'hire', cost: o.price, why: full ? (G.placesOf(d) > 1 && g.headcount() < g.cap ? 'Needs 2 squad places.' : 'Squad full.') : run.gold < o.price ? 'Not enough gold.' : '', dim: !can,
           act: function (el) { const r = el ? el.getBoundingClientRect() : null; if (self.did(g.buyUnit(m, i), 'ui_recruit')) { self.flyHire(r, pf); self.payFx(r, o.price); } },
         });
@@ -831,7 +833,7 @@
       if (!p) {
         title = boss ? 'The Way is Barred' : 'A Fork in the Road';
         const k = BAL.LEGS_PER_BIOME - 1 - (run.legsDone % BAL.LEGS_PER_BIOME);
-        sub = boss ? 'Only one road leads on.' : (roads[0].fresh ? 'A new land lies ahead: ' + g.biome.name + '. ' : '') + (k === 1 ? 'The lord of this land waits beyond the next stop.' : 'The lord of this land is ' + k + ' roads away.');
+        sub = boss ? 'Only one road leads on.' : (roads[0].fresh ? 'A new land lies ahead: ' + g.biome.name + '. ' : '') + (k === 1 ? 'The lord of this land waits beyond the next stop.' : 'The lord of this land is ' + k + ' stops away.');
       }
       roads.forEach(function (r, i) {
         const D = G.POI[r.poi] || G.POI.event, dc = boss ? '#ff6a5a' : DCOL[r.danger];
@@ -856,7 +858,7 @@
     let h = muster ? '<div class="scol left">' + muster + '</div>' : '';
     if (acts || relicW) h += '<div class="scol right">' + (relicW ? '<div class="swares relic">' + relicW + '</div>' : '') + (acts ? '<div class="sacts">' + acts + '</div>' : '') + '</div>';
     const here = p && p.type === 'reward' && g.leg ? G.POI[g.leg.isBoss ? 'sanctuary' : g.leg.road && g.leg.road.poi] : null;      // a prize waiting on arrival: the place is still named
-    if (this.stopAnnounce && title) { this.stopAnnounce = false; const lb = document.getElementById('stoplabel'); lb.textContent = (here ? here.name : title).replace(/&amp;/g, '&').replace(/&#39;/g, "'"); lb.classList.remove('show'); void lb.offsetWidth; lb.classList.add('show'); }
+    if (this.stopAnnounce && title) { this.stopAnnounce = false; const lb = document.getElementById('stoplabel'); lb.textContent = (here ? here.name : gift ? G.POI.sanctuary.name : title).replace(/&amp;/g, '&').replace(/&#39;/g, "'"); lb.classList.remove('show'); void lb.offsetWidth; lb.classList.add('show'); }
     if (signs || chest) h += '<div class="sroads' + (chest ? ' chestrow' : '') + '">' + (signs || chest) + '</div>';
     h += '<div class="smid' + (signs || chest || opts ? ' low' : '') + (muster ? ' beside' : '') + '">' + (cap ? '<div class="scap">' + cap + '</div>' : '') + (opts ? '<div class="sopts o-' + okind + '" style="' + this.optsClock(okind === 'gift' ? gift : p, opts) + '">' + opts + '</div>' : '') + (pills ? '<div class="spills">' + pills + '</div>' : '') + '</div>' + heads;
     const sel = this.stopSel && items[this.stopSel];

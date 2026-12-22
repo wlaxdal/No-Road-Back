@@ -174,7 +174,7 @@
   def('mastiff', { name: 'Wreckers\' Mastiff', grp: 'flank', u: 0, hp: 32, dmg: 5, cd: 0.8, speed: 108, r: 8.5, mass: 0.8, shape: 'beast', color: '#4a3a2a', prefer: 'back', tags: ['beast'] });
   def('rock_crab', { name: 'Giant Crab', grp: 'line', u: 1, hp: 84, dmg: 8, cd: 1.3, speed: 58, armor: 18, r: 12, mass: 2, shape: 'beast', color: '#c8663a', onHit: { slow: [0.2, 1.2] }, tags: ['beast'] });
   def('harpooner', { name: 'Harpooner', grp: 'ranged', u: 1, hp: 44, dmg: 8, cd: 1.7, range: 210, speed: 58, r: 9.5, mass: 0.9, shape: 'spear', color: '#4a7a8a', proj: { kind: 'javelin', speed: 520 }, tags: ['raider'],
-    abil: { id: 'tongue', name: 'Harpoon', text: 'Hooks a distant soldier for {dmg} damage and drags them out of the formation.', cd: 13, range: 240, dmg: 5 } });
+    abil: { id: 'tongue', name: 'Harpoon', text: 'Hooks a distant soldier for {dmg} damage, drags them out of the formation and stuns them for 0.5s.', cd: 13, range: 240, dmg: 5 } });
   def('bosun', { name: 'Bosun', grp: 'heavy', u: 2, hp: 165, dmg: 16, cd: 1.8, speed: 52, armor: 12, r: 14, mass: 2.6, shape: 'hammer', color: '#2a4a5a', cleave: 26, tags: ['raider'],
     onHit: { knock: 120 } });
   def('corsair', { name: 'Corsair', grp: 'flank', u: 2, hp: 100, dmg: 13, cd: 0.9, speed: 96, r: 10, mass: 1, dodge: 0.15, shape: 'dagger', color: '#8a2a3a', prefer: 'back', tags: ['raider'],
@@ -185,7 +185,7 @@
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'dive', name: 'Boarding Leap', cd: 11, mul: 1.3, aoe: 60, stun: 0.4, range: 380, knock: 180 },
       { id: 'callhelp', cd: 15, types: ['wrecker', 'wrecker', 'smuggler', 'mastiff', 'wrecker'], n: 5 },
-      { id: 'lobshot', name: 'Broadside', text: 'A cannon shot from the ship offshore crushes an area for {dmg} damage.', cd: 11, dmg: 16, aoe: 64, range: 440, knock: 160 }] });
+      { id: 'lobshot', name: 'Broadside', text: 'A cannon shot from the ship offshore crushes an area for {dmg} damage and scatters its victims.', cd: 11, dmg: 16, aoe: 64, range: 440, knock: 160 }] });
 
   // ============ The Sporewood (fungus) - for the Gloomweald ============
   def('sporeling', { name: 'Sporeling', grp: 'swarm', u: 0, hp: 17, dmg: 3, cd: 0.7, speed: 94, r: 6, mass: 0.5, shape: 'beast', color: '#c8a0d8', tags: ['fungus'] });
@@ -204,7 +204,7 @@
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'roots', name: 'Mycelium', cd: 12, dmg: 12, aoe: 90, dur: 1.5, range: 400 },
       { id: 'summon', cd: 9, type: 'sporeling', n: 6, max: 18, life: 60 },
-      { id: 'nova', name: 'Spore Cloud', text: 'A choking cloud around it: {dmg} damage{dots}.', cd: 12, r: 125, dmg: 24, dtype: 'magic', poison: [6, 4], knock: 160 }] });
+      { id: 'nova', name: 'Spore Cloud', text: 'A choking cloud around it: {dmg} damage{dots}, hurling enemies back.', cd: 12, r: 125, dmg: 24, dtype: 'magic', poison: [6, 4], knock: 160 }] });
 
   // ============ The Red Steppe (jackal-men & horse-lords) - for the Sunken Mire ============
   def('jackal_raider', { name: 'Jackal Raider', grp: 'swarm', u: 0, hp: 35, dmg: 5, cd: 0.85, speed: 80, r: 8.5, mass: 0.8, shape: 'sword', color: '#b8843a', tags: ['gnoll'] });
@@ -283,7 +283,7 @@
   def('storm_tyrant', { name: 'Vael, the Storm Tyrant', boss: true, bm: 0.53, hp: 8200, dmg: 74, cd: 1.5, speed: 66, armor: 35, r: 34, mass: 15, shape: 'wing', color: '#2a3a8a', cleave: 58, onHit: { stun: [0.2, 0.6], knock: 180 }, tags: ['storm', 'large'], immune: ['fear'],
     enrage: { at: 0.4, as: 1.4 },
     abils: [{ id: 'chain', name: 'Tempest', cd: 7, dmg: 62, n: 8, jump: 170, fall: 0.9, range: 440 },
-      { id: 'nova', name: 'Thunderclap', text: 'A shockwave for {dmg} damage that hurls back everything around and slows it 40% for 3s.', cd: 9, r: 170, dmg: 56, dtype: 'magic', slow: [0.4, 3], knock: 260 },
+      { id: 'nova', name: 'Thunderclap', text: 'A shockwave for {dmg} damage that hurls back every enemy around and slows them 40% for 3s.', cd: 9, r: 170, dmg: 56, dtype: 'magic', slow: [0.4, 3], knock: 260 },
       { id: 'callhelp', cd: 14, types: ['spark_sprite', 'spark_sprite', 'cliff_lynx', 'storm_zealot', 'storm_zealot', 'cliff_lynx'], n: 6 },
       { id: 'dive', name: 'Skyfall', cd: 10, mul: 1.5, aoe: 110, stun: 1.0, range: 420, knock: 280 }] });
 

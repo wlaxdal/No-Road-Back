@@ -175,7 +175,7 @@
       const l = list(); if (!l || !still()) return;
       if (!r.rows.length) { l.innerHTML = '<p class="dim bsoon">' + (tab === 'daily' && !isToday ? 'No one posted that day.' : 'No marches posted yet.') + '</p>'; return; }
       l.innerHTML = '<table class="btab"><tbody>' + r.rows.map(function (x, i) {
-        return '<tr data-a="run" data-id="' + x.id + '" title="See this march"><td class="br">' + (i + 1) + '</td><td class="bn">' + rowFace(x, 56) + esc(x.name) + '</td><td class="bl"><b>' + x.leagues + '</b> leagues</td><td class="bd">' + x.roads + ' roads &middot; ' + x.lords + ' lords</td><td class="bm">' + MORE + '</td></tr>';
+        return '<tr data-a="run" data-id="' + x.id + '" title="See this march"><td class="br">' + (i + 1) + '</td><td class="bn">' + rowFace(x, 56) + esc(x.name) + '</td><td class="bl"><b>' + x.leagues + '</b> leagues</td><td class="bd">' + x.roads + (x.roads === 1 ? ' road' : ' roads') + ' &middot; ' + x.lords + (x.lords === 1 ? ' lord' : ' lords') + '</td><td class="bm">' + MORE + '</td></tr>';
       }).join('') + '</tbody></table>';
     }, fail);
   };
@@ -188,7 +188,7 @@
     this.mhandlers = { back: function () { A.play('ui_pick', 0); if (fromTitle) self.closeModal(); else self.openBoards(); } };
     call('run/' + id).then(function (r) {
       const p = self.el.modal.querySelector('.boards'); if (!p) return;
-      p.querySelector('.phead').innerHTML = '<h2>' + esc(r.name) + '</h2><div class="sub">' + r.leagues + ' leagues &middot; ' + r.roads + ' roads &middot; ' + r.lords + ' lords' + (r.daily ? ' &middot; Daily Road ' + esc(r.daily) : '') + '</div>';
+      p.querySelector('.phead').innerHTML = '<h2>' + esc(r.name) + '</h2><div class="sub">' + r.leagues + ' leagues &middot; ' + r.roads + (r.roads === 1 ? ' road' : ' roads') + ' &middot; ' + r.lords + (r.lords === 1 ? ' lord' : ' lords') + (r.daily ? ' &middot; Daily Road ' + esc(r.daily) : '') + '</div>';
       p.querySelector('.pbody').innerHTML = fxView(r.fx || {});
     }, function () { const b = self.el.modal.querySelector('.boards .pbody'); if (b) b.innerHTML = '<p class="dim bsoon">' + WHY.offline + '</p>'; });
   };
@@ -198,15 +198,15 @@
     const sec = function (t, body) { if (body) out.push('<section class="cxs"><h3>' + t + '</h3>' + body + '</section>'); };
     const tile = function (tk, src, label) { return src ? '<div class="fxt" data-tk="cx:' + tk + '"><img alt="" src="' + src + '">' + (label ? '<i>' + label + '</i>' : '') + '</div>' : ''; };
     const sq = (fx.squad || []).filter(function (u) { return G.UNITS[u.t]; });      // each soldier, with its scars
-    sec('Squad', sq.length ? '<div class="fxg">' + sq.map(function (u) { return tile('u:' + u.t, H.face(u.t, 48), u.s ? Math.round(u.s * 100) + '%' : ''); }).join('') + '</div>' : '');
+    sec('Squad', sq.length ? '<div class="fxg">' + sq.map(function (u) { return tile('u:' + u.t, H.face(u.t, 48), u.s ? G.icon('drop', 'ii') + Math.round(u.s * 100) + '%' : ''); }).join('') + '</div>' : '');
     const rel = (fx.relics || []).filter(function (r) { return G.RELICS[r.id]; });
-    sec('Relics, vintages and pacts', rel.length ? '<div class="fxg">' + rel.map(function (r) { return tile('r:' + r.id, ia ? ia.relicIcon(r.id, 48, r.done) : ''); }).join('') + '</div>' : '');
+    sec('Relics, vintages and pacts', rel.length ? '<div class="fxg">' + rel.map(function (r) { return tile('r:' + r.id, ia ? ia.relicIcon(r.id, 48, r.done || G.pactDone(r)) : ''); }).join('') + '</div>' : '');
     const calls = (fx.calls || []).filter(function (id) { return G.UNITS[id]; });
     sec('Summons', calls.length ? '<div class="fxg">' + calls.map(function (id) { return tile('s:' + id, H.face(id, 48)); }).join('') + '</div>' : '');
     const cons = Object.keys(fx.cons || {}).filter(function (id) { return G.CONSUMABLES[id] && fx.cons[id] > 0; });
     sec('Backpack', cons.length ? '<div class="fxg">' + cons.map(function (id) { return tile('i:' + id, ia ? ia.icon(id, 48) : '', '×' + fx.cons[id]); }).join('') + '</div>' : '');
     const bl = Object.keys(fx.bless || {}).filter(function (k) { return G.BLESS_OF[k] && fx.bless[k]; });
-    sec('Blessings/Trainings', bl.length ? '<dl>' + bl.map(function (k) { return '<dt>' + G.blessText(k, fx.bless[k]) + '</dt><dd></dd>'; }).join('') + '</dl>' : '');
+    sec('Blessings', bl.length ? '<dl>' + bl.map(function (k) { return '<dt>' + G.blessText(k, fx.bless[k]) + '</dt><dd></dd>'; }).join('') + '</dl>' : '');
     return out.join('') || '<p class="dim bsoon">Nothing kept.</p>';
   }
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -84,7 +84,7 @@
       out.push(group(b.name, ids.map(function (id) { const d = G.ENEMIES[id]; return tile('f', id, d.name, d.boss ? '#ff6a5a' : '#c9a058', H.face(id, 64)); }).join(''), ids.length, ids.filter(function (id) { return S[id]; }).length));
     }
     const rest = Object.keys(G.ENEMIES).filter(function (id) { return !done[id] && !G.ENEMIES[id].hide; });
-    if (rest.length) out.push(group('Elsewhere', rest.map(function (id) { const d = G.ENEMIES[id]; return tile('f', id, d.name, d.boss ? '#ff6a5a' : '#c9a058', H.face(id, 64)); }).join(''), rest.length, rest.filter(function (id) { return S[id]; }).length));
+    if (rest.length) out.push(group('Collectors', rest.map(function (id) { const d = G.ENEMIES[id]; return tile('f', id, d.name, d.boss ? '#ff6a5a' : '#c9a058', H.face(id, 64)); }).join(''), rest.length, rest.filter(function (id) { return S[id]; }).length));
     return out.join('');
   }
   function relicsPage() {
@@ -93,7 +93,7 @@
       const ids = Object.keys(G.RELICS).filter(function (id) { const r = G.RELICS[id]; return (r.kind === kind[0] || (kind[0] === 'boon' && r.kind === 'order')) && !r.hide; })
         .sort(function (a, b) { return G.RELICS[a].name < G.RELICS[b].name ? -1 : 1; });
       if (!ids.length) continue;
-      out.push(group(kind[1], ids.map(function (id) { return tile('r', id, G.RELICS[id].name, kind[0] === 'pact' ? '#c05a5a' : kind[0] === 'invest' ? '#d8c070' : '#c9a058', ia ? ia.relicIcon(id, 64) : ''); }).join(''), ids.length, ids.filter(function (id) { return S[id]; }).length));
+      out.push(group(kind[1], ids.map(function (id) { return tile('r', id, G.RELICS[id].name, kind[0] === 'pact' ? '#b672ea' : kind[0] === 'invest' ? '#62c46e' : '#e3a94a', ia ? ia.relicIcon(id, 64) : ''); }).join(''), ids.length, ids.filter(function (id) { return S[id]; }).length));
     }
     return out.join('');
   }
@@ -113,9 +113,9 @@
   P.codexTip = function (key) {
     const k = key.split(':'), kind = k[0], id = k[1];
     if (kind === 'u' && G.UNITS[id]) return H.plainly(function () { return H.typeTip(G.UNITS[id]); });
-    if (kind === 's' && G.UNITS[id]) return H.callCard(G.UNITS[id]);
+    if (kind === 's' && G.UNITS[id]) return H.plainly(function () { return H.callTip(G.UNITS[id], ''); });      // with its face, as soldiers and foes are
     if (kind === 'f' && G.ENEMIES[id]) return H.plainly(function () { return H.foeTip(G.ENEMIES[id]); });
-    if (kind === 'r' && G.RELICS[id]) { const r = G.RELICS[id]; return '<h4>' + r.name + '</h4><div class="k">' + ({ boon: 'Relic', order: 'Relic', invest: 'Vintage', pact: 'Pact' }[r.kind] || '') + '</div><div>' + r.desc + '</div>'; }
+    if (kind === 'r' && G.RELICS[id]) { const r = G.RELICS[id]; return '<h4>' + r.name + '</h4><div class="k" style="color:' + (r.kind === 'pact' ? '#b672ea' : r.kind === 'invest' ? '#62c46e' : '#e3a94a') + '">' + ({ boon: 'Relic', order: 'Relic', invest: 'Vintage', pact: 'Pact' }[r.kind] || '') + '</div><div>' + r.desc + '</div>'; }
     if (kind === 'i' && G.CONSUMABLES[id]) return H.itemCard(G.CONSUMABLES[id]);
     return '';
   };

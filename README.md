@@ -15,30 +15,22 @@ then visit http://localhost:5173.
 
 ## How it plays
 
-- Your warband marches up the road by itself and **halts only to fight**: when enemies reach the field the column stops, the view holds still (it slides up-field only if soldiers would leave the screen), and the march resumes once the field is clear. Enemies arrive unannounced from ahead and from both flanks - there are no arrival markers - and where each warband waits is rolled afresh for every road of every run. Reinforcements can still turn up in the middle of a battle. Each road ends where its guardian - or, every fifth road, the lord of the land - makes a stand. Beyond it is a stop. One road in every land is marched at night (faster foes, more gold), whichever road is taken.
-- You start by choosing one of **three random companies** of equal worth (soldiers plus whatever gold was not spent on them).
-- Your soldiers fight on their own, and stay in the fight until the last enemy on the field is down. Only then do they fall back in. The column marches low on the screen; when the fight spills past the edge of the view, the view draws back to take it in.
-- Each soldier wears a health bar and, beneath it, a blue bar for their ability's cooldown (bright when ready).
-- You decide **who marches** (48 unit types in 5 tiers), **where they stand**, **which road to take**, and **when to open the backpack**.
-- **Left sidebar**: the road meter, your gold, the squad at a glance, and the selected unit. Click any soldier or enemy to see everything about it there; a click only ever selects. Out of battle, drag one of your soldiers to another post to move it there, or onto another soldier to make the two trade places. The ranks are locked while enemies are on the field. At a stop a soldier can be sold from its card, for a quarter of its hire price (two clicks). The land itself (webs, gas, blizzards...) strikes only during battles. Fallen soldiers stay on the damage meter, marked with a dagger.
-- **Right sidebar**: the backpack, what is in effect, and dispatches.
-  - 12 items, usable **at any time on the march**, in a fight or out of one. Colour says what an item is for: *offensive* (red: damage, haste, stuns) or *defensive* (blue: heals, shields, mending, cures). Most work on the whole squad; a few (Healing Draught, Mending Tonic, Bandages) on one soldier: the one you drop them on (on the field, or its portrait in the squad list), or whoever needs them most. Any item can also be dragged onto the squad list.
-  - The **damage meter** shares the dispatch box: `Battle` shows the current (or last) fight, `March` the whole run. One row per soldier: total damage split into attacks, abilities, burn/poison and other, plus healing done and damage taken. Hover a row for the full breakdown. `D` cycles the tabs.
-  - Click an item or press its number (`1`-`9`, `0`). Items are sold nowhere: one drops on every road, from a random enemy, never the same twice in a land. Holy Water drops only in the lands of the undead and of demons.
-- Point at any soldier or enemy (or tap it) to see everything about it: health, attack damage, spell power, armor, abilities (a soldier's are tagged with the stat they use) and their cooldowns, traits, and what currently ails it.
-- Boosts name what they raise: **attack damage** (attacks and weapon abilities such as Volley, Slam and Charge), **spell power** (spells and heals), plain **damage** (everything), **attack speed** (attacks only) and **ability cooldowns** (every ability). Crits and life steal never come from spells, and ranged hits steal half.
-- Wounds leave **scars** (lost maximum health) and **afflictions**. A soldier struck down gets back up after the battle, scarred and injured; struck down while gravely scarred, they die for good.
-- Mending is scarce: the Holy Shrine, the rest after each lord, and bandages from the backpack.
-- **Renown** raises squad capacity, slowly: champions give 1, road guardians 2, lords 4, and each new place costs more than the last (10, 14, 18 ...). Renown stops at 15 soldiers. Beyond that only rare relics and pacts add capacity, up to 24 at the very most.
-- Soldiers do **not** gain experience or levels. The company grows by who you hire, relics, and permanent blessings from the War Shrine.
-- The enemy grows every road; the march always ends eventually. The goal is distance.
-- Risk pays: perilous roads, pacts, investments, lairs and the moneylender all hurt now and pay later.
-- Relics work at once; vintages start at little or nothing and grow. Both are sold, half and half, at every stop, a lord's ground too, except the Campsite, which is always the first stop and never seen again: each lays out five, and one may be bought per visit. Recruits wait at every stop.
-- Summons are neither bought nor sold: as each lord's road begins, one of two of the land's rarity, or a purse of gold, may be taken, free.
+- Your company marches north by itself and **halts only to fight**: foes come unannounced, from ahead and from both flanks, and the column marches on once the field is clear. The goal is distance, counted in leagues; foes grow stronger every road, so every march ends.
+- You start by choosing one of **three companies** of equal worth. Soldiers never gain levels: the company grows by who you hire, relics, vintages, pacts and the War Shrine's blessings.
+- You decide **who marches** (144 kinds of soldier in six rarities; better ones come for hire, at rising prices, the farther you march), **where they stand** (drag to a post out of battle), **which road to take**, and **when to use an item**.
+- **Squad places**: eight at the start, one more for each lord slain, twelve at most; past that a lord pays gold. Wide soldiers take two places. A soldier can be dismissed from its card at a stop, for no gold.
+- **Lands** are five roads long, the fifth ending at the land's lord. Each road is **Quiet**, **Average** or **Perilous**, and may be walked by night or in fog.
+- **Stops** come between roads, and recruits wait at every one. The Campsite is the first stop only. The **Holy Shrine** mends scars and lifts afflictions, the **War Shrine** gives a lasting blessing for a sacrifice, the **Altar of Pacts** trades a few roads of burden for a lasting reward, and the **Moneylender** takes investments and lends (an unpaid debt sends collectors). After a lord comes a squad place (or gold), mending, and the lord's chest.
+- **Relics** work at once; **vintages** grow as the march goes on. Every stop but the Campsite has a shelf of five, and one may be bought there.
+- **Items** are never sold: one drops on every road. Some work only in battle; one meant for one soldier goes on whoever it is dropped on.
+- **Summons**: each lord slain leaves a chest of three to choose from. Drag one onto the field in battle: it fights for 30 seconds, that battle only, and holds off defeat while it stands. Three slots.
+- **Wounds** leave scars (lost max health, up to 60%). A soldier struck down rises after the fight with more scars and an affliction; struck down at 60% scars, they are gone for good.
+- Boosts name what they raise: **attack damage** (attacks and weapon abilities), **spell power** (spells, most heals), plain **damage** (everything), **attack speed** and **ability cooldowns**. The Compendium (from the Halt menu) explains every rule, soldier, foe, relic and item.
+- **Status** (`Tab`) shows everything in effect; **Metrics** (`D`) the damage, healing and damage taken of every soldier, for this battle and the whole march.
 
-Controls: `Space` pause, `F` speed, `Tab` in effect, `D` damage meter, `M` mute, `Esc` menu. Everything can also be clicked or tapped.
+Controls: `Space` pause, `S` slower, `F` faster, `Tab` Status, `D` Metrics, `M` sound, `-` `+` zoom, `Esc` Halt. Everything can also be clicked or tapped.
 
-Progress is saved at every stop (browser local storage).
+The march is saved at every stop (browser local storage). Leaving it on the road ends it.
 
 ## Project layout
 
@@ -46,9 +38,9 @@ Progress is saved at every stop (browser local storage).
 | --- | --- |
 | `js/data_units.js`, `js/data_enemies.js`, `js/data_items.js` | All content: units, enemies, bosses, biomes, items, relics, afflictions |
 | `js/sim.js`, `js/abilities.js` | Battle simulation: movement, collision, knockback, projectiles, telegraphed area hits, statuses, abilities |
-| `js/world.js` | Run director: roads, waves, scaling, loot, experience. `G.BAL` holds the balance knobs |
-| `js/poi.js`, `js/events.js` | Posts, the backpack, recruits at every stop, stops (campsite, healer, shrine, altar, moneylender), road events, save/load |
-| `js/figures.js` | Top-down vector figures for every player unit, enemy and lord (kits of armour, head, weapon; separate drawers for beasts, mounts, fliers and machines), posed from the simulation state; also renders the sidebar portraits and the rings that tell the sides apart (pale: yours, red: foes, spiked gold: champions, spiked red: lords). On the field the rigid parts of a figure (torso, head, weapon, shield, boots, hands, a beast's body and head) are painted once into pictures kept on sheets of 1024 x 1024 and stamped from those each frame (`G.Fig.frame` and `frameEnd` around the renderer's frame; `G.Fig.bakeInfo()` tells how many); whatever changes shape (arms, cloaks, plumes, tails, flames) is painted every frame. Every shape is lit from one sun up and to the left (lit brushes: three tones a colour, metal, skin and hair each with their own, and arms with elbows, folds in cloaks, rivets, straps and stitching on the parts); a part's picture is kept for each of eight ways its owner can face, and a figure holds the one it has until it has turned well past the next, so the light never flickers. The bright touches (glints, lit rims) are off (`G.Fig.shine(true)` shows them). `?figs=live` paints every figure whole again, to compare |
+| `js/world.js` | Run director: roads, waves, scaling, drops. `G.BAL` holds the balance knobs |
+| `js/poi.js`, `js/events.js` | Posts, the backpack, recruits at every stop, the stops (Campsite, Holy Shrine, War Shrine, Altar of Pacts, Moneylender, a lord's stop), save/load |
+| `js/figures.js` | Top-down vector figures for every player unit, enemy and lord (kits of armor, head, weapon; separate drawers for beasts, mounts, fliers and machines), posed from the simulation state; also renders the sidebar portraits and the rings that tell the sides apart (pale: yours, red: foes, spiked gold: champions, spiked red: lords). On the field the rigid parts of a figure (torso, head, weapon, shield, boots, hands, a beast's body and head) are painted once into pictures kept on sheets of 1024 x 1024 and stamped from those each frame (`G.Fig.frame` and `frameEnd` around the renderer's frame; `G.Fig.bakeInfo()` tells how many); whatever changes shape (arms, cloaks, plumes, tails, flames) is painted every frame. Every shape is lit from one sun up and to the left (lit brushes: three tones a colour, metal, skin and hair each with their own, and arms with elbows, folds in cloaks, rivets, straps and stitching on the parts); a part's picture is kept for each of eight ways its owner can face, and a figure holds the one it has until it has turned well past the next, so the light never flickers. The bright touches (glints, lit rims) are off (`G.Fig.shine(true)` shows them). `?figs=live` paints every figure whole again, to compare |
 | `js/scenery.js` | Ground, road, decorations, trees and rocks, and the weather of each land (painted per 400px chunk and cached; glowing and bubbling things animated on top). A ground tile is built up in layers: the land's colour, broad soft patches, a repeating weave of grass blades (or sand ripples, snow, ash, scree), a road with a ragged edge that the turf falls away to, damp and dusty patches, cart ruts with a lit lip, turf creeping in from the verge, and grain over all of it; paving stones have a lit edge and a dark one, rocks a dark foot and a lit top. A leafy tree or a pine is one picture of its crown, lit from the upper left, shared by trees of a kind, a size and one of four shapes, and it sways whole. The other trees (dead, charred, crystal) and boulders are painted once, part by part, into a small picture of their own, and their parts are set down from that every frame, each slid by its share of the sway and faded by its own glow (`G.Scene.frame` and `frameEnd` around the renderer's frame; `G.Scene.kept()` tells how many pictures and crowns are held); a willow, whose strands bend, is still painted. `?trees=live` paints the dead trees and boulders every frame again, to compare. Add `?biome=0..6` to the URL to start a run in a given land |
 | `js/sites.js` | The stops, each drawn as its own place on both sides of the road, with a court across it: every part is lit from one sun and casts a shadow, and the six stops in use (Campsite, Holy Shrine, War Shrine, Altar of Pacts, Moneylender, Sanctuary) are composed of fewer things drawn at the soldiers' own scale, their keepers drawn by the soldiers' painter (`G.Fig.kit`). Painted once per site and kept; flags, fires, smoke and lights animated on top. `sites.html` shows them all, in any land |
 | `js/portraits.js` | The busts shown on cards, in the squad list and at stops, built from the same kits as the figures: every kind of soldier has a face of its own (shape, eyes, brows, nose, mouth, now and then a scar, stubble or freckles, fixed by who it is), lit from the upper left, with a lit and a dark edge and a shadow on a backdrop that glows behind the head. The smallest sizes come in closer on the face. Each is painted once per size and kept |
@@ -75,11 +67,11 @@ Current tuning (estimated real time = simulated march time + 32 s per stop scree
 
 | Autoplayer | Runs | Roads (mean / median / range) | Real time (mean / median / range) |
 | --- | --- | --- | --- |
-| careless (`--skill 0`) | 32 | 6 / 4 / 2-14 | 16 / 12 / 5-38 min |
-| average (`--skill 1`) | 96 | 11.6 / 9 / 2-34 | 27 / 20 / 5-78 min |
-| careful (`--skill 2`) | 32 | 14 / 14 / 2-29 | 39 / 37 / 6-84 min |
+| careless (`--skill 0`) | 32 | 5.6 / 4 / 4-14 | 12 / 9 / 8-32 min |
+| average (`--skill 1`) | 96 | 13.2 / 14 / 4-29 | 30 / 30 / 9-64 min |
+| careful (`--skill 2`) | 32 | 11.9 / 9 / 4-29 | 26 / 20 / 9-66 min |
 
-A regular road lasts about 95 s of march, a little under half of it in combat, with five or six quiet spells of four seconds or more in which soldiers can be moved.
+A road lasts about 65 s of march at first and 100 s or more by the fourth land, about two thirds of it in combat, with about four quiet spells of four seconds or more in which soldiers can be moved.
 
 
 ## Audio

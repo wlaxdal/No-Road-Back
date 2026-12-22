@@ -80,7 +80,7 @@
       if (g.state !== 'poi' || !g.roads || g.roads[i] !== road) return;
       if (road.fresh) {
         self.leaving = true; self.el.fade.classList.add('on');
-        setTimeout(function () { g.depart(i); self.el.fade.classList.remove('on'); self.leaving = false; }, 480);
+        setTimeout(function () { try { g.depart(i); } finally { self.el.fade.classList.remove('on'); self.leaving = false; } }, 480);      // (never left behind a dark screen)
       } else g.depart(i);
     });
   };
@@ -99,7 +99,7 @@
     this.openModal();
     this.el.modal.innerHTML = '<div class="panel narrow halt"><div class="phead"><h2>Halt</h2></div><div class="pbody"><div class="mstack">' +
       '<button class="btn primary" data-a="close">Resume</button>' +
-      '<div class="mrow"><button class="btn" data-a="sound">Sound: ' + (A.on ? 'on' : 'off') + '</button><button class="btn" data-a="defvol">Default volume</button></div>' +
+      '<div class="mrow"><button class="btn" data-a="sound">Sound: ' + (A.on ? 'on' : 'off') + ' (M)</button><button class="btn" data-a="defvol">Default volume</button></div>' +
       '<div class="vols">' + [['master', 'Volume'], ['sfx', 'Effects'], ['amb', 'Ambience'], ['music', 'Music']].map(function (v) { return '<label><span>' + v[1] + '</span><input type="range" min="0" max="100" step="1" data-vol="' + v[0] + '" value="' + Math.round(A.vols[v[0]] * 100) + '"><b>' + Math.round(A.vols[v[0]] * 100) + '</b></label>'; }).join('') + '</div>' +
       '<button class="btn" data-a="codex">Compendium</button><button class="btn" data-a="full">Fullscreen</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '<button class="btn danger" data-a="quit">' + (this.quitArmed ? 'Confirm: abandon' : 'Abandon march') + '</button>' +
       (g.state === 'poi' ? '<p class="dim" style="font-size:12px;text-align:center;margin-top:2px">Saved at every stop.</p>' : '<p class="hwarn">Saved only at stops. Leaving the game on the road ends the march.</p>') + '</div></div></div>';
@@ -162,26 +162,6 @@
       close: function () { if (inRun) self.openPause(); else self.closeModal(); },
     };
   };
-  P.openHelp = function () {
-    const self = this;
-    this.openModal();
-    const sect = function (icon, title, lines) { return '<h3>' + I(icon) + title + '</h3><ul>' + lines.map(function (l) { return '<li>' + l + '</li>'; }).join('') + '</ul>'; };
-    // the pictures a card uses for its figures, with what each means (its key)
-    const ii = function (k) { return G.icon(k, 'ii'); };
-    const key = [['heart', 'health'], ['hourglass', 'attack every'], ['arrow', 'range'], ['dagger', 'melee'], ['shield', 'armor'], ['boot', 'speed'], ['skull', 'kills']].map(function (p) { return ii(p[0]) + p[1]; }).join(' &middot; ');
-    this.el.modal.innerHTML = '<div class="panel"><div class="phead"><h2>How to Play</h2></div><div class="pbody"><div class="help">' +
-      sect('arrow', 'The march', ['The column marches north on its own, and <b>halts to fight</b>.', 'Foes come from ahead and both flanks, unannounced.', 'Each road ends at a guardian or a lord. Then a stop.', 'Foes grow stronger every road, whether you do or not.']) +
-      sect('flask', 'Backpack', ['<b>Any item, any time</b>: click it, or drag it onto the field or the squad.', 'Drag a healing item onto a soldier or its portrait to treat that one.', 'Glowing: in effect. Dim: not now.', 'One item drops on every road, from a random enemy.']) +
-      sect('egg', 'Summons', ['Each lord slain leaves a chest: take one of three, free.', 'Click a token to see its card. In battle, drag it onto the field to call up its summons.', 'It fights with your relics and boons <b>for 30 seconds</b>, or until the battle ends.', 'If every soldier falls, the march goes on <b>while a summons stands</b>.', 'One slot at first, a second after the third lord, a third after the sixth.']) +
-      sect('person', 'Posts', ['Out of battle, drag a soldier to a post. Drop on a soldier to swap.', 'In battle the ranks are locked.']) +
-      sect('heart', 'Wounds', ['Health returns after a battle. ' + ii('drop') + '<b>Scars</b> cut max health until mended.', 'Struck down: rises after the battle, badly scarred.', 'Struck down at 60% scars (red edge): <b>dies</b>.', 'Mend at Holy Shrines and after each lord, or with items.']) +
-      sect('coin', 'Stops', ['Wares and recruits hang at the sides; roads are the signs.', 'Click once to look, again to buy, hire or go.', 'Dots on a sign: danger. More danger, more gold.', 'Sell a soldier or a summons from its card.']) +
-      sect('star', 'Growing', ['No levels: hire, and gather relics.', 'Every <b>lord</b> slain: +1 squad place, to 12.', 'Pacts and vintages: pay now, gain later.']) +
-      sect('swords', 'Boosts', [ii('swords') + '<b>Attack damage</b>: attacks and weapon abilities.', ii('spark') + '<b>Spell power</b>: spells and heals. Plain <b>damage</b>: everything.', ii('bolt') + '<b>Attack speed</b>: attacks only, not abilities.', 'Crits and life steal: never spells. Ranged hits steal half.', 'Cards tag each ability ' + ii('swords') + 'or ' + ii('spark') + 'by what it uses.', 'On a card, <i class="up">green</i> figures are raised by your boosts, <i class="dn">red</i> lowered.']) +
-      sect('scroll', 'Controls', ['<kbd>Space</kbd> pause &middot; <kbd>S</kbd> slower &middot; <kbd>F</kbd> faster', '<kbd>Tab</kbd> status &middot; <kbd>D</kbd> metrics &middot; <kbd>M</kbd> mute &middot; <kbd>Esc</kbd> menu', 'Click any unit to see all about it.', 'Its card: ' + key + '.']) +
-      '</div></div><div class="pfoot"><span class="sp"></span><button class="btn primary" data-a="close">Onward</button></div></div>';
-    this.mhandlers = { close: function () { self.closeModal(); } };
-  };
 
   // ------------------------------------------------------------------ title, warbands, game over
   P.showMenu = function () {
@@ -193,7 +173,7 @@
     const today = G.dailyDate(), dl = G.loadDaily(), dDone = dl && dl.date === today;
     this.daily = null;
     let h = '<div class="title"><h1>NO ROAD BACK</h1><div class="orn"></div></div><div class="mbtns">';
-    if (save) h += '<button class="btn primary" data-a="cont">' + (save.run.daily ? 'Continue Daily' : 'Continue') + '<small>Road ' + (save.run.legsDone + 1) + ' &middot; ' + G.icon('person', 'ii') + save.roster.length + '</small></button>';
+    if (save) h += '<button class="btn primary" data-a="cont">' + (save.run.daily ? 'Continue Daily' : 'Continue') + '<small>' + (save.onRoad != null ? 'Left on the road' : 'Road ' + (save.run.legsDone + 1) + ' &middot; ' + G.icon('person', 'ii') + save.roster.length) + '</small></button>';
     h += '<button class="btn' + (save ? '' : ' primary') + '" data-a="new">New march</button>';
     h += '<button class="btn" data-a="daily">Daily Road<small>' + (dDone ? (dl.leagues != null ? dl.leagues + ' leagues &middot; next in <span class="dleft">' + G.dailyLeft() + '</span>' : 'Under way') : 'One march for all &middot; <span class="dleft">' + G.dailyLeft() + '</span> left') + '</small></button>';
     h += '<div class="mrow"><button class="btn" data-a="boards">Leaderboard</button><button class="btn" data-a="codex">Compendium</button></div>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '</div>';
@@ -250,7 +230,7 @@
         const f = self.el.fade; self.starting = true;
         f.classList.add('white', 'on');
         setTimeout(function () {
-          self.seed = seed; self.startRun(list[i]);
+          try { self.seed = seed; self.startRun(list[i]); } catch (e) { console.error(e); }      // (never left behind a white screen)
           f.classList.add('slow'); f.classList.remove('on');
           setTimeout(function () { f.classList.remove('white', 'slow'); self.starting = false; }, 1100);
         }, 620);
@@ -280,7 +260,7 @@
       const ep = sum.legs < 5 ? 'The road took them early.' : sum.legs < 15 ? 'They marched farther than most.' : sum.legs < 25 ? 'Bards will sing of this warband.' : 'A legend to outlive kingdoms.';
       const st = function (v, l) { return '<div><b>' + v + '</b><span>' + l + '</span></div>'; }, back = devBack();
       const h = '<div class="phead"><h2>The March Ends</h2><div class="sub">' + sum.biome + (sum.cycle ? ' &middot; cycle ' + (sum.cycle + 1) : '') + '</div></div><div class="pbody"><p class="story">' + ep + '</p><div class="stats">' +
-        st(sum.leagues, 'Leagues') + st(sum.legs, 'Roads') + st(sum.bosses, 'Lords slain') + st(mins + ' min', 'Time') +
+        st(sum.leagues, 'Leagues') + st(sum.legs, 'Roads') + st(sum.bosses, 'Lords slain') + st(mins + ' min', 'Road time') +
         st(sum.kills, 'Kills') + st(sum.champs || 0, 'Champions') + st(sum.recruited, 'Enlisted') + st(sum.lost, 'Buried') + '</div>' +
         '<p class="overrec ' + (isBest ? 'g' : 'dim') + '">' + (isBest ? 'New record!' : prev ? 'Best: ' + prev.leagues + ' leagues' : '') + '</p>' + (self.postBox ? self.postBox(sum) : '') + '</div>' +
         '<div class="pfoot">' + (back ? '<button class="btn" data-a="goback">Back to road ' + back.road + '</button>' : '') + '<button class="btn" data-a="meters">Metrics</button><span class="sp"></span><button class="btn" data-a="menu">Title</button><button class="btn primary" data-a="again">March again</button></div>';

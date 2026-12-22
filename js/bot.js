@@ -224,7 +224,7 @@
         if (/collectors/.test(h)) s -= 0.6;
         if (/scarred|\+\d+% scars|hurt|maimed|hexed|fall ill/.test(h) && !healthy) s -= 0.8;
         if (p.ev === 'altar') s += healthy && run.legsDone < 22 ? 0.3 : -1;
-        if (/until cured/.test(h)) s -= healthy ? 0.4 : 0.9;     // the War Shrine's afflictions (the Holy Shrine lifts them, for free)
+        if (/until (cured|lifted)/.test(h)) s -= healthy ? 0.4 : 0.9;     // the War Shrine's afflictions (the Holy Shrine lifts them, for free)
         if (s > bs) { bs = s; pick = i; }
       });
       if (pick >= 0) g.eventChoose(p, pick);

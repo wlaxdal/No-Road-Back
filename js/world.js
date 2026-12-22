@@ -58,7 +58,7 @@
       this.obsChunk = null;
     }
     on(ev, fn) { (this.handlers[ev] || (this.handlers[ev] = [])).push(fn); }
-    fire(ev, a, b) { const h = this.handlers[ev]; if (h) for (let i = 0; i < h.length; i++) h[i](a, b); }
+    fire(ev, a, b) { const h = this.handlers[ev]; if (h) for (let i = 0; i < h.length; i++) { try { h[i](a, b); } catch (e) { if (typeof console !== 'undefined') console.error(e); } } }      // one listener's fault (a screen, a sound) must never stop the march halfway through what it was doing
     toast(text, kind) { this.fire('toast', text, kind || ''); }
     g(k) { return this.gsum[k] || 0; }
     get cap() { return Math.min(BAL.MAX_CAP, this.run.cap); }      // eight to start, and one more for every lord slain, to twelve
@@ -218,7 +218,7 @@
       this.sim.recalcTeam();
       u.hp = u.maxHp;
       this.updateFrontRow();
-      if (!quiet) this.toast(name + ' the ' + u.def.name + ' joins', 'good');
+      if (!quiet) this.toast(name + ' the ' + G.kindName(u.def) + ' joins', 'good');
       if (this.state === 'poi') this.enterLeft(u);
       return u;
     }
@@ -659,7 +659,7 @@
       run.lost++;
       run.fallen.push({ name: u.name, type: u.def.id, level: u.level, leg: run.legsDone, forge: u.forge, mt: u.mt || null, bn: run.battleN || 0 });
       this.removeUnit(u);
-      this.toast(u.name + ' the ' + u.def.name + ' has fallen', 'bad');
+      this.toast(u.name + ' the ' + G.kindName(u.def) + ' has fallen', 'bad');
       this.fire('lost', u);
       this.martyr();
       this.sim.recalcTeam();
@@ -768,7 +768,7 @@
     // what each march used (user, 2026-12-21). Small: ids and counts only
     effectsSnap() {
       const run = this.run, o = {};
-      o.relics = (run.relics || []).map(r => { const x = { id: r.id }; if (r.c != null) x.c = r.c; if (r.k != null) x.k = r.k; if (r.done) x.done = 1; return x; });
+      o.relics = (run.relics || []).map(r => { const x = { id: r.id }; if (r.c != null) x.c = r.c; if (r.k != null) x.k = r.k; if (G.pactDone(r)) x.done = 1; return x; });
       o.bless = {}; for (const k in run.bless || {}) if (run.bless[k]) o.bless[k] = run.bless[k];
       o.mods = run.mods || {}; o.invests = (run.invests || []).map(v => ({ amt: v.amt, due: v.due, big: !!v.big }));
       o.calls = (run.calls || []).slice(); o.cons = Object.assign({}, run.cons || {}); o.cap = run.cap;

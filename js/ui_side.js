@@ -101,7 +101,7 @@
       const d = id.indexOf('.'), D = G.POI[id.slice(d + 1)];
       return '<h4>' + (D ? D.name : 'Unknown stop') + '</h4><div>' + ({ past: 'Passed', here: 'You are here', next: 'Next stop' }[id.slice(0, d)] || '') + '</div>';
     }
-    return '<h4>' + s.land.name + ' <span class="dim">road ' + (s.n + 1) + '</span></h4><div>Lord: ' + away + '</div>';
+    return '<h4>' + s.land.name + ' <span class="dim">&middot; Road ' + (s.n + 1) + '</span></h4><div>Lord: ' + away + '</div>';
   };
 
   // ================================================================ the squad: twelve cells, three wide (more while sellswords march with it)
@@ -206,6 +206,8 @@
       else if (p) self.callUp(was.slot, p.x, p.y);
     });
     box.addEventListener('pointercancel', drop);
+    box.addEventListener('lostpointercapture', function () { if (d && d.moved) drop(); });      // (a release that never came would hold the march)
+    window.addEventListener('blur', function () { if (d) drop(); });
   };
   // a click on a token picks it, on the road or at a stop: its card (with Sell at a stop) shows where a picked soldier's
   // does; a second click lets it go
@@ -358,7 +360,7 @@
     return '<div class="efc ' + cls + '" data-k="' + k + '"' + (tk ? ' data-tk="' + tk + '"' : '') + '><div class="efp">' + pic + '</div><div class="eft"><h4>' + name + '</h4>' + (text ? '<p>' + text + '</p>' : '') + (note ? '<div class="efn">' + note + '</div>' : '') + '</div>' +
       (left ? '<b class="efd">' + left + '</b>' : '') + (bar != null ? '<i class="efb" style="width:' + (Math.max(0, Math.min(1, bar)) * 100).toFixed(0) + '%"></i>' : '') + '</div>';
   };
-  const EFSEC = { now: 'Right now', stop: 'Until the next stop', soon: 'Next few roads', bless: 'Blessings/Trainings', relic: 'Relics', wager: 'Vintages', sum: 'Summons', squad: 'Squad', fallen: 'Fallen' };
+  const EFSEC = { now: 'Right now', stop: 'Until the next stop', soon: 'Next few roads', bless: 'Blessings', relic: 'Relics', wager: 'Vintages', sum: 'Summons', squad: 'Squad', fallen: 'Fallen' };
   P.openEffects = function (focus) {
     const g = this.g, self = this;
     if (!g.run || g.state === 'menu' || g.state === 'over') return;
@@ -371,13 +373,13 @@
     for (const id in sim.boons) { const c = G.CONSUMABLES[id]; add('now', 'boon:' + id, id === 'berserk' ? 'ev' : 'good', item(id), c.name, bare(c.fx), Math.ceil(sim.boons[id]) + 's', sim.boons[id] / (c.dur || 1)); }
     for (const u of sim.units) if (u.team === 0 && !u.dead && u.tonicT > 0) { const c = G.CONSUMABLES.tonic; add('now', 'tonic:' + u.id, 'good', item('tonic'), c.name, bare(c.fx).replace(/^One /, u.name + ' '), Math.ceil(u.tonicT) + 's', u.tonicT / c.dur); }
     // until the next stop
-    for (const u of run.roster) if (u.temp) add('stop', 'unit:' + u.id, 'good', who(u), 'Sellsword', u.name + ' the ' + u.def.name, 'Next stop');
+    for (const u of run.roster) if (u.temp) add('stop', 'unit:' + u.id, 'good', who(u), 'Sellsword', u.name + ' the ' + G.kindName(u.def), 'Next stop');
     if (m.escort > 0) add('stop', 'mod:escort', 'ev', glyph('person', '#e3a94a'), 'Caravan escort', '+25% enemies' + (m.escortPay ? ', +' + m.escortPay + ' gold on arrival' : ''), 'Next stop');
     // the next few stages
     if (run.collect) add('soon', 'mod:collect', 'bad', glyph('swords', '#ff9a80'), 'Collectors', 'The Moneylender\'s men' + (run.collect > 1 ? ', ' + run.collect + ' bands' : '') + '. They carry no gold', 'Next road');
     if (m.ambush > 0) add('soon', 'mod:ambush', 'bad', glyph('swords', '#ff9a80'), 'Hunted', 'More warbands, led by champions', stg(m.ambush));
     if (m.comet > 0) add('soon', 'mod:comet', 'ev', glyph('star'), 'The Comet', '+20% enemies, +50% gold', stg(m.comet));
-    for (const o of run.debts) add('soon', 'gold:debt:' + o.id, 'bad', glyph('coin'), 'Debt', o.amt + ' gold due. Unpaid: the collectors come', stg(Math.max(0, o.due - run.legsDone)));
+    for (const o of run.debts) add('soon', 'gold:debt:' + o.id, 'bad', glyph('coin'), 'Debt', o.amt + ' gold due. Unpaid: the collectors come', o.due > run.legsDone ? stg(o.due - run.legsDone) : 'Due now');
     for (const o of run.invests) add('soon', 'gold:invest:' + o.id, 'good', glyph('coin'), 'Investment', 'Returns ' + o.amt + ' gold', stg(Math.max(0, o.due - run.legsDone)));
     // for good: blessings, then every relic (a pact under its burden is red until it pays), the wagers apart
     for (const x of G.BLESS) if (b[x.k]) add('bless', 'bless:all', 'good', glyph(x.ico), G.blessText(x.k, b[x.k]), 'All soldiers');

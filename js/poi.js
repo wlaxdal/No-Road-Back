@@ -305,6 +305,7 @@
   P.giftGold = function () { return Math.max(60, Math.round(this.hireAvg() / 5) * 5); };
   P.giftOffer = function () {
     const run = this.run; let gf = run.gift;
+    if (gf && gf.ids) gf.ids = gf.ids.filter(function (id) { return !!G.UNITS[id]; });      // one no longer in the game is never offered: else the chest could not be taken
     // (No purse of gold in it any more: three summons, one to take. User, 2026-12-20.)
     if (!gf || gf.boss !== run.bosses) gf = run.gift = { boss: run.bosses, ids: this.callOffers(3).map(o => o.id), done: false };      // one chest for every lord slain
     else if (gf.ids.length < 3) { const more = this.callOffers(3, gf.ids).map(o => o.id); for (let i = 0; gf.ids.length < 3 && i < more.length; i++) if (gf.ids.indexOf(more[i]) < 0) gf.ids.push(more[i]); }      // one rolled when it was two summons and gold

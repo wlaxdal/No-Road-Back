@@ -22,6 +22,7 @@
   // a figure on the squad screen: its picture (the name shows on hover), then its value
   const kv = function (p, v, t) { return '<div title="' + t + '"><b>' + G.icon(p) + '</b>' + v + '</div>'; };
   const cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+  const tagName = function (t) { return { cav: 'Rider', gnoll: 'Jackal' }[t] || cap(t); };      // a foe's kind, in the words the cards use (riders: the Giant-killer's)
   // a stat moved by some percent, as its picture and the number: "-30% movement speed" -> boot -30% (wounds, blessings)
   const STAT_IC = { 'attack damage': 'swords', 'attack speed': 'bolt', 'max health': 'heart', health: 'heart', 'movement speed': 'boot', 'move speed': 'boot', 'ability cooldowns': 'hourglass' };
   const statIcons = function (t) {
@@ -38,7 +39,7 @@
     { p: '', tot: null, cls: 'd', label: 'Damage', name: 'Damage dealt', of: { atk: 'Attacks', abil: 'Abilities', dot: 'Burn and poison', oth: 'Thorns and other' } },
     { p: 'h_', tot: 'heal', cls: 'h', label: 'Healed', name: 'Healing done', of: { atk: 'Life steal', abil: 'Abilities', dot: 'Regeneration', oth: 'Items and other' } },
     { p: 't_', tot: 'taken', cls: 't', label: 'Taken', name: 'Damage taken', of: { atk: 'Attacks', abil: 'Abilities', dot: 'Burn and poison', oth: 'Thorns and other' } }];
-  const MLEG = [['atk', 'Attacks'], ['abil', 'Abilities'], ['dot', 'Burn/poison'], ['reg', 'Regeneration'], ['oth', 'Other']];
+  const MLEG = [['atk', 'Attacks'], ['abil', 'Abilities'], ['dot', 'Burn and poison'], ['reg', 'Regeneration'], ['oth', 'Other']];
   // one measure of a record: its total and its parts, [source, amount, colour]. What an older save did not split is Other
   function measure(o, m) {
     const v = {}; let sum = 0;
@@ -61,13 +62,13 @@
     pact: 'Forbidden by your pact.',
   };
   const IMMUNE = { stun: 'stuns', fear: 'fear', root: 'roots', knock: 'knockback', burn: 'burning', poison: 'poison', silence: 'silence', slow: 'slows' };
-  const PREFER = { back: ['Hunter', 'goes for the rear ranks'], weak: ['Finisher', 'goes for the weakest foe in reach'], busy: ['Opportunist', 'goes for foes busy with someone else'] };
+  const PREFER = { back: ['Hunter', 'goes for the rear ranks'], weak: ['Predator', 'goes for the most badly hurt enemy in reach'], busy: ['Opportunist', 'goes for enemies busy with someone else'] };
 
   function hpBar(u) {
     const base = u.baseMaxHp || u.maxHp || 1, f = u.down ? 0 : Math.max(0, Math.min(1, u.hp / base)), s = u.team === 0 ? Math.min(1, u.scar) : 0;
     return '<div class="bar' + (u.team === 1 ? ' foe' : '') + '"><i style="width:' + (f * 100).toFixed(1) + '%"></i><em style="width:' + (s * 100).toFixed(1) + '%"></em></div>';
   }
-  function unitName(u) { return ic(u.def) + u.name + ' <span class="dim">the ' + u.def.name + '</span>'; }
+  function unitName(u) { return ic(u.def) + u.name + ' <span class="dim">the ' + G.kindName(u.def) + '</span>'; }
   function woes(u) {
     const p = [];
     if (u.scar > 0.005) p.push('<span class="bad">Scars ' + pct(u.scar) + '</span>');
@@ -113,8 +114,8 @@
   }
   // the figures not every unit has, by name: under a recruit's abilities, and in the compendium
   // (attack crit: spells have their own, from a Seer's Lens or a Codex of Omens; the times is the critical damage, for both)
-  const critX = function () { return 'x' + Math.round((2 + (GAME && GAME.run ? GAME.g('critDmg') : 0)) * 10) / 10; };
-  const RARE = [['Attack crit', 'crit', function (v) { return pct(v) + ' ' + critX(); }], ['Dodge', 'dodge', pct], ['Lifesteal', 'ls', pct], ['Thorns', 'thorns', pct], ['Regen', 'regen', function (v) { return (v * 100).toFixed(1) + '%/s'; }]];
+  const critX = function () { return 'x' + +(2 + (GAME && GAME.run ? GAME.g('critDmg') : 0)).toFixed(2); };      // x2.25, not x2.3
+  const RARE = [['Attack crit', 'crit', function (v) { return pct(v) + ' ' + critX(); }], ['Dodge', 'dodge', pct], ['Life steal', 'ls', pct], ['Thorns', 'thorns', pct], ['Regen', 'regen', function (v) { return (v * 100).toFixed(1) + '% health a second'; }]];
   function rareStats(u) { return RARE.filter(function (r) { return u[r[1]] > 0; }).map(function (r) { return [r[0], r[2](u[r[1]])]; }); }
   // everything a unit can do, line by line: its own, then under a heading of their own what your boosts give it.
   // rare: with the figures above (a soldier in the squad has them among its figures)
@@ -131,7 +132,7 @@
       if (!(v > 0)) continue;
       if (!(w > 0)) gift.push([r[0], r[2](v)]); else if (rare) h += traitLine([r[0], tint(r[2](v), r[2](w))]);
     }
-    if (GAME && GAME.run && u.team === 0 && GAME.g('spellCrit') > 0 && (u.def.abils || []).some(function (a) { return (G.ABIL_USES[a.id] || 'spell power') !== 'attack damage'; })) gift.push(['Spell crit', pct(GAME.g('spellCrit')) + ' ' + critX()]);
+    if (GAME && GAME.run && u.team === 0 && GAME.g('spellCrit') > 0 && (u.def.abils || []).some(function (a) { return G.ABIL_USES[a.id] === 'spell power'; })) gift.push(['Spell crit', pct(GAME.g('spellCrit')) + ' ' + critX()]);
     if (gift.length) h += '<div class="bst"><h5>' + G.icon('star', 'ii') + 'From your boosts</h5>' + gift.map(traitLine).join('') + '</div>';
     return h;
   }
@@ -141,17 +142,17 @@
     return '<div class="ulines">' + allLines(u, false, true) + '</div>';
   }
   // a kind of soldier, not one in the squad: a starting company's, one who fell (user, 2026-12-21). title: its own name, if it had one
-  function typeTip(d, title) { return '<h4>' + ic(d, 34) + (title || d.name) + '</h4><div class="tsub" style="color:' + TC(d.tier) + '">' + G.ROLE_NAMES[d.role] + '</div><div class="cstat">' + defStats(d, 1) + '</div><div class="ta">' + unitLines(d, 1) + '</div>'; }
+  function typeTip(d, title) { return '<h4>' + ic(d, 34) + (title || d.name) + '</h4><div class="tsub" style="color:' + TC(d.tier) + '">' + G.ROLE_NAMES[d.role] + '</div><div class="cstat">' + defStats(d, 1) + '</div><div class="ta">' + unitLines(d, 1) + (G.placesOf(d) > 1 ? '<div class="trl"><b>Wide</b>: takes 2 squad places</div>' : '') + '</div>'; }
   // a kind of foe, as the Compendium shows it: what it does, not its numbers (they grow every road)
   function foeTip(d) {
-    const tags = (d.tags || []).filter(function (t) { return t !== 'caster'; }).map(cap);
-    return '<h4>' + ic(d, 34) + d.name + '</h4><div class="tsub" style="color:' + (d.boss ? '#ff6a5a' : '#ff9a8a') + '">' + (d.boss ? 'Lord' : 'Foe') + (tags.length ? ' &middot; ' + tags.join(' &middot; ') : '') + '</div><div class="ta">' + unitLines(d, 1) + '</div>';
+    const tags = (d.tags || []).map(tagName), l = unitLines(d, 1), none = l.indexOf('<div class="ulines"></div>') === 0;      // (no empty band under a foe that has no lines)
+    return '<h4>' + ic(d, 34) + d.name + '</h4><div class="tsub" style="color:' + (d.boss ? '#ff6a5a' : '#ff9a8a') + '">' + (d.boss ? 'Lord' : 'Enemy') + (tags.length ? ' &middot; ' + tags.join(' &middot; ') : '') + '</div>' + (none ? '' : '<div class="ta">' + l + '<div class="dim">Base numbers: on the road they grow with the march.</div></div>');
   }
   // a summons on offer, a recruit for hire: what it is of itself, with none of the player's boosts counted (user, 2026-12-21);
   // a summons token's card and a soldier's in the squad count them
   function callCard(d) { return plainly(function () { return '<h4>' + d.name + '</h4><div class="k" style="color:' + TC(d.tier) + '">' + callSub(d) + '</div><div class="s">' + defStats(d, 1) + '</div>' + unitLines(d, 1); }); }
   function plainly(f) { const was = GAME && GAME.run; if (!was) return f(); GAME.run = null; try { return f(); } finally { GAME.run = was; } }
-  const CALL_USE = '<div class="ta"><em>In battle, drag it onto the field. Departs when the battle ends.</em></div>';
+  const CALL_USE = '<div class="ta"><em>In battle, drag it onto the field. Fights for ' + G.CFG.CALL_LIFE + 's, or until the battle ends.</em></div>';
   // a unit's type, as a small white glyph in a corner of its portrait in shops, offers and the Status panel (user,
   // 2026-12-18; never on the squad in the sidebar): a summons by its kind, anyone else by role
   const TYPE_GLYPH = { tank: 'shield', melee: 'sword', skirm: 'dagger', cav: 'horse', ranged: 'bow', caster: 'spark', support: 'cross', siege: 'catapult' };
@@ -163,13 +164,13 @@
   // a spear, a halberd or another long arm strikes from behind the first rank: said on the soldier's card in the field and
   // on its card at a stop, in the same words
   const REACH_T = ['Long reach', 'strikes from behind the first rank'];
-  function longReach(d) { return d.range <= 60 && d.reach > 18; }
+  function longReach(d) { return d.range <= 60 && d.reach >= 30; }      // a spear, a pike, a halberd: the same test as the Phalanx Censer's (sim.js), so the Zweihander is not one
   // attack damage as cards show it: to a tenth under 20, where a tenth is a real share of a blow, whole above (user, 2026-12-22)
   function adm(v) { return v < 19.95 ? String(Math.round(v * 10) / 10) : String(Math.round(v)); }
   // a recruit's figures on its card at a stop, as pictures: health, attack damage, attack every, armor, range or melee
   function defStats(d, lvl) {
     const u = prospect(d, lvl), o = bare(u) || u, s = function (k, v) { return '<span class="ds">' + G.icon(k, 'ii') + v + '</span>'; };
-    return s('heart', tint(Math.round(u.maxHp), Math.round(o.maxHp))) + s('swords', tint(adm(u.dmg), adm(o.dmg)) + (d.dtype === 'magic' ? '&nbsp;magic' : '')) + s('hourglass', tint(+(d.cd / u.asMul).toFixed(2), +(d.cd / o.asMul).toFixed(2), true) + 's') + (Math.abs(u.ap - 1) > 0.004 && usesSpell(d) ? s('spark', tint(pct(u.ap), pct(o.ap))) : '') +
+    return s('heart', tint(Math.round(u.maxHp), Math.round(o.maxHp))) + s('swords', tint(adm(u.dmg), adm(o.dmg)) + (d.dtype === 'magic' ? '&nbsp;magic' : '')) + s('hourglass', tint((d.cd / u.asMul).toFixed(2), (d.cd / o.asMul).toFixed(2), true) + 's') + (Math.abs(u.ap - 1) > 0.004 && usesSpell(d) ? s('spark', tint(pct(u.ap), pct(o.ap))) : '') +
       (u.armor ? s('shield', tint(Math.round(u.armor), Math.round(o.armor))) : '') + (u.range > 60 ? s('arrow', tint(Math.round(u.range), Math.round(o.range))) : s('dagger', 'melee'));
   }
 
@@ -205,7 +206,7 @@
     if (a.as) p.push('+' + pct(a.as) + ' attack speed');
     if (a.armor) p.push('+' + a.armor + ' armor');
     if (a.hp) p.push('+' + pct(a.hp) + ' max health');
-    if (a.acd) p.push('abilities recharge ' + pct(a.acd) + ' faster');
+    if (a.acd) p.push('-' + pct(1 - 1 / (1 + a.acd)) + ' ability cooldowns');
     if (a.regen) p.push('regenerate ' + (a.regen * 100).toFixed(1) + '% health a second');
     return 'allies within ' + a.r + ': ' + p.join(', ');
   }
@@ -216,7 +217,7 @@
       const c = u.champ, ck = G.champOf(d), p = [+(ck.hp * (c.hp || 1)).toFixed(1) + 'x health, +' + pct(ck.dmg - 1) + ' damage'];
       if (c.lifesteal) p.push(pct(c.lifesteal) + ' life steal');
       if (c.as && !c.speed) p.push('+' + pct(c.as - 1) + ' attack speed');
-      if (c.speed) p.push('+' + pct(c.speed - 1) + ' speed, +' + pct((c.as || 1) - 1) + ' attack speed');
+      if (c.speed) p.push('+' + pct(c.speed - 1) + ' movement speed, +' + pct((c.as || 1) - 1) + ' attack speed');
       if (c.guard) p.push('braces: half damage, briefly');
       if (c.regen) p.push('regenerates ' + pct(c.regen) + ' a second');
       if (c.thorns) p.push('returns ' + pct(c.thorns) + ' of melee damage');
@@ -224,8 +225,8 @@
     }
     if (d.flying) t.push(['Flying', 'flies over the line and most hazards']);
     if (d.cleave) t.push(['Cleave', 'blows also hit those beside the target, for ' + v.hit(0.7)]);
-    if (d.proj && d.proj.aoe) t.push(['Explosive shot', 'bursts over an area' + (d.proj.burn ? ', burning for ' + v.dot(d.proj.burn) : '') + (d.proj.poison ? ', poisoning for ' + v.dot(d.proj.poison) : '') + (d.proj.knock ? ', knocking back' : '')]);
-    if (d.proj && d.proj.pierce) t.push(['Piercing shot', 'hits ' + (d.proj.pierce > 9 ? 'every foe' : 'up to ' + (d.proj.pierce + 1) + ' foes') + ' in a line, 15% weaker after each' + (d.proj.apierce ? '; ignores ' + pct(d.proj.apierce) + ' armor' : '') + (d.proj.knock ? '; knocks back' : '')]);
+    if (d.proj && d.proj.aoe) t.push(d.proj.lob ? ['Explosive shot', 'bursts over an area' + (d.proj.burn ? ', burning for ' + v.dot(d.proj.burn) : '') + (d.proj.poison ? ', poisoning for ' + v.dot(d.proj.poison) : '') + (d.proj.knock ? ', knocking back' : '')] : ['Splash', 'those beside the target take half']);
+    if (d.proj && d.proj.pierce) t.push(['Piercing shot', 'hits ' + (d.proj.pierce > 9 ? 'every enemy' : 'up to ' + (d.proj.pierce + 1) + ' enemies') + ' in a line, 15% weaker after each' + (d.proj.apierce ? '; ignores ' + pct(d.proj.apierce) + ' armor' : '') + (d.proj.knock ? '; knocks back' : '')]);
     else if (d.proj && d.proj.apierce) t.push(['Armor-breaker', 'shots ignore ' + pct(d.proj.apierce) + ' armor']);
     if (longReach(d)) t.push(REACH_T.slice());
     if (d.brace) t.push(['Brace', 'stops charges dead']);
@@ -245,7 +246,7 @@
     if (d.mpierce) t.push(['Armor-breaker', 'blows ignore ' + pct(d.mpierce) + ' armor']);
     if (d.cull) t.push(['Finisher', '+' + pct(d.cull[1] - 1) + ' damage to enemies below ' + pct(d.cull[0]) + ' health']);
     if (d.nth) t.push([d.nth.name, 'every ' + (d.nth.n === 3 ? '3rd' : d.nth.n + 'th') + ' hit ' + (d.nth.mul ? 'deals ' + v.hit(d.nth.mul) + ' damage' : 'knocks back and stuns for ' + sec(d.nth.stun))]);
-    if (d.opening) t.push(['Opening Cut', 'the first hit on each enemy deals ' + v.hit(d.opening) + ' damage']);
+    if (d.opening) t.push(['Opening cut', 'the first hit on each enemy deals ' + v.hit(d.opening) + ' damage']);
     if (d.pavise) t.push(['Pavise', 'takes ' + pct(d.pavise) + ' less damage from shots']);
     if (d.flit) t.push(['Hollow', 'its attacks carry it through its target']);
     if (d.scarRate && d.scarRate < 1) t.push(['Hardy', 'wounds scar ' + pct(1 - d.scarRate) + ' less']);
@@ -258,17 +259,20 @@
     }
     if (d.enrage) t.push(['Enrage', 'below ' + pct(d.enrage.at) + ' health, +' + pct(d.enrage.as - 1) + ' attack speed']);
     if (d.prefer && PREFER[d.prefer]) t.push(PREFER[d.prefer]);
-    (u.onHit || []).forEach(function (o, i) { const s = onHitText(o, v); if (s) { const l = ['On hit', s, hitIcon(o)]; if (nHit != null && i >= nHit) l.boost = true; t.push(l); } });
+    // a knock on hit lands with blows only (a shot's knock is the shot's own), and is said once (a Hulking champion of a kind that
+    // already knocks back has two)
+    const shot = (u.range || d.range) > 60 && !(d.proj && d.proj.knock); let kn = false;
+    (u.onHit || []).forEach(function (o, i) { const o2 = o.knock && (shot || kn) ? Object.assign({}, o, { knock: 0 }) : o; if (o2.knock) kn = true; const s = onHitText(o2, v); if (s) { const l = ['On hit', s, hitIcon(o)]; if (nHit != null && i >= nHit) l.boost = true; t.push(l); } });
     if (u.auras) for (const a of u.auras) t.push(['Aura', auraText(a)]);
     if (u.immune && u.immune.length) t.push(['Immune to', u.immune.map(function (k) { return IMMUNE[k] || k; }).join(', ')]);
     return t;
   }
-  const rate = function (f) { return '+' + +(f * 100).toFixed(1) + '% health/s'; };
+  const rate = function (f) { return '+' + +(f * 100).toFixed(1) + '% health a second'; };
   function conditions(u) {      // everything on it now: each lasting state in sim.js has its line here
     const s = [];
     const bad = function (x) { s.push('<span class="st bad">' + x + '</span>'); }, good = function (x) { s.push('<span class="st good">' + x + '</span>'); };
     if (u.down) bad('Down: rises after the battle');
-    if (u.enraged) bad('Enraged');
+    if (u.enraged) good('Enraged +' + pct(u.def.enrage.as - 1) + ' attack speed');
     if (u.stun > 0) bad('Stunned ' + sec(u.stun));
     if (u.root > 0) bad('Rooted ' + sec(u.root));
     if (u.slowT > 0) bad('Slowed ' + pct(1 - u.slowF));
@@ -281,17 +285,17 @@
     if (u.wanted && GAME && GAME.run && GAME.g('wanted') > 0) bad('Wanted +' + pct(GAME.g('wanted')) + ' damage taken');      // (a Bounty Board)
     if (u.tauntT > 0) bad('Taunted');
     if (u.guardT > 0) good('Braced -' + pct(1 - u.guardF) + ' damage taken');
-    if (u.hasteT > 0) good('Hastened +' + pct(u.hasteF - 1));
-    if (u.mightT > 0) good('Mighty +' + pct(u.mightF - 1));
+    if (u.hasteT > 0) good('Hastened +' + pct(u.hasteF - 1) + ' attack speed');
+    if (u.mightT > 0) good('Mighty +' + pct(u.mightF - 1) + ' damage');
     if (u.chillT > 0) good('Icy: slows attackers ' + pct(u.chillF));
     if (u.wind) good('Second wind +' + pct(GAME.g('secondWind')) + ' attack speed');
     if (u.tonicT > 0) good('Mending ' + rate(u.tonicR));
     if (u.invisT > 0) good('Unseen');
     if (u.aDmg > 0) good('Inspired +' + pct(u.aDmg) + ' damage');
-    if (u.aAs > 0) good('Quickened +' + pct(u.aAs));
+    if (u.aAs > 0) good('Quickened +' + pct(u.aAs) + ' attack speed');
     if (u.aArmor > 0) good('Shielded +' + Math.round(u.aArmor) + ' armor');
     if (u.aRegen > 0) good('Tended ' + rate(u.aRegen));
-    if (u.aAcd > 0) good('Focused: abilities recharge ' + pct(u.aAcd) + ' faster');
+    if (u.aAcd > 0) good('Focused -' + pct(1 - 1 / (1 + u.aAcd)) + ' ability cooldowns');
     if (u.aHp > 0) good('Fed +' + pct(u.aHp) + ' max health');
     return s;
   }
@@ -342,7 +346,7 @@
     let title, sub, col = '#9aa1b0';
     if (foe) {
       title = (u.champ ? u.champ.name + ' ' : '') + d.name;
-      const tags = d.tags.filter(function (t) { return t !== 'caster'; }).map(cap);
+      const tags = d.tags.map(tagName);
       sub = (d.boss ? 'Lord' : u.champ ? 'Champion' : u.summon ? 'Summoned' : 'Enemy') + (tags.length ? ' &middot; ' + tags.join(' &middot; ') : '');
       col = d.boss ? '#ff6a5a' : u.champ ? '#ffd040' : '#ff9a8a';
     } else if (u.called) {
@@ -352,7 +356,7 @@
       title = d.name; sub = 'Summoned' + (u.life > 0 ? ' &middot; ' + Math.ceil(u.life) + 's left' : '');
       col = '#8fd0a0';
     } else {
-      title = u.name + ' <small>the ' + d.name + '</small>';
+      title = u.name + ' <small>the ' + G.kindName(d) + '</small>';
       sub = G.ROLE_NAMES[d.role] + (u.temp ? ' &middot; Sellsword' : '');      // its rarity is only its colour
       col = TC(d.tier);
     }
@@ -508,10 +512,10 @@
       if (k === 'm') { A.setOn(!A.on); this.cache = {}; return; }
       if (k === 'd') { if (this.modalOpen) this.closeModal(); else this.openMeters(); return; }
       if (this.modalOpen) return;
+      if (k === 'f') { this.cyclePace(1); return; }      // at a stop too, as the buttons are: there they only pick the speed
+      if (k === 's') { this.cyclePace(-1); return; }
       if (g.state !== 'march') return;
       if (k === ' ' || k === 'p') { e.preventDefault(); this.togglePause(); }
-      else if (k === 'f') this.cyclePace(1);
-      else if (k === 's') this.cyclePace(-1);
       else if (k === '-' || k === '_') this.viewZoom(-1);      // the view: out, and back in (never nearer than it stands)
       else if (k === '=' || k === '+') this.viewZoom(1);
     }
@@ -778,7 +782,7 @@
         try { return G.UNITS[id] ? typeTip(G.UNITS[id]) : ''; } finally { g.run = was; }
       }
       if (!g.run) return '';
-      if (kind === 'fell') { const f = (g.run.fallen || [])[+id], d = f && G.UNITS[f.type]; return d ? typeTip(d, f.name + ' <small>the ' + d.name + '</small>') : ''; }
+      if (kind === 'fell') { const f = (g.run.fallen || [])[+id], d = f && G.UNITS[f.type]; return d ? typeTip(d, f.name + ' <small>the ' + G.kindName(d) + '</small>') : ''; }
       if (kind === 'unit') {
         const u = this.findUnit(+id);
         this.R.ui.hoverU = u;
@@ -799,7 +803,7 @@
         if (!show.length) return h + '<div class="dim">Nothing done yet.</div>';
         h += '<div class="mini"><div class="mh"><span></span><span></span><span class="d">Damage</span><span class="h">Healed</span><span class="t">Taken</span></div>';
         for (const r of show.slice(0, N)) {
-          const f = r.f, d = r.u ? r.u.def : f ? G.UNITS[f.type] : null, nm = r.u ? r.u.name : f ? f.name : r.items ? 'Items' : 'Summons';
+          const f = r.f, d = r.u ? r.u.def : f ? G.UNITS[f.type] : null, nm = r.u ? r.u.name : f ? f.name : r.items ? 'Items, relics' : 'Summons';
           const pic = d ? ic(d, 20) : G.icon(r.items ? 'relic' : 'egg', 'ii');
           const v = r.m[0];
           h += '<div class="mr' + (f ? ' gone' : '') + '">' + pic + '<span class="nm">' + (f && !r.left ? '&dagger; ' : '') + nm + '</span><div class="bar">' +
@@ -807,7 +811,7 @@
             '<b class="d">' + (v.tot >= 0.5 ? fmt(v.tot) : '') + '</b><b class="h">' + (r.m[1].tot >= 0.5 ? fmt(r.m[1].tot) : '') + '</b><b class="t">' + (!r.items && r.m[2].tot >= 0.5 ? fmt(r.m[2].tot) : '') + '</b></div>';
         }
         if (show.length > N) h += '<div class="more">+' + (show.length - N) + ' more</div>';
-        return h + '</div><div class="mfoot">Click for the full Metrics</div>';
+        return h + '</div><div class="mfoot">Click for the full Metrics (D)</div>';
       }
       if (kind === 'meter') {
         const c = id.charAt(0), left = c === 'l', f = c === 'f' || left ? (g.run[left ? 'left' : 'fallen'] || [])[+id.slice(1)] : null;
@@ -823,7 +827,7 @@
               return '<div class="mrow"><span><i style="background:' + p[2] + '"></i>' + q.of[p[0]] + '</span><b>' + fmt(p[1]) + '</b><em>' + Math.round(p[1] / v.tot * 100) + '%</em></div>'; }).join('');
           }).join('');
         };
-        return '<h4>' + (u ? u.name + ' <span class="dim">the ' + u.def.name + (left ? ' &middot; left' : f ? ' &middot; fell on road ' + (f.leg + 1) : '') + '</span>' : c === 'c' ? 'Summons' : 'Items and relics') + '</h4>' + part(g.sim.combat && g.state !== 'over' ? 'This battle' : 'Last battle', m.b) + part('Whole march', m.r);
+        return '<h4>' + (u ? u.name + ' <span class="dim">the ' + G.kindName(u.def) + (left ? ' &middot; left' : f ? ' &middot; fell on road ' + (f.leg + 1) : '') + '</span>' : c === 'c' ? 'Summons' : 'Items, relics') + '</h4>' + part(g.sim.combat && g.state !== 'over' ? 'This battle' : 'Last battle', m.b) + part('Whole march', m.r);
       }
       if (kind === 'cons' || kind === 'boon') {
         const c = G.CONSUMABLES[id];
@@ -837,18 +841,18 @@
           comet: '<h4>The Comet</h4><div>20% more enemies, 50% more gold.</div>',
           escort: '<h4>Caravan escort</h4><div>+25% enemies this road. Paid on arrival.</div>' }[id] || '';
       }
-      if (kind === 'relic') { const r = G.RELICS[id], own = g.run.relics.find(x => x.id === id); return r ? '<h4>' + r.name + '</h4><div>' + (own ? G.relicText(own) : r.desc) + '</div>' + (own && G.pactDone(own) ? '<div class="tdone">Fulfilled</div>' : '') : ''; }
+      if (kind === 'relic') { const r = G.RELICS[id], own = g.run.relics.find(x => x.id === id), lv = own && G.relicLive(own, g.run); return r ? '<h4>' + r.name + '</h4><div>' + (own ? G.relicText(own) : r.desc) + '</div>' + (lv && lv.now ? '<div>Now: ' + lv.now + '</div>' : '') + (own && G.pactDone(own) ? '<div class="tdone">Fulfilled</div>' : '') : ''; }
       if (kind === 'rail' || kind === 'stop' || kind === 'lord') return this.railTip(kind, id);
-      if (kind === 'fx') return '<h4>Status</h4><div>Click to see everything.</div>';
+      if (kind === 'fx') return '<h4>Status</h4><div>Click to see everything (Tab).</div>';
       if (kind === 'bless') {                     // every blessing, one to a line: its picture, then what it gives
         const b = g.run.bless || {}, p = [];
         for (const x of G.BLESS) if (b[x.k]) p.push(G.icon(x.ico, 'ii', G.ICON_TINT[x.ico]) + G.blessText(x.k, b[x.k]));
-        return '<h4>Blessings/Trainings</h4><div>All soldiers:</div><div>' + p.join('<br>') + '</div>';
+        return '<h4>Blessings</h4><div>All soldiers:</div><div>' + p.join('<br>') + '</div>';
       }
       if (kind === 'gold') {
         const o = (g.run.debts || []).find(function (x) { return 'debt:' + x.id === id; }) || (g.run.invests || []).find(function (x) { return 'invest:' + x.id === id; }); if (!o) return '';      // 'invest:3': one investment of several
-        const n = Math.max(0, o.due - g.run.legsDone), when = n + (n === 1 ? ' road' : ' roads');
-        return /^debt/.test(id) ? '<h4>Debt</h4><div>' + o.amt + ' gold due in ' + when + '. Unpaid: the collectors come.</div>' : '<h4>Investment</h4><div>Returns ' + o.amt + ' gold in ' + when + '.</div>';
+        const n = Math.max(0, o.due - g.run.legsDone), when = n ? 'in ' + n + (n === 1 ? ' road' : ' roads') : 'now';      // (due now: asked again before the march)
+        return /^debt/.test(id) ? '<h4>Debt</h4><div>' + o.amt + ' gold due ' + when + '. Unpaid: the collectors come.</div>' : '<h4>Investment</h4><div>Returns ' + o.amt + ' gold ' + when + '.</div>';
       }
       return '';
     }
