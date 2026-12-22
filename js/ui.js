@@ -541,7 +541,9 @@
     renderBag() { /* the backpack is drawn by ui_stop.js */ }
     // the Metrics: one row per soldier, the most damage first, for the current (or last) battle or the whole march. Each
     // measure has a bar, against the most anyone did of it
-    meterRows(key) {
+    // who is on the roll for one measure (key 'b' this or the last battle, 'r' the whole march), most damage first, with
+    // each one's three measures and the most anyone did of each
+    meterList(key) {
       const g = this.g, rows = [], now = g.run.battleN || 0;
       for (const u of g.run.roster) rows.push({ id: u.id, u: u, o: (u.mt && u.mt[key]) || G.Sim.mzero() });
       // those who fell or left stay on the roll: for the last battle they were in, and for the whole march
@@ -554,6 +556,10 @@
       const max = [0.1, 0.1, 0.1];
       for (const r of rows) r.m = MEAS.map(function (m, i) { const v = measure(r.o, m); if (v.tot > max[i]) max[i] = v.tot; return v; });
       rows.sort(function (a, b) { return Math.round(b.m[0].tot) - Math.round(a.m[0].tot) || b.m[1].tot - a.m[1].tot || b.m[2].tot - a.m[2].tot; });
+      return { rows: rows, max: max };
+    }
+    meterRows(key) {
+      const L = this.meterList(key), rows = L.rows, max = L.max;
       let h = '';
       for (const r of rows) {
         const f = r.f, d = r.u ? r.u.def : f ? G.UNITS[f.type] : null;
@@ -774,6 +780,26 @@
         const cid = g.run.calls && g.run.calls[+id], d = cid && G.UNITS[cid];
         if (!d) return '';
         return pinned ? this.callCard(+id) : callTip(d, '') + CALL_USE;
+      }
+      if (kind === 'mini') {        // the Metrics button: a small damage meter, kept up to date while the pointer rests on it (user, 2026-12-22)
+        if (!g.run || g.state === 'menu') return '';
+        let key = 'b', L = this.meterList('b');
+        const live = g.sim.combat && g.state !== 'over';
+        if (!L.rows.some(function (r) { return r.m[0].tot >= 0.5 || r.m[1].tot >= 0.5 || r.m[2].tot >= 0.5; })) { key = 'r'; L = this.meterList('r'); }
+        const show = L.rows.filter(function (r) { return r.m[0].tot >= 0.5 || r.m[1].tot >= 0.5 || r.m[2].tot >= 0.5; }), N = 10;
+        let h = '<h4>Metrics</h4><div class="tsub">' + (key === 'r' ? 'Whole march' : live ? 'This battle' : 'Last battle') + '</div>';
+        if (!show.length) return h + '<div class="dim">Nothing done yet.</div>';
+        h += '<div class="mini"><div class="mh"><span></span><span></span><span class="d">Damage</span><span class="h">Healed</span><span class="t">Taken</span></div>';
+        for (const r of show.slice(0, N)) {
+          const f = r.f, d = r.u ? r.u.def : f ? G.UNITS[f.type] : null, nm = r.u ? r.u.name : f ? f.name : r.items ? 'Items' : 'Summons';
+          const pic = d ? ic(d, 20) : G.icon(r.items ? 'relic' : 'egg', 'ii');
+          const v = r.m[0];
+          h += '<div class="mr' + (f ? ' gone' : '') + '">' + pic + '<span class="nm">' + (f && !r.left ? '&dagger; ' : '') + nm + '</span><div class="bar">' +
+            v.parts.map(function (p) { return '<i style="width:' + (p[1] / L.max[0] * 100).toFixed(1) + '%;background:' + p[2] + '"></i>'; }).join('') + '</div>' +
+            '<b class="d">' + (v.tot >= 0.5 ? fmt(v.tot) : '') + '</b><b class="h">' + (r.m[1].tot >= 0.5 ? fmt(r.m[1].tot) : '') + '</b><b class="t">' + (!r.items && r.m[2].tot >= 0.5 ? fmt(r.m[2].tot) : '') + '</b></div>';
+        }
+        if (show.length > N) h += '<div class="more">+' + (show.length - N) + ' more</div>';
+        return h + '</div><div class="mfoot">Click for the full Metrics</div>';
       }
       if (kind === 'meter') {
         const c = id.charAt(0), left = c === 'l', f = c === 'f' || left ? (g.run[left ? 'left' : 'fallen'] || [])[+id.slice(1)] : null;

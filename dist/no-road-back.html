@@ -1070,6 +1070,23 @@ body:not(.ready) #stage { visibility: hidden; }
 .boards .bday .btn:disabled { opacity: .3; cursor: default; filter: none; }
 .btab .bdt { width: 110px; color: var(--brass2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .btab .bn .ii { width: 15px; height: 15px; margin-right: 6px; vertical-align: -2px; color: var(--brass2); }
+/* the mini damage meter on the Metrics button: a portrait, a name, the damage bar split by source, and three numbers */
+#tip .mini { width: 300px; }
+#tip .mini .mh, #tip .mini .mr { display: grid; grid-template-columns: 20px 62px 1fr 34px 38px 38px; align-items: center; column-gap: 6px; }
+#tip .mini .mh { font-size: 9.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--dim); margin-bottom: 2px; }
+#tip .mini .mh span:nth-child(3) { grid-column: 3 / 5; text-align: right; }
+#tip .mini .mr { height: 23px; border-top: 1px solid rgba(74, 59, 41, .55); }
+#tip .mini .mr.gone { opacity: .6; }
+#tip .mini .mr .uic { width: 20px; height: 20px; display: block; }
+#tip .mini .mr > .ii { width: 16px; height: 16px; margin: 0 2px; color: #ecd08e; }
+#tip .mini .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; }
+#tip .mini .bar { height: 7px; display: flex; background: rgba(0, 0, 0, .35); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .4); overflow: hidden; }
+#tip .mini .bar i { display: block; height: 100%; }
+#tip .mini b { text-align: right; font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#tip .mini .d { color: #ecd08e; } #tip .mini .h { color: #7cc489; } #tip .mini .t { color: #dc7f70; }
+#tip .mini .mh .d, #tip .mini .mh .h, #tip .mini .mh .t { text-align: right; }
+#tip .mini .more { font-size: 10.5px; color: var(--dim); text-align: right; padding-top: 3px; border-top: 1px solid rgba(74, 59, 41, .55); }
+#tip .mfoot { margin-top: 5px; font-size: 10.5px; color: var(--dim); font-style: italic; }
 </style>
 </head>
 <body>
@@ -1122,7 +1139,7 @@ window.addEventListener('error', function (e) {
     <div class="sbox" id="bagbox">
       <div id="bag"></div>
     </div>
-    <div class="ctrl2 low trio"><button class="ibtn" id="bmeter" title="Metrics (D)"></button><button class="ibtn" id="bfull" title="Fullscreen"></button><button class="ibtn" id="blog" title="Menu (Esc)"></button></div>
+    <div class="ctrl2 low trio"><button class="ibtn" id="bmeter" data-tk="mini:"></button><button class="ibtn" id="bfull" title="Fullscreen"></button><button class="ibtn" id="blog" title="Menu (Esc)"></button></div>
     <span id="npv" class="hidden"></span>
   </aside>
 
@@ -9235,7 +9252,7 @@ drum() { /* the drum is part of the music now */ },
 
     ['sporewood', 'Spore Drift', 'ambient', 'Ab', 'phry', 66, [0, 1, 0, 5, 0, 1, 6, 0], 1091, { B: 'kalimba', L: 'glass', p: 'aah' }],
     ['sporewood', 'Mycelium Waltz', 'mbox', 'G', 'dor', 84, [0, 3, 0, 6, 0, 3, 4, 0], 1092, { a: 'kalimba', L: 'celesta', wob: 15 }],
-    ['sporewood', 'Toadstool Hop', 'odd', 'C', 'dor', 170, [0, 3, 0, 6, 0, 3, 6, 0], 1093, { m: 7, a: 'marimba', L: 'ocarina' }],
+    // (Toadstool Hop, 1093, was taken out of the game: user, 2026-12-22)
     ['sporewood', 'It Breathes Beneath', 'heart', 'E', 'phry', 58, [0, 0, 1, 0, 0, 0, 5, 0], 1094, { L: 'voice' }],
     ['sporewood', 'Glowcap Glade', 'clock', 'Bb', 'lyd', 96, [0, 1, 0, 4, 0, 1, 5, 0], 1095, { a: 'kalimba' }],
 
@@ -9482,7 +9499,7 @@ drum() { /* the drum is part of the music now */ },
   const CHOSEN = ['title_1001', 'greenwood_22', 'greenwood_1013', 'greenwood_2014', 'gloomweald_31', 'gloomweald_1022', 'gloomweald_2021',
     'mire_42', 'mire_1035', 'mire_2034', 'barrow_54', 'barrow_1044', 'barrow_2045', 'frostpeak_1052', 'frostpeak_1054', 'frostpeak_2055',
     'ashen_1062', 'ashen_1064', 'ashen_2063', 'blight_1071', 'blight_1074', 'blight_2073', 'coast_102', 'coast_1085', 'coast_2082',
-    'sporewood', 'sporewood_1093', 'sporewood_2095', 'steppe', 'steppe_1103', 'steppe_2101', 'ruins_1111', 'ruins_1113', 'ruins_2112',
+    'sporewood', 'sporewood_2095', 'steppe', 'steppe_1103', 'steppe_2101', 'ruins_1111', 'ruins_1113', 'ruins_2112',
     'dunes_142', 'dunes_1124', 'dunes_2123', 'peaks_1131', 'peaks_1134', 'peaks_2133', 'garden_1145', 'garden_2145',
     'night_1152', 'night_1153', 'stop_asnow', 'battle', 'battle_2179', 'lord_1185', 'lord_2184', 'victory_1194', 'defeat_asnow'];
   const PICKS = 'noroadback_music', same = function (a, b) { return a.every(function (id) { return b.indexOf(id) >= 0; }) && b.every(function (id) { return a.indexOf(id) >= 0; }); };
@@ -29248,7 +29265,9 @@ drum() { /* the drum is part of the music now */ },
     renderBag() { /* the backpack is drawn by ui_stop.js */ }
     // the Metrics: one row per soldier, the most damage first, for the current (or last) battle or the whole march. Each
     // measure has a bar, against the most anyone did of it
-    meterRows(key) {
+    // who is on the roll for one measure (key 'b' this or the last battle, 'r' the whole march), most damage first, with
+    // each one's three measures and the most anyone did of each
+    meterList(key) {
       const g = this.g, rows = [], now = g.run.battleN || 0;
       for (const u of g.run.roster) rows.push({ id: u.id, u: u, o: (u.mt && u.mt[key]) || G.Sim.mzero() });
       // those who fell or left stay on the roll: for the last battle they were in, and for the whole march
@@ -29261,6 +29280,10 @@ drum() { /* the drum is part of the music now */ },
       const max = [0.1, 0.1, 0.1];
       for (const r of rows) r.m = MEAS.map(function (m, i) { const v = measure(r.o, m); if (v.tot > max[i]) max[i] = v.tot; return v; });
       rows.sort(function (a, b) { return Math.round(b.m[0].tot) - Math.round(a.m[0].tot) || b.m[1].tot - a.m[1].tot || b.m[2].tot - a.m[2].tot; });
+      return { rows: rows, max: max };
+    }
+    meterRows(key) {
+      const L = this.meterList(key), rows = L.rows, max = L.max;
       let h = '';
       for (const r of rows) {
         const f = r.f, d = r.u ? r.u.def : f ? G.UNITS[f.type] : null;
@@ -29481,6 +29504,26 @@ drum() { /* the drum is part of the music now */ },
         const cid = g.run.calls && g.run.calls[+id], d = cid && G.UNITS[cid];
         if (!d) return '';
         return pinned ? this.callCard(+id) : callTip(d, '') + CALL_USE;
+      }
+      if (kind === 'mini') {        // the Metrics button: a small damage meter, kept up to date while the pointer rests on it (user, 2026-12-22)
+        if (!g.run || g.state === 'menu') return '';
+        let key = 'b', L = this.meterList('b');
+        const live = g.sim.combat && g.state !== 'over';
+        if (!L.rows.some(function (r) { return r.m[0].tot >= 0.5 || r.m[1].tot >= 0.5 || r.m[2].tot >= 0.5; })) { key = 'r'; L = this.meterList('r'); }
+        const show = L.rows.filter(function (r) { return r.m[0].tot >= 0.5 || r.m[1].tot >= 0.5 || r.m[2].tot >= 0.5; }), N = 10;
+        let h = '<h4>Metrics</h4><div class="tsub">' + (key === 'r' ? 'Whole march' : live ? 'This battle' : 'Last battle') + '</div>';
+        if (!show.length) return h + '<div class="dim">Nothing done yet.</div>';
+        h += '<div class="mini"><div class="mh"><span></span><span></span><span class="d">Damage</span><span class="h">Healed</span><span class="t">Taken</span></div>';
+        for (const r of show.slice(0, N)) {
+          const f = r.f, d = r.u ? r.u.def : f ? G.UNITS[f.type] : null, nm = r.u ? r.u.name : f ? f.name : r.items ? 'Items' : 'Summons';
+          const pic = d ? ic(d, 20) : G.icon(r.items ? 'relic' : 'egg', 'ii');
+          const v = r.m[0];
+          h += '<div class="mr' + (f ? ' gone' : '') + '">' + pic + '<span class="nm">' + (f && !r.left ? '&dagger; ' : '') + nm + '</span><div class="bar">' +
+            v.parts.map(function (p) { return '<i style="width:' + (p[1] / L.max[0] * 100).toFixed(1) + '%;background:' + p[2] + '"></i>'; }).join('') + '</div>' +
+            '<b class="d">' + (v.tot >= 0.5 ? fmt(v.tot) : '') + '</b><b class="h">' + (r.m[1].tot >= 0.5 ? fmt(r.m[1].tot) : '') + '</b><b class="t">' + (!r.items && r.m[2].tot >= 0.5 ? fmt(r.m[2].tot) : '') + '</b></div>';
+        }
+        if (show.length > N) h += '<div class="more">+' + (show.length - N) + ' more</div>';
+        return h + '</div><div class="mfoot">Click for the full Metrics</div>';
       }
       if (kind === 'meter') {
         const c = id.charAt(0), left = c === 'l', f = c === 'f' || left ? (g.run[left ? 'left' : 'fallen'] || [])[+id.slice(1)] : null;

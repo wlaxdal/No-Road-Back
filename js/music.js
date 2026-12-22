@@ -792,7 +792,7 @@
 
     ['sporewood', 'Spore Drift', 'ambient', 'Ab', 'phry', 66, [0, 1, 0, 5, 0, 1, 6, 0], 1091, { B: 'kalimba', L: 'glass', p: 'aah' }],
     ['sporewood', 'Mycelium Waltz', 'mbox', 'G', 'dor', 84, [0, 3, 0, 6, 0, 3, 4, 0], 1092, { a: 'kalimba', L: 'celesta', wob: 15 }],
-    ['sporewood', 'Toadstool Hop', 'odd', 'C', 'dor', 170, [0, 3, 0, 6, 0, 3, 6, 0], 1093, { m: 7, a: 'marimba', L: 'ocarina' }],
+    // (Toadstool Hop, 1093, was taken out of the game: user, 2026-12-22)
     ['sporewood', 'It Breathes Beneath', 'heart', 'E', 'phry', 58, [0, 0, 1, 0, 0, 0, 5, 0], 1094, { L: 'voice' }],
     ['sporewood', 'Glowcap Glade', 'clock', 'Bb', 'lyd', 96, [0, 1, 0, 4, 0, 1, 5, 0], 1095, { a: 'kalimba' }],
 
@@ -1039,7 +1039,7 @@
   const CHOSEN = ['title_1001', 'greenwood_22', 'greenwood_1013', 'greenwood_2014', 'gloomweald_31', 'gloomweald_1022', 'gloomweald_2021',
     'mire_42', 'mire_1035', 'mire_2034', 'barrow_54', 'barrow_1044', 'barrow_2045', 'frostpeak_1052', 'frostpeak_1054', 'frostpeak_2055',
     'ashen_1062', 'ashen_1064', 'ashen_2063', 'blight_1071', 'blight_1074', 'blight_2073', 'coast_102', 'coast_1085', 'coast_2082',
-    'sporewood', 'sporewood_1093', 'sporewood_2095', 'steppe', 'steppe_1103', 'steppe_2101', 'ruins_1111', 'ruins_1113', 'ruins_2112',
+    'sporewood', 'sporewood_2095', 'steppe', 'steppe_1103', 'steppe_2101', 'ruins_1111', 'ruins_1113', 'ruins_2112',
     'dunes_142', 'dunes_1124', 'dunes_2123', 'peaks_1131', 'peaks_1134', 'peaks_2133', 'garden_1145', 'garden_2145',
     'night_1152', 'night_1153', 'stop_asnow', 'battle', 'battle_2179', 'lord_1185', 'lord_2184', 'victory_1194', 'defeat_asnow'];
   const PICKS = 'noroadback_music', same = function (a, b) { return a.every(function (id) { return b.indexOf(id) >= 0; }) && b.every(function (id) { return a.indexOf(id) >= 0; }); };
