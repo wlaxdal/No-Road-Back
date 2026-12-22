@@ -1063,12 +1063,30 @@ body.compact .tboard .tr1:nth-child(n+9) { display: none; }
 #boot p { margin: 0; font: italic min(2.4vw, 3vh) var(--serif); color: #b8a37a; letter-spacing: .06em; animation: bootp 1.6s ease-in-out infinite; }
 @keyframes bootp { 50% { opacity: .45; } }
 body:not(.ready) #stage { visibility: hidden; }
+#boot p button { margin-left: .6em; padding: .25em .9em; font: inherit; font-style: normal; color: #f4e6c4; background: #2a1e12; border: 1px solid #c9a058; cursor: pointer; }
 </style>
 </head>
 <body>
 <!-- the loading screen: shown while the rest of the page (the whole game, one file) is still arriving, then removed by main.js -->
 <div id="boot"><h1>NO ROAD BACK</h1><p>Loading&hellip;</p></div>
-<script>setTimeout(function () { var p = document.querySelector('#boot p'); if (p) p.innerHTML = 'Still loading&hellip; a slow connection'; }, 8000);</script>
+<script>
+setTimeout(function () { var p = document.querySelector('#boot p'); if (p && !p.dataset.err) p.innerHTML = 'Still loading&hellip; a slow connection'; }, 8000);
+// the game's code did not arrive (the site's build, where it is a file of its own): say so, and offer to try again
+function nrbFail() {
+  var p = document.querySelector('#boot p'); if (!p || p.dataset.err) return;
+  p.dataset.err = '1'; p.style.animation = 'none';
+  p.innerHTML = 'The game did not fully arrive. <button onclick="location.reload()">Reload</button>';
+}
+// everything loaded, yet the game never started (a page cut short on the way): the same
+window.addEventListener('load', function () { setTimeout(function () { if (!document.body.classList.contains('ready')) nrbFail(); }, 0); });
+// a fault while the game starts: said on the loading screen, which would otherwise wait forever
+window.addEventListener('error', function (e) {
+  var p = document.querySelector('#boot p'); if (!p || p.dataset.err) return;
+  p.dataset.err = '1'; p.style.animation = 'none';
+  p.textContent = 'Could not start: ' + (e.message || 'an error') + (e.lineno ? ' (line ' + e.lineno + ')' : '') + '. ';
+  var b = document.createElement('button'); b.textContent = 'Reload'; b.onclick = function () { location.reload(); }; p.appendChild(b);
+});
+</script>
 <div id="safe"></div>
 <div id="stage">
   <!-- left sidebar: the march and the squad -->

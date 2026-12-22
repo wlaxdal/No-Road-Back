@@ -41,7 +41,10 @@ http.createServer(async (req, res) => {
     res.end(await r.text());
     return;
   }
-  const file = path.normalize(path.join(ROOT, p === '/' ? 'index.html' : p));
+  // the site as Cloudflare serves it (cloud/public: /, /phone/, /game.<hash>.js) first; then the project's own files
+  const PUB = path.join(HERE, 'public'), rel = p.endsWith('/') ? p + 'index.html' : p;
+  let file = path.normalize(path.join(PUB, rel));
+  if (!file.startsWith(PUB + path.sep) || !fs.existsSync(file)) file = path.normalize(path.join(ROOT, p === '/' ? 'index.html' : p));
   if (!file.startsWith(ROOT + path.sep)) { res.writeHead(403); res.end(); return; }
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404); res.end('Not found'); return; }

@@ -1049,3 +1049,4 @@ body.compact .tboard .tr1:nth-child(n+9) { display: none; }
 #boot p { margin: 0; font: italic min(2.4vw, 3vh) var(--serif); color: #b8a37a; letter-spacing: .06em; animation: bootp 1.6s ease-in-out infinite; }
 @keyframes bootp { 50% { opacity: .45; } }
 body:not(.ready) #stage { visibility: hidden; }
+#boot p button { margin-left: .6em; padding: .25em .9em; font: inherit; font-style: normal; color: #f4e6c4; background: #2a1e12; border: 1px solid #c9a058; cursor: pointer; }

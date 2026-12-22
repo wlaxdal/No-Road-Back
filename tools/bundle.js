@@ -21,8 +21,23 @@ const write = function (name, h) {
 write('no-road-back.html', html);
 if (html.split('<head>').length !== 2) throw new Error('index.html should have one <head>');
 write('no-road-back-phone.html', html.replace('<head>', '<head>\n<script>window.NRB_PHONE = 1;</script>'));
-// the same two, as the site on Cloudflare serves them (cloud/wrangler.toml): / and /phone/
+// The site on Cloudflare (cloud/wrangler.toml): a small page at / and /phone/, and the game's code in one file named by
+// its contents (game.<hash>.js) that browsers keep for a year, so a refresh fetches almost nothing and a new build is a new
+// name (user, 2026-12-22: a 2.8 MB page could stall partway on a refresh and never start)
 const pub = path.join(ROOT, 'cloud', 'public');
 fs.mkdirSync(path.join(pub, 'phone'), { recursive: true });
-fs.copyFileSync(path.join(ROOT, 'dist', 'no-road-back.html'), path.join(pub, 'index.html'));
-fs.copyFileSync(path.join(ROOT, 'dist', 'no-road-back-phone.html'), path.join(pub, 'phone', 'index.html'));
+for (const f of fs.readdirSync(pub)) if (/^game\.[0-9a-f]+\.js$/.test(f)) fs.unlinkSync(path.join(pub, f));
+let web = read('index.html');
+web = web.replace(/<link rel="stylesheet" href="([^"]+)">/, function (m, f) { return '<style>\n' + read(f) + '</style>'; });
+web = web.replace(/<link rel="manifest"[^>]*>\n?/, '').replace(/href="icon\.svg"/g, 'href="' + icon + '"');
+const srcs = [];
+web = web.replace(/<script src="([^"]+)"><\/script>\n?/g, function (m, f) { srcs.push(f); return srcs.length === 1 ? '@@GAME@@\n' : ''; });
+const code = srcs.map(function (f) { return '// ---- ' + f + '\n' + read(f); }).join('\n;\n');
+const hash = require('crypto').createHash('sha1').update(code).digest('hex').slice(0, 12);
+fs.writeFileSync(path.join(pub, 'game.' + hash + '.js'), code);
+web = web.replace('@@GAME@@', '<script src="/game.' + hash + '.js" onerror="nrbFail()"></script>');
+if (/<(?:script|link)\b[^>]*\b(?:src|href)="(?!data:|\/game\.)[^"]+"/.test(web)) throw new Error('the site page still links something from outside');
+fs.writeFileSync(path.join(pub, 'index.html'), web);
+fs.writeFileSync(path.join(pub, 'phone', 'index.html'), web.replace('<head>', '<head>\n<script>window.NRB_PHONE = 1;</script>'));
+fs.writeFileSync(path.join(pub, '_headers'), '/game.*\n  Cache-Control: public, max-age=31536000, immutable\n');
+console.log('Wrote cloud/public: index.html ' + Math.round(web.length / 1024) + ' KB, game.' + hash + '.js ' + Math.round(code.length / 1024) + ' KB');
