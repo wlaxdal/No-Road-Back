@@ -804,7 +804,8 @@
     let chest = '';
     if (gift) {
       const open = !!self.giftOpen || gift.done, oa = G.OfferArt;
-      chest = fb('chest', 'chest' + (open ? ' open' : self.giftOpening ? ' shake' : ''), '<img class="chi" alt="" src="' + (oa ? oa.icon(open ? 'chest_open' : 'chest_shut', 120) : '') + '">', { one: 1, pop: '<h4>The Lord\'s Chest</h4>', go: 'open', act: function () { if (open && !gift.done && (run.calls || []).length >= g.callSlots()) self.askGift(); else self.openChest(); } });
+      const ct = Math.max(1, Math.min(6, (G.UNITS[gift.ids[0]] || {}).tier || g.callTiers()[0] || 1));      // its light: the rarity it holds (user, 2026-12-22)
+      chest = fb('chest', 'chest r' + ct + (open ? ' open' : self.giftOpening ? ' shake' : ''), '<img class="chi" alt="" src="' + (oa ? oa.icon((open ? 'chest_open_' : 'chest_shut_') + ct, 120) : '') + '">', { one: 1, pop: '<h4>The Lord\'s Chest</h4>', go: 'open', act: function () { if (open && !gift.done && (run.calls || []).length >= g.callSlots()) self.askGift(); else self.openChest(); } });
     }
 
     // ---- whoever waits to be hired

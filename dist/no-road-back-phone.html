@@ -424,22 +424,29 @@ b { font-weight: 700; }
 .sign .dg i { width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 10%, var(--dc) 45%); box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .7), 0 0 6px var(--dc); }
 /* ---- the chest set down before a lord's road (ui_stop.js openChest) */
 .sroads.chestrow { top: 62px; }
+/* its light is the rarity it holds (user, 2026-12-22): --ca the colour, --cl lighter, --cp pale (as r, g, b) */
+.fb.chest { --ca: 182, 114, 234; --cl: 211, 170, 242; --cp: 240, 227, 251; }
+.fb.chest.r1 { --ca: 230, 233, 239; --cl: 240, 242, 245; --cp: 250, 251, 252; }
+.fb.chest.r2 { --ca: 98, 196, 110; --cl: 161, 220, 168; --cp: 224, 243, 226; }
+.fb.chest.r3 { --ca: 79, 155, 240; --cl: 149, 195, 246; --cp: 220, 235, 252; }
+.fb.chest.r5 { --ca: 242, 165, 49; --cl: 247, 201, 131; --cp: 252, 237, 214; }
+.fb.chest.r6 { --ca: 255, 90, 106; --cl: 255, 156, 166; --cp: 255, 222, 225; }
 .fb.chest { width: 124px; height: 124px; padding: 0; border: 0; background: none; box-shadow: none; overflow: visible; }
 .fb.chest .chi { position: relative; z-index: 1; display: block; width: 124px; height: 124px; transform-origin: 50% 88%; filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .55)); }
 .fb.chest::before { content: ''; position: absolute; left: 50%; top: 52%; width: 210px; height: 210px; margin: -105px 0 0 -105px; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle, rgba(190, 150, 255, .5), rgba(140, 100, 240, .16) 45%, transparent 70%); animation: chglow 2.2s ease-in-out infinite; }      /* the light of what it holds: summons, not gold */
+  background: radial-gradient(circle, rgba(var(--cl), .5), rgba(var(--ca), .16) 45%, transparent 70%); animation: chglow 2.2s ease-in-out infinite; }      /* the light of what it holds: summons, not gold */
 .fb.chest:not(.open):not(.shake) .chi { animation: chhop 2.8s ease-in-out infinite; }
 .fb.chest:not(.open):hover .chi { filter: brightness(1.16) drop-shadow(0 8px 8px rgba(0, 0, 0, .55)); }
 .fb.chest.shake .chi { animation: chshake .52s linear both; }
 .fb.chest.open { pointer-events: none; }
 .fb.chest.open .chi { animation: chpop .5s cubic-bezier(.2, .8, .3, 1.3) both; }
 .fb.chest.open::after { content: ''; position: absolute; left: 50%; top: 36%; width: 340px; height: 340px; margin: -170px 0 0 -170px; border-radius: 50%; pointer-events: none;
-  background: repeating-conic-gradient(from 0deg, rgba(210, 190, 255, .46) 0 6deg, transparent 6deg 20deg);
+  background: repeating-conic-gradient(from 0deg, rgba(var(--cp), .46) 0 6deg, transparent 6deg 20deg);
   -webkit-mask: radial-gradient(circle, #000 10%, transparent 66%); mask: radial-gradient(circle, #000 10%, transparent 66%);
   animation: chrays 16s linear infinite, chburst .8s ease-out both; }
 .chsp { position: absolute; left: 50%; top: 34%; z-index: 2; width: 11px; height: 11px; margin: -5px 0 0 -5px; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle at 35% 30%, #ffffff 0 18%, #c8a8ff 50%, #6a48c0); box-shadow: 0 0 8px rgba(190, 150, 255, .9); }      /* motes of light, not coins */
-.chsp.star { border-radius: 0; box-shadow: none; background: #f4eeff; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); filter: drop-shadow(0 0 5px #c8a8ff); width: 15px; height: 15px; }
+  background: radial-gradient(circle at 35% 30%, #ffffff 0 18%, rgb(var(--cl)) 50%, rgb(var(--ca))); box-shadow: 0 0 8px rgba(var(--cl), .9); }      /* motes of light, not coins */
+.chsp.star { border-radius: 0; box-shadow: none; background: rgb(var(--cp)); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); filter: drop-shadow(0 0 5px rgb(var(--cl))); width: 15px; height: 15px; }
 @keyframes chglow { 0%, 100% { opacity: .55; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.06); } }
 @keyframes chhop { 0%, 60%, 100% { transform: none; } 66% { transform: translateY(-6px) rotate(-3.5deg); } 72% { transform: translateY(0) rotate(2.5deg) scale(1.03, .97); } 78% { transform: translateY(-3px) rotate(-1.5deg); } 85% { transform: none; } }
 @keyframes chshake { 0% { transform: none; } 12% { transform: rotate(-5deg) translateX(-3px); } 24% { transform: rotate(5deg) translateX(3px); } 36% { transform: rotate(-6deg) translateX(-3px); } 48% { transform: rotate(6deg) translateX(3px); } 60% { transform: rotate(-6deg) translateX(-2px) scale(1.04); } 72% { transform: rotate(6deg) translateX(2px) scale(1.07); } 86% { transform: rotate(-3deg) scale(1.1, .9); } 100% { transform: scale(1.12, .86); } }
@@ -16300,46 +16307,50 @@ drum() { /* the drum is part of the music now */ },
 
   // ---- the chest set down before a lord's road: a summoner's coffer of dark oak bound in blackened iron and silver, a rune
   // lock glowing violet; thrown open, the calling tokens rise out of it on their own light (summons only, no gold: user, 2026-12-20)
-  const RUNE = '#c8a8ff';
+  // (Its light is the colour of the rarity it holds: near white for Common, green, blue, violet, gold, red. User, 2026-12-22.
+  // AC: the accent the chest is being painted in: m its colour, l lighter, p pale, d the dark of its lining)
+  const mixH = function (a, b, k) { const p = function (h, i) { return parseInt(h.substr(1 + i * 2, 2), 16); }; let s = '#'; for (let i = 0; i < 3; i++) s += ('0' + Math.round(p(a, i) + (p(b, i) - p(a, i)) * k).toString(16)).slice(-2); return s; };
+  const accent = function (t) { const m = t === 1 ? '#e6e9ef' : (G.TIERS[t] || G.TIERS[4]).color; return { m: m, l: mixH(m, '#ffffff', 0.4), p: mixH(m, '#ffffff', 0.8), d: [mixH(m, '#000000', 0.62), mixH(m, '#000000', 0.74), mixH(m, '#000000', 0.86)] }; };
+  let AC = null;
   function chestBody() {
     oval(32, 56.5, 25, 3.6, 'rgba(0,0,0,0.4)', null);
     rr(11, 52, 6, 5, 1, '#1e1410', INK, 1.4); rr(47, 52, 6, 5, 1, '#1e1410', INK, 1.4);
     rr(9, 32, 46, 22, 2, lin(9, 32, 55, 54, ['#5e4232', '#3e2a1e', '#261810']), INK, 2);
-    line([10.5, 39.4, 53.5, 39.4], 'rgba(10,6,4,0.6)', 0.9); line([10.5, 46.6, 53.5, 46.6], 'rgba(10,6,4,0.6)', 0.9); line([10.5, 40.3, 53.5, 40.3], 'rgba(220,200,255,0.1)', 0.6); line([10.5, 47.5, 53.5, 47.5], 'rgba(220,200,255,0.1)', 0.6);
+    line([10.5, 39.4, 53.5, 39.4], 'rgba(10,6,4,0.6)', 0.9); line([10.5, 46.6, 53.5, 46.6], 'rgba(10,6,4,0.6)', 0.9); line([10.5, 40.3, 53.5, 40.3], rgba(AC.l, 0.1), 0.6); line([10.5, 47.5, 53.5, 47.5], rgba(AC.l, 0.1), 0.6);
     for (const x of [15, 44]) { rr(x, 32, 5, 22, 0.6, lin(x, 32, x + 5, 32, ['#5a5e6a', '#2a2c34']), INK, 1.4); for (const y of [36, 43, 50]) { circ(x + 2.5, y, 1, '#b8bcc8', INK, 0.5); circ(x + 2.2, y - 0.3, 0.35, '#ffffff', null); } }
     for (const sd of [1, -1]) { const x = 32 - sd * 23; poly([x, 54, x, 47, x + sd * 2.4, 47, x + sd * 7, 51.6, x + sd * 7, 54], lin(x, 47, x, 54, ['#e4e8f0', '#8a90a0']), INK, 1.2); }      // silver corners
     // a carved summoning circle on the front, faintly lit
-    X.save(); X.strokeStyle = 'rgba(200,168,255,0.5)'; X.lineWidth = 0.8; X.beginPath(); X.arc(32, 45.5, 6.4, 0, TAU); X.stroke();
+    X.save(); X.strokeStyle = rgba(AC.l, 0.8); X.lineWidth = 1; X.beginPath(); X.arc(32, 45.5, 6.4, 0, TAU); X.stroke();
     X.beginPath(); for (let i = 0; i < 3; i++) { const t = i * TAU / 3 - Math.PI / 2; X.lineTo(32 + Math.cos(t) * 6.4, 45.5 + Math.sin(t) * 6.4); } X.closePath(); X.stroke(); X.beginPath(); X.arc(32, 45.5, 2, 0, TAU); X.stroke(); X.restore();      // a ring, a triangle in it, a small ring at its heart
   }
   function chestLock(y) {      // a silver hasp with a rune where the keyhole would be
     rr(27, y, 10, 11, 1.6, lin(27, y, 37, y + 11, ['#f0f2f8', '#a8aebc', '#5e6472']), INK, 1.5);
-    glow(32, y + 5.5, 6, 'rgba(190,150,255,0.6)');
-    X.save(); X.strokeStyle = RUNE; X.lineWidth = 1.2; X.lineCap = 'round'; X.beginPath(); X.moveTo(32, y + 2.2); X.lineTo(32, y + 8.8); X.moveTo(29.8, y + 4); X.lineTo(32, y + 5.6); X.lineTo(34.2, y + 4); X.moveTo(30.2, y + 8); X.lineTo(33.8, y + 8); X.stroke(); X.restore();
+    glow(32, y + 5.5, 9, rgba(AC.m, 0.85));
+    X.save(); X.strokeStyle = AC.l; X.lineWidth = 1.2; X.lineCap = 'round'; X.beginPath(); X.moveTo(32, y + 2.2); X.lineTo(32, y + 8.8); X.moveTo(29.8, y + 4); X.lineTo(32, y + 5.6); X.lineTo(34.2, y + 4); X.moveTo(30.2, y + 8); X.lineTo(33.8, y + 8); X.stroke(); X.restore();
     line([28.6, y + 1.6, 32, y + 1.2], 'rgba(255,255,255,0.7)', 0.8);
   }
-  ART.chest_shut = function () {
-    glow(32, 32, 30, 'rgba(150,110,240,0.22)');
+  function chestShut() {
+    glow(32, 32, 30, rgba(AC.m, 0.4));
     chestBody();
     const lid = function () { X.moveTo(8, 33.5); X.lineTo(8, 25); X.quadraticCurveTo(8, 12.5, 32, 12.5); X.quadraticCurveTo(56, 12.5, 56, 25); X.lineTo(56, 33.5); X.closePath(); };
     path(lid, lin(8, 12, 56, 34, ['#6a4a36', '#46301f', '#2c1c12']), INK, 2);
     X.save(); X.beginPath(); lid(); X.clip();
-    for (const y of [19, 26]) { line([8, y, 56, y], 'rgba(10,6,4,0.55)', 0.9); line([8, y + 0.9, 56, y + 0.9], 'rgba(220,200,255,0.12)', 0.6); }
+    for (const y of [19, 26]) { line([8, y, 56, y], 'rgba(10,6,4,0.55)', 0.9); line([8, y + 0.9, 56, y + 0.9], rgba(AC.l, 0.12), 0.6); }
     for (const x of [15, 44]) { rr(x, 10, 5, 26, 0.6, lin(x, 10, x + 5, 10, ['#62666f', '#2a2c34']), INK, 1.4); for (const y of [16.5, 23.5]) { circ(x + 2.5, y, 1, '#b8bcc8', INK, 0.5); circ(x + 2.2, y - 0.3, 0.35, '#ffffff', null); } }
-    path(function () { X.moveTo(11, 23); X.quadraticCurveTo(13, 15.6, 26, 14.6); }, null, 'rgba(230,220,255,0.26)', 1.3);
+    path(function () { X.moveTo(11, 23); X.quadraticCurveTo(13, 15.6, 26, 14.6); }, null, rgba(AC.p, 0.26), 1.3);
     X.restore();
     rr(7, 29.6, 50, 4.6, 1.2, lin(7, 29.6, 7, 34.2, ['#e8ecf4', '#9aa0ae', '#5a6070']), INK, 1.5); line([9, 30.8, 55, 30.8], 'rgba(255,255,255,0.55)', 0.7);
     // light leaking from under the lid
-    X.fillStyle = lin(0, 33.6, 0, 36, ['rgba(200,170,255,0.7)', 'rgba(200,170,255,0)']); X.fillRect(10, 34.2, 44, 2);
+    X.fillStyle = lin(0, 33.6, 0, 37, [rgba(AC.l, 0.95), rgba(AC.l, 0)]); X.fillRect(10, 34.2, 44, 2.8);
     chestLock(28);
-    star(14, 11, 1.8, '#e8dcff'); star(51, 13, 1.5, '#dcd0ff');
-  };
+    star(14, 11, 1.8, AC.p); star(51, 13, 1.5, AC.p);
+  }
   // a calling token rising out of the chest: a silver-rimmed disc, a sigil lit in its own colour, a trail of light under it
   function token(x, y, r, col, sig) {
     glow(x, y, r * 2.4, rgba(col, 0.55));
     X.fillStyle = lin(0, y + r, 0, 34, [rgba(col, 0.45), rgba(col, 0)]); X.beginPath(); X.moveTo(x - r * 0.7, y + r * 0.5); X.lineTo(x + r * 0.7, y + r * 0.5); X.lineTo(x + r * 1.4, 34); X.lineTo(x - r * 1.4, 34); X.closePath(); X.fill();
     circ(x, y, r, lin(x - r, y - r, x + r, y + r, ['#f4f6fb', '#a8aebc', '#5e6472']), INK, 1.2);
-    circ(x, y, r * 0.74, rad(x, y, r * 0.74, [[0, '#ffffff'], [0.35, col], [1, '#1c1430']]), null);
+    circ(x, y, r * 0.74, rad(x, y, r * 0.74, [[0, '#ffffff'], [0.35, col], [1, AC.d[2]]]), null);
     X.save(); X.strokeStyle = '#ffffff'; X.lineWidth = Math.max(0.8, r * 0.16); X.lineCap = 'round'; X.lineJoin = 'round'; X.beginPath();
     if (sig === 0) { X.moveTo(x, y - r * 0.45); X.lineTo(x + r * 0.4, y + r * 0.3); X.lineTo(x - r * 0.4, y + r * 0.3); X.closePath(); }      // a triangle
     else if (sig === 1) { X.arc(x, y, r * 0.38, 0, TAU); X.moveTo(x, y - r * 0.5); X.lineTo(x, y + r * 0.5); }      // a ring through a line
@@ -16347,26 +16358,29 @@ drum() { /* the drum is part of the music now */ },
     X.stroke(); X.restore();
     oval(x - r * 0.3, y - r * 0.5, r * 0.35, r * 0.16, 'rgba(255,255,255,0.75)', null);
   }
-  ART.chest_open = function () {
-    glow(32, 22, 30, 'rgba(160,120,255,0.5)');
+  function chestOpen() {
+    glow(32, 22, 30, rgba(AC.m, 0.5));
     // the lid thrown back: its lining seen from the front
     const lid = function () { X.moveTo(10, 33); X.lineTo(6.5, 13); X.quadraticCurveTo(32, 1.5, 57.5, 13); X.lineTo(54, 33); X.closePath(); };
-    path(lid, lin(8, 4, 56, 33, ['#3a2a5e', '#241840', '#140c26']), INK, 2);
+    path(lid, lin(8, 4, 56, 33, AC.d), INK, 2);
     X.save(); X.beginPath(); lid(); X.clip();
     X.strokeStyle = '#4a4e5a'; X.lineWidth = 3.4; X.beginPath(); lid(); X.stroke(); X.strokeStyle = '#c8ccd8'; X.lineWidth = 1.5; X.beginPath(); lid(); X.stroke();
     for (const x of [17.5, 46.5]) line([x, 34, x + (x < 32 ? -2.6 : 2.6), 8], 'rgba(8,4,16,0.5)', 1);
     // a summoning circle stitched in the lining
-    X.save(); X.strokeStyle = 'rgba(200,168,255,0.45)'; X.lineWidth = 0.9; X.beginPath(); X.arc(32, 18, 9, 0, TAU); X.stroke(); X.beginPath(); X.arc(32, 18, 6, 0, TAU); X.stroke(); X.restore();
-    X.fillStyle = lin(0, 12, 0, 34, ['rgba(190,160,255,0)', 'rgba(190,160,255,0.5)']); X.fillRect(6, 12, 52, 22);
+    X.save(); X.strokeStyle = rgba(AC.l, 0.45); X.lineWidth = 0.9; X.beginPath(); X.arc(32, 18, 9, 0, TAU); X.stroke(); X.beginPath(); X.arc(32, 18, 6, 0, TAU); X.stroke(); X.restore();
+    X.fillStyle = lin(0, 12, 0, 34, [rgba(AC.l, 0), rgba(AC.l, 0.5)]); X.fillRect(6, 12, 52, 22);
     X.restore();
-    glow(32, 30, 18, 'rgba(210,190,255,0.8)');
+    glow(32, 30, 18, rgba(AC.p, 0.8));
     // the three tokens it holds, rising
-    token(18.5, 22, 5.2, '#8ad8ff', 1); token(45.5, 22, 5.2, '#ff9ac8', 2); token(32, 16, 6.2, '#b890ff', 0);
+    token(18.5, 22, 5.2, AC.l, 1); token(45.5, 22, 5.2, AC.l, 2); token(32, 16, 6.2, AC.m, 0);      // three of the one rarity
     chestBody();
     rr(7, 30.6, 50, 3.6, 1.2, lin(7, 30.6, 7, 34.2, ['#e8ecf4', '#9aa0ae', '#5a6070']), INK, 1.5); line([9, 31.6, 55, 31.6], 'rgba(255,255,255,0.55)', 0.7);
     rr(28.6, 33, 6.8, 5.4, 1.2, lin(28, 33, 35, 39, ['#f0f2f8', '#8a90a0']), INK, 1.3);
-    star(11, 12, 2.6, '#efe6ff'); star(53, 9, 2.4, '#e6dcff'); star(40, 5, 1.7, '#ffffff'); star(24, 6, 1.6, '#ffffff'); star(56.4, 24, 1.5, '#e6dcff'); star(8, 25, 1.4, '#efe6ff');
-  };
+    star(11, 12, 2.6, AC.p); star(53, 9, 2.4, AC.p); star(40, 5, 1.7, '#ffffff'); star(24, 6, 1.6, '#ffffff'); star(56.4, 24, 1.5, AC.p); star(8, 25, 1.4, AC.p);
+  }
+  // chest_shut_1 ... chest_open_6: the chest in each rarity's light (chest_shut / chest_open: Epic's violet, as it was)
+  for (let t = 1; t <= 6; t++) { ART['chest_shut_' + t] = function () { AC = accent(t); chestShut(); }; ART['chest_open_' + t] = function () { AC = accent(t); chestOpen(); }; }
+  ART.chest_shut = ART.chest_shut_4; ART.chest_open = ART.chest_open_4;
 
   function icon(id, px) {
     if (!ART[id] || !G.ItemArt || !G.ItemArt.bake) return '';
@@ -34461,6 +34475,28 @@ drum() { /* the drum is part of the music now */ },
     for (let i = 0; i < 11; i++) { const a = Math.random() * TAU, d = 0.25 + Math.random() * 0.75, r = 20 + Math.random() * 26; lump(w * 0.52 + Math.cos(a) * d * (w * 0.5 - r - 6), h * 0.52 + Math.sin(a) * d * (h * 0.5 - r - 4), r, 0.3 + Math.random() * 0.3); }
     return cv;
   }
+  // a bank of fog, mist or smoke (col: 'rgba(r,g,b,'): long soft lumps run together, fuller in the middle and thinning
+  // out ragged to its ends, each lump fading to nothing (and none cut off by the picture's edge), so no bank ends in a
+  // hard line and no two are alike (no more flat ovals: user, 2026-12-22). Painted once at about half the size it is
+  // shown at (it is all blur) and kept.
+  function mistPic(col) {
+    if (typeof document === 'undefined') return null;
+    const w = 320, h = 120, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
+    const n = 10 + ((Math.random() * 6) | 0), lean = (Math.random() - 0.5) * 0.5;
+    for (let i = 0; i < n; i++) {
+      const u = (i + 0.2 + Math.random() * 0.6) / n, k = Math.sin(u * Math.PI);
+      const r = 13 + (12 + Math.random() * 22) * k, sx = 1.3 + Math.random() * 0.9, rx = r * sx;
+      const x = Math.max(rx + 1, Math.min(w - rx - 1, w * u + (Math.random() - 0.5) * 40));
+      const y = Math.max(r + 1, Math.min(h - r - 1, h * (0.5 + lean * (u - 0.5)) + (Math.random() - 0.5) * 30));
+      const a = (0.28 + Math.random() * 0.34) * (0.45 + 0.55 * k);
+      const gr = g.createRadialGradient(0, 0, 0, 0, 0, r);
+      gr.addColorStop(0, col + a.toFixed(3) + ')'); gr.addColorStop(0.4, col + (a * 0.7).toFixed(3) + ')'); gr.addColorStop(0.75, col + (a * 0.25).toFixed(3) + ')'); gr.addColorStop(1, col + '0)');
+      g.save(); g.translate(x, y); g.scale(sx, 1); g.fillStyle = gr; g.fillRect(-r, -r, r * 2, r * 2); g.restore();
+    }
+    return cv;
+  }
+  // six such banks of each colour, made the first time that colour is wanted and kept for the whole march
+  function mistPics(R, col) { const P = R.mistP || (R.mistP = {}); return P[col] || (P[col] = mk(6, function () { return mistPic(col); })); }
   function blob(c, x, y, rx, ry, col, rot) { if (col.charCodeAt(0) === 114 && col.indexOf('rgba(0,0,0,0.2') === 0) { softSh(c, x, y, rx, ry, 0.36, rot); return; } c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, rot || 0, 0, TAU); c.fill(); }
   function shadow(c, x, y, rx, ry) { blob(c, x + rx * 0.25, y + ry * 0.4, rx * 1.05, ry * 0.9, 'rgba(0,0,0,0.2)'); }
   // ---------------- a rock: a dark foot, a lit top, a crack ----------------
@@ -35217,7 +35253,21 @@ drum() { /* the drum is part of the music now */ },
     // shafts of light through the canopy
     if (kind === 'shafts') for (let i = 0; i < 4; i++) { const x0 = ((i * 260 + t * 6) % (W + 300)) - 150, a = 0.035 + 0.03 * Math.sin(t * 0.5 + i * 1.7); ctx.fillStyle = 'rgba(190,255,205,' + a.toFixed(3) + ')'; ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x0 + 70 + i * 14, 0); ctx.lineTo(x0 - 110 + i * 14, H); ctx.lineTo(x0 - 200, H); ctx.closePath(); ctx.fill(); }
     // mist, smoke
-    for (const m of S.mist) { m.x += m.v * dt; m.y += ds * 0.7; if (m.x - m.rx > W) m.x = -m.rx; if (m.y - m.ry > H) m.y = -m.ry; ctx.fillStyle = kind === 'embers' || kind === 'ashfall' ? 'rgba(20,12,10,0.1)' : biome.id === 'gloomweald' ? 'rgba(170,220,200,0.035)' : 'rgba(220,226,232,0.045)'; ctx.beginPath(); ctx.ellipse(m.x, m.y, m.rx, m.ry, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(m.x + m.rx * 0.4, m.y + m.ry * 0.5, m.rx * 0.7, m.ry * 0.7, 0, 0, TAU); ctx.fill(); }
+    // (soft banks, as on a foggy road: no hard ovals, user 2026-12-22). Each is shown from 1.1 rx left of it to 1.2 rx
+    // right and 1.2 ry above to 1.4 ry below (about where its two ovals reached), and goes wholly out of sight before it
+    // comes back in on the other side
+    if (S.mist.length) {
+      const smoke = kind === 'embers' || kind === 'ashfall', gloom = biome.id === 'gloomweald';
+      const P = mistPics(R, smoke ? 'rgba(20,12,10,' : gloom ? 'rgba(170,220,200,' : 'rgba(220,226,232,'), ma = smoke ? 0.32 : gloom ? 0.17 : 0.2;
+      if (S.mo === undefined) S.mo = (Math.random() * P.length) | 0;
+      for (let i = 0; i < S.mist.length; i++) {
+        const m = S.mist[i]; m.x += m.v * dt; m.y += ds * 0.7;
+        if (m.x - m.rx * 1.1 > W) m.x = -m.rx * 1.2; if (m.y - m.ry * 1.2 > H) m.y = -m.ry * 1.4;
+        const img = P[(i + S.mo) % P.length]; if (!img) continue;
+        ctx.globalAlpha = ma; ctx.drawImage(img, m.x - m.rx * 1.1, m.y - m.ry * 1.2, m.rx * 2.3, m.ry * 2.6);
+      }
+      ctx.globalAlpha = 1;
+    }
 
     // falling and drifting things
     const P = S.parts;
@@ -35309,8 +35359,18 @@ drum() { /* the drum is part of the music now */ },
     else if (mod === 'fog') {
       const gr = R.fogG || (R.fogG = (function () { const q = ctx.createLinearGradient(0, 0, 0, H); q.addColorStop(0, 'rgba(225,230,235,0.6)'); q.addColorStop(0.55, 'rgba(225,230,235,0.14)'); q.addColorStop(1, 'rgba(225,230,235,0.02)'); return q; })());
       ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = 'rgba(228,232,236,0.09)';
-      for (let i = 0; i < 5; i++) { const x = ((i * 233 + t * (9 + i * 2)) % (W + 500)) - 250, y = (i * 167 + 60) % H; ctx.beginPath(); ctx.ellipse(x, y, 240, 60, 0, 0, TAU); ctx.fill(); }
+      // banks of fog drifting across, each its own shape, size, thickness and pace, rising and sinking a little as it goes
+      // and thickening and thinning (soft, and not the five like ovals they were: user, 2026-12-22)
+      if (!S.fogB) {
+        const P = mistPics(R, 'rgba(228,232,236,'), n = 6 + ((Math.random() * 2) | 0), o = (Math.random() * P.length) | 0;
+        S.fogB = mk(n, function (i) { const w = 420 + Math.random() * 300; return { img: P[(i + o) % P.length], w, h: w * (0.3 + Math.random() * 0.14), y: H * (i + 0.1 + Math.random() * 0.8) / n, x0: Math.random() * (W + w), v: 6 + Math.random() * 11, a: 0.32 + Math.random() * 0.22, p: Math.random() * TAU }; });
+      }
+      for (const b of S.fogB) {
+        if (!b.img) continue;
+        const x = ((b.x0 + t * b.v) % (W + b.w)) - b.w, y = b.y - b.h / 2 + Math.sin(t * 0.06 + b.p) * 14;      // wholly off one side before it comes in at the other
+        ctx.globalAlpha = b.a * (0.8 + 0.2 * Math.sin(t * 0.15 + b.p * 1.7)); ctx.drawImage(b.img, x, y, b.w, b.h);
+      }
+      ctx.globalAlpha = 1;
     }
     if (!R.vig) { const v = ctx.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, H * 0.95); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.38)'); R.vig = v; }
     ctx.fillStyle = R.vig; ctx.fillRect(0, 0, W, H);
@@ -41494,7 +41554,8 @@ drum() { /* the drum is part of the music now */ },
     let chest = '';
     if (gift) {
       const open = !!self.giftOpen || gift.done, oa = G.OfferArt;
-      chest = fb('chest', 'chest' + (open ? ' open' : self.giftOpening ? ' shake' : ''), '<img class="chi" alt="" src="' + (oa ? oa.icon(open ? 'chest_open' : 'chest_shut', 120) : '') + '">', { one: 1, pop: '<h4>The Lord\'s Chest</h4>', go: 'open', act: function () { if (open && !gift.done && (run.calls || []).length >= g.callSlots()) self.askGift(); else self.openChest(); } });
+      const ct = Math.max(1, Math.min(6, (G.UNITS[gift.ids[0]] || {}).tier || g.callTiers()[0] || 1));      // its light: the rarity it holds (user, 2026-12-22)
+      chest = fb('chest', 'chest r' + ct + (open ? ' open' : self.giftOpening ? ' shake' : ''), '<img class="chi" alt="" src="' + (oa ? oa.icon((open ? 'chest_open_' : 'chest_shut_') + ct, 120) : '') + '">', { one: 1, pop: '<h4>The Lord\'s Chest</h4>', go: 'open', act: function () { if (open && !gift.done && (run.calls || []).length >= g.callSlots()) self.askGift(); else self.openChest(); } });
     }
 
     // ---- whoever waits to be hired

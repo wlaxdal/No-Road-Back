@@ -69,6 +69,28 @@
     for (let i = 0; i < 11; i++) { const a = Math.random() * TAU, d = 0.25 + Math.random() * 0.75, r = 20 + Math.random() * 26; lump(w * 0.52 + Math.cos(a) * d * (w * 0.5 - r - 6), h * 0.52 + Math.sin(a) * d * (h * 0.5 - r - 4), r, 0.3 + Math.random() * 0.3); }
     return cv;
   }
+  // a bank of fog, mist or smoke (col: 'rgba(r,g,b,'): long soft lumps run together, fuller in the middle and thinning
+  // out ragged to its ends, each lump fading to nothing (and none cut off by the picture's edge), so no bank ends in a
+  // hard line and no two are alike (no more flat ovals: user, 2026-12-22). Painted once at about half the size it is
+  // shown at (it is all blur) and kept.
+  function mistPic(col) {
+    if (typeof document === 'undefined') return null;
+    const w = 320, h = 120, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
+    const n = 10 + ((Math.random() * 6) | 0), lean = (Math.random() - 0.5) * 0.5;
+    for (let i = 0; i < n; i++) {
+      const u = (i + 0.2 + Math.random() * 0.6) / n, k = Math.sin(u * Math.PI);
+      const r = 13 + (12 + Math.random() * 22) * k, sx = 1.3 + Math.random() * 0.9, rx = r * sx;
+      const x = Math.max(rx + 1, Math.min(w - rx - 1, w * u + (Math.random() - 0.5) * 40));
+      const y = Math.max(r + 1, Math.min(h - r - 1, h * (0.5 + lean * (u - 0.5)) + (Math.random() - 0.5) * 30));
+      const a = (0.28 + Math.random() * 0.34) * (0.45 + 0.55 * k);
+      const gr = g.createRadialGradient(0, 0, 0, 0, 0, r);
+      gr.addColorStop(0, col + a.toFixed(3) + ')'); gr.addColorStop(0.4, col + (a * 0.7).toFixed(3) + ')'); gr.addColorStop(0.75, col + (a * 0.25).toFixed(3) + ')'); gr.addColorStop(1, col + '0)');
+      g.save(); g.translate(x, y); g.scale(sx, 1); g.fillStyle = gr; g.fillRect(-r, -r, r * 2, r * 2); g.restore();
+    }
+    return cv;
+  }
+  // six such banks of each colour, made the first time that colour is wanted and kept for the whole march
+  function mistPics(R, col) { const P = R.mistP || (R.mistP = {}); return P[col] || (P[col] = mk(6, function () { return mistPic(col); })); }
   function blob(c, x, y, rx, ry, col, rot) { if (col.charCodeAt(0) === 114 && col.indexOf('rgba(0,0,0,0.2') === 0) { softSh(c, x, y, rx, ry, 0.36, rot); return; } c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, rot || 0, 0, TAU); c.fill(); }
   function shadow(c, x, y, rx, ry) { blob(c, x + rx * 0.25, y + ry * 0.4, rx * 1.05, ry * 0.9, 'rgba(0,0,0,0.2)'); }
   // ---------------- a rock: a dark foot, a lit top, a crack ----------------
@@ -825,7 +847,21 @@
     // shafts of light through the canopy
     if (kind === 'shafts') for (let i = 0; i < 4; i++) { const x0 = ((i * 260 + t * 6) % (W + 300)) - 150, a = 0.035 + 0.03 * Math.sin(t * 0.5 + i * 1.7); ctx.fillStyle = 'rgba(190,255,205,' + a.toFixed(3) + ')'; ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x0 + 70 + i * 14, 0); ctx.lineTo(x0 - 110 + i * 14, H); ctx.lineTo(x0 - 200, H); ctx.closePath(); ctx.fill(); }
     // mist, smoke
-    for (const m of S.mist) { m.x += m.v * dt; m.y += ds * 0.7; if (m.x - m.rx > W) m.x = -m.rx; if (m.y - m.ry > H) m.y = -m.ry; ctx.fillStyle = kind === 'embers' || kind === 'ashfall' ? 'rgba(20,12,10,0.1)' : biome.id === 'gloomweald' ? 'rgba(170,220,200,0.035)' : 'rgba(220,226,232,0.045)'; ctx.beginPath(); ctx.ellipse(m.x, m.y, m.rx, m.ry, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(m.x + m.rx * 0.4, m.y + m.ry * 0.5, m.rx * 0.7, m.ry * 0.7, 0, 0, TAU); ctx.fill(); }
+    // (soft banks, as on a foggy road: no hard ovals, user 2026-12-22). Each is shown from 1.1 rx left of it to 1.2 rx
+    // right and 1.2 ry above to 1.4 ry below (about where its two ovals reached), and goes wholly out of sight before it
+    // comes back in on the other side
+    if (S.mist.length) {
+      const smoke = kind === 'embers' || kind === 'ashfall', gloom = biome.id === 'gloomweald';
+      const P = mistPics(R, smoke ? 'rgba(20,12,10,' : gloom ? 'rgba(170,220,200,' : 'rgba(220,226,232,'), ma = smoke ? 0.32 : gloom ? 0.17 : 0.2;
+      if (S.mo === undefined) S.mo = (Math.random() * P.length) | 0;
+      for (let i = 0; i < S.mist.length; i++) {
+        const m = S.mist[i]; m.x += m.v * dt; m.y += ds * 0.7;
+        if (m.x - m.rx * 1.1 > W) m.x = -m.rx * 1.2; if (m.y - m.ry * 1.2 > H) m.y = -m.ry * 1.4;
+        const img = P[(i + S.mo) % P.length]; if (!img) continue;
+        ctx.globalAlpha = ma; ctx.drawImage(img, m.x - m.rx * 1.1, m.y - m.ry * 1.2, m.rx * 2.3, m.ry * 2.6);
+      }
+      ctx.globalAlpha = 1;
+    }
 
     // falling and drifting things
     const P = S.parts;
@@ -917,8 +953,18 @@
     else if (mod === 'fog') {
       const gr = R.fogG || (R.fogG = (function () { const q = ctx.createLinearGradient(0, 0, 0, H); q.addColorStop(0, 'rgba(225,230,235,0.6)'); q.addColorStop(0.55, 'rgba(225,230,235,0.14)'); q.addColorStop(1, 'rgba(225,230,235,0.02)'); return q; })());
       ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = 'rgba(228,232,236,0.09)';
-      for (let i = 0; i < 5; i++) { const x = ((i * 233 + t * (9 + i * 2)) % (W + 500)) - 250, y = (i * 167 + 60) % H; ctx.beginPath(); ctx.ellipse(x, y, 240, 60, 0, 0, TAU); ctx.fill(); }
+      // banks of fog drifting across, each its own shape, size, thickness and pace, rising and sinking a little as it goes
+      // and thickening and thinning (soft, and not the five like ovals they were: user, 2026-12-22)
+      if (!S.fogB) {
+        const P = mistPics(R, 'rgba(228,232,236,'), n = 6 + ((Math.random() * 2) | 0), o = (Math.random() * P.length) | 0;
+        S.fogB = mk(n, function (i) { const w = 420 + Math.random() * 300; return { img: P[(i + o) % P.length], w, h: w * (0.3 + Math.random() * 0.14), y: H * (i + 0.1 + Math.random() * 0.8) / n, x0: Math.random() * (W + w), v: 6 + Math.random() * 11, a: 0.32 + Math.random() * 0.22, p: Math.random() * TAU }; });
+      }
+      for (const b of S.fogB) {
+        if (!b.img) continue;
+        const x = ((b.x0 + t * b.v) % (W + b.w)) - b.w, y = b.y - b.h / 2 + Math.sin(t * 0.06 + b.p) * 14;      // wholly off one side before it comes in at the other
+        ctx.globalAlpha = b.a * (0.8 + 0.2 * Math.sin(t * 0.15 + b.p * 1.7)); ctx.drawImage(b.img, x, y, b.w, b.h);
+      }
+      ctx.globalAlpha = 1;
     }
     if (!R.vig) { const v = ctx.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, H * 0.95); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.38)'); R.vig = v; }
     ctx.fillStyle = R.vig; ctx.fillRect(0, 0, W, H);
