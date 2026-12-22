@@ -102,7 +102,7 @@
       '<div class="mrow"><button class="btn" data-a="sound">Sound: ' + (A.on ? 'on' : 'off') + '</button><button class="btn" data-a="defvol">Default volume</button></div>' +
       '<div class="vols">' + [['master', 'Volume'], ['sfx', 'Effects'], ['amb', 'Ambience'], ['music', 'Music']].map(function (v) { return '<label><span>' + v[1] + '</span><input type="range" min="0" max="100" step="1" data-vol="' + v[0] + '" value="' + Math.round(A.vols[v[0]] * 100) + '"><b>' + Math.round(A.vols[v[0]] * 100) + '</b></label>'; }).join('') + '</div>' +
       '<button class="btn" data-a="codex">Compendium</button><button class="btn" data-a="full">Fullscreen</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '<button class="btn danger" data-a="quit">' + (this.quitArmed ? 'Confirm: abandon' : 'Abandon march') + '</button>' +
-      '<p class="dim" style="font-size:12px;text-align:center;margin-top:2px">Saved at every stop.</p></div></div></div>';
+      (g.state === 'poi' ? '<p class="dim" style="font-size:12px;text-align:center;margin-top:2px">Saved at every stop.</p>' : '<p class="hwarn">Saved only at stops. Leaving the game on the road ends the march.</p>') + '</div></div></div>';
     const sl = this.el.modal.querySelectorAll('input[data-vol]');
     for (let i = 0; i < sl.length; i++) {
       sl[i].oninput = function () { A.init(); A.setVol(this.getAttribute('data-vol'), this.value / 100); this.nextSibling.textContent = this.value; };

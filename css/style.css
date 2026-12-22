@@ -1075,3 +1075,4 @@ body:not(.ready) #stage { visibility: hidden; }
 #tip .mini .more { font-size: 10.5px; color: var(--dim); text-align: right; padding-top: 3px; border-top: 1px solid rgba(74, 59, 41, .55); }
 #tip .mfoot { margin-top: 5px; font-size: 10.5px; color: var(--dim); font-style: italic; }
 #tip:has(.mini) { max-width: none; }      /* the mini meter sets its own width: the tooltip grows round it, not the numbers past its edge */
+.halt .hwarn { font-size: 12px; text-align: center; margin: 2px 0 0; color: #e08a6a; }      /* the Halt menu on the road: only stops are saved */

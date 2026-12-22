@@ -1089,6 +1089,7 @@ body:not(.ready) #stage { visibility: hidden; }
 #tip .mini .more { font-size: 10.5px; color: var(--dim); text-align: right; padding-top: 3px; border-top: 1px solid rgba(74, 59, 41, .55); }
 #tip .mfoot { margin-top: 5px; font-size: 10.5px; color: var(--dim); font-style: italic; }
 #tip:has(.mini) { max-width: none; }      /* the mini meter sets its own width: the tooltip grows round it, not the numbers past its edge */
+.halt .hwarn { font-size: 12px; text-align: center; margin: 2px 0 0; color: #e08a6a; }      /* the Halt menu on the road: only stops are saved */
 </style>
 </head>
 <body>
@@ -6824,7 +6825,8 @@ window.addEventListener('error', function (e) {
   // storage may be missing (headless) or blocked (private mode, sandboxed frames): never let it throw
   function store() { try { return typeof localStorage !== 'undefined' && localStorage ? localStorage : null; } catch (e) { return null; } }
   // Saved only at a stop (and as the column leaves one: onRoad, the road taken). Nothing on the road is ever saved, so a
-  // reload there goes back to the start of the road (user, 2026-12-21: a lost fight could be undone before)
+  // reload there ends the march (user, 2026-12-22, as a Daily Road's did from 2026-12-21; a road was played again before that,
+  // and before that a lost fight could be undone)
   P.save = function (onRoad) {
     if (this.noSave || this.state !== 'poi' || !this.run) return;
     const st = store();
@@ -6906,8 +6908,7 @@ window.addEventListener('error', function (e) {
     this.fire('start');
     this.fire(this.panels.length ? 'poi' : 'roads');
     if (s.onRoad != null && this.roads && this.roads[s.onRoad]) {
-      if (run.daily) { this.gameOver(); return; }      // a daily march left on the road ends there (user, 2026-12-21)
-      this.depart(s.onRoad);
+      this.gameOver(); return;      // a march left on the road ends there, every march (user, 2026-12-22; Daily Roads only from 2026-12-21)
     }
   };
   G.loadSave = function () {
@@ -29817,7 +29818,7 @@ drum() { /* the drum is part of the music now */ },
       '<div class="mrow"><button class="btn" data-a="sound">Sound: ' + (A.on ? 'on' : 'off') + '</button><button class="btn" data-a="defvol">Default volume</button></div>' +
       '<div class="vols">' + [['master', 'Volume'], ['sfx', 'Effects'], ['amb', 'Ambience'], ['music', 'Music']].map(function (v) { return '<label><span>' + v[1] + '</span><input type="range" min="0" max="100" step="1" data-vol="' + v[0] + '" value="' + Math.round(A.vols[v[0]] * 100) + '"><b>' + Math.round(A.vols[v[0]] * 100) + '</b></label>'; }).join('') + '</div>' +
       '<button class="btn" data-a="codex">Compendium</button><button class="btn" data-a="full">Fullscreen</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '<button class="btn danger" data-a="quit">' + (this.quitArmed ? 'Confirm: abandon' : 'Abandon march') + '</button>' +
-      '<p class="dim" style="font-size:12px;text-align:center;margin-top:2px">Saved at every stop.</p></div></div></div>';
+      (g.state === 'poi' ? '<p class="dim" style="font-size:12px;text-align:center;margin-top:2px">Saved at every stop.</p>' : '<p class="hwarn">Saved only at stops. Leaving the game on the road ends the march.</p>') + '</div></div></div>';
     const sl = this.el.modal.querySelectorAll('input[data-vol]');
     for (let i = 0; i < sl.length; i++) {
       sl[i].oninput = function () { A.init(); A.setVol(this.getAttribute('data-vol'), this.value / 100); this.nextSibling.textContent = this.value; };
@@ -32175,6 +32176,8 @@ drum() { /* the drum is part of the music now */ },
   }
 
   // leaving the tab mid-battle should not cost the player a fight
+  // closing or reloading on the road ends the march (only stops are saved), so the browser asks first
+  window.addEventListener('beforeunload', function (e) { if (game.run && game.state === 'march' && !game.noSave && !ui.auto) { e.preventDefault(); e.returnValue = ''; } });
   document.addEventListener('visibilitychange', function () { if (document.hidden && game.state === 'march' && !ui.auto) ui.paused = true; last = performance.now(); });
 
   window.EM = { game: game, ui: ui, R: R, perf: perf, fast: fast, advance: advance, rep: REP };

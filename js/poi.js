@@ -744,7 +744,8 @@
   // storage may be missing (headless) or blocked (private mode, sandboxed frames): never let it throw
   function store() { try { return typeof localStorage !== 'undefined' && localStorage ? localStorage : null; } catch (e) { return null; } }
   // Saved only at a stop (and as the column leaves one: onRoad, the road taken). Nothing on the road is ever saved, so a
-  // reload there goes back to the start of the road (user, 2026-12-21: a lost fight could be undone before)
+  // reload there ends the march (user, 2026-12-22, as a Daily Road's did from 2026-12-21; a road was played again before that,
+  // and before that a lost fight could be undone)
   P.save = function (onRoad) {
     if (this.noSave || this.state !== 'poi' || !this.run) return;
     const st = store();
@@ -826,8 +827,7 @@
     this.fire('start');
     this.fire(this.panels.length ? 'poi' : 'roads');
     if (s.onRoad != null && this.roads && this.roads[s.onRoad]) {
-      if (run.daily) { this.gameOver(); return; }      // a daily march left on the road ends there (user, 2026-12-21)
-      this.depart(s.onRoad);
+      this.gameOver(); return;      // a march left on the road ends there, every march (user, 2026-12-22; Daily Roads only from 2026-12-21)
     }
   };
   G.loadSave = function () {

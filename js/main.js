@@ -184,6 +184,8 @@
   }
 
   // leaving the tab mid-battle should not cost the player a fight
+  // closing or reloading on the road ends the march (only stops are saved), so the browser asks first
+  window.addEventListener('beforeunload', function (e) { if (game.run && game.state === 'march' && !game.noSave && !ui.auto) { e.preventDefault(); e.returnValue = ''; } });
   document.addEventListener('visibilitychange', function () { if (document.hidden && game.state === 'march' && !ui.auto) ui.paused = true; last = performance.now(); });
 
   window.EM = { game: game, ui: ui, R: R, perf: perf, fast: fast, advance: advance, rep: REP };
