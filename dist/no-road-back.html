@@ -1311,7 +1311,7 @@ window.addEventListener('error', function (e) {
     desc: 'A farmhand behind a borrowed shield. Holds a place in the line.', adesc: 'Brace: stops a charge dead on contact.' });
   def('torchbearer', { tier: 1, name: 'Torchbearer', cost: 30, role: 'melee', hp: 70, dmg: 8, cd: 1.05, speed: 64, armor: 0, r: 9.5, mass: 0.9, shape: 'sword', color: '#d8803a', onHit: { burn: [4, 3] },
     desc: 'Carries the fire. Whatever he hits keeps burning.', adesc: 'On hit: sets the enemy burning for 3s.' });
-  def('hedgemage', { tier: 1, name: 'Hedge Mage', cost: 40, role: 'caster', hp: 50, dmg: 10, cd: 1.5, range: 205, speed: 54, armor: 0, r: 9.5, mass: 0.9, dtype: 'magic', shape: 'staff', color: '#9a8ad0', proj: { kind: 'arcane', speed: 400 },
+  def('hedgemage', { tier: 1, name: 'Hedge Mage', cost: 40, role: 'caster', hp: 50, dmg: 10, cd: 1.5, range: 205, speed: 54, armor: 0, r: 9.5, mass: 0.9, dtype: 'magic', shape: 'staff', color: '#c8a040', proj: { kind: 'arcane', speed: 400 },
     abil: { id: 'missiles', cd: 7, n: 3, dmg: 9 },      // an ability, where every bolt of his burst before (user, 2026-12-20)
     desc: 'Half-taught and wholly dangerous. Cheap magic for the back rank.', adesc: 'Arcane Missiles: three bolts at once into the enemies in range.' });
   def('outrider', { tier: 1, name: 'Outrider', cost: 46, role: 'cav', hp: 100, dmg: 11, cd: 1.15, speed: 104, armor: 8, r: 12, mass: 2, shape: 'lance', color: '#b89a6a', tags: ['cav'], abil: { id: 'charge', cd: 10, speed: 400, dist: 280, mul: 2.0, knock: 160, min: 90, max: 360 },
@@ -9504,7 +9504,7 @@ drum() { /* the drum is part of the music now */ },
   const CHOSEN = ['title_1001', 'greenwood_22', 'greenwood_1013', 'greenwood_2014', 'gloomweald_31', 'gloomweald_1022', 'gloomweald_2021',
     'mire_42', 'mire_1035', 'mire_2034', 'barrow_54', 'barrow_1044', 'barrow_2045', 'frostpeak_1052', 'frostpeak_1054', 'frostpeak_2055',
     'ashen_1062', 'ashen_1064', 'ashen_2063', 'blight_1071', 'blight_1074', 'blight_2073', 'coast_102', 'coast_1085', 'coast_2082',
-    'sporewood', 'sporewood_2095', 'steppe', 'steppe_1103', 'steppe_2101', 'ruins_1111', 'ruins_1113', 'ruins_2112',
+    'sporewood', 'sporewood_1095', 'steppe', 'steppe_1103', 'steppe_2101', 'ruins_1111', 'ruins_1113', 'ruins_2112',
     'dunes_142', 'dunes_1124', 'dunes_2123', 'peaks_1131', 'peaks_1134', 'peaks_2133', 'garden_1145', 'garden_2145',
     'night_1152', 'night_1153', 'stop_asnow', 'battle', 'battle_2179', 'lord_1185', 'lord_2184', 'victory_1194', 'defeat_asnow'];
   const PICKS = 'noroadback_music', same = function (a, b) { return a.every(function (id) { return b.indexOf(id) >= 0; }) && b.every(function (id) { return a.indexOf(id) >= 0; }); };
@@ -12094,7 +12094,7 @@ drum() { /* the drum is part of the music now */ },
   Object.assign(KITS, {
     levy: { cloth: '#7a8a5a', trim: '#c8b880', armor: 'tunic', head: 'cap', weapon: 'short', off: 'kite' },
     torchbearer: { cloth: '#a85a2a', trim: '#f0c860', armor: 'tunic', head: 'hair', weapon: 'club', flameBlade: 'tip' },
-    hedgemage: { cloth: '#5e6e3a', trim: '#d8d0a0', armor: 'robe', head: 'hood', weapon: 'staff', top: 'orb', glow: '#c8f080' },      // hedge green (user, 2026-12-21: three purple hoods before)
+    hedgemage: { cloth: '#a8842e', trim: '#3a2818', armor: 'robe', head: 'hood', weapon: 'staff', top: 'orb', glow: '#ffd27a' },      // ochre, a colour no other caster wears (user, 2026-12-22: in green it was the Camp Herbalist's twin; three purple hoods before that)
     outrider: { custom: 'mount', fit: 0.84, cloth: '#8a6a3a', trim: '#e0d0a0', mount: { hide: '#9a7a5a', mane: '#4a3424', rider: 'outriderRider' } },
     chirurgeon: { cloth: '#d8e0d8', trim: '#a83a3a', armor: 'robe', head: 'cap', weapon: 'short', off: 'book', back: 'pack' },
     warox: { custom: 'ox', fit: 0.92, cloth: '#7a5a3c', trim: '#e8e0c8' },

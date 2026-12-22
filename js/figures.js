@@ -2216,7 +2216,7 @@
   Object.assign(KITS, {
     levy: { cloth: '#7a8a5a', trim: '#c8b880', armor: 'tunic', head: 'cap', weapon: 'short', off: 'kite' },
     torchbearer: { cloth: '#a85a2a', trim: '#f0c860', armor: 'tunic', head: 'hair', weapon: 'club', flameBlade: 'tip' },
-    hedgemage: { cloth: '#5e6e3a', trim: '#d8d0a0', armor: 'robe', head: 'hood', weapon: 'staff', top: 'orb', glow: '#c8f080' },      // hedge green (user, 2026-12-21: three purple hoods before)
+    hedgemage: { cloth: '#a8842e', trim: '#3a2818', armor: 'robe', head: 'hood', weapon: 'staff', top: 'orb', glow: '#ffd27a' },      // ochre, a colour no other caster wears (user, 2026-12-22: in green it was the Camp Herbalist's twin; three purple hoods before that)
     outrider: { custom: 'mount', fit: 0.84, cloth: '#8a6a3a', trim: '#e0d0a0', mount: { hide: '#9a7a5a', mane: '#4a3424', rider: 'outriderRider' } },
     chirurgeon: { cloth: '#d8e0d8', trim: '#a83a3a', armor: 'robe', head: 'cap', weapon: 'short', off: 'book', back: 'pack' },
     warox: { custom: 'ox', fit: 0.92, cloth: '#7a5a3c', trim: '#e8e0c8' },
