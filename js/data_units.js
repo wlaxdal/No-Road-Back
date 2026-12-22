@@ -36,7 +36,7 @@
   def('acolyte', { name: 'Acolyte', tier: 1, cost: 45, role: 'support', hp: 48, dmg: 4, cd: 1.5, range: 170, speed: 56, armor: 0, r: 9.5, mass: 0.9, dtype: 'magic',
     shape: 'holy', color: '#f1e3a0', proj: { kind: 'orb', speed: 380 }, abil: { id: 'heal', cd: 3.2, amt: 15, range: 200 },
     desc: 'A novice healer. Mends wounds in battle, but not scars.', adesc: 'Mend: heals the most wounded ally in range.' });
-  def('hound', { name: 'War Hound', tier: 1, cost: 24, role: 'skirm', hp: 46, dmg: 7, cd: 0.7, speed: 108, armor: 0, r: 8, mass: 0.7,
+  def('hound', { name: 'Hound', tier: 1, cost: 24, role: 'skirm', hp: 46, dmg: 7, cd: 0.7, speed: 108, armor: 0, r: 8, mass: 0.7,
     shape: 'beast', color: '#a9825c', onHit: { slow: [0.3, 1.5] }, prefer: 'back', tags: ['beast'],
     desc: 'Fast and vicious. Runs down archers and casters.', adesc: 'Harry: bites slow the target by 30%.' });
 
@@ -51,9 +51,9 @@
     desc: 'A light horseman on a borrowed nag. Fast, and not much else.', adesc: 'Charge: rides through the enemy line, striking everything in the way.' });
 
   // ---------------- the commons of 2026-12-21: five for the starting companies (G.STARTERS), nine soldiers for hire ----------------
-  def('goat', { tier: 1, name: 'Mountain Goat', cost: 32, role: 'tank', hp: 104, dmg: 7, cd: 1.1, speed: 64, armor: 10, r: 11, mass: 1.6, shape: 'beast', color: '#d8d0c0', nth: { n: 4, stun: 0.5, knock: 110, name: 'Headbutt' }, tags: ['beast'],
+  def('goat', { tier: 1, name: 'Goat', cost: 32, role: 'tank', hp: 104, dmg: 7, cd: 1.1, speed: 64, armor: 10, r: 11, mass: 1.6, shape: 'beast', color: '#d8d0c0', nth: { n: 4, stun: 0.5, knock: 110, name: 'Headbutt' }, tags: ['beast'],
     desc: 'It was not trained to charge at people. It was only pointed at them.', adesc: 'Headbutt: every 4th hit knocks back and stuns for 0.5s.' });
-  def('crow', { tier: 1, name: 'Messenger Crow', cost: 28, role: 'ranged', hp: 40, dmg: 6, cd: 1.1, range: 180, speed: 84, armor: 0, r: 8.5, mass: 0.5, flying: true, shape: 'wing', color: '#2a2c38', swoop: true, proj: { kind: 'peck', speed: 900 }, onHit: { weak: [0.85, 2] }, tags: ['beast'],
+  def('crow', { tier: 1, name: 'Crow', cost: 28, role: 'ranged', hp: 40, dmg: 6, cd: 1.1, range: 180, speed: 84, armor: 0, r: 8.5, mass: 0.5, flying: true, shape: 'wing', color: '#2a2c38', swoop: true, proj: { kind: 'peck', speed: 900 }, onHit: { weak: [0.85, 2] }, tags: ['beast'],
     desc: 'It has carried a great deal of bad news, and enjoyed all of it.', adesc: 'Flying. Peck Eyes: swoops from range; its target deals 15% less damage for 2s.' });
   def('ostrich', { tier: 1, name: 'Ostrich', cost: 30, role: 'cav', hp: 84, dmg: 10, cd: 0.95, speed: 128, armor: 0, r: 11, mass: 1.3, shape: 'beast', color: '#3a3438', tags: ['beast', 'cav'], abil: { id: 'charge', cd: 5, speed: 460, dist: 280, mul: 1.1, knock: 70, min: 80, max: 360, name: 'Sprint' },
     desc: 'It runs from everything. The trick is to stand on the other side of the enemy.', adesc: 'Sprint: a quick charge through the enemy line for 110% attack damage, ready again every 5s.' });
@@ -311,7 +311,7 @@
   // Thirty-eight more soldiers (and the Dire Bear moved down to uncommon). Rules they were made under (user): no absorbing
   // barriers; a name promises what the unit does; tooltips short and worded alike; 2 squad places is the largest.
   // ---------------- Common ----------------
-  def('warbadger', { tier: 1, name: 'War Badger', cost: 30, role: 'melee', hp: 84, dmg: 8, cd: 1.0, speed: 64, armor: 6, r: 9.5, mass: 1, shape: 'beast', color: '#6a6a6e', grit: 0.35, tags: ['beast'],
+  def('warbadger', { tier: 1, name: 'Badger', cost: 30, role: 'melee', hp: 84, dmg: 8, cd: 1.0, speed: 64, armor: 6, r: 9.5, mass: 1, shape: 'beast', color: '#6a6a6e', grit: 0.35, tags: ['beast'],
     desc: 'Small, stubborn, and never sensible enough to run.', adesc: 'Grit: attacks 35% faster below half health.' });      // (user, 2026-12-20: a low-cost beast for the front, in the starting companies)
   def('bristleboar', { tier: 1, name: 'Bristleback Boar', cost: 36, role: 'tank', hp: 122, dmg: 7, cd: 1.2, speed: 60, armor: 12, r: 13, mass: 2, shape: 'beast', color: '#6a4a34', thorns: 0.15, tags: ['beast'],
     desc: 'It does not need to bite. It only needs you to hit it.', adesc: 'Quills: melee attackers take 15% of their damage back.' });

@@ -9,6 +9,7 @@
   // (ground, scenery, the next stop) scrolls past underneath it. sim.scroll is the distance marched so far.
   const CFG = G.CFG = {
     W: 880, H: 720,        // the battlefield (the canvas); the sidebars sit left and right of it
+    CALL_LIFE: 30,         // seconds a summons stays on the field once called (user, 2026-12-22: it stayed the whole battle before)
     STAGE_W: 1280, STAGE_MAX: 1640, SIDE: 200,
     ANCHOR_SY: 510,        // screen y of the squad anchor (the middle rank): the column marches low on the screen, a giant on the rear rank still whole
     VIEW_MIN: 0.6,      // how far out the player may turn the view: 0.6 of where it stands (two thirds as much road again, top to bottom)
@@ -151,7 +152,7 @@
     // whatever comes near. Its skills are nearly ready when it arrives, for it comes when it is needed.
     addCalled(type, x, y) {
       const d = G.UNITS[type], u = this.makeUnit(d, 0, x, y);
-      u.summon = true; u.called = true; u.sumMul = 1; u.hx = x; u.hy = y; u.born = 0;
+      u.summon = true; u.called = true; u.sumMul = 1; u.hx = x; u.hy = y; u.born = 0; u.life = u.lifeMax = CFG.CALL_LIFE;
       u.atkT = 0.45 + rand() * 0.2; u.thinkT = 0.3;                                   // a breath to take shape
       for (let i = 0; i < u.abT.length; i++) u.abT[i] = d.abils[i].cd * (0.08 + 0.14 * rand()) + 0.5;
       this.recalc(u); u.hp = u.maxHp;

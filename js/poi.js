@@ -241,6 +241,9 @@
   // 2026-12-18: at the first land's altar a summons and a relic are both within reach). About 100 after the first road,
   // 150 after the fourth, 248 after the eighth, 294 after the tenth and 415 after the twentieth; vintages cost the same
   P.relicOff = function (legs) { const N = G.BAL.LEGS_PER_BIOME; return 0.2 * Math.max(0, Math.min(1, (2 * N - legs) / N)); };
+  // the prize for a lord slain with the squad at its fullest: what a relic costs on that road, so it grows as prices do
+  // (user, 2026-12-22: it was the lord's own gold over again, 200 at the fifth lord, about 2.4 times less)
+  P.lordPrize = function () { return Math.round(173 * G.BAL.itemCost(this.run.legsDone) / 10) * 10; };
   P.relicBase = function (legs) { return 173 * G.BAL.itemCost(legs) * (1 - this.relicOff(legs)); };
   P.relicOffers = function (n, pool, avoid) {        // avoid: the ones just shown, not shown again while there are others
     if (pool === G.MIX_POOL) {                        // half relics, half vintages (the odd one either), the one making up for the other if it runs short; their places mixed
@@ -625,13 +628,13 @@
     }
     this.healUp();
     if (leg.isBoss) {
-      const purse = this.lordGold();
+      const purse = this.lordPrize();
       run.bosses++; run.biome++; run.cycle = Math.floor(run.biome / G.BIOMES.length);
       const was = Math.min(BAL.MAX_CAP, run.cap);      // every lord slain: one more place in the squad, to twelve
       run.cap = Math.min(BAL.MAX_CAP, run.cap + (BAL.LORD_PLACE[run.bosses - 1] || 1));
       const more = run.cap - was;
       if (more > 0) this.toast('+' + more + ' squad place' + (more > 1 ? 's' : ''), 'gold');
-      else { this.addGold(purse); this.toast('+' + purse + ' gold', 'gold'); }      // no place left to win: the lord's own gold over again (user, 2026-12-21)
+      else { this.addGold(purse); this.toast('+' + purse + ' gold', 'gold'); }      // no place left to win: gold instead (user, 2026-12-21), a relic's worth (lordPrize)
       const levy = run.relics.find(r => r.id === 'conq_levy');
       if (levy && (levy.k || 0) < 3) { levy.k = (levy.k || 0) + 1; this.refreshRelics(); this.toast('Conqueror\'s Levy: +8% attack speed', 'gold'); }
       this.panels.push(this.makePoi('sanctuary'));      // after a pact's prize, if one is due: nothing waits behind the sanctuary

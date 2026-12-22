@@ -77,7 +77,7 @@
   // what a soldier's abilities draw on (see G.ABIL_USES): spell power shows on cards only for those who have a spell
   function usesSpell(d) { return d.abils.some(function (a) { return G.ABIL_USES[a.id] === 'spell power'; }); }
   // a summons: what it is (which of the six kinds; its rarity is only its colour), its figures and its skills, and what it does
-  function callSub(d) { return 'Summons &middot; ' + G.SUM_ROLE[d.sum].name; }
+  function callSub(d) { return 'Summons &middot; ' + G.SUM_ROLE[d.sum].name + ' &middot; ' + G.CFG.CALL_LIFE + 's'; }
   // One not yet in the squad (a recruit at a stop, a summons in its token), as it would stand in it: the squad's relics,
   // blessings and the like counted, so that its card has the same figures and the same words as a soldier's (user, 2026-12-21).
   // Made apart from the field, without a draw on the run's dice.
@@ -343,7 +343,7 @@
       sub = (d.boss ? 'Lord' : u.champ ? 'Champion' : u.summon ? 'Summoned' : 'Enemy') + (tags.length ? ' &middot; ' + tags.join(' &middot; ') : '');
       col = d.boss ? '#ff6a5a' : u.champ ? '#ffd040' : '#ff9a8a';
     } else if (u.called) {
-      title = d.name; sub = callSub(d);
+      title = d.name; sub = 'Summons &middot; ' + G.SUM_ROLE[d.sum].name + (u.life > 0 ? ' &middot; ' + Math.ceil(u.life) + 's left' : '');
       col = TC(d.tier);
     } else if (u.summon) {
       title = d.name; sub = 'Summoned' + (u.life > 0 ? ' &middot; ' + Math.ceil(u.life) + 's left' : '');

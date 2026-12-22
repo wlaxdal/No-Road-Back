@@ -100,7 +100,7 @@
       ['Gold and gear', [
         ['Gold', 'From fallen foes, champions and lords. The Moneylender deals in it too.'],
         ['Items', 'One drops on every road. Use them any time; drop one on a soldier for one alone. A full backpack sells what comes.'],
-        ['Summons', 'Each lord slain leaves a chest of three; take one. Lords 1-2: Common. 3-4: Uncommon. 5: Rare. 6: Epic. 7: Legendary. 8 on: Ancient. Drag it onto the field in battle. It fights that battle only, and holds off defeat while it stands.'],
+        ['Summons', 'Each lord slain leaves a chest of three; take one. Lords 1-2: Common. 3-4: Uncommon. 5: Rare. 6: Epic. 7: Legendary. 8 on: Ancient. Drag it onto the field in battle. It fights for 30 seconds, that battle only, and holds off defeat while it stands.'],
       ]],
       ['Saving', [
         ['When', 'At every stop, and as the column sets out.'],

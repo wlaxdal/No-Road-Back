@@ -768,6 +768,12 @@
             ctx.fillStyle = f2 >= 1 ? '#8fe6ff' : '#3f8fd0'; ctx.fillRect(x, y + h + 1, w * f2, 3);
             ly = y + h + 6;
           }
+          if (u.called && u.lifeMax) {                    // a summons' time on the field: drains as it runs out
+            const f3 = Math.max(0, Math.min(1, u.life / u.lifeMax));
+            ctx.fillStyle = 'rgba(10,10,12,0.75)'; ctx.fillRect(x - 1, ly - 1, w + 2, 4);
+            ctx.fillStyle = f3 > 0.2 ? '#e8dcb0' : '#f0a060'; ctx.fillRect(x, ly, w * f3, 2);
+            ly += 4;
+          }
           if (u.called) { ctx.strokeStyle = G.TIERS[d.tier].color; ctx.lineWidth = 1.2; ctx.strokeRect(x - 2, y - 2, w + 4, ly - y + 2); }      // a summons' bars are framed in its rarity
           if (u.forge > 0) { ctx.fillStyle = '#ffb45a'; for (let k = 0; k < u.forge; k++) ctx.fillRect(x + k * 5, ly, 4, 3); }
           if (u.affl.length) { ctx.fillStyle = '#c060ff'; ctx.beginPath(); ctx.arc(x + w + 5, y + 2.5, 3, 0, TAU); ctx.fill(); }
