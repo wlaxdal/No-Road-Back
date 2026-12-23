@@ -111,6 +111,7 @@
       ['Saving', [
         ['When', 'At every stop.'],
         ['Leaving mid-road', 'Ends the march.'],
+        ['Retry', 'Once in each land, a fallen squad may go back to the last lord\'s stop (or the start).'],
       ]],
     ],
     stops: [

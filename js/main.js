@@ -62,7 +62,7 @@
   if (qs.get('seed')) ui.seed = +qs.get('seed') || 0;
   // a march begun with any test switch (or in the dev build) is marked unranked: no leaderboard takes it (user, 2026-12-21)
   const TEST = ['seed', 'biome', 'auto', 'speed', 'wb', 'skill'].some(function (k) { return qs.get(k) !== null; });
-  { const nr = game.newRun.bind(game); game.newRun = function (seed, wb) { nr(seed, wb); if (TEST || G.DEV) game.run.unranked = true; }; }
+  { const nr = game.newRun.bind(game); game.newRun = function (seed, wb, keep) { nr(seed, wb, keep); if (TEST || G.DEV) game.run.unranked = true; }; }
   if (qs.get('speed')) { ui.maxSpeed = Math.max(3, Math.min(12, +qs.get('speed') || 3)); ui.speed = Math.min(ui.maxSpeed, +qs.get('speed') || 1); }
   if (qs.get('biome')) {                                   // &biome=0..13: start the run in that land (7-13: the other land of each pair)
     const sr = ui.startRun.bind(ui);
@@ -185,7 +185,7 @@
 
   // leaving the tab mid-battle should not cost the player a fight
   // closing or reloading on the road ends the march (only stops are saved), so the browser asks first
-  window.addEventListener('beforeunload', function (e) { if (game.run && game.state === 'march' && !game.noSave && !ui.auto) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', function (e) { if (game.run && (game.state === 'march' || game.fallAsk) && !game.noSave && !ui.auto) { e.preventDefault(); e.returnValue = ''; } });
   document.addEventListener('visibilitychange', function () { if (document.hidden && game.state === 'march' && !ui.auto) ui.paused = true; last = performance.now(); });
 
   window.EM = { game: game, ui: ui, R: R, perf: perf, fast: fast, advance: advance, rep: REP };

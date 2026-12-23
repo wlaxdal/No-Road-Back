@@ -5792,7 +5792,7 @@ window.addEventListener('error', function (e) {
       out.sort((a, b) => a.gold - b.gold);      // laid out by the gold they come with, the least on the left (user, 2026-12-19)
       return out;
     }
-    newRun(seed, wb) {
+    newRun(seed, wb, keep) {      // keep: what a retry carries back to the start (poi.js retry)
       seed = (seed || (Date.now() & 0x7fffffff)) >>> 0;
       G.rng = new U.RNG(seed ^ 0x9e3779b9);
       this.run = {
@@ -5800,6 +5800,8 @@ window.addEventListener('error', function (e) {
         roster: [], fallen: [], legsDone: 0, biome: 0, cycle: 0, dist: 0, time: 0, kills: 0, goldEarned: 0, lost: 0, bosses: 0, recruited: 0, capBought: 0,
         debts: [], debtN: 0, invests: [], investN: 0, calls: [], callPaid: [], mods: {}, bless: { dmg: 0, hp: 0, as: 0, acd: 0, crit: 0 }, blessN: 0, warband: wb.id, lastPoi: [], trail: [], usedEvents: [], phoenixUsed: false, champs: 0,
       };
+      if (keep) Object.assign(this.run, keep);
+      this.ckpt = { land: 0, start: { seed, wb: JSON.parse(JSON.stringify(wb)) } }; this.fallAsk = false;      // the first land's retry starts the march again (poi.js retry)
       this.sim = new G.Sim(this); this.leg = null; this.prevSite = null;
       this.panels = []; this.muster = null; this.roads = null; this.fight = null; this.waveId = 0; this.obsChunk = null;
       if (wb.relic) this.run.relics.push({ id: wb.relic, c: 0 });
@@ -6335,7 +6337,7 @@ window.addEventListener('error', function (e) {
       let alive = 0;
       for (const u of run.roster) if (!u.dead) alive++;
       if (alive === 0) for (const u of sim.units) if (u.called && !u.dead) { alive = 1; break; }
-      if (alive === 0) { for (const u of run.roster) if (u.down) { u.down = false; run.lost++; } this.gameOver(); return; }
+      if (alive === 0) { for (const u of run.roster) if (u.down) { u.down = false; run.lost++; } this.fall(); return; }
       // end of the leg
       if (leg.dist >= leg.length) {
         sim.marchOn = false;
@@ -6409,9 +6411,15 @@ window.addEventListener('error', function (e) {
       o.top = (best ? [best] : []).concat(rest).slice(0, 8).map(r => ({ t: r.type, k: r.k, v: Math.round(r.v[r.k]) }));
       return o;
     }
+    // the squad has fallen. With this land's retry still unused (poi.js retry) whoever watches is asked first ('fall'), the
+    // field held as it lies, and the march ends only if they will not (user, 2026-12-23)
+    fall() {
+      if (this.canRetry() && (this.handlers.fall || []).length) { this.state = 'over'; this.sim.marchOn = false; this.fallAsk = true; this.fire('fall'); return; }
+      this.gameOver();
+    }
     gameOver() {
       const run = this.run;
-      this.state = 'over';
+      this.state = 'over'; this.fallAsk = false;
       this.sim.marchOn = false;
       const sum = this.summary = {
         leagues: Math.round(this.leagues * 10) / 10, legs: run.legsDone, biome: this.biome.name, cycle: run.cycle, time: run.time, kills: run.kills,
@@ -6747,7 +6755,7 @@ window.addEventListener('error', function (e) {
   // past, leaveGift. User, 2026-12-20.)
   // the chest is due at the stop after a lord falls, until a summons is taken from it or it is passed by
   P.giftDue = function () { const run = this.run, gf = run.gift; return run.bosses > 0 && !(gf && gf.boss === run.bosses && gf.done); };
-  P.leaveGift = function () { const gf = this.giftOffer(); if (gf.done) return false; gf.done = true; gf.took = 'none'; return true; };
+  P.leaveGift = function () { const gf = this.giftOffer(); if (gf.done) return false; gf.done = true; gf.took = 'none'; this.checkpoint(); return true; };
   P.takeGift = function (i) {      // i: which of the summons
     const run = this.run, gf = this.giftOffer();
     if (gf.done) return 'sold';
@@ -6758,6 +6766,7 @@ window.addEventListener('error', function (e) {
     const calls = run.calls || (run.calls = []), paid = run.callPaid || (run.callPaid = []);
     while (paid.length < calls.length) paid.push(0);
     calls.push(id); paid.push(0);
+    this.checkpoint();      // the land begins here, for a retry (after the chest, before the road signs)
     return true;
   };
   // why a summons cannot be called up now ('' when it can): only in a battle
@@ -7175,7 +7184,7 @@ window.addEventListener('error', function (e) {
   P.serialize = function () {
     const run = this.run, o = {};
     for (const k in run) if (k !== 'rng' && k !== 'roster') o[k] = run[k];
-    return { v: G.SAVE_V, run: o, rs: run.rng.s, cs: G.rng.s, roster: run.roster.map(packUnit), nid: this.sim.nextId, panels: this.panels, muster: this.muster || null, roads: this.roads, fight: this.fight, scroll: this.sim.scroll, spread: this.sim.spread, wid: this.waveId, grid: 7, mx: this.sim.mx, cm: this.sim.cm };
+    return { v: G.SAVE_V, run: o, rs: run.rng.s, cs: G.rng.s, roster: run.roster.map(packUnit), nid: this.sim.nextId, panels: this.panels, muster: this.muster || null, roads: this.roads, fight: this.fight, scroll: this.sim.scroll, spread: this.sim.spread, wid: this.waveId, grid: 7, mx: this.sim.mx, cm: this.sim.cm, ckpt: this.ckpt || null };
   };
   // storage may be missing (headless) or blocked (private mode, sandboxed frames): never let it throw
   function store() { try { return typeof localStorage !== 'undefined' && localStorage ? localStorage : null; } catch (e) { return null; } }
@@ -7190,6 +7199,7 @@ window.addEventListener('error', function (e) {
   };
   P.restore = function (s) {
     const run = this.run = Object.assign({}, s.run);
+    this.ckpt = s.ckpt || null; this.fallAsk = false;      // where this land's retry goes back to (a save from before retries has none)
     if (run.blessN === undefined) run.blessN = G.blessCount(run.bless);
     // soldiers retired since the save was made, and who stands in their place (the Onager: user, 2026-12-21)
     { const RETIRED = { onager: 'firepot' }, now = function (o, k) { if (o && RETIRED[o[k]]) o[k] = RETIRED[o[k]]; };
@@ -7265,6 +7275,29 @@ window.addEventListener('error', function (e) {
     if (s.onRoad != null && this.roads && this.roads[s.onRoad]) {
       this.gameOver(); return;      // a march left on the road ends there, every march (user, 2026-12-22; Daily Roads only from 2026-12-21)
     }
+  };
+  // ================================================================ retry: once in each land (user, 2026-12-23)
+  // A squad that falls may march again, once in each land, from where that land began for it: in the first land the march's
+  // start (the same company and seed), after that the last lord's stop with its chest settled and the road signs not yet
+  // chosen. The checkpoint goes with the save: ckpt { land: lords slain, start: { seed, wb } or save: that stop as a save
+  // keeps it }; run.retryLand is the land whose retry has been used. What the march is (a Daily Road, unranked) and the
+  // time on the road are carried back; everything else is as it was there
+  P.checkpoint = function () {
+    const s = this.serialize(); delete s.ckpt;
+    this.ckpt = { land: this.run.bosses || 0, save: JSON.stringify(s) };
+  };
+  P.canRetry = function () { const ck = this.ckpt, run = this.run; return !!(ck && run && ck.land === (run.bosses || 0) && run.retryLand !== ck.land); };
+  P.retry = function () {
+    if (!this.canRetry()) return false;
+    const ck = this.ckpt, run = this.run, keep = { retryLand: ck.land, time: run.time };
+    if (run.daily) keep.daily = run.daily;
+    if (run.unranked) keep.unranked = true;
+    this.fallAsk = false;
+    if (ck.start) { G.clearSave(); this.newRun(ck.start.seed, ck.start.wb, keep); return true; }      // (saved again at the Campsite, as a new march is)
+    const s = JSON.parse(ck.save);
+    Object.assign(s.run, keep); s.ckpt = ck;
+    this.restore(s); this.save();
+    return true;
   };
   G.loadSave = function () {
     const st = store();
@@ -40026,6 +40059,7 @@ drum() { /* the drum is part of the music now */ },
         R.biomeCard(b, dread ? 2.9 : 0);
         if (dread) { R.dreadIn(); A.play('dread', 0); } else A.play('biome', 0);
       });
+      g.on('fall', function () { self.askRetry(); });      // this land's retry still unused: asked before the march ends
       g.on('over', function (sum) { self.showOver(sum); });
     }
     key(e) {
@@ -40590,6 +40624,28 @@ drum() { /* the drum is part of the music now */ },
       leave: function () { self.closeModal(true); if (g.leaveGift()) { g.save(); self.stopSel = null; self.giftEnd(0.05); } },
     };
   };
+  // the squad has fallen with this land's retry unused (poi.js retry): march again from where the land began, or let the
+  // march end. Asked before the defeat screen, a moment after the fall, as the defeat screen comes (user, 2026-12-23);
+  // the autopilot always marches again
+  P.askRetry = function () {
+    const self = this, g = this.g, start = !!(g.ckpt && g.ckpt.start);
+    if (this.auto) { g.retry(); return; }
+    this.exitForm(true); this.select(null); this.showTip(null);
+    A.play('over', 0); this.overSnd = true;
+    setTimeout(function () {
+      if (!g.fallAsk) return;
+      self.openModal();
+      self.el.modal.innerHTML = '<div class="panel ask"><p class="askq">Your squad has fallen.</p>' +
+        '<div class="pfoot"><button class="btn primary" data-a="retry">Retry</button><button class="btn danger" data-a="end">End the march</button></div>' +
+        '<p class="asknote">' + (start ? 'Back to the start of the march' : 'Back to the last lord\'s stop') + '. One retry in each land.</p></div>';
+      self.modalStay = true;      // to be answered: no Esc or click beside it
+      const done = function () { self.modalStay = false; self.closeModal(true); };
+      self.mhandlers = {
+        retry: function () { done(); self.overSnd = false; A.play('begin', 0); g.retry(); },
+        end: function () { done(); g.gameOver(); },
+      };
+    }, 1000);
+  };
   P.takeRoad = function (i, sure) {
     const g = this.g, self = this, road = g.roads && g.roads[i];
     if (!road || this.leaving) return;
@@ -40772,7 +40828,8 @@ drum() { /* the drum is part of the music now */ },
     G.clearSave();
     const prev = G.loadBest(), isBest = G.saveBest(sum);
     if (G.dailyLive(sum)) { const d = G.loadDaily(); if (d && d.date === sum.daily && (d.gen || 0) === G.dailyGen(sum.daily)) G.saveDaily({ date: sum.daily, gen: d.gen || 0, leagues: sum.leagues }); }
-    A.play('over', 0);
+    if (!this.overSnd) A.play('over', 0);      // (heard already as the squad fell, if a retry was offered)
+    this.overSnd = false;
     this.closeModal(true); this.exitForm(true);
     setTimeout(function () {
       if (self.g.state !== 'over') return;
@@ -42408,6 +42465,7 @@ drum() { /* the drum is part of the music now */ },
       ['Saving', [
         ['When', 'At every stop.'],
         ['Leaving mid-road', 'Ends the march.'],
+        ['Retry', 'Once in each land, a fallen squad may go back to the last lord\'s stop (or the start).'],
       ]],
     ],
     stops: [
@@ -42867,7 +42925,7 @@ drum() { /* the drum is part of the music now */ },
   if (qs.get('seed')) ui.seed = +qs.get('seed') || 0;
   // a march begun with any test switch (or in the dev build) is marked unranked: no leaderboard takes it (user, 2026-12-21)
   const TEST = ['seed', 'biome', 'auto', 'speed', 'wb', 'skill'].some(function (k) { return qs.get(k) !== null; });
-  { const nr = game.newRun.bind(game); game.newRun = function (seed, wb) { nr(seed, wb); if (TEST || G.DEV) game.run.unranked = true; }; }
+  { const nr = game.newRun.bind(game); game.newRun = function (seed, wb, keep) { nr(seed, wb, keep); if (TEST || G.DEV) game.run.unranked = true; }; }
   if (qs.get('speed')) { ui.maxSpeed = Math.max(3, Math.min(12, +qs.get('speed') || 3)); ui.speed = Math.min(ui.maxSpeed, +qs.get('speed') || 1); }
   if (qs.get('biome')) {                                   // &biome=0..13: start the run in that land (7-13: the other land of each pair)
     const sr = ui.startRun.bind(ui);
@@ -42990,7 +43048,7 @@ drum() { /* the drum is part of the music now */ },
 
   // leaving the tab mid-battle should not cost the player a fight
   // closing or reloading on the road ends the march (only stops are saved), so the browser asks first
-  window.addEventListener('beforeunload', function (e) { if (game.run && game.state === 'march' && !game.noSave && !ui.auto) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', function (e) { if (game.run && (game.state === 'march' || game.fallAsk) && !game.noSave && !ui.auto) { e.preventDefault(); e.returnValue = ''; } });
   document.addEventListener('visibilitychange', function () { if (document.hidden && game.state === 'march' && !ui.auto) ui.paused = true; last = performance.now(); });
 
   window.EM = { game: game, ui: ui, R: R, perf: perf, fast: fast, advance: advance, rep: REP };

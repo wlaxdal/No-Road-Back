@@ -69,6 +69,28 @@
       leave: function () { self.closeModal(true); if (g.leaveGift()) { g.save(); self.stopSel = null; self.giftEnd(0.05); } },
     };
   };
+  // the squad has fallen with this land's retry unused (poi.js retry): march again from where the land began, or let the
+  // march end. Asked before the defeat screen, a moment after the fall, as the defeat screen comes (user, 2026-12-23);
+  // the autopilot always marches again
+  P.askRetry = function () {
+    const self = this, g = this.g, start = !!(g.ckpt && g.ckpt.start);
+    if (this.auto) { g.retry(); return; }
+    this.exitForm(true); this.select(null); this.showTip(null);
+    A.play('over', 0); this.overSnd = true;
+    setTimeout(function () {
+      if (!g.fallAsk) return;
+      self.openModal();
+      self.el.modal.innerHTML = '<div class="panel ask"><p class="askq">Your squad has fallen.</p>' +
+        '<div class="pfoot"><button class="btn primary" data-a="retry">Retry</button><button class="btn danger" data-a="end">End the march</button></div>' +
+        '<p class="asknote">' + (start ? 'Back to the start of the march' : 'Back to the last lord\'s stop') + '. One retry in each land.</p></div>';
+      self.modalStay = true;      // to be answered: no Esc or click beside it
+      const done = function () { self.modalStay = false; self.closeModal(true); };
+      self.mhandlers = {
+        retry: function () { done(); self.overSnd = false; A.play('begin', 0); g.retry(); },
+        end: function () { done(); g.gameOver(); },
+      };
+    }, 1000);
+  };
   P.takeRoad = function (i, sure) {
     const g = this.g, self = this, road = g.roads && g.roads[i];
     if (!road || this.leaving) return;
@@ -251,7 +273,8 @@
     G.clearSave();
     const prev = G.loadBest(), isBest = G.saveBest(sum);
     if (G.dailyLive(sum)) { const d = G.loadDaily(); if (d && d.date === sum.daily && (d.gen || 0) === G.dailyGen(sum.daily)) G.saveDaily({ date: sum.daily, gen: d.gen || 0, leagues: sum.leagues }); }
-    A.play('over', 0);
+    if (!this.overSnd) A.play('over', 0);      // (heard already as the squad fell, if a retry was offered)
+    this.overSnd = false;
     this.closeModal(true); this.exitForm(true);
     setTimeout(function () {
       if (self.g.state !== 'over') return;

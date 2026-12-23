@@ -315,7 +315,7 @@
   // past, leaveGift. User, 2026-12-20.)
   // the chest is due at the stop after a lord falls, until a summons is taken from it or it is passed by
   P.giftDue = function () { const run = this.run, gf = run.gift; return run.bosses > 0 && !(gf && gf.boss === run.bosses && gf.done); };
-  P.leaveGift = function () { const gf = this.giftOffer(); if (gf.done) return false; gf.done = true; gf.took = 'none'; return true; };
+  P.leaveGift = function () { const gf = this.giftOffer(); if (gf.done) return false; gf.done = true; gf.took = 'none'; this.checkpoint(); return true; };
   P.takeGift = function (i) {      // i: which of the summons
     const run = this.run, gf = this.giftOffer();
     if (gf.done) return 'sold';
@@ -326,6 +326,7 @@
     const calls = run.calls || (run.calls = []), paid = run.callPaid || (run.callPaid = []);
     while (paid.length < calls.length) paid.push(0);
     calls.push(id); paid.push(0);
+    this.checkpoint();      // the land begins here, for a retry (after the chest, before the road signs)
     return true;
   };
   // why a summons cannot be called up now ('' when it can): only in a battle
@@ -743,7 +744,7 @@
   P.serialize = function () {
     const run = this.run, o = {};
     for (const k in run) if (k !== 'rng' && k !== 'roster') o[k] = run[k];
-    return { v: G.SAVE_V, run: o, rs: run.rng.s, cs: G.rng.s, roster: run.roster.map(packUnit), nid: this.sim.nextId, panels: this.panels, muster: this.muster || null, roads: this.roads, fight: this.fight, scroll: this.sim.scroll, spread: this.sim.spread, wid: this.waveId, grid: 7, mx: this.sim.mx, cm: this.sim.cm };
+    return { v: G.SAVE_V, run: o, rs: run.rng.s, cs: G.rng.s, roster: run.roster.map(packUnit), nid: this.sim.nextId, panels: this.panels, muster: this.muster || null, roads: this.roads, fight: this.fight, scroll: this.sim.scroll, spread: this.sim.spread, wid: this.waveId, grid: 7, mx: this.sim.mx, cm: this.sim.cm, ckpt: this.ckpt || null };
   };
   // storage may be missing (headless) or blocked (private mode, sandboxed frames): never let it throw
   function store() { try { return typeof localStorage !== 'undefined' && localStorage ? localStorage : null; } catch (e) { return null; } }
@@ -758,6 +759,7 @@
   };
   P.restore = function (s) {
     const run = this.run = Object.assign({}, s.run);
+    this.ckpt = s.ckpt || null; this.fallAsk = false;      // where this land's retry goes back to (a save from before retries has none)
     if (run.blessN === undefined) run.blessN = G.blessCount(run.bless);
     // soldiers retired since the save was made, and who stands in their place (the Onager: user, 2026-12-21)
     { const RETIRED = { onager: 'firepot' }, now = function (o, k) { if (o && RETIRED[o[k]]) o[k] = RETIRED[o[k]]; };
@@ -833,6 +835,29 @@
     if (s.onRoad != null && this.roads && this.roads[s.onRoad]) {
       this.gameOver(); return;      // a march left on the road ends there, every march (user, 2026-12-22; Daily Roads only from 2026-12-21)
     }
+  };
+  // ================================================================ retry: once in each land (user, 2026-12-23)
+  // A squad that falls may march again, once in each land, from where that land began for it: in the first land the march's
+  // start (the same company and seed), after that the last lord's stop with its chest settled and the road signs not yet
+  // chosen. The checkpoint goes with the save: ckpt { land: lords slain, start: { seed, wb } or save: that stop as a save
+  // keeps it }; run.retryLand is the land whose retry has been used. What the march is (a Daily Road, unranked) and the
+  // time on the road are carried back; everything else is as it was there
+  P.checkpoint = function () {
+    const s = this.serialize(); delete s.ckpt;
+    this.ckpt = { land: this.run.bosses || 0, save: JSON.stringify(s) };
+  };
+  P.canRetry = function () { const ck = this.ckpt, run = this.run; return !!(ck && run && ck.land === (run.bosses || 0) && run.retryLand !== ck.land); };
+  P.retry = function () {
+    if (!this.canRetry()) return false;
+    const ck = this.ckpt, run = this.run, keep = { retryLand: ck.land, time: run.time };
+    if (run.daily) keep.daily = run.daily;
+    if (run.unranked) keep.unranked = true;
+    this.fallAsk = false;
+    if (ck.start) { G.clearSave(); this.newRun(ck.start.seed, ck.start.wb, keep); return true; }      // (saved again at the Campsite, as a new march is)
+    const s = JSON.parse(ck.save);
+    Object.assign(s.run, keep); s.ckpt = ck;
+    this.restore(s); this.save();
+    return true;
   };
   G.loadSave = function () {
     const st = store();

@@ -500,6 +500,7 @@
         R.biomeCard(b, dread ? 2.9 : 0);
         if (dread) { R.dreadIn(); A.play('dread', 0); } else A.play('biome', 0);
       });
+      g.on('fall', function () { self.askRetry(); });      // this land's retry still unused: asked before the march ends
       g.on('over', function (sum) { self.showOver(sum); });
     }
     key(e) {

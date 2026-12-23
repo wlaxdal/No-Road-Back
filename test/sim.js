@@ -1,5 +1,5 @@
 // Headless balance harness: plays full runs with the heuristic bot and reports how far / how long they last.
-// usage: node test/sim.js --runs 12 --seed 1 --skill 1 [--wb 0|1|2] [--legs] [--trace] [--costs]
+// usage: node test/sim.js --runs 12 --seed 1 --skill 1 [--wb 0|1|2] [--legs] [--trace] [--costs] [--retry]
 'use strict';
 (function main() {
 const path = require('path');
@@ -15,6 +15,8 @@ const SET = arg('set', '');
 // --ban id,id (or --ban tierN) takes soldiers out of every roster for this batch (to weigh what a unit is worth)
 const BAN = arg('ban', '');
 const LANDS = arg('lands', null);
+// --retry: the bot takes each land's retry when its squad falls (as a player may: poi.js retry); without it, a fall ends the run
+const RETRY = !!arg('retry', false);
 if (typeof BAN === 'string' && BAN) { const b = BAN.split(','); G.RECRUITABLE = G.RECRUITABLE.filter(id => b.indexOf(id) < 0 && b.indexOf('tier' + G.UNITS[id].tier) < 0); }
 if (typeof SET === 'string' && SET) for (const kv of SET.split(',')) { const p = kv.split('='); if (!(p[0] in G.BAL)) throw new Error('unknown balance key ' + p[0]); G.BAL[p[0]] = +p[1]; }
 
@@ -44,6 +46,11 @@ function playRun(seed, skill, wbId) {
   const bossLog = [];
   let curBoss = null;
   game.on('boss', u => { curBoss = { leg: game.leg.n, t0: game.run.time, hp: u.maxHp, dmg: u.dmg, pw: legInfo.pw, downs0: game.run.downs || 0, lost0: game.run.lost, unit: u, win: false, dur: 0 }; bossLog.push(curBoss); });
+  let retries = 0;
+  if (RETRY) game.on('fall', () => {
+    if (curBoss) { curBoss.dur = game.run.time - curBoss.t0; curBoss.downs = (game.run.downs || 0) - curBoss.downs0; curBoss.lost = game.run.lost - curBoss.lost0; curBoss.unit = null; curBoss = null; }      // a lost fight with a lord, closed before the march goes back
+    retries++; game.retry();
+  });
   game.newRun(seed, wb);
   if (LANDS !== null) game.run.lands = game.run.lands.map(() => +LANDS ? 1 : 0);      // --lands 0|1: walk only the first (or only the other) land of each pair
   game.sim.fxOn = false;
@@ -79,7 +86,7 @@ function playRun(seed, skill, wbId) {
   s.wall = (Date.now() - t0) / 1000;
   s.simMin = s.time / 60;
   s.realMin = (s.time + bot.pois * POI_SECONDS + s.legs * ROAD_SECONDS) / 60;
-  s.wb = wb.id; s.seed = seed; s.legLog = legs; s.final = game.run.roster.length; s.deathInfo = legInfo; s.bossLog = bossLog; s.downs = game.run.downs || 0; s.items = game.run.itemsUsed || 0; s.used = bot.used;
+  s.wb = wb.id; s.seed = seed; s.legLog = legs; s.final = game.run.roster.length; s.deathInfo = legInfo; s.bossLog = bossLog; s.downs = game.run.downs || 0; s.items = game.run.itemsUsed || 0; s.used = bot.used; s.retries = retries;
   return s;
 }
 
@@ -99,6 +106,7 @@ if (PAR > 1 && !JSON_OUT) {
     if (typeof SET === 'string' && SET) args.push('--set', SET);
     if (typeof BAN === 'string' && BAN) args.push('--ban', BAN);
     if (LANDS !== null) args.push('--lands', String(LANDS));
+    if (RETRY) args.push('--retry');
     if (RUNS - k * per <= 0) { done++; continue; }
     const ch = cp.spawn(process.execPath, args, { stdio: ['ignore', 'pipe', 'inherit'] });
     let buf = '';
@@ -121,6 +129,7 @@ function stat(a) { const s = a.slice().sort((x, y) => x - y); const m = s.reduce
 const L = stat(results.map(r => r.legs)), T = stat(results.map(r => r.realMin)), S = stat(results.map(r => r.simMin));
 console.log(`\nskill ${SKILL}  runs ${RUNS}`);
 console.log(`legs   mean ${L.mean.toFixed(1)}  median ${L.med}  min ${L.min}  max ${L.max}`);
+if (RETRY) { const R = stat(results.map(r => r.retries || 0)); console.log(`retry  mean ${R.mean.toFixed(1)} used per run  (${results.filter(r => r.retries).length} of ${results.length} runs used one)`); }
 const TO = results.filter(r => r.timeout).length; if (TO) console.log('TIMEOUTS ' + TO + ' (runs that hit the step limit without ending)');
 { const it = stat(results.map(r => r.items)); const tot = {}; for (const r of results) for (const k in (r.used || {})) tot[k] = (tot[k] || 0) + r.used[k]; console.log(`items  mean ${it.mean.toFixed(1)} used per run   ${Object.keys(tot).sort((a, b) => tot[b] - tot[a]).map(k => k + ' ' + tot[k]).join(', ')}`); }
 console.log(`real~  mean ${T.mean.toFixed(0)}m  median ${T.med.toFixed(0)}m  min ${T.min.toFixed(0)}m  max ${T.max.toFixed(0)}m   (sim mean ${S.mean.toFixed(0)}m)`);

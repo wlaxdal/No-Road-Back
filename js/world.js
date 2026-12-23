@@ -179,7 +179,7 @@
       out.sort((a, b) => a.gold - b.gold);      // laid out by the gold they come with, the least on the left (user, 2026-12-19)
       return out;
     }
-    newRun(seed, wb) {
+    newRun(seed, wb, keep) {      // keep: what a retry carries back to the start (poi.js retry)
       seed = (seed || (Date.now() & 0x7fffffff)) >>> 0;
       G.rng = new U.RNG(seed ^ 0x9e3779b9);
       this.run = {
@@ -187,6 +187,8 @@
         roster: [], fallen: [], legsDone: 0, biome: 0, cycle: 0, dist: 0, time: 0, kills: 0, goldEarned: 0, lost: 0, bosses: 0, recruited: 0, capBought: 0,
         debts: [], debtN: 0, invests: [], investN: 0, calls: [], callPaid: [], mods: {}, bless: { dmg: 0, hp: 0, as: 0, acd: 0, crit: 0 }, blessN: 0, warband: wb.id, lastPoi: [], trail: [], usedEvents: [], phoenixUsed: false, champs: 0,
       };
+      if (keep) Object.assign(this.run, keep);
+      this.ckpt = { land: 0, start: { seed, wb: JSON.parse(JSON.stringify(wb)) } }; this.fallAsk = false;      // the first land's retry starts the march again (poi.js retry)
       this.sim = new G.Sim(this); this.leg = null; this.prevSite = null;
       this.panels = []; this.muster = null; this.roads = null; this.fight = null; this.waveId = 0; this.obsChunk = null;
       if (wb.relic) this.run.relics.push({ id: wb.relic, c: 0 });
@@ -722,7 +724,7 @@
       let alive = 0;
       for (const u of run.roster) if (!u.dead) alive++;
       if (alive === 0) for (const u of sim.units) if (u.called && !u.dead) { alive = 1; break; }
-      if (alive === 0) { for (const u of run.roster) if (u.down) { u.down = false; run.lost++; } this.gameOver(); return; }
+      if (alive === 0) { for (const u of run.roster) if (u.down) { u.down = false; run.lost++; } this.fall(); return; }
       // end of the leg
       if (leg.dist >= leg.length) {
         sim.marchOn = false;
@@ -796,9 +798,15 @@
       o.top = (best ? [best] : []).concat(rest).slice(0, 8).map(r => ({ t: r.type, k: r.k, v: Math.round(r.v[r.k]) }));
       return o;
     }
+    // the squad has fallen. With this land's retry still unused (poi.js retry) whoever watches is asked first ('fall'), the
+    // field held as it lies, and the march ends only if they will not (user, 2026-12-23)
+    fall() {
+      if (this.canRetry() && (this.handlers.fall || []).length) { this.state = 'over'; this.sim.marchOn = false; this.fallAsk = true; this.fire('fall'); return; }
+      this.gameOver();
+    }
     gameOver() {
       const run = this.run;
-      this.state = 'over';
+      this.state = 'over'; this.fallAsk = false;
       this.sim.marchOn = false;
       const sum = this.summary = {
         leagues: Math.round(this.leagues * 10) / 10, legs: run.legsDone, biome: this.biome.name, cycle: run.cycle, time: run.time, kills: run.kills,
