@@ -188,7 +188,7 @@
         debts: [], debtN: 0, invests: [], investN: 0, calls: [], callPaid: [], mods: {}, bless: { dmg: 0, hp: 0, as: 0, acd: 0, crit: 0 }, blessN: 0, warband: wb.id, lastPoi: [], trail: [], usedEvents: [], phoenixUsed: false, champs: 0,
       };
       if (keep) Object.assign(this.run, keep);
-      this.ckpt = { land: 0, start: { seed, wb: JSON.parse(JSON.stringify(wb)) } }; this.fallAsk = false;      // the first land's retry starts the march again (poi.js retry)
+      this.ckpts = [{ land: 0, legs: 0, poi: null, start: { seed, wb: JSON.parse(JSON.stringify(wb)) } }]; this.fallAsk = false;      // the first land begins here, for a retry (poi.js retry)
       this.sim = new G.Sim(this); this.leg = null; this.prevSite = null;
       this.panels = []; this.muster = null; this.roads = null; this.fight = null; this.waveId = 0; this.obsChunk = null;
       if (wb.relic) this.run.relics.push({ id: wb.relic, c: 0 });

@@ -30,7 +30,7 @@ then visit http://localhost:5173.
 
 Controls: `Space` pause, `S` slower, `F` faster, `Tab` Status, `D` Metrics, `M` sound, `-` `+` zoom, `Esc` Halt. Everything can also be clicked or tapped.
 
-The march is saved at every stop (browser local storage). Leaving it on the road ends it. A squad that falls may retry once in each land: from the last lord's stop, its chest taken, or in the first land from the start.
+The march is saved at every stop (browser local storage). Leaving it on the road ends it. A squad that falls may retry once in each land: from where the land began (the last lord's stop, its chest taken, or the start of the march) or any stop reached since, picked on the road rail beside the squad.
 
 ## Project layout
 

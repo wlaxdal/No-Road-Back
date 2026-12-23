@@ -20,6 +20,7 @@
     box.addEventListener('click', function (e) { const t = e.target.closest ? e.target.closest('[data-tk]') : null; self.openEffects(t && t !== box ? t.dataset.tk : null); });
     const full = function () { document.removeEventListener('click', full, true); try { if (!document.fullscreenElement) self.fullscreen(); } catch (e) { /* not allowed here */ } };
     document.addEventListener('click', full, true);
+    $('rail').addEventListener('click', function (e) { const b = e.target.closest ? e.target.closest('[data-rp]') : null; if (b) self.pickRetry(+b.dataset.rp); });      // a stop lit for a retry (ui_panels.js askRetry)
     this.g.on('start', function () { self.fxSig = null; self.callSig = null; self.log = []; $('blog').classList.remove('new'); self.paceKey = null; self.railKey = null; });
   };
   // set a sidebar element's markup, only when it changes
@@ -70,30 +71,37 @@
     return { n: n, dz: dz, li: li, f: f, at: (li + f) / N, stop: !road, land: land, stops: stops, lord: li === N - 1 ? (road ? 'now' : 'beaten') : 'ahead', left: left };
   };
   P.renderRail = function () {
-    const el = this.el.rail || (this.el.rail = $('rail'));
-    if (!el || !this.g.run) return;
+    const el = this.el.rail || (this.el.rail = $('rail')), g = this.g, self = this;
+    if (!el || !g.run) return;
     const s = this.railState(), N = BAL.LEGS_PER_BIOME, ia = G.ItemArt;
-    const key = s.land.id + '|' + s.n + '|' + s.stop + '|' + s.lord + '|' + s.stops.join(',') + '|' + s.dz.join('');
+    // a fallen squad choosing where to retry from (ui_panels.js askRetry): each place it may go back to is lit, by the roads
+    // done there counted from the land's first - 0, where the land began, at the foot of the rail; 1 to 4, its stops
+    const pick = g.fallAsk && this.retryPick != null ? g.ckpts || [] : null, first = s.n - s.li, rp = {};
+    if (pick) pick.forEach(function (c, i) { const p = c.legs - first; if (p >= 0 && p < N) rp[p] = i; });
+    const key = s.land.id + '|' + s.n + '|' + s.stop + '|' + s.lord + '|' + s.stops.join(',') + '|' + s.dz.join('') + '|' + (pick ? Object.keys(rp).join('.') + '@' + this.retryPick : '');
     if (key !== this.railKey) {
       this.railKey = key; this.railAt = -1;
       let h = '<div class="rtrk">';
       // one length of the bar for each road of the land, in the colour of that road's danger: green, amber, red
       for (let j = 0; j < N; j++) h += '<i class="rfill d' + s.dz[j] + '" style="bottom:' + j * 100 / N + '%;height:' + 100 / N + '%' + (j < s.li ? ';transform:none' : '') + '"></i>';
       h += '<i class="rpw"><i class="rpen"></i></i>';
+      const lit = function (r) { return r == null ? '' : ' rp' + (r === self.retryPick ? ' on' : ''); };
       s.stops.forEach(function (x, j) {
-        const at = ' style="bottom:' + (j + 1) * 100 / N + '%"';
+        const at = ' style="bottom:' + (j + 1) * 100 / N + '%"', r = rp[j + 1];
         if (x[0] === 'open') { h += '<b class="rn open"' + at + '></b>'; return; }
         const pic = x[1] === '?' ? G.icon('question') : x[1] && ia ? ia.poiImg(x[1], 14) : '';
-        h += '<b class="rn ' + x[0] + '"' + at + ' data-tk="stop:' + x[0] + '.' + x[1] + '">' + pic + '</b>';
+        h += '<b class="rn ' + x[0] + lit(r) + '"' + at + (r != null ? ' data-rp="' + r + '" data-tk="retry:' + r + '"' : ' data-tk="stop:' + x[0] + '.' + x[1] + '"') + '>' + pic + '</b>';
       });
+      if (rp[0] != null) h += '<b class="rn base' + lit(rp[0]) + '" style="bottom:0%" data-rp="' + rp[0] + '" data-tk="retry:' + rp[0] + '">' + this.retryPic(pick[rp[0]], 14) + '</b>';      // where the land began
       el.innerHTML = h + '<b class="rlord ' + s.lord + '" style="bottom:100%" data-tk="lord:' + s.lord + '">' + G.icon('crown') + '</b></div>';
-      el.classList.toggle('stop', s.stop);
+      el.classList.toggle('stop', s.stop); el.classList.toggle('pick', !!pick);
       this.railFill = el.querySelectorAll('.rfill')[s.li]; this.railPen = el.querySelector('.rpw');
     }
     const at = Math.round(s.at * 1000) / 10;
     if (at !== this.railAt) { this.railAt = at; this.railFill.style.transform = 'scaleY(' + s.f.toFixed(3) + ')'; this.railPen.style.transform = 'translateY(' + -at + '%)'; }      // by transform: nothing is laid out or painted again
   };
   P.railTip = function (kind, id) {
+    if (kind === 'retry') { const c = (this.g.ckpts || [])[+id]; return c ? '<h4>' + this.retryName(c) + '</h4><div>' + (+id === this.retryPick ? 'Picked to retry from' : 'Pick to retry from here') + '</div>' : ''; }
     const s = this.railState(), boss = G.ENEMIES[s.land.boss];
     const away = s.lord === 'beaten' ? 'beaten' : s.lord === 'now' ? 'this road' : s.left ? s.left + (s.left === 1 ? ' stop away' : ' stops away') : 'next road';
     if (kind === 'lord') return '<h4>' + (boss ? boss.name : 'The lord') + '</h4><div>' + away.charAt(0).toUpperCase() + away.slice(1) + '</div>';

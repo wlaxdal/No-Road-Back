@@ -853,7 +853,7 @@
         const own = mine[0], n = mine.length, lv = own && G.relicLive(own, g.run);
         return '<h4>' + r.name + (n > 1 ? ' &times;' + n : '') + '</h4><div>' + (n > 1 ? G.pactSum(rid, n) : own ? G.relicText(own) : r.desc) + '</div>' + (lv && lv.now ? '<div>Now: ' + lv.now + '</div>' : '') + (own && G.pactDone(own) ? '<div class="tdone">Fulfilled</div>' : '');
       }
-      if (kind === 'rail' || kind === 'stop' || kind === 'lord') return this.railTip(kind, id);
+      if (kind === 'rail' || kind === 'stop' || kind === 'lord' || kind === 'retry') return this.railTip(kind, id);
       if (kind === 'fx') return '<h4>Status</h4><div>Click to see everything (Tab).</div>';
       if (kind === 'bless') {                     // every blessing, one to a line: its picture, then what it gives
         const b = g.run.bless || {}, p = [];

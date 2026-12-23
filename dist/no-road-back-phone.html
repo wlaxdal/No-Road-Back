@@ -210,6 +210,22 @@ b { font-weight: 700; }
 .cell.live::after { inset: 0; box-shadow: 0 0 0 2px #93e88a, 0 0 18px rgba(111, 208, 103, .8); animation-duration: 1.6s; }
 @keyframes glowp { 50% { opacity: 1; } }
 #rail .rn.open { width: 11px; height: 11px; background: #110d09; border-color: #4a3b29; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .8); }
+/* a fallen squad choosing where to retry from (user, 2026-12-23): each place it may go back to lit and pulsing, the one picked
+   larger and ringed in gold, the rest of the rail dimmed */
+#rail.pick .rn:not(.rp), #rail.pick .rlord, #rail.pick .rpw { opacity: .3; }
+#rail .rn.rp { cursor: pointer; border-color: #f4e2a8; box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 0 8px rgba(255, 226, 150, .65); }
+#rail .rn.rp img { opacity: 1; filter: none; }
+#rail .rn.rp .ico { color: #ffe9a8; }
+#rail .rn.rp::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; pointer-events: none; opacity: 0; will-change: opacity; animation: glowp 1.6s ease-in-out infinite; box-shadow: 0 0 12px rgba(255, 232, 160, .95); }
+#rail .rn.rp:hover { border-color: #fff; }
+#rail .rn.rp.on { width: 25px; height: 25px; border: 2px solid #fff3c8; box-shadow: 0 0 0 2px #1a1208, 0 0 0 3.5px var(--gold), 0 0 16px rgba(255, 214, 110, .9); }
+#rail .rn.rp.on img { width: 17px; height: 17px; }
+#rail .rn.base { transform: translate(-50%, 0); }      /* where the land began, standing on the rail's foot */
+.panel.ask .rfrom { margin: -12px 0 0; padding: 0 30px 20px; display: flex; align-items: center; justify-content: center; gap: 9px; font: 600 16px/1.3 var(--sans, sans-serif); color: #ffd9cc; }
+.panel.ask .rfrom b { color: #fff0c0; }
+.panel.ask .rfrom .rpic { flex: none; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #3a2e22, #14100b 75%); border: 1.5px solid #f4e2a8; box-shadow: 0 0 8px rgba(255, 226, 150, .5); }
+.panel.ask .rfrom .rpic img { width: 18px; height: 18px; }
+.panel.ask .rfrom .rpic .ico { width: 14px; height: 14px; color: #ffe9a8; }
 #rail .rlord { width: 25px; height: 25px; color: var(--gold); background: radial-gradient(circle at 50% 35%, #6e2a1c, #2a0a06 75%); border: 1.5px solid #ef6a4e;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, .65), 0 2px 4px rgba(0, 0, 0, .7); }
 #rail .rlord .ico { width: 15px; height: 15px; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .7)); }
@@ -654,6 +670,7 @@ b { font-weight: 700; }
 #overlay .panel { zoom: var(--zo); width: 840px; max-width: calc(864px / var(--zo)); max-height: calc(min(696px, 708px / var(--zo))); }
 #overlay .panel.narrow { width: 640px; }
 #overlay .panel.wide { width: 864px; }
+#overlay .panel.ask { width: 440px; }
 .phead { position: relative; margin: 9px 9px 0; padding: 12px 17px 10px; display: flex; align-items: flex-end; gap: 14px; background: var(--band); border-bottom: var(--bandln); }
 .phead::before { content: ''; position: absolute; left: 14px; bottom: -4px; width: 7px; height: 7px; transform: rotate(45deg); background: var(--brass); box-shadow: 0 0 0 2px #1d1610; z-index: 1; }
 .phead h2 { font-size: 26px; line-height: 1.05; font-variant-caps: small-caps; letter-spacing: .04em; color: var(--brass2); text-shadow: 0 2px 0 #000, 0 0 18px rgba(236, 200, 120, .15); }
@@ -5802,7 +5819,7 @@ window.addEventListener('error', function (e) {
         debts: [], debtN: 0, invests: [], investN: 0, calls: [], callPaid: [], mods: {}, bless: { dmg: 0, hp: 0, as: 0, acd: 0, crit: 0 }, blessN: 0, warband: wb.id, lastPoi: [], trail: [], usedEvents: [], phoenixUsed: false, champs: 0,
       };
       if (keep) Object.assign(this.run, keep);
-      this.ckpt = { land: 0, start: { seed, wb: JSON.parse(JSON.stringify(wb)) } }; this.fallAsk = false;      // the first land's retry starts the march again (poi.js retry)
+      this.ckpts = [{ land: 0, legs: 0, poi: null, start: { seed, wb: JSON.parse(JSON.stringify(wb)) } }]; this.fallAsk = false;      // the first land begins here, for a retry (poi.js retry)
       this.sim = new G.Sim(this); this.leg = null; this.prevSite = null;
       this.panels = []; this.muster = null; this.roads = null; this.fight = null; this.waveId = 0; this.obsChunk = null;
       if (wb.relic) this.run.relics.push({ id: wb.relic, c: 0 });
@@ -6756,7 +6773,7 @@ window.addEventListener('error', function (e) {
   // past, leaveGift. User, 2026-12-20.)
   // the chest is due at the stop after a lord falls, until a summons is taken from it or it is passed by
   P.giftDue = function () { const run = this.run, gf = run.gift; return run.bosses > 0 && !(gf && gf.boss === run.bosses && gf.done); };
-  P.leaveGift = function () { const gf = this.giftOffer(); if (gf.done) return false; gf.done = true; gf.took = 'none'; this.checkpoint(); return true; };
+  P.leaveGift = function () { const gf = this.giftOffer(); if (gf.done) return false; gf.done = true; gf.took = 'none'; this.checkpoint(true); return true; };
   P.takeGift = function (i) {      // i: which of the summons
     const run = this.run, gf = this.giftOffer();
     if (gf.done) return 'sold';
@@ -6767,7 +6784,7 @@ window.addEventListener('error', function (e) {
     const calls = run.calls || (run.calls = []), paid = run.callPaid || (run.callPaid = []);
     while (paid.length < calls.length) paid.push(0);
     calls.push(id); paid.push(0);
-    this.checkpoint();      // the land begins here, for a retry (after the chest, before the road signs)
+    this.checkpoint(true);      // the land begins here, for a retry (after the chest, before the road signs)
     return true;
   };
   // why a summons cannot be called up now ('' when it can): only in a battle
@@ -7091,6 +7108,7 @@ window.addEventListener('error', function (e) {
     }
     run.lastPoi = [leg.road.poi];
     this.fire('poi');
+    if (!leg.isBoss) this.checkpoint();      // a retry may come back to this stop, as it is now (to a lord's, once its chest is settled)
     this.save();
   };
   // A stop that asks nothing of you (a shop, a shrine, an event already settled) leaves the roads open while you linger.
@@ -7185,7 +7203,7 @@ window.addEventListener('error', function (e) {
   P.serialize = function () {
     const run = this.run, o = {};
     for (const k in run) if (k !== 'rng' && k !== 'roster') o[k] = run[k];
-    return { v: G.SAVE_V, run: o, rs: run.rng.s, cs: G.rng.s, roster: run.roster.map(packUnit), nid: this.sim.nextId, panels: this.panels, muster: this.muster || null, roads: this.roads, fight: this.fight, scroll: this.sim.scroll, spread: this.sim.spread, wid: this.waveId, grid: 7, mx: this.sim.mx, cm: this.sim.cm, ckpt: this.ckpt || null };
+    return { v: G.SAVE_V, run: o, rs: run.rng.s, cs: G.rng.s, roster: run.roster.map(packUnit), nid: this.sim.nextId, panels: this.panels, muster: this.muster || null, roads: this.roads, fight: this.fight, scroll: this.sim.scroll, spread: this.sim.spread, wid: this.waveId, grid: 7, mx: this.sim.mx, cm: this.sim.cm, ckpts: this.ckpts || [] };
   };
   // storage may be missing (headless) or blocked (private mode, sandboxed frames): never let it throw
   function store() { try { return typeof localStorage !== 'undefined' && localStorage ? localStorage : null; } catch (e) { return null; } }
@@ -7200,7 +7218,9 @@ window.addEventListener('error', function (e) {
   };
   P.restore = function (s) {
     const run = this.run = Object.assign({}, s.run);
-    this.ckpt = s.ckpt || null; this.fallAsk = false;      // where this land's retry goes back to (a save from before retries has none)
+    // where this land's retry may go back to (a save from before retries has none; one from before every stop kept one, the land's start alone)
+    this.ckpts = s.ckpts || (s.ckpt ? [s.ckpt] : []); this.fallAsk = false;
+    for (const c of this.ckpts) if (c.legs == null) c.legs = c.start ? 0 : JSON.parse(c.save).run.legsDone || 0;
     if (run.blessN === undefined) run.blessN = G.blessCount(run.bless);
     // soldiers retired since the save was made, and who stands in their place (the Onager: user, 2026-12-21)
     { const RETIRED = { onager: 'firepot' }, now = function (o, k) { if (o && RETIRED[o[k]]) o[k] = RETIRED[o[k]]; };
@@ -7278,25 +7298,33 @@ window.addEventListener('error', function (e) {
     }
   };
   // ================================================================ retry: once in each land (user, 2026-12-23)
-  // A squad that falls may march again, once in each land, from where that land began for it: in the first land the march's
-  // start (the same company and seed), after that the last lord's stop with its chest settled and the road signs not yet
-  // chosen. The checkpoint goes with the save: ckpt { land: lords slain, start: { seed, wb } or save: that stop as a save
-  // keeps it }; run.retryLand is the land whose retry has been used. What the march is (a Daily Road, unranked) and the
-  // time on the road are carried back; everything else is as it was there
-  P.checkpoint = function () {
-    const s = this.serialize(); delete s.ckpt;
-    this.ckpt = { land: this.run.bosses || 0, save: JSON.stringify(s) };
+  // A squad that falls may march again, once in each land, from where that land began for it or from any stop of the land it
+  // has reached since, as it stood on arriving there; the player picks which on the road rail (user, 2026-12-23: at first
+  // only from where the land began). The land begins at the march's start in the first land (the same company and seed),
+  // after that at the last lord's stop, its chest settled and the road signs not yet chosen. The checkpoints go with the
+  // save, the land's start first: ckpts [{ land: lords slain, legs: roads done there, poi: the stop ('sanctuary' for a
+  // lord's), biome: its land, start: { seed, wb } or save: the stop as a save keeps it }]. run.retryLand is the land whose
+  // retry has been used. What the march is (a Daily Road, unranked) and the time on the road are carried back; everything
+  // else is as it was there
+  P.checkpoint = function (first) {      // first: where a land begins (a lord's stop, its chest settled)
+    const run = this.run, s = this.serialize(); delete s.ckpts;
+    const c = { land: run.bosses || 0, legs: run.legsDone, poi: first ? 'sanctuary' : (run.lastPoi || [])[0] || null, biome: this.leg && this.leg.biome ? this.leg.biome.id : null, save: JSON.stringify(s) };
+    const all = this.ckpts || [];
+    if (first || !all.length || all[0].land !== c.land) this.ckpts = [c];
+    else if (!all.some(o => o.legs === c.legs)) all.push(c);      // (once a stop: a fight there later leaves it as it was on arriving)
   };
-  P.canRetry = function () { const ck = this.ckpt, run = this.run; return !!(ck && run && ck.land === (run.bosses || 0) && run.retryLand !== ck.land); };
-  P.retry = function () {
+  P.canRetry = function () { const ck = this.ckpts || [], run = this.run; return !!(run && ck.length && ck[0].land === (run.bosses || 0) && run.retryLand !== ck[0].land); };
+  P.retry = function (i) {      // i: which checkpoint of this land (ckpts), the last reached when none is named
     if (!this.canRetry()) return false;
-    const ck = this.ckpt, run = this.run, keep = { retryLand: ck.land, time: run.time };
+    const all = this.ckpts, k = i == null ? all.length - 1 : i, ck = all[k];
+    if (!ck) return false;
+    const run = this.run, keep = { retryLand: all[0].land, time: run.time };
     if (run.daily) keep.daily = run.daily;
     if (run.unranked) keep.unranked = true;
     this.fallAsk = false;
     if (ck.start) { G.clearSave(); this.newRun(ck.start.seed, ck.start.wb, keep); return true; }      // (saved again at the Campsite, as a new march is)
     const s = JSON.parse(ck.save);
-    Object.assign(s.run, keep); s.ckpt = ck;
+    Object.assign(s.run, keep); s.ckpts = all.slice(0, k + 1);      // the stops beyond it are not reached yet
     this.restore(s); this.save();
     return true;
   };
@@ -7785,7 +7813,7 @@ window.addEventListener('error', function (e) {
       const a = r(50 * s), ra = r(a * 2), b = r(120 * s), rb = r(b * 2.25), c = r(100 * s), rc = r(c * 1.5);
       const held = big => g.run.invests.some(o => !!o.big === big), small = held(false) ? 'One small investment at a time.' : null, large = held(true) ? 'One large investment at a time.' : null, owe = g.run.debts.length ? 'One loan at a time.' : null;
       return [
-        { label: 'Invest ' + a, pic: 'coin', col: '#9ce0a4', fx: 'invest', sub: ra + ' gold in 4 roads', cost: a, hint: 'Receive ' + ra + ' gold in 4 roads.', dis: small || (g.run.gold < a ? 'Not enough gold.' : null), go: function (g) { g.run.gold -= a; g.run.invests.push({ amt: ra, due: N(g) + 4, id: g.run.investN = (g.run.investN || 0) + 1 }); return 'The clerk writes. "A pleasure."'; } },
+        { label: 'Invest ' + a, pic: 'coin', col: '#9ce0a4', fx: 'invest', sub: ra + ' gold in 4 roads', cost: a, hint: 'Receive ' + ra + ' gold in 4 roads.', dis: small || (g.run.gold < a ? 'Not enough gold.' : null), go: function (g) { g.run.gold -= a; g.run.invests.push({ amt: ra, due: N(g) + 4, big: false, id: g.run.investN = (g.run.investN || 0) + 1 }); return 'The clerk writes. "A pleasure."'; } },
         { label: 'Invest ' + b, pic: 'coin', col: '#9ce0a4', fx: 'invest', sub: rb + ' gold in 5 roads', cost: b, hint: 'Receive ' + rb + ' gold in 5 roads.', dis: large || (g.run.gold < b ? 'Not enough gold.' : null), go: function (g) { g.run.gold -= b; g.run.invests.push({ amt: rb, due: N(g) + 5, big: true, id: g.run.investN = (g.run.investN || 0) + 1 }); return 'The clerk writes. "A great pleasure."'; } },
         { label: 'Borrow ' + c, pic: 'coin', col: '#ff9a94', fx: 'borrow', sub: '+' + c + ' gold now', bad: 'Owe ' + rc + ' gold in 4 roads', hint: 'Owe ' + rc + ' gold in 4 roads, or the collectors come.', dis: owe, go: function (g) { g.run.gold += c; g.addDebt(rc, 4); return 'The gold is warm from his hand. His smile is not.'; } },
       ];
@@ -39526,6 +39554,7 @@ drum() { /* the drum is part of the music now */ },
     arrow: '<path d="M12 2l8 9h-5v11H9V11H4z"/>',
     question: S('<path d="M8.4 8.6a3.8 3.8 0 1 1 5.9 3.2c-1.3.9-2.3 1.6-2.3 3.3"/>', 2.9) + '<circle cx="12" cy="19.6" r="1.8"/>',
     check: S('<path d="M4.5 12.5l5 5L19.5 6.5"/>', 3),
+    flag: '<path d="M5 1.8h2.3v20.4H5z"/><path d="M7.3 2.8h12.2l-3.4 4.7 3.4 4.7H7.3z"/>',      // where a march began (the road rail, for a retry)
     dagger: '<path d="M11 1.8h2l.6 11.4h-3.2zM6.5 13.2h11v1.9h-11zM10.9 15.1h2.2v4.4h-2.2z"/><circle cx="12" cy="20.6" r="1.6"/>',
     // a unit's type, on its portrait in shops, offers and the Status panel (ui.js typeTag): a long sword for infantry, a
     // bow for marksmen, a horse's head for chargers, a catapult for siege engines, a paw for a summoned beast (the shield,
@@ -40413,7 +40442,7 @@ drum() { /* the drum is part of the music now */ },
         const own = mine[0], n = mine.length, lv = own && G.relicLive(own, g.run);
         return '<h4>' + r.name + (n > 1 ? ' &times;' + n : '') + '</h4><div>' + (n > 1 ? G.pactSum(rid, n) : own ? G.relicText(own) : r.desc) + '</div>' + (lv && lv.now ? '<div>Now: ' + lv.now + '</div>' : '') + (own && G.pactDone(own) ? '<div class="tdone">Fulfilled</div>' : '');
       }
-      if (kind === 'rail' || kind === 'stop' || kind === 'lord') return this.railTip(kind, id);
+      if (kind === 'rail' || kind === 'stop' || kind === 'lord' || kind === 'retry') return this.railTip(kind, id);
       if (kind === 'fx') return '<h4>Status</h4><div>Click to see everything (Tab).</div>';
       if (kind === 'bless') {                     // every blessing, one to a line: its picture, then what it gives
         const b = g.run.bless || {}, p = [];
@@ -40625,27 +40654,47 @@ drum() { /* the drum is part of the music now */ },
       leave: function () { self.closeModal(true); if (g.leaveGift()) { g.save(); self.stopSel = null; self.giftEnd(0.05); } },
     };
   };
-  // the squad has fallen with this land's retry unused (poi.js retry): march again from where the land began, or let the
-  // march end. Asked before the defeat screen, a moment after the fall, as the defeat screen comes (user, 2026-12-23);
-  // the autopilot always marches again
+  // the squad has fallen with this land's retry unused (poi.js retry): march again from a place in this land, or let the
+  // march end. Asked before the defeat screen, a moment after the fall, over the field as the defeat screen is (the sidebars
+  // stay in reach): where it may go back to is lit on the road rail beside the squad - where the land began and every stop
+  // reached since - the nearest picked to begin with, any other picked there (user, 2026-12-23). The autopilot always
+  // marches again, from the nearest
   P.askRetry = function () {
-    const self = this, g = this.g, start = !!(g.ckpt && g.ckpt.start);
+    const self = this, g = this.g;
     if (this.auto) { g.retry(); return; }
     this.exitForm(true); this.select(null); this.showTip(null);
     A.play('over', 0); this.overSnd = true;
-    setTimeout(function () {
-      if (!g.fallAsk) return;
-      self.openModal();
-      self.el.modal.innerHTML = '<div class="panel ask"><p class="askq">Your squad has fallen.</p>' +
-        '<div class="pfoot"><button class="btn primary" data-a="retry">Retry</button><button class="btn danger" data-a="end">End the march</button></div>' +
-        '<p class="asknote">' + (start ? 'Back to the start of the march' : 'Back to the last lord\'s stop') + '. One retry in each land.</p></div>';
-      self.modalStay = true;      // to be answered: no Esc or click beside it
-      const done = function () { self.modalStay = false; self.closeModal(true); };
-      self.mhandlers = {
-        retry: function () { done(); self.overSnd = false; A.play('begin', 0); g.retry(); },
-        end: function () { done(); g.gameOver(); },
-      };
-    }, 1000);
+    this.retryPick = g.ckpts.length - 1;
+    setTimeout(function () { if (g.fallAsk) self.showRetry(); }, 1000);
+  };
+  // a place a retry goes back to, by name (inline: as it reads after "Retry from"): the march's start, a lord's stop (by its
+  // land) or a stop by its kind
+  P.retryName = function (c, inline) {
+    if (!c) return '';
+    if (c.start) return inline ? 'the start of the march' : 'Start of the march';
+    if (c.poi === 'sanctuary' || !c.poi) { const L = G.LORD_STOPS[c.biome], n = L ? L.name : 'The Sanctuary'; return inline ? n.replace(/^The /, 'the ') : n; }
+    const D = G.POI[c.poi], n = D ? D.name : 'Stop';
+    return inline ? 'the ' + n : n;
+  };
+  // and its picture: the stop's own, a lord's crown, the start's flag
+  P.retryPic = function (c, px) { const ia = G.ItemArt; return !c ? '' : c.start ? G.icon('flag') : c.poi && c.poi !== 'sanctuary' && ia ? ia.poiImg(c.poi, px) : G.icon('crown'); };
+  P.showRetry = function () {
+    const self = this, g = this.g, i = this.retryPick, c = g.ckpts[i];
+    if (!g.fallAsk || !c) return;
+    const h = '<p class="askq">Your squad has fallen.</p>' +
+      '<p class="rfrom"><i class="rpic">' + this.retryPic(c, 18) + '</i><span>Retry from <b>' + this.retryName(c, true) + '</b></span></p>' +
+      '<div class="pfoot"><button class="btn primary" data-a="retry">Retry</button><button class="btn danger" data-a="end">End the march</button></div>' +
+      '<p class="asknote">' + (g.ckpts.length > 1 ? 'Or pick another lit stop on the road at left.<br>' : '') + 'One retry in each land.</p>';
+    this.render('fall', h, {
+      retry: function () { self.retryPick = null; self.hideOverlay(); self.overSnd = false; A.play('begin', 0); g.retry(i); },
+      end: function () { self.retryPick = null; self.hideOverlay(); self.overNow = true; g.gameOver(); },
+    }, 'ask');
+  };
+  // a lit stop clicked on the rail (ui_side.js): the retry goes back there
+  P.pickRetry = function (i) {
+    if (!this.g.fallAsk || this.retryPick == null || i === this.retryPick || !this.g.ckpts[i]) return;
+    this.retryPick = i; A.play('ui_pick', 0);
+    this.showRetry();
   };
   P.takeRoad = function (i, sure) {
     const g = this.g, self = this, road = g.roads && g.roads[i];
@@ -40830,7 +40879,8 @@ drum() { /* the drum is part of the music now */ },
     const prev = G.loadBest(), isBest = G.saveBest(sum);
     if (G.dailyLive(sum)) { const d = G.loadDaily(); if (d && d.date === sum.daily && (d.gen || 0) === G.dailyGen(sum.daily)) G.saveDaily({ date: sum.daily, gen: d.gen || 0, leagues: sum.leagues }); }
     if (!this.overSnd) A.play('over', 0);      // (heard already as the squad fell, if a retry was offered)
-    this.overSnd = false;
+    const wait = this.overNow ? 0 : 1600;      // (no pause after a retry turned down: the fall was a while ago)
+    this.overSnd = false; this.overNow = false;
     this.closeModal(true); this.exitForm(true);
     setTimeout(function () {
       if (self.g.state !== 'over') return;
@@ -40849,7 +40899,7 @@ drum() { /* the drum is part of the music now */ },
         post: function () { self.postScore(sum); },
         again: function () { self.g.state = 'menu'; self.showMenu(); self.showWarbands(); },
       }, 'narrow');
-    }, 1600);
+    }, wait);
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -41945,6 +41995,7 @@ drum() { /* the drum is part of the music now */ },
     box.addEventListener('click', function (e) { const t = e.target.closest ? e.target.closest('[data-tk]') : null; self.openEffects(t && t !== box ? t.dataset.tk : null); });
     const full = function () { document.removeEventListener('click', full, true); try { if (!document.fullscreenElement) self.fullscreen(); } catch (e) { /* not allowed here */ } };
     document.addEventListener('click', full, true);
+    $('rail').addEventListener('click', function (e) { const b = e.target.closest ? e.target.closest('[data-rp]') : null; if (b) self.pickRetry(+b.dataset.rp); });      // a stop lit for a retry (ui_panels.js askRetry)
     this.g.on('start', function () { self.fxSig = null; self.callSig = null; self.log = []; $('blog').classList.remove('new'); self.paceKey = null; self.railKey = null; });
   };
   // set a sidebar element's markup, only when it changes
@@ -41995,30 +42046,37 @@ drum() { /* the drum is part of the music now */ },
     return { n: n, dz: dz, li: li, f: f, at: (li + f) / N, stop: !road, land: land, stops: stops, lord: li === N - 1 ? (road ? 'now' : 'beaten') : 'ahead', left: left };
   };
   P.renderRail = function () {
-    const el = this.el.rail || (this.el.rail = $('rail'));
-    if (!el || !this.g.run) return;
+    const el = this.el.rail || (this.el.rail = $('rail')), g = this.g, self = this;
+    if (!el || !g.run) return;
     const s = this.railState(), N = BAL.LEGS_PER_BIOME, ia = G.ItemArt;
-    const key = s.land.id + '|' + s.n + '|' + s.stop + '|' + s.lord + '|' + s.stops.join(',') + '|' + s.dz.join('');
+    // a fallen squad choosing where to retry from (ui_panels.js askRetry): each place it may go back to is lit, by the roads
+    // done there counted from the land's first - 0, where the land began, at the foot of the rail; 1 to 4, its stops
+    const pick = g.fallAsk && this.retryPick != null ? g.ckpts || [] : null, first = s.n - s.li, rp = {};
+    if (pick) pick.forEach(function (c, i) { const p = c.legs - first; if (p >= 0 && p < N) rp[p] = i; });
+    const key = s.land.id + '|' + s.n + '|' + s.stop + '|' + s.lord + '|' + s.stops.join(',') + '|' + s.dz.join('') + '|' + (pick ? Object.keys(rp).join('.') + '@' + this.retryPick : '');
     if (key !== this.railKey) {
       this.railKey = key; this.railAt = -1;
       let h = '<div class="rtrk">';
       // one length of the bar for each road of the land, in the colour of that road's danger: green, amber, red
       for (let j = 0; j < N; j++) h += '<i class="rfill d' + s.dz[j] + '" style="bottom:' + j * 100 / N + '%;height:' + 100 / N + '%' + (j < s.li ? ';transform:none' : '') + '"></i>';
       h += '<i class="rpw"><i class="rpen"></i></i>';
+      const lit = function (r) { return r == null ? '' : ' rp' + (r === self.retryPick ? ' on' : ''); };
       s.stops.forEach(function (x, j) {
-        const at = ' style="bottom:' + (j + 1) * 100 / N + '%"';
+        const at = ' style="bottom:' + (j + 1) * 100 / N + '%"', r = rp[j + 1];
         if (x[0] === 'open') { h += '<b class="rn open"' + at + '></b>'; return; }
         const pic = x[1] === '?' ? G.icon('question') : x[1] && ia ? ia.poiImg(x[1], 14) : '';
-        h += '<b class="rn ' + x[0] + '"' + at + ' data-tk="stop:' + x[0] + '.' + x[1] + '">' + pic + '</b>';
+        h += '<b class="rn ' + x[0] + lit(r) + '"' + at + (r != null ? ' data-rp="' + r + '" data-tk="retry:' + r + '"' : ' data-tk="stop:' + x[0] + '.' + x[1] + '"') + '>' + pic + '</b>';
       });
+      if (rp[0] != null) h += '<b class="rn base' + lit(rp[0]) + '" style="bottom:0%" data-rp="' + rp[0] + '" data-tk="retry:' + rp[0] + '">' + this.retryPic(pick[rp[0]], 14) + '</b>';      // where the land began
       el.innerHTML = h + '<b class="rlord ' + s.lord + '" style="bottom:100%" data-tk="lord:' + s.lord + '">' + G.icon('crown') + '</b></div>';
-      el.classList.toggle('stop', s.stop);
+      el.classList.toggle('stop', s.stop); el.classList.toggle('pick', !!pick);
       this.railFill = el.querySelectorAll('.rfill')[s.li]; this.railPen = el.querySelector('.rpw');
     }
     const at = Math.round(s.at * 1000) / 10;
     if (at !== this.railAt) { this.railAt = at; this.railFill.style.transform = 'scaleY(' + s.f.toFixed(3) + ')'; this.railPen.style.transform = 'translateY(' + -at + '%)'; }      // by transform: nothing is laid out or painted again
   };
   P.railTip = function (kind, id) {
+    if (kind === 'retry') { const c = (this.g.ckpts || [])[+id]; return c ? '<h4>' + this.retryName(c) + '</h4><div>' + (+id === this.retryPick ? 'Picked to retry from' : 'Pick to retry from here') + '</div>' : ''; }
     const s = this.railState(), boss = G.ENEMIES[s.land.boss];
     const away = s.lord === 'beaten' ? 'beaten' : s.lord === 'now' ? 'this road' : s.left ? s.left + (s.left === 1 ? ' stop away' : ' stops away') : 'next road';
     if (kind === 'lord') return '<h4>' + (boss ? boss.name : 'The lord') + '</h4><div>' + away.charAt(0).toUpperCase() + away.slice(1) + '</div>';
@@ -42466,7 +42524,7 @@ drum() { /* the drum is part of the music now */ },
       ['Saving', [
         ['When', 'At every stop.'],
         ['Leaving mid-road', 'Ends the march.'],
-        ['Retry', 'Once in each land, a fallen squad may go back to the last lord\'s stop (or the start).'],
+        ['Retry', 'Once in each land, a fallen squad may go back to where the land began, or any stop since.'],
       ]],
     ],
     stops: [

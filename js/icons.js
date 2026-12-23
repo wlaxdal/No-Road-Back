@@ -44,6 +44,7 @@
     arrow: '<path d="M12 2l8 9h-5v11H9V11H4z"/>',
     question: S('<path d="M8.4 8.6a3.8 3.8 0 1 1 5.9 3.2c-1.3.9-2.3 1.6-2.3 3.3"/>', 2.9) + '<circle cx="12" cy="19.6" r="1.8"/>',
     check: S('<path d="M4.5 12.5l5 5L19.5 6.5"/>', 3),
+    flag: '<path d="M5 1.8h2.3v20.4H5z"/><path d="M7.3 2.8h12.2l-3.4 4.7 3.4 4.7H7.3z"/>',      // where a march began (the road rail, for a retry)
     dagger: '<path d="M11 1.8h2l.6 11.4h-3.2zM6.5 13.2h11v1.9h-11zM10.9 15.1h2.2v4.4h-2.2z"/><circle cx="12" cy="20.6" r="1.6"/>',
     // a unit's type, on its portrait in shops, offers and the Status panel (ui.js typeTag): a long sword for infantry, a
     // bow for marksmen, a horse's head for chargers, a catapult for siege engines, a paw for a summoned beast (the shield,

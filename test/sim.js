@@ -15,8 +15,9 @@ const SET = arg('set', '');
 // --ban id,id (or --ban tierN) takes soldiers out of every roster for this batch (to weigh what a unit is worth)
 const BAN = arg('ban', '');
 const LANDS = arg('lands', null);
-// --retry: the bot takes each land's retry when its squad falls (as a player may: poi.js retry); without it, a fall ends the run
-const RETRY = !!arg('retry', false);
+// --retry: the bot takes each land's retry when its squad falls (as a player may: poi.js retry), from the last stop it reached
+// (--retry start: from where the land began); without it, a fall ends the run
+const RETRY = arg('retry', false);
 if (typeof BAN === 'string' && BAN) { const b = BAN.split(','); G.RECRUITABLE = G.RECRUITABLE.filter(id => b.indexOf(id) < 0 && b.indexOf('tier' + G.UNITS[id].tier) < 0); }
 if (typeof SET === 'string' && SET) for (const kv of SET.split(',')) { const p = kv.split('='); if (!(p[0] in G.BAL)) throw new Error('unknown balance key ' + p[0]); G.BAL[p[0]] = +p[1]; }
 
@@ -49,7 +50,7 @@ function playRun(seed, skill, wbId) {
   let retries = 0;
   if (RETRY) game.on('fall', () => {
     if (curBoss) { curBoss.dur = game.run.time - curBoss.t0; curBoss.downs = (game.run.downs || 0) - curBoss.downs0; curBoss.lost = game.run.lost - curBoss.lost0; curBoss.unit = null; curBoss = null; }      // a lost fight with a lord, closed before the march goes back
-    retries++; game.retry();
+    retries++; game.retry(RETRY === 'start' ? 0 : undefined);
   });
   game.newRun(seed, wb);
   if (LANDS !== null) game.run.lands = game.run.lands.map(() => +LANDS ? 1 : 0);      // --lands 0|1: walk only the first (or only the other) land of each pair
@@ -106,7 +107,7 @@ if (PAR > 1 && !JSON_OUT) {
     if (typeof SET === 'string' && SET) args.push('--set', SET);
     if (typeof BAN === 'string' && BAN) args.push('--ban', BAN);
     if (LANDS !== null) args.push('--lands', String(LANDS));
-    if (RETRY) args.push('--retry');
+    if (RETRY) args.push('--retry'); if (RETRY === 'start') args.push('start');
     if (RUNS - k * per <= 0) { done++; continue; }
     const ch = cp.spawn(process.execPath, args, { stdio: ['ignore', 'pipe', 'inherit'] });
     let buf = '';

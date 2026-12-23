@@ -315,7 +315,7 @@
   // past, leaveGift. User, 2026-12-20.)
   // the chest is due at the stop after a lord falls, until a summons is taken from it or it is passed by
   P.giftDue = function () { const run = this.run, gf = run.gift; return run.bosses > 0 && !(gf && gf.boss === run.bosses && gf.done); };
-  P.leaveGift = function () { const gf = this.giftOffer(); if (gf.done) return false; gf.done = true; gf.took = 'none'; this.checkpoint(); return true; };
+  P.leaveGift = function () { const gf = this.giftOffer(); if (gf.done) return false; gf.done = true; gf.took = 'none'; this.checkpoint(true); return true; };
   P.takeGift = function (i) {      // i: which of the summons
     const run = this.run, gf = this.giftOffer();
     if (gf.done) return 'sold';
@@ -326,7 +326,7 @@
     const calls = run.calls || (run.calls = []), paid = run.callPaid || (run.callPaid = []);
     while (paid.length < calls.length) paid.push(0);
     calls.push(id); paid.push(0);
-    this.checkpoint();      // the land begins here, for a retry (after the chest, before the road signs)
+    this.checkpoint(true);      // the land begins here, for a retry (after the chest, before the road signs)
     return true;
   };
   // why a summons cannot be called up now ('' when it can): only in a battle
@@ -650,6 +650,7 @@
     }
     run.lastPoi = [leg.road.poi];
     this.fire('poi');
+    if (!leg.isBoss) this.checkpoint();      // a retry may come back to this stop, as it is now (to a lord's, once its chest is settled)
     this.save();
   };
   // A stop that asks nothing of you (a shop, a shrine, an event already settled) leaves the roads open while you linger.
@@ -744,7 +745,7 @@
   P.serialize = function () {
     const run = this.run, o = {};
     for (const k in run) if (k !== 'rng' && k !== 'roster') o[k] = run[k];
-    return { v: G.SAVE_V, run: o, rs: run.rng.s, cs: G.rng.s, roster: run.roster.map(packUnit), nid: this.sim.nextId, panels: this.panels, muster: this.muster || null, roads: this.roads, fight: this.fight, scroll: this.sim.scroll, spread: this.sim.spread, wid: this.waveId, grid: 7, mx: this.sim.mx, cm: this.sim.cm, ckpt: this.ckpt || null };
+    return { v: G.SAVE_V, run: o, rs: run.rng.s, cs: G.rng.s, roster: run.roster.map(packUnit), nid: this.sim.nextId, panels: this.panels, muster: this.muster || null, roads: this.roads, fight: this.fight, scroll: this.sim.scroll, spread: this.sim.spread, wid: this.waveId, grid: 7, mx: this.sim.mx, cm: this.sim.cm, ckpts: this.ckpts || [] };
   };
   // storage may be missing (headless) or blocked (private mode, sandboxed frames): never let it throw
   function store() { try { return typeof localStorage !== 'undefined' && localStorage ? localStorage : null; } catch (e) { return null; } }
@@ -759,7 +760,9 @@
   };
   P.restore = function (s) {
     const run = this.run = Object.assign({}, s.run);
-    this.ckpt = s.ckpt || null; this.fallAsk = false;      // where this land's retry goes back to (a save from before retries has none)
+    // where this land's retry may go back to (a save from before retries has none; one from before every stop kept one, the land's start alone)
+    this.ckpts = s.ckpts || (s.ckpt ? [s.ckpt] : []); this.fallAsk = false;
+    for (const c of this.ckpts) if (c.legs == null) c.legs = c.start ? 0 : JSON.parse(c.save).run.legsDone || 0;
     if (run.blessN === undefined) run.blessN = G.blessCount(run.bless);
     // soldiers retired since the save was made, and who stands in their place (the Onager: user, 2026-12-21)
     { const RETIRED = { onager: 'firepot' }, now = function (o, k) { if (o && RETIRED[o[k]]) o[k] = RETIRED[o[k]]; };
@@ -837,25 +840,33 @@
     }
   };
   // ================================================================ retry: once in each land (user, 2026-12-23)
-  // A squad that falls may march again, once in each land, from where that land began for it: in the first land the march's
-  // start (the same company and seed), after that the last lord's stop with its chest settled and the road signs not yet
-  // chosen. The checkpoint goes with the save: ckpt { land: lords slain, start: { seed, wb } or save: that stop as a save
-  // keeps it }; run.retryLand is the land whose retry has been used. What the march is (a Daily Road, unranked) and the
-  // time on the road are carried back; everything else is as it was there
-  P.checkpoint = function () {
-    const s = this.serialize(); delete s.ckpt;
-    this.ckpt = { land: this.run.bosses || 0, save: JSON.stringify(s) };
+  // A squad that falls may march again, once in each land, from where that land began for it or from any stop of the land it
+  // has reached since, as it stood on arriving there; the player picks which on the road rail (user, 2026-12-23: at first
+  // only from where the land began). The land begins at the march's start in the first land (the same company and seed),
+  // after that at the last lord's stop, its chest settled and the road signs not yet chosen. The checkpoints go with the
+  // save, the land's start first: ckpts [{ land: lords slain, legs: roads done there, poi: the stop ('sanctuary' for a
+  // lord's), biome: its land, start: { seed, wb } or save: the stop as a save keeps it }]. run.retryLand is the land whose
+  // retry has been used. What the march is (a Daily Road, unranked) and the time on the road are carried back; everything
+  // else is as it was there
+  P.checkpoint = function (first) {      // first: where a land begins (a lord's stop, its chest settled)
+    const run = this.run, s = this.serialize(); delete s.ckpts;
+    const c = { land: run.bosses || 0, legs: run.legsDone, poi: first ? 'sanctuary' : (run.lastPoi || [])[0] || null, biome: this.leg && this.leg.biome ? this.leg.biome.id : null, save: JSON.stringify(s) };
+    const all = this.ckpts || [];
+    if (first || !all.length || all[0].land !== c.land) this.ckpts = [c];
+    else if (!all.some(o => o.legs === c.legs)) all.push(c);      // (once a stop: a fight there later leaves it as it was on arriving)
   };
-  P.canRetry = function () { const ck = this.ckpt, run = this.run; return !!(ck && run && ck.land === (run.bosses || 0) && run.retryLand !== ck.land); };
-  P.retry = function () {
+  P.canRetry = function () { const ck = this.ckpts || [], run = this.run; return !!(run && ck.length && ck[0].land === (run.bosses || 0) && run.retryLand !== ck[0].land); };
+  P.retry = function (i) {      // i: which checkpoint of this land (ckpts), the last reached when none is named
     if (!this.canRetry()) return false;
-    const ck = this.ckpt, run = this.run, keep = { retryLand: ck.land, time: run.time };
+    const all = this.ckpts, k = i == null ? all.length - 1 : i, ck = all[k];
+    if (!ck) return false;
+    const run = this.run, keep = { retryLand: all[0].land, time: run.time };
     if (run.daily) keep.daily = run.daily;
     if (run.unranked) keep.unranked = true;
     this.fallAsk = false;
     if (ck.start) { G.clearSave(); this.newRun(ck.start.seed, ck.start.wb, keep); return true; }      // (saved again at the Campsite, as a new march is)
     const s = JSON.parse(ck.save);
-    Object.assign(s.run, keep); s.ckpt = ck;
+    Object.assign(s.run, keep); s.ckpts = all.slice(0, k + 1);      // the stops beyond it are not reached yet
     this.restore(s); this.save();
     return true;
   };
