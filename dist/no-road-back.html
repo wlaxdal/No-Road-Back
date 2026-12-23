@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>window.NRB_VER = '1.138';</script>
+<script>window.NRB_VER = '1.139';</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -333,7 +333,8 @@ b { font-weight: 700; }
 #overlay { position: absolute; left: var(--sw); top: 0; width: 880px; height: 720px; background: rgba(6, 4, 3, .5); z-index: 2; }
 #overlay.stop { background: none; pointer-events: none; }
 #overlay.stop .fb, #overlay.stop .pop { pointer-events: auto; }
-#overlay.marks .fb:not(:hover), #overlay.marks .pop.hov { opacity: .3; transition: opacity .15s; }      /* an offer that marks soldiers hovered: the stop fades so they show */
+#overlay.marks .fb:not(:hover), #overlay.marks .pop.hov { opacity: .3; transition: opacity .15s; }
+#overlay.marks .fb:hover { opacity: .6; transition: opacity .15s; }      /* the offer itself a little less faded: still read, the soldiers under it still seen (user, 2026-12-23) */      /* an offer that marks soldiers hovered: the stop fades so they show */
 #overlay.ghost { opacity: .22; } #overlay.ghost * { pointer-events: none !important; }
 #overlay .fb img { pointer-events: none; -webkit-user-drag: none; }
 #fade { background: #000; opacity: 0; pointer-events: none; transition: opacity .45s; z-index: 8; }
