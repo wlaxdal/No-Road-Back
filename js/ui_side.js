@@ -35,6 +35,23 @@
     this.speed = dir < 0 ? (s > 1 ? s - 1 : s === 1 ? 0.5 : 1) : (s < 1 || s >= this.maxSpeed ? 1 : s + 1);
   };
   const PACE = ['sp1', 'sp2', 'sp3'];
+  // Recall (under the backpack): every soldier back to their post at once. On the march only, even paused; the bar
+  // along its foot refills over BAL.RECALL_CD seconds of the march, and it is full again at every stop.
+  P.recallBtn = function () {
+    const g = this.g, b = this.el.recall || (this.el.recall = $('brecall'));
+    if (!b) return;
+    if (!b.firstChild) b.innerHTML = ic('recall') + '<b class="rl">Recall</b><span class="rb"><i></i></span>';
+    const march = g.state === 'march', t = march && g.recallT > 0 ? g.recallT : 0;
+    const st = !march ? 'off' : t > 0 ? 'cool' : 'rdy', q = Math.round((1 - t / BAL.RECALL_CD) * 200) / 200;
+    if (st !== this.refSt) { this.refSt = st; b.classList.remove('off', 'cool', 'rdy'); b.classList.add(st); }
+    if (q !== this.refQ) { this.refQ = q; b.style.setProperty('--cd', q); }
+  };
+  P.doRecall = function () {
+    const g = this.g, b = $('brecall');
+    const n = g.run && g.recall ? g.recall() : 0;
+    if (b) { b.classList.remove('zap', 'no'); void b.offsetWidth; b.classList.add(n ? 'zap' : 'no'); }      // a flash when it works, a shake when it cannot
+    if (n) A.play('recall', 0);
+  };
   P.paceIcon = function () {
     const halt = (this.paused || this.halt) && this.g.state === 'march', s = this.speed, slow = s < 1, k = 'p' + s + (halt ? 'h' : '');
     if (k === this.paceKey) return;

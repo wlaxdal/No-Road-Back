@@ -87,7 +87,8 @@
         ['The land', 'In battle most lands strike at your squad, never the foes. Flyers escape most of it.'],
         ['Ranks', 'Every 5 roads a soldier marches: a rank, a star and +1% max health. Legend at 25.'],
         ['After the seventh lord', 'The march goes on through darker lands, stronger every land.'],
-        ['Keys', 'Space: pause. S, F: slower, faster. Tab: Status. D: Metrics. M: sound. - +: zoom. Esc: Halt.'],
+        ['Recall', 'Every soldier back to their post at once. Ready again 30 s into the march, and at every stop.'],
+        ['Keys', 'Space: pause. S, F: slower, faster. R: recall. Tab: Status. D: Metrics. M: sound. - +: zoom. Esc: Halt.'],
       ]],
       ['Choosing a road', [
         ['Quiet Road', 'Weaker foes, less gold, no champion.'],

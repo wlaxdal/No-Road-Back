@@ -151,6 +151,13 @@
           case 'beam': case 'bolt': case 'slash': P.push({ k: 'line', x: e.x, y: e.y, x2: e.x2, y2: e.y2, life: 0.22, max: 0.22, c: e.c || (e.t === 'bolt' ? '#bcd8ff' : '#ffffff'), w: e.t === 'bolt' ? 3 : 2, jag: e.t === 'bolt' }); break;
           case 'beamfire': P.push({ k: 'line', x: e.x, y: e.y, x2: e.x2, y2: e.y2, life: 0.35, max: 0.35, c: e.k === 'ice' ? '#bfeaff' : e.k === 'void' ? '#c080ff' : '#d8a0ff', w: e.w }); this.shake = Math.max(this.shake, 6); break;
           case 'eclipse': this.eclT = e.off ? Math.min(this.eclT || 0, 0.6) : e.dur; break;
+          case 'tele': {      // Recall: a column of pale blue light where a soldier is taken up, and where it is set down
+            const r = e.r || 14, L = e.land ? 0.6 : 0.45;
+            P.push({ k: 'tele', x: e.x, y: e.y, r: r, life: L, max: L, land: e.land ? 1 : 0 });
+            if (e.land) P.push({ k: 'ring', x: e.x, y: e.y, r0: r * 0.4, r1: r + 26, life: 0.5, max: 0.5, c: '#bfe4ff', w: 2.5 });
+            for (let j = 0; j < (e.land ? 6 : 9); j++) { const a = Math.random() * TAU, s = 8 + Math.random() * 26, l = 0.4 + Math.random() * 0.3; P.push({ k: 'dot', x: e.x + Math.cos(a) * r * 0.6, y: e.y + Math.sin(a) * r * 0.4, vx: Math.cos(a) * s, vy: -50 - Math.random() * 90, life: l, max: l, c: j & 1 ? '#eaf6ff' : '#8fc8ff', r: 1.6 + Math.random() * 1.4 }); }
+            break;
+          }
           case 'blink': P.push({ k: 'ring', x: e.x, y: e.y, r0: 16, r1: 2, life: 0.25, max: 0.25, c: '#b8a0ff', w: 2 }); break;
           case 'poof': for (let j = 0; j < 5; j++) { const a = Math.random() * TAU; P.push({ k: 'dot', x: e.x, y: e.y, vx: Math.cos(a) * 30, vy: Math.sin(a) * 30, life: 0.35, max: 0.35, c: e.c, r: 2.5 }); } break;
           case 'charge': P.push({ k: 'ring', x: e.x, y: e.y, r0: 6, r1: 24, life: 0.3, max: 0.3, c: '#e8d8b0', w: 2 }); break;
@@ -824,6 +831,18 @@
             ctx.lineTo(p.x2, p.y2); ctx.stroke(); ctx.lineCap = 'butt'; ctx.globalAlpha = 1;
             break;
           case 'cone': ctx.fillStyle = '#ff8a30'; ctx.globalAlpha = 0.5 * f; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.arc(p.x, p.y, p.len * (0.5 + 0.5 * (1 - f)), p.ang - p.arc, p.ang + p.arc); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; break;
+          case 'tele': {      // Recall's column of light: it narrows and rises where a soldier is taken up, and fades round one set down
+            const g = 1 - f, w = p.r * (p.land ? 0.45 + 0.75 * f : 0.08 + 1.1 * f), H = p.r * (p.land ? 3.8 : 3.8 + 2.6 * g), cy = p.y + p.r * 0.3 - H / 2;
+            ctx.globalCompositeOperation = 'lighter';
+            const gr = ctx.createLinearGradient(0, cy - H / 2, 0, cy + H / 2);
+            gr.addColorStop(0, 'rgba(140,200,255,0)'); gr.addColorStop(0.5, 'rgba(160,212,255,' + (0.34 * f).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(225,243,255,' + (0.62 * f).toFixed(3) + ')');
+            ctx.fillStyle = gr;
+            ctx.beginPath(); ctx.ellipse(p.x, cy, w * 1.7, H / 2, 0, 0, TAU); ctx.globalAlpha = 0.45; ctx.fill();      // the glow round it
+            ctx.beginPath(); ctx.ellipse(p.x, cy, w * 0.75, H / 2, 0, 0, TAU); ctx.globalAlpha = 1; ctx.fill();          // and its bright core
+            ctx.globalAlpha = 0.45 * f; ctx.fillStyle = '#bfe4ff'; ctx.beginPath(); ctx.ellipse(p.x, p.y + p.r * 0.2, p.r * (1.1 + 0.35 * g), p.r * (0.42 + 0.14 * g), 0, 0, TAU); ctx.fill();      // a pool of light on the ground
+            ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+            break;
+          }
           default: if (p.sf) G.StopFx.part(ctx, p, f, dt); else G.Vfx.part(ctx, p, f, dt); break;
         }
       }

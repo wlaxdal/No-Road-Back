@@ -321,6 +321,11 @@
     death: { label: 'A foe dies', grp: 'Deaths', pv: 0.06, max: 4, fn: function (A) { A.noise(0.14, 0.22, 300, 'lowpass'); } },
     down: { label: 'A soldier goes down', grp: 'Soldiers', pv: 0.06, max: 2, fn: function (A) { A.tone(110, 0.18, 'sine', 0.3, 45); A.noise(0.14, 0.2, 400, 'lowpass'); A.tone(294, 0.5, 'triangle', 0.1, 147, 0.08); A.tone(220, 0.6, 'triangle', 0.07, 110, 0.14); } },
     lost: { label: 'A soldier is lost', grp: 'Soldiers', pv: 0, max: 2, flat: 1, fn: function (A) { A.tone(220, 0.7, 'triangle', 0.16, 70); A.tone(165, 0.9, 'sine', 0.12, 60, 0.1); } },
+    recall: { label: 'Recall: the squad at its posts', grp: 'Soldiers', pv: 0, max: 1, flat: 1, fn: function (A) {
+      A.sweep(0.34, 0.05, 700, 4200, 'bandpass', 0, 1.4);      // the air drawn up,
+      A.tone(523, 0.5, 'sine', 0.03, 1046);                   // a soft glide rising under it,
+      [1047, 1319, 1568, 2093].forEach(function (f, i) { A.tone(f, 0.5 - i * 0.05, 'sine', 0.03 - i * 0.004, 0, 0.16 + i * 0.055); });      // a rising chime,
+      A.sweep(0.42, 0.04, 5200, 1400, 'bandpass', 0.3, 1.8); } },      // and the squad set down again
     levelup: { label: 'Level up', grp: 'Soldiers', pv: 0, max: 2, flat: 1, fn: function (A) { [523, 659, 784, 1047].forEach((f, i) => A.tone(f, 0.14, 'triangle', 0.09, 0, i * 0.06)); } },
     // a summons called up: the rush of it coming, the weight of it landing, a bright chord as it takes shape
     call: { label: 'A summons called up', grp: 'Soldiers', pv: 0, max: 2, flat: 1, fn: function (A) { A.sweep(0.5, 0.06, 260, 4400, 'bandpass', 0, 2.5); A.tone(98, 0.55, 'sine', 0.13, 49, 0.24); A.noise(0.3, 0.05, 900, 'lowpass', 0.24); [523, 659, 784, 1047, 1319].forEach(function (f, i) { A.tone(f, 0.55, 'triangle', 0.045, 0, 0.22 + i * 0.04); }); A.metal(1047, 1.5, 0.05, 0.24, 1); } },

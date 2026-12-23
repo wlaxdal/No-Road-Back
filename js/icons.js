@@ -13,7 +13,9 @@
     sp1: S('<path d="M9 5l7 7-7 7"/>', 3),
     sp2: S('<path d="M5.5 5l7 7-7 7M12.5 5l7 7-7 7"/>', 3),
     sp3: S('<path d="M2.5 5.5l6 6.5-6 6.5M9 5.5l6 6.5-6 6.5M15.5 5.5l6 6.5-6 6.5"/>', 2.8),
-    slow: S('<path d="M15 5l-7 7 7 7"/>', 3),      // the slower button: one chevron back
+    slow: S('<path d="M15 5l-7 7 7 7"/>', 3),
+    // Recall: a ring of runes round a four-pointed star
+    recall: S('<circle cx="12" cy="12" r="9" stroke-dasharray="3.4 2.2"/><path d="M12 6.3l1.6 4.1 4.1 1.6-4.1 1.6-1.6 4.1-1.6-4.1-4.1-1.6 4.1-1.6z" fill="currentColor" stroke-width="1.1"/>', 1.9),      // the slower button: one chevron back
     // a rolled letter: the menu, and the dispatches behind it
     scroll: '<path fill-rule="evenodd" d="M6.2 5.8h11.6v12.4H6.2zM8.7 8.9h6.6v1.5H8.7zm0 2.8h6.6v1.5H8.7zm0 2.8h4.2v1.5H8.7z"/><rect x="3.4" y="2.8" width="17.2" height="4.4" rx="2.2"/><rect x="3.4" y="16.8" width="17.2" height="4.4" rx="2.2"/>',
     meter: '<rect x="3.4" y="11.5" width="4.6" height="9.5" rx="1.1"/><rect x="9.7" y="3.5" width="4.6" height="17.5" rx="1.1"/><rect x="16" y="7.5" width="4.6" height="13.5" rx="1.1"/>',

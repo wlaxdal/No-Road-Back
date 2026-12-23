@@ -7,6 +7,7 @@
   // ---------------- balance knobs ----------------
   const BAL = G.BAL = {
     LEG_LEN: 1900, BOSS_LEG_LEN: 1650, LEGS_PER_BIOME: 5,
+    RECALL_CD: 30,          // Recall (the button under the backpack): seconds of the march before the squad can be called back to its posts again
     END_LEAD: 260,          // the last fight of a stage is sprung this far before its end
     GUARD_SHARE: 0.24,      // share of a stage's threat that waits at its end, led by a champion
     MIN_CALM: 5,          // after the field is cleared, nothing new is sprung for at least this long
@@ -188,7 +189,7 @@
         debts: [], debtN: 0, invests: [], investN: 0, calls: [], callPaid: [], mods: {}, bless: { dmg: 0, hp: 0, as: 0, acd: 0, crit: 0 }, blessN: 0, warband: wb.id, lastPoi: [], trail: [], usedEvents: [], phoenixUsed: false, champs: 0,
       };
       if (keep) Object.assign(this.run, keep);
-      this.ckpts = [{ land: 0, legs: 0, poi: null, start: { seed, wb: JSON.parse(JSON.stringify(wb)) } }]; this.fallAsk = false;      // the first land begins here, for a retry (poi.js retry)
+      this.ckpts = [{ land: 0, legs: 0, poi: null, start: { seed, wb: JSON.parse(JSON.stringify(wb)) } }]; this.fallAsk = false; this.recallT = 0;      // the first land begins here, for a retry (poi.js retry)
       this.sim = new G.Sim(this); this.leg = null; this.prevSite = null;
       this.panels = []; this.muster = null; this.roads = null; this.fight = null; this.waveId = 0; this.obsChunk = null;
       if (wb.relic) this.run.relics.push({ id: wb.relic, c: 0 });
@@ -672,11 +673,21 @@
     }
 
     // ---------------------------------------------------------------- frame update
+    // Recall: the squad back at its posts at once (Sim.recall). Only on the march, then BAL.RECALL_CD seconds of it
+    // before the next; every stop makes it ready again (poi.js arrive). Returns how many soldiers were moved.
+    canRecall() { return this.state === 'march' && !!this.sim && !(this.recallT > 0); }
+    recall() {
+      if (!this.canRecall()) return 0;
+      const n = this.sim.recall();
+      if (n) this.recallT = BAL.RECALL_CD;
+      return n;
+    }
     update(dt) {
       if (this.state !== 'march') return;
       const sim = this.sim, run = this.run, leg = this.leg;
       sim.step(dt);
       run.time += dt;
+      if (this.recallT > 0) this.recallT -= dt;      // Recall recharges with the march's own time: faster at 2x and 3x, not at all while paused
       if (leg.lootDue && !sim.combat && sim.enemyCount === 0) { const f = sim.lastFell; this.giveLoot(f ? { x: f.x, y: f.wy + sim.scroll, r: f.r } : { x: sim.anchor.x, y: sim.anchor.y - 90, r: 12 }); }
       if (this.introHold > 0) this.introHold -= dt;
       if (sim.moved > 0) { leg.dist += sim.moved; run.dist += sim.moved; }

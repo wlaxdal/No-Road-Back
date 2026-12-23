@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>window.NRB_VER = '1.139';</script>
+<script>window.NRB_VER = '1.140';</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -285,6 +285,28 @@ b { font-weight: 700; }
 /* ---- the right board: speed, pause, the backpack, the menu and the meters */
 .ctrl2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: none; padding: 0 7px; }
 .ctrl2.low { margin-top: auto; }
+/* Recall, under the backpack: the squad called back to its posts at once. A rune of pale blue on iron, turning slowly
+   while it is ready; the bar along its foot refills as it recharges (ui_side.js recallBtn) */
+.ctrl2.one { grid-template-columns: 1fr; margin-top: auto; }
+.ctrl2.one + .ctrl2.low { margin-top: 0; }
+#brecall { height: 52px; gap: 10px; color: #c4e2ff; overflow: hidden; background: radial-gradient(ellipse at 50% 130%, rgba(110, 180, 255, .3), transparent 72%), var(--ironv); }
+#brecall svg { width: 27px; height: 27px; filter: drop-shadow(0 0 5px rgba(130, 195, 255, .55)) drop-shadow(0 2px 0 rgba(0, 0, 0, .55)); }
+#brecall .rl { font: 700 18px/1 var(--serif); letter-spacing: .16em; text-transform: uppercase; text-shadow: 0 2px 0 rgba(0, 0, 0, .6); pointer-events: none; }
+#brecall .rb { position: absolute; left: 7px; right: 7px; bottom: 5px; height: 4px; background: rgba(0, 0, 0, .6); box-shadow: 0 0 0 1px rgba(150, 200, 255, .16); pointer-events: none; }
+#brecall .rb i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--cd, 1) * 100%); background: linear-gradient(90deg, #4f93dc, #d4ecff); box-shadow: 0 0 6px rgba(150, 210, 255, .7); }
+#brecall.rdy { box-shadow: inset 0 1px 0 rgba(220, 240, 255, .2), inset 0 0 0 1px rgba(140, 200, 255, .38), inset 0 0 18px rgba(110, 180, 255, .22), 0 3px 5px rgba(0, 0, 0, .5); }
+#brecall.rdy svg { animation: rspin 10s linear infinite; }
+@keyframes rspin { to { transform: rotate(360deg); } }
+#brecall.cool, #brecall.off { color: #8495a8; cursor: default; }
+#brecall.cool svg, #brecall.off svg { filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .55)); }
+#brecall.cool:hover, #brecall.off:hover { filter: none; }
+#brecall.cool:active, #brecall.off:active { transform: none; }
+#brecall.off .rb { opacity: .4; }
+#brecall.zap { animation: rzap .5s ease-out; }
+@keyframes rzap { 0% { filter: brightness(2.4) saturate(1.4); } 100% { filter: none; } }
+#brecall.no { animation: rno .28s ease-in-out; }
+@keyframes rno { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) { #brecall.rdy svg, #brecall.no { animation: none; } }
 .ctrl2.trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }      /* slower, faster and pause: three alike */
 .ibtn { appearance: none; position: relative; height: 80px; border-radius: 0; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #e4cc98;
   background: radial-gradient(ellipse at 50% 0%, rgba(255, 220, 160, .12), transparent 70%), var(--ironv); border: 1px solid var(--edge);
@@ -1186,6 +1208,7 @@ window.addEventListener('error', function (e) {
     <div class="sbox" id="bagbox">
       <div id="bag"></div>
     </div>
+    <div class="ctrl2 one"><button class="ibtn" id="brecall" title="Recall (R)"></button></div>
     <div class="ctrl2 low trio"><button class="ibtn" id="bmeter" data-tk="mini:"></button><button class="ibtn" id="bfull" title="Fullscreen"></button><button class="ibtn" id="blog" title="Halt (Esc)"></button></div>
     <span id="npv" class="hidden"></span>
   </aside>
@@ -3246,6 +3269,51 @@ window.addEventListener('error', function (e) {
       out.x = this.anchor.x + (s ? s.c + (u.def.wide ? 0.5 : 0) - (CFG.COLS - 1) / 2 : 0) * CFG.SLOT_X * this.spread;
       out.y = this.anchor.y + ((s ? s.r : CFG.ROW_MID) - CFG.ROW_MID) * sp;
       return out;
+    }
+    // Recall (the button under the backpack): every soldier on their feet is taken up and set down at their post at
+    // once. Where something stands on the post (a foe, a summons, a fallen comrade, a rock) the soldier comes down on
+    // the nearest free ground to it instead: behind first, then to either side, the road ahead last. Summons stay
+    // where they are, and the fallen where they fell. Returns how many soldiers were moved.
+    recall() {
+      const us = this.units, obs = this.obstacles, W = CFG.W, an = this.anchor, p = { x: 0, y: 0 };
+      const top = (this.fTop != null ? this.fTop : this.viewTop()) + 12, bot = an.y - CFG.ANCHOR_SY + CFG.H - 12;      // inside the field, as step() keeps soldiers
+      const go = [], stay = [], set = [];
+      for (const u of us) {
+        if (u.team === 0 && !u.summon && !u.called && !u.dead) go.push(u);
+        else if (!u.dead || u.down) stay.push(u);
+      }
+      if (!go.length) return 0;
+      const rk = function (u) { const s = u.slot; return s ? s.r * 16 + s.c : 999; };
+      go.sort(function (a, b) { return rk(a) - rk(b); });      // the front rank first
+      const clear = function (u, x, y, list, f) {
+        for (let k = 0; k < list.length; k++) { const o = list[k], dx = x - o.x, dy = y - o.y, rr = (u.r + o.r) * f; if (dx * dx + dy * dy < rr * rr) return false; }
+        return true;
+      };
+      const free = function (u, x, y) {
+        if (x < 14 || x > W - 14 || y < top || y > bot) return false;
+        return (u.flying || clear(u, x, y, obs, 1)) && clear(u, x, y, stay, 0.9) && clear(u, x, y, set, 0.9);
+      };
+      for (const u of go) {
+        this.slotPos(u, p);
+        let gx = Math.max(14, Math.min(W - 14, p.x)), gy = Math.max(top, Math.min(bot, p.y));
+        if (!free(u, gx, gy)) {
+          let found = false;
+          for (let d = 8; d <= 480 && !found; d += 8) {
+            const n = Math.max(8, 2 * Math.round(d / 12));
+            for (let i = 0; i < n && !found; i++) {
+              const k = (i + 1) >> 1, a = Math.PI / 2 + (i & 1 ? -k : k) * (2 * Math.PI / n);      // straight back first, then round both ways by turns
+              const x = gx + Math.cos(a) * d, y = gy + Math.sin(a) * d;
+              if (free(u, x, y)) { gx = x; gy = y; found = true; }
+            }
+          }
+        }
+        const dx = gx - u.x, dy = gy - u.y;
+        if (dx * dx + dy * dy > 36) this.emit({ t: 'tele', x: u.x, y: u.y, r: u.r });      // taken up (one already at its post only lights up)
+        u.x = gx; u.y = gy; u.h = 0; u.kx = 0; u.ky = 0; u.leap = null; u.charge = null; u.moving = false; u.idleT = 0; u.face = -Math.PI / 2;
+        set.push(u);
+        this.emit({ t: 'tele', x: gx, y: gy, r: u.r, land: 1 });      // and set down
+      }
+      return go.length;
     }
     // Top edge of the field, in field coordinates. Soldiers stay inside the field, and a foe counts as on it once
     // inside. It sits where the march keeps it; the view may show more of the land around it (see updateCam).
@@ -5654,6 +5722,7 @@ window.addEventListener('error', function (e) {
   // ---------------- balance knobs ----------------
   const BAL = G.BAL = {
     LEG_LEN: 1900, BOSS_LEG_LEN: 1650, LEGS_PER_BIOME: 5,
+    RECALL_CD: 30,          // Recall (the button under the backpack): seconds of the march before the squad can be called back to its posts again
     END_LEAD: 260,          // the last fight of a stage is sprung this far before its end
     GUARD_SHARE: 0.24,      // share of a stage's threat that waits at its end, led by a champion
     MIN_CALM: 5,          // after the field is cleared, nothing new is sprung for at least this long
@@ -5835,7 +5904,7 @@ window.addEventListener('error', function (e) {
         debts: [], debtN: 0, invests: [], investN: 0, calls: [], callPaid: [], mods: {}, bless: { dmg: 0, hp: 0, as: 0, acd: 0, crit: 0 }, blessN: 0, warband: wb.id, lastPoi: [], trail: [], usedEvents: [], phoenixUsed: false, champs: 0,
       };
       if (keep) Object.assign(this.run, keep);
-      this.ckpts = [{ land: 0, legs: 0, poi: null, start: { seed, wb: JSON.parse(JSON.stringify(wb)) } }]; this.fallAsk = false;      // the first land begins here, for a retry (poi.js retry)
+      this.ckpts = [{ land: 0, legs: 0, poi: null, start: { seed, wb: JSON.parse(JSON.stringify(wb)) } }]; this.fallAsk = false; this.recallT = 0;      // the first land begins here, for a retry (poi.js retry)
       this.sim = new G.Sim(this); this.leg = null; this.prevSite = null;
       this.panels = []; this.muster = null; this.roads = null; this.fight = null; this.waveId = 0; this.obsChunk = null;
       if (wb.relic) this.run.relics.push({ id: wb.relic, c: 0 });
@@ -6319,11 +6388,21 @@ window.addEventListener('error', function (e) {
     }
 
     // ---------------------------------------------------------------- frame update
+    // Recall: the squad back at its posts at once (Sim.recall). Only on the march, then BAL.RECALL_CD seconds of it
+    // before the next; every stop makes it ready again (poi.js arrive). Returns how many soldiers were moved.
+    canRecall() { return this.state === 'march' && !!this.sim && !(this.recallT > 0); }
+    recall() {
+      if (!this.canRecall()) return 0;
+      const n = this.sim.recall();
+      if (n) this.recallT = BAL.RECALL_CD;
+      return n;
+    }
     update(dt) {
       if (this.state !== 'march') return;
       const sim = this.sim, run = this.run, leg = this.leg;
       sim.step(dt);
       run.time += dt;
+      if (this.recallT > 0) this.recallT -= dt;      // Recall recharges with the march's own time: faster at 2x and 3x, not at all while paused
       if (leg.lootDue && !sim.combat && sim.enemyCount === 0) { const f = sim.lastFell; this.giveLoot(f ? { x: f.x, y: f.wy + sim.scroll, r: f.r } : { x: sim.anchor.x, y: sim.anchor.y - 90, r: 12 }); }
       if (this.introHold > 0) this.introHold -= dt;
       if (sim.moved > 0) { leg.dist += sim.moved; run.dist += sim.moved; }
@@ -7053,7 +7132,7 @@ window.addEventListener('error', function (e) {
   P.arrive = function () {
     const run = this.run, leg = this.leg, sim = this.sim, rng = run.rng;
     sim.marchOn = false; sim.zones.length = 0; sim.projs.length = 0; sim.beams.length = 0;
-    sim.clearBoons(); sim.combat = false; sim.reserves = false; sim.joined = false; sim.vel = 0;
+    sim.clearBoons(); sim.combat = false; sim.reserves = false; sim.joined = false; sim.vel = 0; this.recallT = 0;      // (Recall is ready again at every stop)
     sim.panWant = 0; sim.zoomWant = 1; sim.zoomBase = 1; sim.panHold = 0; sim.zoomHold = 0;      // the stop is framed close at once, wherever the last fight drew the view
     sim.reviveDowned();
     if (leg.loot) this.giveLoot({ x: sim.anchor.x, y: sim.anchor.y - 90, r: 12 });      // (whoever had it was never met: it is found all the same)
@@ -7238,7 +7317,7 @@ window.addEventListener('error', function (e) {
   P.restore = function (s) {
     const run = this.run = Object.assign({}, s.run);
     // where this land's retry may go back to (a save from before retries has none; one from before every stop kept one, the land's start alone)
-    this.ckpts = s.ckpts || (s.ckpt ? [s.ckpt] : []); this.fallAsk = false;
+    this.ckpts = s.ckpts || (s.ckpt ? [s.ckpt] : []); this.fallAsk = false; this.recallT = 0;
     for (const c of this.ckpts) if (c.legs == null) c.legs = c.start ? 0 : JSON.parse(c.save).run.legsDone || 0;
     if (run.blessN === undefined) run.blessN = G.blessCount(run.bless);
     // soldiers retired since the save was made, and who stands in their place (the Onager: user, 2026-12-21)
@@ -8452,6 +8531,11 @@ window.addEventListener('error', function (e) {
     death: { label: 'A foe dies', grp: 'Deaths', pv: 0.06, max: 4, fn: function (A) { A.noise(0.14, 0.22, 300, 'lowpass'); } },
     down: { label: 'A soldier goes down', grp: 'Soldiers', pv: 0.06, max: 2, fn: function (A) { A.tone(110, 0.18, 'sine', 0.3, 45); A.noise(0.14, 0.2, 400, 'lowpass'); A.tone(294, 0.5, 'triangle', 0.1, 147, 0.08); A.tone(220, 0.6, 'triangle', 0.07, 110, 0.14); } },
     lost: { label: 'A soldier is lost', grp: 'Soldiers', pv: 0, max: 2, flat: 1, fn: function (A) { A.tone(220, 0.7, 'triangle', 0.16, 70); A.tone(165, 0.9, 'sine', 0.12, 60, 0.1); } },
+    recall: { label: 'Recall: the squad at its posts', grp: 'Soldiers', pv: 0, max: 1, flat: 1, fn: function (A) {
+      A.sweep(0.34, 0.05, 700, 4200, 'bandpass', 0, 1.4);      // the air drawn up,
+      A.tone(523, 0.5, 'sine', 0.03, 1046);                   // a soft glide rising under it,
+      [1047, 1319, 1568, 2093].forEach(function (f, i) { A.tone(f, 0.5 - i * 0.05, 'sine', 0.03 - i * 0.004, 0, 0.16 + i * 0.055); });      // a rising chime,
+      A.sweep(0.42, 0.04, 5200, 1400, 'bandpass', 0.3, 1.8); } },      // and the squad set down again
     levelup: { label: 'Level up', grp: 'Soldiers', pv: 0, max: 2, flat: 1, fn: function (A) { [523, 659, 784, 1047].forEach((f, i) => A.tone(f, 0.14, 'triangle', 0.09, 0, i * 0.06)); } },
     // a summons called up: the rush of it coming, the weight of it landing, a bright chord as it takes shape
     call: { label: 'A summons called up', grp: 'Soldiers', pv: 0, max: 2, flat: 1, fn: function (A) { A.sweep(0.5, 0.06, 260, 4400, 'bandpass', 0, 2.5); A.tone(98, 0.55, 'sine', 0.13, 49, 0.24); A.noise(0.3, 0.05, 900, 'lowpass', 0.24); [523, 659, 784, 1047, 1319].forEach(function (f, i) { A.tone(f, 0.55, 'triangle', 0.045, 0, 0.22 + i * 0.04); }); A.metal(1047, 1.5, 0.05, 0.24, 1); } },
@@ -38397,6 +38481,13 @@ drum() { /* the drum is part of the music now */ },
           case 'beam': case 'bolt': case 'slash': P.push({ k: 'line', x: e.x, y: e.y, x2: e.x2, y2: e.y2, life: 0.22, max: 0.22, c: e.c || (e.t === 'bolt' ? '#bcd8ff' : '#ffffff'), w: e.t === 'bolt' ? 3 : 2, jag: e.t === 'bolt' }); break;
           case 'beamfire': P.push({ k: 'line', x: e.x, y: e.y, x2: e.x2, y2: e.y2, life: 0.35, max: 0.35, c: e.k === 'ice' ? '#bfeaff' : e.k === 'void' ? '#c080ff' : '#d8a0ff', w: e.w }); this.shake = Math.max(this.shake, 6); break;
           case 'eclipse': this.eclT = e.off ? Math.min(this.eclT || 0, 0.6) : e.dur; break;
+          case 'tele': {      // Recall: a column of pale blue light where a soldier is taken up, and where it is set down
+            const r = e.r || 14, L = e.land ? 0.6 : 0.45;
+            P.push({ k: 'tele', x: e.x, y: e.y, r: r, life: L, max: L, land: e.land ? 1 : 0 });
+            if (e.land) P.push({ k: 'ring', x: e.x, y: e.y, r0: r * 0.4, r1: r + 26, life: 0.5, max: 0.5, c: '#bfe4ff', w: 2.5 });
+            for (let j = 0; j < (e.land ? 6 : 9); j++) { const a = Math.random() * TAU, s = 8 + Math.random() * 26, l = 0.4 + Math.random() * 0.3; P.push({ k: 'dot', x: e.x + Math.cos(a) * r * 0.6, y: e.y + Math.sin(a) * r * 0.4, vx: Math.cos(a) * s, vy: -50 - Math.random() * 90, life: l, max: l, c: j & 1 ? '#eaf6ff' : '#8fc8ff', r: 1.6 + Math.random() * 1.4 }); }
+            break;
+          }
           case 'blink': P.push({ k: 'ring', x: e.x, y: e.y, r0: 16, r1: 2, life: 0.25, max: 0.25, c: '#b8a0ff', w: 2 }); break;
           case 'poof': for (let j = 0; j < 5; j++) { const a = Math.random() * TAU; P.push({ k: 'dot', x: e.x, y: e.y, vx: Math.cos(a) * 30, vy: Math.sin(a) * 30, life: 0.35, max: 0.35, c: e.c, r: 2.5 }); } break;
           case 'charge': P.push({ k: 'ring', x: e.x, y: e.y, r0: 6, r1: 24, life: 0.3, max: 0.3, c: '#e8d8b0', w: 2 }); break;
@@ -39070,6 +39161,18 @@ drum() { /* the drum is part of the music now */ },
             ctx.lineTo(p.x2, p.y2); ctx.stroke(); ctx.lineCap = 'butt'; ctx.globalAlpha = 1;
             break;
           case 'cone': ctx.fillStyle = '#ff8a30'; ctx.globalAlpha = 0.5 * f; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.arc(p.x, p.y, p.len * (0.5 + 0.5 * (1 - f)), p.ang - p.arc, p.ang + p.arc); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; break;
+          case 'tele': {      // Recall's column of light: it narrows and rises where a soldier is taken up, and fades round one set down
+            const g = 1 - f, w = p.r * (p.land ? 0.45 + 0.75 * f : 0.08 + 1.1 * f), H = p.r * (p.land ? 3.8 : 3.8 + 2.6 * g), cy = p.y + p.r * 0.3 - H / 2;
+            ctx.globalCompositeOperation = 'lighter';
+            const gr = ctx.createLinearGradient(0, cy - H / 2, 0, cy + H / 2);
+            gr.addColorStop(0, 'rgba(140,200,255,0)'); gr.addColorStop(0.5, 'rgba(160,212,255,' + (0.34 * f).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(225,243,255,' + (0.62 * f).toFixed(3) + ')');
+            ctx.fillStyle = gr;
+            ctx.beginPath(); ctx.ellipse(p.x, cy, w * 1.7, H / 2, 0, 0, TAU); ctx.globalAlpha = 0.45; ctx.fill();      // the glow round it
+            ctx.beginPath(); ctx.ellipse(p.x, cy, w * 0.75, H / 2, 0, 0, TAU); ctx.globalAlpha = 1; ctx.fill();          // and its bright core
+            ctx.globalAlpha = 0.45 * f; ctx.fillStyle = '#bfe4ff'; ctx.beginPath(); ctx.ellipse(p.x, p.y + p.r * 0.2, p.r * (1.1 + 0.35 * g), p.r * (0.42 + 0.14 * g), 0, 0, TAU); ctx.fill();      // a pool of light on the ground
+            ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+            break;
+          }
           default: if (p.sf) G.StopFx.part(ctx, p, f, dt); else G.Vfx.part(ctx, p, f, dt); break;
         }
       }
@@ -39550,7 +39653,9 @@ drum() { /* the drum is part of the music now */ },
     sp1: S('<path d="M9 5l7 7-7 7"/>', 3),
     sp2: S('<path d="M5.5 5l7 7-7 7M12.5 5l7 7-7 7"/>', 3),
     sp3: S('<path d="M2.5 5.5l6 6.5-6 6.5M9 5.5l6 6.5-6 6.5M15.5 5.5l6 6.5-6 6.5"/>', 2.8),
-    slow: S('<path d="M15 5l-7 7 7 7"/>', 3),      // the slower button: one chevron back
+    slow: S('<path d="M15 5l-7 7 7 7"/>', 3),
+    // Recall: a ring of runes round a four-pointed star
+    recall: S('<circle cx="12" cy="12" r="9" stroke-dasharray="3.4 2.2"/><path d="M12 6.3l1.6 4.1 4.1 1.6-4.1 1.6-1.6 4.1-1.6-4.1-4.1-1.6 4.1-1.6z" fill="currentColor" stroke-width="1.1"/>', 1.9),      // the slower button: one chevron back
     // a rolled letter: the menu, and the dispatches behind it
     scroll: '<path fill-rule="evenodd" d="M6.2 5.8h11.6v12.4H6.2zM8.7 8.9h6.6v1.5H8.7zm0 2.8h6.6v1.5H8.7zm0 2.8h4.2v1.5H8.7z"/><rect x="3.4" y="2.8" width="17.2" height="4.4" rx="2.2"/><rect x="3.4" y="16.8" width="17.2" height="4.4" rx="2.2"/>',
     meter: '<rect x="3.4" y="11.5" width="4.6" height="9.5" rx="1.1"/><rect x="9.7" y="3.5" width="4.6" height="17.5" rx="1.1"/><rect x="16" y="7.5" width="4.6" height="13.5" rx="1.1"/>',
@@ -40030,6 +40135,7 @@ drum() { /* the drum is part of the music now */ },
       $('blog').onclick = function () { self.openLog(); };
       $('bmeter').onclick = function () { self.openMeters(); };
       $('bfull').onclick = function () { self.fullscreen(); };
+      $('brecall').onclick = function () { self.doRecall(); };
       document.addEventListener('keydown', function (e) { A.init(); self.key(e); });
       // the wheel over the field turns the view out and in (not over the sidebars, or a panel with its own scrolling)
       st.addEventListener('wheel', function (e) {
@@ -40141,6 +40247,7 @@ drum() { /* the drum is part of the music now */ },
       if (k === 's') { this.cyclePace(-1); return; }
       if (g.state !== 'march') return;
       if (k === ' ' || k === 'p') { e.preventDefault(); this.togglePause(); }
+      else if (k === 'r') this.doRecall();
       else if (k === '-' || k === '_') this.viewZoom(-1);      // the view: out, and back in (never nearer than it stands)
       else if (k === '=' || k === '+') this.viewZoom(1);
     }
@@ -40548,6 +40655,7 @@ drum() { /* the drum is part of the music now */ },
       const dr = g.run.cycle > 0; if (this.dreadOn !== dr) { this.dreadOn = dr; document.body.classList.toggle('dread', dr); }      // the second cycle on: the league band burns red      // the league the column is marching through, from 1
       this.squadCount();
       this.paceIcon();
+      this.recallBtn();
       this.cls('pausev', 'hidden', !(this.paused && march && !this.modalOpen));
       if (leg) {
         const bu = leg.bossUnit && !leg.bossUnit.dead ? leg.bossUnit : leg.guardUnit && !leg.guardUnit.dead ? leg.guardUnit : null;
@@ -42051,6 +42159,23 @@ drum() { /* the drum is part of the music now */ },
     this.speed = dir < 0 ? (s > 1 ? s - 1 : s === 1 ? 0.5 : 1) : (s < 1 || s >= this.maxSpeed ? 1 : s + 1);
   };
   const PACE = ['sp1', 'sp2', 'sp3'];
+  // Recall (under the backpack): every soldier back to their post at once. On the march only, even paused; the bar
+  // along its foot refills over BAL.RECALL_CD seconds of the march, and it is full again at every stop.
+  P.recallBtn = function () {
+    const g = this.g, b = this.el.recall || (this.el.recall = $('brecall'));
+    if (!b) return;
+    if (!b.firstChild) b.innerHTML = ic('recall') + '<b class="rl">Recall</b><span class="rb"><i></i></span>';
+    const march = g.state === 'march', t = march && g.recallT > 0 ? g.recallT : 0;
+    const st = !march ? 'off' : t > 0 ? 'cool' : 'rdy', q = Math.round((1 - t / BAL.RECALL_CD) * 200) / 200;
+    if (st !== this.refSt) { this.refSt = st; b.classList.remove('off', 'cool', 'rdy'); b.classList.add(st); }
+    if (q !== this.refQ) { this.refQ = q; b.style.setProperty('--cd', q); }
+  };
+  P.doRecall = function () {
+    const g = this.g, b = $('brecall');
+    const n = g.run && g.recall ? g.recall() : 0;
+    if (b) { b.classList.remove('zap', 'no'); void b.offsetWidth; b.classList.add(n ? 'zap' : 'no'); }      // a flash when it works, a shake when it cannot
+    if (n) A.play('recall', 0);
+  };
   P.paceIcon = function () {
     const halt = (this.paused || this.halt) && this.g.state === 'march', s = this.speed, slow = s < 1, k = 'p' + s + (halt ? 'h' : '');
     if (k === this.paceKey) return;
@@ -42542,7 +42667,8 @@ drum() { /* the drum is part of the music now */ },
         ['The land', 'In battle most lands strike at your squad, never the foes. Flyers escape most of it.'],
         ['Ranks', 'Every 5 roads a soldier marches: a rank, a star and +1% max health. Legend at 25.'],
         ['After the seventh lord', 'The march goes on through darker lands, stronger every land.'],
-        ['Keys', 'Space: pause. S, F: slower, faster. Tab: Status. D: Metrics. M: sound. - +: zoom. Esc: Halt.'],
+        ['Recall', 'Every soldier back to their post at once. Ready again 30 s into the march, and at every stop.'],
+        ['Keys', 'Space: pause. S, F: slower, faster. R: recall. Tab: Status. D: Metrics. M: sound. - +: zoom. Esc: Halt.'],
       ]],
       ['Choosing a road', [
         ['Quiet Road', 'Weaker foes, less gold, no champion.'],

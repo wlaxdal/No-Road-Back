@@ -579,7 +579,7 @@
   P.arrive = function () {
     const run = this.run, leg = this.leg, sim = this.sim, rng = run.rng;
     sim.marchOn = false; sim.zones.length = 0; sim.projs.length = 0; sim.beams.length = 0;
-    sim.clearBoons(); sim.combat = false; sim.reserves = false; sim.joined = false; sim.vel = 0;
+    sim.clearBoons(); sim.combat = false; sim.reserves = false; sim.joined = false; sim.vel = 0; this.recallT = 0;      // (Recall is ready again at every stop)
     sim.panWant = 0; sim.zoomWant = 1; sim.zoomBase = 1; sim.panHold = 0; sim.zoomHold = 0;      // the stop is framed close at once, wherever the last fight drew the view
     sim.reviveDowned();
     if (leg.loot) this.giveLoot({ x: sim.anchor.x, y: sim.anchor.y - 90, r: 12 });      // (whoever had it was never met: it is found all the same)
@@ -764,7 +764,7 @@
   P.restore = function (s) {
     const run = this.run = Object.assign({}, s.run);
     // where this land's retry may go back to (a save from before retries has none; one from before every stop kept one, the land's start alone)
-    this.ckpts = s.ckpts || (s.ckpt ? [s.ckpt] : []); this.fallAsk = false;
+    this.ckpts = s.ckpts || (s.ckpt ? [s.ckpt] : []); this.fallAsk = false; this.recallT = 0;
     for (const c of this.ckpts) if (c.legs == null) c.legs = c.start ? 0 : JSON.parse(c.save).run.legsDone || 0;
     if (run.blessN === undefined) run.blessN = G.blessCount(run.bless);
     // soldiers retired since the save was made, and who stands in their place (the Onager: user, 2026-12-21)

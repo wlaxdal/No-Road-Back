@@ -28,7 +28,7 @@ then visit http://localhost:5173.
 - Boosts name what they raise: **attack damage** (attacks and weapon abilities), **spell power** (spells, most heals), plain **damage** (everything), **attack speed** and **ability cooldowns**. The Compendium (from the Halt menu) explains every rule, soldier, foe, relic and item.
 - **Status** (`Tab`) shows everything in effect; **Metrics** (`D`) the damage, healing and damage taken of every soldier, for this battle and the whole march.
 
-Controls: `Space` pause, `S` slower, `F` faster, `Tab` Status, `D` Metrics, `M` sound, `-` `+` zoom, `Esc` Halt. Everything can also be clicked or tapped.
+Controls: `Space` pause, `S` slower, `F` faster, `R` recall (every soldier back to their post; 30 s of the march to recharge, ready again at every stop), `Tab` Status, `D` Metrics, `M` sound, `-` `+` zoom, `Esc` Halt. Everything can also be clicked or tapped.
 
 The march is saved at every stop (browser local storage). Leaving it on the road ends it. A squad that falls may retry once in each land: from where the land began (the last lord's stop, its chest taken, or the start of the march) or any stop reached since, picked on the road rail beside the squad.
 

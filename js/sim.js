@@ -211,6 +211,51 @@
       out.y = this.anchor.y + ((s ? s.r : CFG.ROW_MID) - CFG.ROW_MID) * sp;
       return out;
     }
+    // Recall (the button under the backpack): every soldier on their feet is taken up and set down at their post at
+    // once. Where something stands on the post (a foe, a summons, a fallen comrade, a rock) the soldier comes down on
+    // the nearest free ground to it instead: behind first, then to either side, the road ahead last. Summons stay
+    // where they are, and the fallen where they fell. Returns how many soldiers were moved.
+    recall() {
+      const us = this.units, obs = this.obstacles, W = CFG.W, an = this.anchor, p = { x: 0, y: 0 };
+      const top = (this.fTop != null ? this.fTop : this.viewTop()) + 12, bot = an.y - CFG.ANCHOR_SY + CFG.H - 12;      // inside the field, as step() keeps soldiers
+      const go = [], stay = [], set = [];
+      for (const u of us) {
+        if (u.team === 0 && !u.summon && !u.called && !u.dead) go.push(u);
+        else if (!u.dead || u.down) stay.push(u);
+      }
+      if (!go.length) return 0;
+      const rk = function (u) { const s = u.slot; return s ? s.r * 16 + s.c : 999; };
+      go.sort(function (a, b) { return rk(a) - rk(b); });      // the front rank first
+      const clear = function (u, x, y, list, f) {
+        for (let k = 0; k < list.length; k++) { const o = list[k], dx = x - o.x, dy = y - o.y, rr = (u.r + o.r) * f; if (dx * dx + dy * dy < rr * rr) return false; }
+        return true;
+      };
+      const free = function (u, x, y) {
+        if (x < 14 || x > W - 14 || y < top || y > bot) return false;
+        return (u.flying || clear(u, x, y, obs, 1)) && clear(u, x, y, stay, 0.9) && clear(u, x, y, set, 0.9);
+      };
+      for (const u of go) {
+        this.slotPos(u, p);
+        let gx = Math.max(14, Math.min(W - 14, p.x)), gy = Math.max(top, Math.min(bot, p.y));
+        if (!free(u, gx, gy)) {
+          let found = false;
+          for (let d = 8; d <= 480 && !found; d += 8) {
+            const n = Math.max(8, 2 * Math.round(d / 12));
+            for (let i = 0; i < n && !found; i++) {
+              const k = (i + 1) >> 1, a = Math.PI / 2 + (i & 1 ? -k : k) * (2 * Math.PI / n);      // straight back first, then round both ways by turns
+              const x = gx + Math.cos(a) * d, y = gy + Math.sin(a) * d;
+              if (free(u, x, y)) { gx = x; gy = y; found = true; }
+            }
+          }
+        }
+        const dx = gx - u.x, dy = gy - u.y;
+        if (dx * dx + dy * dy > 36) this.emit({ t: 'tele', x: u.x, y: u.y, r: u.r });      // taken up (one already at its post only lights up)
+        u.x = gx; u.y = gy; u.h = 0; u.kx = 0; u.ky = 0; u.leap = null; u.charge = null; u.moving = false; u.idleT = 0; u.face = -Math.PI / 2;
+        set.push(u);
+        this.emit({ t: 'tele', x: gx, y: gy, r: u.r, land: 1 });      // and set down
+      }
+      return go.length;
+    }
     // Top edge of the field, in field coordinates. Soldiers stay inside the field, and a foe counts as on it once
     // inside. It sits where the march keeps it; the view may show more of the land around it (see updateCam).
     viewTop() { return this.anchor.y - CFG.ANCHOR_SY - this.cam; }

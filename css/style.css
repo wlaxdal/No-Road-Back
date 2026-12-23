@@ -271,6 +271,28 @@ b { font-weight: 700; }
 /* ---- the right board: speed, pause, the backpack, the menu and the meters */
 .ctrl2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: none; padding: 0 7px; }
 .ctrl2.low { margin-top: auto; }
+/* Recall, under the backpack: the squad called back to its posts at once. A rune of pale blue on iron, turning slowly
+   while it is ready; the bar along its foot refills as it recharges (ui_side.js recallBtn) */
+.ctrl2.one { grid-template-columns: 1fr; margin-top: auto; }
+.ctrl2.one + .ctrl2.low { margin-top: 0; }
+#brecall { height: 52px; gap: 10px; color: #c4e2ff; overflow: hidden; background: radial-gradient(ellipse at 50% 130%, rgba(110, 180, 255, .3), transparent 72%), var(--ironv); }
+#brecall svg { width: 27px; height: 27px; filter: drop-shadow(0 0 5px rgba(130, 195, 255, .55)) drop-shadow(0 2px 0 rgba(0, 0, 0, .55)); }
+#brecall .rl { font: 700 18px/1 var(--serif); letter-spacing: .16em; text-transform: uppercase; text-shadow: 0 2px 0 rgba(0, 0, 0, .6); pointer-events: none; }
+#brecall .rb { position: absolute; left: 7px; right: 7px; bottom: 5px; height: 4px; background: rgba(0, 0, 0, .6); box-shadow: 0 0 0 1px rgba(150, 200, 255, .16); pointer-events: none; }
+#brecall .rb i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--cd, 1) * 100%); background: linear-gradient(90deg, #4f93dc, #d4ecff); box-shadow: 0 0 6px rgba(150, 210, 255, .7); }
+#brecall.rdy { box-shadow: inset 0 1px 0 rgba(220, 240, 255, .2), inset 0 0 0 1px rgba(140, 200, 255, .38), inset 0 0 18px rgba(110, 180, 255, .22), 0 3px 5px rgba(0, 0, 0, .5); }
+#brecall.rdy svg { animation: rspin 10s linear infinite; }
+@keyframes rspin { to { transform: rotate(360deg); } }
+#brecall.cool, #brecall.off { color: #8495a8; cursor: default; }
+#brecall.cool svg, #brecall.off svg { filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .55)); }
+#brecall.cool:hover, #brecall.off:hover { filter: none; }
+#brecall.cool:active, #brecall.off:active { transform: none; }
+#brecall.off .rb { opacity: .4; }
+#brecall.zap { animation: rzap .5s ease-out; }
+@keyframes rzap { 0% { filter: brightness(2.4) saturate(1.4); } 100% { filter: none; } }
+#brecall.no { animation: rno .28s ease-in-out; }
+@keyframes rno { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) { #brecall.rdy svg, #brecall.no { animation: none; } }
 .ctrl2.trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }      /* slower, faster and pause: three alike */
 .ibtn { appearance: none; position: relative; height: 80px; border-radius: 0; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #e4cc98;
   background: radial-gradient(ellipse at 50% 0%, rgba(255, 220, 160, .12), transparent 70%), var(--ironv); border: 1px solid var(--edge);

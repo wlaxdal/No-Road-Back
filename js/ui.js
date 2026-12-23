@@ -414,6 +414,7 @@
       $('blog').onclick = function () { self.openLog(); };
       $('bmeter').onclick = function () { self.openMeters(); };
       $('bfull').onclick = function () { self.fullscreen(); };
+      $('brecall').onclick = function () { self.doRecall(); };
       document.addEventListener('keydown', function (e) { A.init(); self.key(e); });
       // the wheel over the field turns the view out and in (not over the sidebars, or a panel with its own scrolling)
       st.addEventListener('wheel', function (e) {
@@ -525,6 +526,7 @@
       if (k === 's') { this.cyclePace(-1); return; }
       if (g.state !== 'march') return;
       if (k === ' ' || k === 'p') { e.preventDefault(); this.togglePause(); }
+      else if (k === 'r') this.doRecall();
       else if (k === '-' || k === '_') this.viewZoom(-1);      // the view: out, and back in (never nearer than it stands)
       else if (k === '=' || k === '+') this.viewZoom(1);
     }
@@ -932,6 +934,7 @@
       const dr = g.run.cycle > 0; if (this.dreadOn !== dr) { this.dreadOn = dr; document.body.classList.toggle('dread', dr); }      // the second cycle on: the league band burns red      // the league the column is marching through, from 1
       this.squadCount();
       this.paceIcon();
+      this.recallBtn();
       this.cls('pausev', 'hidden', !(this.paused && march && !this.modalOpen));
       if (leg) {
         const bu = leg.bossUnit && !leg.bossUnit.dead ? leg.bossUnit : leg.guardUnit && !leg.guardUnit.dead ? leg.guardUnit : null;
