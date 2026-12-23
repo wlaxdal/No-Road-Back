@@ -378,6 +378,10 @@
     if (ln) h += '<div class="ta">' + ln + '</div>';
     // the kills, as a skull and a number (the card is for deciding: its flavour is left to the compendium)
     if (!foe && !u.summon) {
+      if (!u.temp) {      // its rank and the roads it has marched (sim.js G.RANKS; user, 2026-12-23)
+        const rk = G.rankOf(u.legs), n = u.legs || 0;
+        h += '<div class="ta rank"><span>' + (rk ? '<span class="rstars">' + G.icon('star', 'ii').repeat(rk) + '</span>' : '') + '<b>' + G.RANKS[rk] + '</b>' + (rk ? ' <span class="up">+' + Math.round(rk * G.RANK_HP * 100) + '% hp</span>' : '') + ' -</span> <span>' + n + (n === 1 ? ' road' : ' roads') + ' traveled</span></div>';      // (a narrow card breaks it between the two, never inside)
+      }
       h += '<div class="ta"><em>' + (u.forge ? 'Tempered ' + u.forge + 'x &middot; ' : '') + G.icon('skull', 'ii') + (u.kills || 0) + (u.temp ? ' &middot; leaves at the next stop' : '') + '</em></div>';
     }
     return h;

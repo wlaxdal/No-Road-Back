@@ -952,6 +952,9 @@ i.up, i.dn { font-style: inherit; color: #86e07c; } i.dn { color: #ff8f78; }
 .tipc .ta { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(201, 160, 88, .2); color: #d6caae; }
 .tipc .ta b { color: #ffe39a; }
 .tipc .ta em { font-style: normal; color: var(--dim); }
+.tipc .ta.rank { color: var(--dim); font-size: 12px; } .tipc .ta.rank > span { white-space: nowrap; } .tipc .ta.rank b { color: #e8d6a8; } .tipc .ta.rank .up { color: #82d68f; }
+.tipc .ta.rank + .ta { margin-top: 2px; padding-top: 0; border-top: 0; }      /* the kills right under the rank, one block under the line */
+.tipc .rstars { margin-right: 3px; color: var(--gold); } .tipc .rstars .ii { margin-right: 0; width: 10px; height: 10px; }
 .tipc .st { display: inline-block; margin: 3px 4px 0 0; padding: 0 7px; border-radius: 0; font-size: 11px; border: 1px solid var(--rule); background: rgba(0, 0, 0, .25); }
 .tipc .st.bad { border-color: #7a2e22; color: #ffb4a2; }
 .tipc .st.good { border-color: #36703f; color: #b4eaa0; }

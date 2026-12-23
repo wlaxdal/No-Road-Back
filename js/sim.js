@@ -4,6 +4,11 @@
   const G = root.G || (root.G = {});
   const U = G.util;
   const rand = function () { return G.rng.next(); };
+  // ranks by the roads a soldier has marched with the squad (u.legs; user, 2026-12-23): one every 5 roads, Veteran at 15, the last
+  // at 25; each rank is +1% max health and a star, and the count goes on past the last rank without more
+  G.RANKS = ['Recruit', 'Regular', 'Seasoned', 'Veteran', 'Elite', 'Legend'];
+  G.RANK_EVERY = 5; G.RANK_HP = 0.01;
+  G.rankOf = function (legs) { return Math.min(G.RANKS.length - 1, Math.floor((legs || 0) / G.RANK_EVERY)); };
 
   // The simulation lives in the frame of the marching column: the squad's anchor never moves, and the world
   // (ground, scenery, the next stop) scrolls past underneath it. sim.scroll is the distance marched so far.
@@ -447,6 +452,7 @@
           if (d.pack) { let c = 0; const ro = host.run.roster; for (let i = 0; i < ro.length; i++) if (ro[i] !== u && !ro[i].dead && !ro[i].temp) c++; m.dmg += Math.min(d.pack.max, d.pack.per * c); }
         }
         m.dmg += 0.1 * u.forge; m.hp += 0.1 * u.forge; m.armor += 6 * u.forge;
+        if (!u.summon) m.hp += G.RANK_HP * G.rankOf(u.legs);      // its rank
       } else {
         hpMul = u.hpMul; dmgMul = u.dmgMul;
         const af = u.champ;

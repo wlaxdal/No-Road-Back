@@ -85,6 +85,7 @@
         ['Battles', 'The column halts when foes come and marches on when the field is clear.'],
         ['Road\'s end', 'A champion and its warband wait at the end of most roads.'],
         ['The land', 'In battle most lands strike at your squad, never the foes. Flyers escape most of it.'],
+        ['Ranks', 'Every 5 roads a soldier marches: a rank, a star and +1% max health. Legend at 25.'],
         ['After the seventh lord', 'The march goes on through darker lands, stronger every land.'],
         ['Keys', 'Space: pause. S, F: slower, faster. Tab: Status. D: Metrics. M: sound. - +: zoom. Esc: Halt.'],
       ]],

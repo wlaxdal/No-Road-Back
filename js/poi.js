@@ -601,7 +601,10 @@
       this.toast(u.name + ' takes their pay and leaves', '');
     }
     sim.units = sim.units.filter(u => !u.dead);
-    for (const u of run.roster) if (!u.temp) u.legs = (u.legs || 0) + 1;        // another stage marched under the banner
+    for (const u of run.roster) if (!u.temp) {        // another road marched under the banner, and a rank every 5 (sim.js G.RANKS)
+      const r0 = G.rankOf(u.legs); u.legs = (u.legs || 0) + 1;
+      if (G.rankOf(u.legs) > r0) this.toast(u.name + ' is now ' + (/^[AEIOU]/.test(G.RANKS[G.rankOf(u.legs)]) ? 'an ' : 'a ') + G.RANKS[G.rankOf(u.legs)], 'gold');
+    }
     for (const r of run.relics) { r.c = (r.c || 0) + 1; const d = G.RELICS[r.id]; if (d.timer && r.c === d.timer) this.relicMatured(r); }
     for (const k in run.mods) if (run.mods[k] > 0) run.mods[k]--;
     if (run.mods.escortPay && !(run.mods.escort > 0)) { const got = this.addGold(run.mods.escortPay); this.toast('Escort paid: +' + got + ' gold', 'gold'); run.mods.escortPay = 0; }
