@@ -5,6 +5,15 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const read = function (f) { return fs.readFileSync(path.join(ROOT, f), 'utf8'); };
+// the version shown under the title (user, 2026-12-23): 1.<commits>, counted from git, the commit about to be made
+// counted in when there are changes not yet committed (a build is made just before each commit); 'dev' unbundled
+const VER = (function () {
+  try {
+    const sh = function (c) { return require('child_process').execSync(c, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); };
+    return '1.' + (+sh('git rev-list --count HEAD') + (sh('git status --porcelain --untracked-files=no') ? 1 : 0));
+  } catch (e) { return 'dev'; }
+})();
+const stamp = function (h) { return h.replace('<head>', '<head>\n<script>window.NRB_VER = \'' + VER + '\';</script>'); };
 let html = read('index.html');
 html = html.replace(/<link rel="stylesheet" href="([^"]+)">/, function (m, f) { return '<style>\n' + read(f) + '</style>'; });
 html = html.replace(/<script src="([^"]+)"><\/script>/g, function (m, f) { return '<script>\n' + read(f).replace(/<\/script/gi, '<\\/script') + '\n</script>'; });
@@ -18,8 +27,9 @@ const write = function (name, h) {
   fs.writeFileSync(out, h);
   console.log('Wrote ' + out + ' (' + Math.round(h.length / 1024) + ' KB)');
 };
-write('no-road-back.html', html);
 if (html.split('<head>').length !== 2) throw new Error('index.html should have one <head>');
+html = stamp(html);
+write('no-road-back.html', html);
 write('no-road-back-phone.html', html.replace('<head>', '<head>\n<script>window.NRB_PHONE = 1;</script>'));
 // The site on Cloudflare (cloud/wrangler.toml): a small page at / and /phone/, and the game's code in one file named by
 // its contents (game.<hash>.js) that browsers keep for a year, so a refresh fetches almost nothing and a new build is a new
@@ -27,7 +37,7 @@ write('no-road-back-phone.html', html.replace('<head>', '<head>\n<script>window.
 const pub = path.join(ROOT, 'cloud', 'public');
 fs.mkdirSync(path.join(pub, 'phone'), { recursive: true });
 for (const f of fs.readdirSync(pub)) if (/^game\.[0-9a-f]+\.js$/.test(f)) fs.unlinkSync(path.join(pub, f));
-let web = read('index.html');
+let web = stamp(read('index.html'));
 web = web.replace(/<link rel="stylesheet" href="([^"]+)">/, function (m, f) { return '<style>\n' + read(f) + '</style>'; });
 web = web.replace(/<link rel="manifest"[^>]*>\n?/, '').replace(/href="icon\.svg"/g, 'href="' + icon + '"');
 const srcs = [];
@@ -40,4 +50,5 @@ if (/<(?:script|link)\b[^>]*\b(?:src|href)="(?!data:|\/game\.)[^"]+"/.test(web))
 fs.writeFileSync(path.join(pub, 'index.html'), web);
 fs.writeFileSync(path.join(pub, 'phone', 'index.html'), web.replace('<head>', '<head>\n<script>window.NRB_PHONE = 1;</script>'));
 fs.writeFileSync(path.join(pub, '_headers'), '/game.*\n  Cache-Control: public, max-age=31536000, immutable\n');
+console.log('Version ' + VER);
 console.log('Wrote cloud/public: index.html ' + Math.round(web.length / 1024) + ' KB, game.' + hash + '.js ' + Math.round(code.length / 1024) + ' KB');

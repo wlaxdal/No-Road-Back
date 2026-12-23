@@ -59,7 +59,9 @@ async function postScore(req, env) {
     if (typeof b.daily !== 'string' || [t, dayShift(t, -1), dayShift(t, -2)].indexOf(b.daily) < 0) return json({ error: 'daily' }, 400);   // a march begun up to two days ago may still finish
     daily = b.daily;
   }
-  const fx = JSON.stringify(b.fx && typeof b.fx === 'object' ? b.fx : {});
+  const fo = b.fx && typeof b.fx === 'object' && !Array.isArray(b.fx) ? b.fx : {};
+  if (typeof b.gv === 'string' && /^\d{1,3}\.\d{1,6}$/.test(b.gv)) fo.gv = b.gv; else delete fo.gv;      // the game's version, kept with the march (shown in its recap)
+  const fx = JSON.stringify(fo);
   if (fx.length > 24000) return json({ error: 'too large' }, 413);
   const ipRaw = req.headers.get('CF-Connecting-IP') || '';
   const ip = await sha((env.SALT || 'nrb') + '|' + ipRaw), now = Date.now();

@@ -857,6 +857,7 @@ i.up, i.dn { font-style: inherit; color: #86e07c; } i.dn { color: #ff8f78; }
 .title .orn::after { background: linear-gradient(90deg, var(--brass3), transparent); }
 .title .orn:empty { gap: 0; }      /* no II under the name now (user, 2026-12-20): one rule, fading at both ends */
 .title .orn .ico { width: 20px; height: 20px; filter: drop-shadow(0 1px 0 #000); }
+.title p.ver { margin-top: 10px; font: 600 15px var(--sans, sans-serif); font-style: normal; letter-spacing: .12em; color: #b3a07a; }
 .title p { margin-top: 10px; font: italic 20px var(--serif); color: #c8b896; letter-spacing: .02em; text-shadow: 0 2px 4px #000; }
 /* the title's buttons: plain lines of lettering, every letter the same height (user, 2026-12-19) */
 /* the title's buttons: dark plates with a thin brass frame and a small diamond at each end - plainly buttons, still quiet

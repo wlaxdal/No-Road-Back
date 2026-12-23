@@ -214,7 +214,7 @@
     // the march (Continue / New march), the Daily Road, then the Leaderboard and the Compendium side by side (user, 2026-12-21)
     const today = G.dailyDate(), dl = G.dailyMine(), dDone = !!dl;
     this.daily = null;
-    let h = '<div class="title"><h1>NO ROAD BACK</h1><div class="orn"></div></div><div class="mbtns">';
+    let h = '<div class="title"><h1>NO ROAD BACK</h1><div class="orn"></div><p class="ver">v' + (root.NRB_VER || 'dev') + '</p></div><div class="mbtns">';      // the version (tools/bundle.js; user, 2026-12-23)
     if (save) h += '<button class="btn primary" data-a="cont">' + (save.run.daily ? 'Continue Daily' : 'Continue') + '<small>' + (save.onRoad != null ? 'Left on the road' : 'Road ' + (save.run.legsDone + 1) + ' &middot; ' + G.icon('person', 'ii') + save.roster.length) + '</small></button>';
     h += '<button class="btn' + (save ? '' : ' primary') + '" data-a="new">New march</button>';
     h += '<button class="btn" data-a="daily">Daily Road<small>' + (dDone ? (dl.leagues != null ? dl.leagues + ' leagues &middot; next in <span class="dleft">' + G.dailyLeft() + '</span>' : 'Under way') : 'One march for all &middot; <span class="dleft">' + G.dailyLeft() + '</span> left') + '</small></button>';

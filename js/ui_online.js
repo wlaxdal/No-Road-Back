@@ -76,7 +76,7 @@
     box.dataset.busy = '1'; btn.disabled = true; msg.textContent = 'Posting...'; setName(name);
     const self = this;
     turnstile(box.querySelector('.nts')).then(function (token) {
-      return call('score', { name: name, device: device(), leagues: sum.leagues, roads: sum.legs, lords: sum.bosses, secs: Math.round(sum.time), daily: sum.daily || null, seed: sum.seed, ver: sum.ver, fx: sum.fx, token: token });
+      return call('score', { name: name, device: device(), leagues: sum.leagues, roads: sum.legs, lords: sum.bosses, secs: Math.round(sum.time), daily: sum.daily || null, seed: sum.seed, ver: sum.ver, gv: root.NRB_VER || null, fx: sum.fx, token: token });      // gv: the game's version, as under the title (user, 2026-12-23)
     }).then(function (r) {
       A.play('ui_pick', 0);
       sum.posted = r.id;
@@ -189,7 +189,7 @@
     this.mhandlers = { back: function () { A.play('ui_pick', 0); if (fromTitle) self.closeModal(); else self.openBoards(); } };
     call('run/' + id).then(function (r) {
       const p = self.el.modal.querySelector('.boards'); if (!p) return;
-      p.querySelector('.phead').innerHTML = '<h2>' + esc(r.name) + '</h2><div class="sub">' + r.leagues + ' leagues &middot; ' + r.roads + (r.roads === 1 ? ' road' : ' roads') + ' &middot; ' + r.lords + (r.lords === 1 ? ' lord' : ' lords') + (r.daily ? ' &middot; Daily Road ' + esc(r.daily) : '') + '</div>';
+      p.querySelector('.phead').innerHTML = '<h2>' + esc(r.name) + '</h2><div class="sub">' + r.leagues + ' leagues &middot; ' + r.roads + (r.roads === 1 ? ' road' : ' roads') + ' &middot; ' + r.lords + (r.lords === 1 ? ' lord' : ' lords') + (r.daily ? ' &middot; Daily Road ' + esc(r.daily) : '') + (r.fx && r.fx.gv ? ' &middot; v' + esc(r.fx.gv) : '') + '</div>';      // (no version on marches posted before it was kept)
       p.querySelector('.pbody').innerHTML = fxView(r.fx || {});
     }, function () { const b = self.el.modal.querySelector('.boards .pbody'); if (b) b.innerHTML = '<p class="dim bsoon">' + WHY.offline + '</p>'; });
   };

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>window.NRB_VER = '1.135';</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -870,6 +871,7 @@ i.up, i.dn { font-style: inherit; color: #86e07c; } i.dn { color: #ff8f78; }
 .title .orn::after { background: linear-gradient(90deg, var(--brass3), transparent); }
 .title .orn:empty { gap: 0; }      /* no II under the name now (user, 2026-12-20): one rule, fading at both ends */
 .title .orn .ico { width: 20px; height: 20px; filter: drop-shadow(0 1px 0 #000); }
+.title p.ver { margin-top: 10px; font: 600 15px var(--sans, sans-serif); font-style: normal; letter-spacing: .12em; color: #b3a07a; }
 .title p { margin-top: 10px; font: italic 20px var(--serif); color: #c8b896; letter-spacing: .02em; text-shadow: 0 2px 4px #000; }
 /* the title's buttons: plain lines of lettering, every letter the same height (user, 2026-12-19) */
 /* the title's buttons: dark plates with a thin brass frame and a small diamond at each end - plainly buttons, still quiet
@@ -40798,7 +40800,7 @@ drum() { /* the drum is part of the music now */ },
     // the march (Continue / New march), the Daily Road, then the Leaderboard and the Compendium side by side (user, 2026-12-21)
     const today = G.dailyDate(), dl = G.dailyMine(), dDone = !!dl;
     this.daily = null;
-    let h = '<div class="title"><h1>NO ROAD BACK</h1><div class="orn"></div></div><div class="mbtns">';
+    let h = '<div class="title"><h1>NO ROAD BACK</h1><div class="orn"></div><p class="ver">v' + (root.NRB_VER || 'dev') + '</p></div><div class="mbtns">';      // the version (tools/bundle.js; user, 2026-12-23)
     if (save) h += '<button class="btn primary" data-a="cont">' + (save.run.daily ? 'Continue Daily' : 'Continue') + '<small>' + (save.onRoad != null ? 'Left on the road' : 'Road ' + (save.run.legsDone + 1) + ' &middot; ' + G.icon('person', 'ii') + save.roster.length) + '</small></button>';
     h += '<button class="btn' + (save ? '' : ' primary') + '" data-a="new">New march</button>';
     h += '<button class="btn" data-a="daily">Daily Road<small>' + (dDone ? (dl.leagues != null ? dl.leagues + ' leagues &middot; next in <span class="dleft">' + G.dailyLeft() + '</span>' : 'Under way') : 'One march for all &middot; <span class="dleft">' + G.dailyLeft() + '</span> left') + '</small></button>';
@@ -42776,7 +42778,7 @@ drum() { /* the drum is part of the music now */ },
     box.dataset.busy = '1'; btn.disabled = true; msg.textContent = 'Posting...'; setName(name);
     const self = this;
     turnstile(box.querySelector('.nts')).then(function (token) {
-      return call('score', { name: name, device: device(), leagues: sum.leagues, roads: sum.legs, lords: sum.bosses, secs: Math.round(sum.time), daily: sum.daily || null, seed: sum.seed, ver: sum.ver, fx: sum.fx, token: token });
+      return call('score', { name: name, device: device(), leagues: sum.leagues, roads: sum.legs, lords: sum.bosses, secs: Math.round(sum.time), daily: sum.daily || null, seed: sum.seed, ver: sum.ver, gv: root.NRB_VER || null, fx: sum.fx, token: token });      // gv: the game's version, as under the title (user, 2026-12-23)
     }).then(function (r) {
       A.play('ui_pick', 0);
       sum.posted = r.id;
@@ -42889,7 +42891,7 @@ drum() { /* the drum is part of the music now */ },
     this.mhandlers = { back: function () { A.play('ui_pick', 0); if (fromTitle) self.closeModal(); else self.openBoards(); } };
     call('run/' + id).then(function (r) {
       const p = self.el.modal.querySelector('.boards'); if (!p) return;
-      p.querySelector('.phead').innerHTML = '<h2>' + esc(r.name) + '</h2><div class="sub">' + r.leagues + ' leagues &middot; ' + r.roads + (r.roads === 1 ? ' road' : ' roads') + ' &middot; ' + r.lords + (r.lords === 1 ? ' lord' : ' lords') + (r.daily ? ' &middot; Daily Road ' + esc(r.daily) : '') + '</div>';
+      p.querySelector('.phead').innerHTML = '<h2>' + esc(r.name) + '</h2><div class="sub">' + r.leagues + ' leagues &middot; ' + r.roads + (r.roads === 1 ? ' road' : ' roads') + ' &middot; ' + r.lords + (r.lords === 1 ? ' lord' : ' lords') + (r.daily ? ' &middot; Daily Road ' + esc(r.daily) : '') + (r.fx && r.fx.gv ? ' &middot; v' + esc(r.fx.gv) : '') + '</div>';      // (no version on marches posted before it was kept)
       p.querySelector('.pbody').innerHTML = fxView(r.fx || {});
     }, function () { const b = self.el.modal.querySelector('.boards .pbody'); if (b) b.innerHTML = '<p class="dim bsoon">' + WHY.offline + '</p>'; });
   };
