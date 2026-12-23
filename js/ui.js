@@ -172,7 +172,7 @@
   function defStats(d, lvl) {
     const u = prospect(d, lvl), o = bare(u) || u, s = function (k, v) { return '<span class="ds">' + G.icon(k, 'ii') + v + '</span>'; };
     return s('heart', tint(Math.round(u.maxHp), Math.round(o.maxHp))) + s('swords', tint(adm(u.dmg), adm(o.dmg)) + (d.dtype === 'magic' ? '&nbsp;magic' : '')) + s('hourglass', tint((d.cd / u.asMul).toFixed(2), (d.cd / o.asMul).toFixed(2), true) + 's') + (Math.abs(u.ap - 1) > 0.004 && usesSpell(d) ? s('spark', tint(pct(u.ap), pct(o.ap))) : '') +
-      (u.armor ? s('shield', tint(Math.round(u.armor), Math.round(o.armor))) : '') + (u.range > 60 ? s('arrow', tint(Math.round(u.range), Math.round(o.range))) : s('dagger', 'melee'));
+      (u.armor ? s('shield', tint(Math.round(u.armor), Math.round(o.armor))) : '') + s('dagger', u.range > 60 ? 'ranged&nbsp;(' + tint(Math.round(u.range), Math.round(o.range)) + ')' : 'melee');      // ranged: the melee's picture, its range beside (user, 2026-12-23)
   }
 
   // ---- what a unit is and does, in words (shared by the hover tooltip and the squad screen)
@@ -317,7 +317,7 @@
     h += cell('swords', d.dmg > 0 ? TR(function (x, s) { return x.dmg * G.outMul(x, s); }, adm) + (d.dtype === 'magic' ? ' magic' : '') : '-');
     h += cell('hourglass', d.dmg > 0 ? T(function (x, s) { return (d.cd / Math.max(0.1, s.asEff(x))).toFixed(2); }, true) + 's' : '-');
     if (usesSpell(d)) h += cell('spark', T(function (x) { return pct(x.ap); }));
-    h += cell(u.range > 60 ? 'arrow' : 'dagger', u.range > 60 ? TR(function (x) { return x.range; }) : 'melee');
+    h += cell('dagger', u.range > 60 ? 'ranged (' + TR(function (x) { return x.range; }) + ')' : 'melee');
     h += cell('shield', TR(function (x) { return x.armor + (x.aArmor || 0); }) + red(u.armor + (u.aArmor || 0)));
     h += cell('boot', TR(function (x) { return x.speed; }));
     if (u.ward > 0) h += cell('Ward', T(function (x) { return Math.round(x.ward); }) + red(u.ward));

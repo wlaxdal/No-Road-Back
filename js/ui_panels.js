@@ -143,7 +143,7 @@
       '<button class="btn primary" data-a="close">Resume</button>' +
       '<div class="mrow"><button class="btn" data-a="sound">Sound: ' + (A.on ? 'on' : 'off') + ' (M)</button><button class="btn" data-a="defvol">Default volume</button></div>' +
       '<div class="vols">' + [['master', 'Volume'], ['sfx', 'Effects'], ['amb', 'Ambience'], ['music', 'Music']].map(function (v) { return '<label><span>' + v[1] + '</span><input type="range" min="0" max="100" step="1" data-vol="' + v[0] + '" value="' + Math.round(A.vols[v[0]] * 100) + '"><b>' + Math.round(A.vols[v[0]] * 100) + '</b></label>'; }).join('') + '</div>' +
-      '<button class="btn" data-a="codex">Compendium</button><button class="btn" data-a="full">Fullscreen</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '<button class="btn danger" data-a="quit">' + (this.quitArmed ? 'Confirm: abandon' : 'Abandon march') + '</button>' +
+      '<div class="mrow"><button class="btn" data-a="codex">Compendium</button><button class="btn q" data-a="help" title="How the game goes">?</button></div><button class="btn" data-a="full">Fullscreen</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '<button class="btn danger" data-a="quit">' + (this.quitArmed ? 'Confirm: abandon' : 'Abandon march') + '</button>' +
       (g.state === 'poi' ? '<p class="dim" style="font-size:12px;text-align:center;margin-top:2px">Saved at every stop.</p>' : '<p class="hwarn">Saved only at stops. Leaving the game on the road ends the march.</p>') + '</div></div></div>';
     const sl = this.el.modal.querySelectorAll('input[data-vol]');
     for (let i = 0; i < sl.length; i++) {
@@ -156,7 +156,8 @@
       // every slider back to where a new player finds it
       defvol: function () { A.init(); const D = A.DEFVOLS || { master: 0.5, sfx: 1, amb: 1, music: 1 }; for (const k in D) A.setVol(k, D[k]); self.cache = {}; self.openPause(); A.play('coin', 0); },
       full: function () { self.fullscreen(); },
-      codex: function () { self.quitArmed = false; A.play('ui_open', 0); self.openCodex(null, 'halt'); },
+      codex: function () { self.quitArmed = false; A.play('ui_open', 0); self.openCodex(null, 'halt', 'cx'); },
+      help: function () { self.quitArmed = false; A.play('ui_open', 0); self.openCodex(null, 'halt', 'help'); },
       dev: function () { self.quitArmed = false; self.openDev(); },
       quit: function () {
         if (!self.quitArmed) { self.quitArmed = true; self.openPause(); return; }
@@ -218,7 +219,7 @@
     if (save) h += '<button class="btn primary" data-a="cont">' + (save.run.daily ? 'Continue Daily' : 'Continue') + '<small>' + (save.onRoad != null ? 'Left on the road' : 'Road ' + (save.run.legsDone + 1) + ' &middot; ' + G.icon('person', 'ii') + save.roster.length) + '</small></button>';
     h += '<button class="btn' + (save ? '' : ' primary') + '" data-a="new">New march</button>';
     h += '<button class="btn" data-a="daily">Daily Road<small>' + (dDone ? (dl.leagues != null ? dl.leagues + ' leagues &middot; next in <span class="dleft">' + G.dailyLeft() + '</span>' : 'Under way') : 'One march for all &middot; <span class="dleft">' + G.dailyLeft() + '</span> left') + '</small></button>';
-    h += '<div class="mrow"><button class="btn" data-a="boards">Leaderboard</button><button class="btn" data-a="codex">Compendium</button></div>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '</div>';
+    h += '<div class="mrow"><button class="btn" data-a="boards">Leaderboard</button><button class="btn" data-a="codex">Compendium</button><button class="btn q" data-a="help" title="How the game goes">?</button></div>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '</div>';
     // full screen: a small button in the corner; the best march: a crown and how far it went
     h += '<button class="btn fsb" data-a="full" title="Fullscreen">' + I('full') + '</button>';
     // the two boards, either side of the buttons: all time on the left, today's Daily Road on the right (user, 2026-12-22)
@@ -246,7 +247,8 @@
       boards: function () { A.play('ui_open', 0); self.openBoards('all'); },
       dboard: function () { A.play('ui_open', 0); self.openBoards('daily'); },
       trun: function (i, b) { A.play('ui_open', 0); self.openBoards(b.dataset.t, true); self.openRun(+b.dataset.id, true); },
-      codex: function () { A.play('ui_open', 0); self.openCodex(null, 'menu'); },
+      codex: function () { A.play('ui_open', 0); self.openCodex(null, 'menu', 'cx'); },
+      help: function () { A.play('ui_open', 0); self.openCodex(null, 'menu', 'help'); },
       full: function () { self.fullscreen(); },
       dev: function () { self.openDev(); },
     };

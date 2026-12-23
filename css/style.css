@@ -212,6 +212,7 @@ b { font-weight: 700; }
 .panel.ask .rfrom .rpic { flex: none; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #3a2e22, #14100b 75%); border: 1.5px solid #f4e2a8; box-shadow: 0 0 8px rgba(255, 226, 150, .5); }
 .panel.ask .rfrom .rpic img { width: 18px; height: 18px; }
 .panel.ask .rfrom .rpic .ico { width: 14px; height: 14px; color: #ffe9a8; }
+.rlaway { margin-top: 6px; font-weight: 700; color: #ef8a74; }      /* under a lord's card on the rail: how far off it is */
 #rail .rlord { width: 25px; height: 25px; color: var(--gold); background: radial-gradient(circle at 50% 35%, #6e2a1c, #2a0a06 75%); border: 1.5px solid #ef6a4e;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, .65), 0 2px 4px rgba(0, 0, 0, .7); }
 #rail .rlord .ico { width: 15px; height: 15px; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .7)); }
@@ -878,6 +879,9 @@ i.up, i.dn { font-style: inherit; color: #86e07c; } i.dn { color: #ff8f78; }
 .mbtns .mrow { display: flex; gap: 12px; }
 .mbtns .mrow .btn:first-child::after, .mbtns .mrow .btn:last-child::before { display: none; }
 .mbtns .mrow .btn { flex: 1; padding: 11px 0; font-size: 17px; letter-spacing: .12em; }
+.mbtns .mrow .btn.q, .panel.halt .mrow .btn.q { flex: 0 0 46px; letter-spacing: 0; font-weight: 700; }      /* the "?" pages beside the Compendium */
+.mbtns .mrow:has(.q) .btn:not(.q) { letter-spacing: .04em; font-size: 15px; }
+.mbtns .mrow .btn.q::before, .mbtns .mrow .btn:nth-child(2):not(:last-child)::after { display: none; }
 .mbtns .btn small { font-size: 15px; letter-spacing: .02em; margin-top: 4px; text-transform: none; color: var(--dim); opacity: 1; }
 .mbtns .btn[data-a=dev] { padding: 4px 0; font-size: 13px; color: var(--dim); border: 0; background: none; box-shadow: none; }
 .mbtns .btn[data-a=dev]::before, .mbtns .btn[data-a=dev]::after { display: none; }

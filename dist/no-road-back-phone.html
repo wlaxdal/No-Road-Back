@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <script>window.NRB_PHONE = 1;</script>
-<script>window.NRB_VER = '1.135';</script>
+<script>window.NRB_VER = '1.136';</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -227,6 +227,7 @@ b { font-weight: 700; }
 .panel.ask .rfrom .rpic { flex: none; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #3a2e22, #14100b 75%); border: 1.5px solid #f4e2a8; box-shadow: 0 0 8px rgba(255, 226, 150, .5); }
 .panel.ask .rfrom .rpic img { width: 18px; height: 18px; }
 .panel.ask .rfrom .rpic .ico { width: 14px; height: 14px; color: #ffe9a8; }
+.rlaway { margin-top: 6px; font-weight: 700; color: #ef8a74; }      /* under a lord's card on the rail: how far off it is */
 #rail .rlord { width: 25px; height: 25px; color: var(--gold); background: radial-gradient(circle at 50% 35%, #6e2a1c, #2a0a06 75%); border: 1.5px solid #ef6a4e;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, .65), 0 2px 4px rgba(0, 0, 0, .7); }
 #rail .rlord .ico { width: 15px; height: 15px; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .7)); }
@@ -893,6 +894,9 @@ i.up, i.dn { font-style: inherit; color: #86e07c; } i.dn { color: #ff8f78; }
 .mbtns .mrow { display: flex; gap: 12px; }
 .mbtns .mrow .btn:first-child::after, .mbtns .mrow .btn:last-child::before { display: none; }
 .mbtns .mrow .btn { flex: 1; padding: 11px 0; font-size: 17px; letter-spacing: .12em; }
+.mbtns .mrow .btn.q, .panel.halt .mrow .btn.q { flex: 0 0 46px; letter-spacing: 0; font-weight: 700; }      /* the "?" pages beside the Compendium */
+.mbtns .mrow:has(.q) .btn:not(.q) { letter-spacing: .04em; font-size: 15px; }
+.mbtns .mrow .btn.q::before, .mbtns .mrow .btn:nth-child(2):not(:last-child)::after { display: none; }
 .mbtns .btn small { font-size: 15px; letter-spacing: .02em; margin-top: 4px; text-transform: none; color: var(--dim); opacity: 1; }
 .mbtns .btn[data-a=dev] { padding: 4px 0; font-size: 13px; color: var(--dim); border: 0; background: none; box-shadow: none; }
 .mbtns .btn[data-a=dev]::before, .mbtns .btn[data-a=dev]::after { display: none; }
@@ -39763,7 +39767,7 @@ drum() { /* the drum is part of the music now */ },
   function defStats(d, lvl) {
     const u = prospect(d, lvl), o = bare(u) || u, s = function (k, v) { return '<span class="ds">' + G.icon(k, 'ii') + v + '</span>'; };
     return s('heart', tint(Math.round(u.maxHp), Math.round(o.maxHp))) + s('swords', tint(adm(u.dmg), adm(o.dmg)) + (d.dtype === 'magic' ? '&nbsp;magic' : '')) + s('hourglass', tint((d.cd / u.asMul).toFixed(2), (d.cd / o.asMul).toFixed(2), true) + 's') + (Math.abs(u.ap - 1) > 0.004 && usesSpell(d) ? s('spark', tint(pct(u.ap), pct(o.ap))) : '') +
-      (u.armor ? s('shield', tint(Math.round(u.armor), Math.round(o.armor))) : '') + (u.range > 60 ? s('arrow', tint(Math.round(u.range), Math.round(o.range))) : s('dagger', 'melee'));
+      (u.armor ? s('shield', tint(Math.round(u.armor), Math.round(o.armor))) : '') + s('dagger', u.range > 60 ? 'ranged&nbsp;(' + tint(Math.round(u.range), Math.round(o.range)) + ')' : 'melee');      // ranged: the melee's picture, its range beside (user, 2026-12-23)
   }
 
   // ---- what a unit is and does, in words (shared by the hover tooltip and the squad screen)
@@ -39908,7 +39912,7 @@ drum() { /* the drum is part of the music now */ },
     h += cell('swords', d.dmg > 0 ? TR(function (x, s) { return x.dmg * G.outMul(x, s); }, adm) + (d.dtype === 'magic' ? ' magic' : '') : '-');
     h += cell('hourglass', d.dmg > 0 ? T(function (x, s) { return (d.cd / Math.max(0.1, s.asEff(x))).toFixed(2); }, true) + 's' : '-');
     if (usesSpell(d)) h += cell('spark', T(function (x) { return pct(x.ap); }));
-    h += cell(u.range > 60 ? 'arrow' : 'dagger', u.range > 60 ? TR(function (x) { return x.range; }) : 'melee');
+    h += cell('dagger', u.range > 60 ? 'ranged (' + TR(function (x) { return x.range; }) + ')' : 'melee');
     h += cell('shield', TR(function (x) { return x.armor + (x.aArmor || 0); }) + red(u.armor + (u.aArmor || 0)));
     h += cell('boot', TR(function (x) { return x.speed; }));
     if (u.ward > 0) h += cell('Ward', T(function (x) { return Math.round(x.ward); }) + red(u.ward));
@@ -40730,7 +40734,7 @@ drum() { /* the drum is part of the music now */ },
       '<button class="btn primary" data-a="close">Resume</button>' +
       '<div class="mrow"><button class="btn" data-a="sound">Sound: ' + (A.on ? 'on' : 'off') + ' (M)</button><button class="btn" data-a="defvol">Default volume</button></div>' +
       '<div class="vols">' + [['master', 'Volume'], ['sfx', 'Effects'], ['amb', 'Ambience'], ['music', 'Music']].map(function (v) { return '<label><span>' + v[1] + '</span><input type="range" min="0" max="100" step="1" data-vol="' + v[0] + '" value="' + Math.round(A.vols[v[0]] * 100) + '"><b>' + Math.round(A.vols[v[0]] * 100) + '</b></label>'; }).join('') + '</div>' +
-      '<button class="btn" data-a="codex">Compendium</button><button class="btn" data-a="full">Fullscreen</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '<button class="btn danger" data-a="quit">' + (this.quitArmed ? 'Confirm: abandon' : 'Abandon march') + '</button>' +
+      '<div class="mrow"><button class="btn" data-a="codex">Compendium</button><button class="btn q" data-a="help" title="How the game goes">?</button></div><button class="btn" data-a="full">Fullscreen</button>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '<button class="btn danger" data-a="quit">' + (this.quitArmed ? 'Confirm: abandon' : 'Abandon march') + '</button>' +
       (g.state === 'poi' ? '<p class="dim" style="font-size:12px;text-align:center;margin-top:2px">Saved at every stop.</p>' : '<p class="hwarn">Saved only at stops. Leaving the game on the road ends the march.</p>') + '</div></div></div>';
     const sl = this.el.modal.querySelectorAll('input[data-vol]');
     for (let i = 0; i < sl.length; i++) {
@@ -40743,7 +40747,8 @@ drum() { /* the drum is part of the music now */ },
       // every slider back to where a new player finds it
       defvol: function () { A.init(); const D = A.DEFVOLS || { master: 0.5, sfx: 1, amb: 1, music: 1 }; for (const k in D) A.setVol(k, D[k]); self.cache = {}; self.openPause(); A.play('coin', 0); },
       full: function () { self.fullscreen(); },
-      codex: function () { self.quitArmed = false; A.play('ui_open', 0); self.openCodex(null, 'halt'); },
+      codex: function () { self.quitArmed = false; A.play('ui_open', 0); self.openCodex(null, 'halt', 'cx'); },
+      help: function () { self.quitArmed = false; A.play('ui_open', 0); self.openCodex(null, 'halt', 'help'); },
       dev: function () { self.quitArmed = false; self.openDev(); },
       quit: function () {
         if (!self.quitArmed) { self.quitArmed = true; self.openPause(); return; }
@@ -40805,7 +40810,7 @@ drum() { /* the drum is part of the music now */ },
     if (save) h += '<button class="btn primary" data-a="cont">' + (save.run.daily ? 'Continue Daily' : 'Continue') + '<small>' + (save.onRoad != null ? 'Left on the road' : 'Road ' + (save.run.legsDone + 1) + ' &middot; ' + G.icon('person', 'ii') + save.roster.length) + '</small></button>';
     h += '<button class="btn' + (save ? '' : ' primary') + '" data-a="new">New march</button>';
     h += '<button class="btn" data-a="daily">Daily Road<small>' + (dDone ? (dl.leagues != null ? dl.leagues + ' leagues &middot; next in <span class="dleft">' + G.dailyLeft() + '</span>' : 'Under way') : 'One march for all &middot; <span class="dleft">' + G.dailyLeft() + '</span> left') + '</small></button>';
-    h += '<div class="mrow"><button class="btn" data-a="boards">Leaderboard</button><button class="btn" data-a="codex">Compendium</button></div>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '</div>';
+    h += '<div class="mrow"><button class="btn" data-a="boards">Leaderboard</button><button class="btn" data-a="codex">Compendium</button><button class="btn q" data-a="help" title="How the game goes">?</button></div>' + (DEV ? '<button class="btn" data-a="dev">Dev menu</button>' : '') + '</div>';
     // full screen: a small button in the corner; the best march: a crown and how far it went
     h += '<button class="btn fsb" data-a="full" title="Fullscreen">' + I('full') + '</button>';
     // the two boards, either side of the buttons: all time on the left, today's Daily Road on the right (user, 2026-12-22)
@@ -40833,7 +40838,8 @@ drum() { /* the drum is part of the music now */ },
       boards: function () { A.play('ui_open', 0); self.openBoards('all'); },
       dboard: function () { A.play('ui_open', 0); self.openBoards('daily'); },
       trun: function (i, b) { A.play('ui_open', 0); self.openBoards(b.dataset.t, true); self.openRun(+b.dataset.id, true); },
-      codex: function () { A.play('ui_open', 0); self.openCodex(null, 'menu'); },
+      codex: function () { A.play('ui_open', 0); self.openCodex(null, 'menu', 'cx'); },
+      help: function () { A.play('ui_open', 0); self.openCodex(null, 'menu', 'help'); },
       full: function () { self.fullscreen(); },
       dev: function () { self.openDev(); },
     };
@@ -42081,7 +42087,8 @@ drum() { /* the drum is part of the music now */ },
     if (kind === 'retry') { const c = (this.g.ckpts || [])[+id]; return c ? '<h4>' + this.retryName(c) + '</h4><div>' + (+id === this.retryPick ? 'Picked to retry from' : 'Pick to retry from here') + '</div>' : ''; }
     const s = this.railState(), boss = G.ENEMIES[s.land.boss];
     const away = s.lord === 'beaten' ? 'beaten' : s.lord === 'now' ? 'this road' : s.left ? s.left + (s.left === 1 ? ' stop away' : ' stops away') : 'next road';
-    if (kind === 'lord') return '<h4>' + (boss ? boss.name : 'The lord') + '</h4><div>' + away.charAt(0).toUpperCase() + away.slice(1) + '</div>';
+    // the lord's own card, as the Compendium shows it, with how far off it is (user, 2026-12-23)
+    if (kind === 'lord') return boss && G.uih.foeTip ? G.uih.plainly(function () { return G.uih.foeTip(boss); }) + '<div class="rlaway">' + away.charAt(0).toUpperCase() + away.slice(1) + '</div>' : '<h4>' + (boss ? boss.name : 'The lord') + '</h4><div>' + away.charAt(0).toUpperCase() + away.slice(1) + '</div>';
     if (kind === 'stop') {
       const d = id.indexOf('.'), D = G.POI[id.slice(d + 1)];
       return '<h4>' + (D ? D.name : 'Unknown stop') + '</h4><div>' + ({ past: 'Passed', here: 'You are here', next: 'Next stop' }[id.slice(0, d)] || '') + '</div>';
@@ -42449,7 +42456,8 @@ drum() { /* the drum is part of the music now */ },
     ],
     effects: [
       ['On the field', [
-        ['Burn, Poison', 'Magic damage over time, never cut by armor. One of each, replaced only by one with more damage.'],
+        ['Burn, Poison', 'Magic damage over time, never cut by armor.'],
+        ['No stacking', 'One burn and one poison at most: more of the same never adds up. A stronger one replaces it.'],
         ['Slow', 'Slower movement. Lords feel half of it.'],
         ['Stun', 'Does nothing.'],
         ['Root', 'Cannot move. Flyers are never rooted.'],
@@ -42596,8 +42604,11 @@ drum() { /* the drum is part of the music now */ },
   };
 
   // ------------------------------------------------------------------ the pages
-  const TABS = [['stats', 'Stats'], ['effects', 'Effects'], ['march', 'The March'], ['stops', 'Stops'],
-    ['soldiers', 'Soldiers'], ['summons', 'Summons'], ['foes', 'Foes'], ['relics', 'Relics'], ['items', 'Items']];
+  // two books (user, 2026-12-23): the Compendium of what there is (units, relics, items), and "?" of how the game goes
+  const BOOKS = {
+    cx: { title: 'Compendium', tabs: [['soldiers', 'Soldiers'], ['summons', 'Summons'], ['foes', 'Foes'], ['relics', 'Relics'], ['items', 'Items']] },
+    help: { title: '?', tabs: [['stats', 'Stats'], ['effects', 'Effects'], ['march', 'The March'], ['stops', 'Stops']] },
+  };
   // the written pages: [section, [[term, what it means], ...]] (filled from G.CODEX_TEXT, js/codex_text.js)
   const TEXT = function () { return G.CODEX_TEXT || {}; };
 
@@ -42679,19 +42690,22 @@ drum() { /* the drum is part of the music now */ },
 
   // ------------------------------------------------------------------ the panel
   // from: 'menu' (the title screen) or 'halt' (the Halt menu): where Back goes
-  P.openCodex = function (tab, from) {
+  P.openCodex = function (tab, from, book) {      // book: 'cx' the Compendium, 'help' the "?" pages
     const self = this;
-    tab = tab || this.codexTab || 'stats'; this.codexTab = tab;
+    book = book || this.codexBook || 'cx'; this.codexBook = book;
+    const B = BOOKS[book], TABS = B.tabs, last = this.codexTabs || (this.codexTabs = {});
+    if (!tab || !TABS.some(function (t) { return t[0] === tab; })) tab = last[book] || TABS[0][0];
+    last[book] = tab; this.codexTab = tab;
     if (from) this.codexFrom = from;
     this.openModal(); this.showTip(null);
     const body = PAGES[tab] ? PAGES[tab]() : textPage(tab);
-    this.el.modal.innerHTML = '<div class="panel wide codex"><div class="phead"><h2>Compendium</h2></div>' +
+    this.el.modal.innerHTML = '<div class="panel wide codex"><div class="phead"><h2>' + B.title + '</h2></div>' +
       '<div class="cxtabs">' + TABS.map(function (t) { return '<button class="btn small' + (t[0] === tab ? ' on' : '') + '" data-a="tab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
       '<div class="pbody cxb">' + (body || '<p class="dim">Nothing here yet.</p>') + '</div>' +
       '<div class="pfoot"><button class="btn" data-a="back">Back</button></div></div>';
     const pb = this.el.modal.querySelector('.cxb'); if (pb && this.codexScroll && this.codexScroll[tab]) pb.scrollTop = this.codexScroll[tab];
     this.mhandlers = {
-      tab: function (i, b) { self.keepCodexScroll(); A.play('ui_pick', 0); self.openCodex(b.dataset.t); },
+      tab: function (i, b) { self.keepCodexScroll(); A.play('ui_pick', 0); self.openCodex(b.dataset.t, null, book); },
       back: function () { self.keepCodexScroll(); A.play('ui_pick', 0); if (self.codexFrom === 'halt') self.openPause(); else self.closeModal(); },
     };
   };

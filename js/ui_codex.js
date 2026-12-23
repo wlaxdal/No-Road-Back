@@ -39,8 +39,11 @@
   };
 
   // ------------------------------------------------------------------ the pages
-  const TABS = [['stats', 'Stats'], ['effects', 'Effects'], ['march', 'The March'], ['stops', 'Stops'],
-    ['soldiers', 'Soldiers'], ['summons', 'Summons'], ['foes', 'Foes'], ['relics', 'Relics'], ['items', 'Items']];
+  // two books (user, 2026-12-23): the Compendium of what there is (units, relics, items), and "?" of how the game goes
+  const BOOKS = {
+    cx: { title: 'Compendium', tabs: [['soldiers', 'Soldiers'], ['summons', 'Summons'], ['foes', 'Foes'], ['relics', 'Relics'], ['items', 'Items']] },
+    help: { title: '?', tabs: [['stats', 'Stats'], ['effects', 'Effects'], ['march', 'The March'], ['stops', 'Stops']] },
+  };
   // the written pages: [section, [[term, what it means], ...]] (filled from G.CODEX_TEXT, js/codex_text.js)
   const TEXT = function () { return G.CODEX_TEXT || {}; };
 
@@ -122,19 +125,22 @@
 
   // ------------------------------------------------------------------ the panel
   // from: 'menu' (the title screen) or 'halt' (the Halt menu): where Back goes
-  P.openCodex = function (tab, from) {
+  P.openCodex = function (tab, from, book) {      // book: 'cx' the Compendium, 'help' the "?" pages
     const self = this;
-    tab = tab || this.codexTab || 'stats'; this.codexTab = tab;
+    book = book || this.codexBook || 'cx'; this.codexBook = book;
+    const B = BOOKS[book], TABS = B.tabs, last = this.codexTabs || (this.codexTabs = {});
+    if (!tab || !TABS.some(function (t) { return t[0] === tab; })) tab = last[book] || TABS[0][0];
+    last[book] = tab; this.codexTab = tab;
     if (from) this.codexFrom = from;
     this.openModal(); this.showTip(null);
     const body = PAGES[tab] ? PAGES[tab]() : textPage(tab);
-    this.el.modal.innerHTML = '<div class="panel wide codex"><div class="phead"><h2>Compendium</h2></div>' +
+    this.el.modal.innerHTML = '<div class="panel wide codex"><div class="phead"><h2>' + B.title + '</h2></div>' +
       '<div class="cxtabs">' + TABS.map(function (t) { return '<button class="btn small' + (t[0] === tab ? ' on' : '') + '" data-a="tab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
       '<div class="pbody cxb">' + (body || '<p class="dim">Nothing here yet.</p>') + '</div>' +
       '<div class="pfoot"><button class="btn" data-a="back">Back</button></div></div>';
     const pb = this.el.modal.querySelector('.cxb'); if (pb && this.codexScroll && this.codexScroll[tab]) pb.scrollTop = this.codexScroll[tab];
     this.mhandlers = {
-      tab: function (i, b) { self.keepCodexScroll(); A.play('ui_pick', 0); self.openCodex(b.dataset.t); },
+      tab: function (i, b) { self.keepCodexScroll(); A.play('ui_pick', 0); self.openCodex(b.dataset.t, null, book); },
       back: function () { self.keepCodexScroll(); A.play('ui_pick', 0); if (self.codexFrom === 'halt') self.openPause(); else self.closeModal(); },
     };
   };

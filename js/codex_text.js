@@ -34,7 +34,8 @@
     ],
     effects: [
       ['On the field', [
-        ['Burn, Poison', 'Magic damage over time, never cut by armor. One of each, replaced only by one with more damage.'],
+        ['Burn, Poison', 'Magic damage over time, never cut by armor.'],
+        ['No stacking', 'One burn and one poison at most: more of the same never adds up. A stronger one replaces it.'],
         ['Slow', 'Slower movement. Lords feel half of it.'],
         ['Stun', 'Does nothing.'],
         ['Root', 'Cannot move. Flyers are never rooted.'],

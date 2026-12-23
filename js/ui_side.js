@@ -104,7 +104,8 @@
     if (kind === 'retry') { const c = (this.g.ckpts || [])[+id]; return c ? '<h4>' + this.retryName(c) + '</h4><div>' + (+id === this.retryPick ? 'Picked to retry from' : 'Pick to retry from here') + '</div>' : ''; }
     const s = this.railState(), boss = G.ENEMIES[s.land.boss];
     const away = s.lord === 'beaten' ? 'beaten' : s.lord === 'now' ? 'this road' : s.left ? s.left + (s.left === 1 ? ' stop away' : ' stops away') : 'next road';
-    if (kind === 'lord') return '<h4>' + (boss ? boss.name : 'The lord') + '</h4><div>' + away.charAt(0).toUpperCase() + away.slice(1) + '</div>';
+    // the lord's own card, as the Compendium shows it, with how far off it is (user, 2026-12-23)
+    if (kind === 'lord') return boss && G.uih.foeTip ? G.uih.plainly(function () { return G.uih.foeTip(boss); }) + '<div class="rlaway">' + away.charAt(0).toUpperCase() + away.slice(1) + '</div>' : '<h4>' + (boss ? boss.name : 'The lord') + '</h4><div>' + away.charAt(0).toUpperCase() + away.slice(1) + '</div>';
     if (kind === 'stop') {
       const d = id.indexOf('.'), D = G.POI[id.slice(d + 1)];
       return '<h4>' + (D ? D.name : 'Unknown stop') + '</h4><div>' + ({ past: 'Passed', here: 'You are here', next: 'Next stop' }[id.slice(0, d)] || '') + '</div>';
