@@ -62,6 +62,7 @@
     pact: 'Forbidden by your pact.',
   };
   const IMMUNE = { stun: 'stuns', fear: 'fear', root: 'roots', knock: 'knockback', burn: 'burning', poison: 'poison', silence: 'silence', slow: 'slows' };
+  // (Hunter is for enemies only: soldiers and summons go for the wounded or the busy instead; user, 2026-12-23)
   const PREFER = { back: ['Hunter', 'goes for the rear ranks'], weak: ['Predator', 'goes for the most badly hurt enemy in reach'], busy: ['Opportunist', 'goes for enemies busy with someone else'] };
 
   function hpBar(u) {

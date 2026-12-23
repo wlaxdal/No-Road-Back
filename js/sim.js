@@ -9,7 +9,7 @@
   // (ground, scenery, the next stop) scrolls past underneath it. sim.scroll is the distance marched so far.
   const CFG = G.CFG = {
     W: 880, H: 720,        // the battlefield (the canvas); the sidebars sit left and right of it
-    CALL_LIFE: 30,         // seconds a summons stays on the field once called (user, 2026-12-22: it stayed the whole battle before)
+    CALL_LIFE: 45,         // seconds a summons stays on the field once called (user, 2026-12-23: 30 from 2026-12-22; it stayed the whole battle before)
     STAGE_W: 1280, STAGE_MAX: 1640, SIDE: 200,
     ANCHOR_SY: 510,        // screen y of the squad anchor (the middle rank): the column marches low on the screen, a giant on the rear rank still whole
     VIEW_MIN: 0.6,      // how far out the player may turn the view: 0.6 of where it stands (two thirds as much road again, top to bottom)

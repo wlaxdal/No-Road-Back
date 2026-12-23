@@ -38,8 +38,8 @@
     shape: 'holy', color: '#f1e3a0', proj: { kind: 'orb', speed: 380 }, abil: { id: 'heal', cd: 3.2, amt: 15, range: 200 },
     desc: 'A novice healer. Mends wounds in battle, but not scars.', adesc: 'Mend: heals the most wounded ally in range.' });
   def('hound', { name: 'Hound', tier: 1, cost: 24, role: 'skirm', hp: 46, dmg: 7, cd: 0.7, speed: 108, armor: 0, r: 8, mass: 0.7,
-    shape: 'beast', color: '#a9825c', onHit: { slow: [0.3, 1.5] }, prefer: 'back', tags: ['beast'],
-    desc: 'Fast and vicious. Runs down archers and casters.', adesc: 'Harry: bites slow the target by 30%.' });
+    shape: 'beast', color: '#a9825c', onHit: { slow: [0.3, 1.5] }, prefer: 'weak', tags: ['beast'],
+    desc: 'Fast and vicious. Runs down the wounded.', adesc: 'Harry: bites slow the target by 30%.' });
 
   def('levy', { tier: 1, name: 'Levy Guard', cost: 34, role: 'tank', hp: 114, dmg: 7, cd: 1.2, speed: 54, armor: 20, r: 10.5, mass: 1.5, shape: 'shield', color: '#8a9a7a', brace: true,
     desc: 'A farmhand behind a borrowed shield. Holds a place in the line.', adesc: 'Brace: stops a charge dead on contact.' });
@@ -68,9 +68,9 @@
     desc: 'Two to notch it, one to bring it down.', adesc: 'Fell: every 3rd hit deals double damage.' });
   def('miner', { tier: 1, name: 'Miner', cost: 36, role: 'melee', hp: 96, dmg: 12, cd: 1.15, speed: 56, armor: 8, r: 10, mass: 1.2, shape: 'halberd', color: '#8a7a5a', mpierce: 0.4,
     desc: 'Armor is only another kind of rock.', adesc: 'Pickaxe: hits ignore 40% armor.' });
-  def('cutthroat', { tier: 1, name: 'Cutthroat', cost: 36, role: 'skirm', hp: 60, dmg: 9.5, cd: 0.85, speed: 92, armor: 0, r: 9.5, mass: 0.9, shape: 'dagger', color: '#7a2e34', opening: 2, prefer: 'back',
+  def('cutthroat', { tier: 1, name: 'Cutthroat', cost: 36, role: 'skirm', hp: 60, dmg: 9.5, cd: 0.85, speed: 92, armor: 0, r: 9.5, mass: 0.9, shape: 'dagger', color: '#7a2e34', opening: 2, prefer: 'busy',
     desc: 'Prefers to be introduced only once.', adesc: 'Opening Cut: the first hit on each enemy deals double damage.' });
-  def('weasel', { tier: 1, name: 'Weasel', cost: 34, role: 'skirm', hp: 58, dmg: 8.5, cd: 0.7, speed: 112, armor: 0, r: 8, mass: 0.6, dodge: 0.2, shape: 'beast', color: '#a8663a', prefer: 'back', tags: ['beast'],
+  def('weasel', { tier: 1, name: 'Weasel', cost: 34, role: 'skirm', hp: 58, dmg: 8.5, cd: 0.7, speed: 112, armor: 0, r: 8, mass: 0.6, dodge: 0.2, shape: 'beast', color: '#a8663a', prefer: 'busy', tags: ['beast'],
     desc: 'Goes in where an arm would not fit, and comes out red.', adesc: 'Slip: dodges 20% of attacks.' });
   def('javelinman', { tier: 1, name: 'Javelineer', cost: 40, role: 'ranged', hp: 58, dmg: 11, cd: 1.45, range: 235, speed: 60, armor: 3, r: 10, mass: 1, shape: 'spear', color: '#6a8ab0', proj: { kind: 'javelin', speed: 540 }, onHit: { slow: [0.3, 1.5] },
     desc: 'It need not kill. It need only stay in the leg.', adesc: 'Heavy Javelin: hits slow by 30% for 1.5s.' });
@@ -187,12 +187,12 @@
     desc: 'Sworn to stand between. Where he plants his shield, the line holds.', adesc: 'Bulwark: every ally nearby takes 30% less damage for 4s.' });
   def('plaguedoctor', { tier: 4, name: 'Plague Doctor', cost: 260, role: 'ranged', hp: 150, dmg: 22, cd: 1.6, range: 230, speed: 56, armor: 0, r: 9.5, mass: 0.9, shape: 'bomb', color: '#5a7a4a', proj: { kind: 'bomb', speed: 300, lob: true, aoe: 40, poison: [6, 4] }, abil: { id: 'acid', cd: 8, aoe: 85, dur: 6, vuln: 1.3, dmg: 20, poison: [9, 5], range: 260 },
     desc: 'He knows exactly what is in the flasks. That is the worrying part.', adesc: 'Miasma: a bursting flask that poisons an area and makes its victims take 30% more damage for 6s.' });
-  def('valkyrie', { tier: 4, name: 'Valkyrie', cost: 285, role: 'skirm', hp: 240, dmg: 28, cd: 0.9, speed: 120, armor: 20, r: 12, mass: 1.6, flying: true, shape: 'wing', color: '#e8d8a0', prefer: 'back', abil: { id: 'dive', cd: 7, mul: 2.2, aoe: 50, stun: 0.6, range: 420, knock: 120 },
+  def('valkyrie', { tier: 4, name: 'Valkyrie', cost: 285, role: 'skirm', hp: 240, dmg: 28, cd: 0.9, speed: 120, armor: 20, r: 12, mass: 1.6, flying: true, shape: 'wing', color: '#e8d8a0', prefer: 'weak', abil: { id: 'dive', cd: 7, mul: 2.2, aoe: 50, stun: 0.6, range: 420, knock: 120 },
     desc: 'Chooses who falls. Mostly archers.', adesc: 'Flying. Skyfall: drops onto a distant marksman or caster for 220% attack damage.' });
   def('thornguard', { tier: 4, name: 'Thornguard', cost: 270, role: 'tank', hp: 420, dmg: 16, cd: 1.3, speed: 50, armor: 40, r: 11.5, mass: 2.6, shape: 'shield', color: '#4a7a3a', thorns: 0.4, immune: ['knock'], abil: { id: 'shieldwall', cd: 10, dur: 4, r: 130, taunt: 3.5 },
     desc: 'Armor grown, not forged. Striking it is a mistake.', adesc: 'Thorns: returns 40% of melee damage to the attacker. Shield Wall: taunts nearby enemies and takes 60% less damage for 4s.' });
   def('griffin', { name: 'Griffin Rider', tier: 4, cost: 280, role: 'cav', hp: 265, dmg: 30, cd: 1.2, speed: 122, armor: 20, r: 16, mass: 3, flying: true,
-    shape: 'wing', color: '#d9c07a', tags: ['cav', 'large'], prefer: 'back', abil: { id: 'dive', cd: 8, mul: 1.8, aoe: 70, stun: 0.8, range: 420, knock: 180 },
+    shape: 'wing', color: '#d9c07a', tags: ['cav', 'large'], prefer: 'weak', abil: { id: 'dive', cd: 8, mul: 1.8, aoe: 70, stun: 0.8, range: 420, knock: 180 },
     desc: 'Flies over the battle line to strike wherever you need.', adesc: 'Flying. Dive: crashes into the enemy backline, stunning everything it lands on.' });
   // (the id is the old Conjurer's)
   def('conjurer', { name: 'Binder', tier: 4, cost: 300, role: 'caster', hp: 146, dmg: 22, cd: 1.4, range: 250, speed: 54, armor: 0, r: 10, mass: 0.9, dtype: 'magic',
@@ -249,7 +249,7 @@
     desc: 'The last of the builders of the old walls.', adesc: 'Earthshaker: a blow that stuns and scatters everything around it.' });
   def('brasscolossus', { tier: 5, name: 'Brass Colossus', cost: 840, role: 'tank', hp: 1350, dmg: 36, cd: 1.9, speed: 40, armor: 70, r: 28, mass: 14, wide: true, shape: 'golem', color: '#c8a040', cleave: 44, thorns: 0.25, scarRate: 0.5, aura: { r: 150, armor: 12 }, immune: ['stun', 'fear', 'poison', 'root', 'knock'], tags: ['construct', 'large'], abil: { id: 'shieldwall', cd: 12, dur: 5, r: 150, taunt: 4 },
     desc: 'Cast in one pour for a king nobody remembers.', adesc: 'Allies nearby gain +12 armor. Returns 25% of melee damage. Taunts nearby enemies.' });
-  def('roc', { tier: 5, name: 'Roc', cost: 855, role: 'cav', hp: 760, dmg: 44, cd: 1.3, speed: 124, armor: 15, r: 26, mass: 8, wide: true, flying: true, shape: 'wing', color: '#a87a4a', prefer: 'back', tags: ['beast', 'large'], abil: { id: 'dive', cd: 7, mul: 2.2, aoe: 100, stun: 1.0, range: 460, knock: 280 },
+  def('roc', { tier: 5, name: 'Roc', cost: 855, role: 'cav', hp: 760, dmg: 44, cd: 1.3, speed: 124, armor: 15, r: 26, mass: 8, wide: true, flying: true, shape: 'wing', color: '#a87a4a', prefer: 'weak', tags: ['beast', 'large'], abil: { id: 'dive', cd: 7, mul: 2.2, aoe: 100, stun: 1.0, range: 460, knock: 280 },
     desc: 'Carries off oxen. Carries off the men who own them.', adesc: 'Flying. Stoop: falls on the enemy rear, stunning and scattering a wide area.' });
   def('lich', { tier: 5, name: 'Lich', cost: 560, role: 'caster', hp: 300, dmg: 24, cd: 1.4, range: 260, speed: 52, armor: 5, r: 10, mass: 1, dtype: 'magic', shape: 'staff', color: '#7ad0c0', proj: { kind: 'shadow', speed: 460 }, abils: [{ id: 'frost', cd: 6, dmg: 70, aoe: 115, slow: [0.5, 3.5], range: 290, name: 'Grave Chill', text: 'The cold of the tomb on a wide area: {dmg} damage, and everything in it is slowed 50% for 3.5s.' }, { id: 'drain', cd: 5, dmg: 70, heal: 0.6, range: 280 }],
     desc: 'Dead for longer than the kingdom has stood, and still under contract.', adesc: 'Grave Chill: a wide burst of cold that slows by 50%. Soul Drain: wounds an enemy and gives the life to a hurt ally.' });
@@ -320,8 +320,8 @@
     desc: 'Knows every weed on the verge, and what it is good for.', adesc: 'Poultice: a hurt ally mends 30 health over 5s.' });
   def('bogwitch', { tier: 1, name: 'Bog Witch', cost: 42, role: 'caster', hp: 48, dmg: 8, cd: 1.6, range: 200, speed: 54, armor: 0, r: 9.5, mass: 0.9, dtype: 'magic', shape: 'staff', color: '#5a7a4a', proj: { kind: 'acid', speed: 400 }, abil: { id: 'mire', cd: 8, aoe: 50, slow: [0.3, 3], poison: [2, 3], range: 220 },
     desc: 'The marsh pays her in favours.', adesc: 'Mire: enemies in an area are slowed 30% for 3s and poisoned.' });
-  def('ratcatcher', { tier: 1, name: 'Ratcatcher', cost: 30, role: 'skirm', hp: 52, dmg: 6, cd: 0.6, speed: 92, armor: 0, r: 9.5, mass: 0.9, shape: 'dagger', color: '#6a5a4a', prefer: 'back', onHit: { poison: [3, 3] },
-    desc: 'The poison was for the rats. Mostly.', adesc: 'Fast daggers that poison. Hunts the enemy back rank.' });
+  def('ratcatcher', { tier: 1, name: 'Ratcatcher', cost: 30, role: 'skirm', hp: 52, dmg: 6, cd: 0.6, speed: 92, armor: 0, r: 9.5, mass: 0.9, shape: 'dagger', color: '#6a5a4a', prefer: 'busy', onHit: { poison: [3, 3] },
+    desc: 'The poison was for the rats. Mostly.', adesc: 'Fast daggers that poison. Goes for foes busy with someone else.' });
   // ---------------- Uncommon ----------------
   def('longbowman', { tier: 2, name: 'Longbowman', cost: 78, role: 'ranged', hp: 70, dmg: 13, cd: 1.5, range: 310, speed: 56, armor: 2, r: 10, mass: 1, shape: 'bow', color: '#5a7a3a', proj: { kind: 'arrow', speed: 660 }, abil: { id: 'aimed', cd: 7, mul: 2.5, range: 330, root: 1.5, name: 'Pinning Shot' },
     desc: 'A bow as tall as he is, and the shoulders it gave him.', adesc: 'Very long range. Pinning Shot: 250% attack damage; the target is held for 1.5s.' });
@@ -342,7 +342,7 @@
     desc: 'Feathers, sabre, and no intention of slowing down.', adesc: 'Charge: 240% attack damage through a line, then attacks 30% faster for 4s.' });
   def('greatelk', { tier: 3, name: 'Great Elk', cost: 240, role: 'support', hp: 450, dmg: 25, cd: 1.5, speed: 70, armor: 10, r: 21, mass: 6, wide: true, shape: 'beast', color: '#8a6a44', tags: ['beast', 'large'], abil: { id: 'purify', cd: 8, r: 170, amt: 26, name: 'Forest\'s Blessing', text: 'Heals nearby allies for {heal} and cleanses them.' },
     desc: 'Where it walks, the verge is greener behind it.', adesc: 'Forest\'s Blessing: heals nearby allies and cleanses them.' });
-  def('sabrecat', { tier: 3, name: 'Sabrecat', cost: 140, role: 'skirm', hp: 140, dmg: 22, cd: 0.85, speed: 112, armor: 5, r: 12, mass: 1.4, shape: 'beast', color: '#c89a5a', prefer: 'back', tags: ['beast'], abil: { id: 'dive', cd: 8, mul: 2.0, aoe: 30, stun: 0.5, range: 400, knock: 0 },
+  def('sabrecat', { tier: 3, name: 'Sabrecat', cost: 140, role: 'skirm', hp: 140, dmg: 22, cd: 0.85, speed: 112, armor: 5, r: 12, mass: 1.4, shape: 'beast', color: '#c89a5a', prefer: 'weak', tags: ['beast'], abil: { id: 'dive', cd: 8, mul: 2.0, aoe: 30, stun: 0.5, range: 400, knock: 0 },
     desc: 'Two long reasons to stay in the front rank.', adesc: 'Pounce: leaps onto a distant marksman or caster for 200% attack damage and a 0.5s stun.' });
   def('armadillo', { tier: 3, name: 'Great Armadillo', cost: 235, role: 'tank', hp: 430, dmg: 14, cd: 1.5, speed: 48, armor: 40, r: 22, mass: 7, wide: true, shape: 'beast', color: '#a89a7a', tags: ['beast', 'large'], abil: { id: 'shieldwall', cd: 10, dur: 4.5, r: 120, taunt: 3, name: 'Curl Up' },
     desc: 'A boulder that walks, and sometimes does not.', adesc: 'Curl Up: taunts nearby enemies for 3s and takes 60% less damage for 4.5s.' });
@@ -448,7 +448,7 @@
   summon('jelly', { name: 'Lantern Jelly', tier: 1, sum: 'support', cd: 1.5, range: 190, r: 11, flying: true, color: '#5fe0d0', proj: { kind: 'orb', speed: 380 },
     abil: { id: 'healpulse', cd: 5, amt: H(1, 1), r: 150, name: 'Soothing Glow' },
     desc: 'It drifts as if the air were water.', adesc: 'Soothing Glow: heals every ally around it.' });
-  summon('moonfox', { name: 'Moon Fox', tier: 1, sum: 'beast', dpk: 0.85, cd: 0.8, r: 11, speed: 128, dodge: 0.1, prefer: 'back', color: '#c8d4e8',
+  summon('moonfox', { name: 'Moon Fox', tier: 1, sum: 'beast', dpk: 0.85, cd: 0.8, r: 11, speed: 128, dodge: 0.1, prefer: 'busy', color: '#c8d4e8',
     abil: { id: 'backstab', cd: 6, crit: 2, flank: 1.6, name: 'Ambush' },
     desc: 'Two tails, and both of them lie.', adesc: 'Dodges 10% of attacks. Ambush: 200% attack damage, more against a foe fighting someone else.' });
   // ---------------- Uncommon ----------------
@@ -490,7 +490,7 @@
     abil: { id: 'charge', cd: 8, speed: 440, dist: 320, mul: 2.6, knock: 260, min: 90, max: 400, name: 'Thunder Charge' },
     desc: 'Each step is a drum. The last is thunder.', adesc: 'Its blows may stun. Thunder Charge: 260% attack damage through a line.' });
   // ---------------- Epic ----------------
-  summon('panther', { name: 'Umbral Panther', tier: 4, sum: 'striker', cd: 0.85, r: 14, speed: 110, dodge: 0.2, prefer: 'back', color: '#2a2438',
+  summon('panther', { name: 'Umbral Panther', tier: 4, sum: 'striker', cd: 0.85, r: 14, speed: 110, dodge: 0.2, prefer: 'busy', color: '#2a2438',
     abil: { id: 'backstab', cd: 5, crit: 3, flank: 1.7, name: 'Shadow Pounce' },
     desc: 'You see its eyes. Then you see nothing.', adesc: 'Dodges 20% of attacks. Shadow Pounce: 300% attack damage, more against a foe fighting someone else.' });
   summon('manticore', { name: 'Manticore', tier: 4, sum: 'marksman', cd: 1.3, range: 290, r: 15, color: '#b0482e', proj: { kind: 'thorn', speed: 620 }, onHit: { poison: [D(4, 0.12), 4] },
@@ -505,7 +505,7 @@
   summon('kirin', { name: 'Golden Kirin', tier: 4, sum: 'support', cd: 1.4, range: 220, r: 14, speed: 100, color: '#e8c060', proj: { kind: 'holy', speed: 420 },
     abils: [{ id: 'heal', cd: 3, amt: H(4, 0.25), range: 230, name: 'Blessing' }, { id: 'purify', cd: 9, r: 170, amt: H(4, 0.15), name: 'Cleansing Light' }],
     desc: 'It walks on grass without bending it.', adesc: 'Blessing: heals the most hurt ally. Cleansing Light: allies nearby shake off burning, poison, slows, stuns and fear.' });
-  summon('ninetail', { name: 'Nine-Tail Fox', tier: 4, sum: 'beast', dpk: 0.85, cd: 0.8, r: 13, speed: 135, dodge: 0.15, prefer: 'back', color: '#f0d8a0', onHit: { burn: [D(4, 0.12), 3] },
+  summon('ninetail', { name: 'Nine-Tail Fox', tier: 4, sum: 'beast', dpk: 0.85, cd: 0.8, r: 13, speed: 135, dodge: 0.15, prefer: 'busy', color: '#f0d8a0', onHit: { burn: [D(4, 0.12), 3] },
     abil: { id: 'dive', cd: 7, mul: 1.9, aoe: 60, stun: 0.5, range: 380, knock: 100, name: 'Foxfire Leap' },
     desc: 'Each tail is a hundred years. It has all nine.', adesc: 'Dodges 15% of attacks; its bite burns. Foxfire Leap: pounces on a distant foe for 190% attack damage.' });
   // ---------------- Legendary ----------------
@@ -582,7 +582,7 @@
   summon('prayerheron', { name: 'Prayer Heron', tier: 2, sum: 'support', cd: 1.5, range: 210, r: 11.5, color: '#e8ecf0', proj: { kind: 'orb', speed: 400 },
     abil: { id: 'heal', cd: 3, amt: H(2, 0.5), range: 230, name: 'Still Water' },
     desc: 'It stands on one leg and the wounded stand on two.', adesc: 'Still Water: mends the most badly hurt ally in range.' });
-  summon('redlynx', { name: 'Red Lynx', tier: 2, sum: 'beast', cd: 0.85, r: 12, speed: 122, prefer: 'back', color: '#b8603a',
+  summon('redlynx', { name: 'Red Lynx', tier: 2, sum: 'beast', cd: 0.85, r: 12, speed: 122, prefer: 'weak', color: '#b8603a',
     abil: { id: 'dive', cd: 7, mul: 1.7, aoe: 30, stun: 0.4, range: 380, knock: 0 },
     desc: 'You see the ears. Then you do not.', adesc: 'Pounce: leaps onto a distant marksman or caster for 170% attack damage.' });
   // ---------------- Rare ----------------
@@ -643,7 +643,7 @@
     abil: { id: 'charge', cd: 8, speed: 380, dist: 330, mul: 2.4, knock: 380, min: 80, max: 400, slow: [0.5, 3], name: 'Glacial Charge' },
     desc: 'The last winter never ended. It walks in it still.', adesc: 'Cleaves. Glacial Charge: 240% attack damage through a line; those struck are slowed 50% for 3s.' });
   // ---------------- Ancient ----------------
-  summon('garuda', { name: 'Garuda', tier: 6, sum: 'striker', dpk: 0.85, cd: 0.9, r: 19, speed: 118, flying: true, color: '#e84a2a', prefer: 'back', immune: ['fear'],
+  summon('garuda', { name: 'Garuda', tier: 6, sum: 'striker', dpk: 0.85, cd: 0.9, r: 19, speed: 118, flying: true, color: '#e84a2a', prefer: 'weak', immune: ['fear'],
     abils: [{ id: 'dive', cd: 7, mul: 2.1, aoe: 70, stun: 0.7, range: 460, knock: 200, name: 'Stoop' }, { id: 'bladedance', cd: 6, hits: 6, mul: 0.9, range: 130, name: 'Talon Storm', text: 'A storm of 6 strikes, {hit} damage each, shared among the enemies around it, 3 at most on a lone enemy.' }],
     desc: 'Its wings hide the sun. Its shadow is the kinder half.', adesc: 'Flying. Stoop: falls on a distant marksman or caster. Talon Storm: 6 strikes shared among the enemies around it, 3 at most on a lone enemy.' });
   summon('quetzal', { name: 'Quetzal', tier: 6, sum: 'marksman', cd: 1.2, range: 310, r: 19, flying: true, color: '#2ab87a', proj: { kind: 'holy', speed: 680 },
@@ -736,7 +736,7 @@
   summon('dryad', { name: 'Blossom Dryad', tier: 4, sum: 'support', cd: 1.4, range: 220, r: 13, color: '#f0a0c0', proj: { kind: 'holy', speed: 420 },
     abil: { id: 'bloom', cd: 8, r: 200, rate: 0.06, dur: 6, name: 'Bloom' },
     desc: 'Where she has walked, the wounds close and the grass is greener.', adesc: 'Bloom: every ally around it heals 6% of its health a second for 6s.' });
-  summon('gryphon', { name: 'Gryphon', tier: 4, sum: 'beast', dpk: 0.85, cd: 1, r: 16, speed: 120, flying: true, prefer: 'back', color: '#c8a060',
+  summon('gryphon', { name: 'Gryphon', tier: 4, sum: 'beast', dpk: 0.85, cd: 1, r: 16, speed: 120, flying: true, prefer: 'weak', color: '#c8a060',
     abil: { id: 'dive', cd: 7, mul: 2.1, aoe: 40, stun: 0.6, range: 440, knock: 0, name: 'Swoop' },
     desc: 'Half eagle, half lion, all of it hungry.', adesc: 'Flying. Swoop: falls on a distant marksman or caster for 210% attack damage, stunning for 0.6s.' });
   // ---------------- Legendary ----------------

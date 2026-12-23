@@ -106,7 +106,7 @@
         ['Items', 'One drops on every road; some work only in battle. Drop one for one soldier onto them.'],
         ['Summons', 'Each lord slain leaves a chest of three; take one. Three slots; dismiss one to make room.'],
         ['Their rarity', 'Lords 1-2: Common. 3-4: Uncommon. 5: Rare. 6: Epic. 7: Legendary. 8 on: Ancient.'],
-        ['In battle', 'Drag one onto the field: it fights for 30 seconds, that battle only, and holds off defeat.'],
+        ['In battle', 'Drag one onto the field: it fights for 45 seconds, that battle only, and holds off defeat.'],
       ]],
       ['Saving', [
         ['When', 'At every stop.'],
