@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <script>window.NRB_PHONE = 1;</script>
-<script>window.NRB_VER = '1.140';</script>
+<script>window.NRB_VER = '1.141';</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -38398,7 +38398,7 @@ drum() { /* the drum is part of the music now */ },
       this.tiles = {}; this.tileOrder = [];
       G.Fig.flush(); G.Scene.flush();      // the figures' pictures, and the trees', were made for the old size
     }
-    reset() { this.lord = null; this.hold = false; this.lastScroll = null; this.flashT = 0; this.ui.hoverU = null; this.ui.mark = null; this.parts.length = 0; this.warns.length = 0; this.tiles = {}; this.tileOrder = []; this.amb.length = 0; this.shake = 0; G.Fig.flush(); G.Scene.flush(); }
+    reset() { this.lord = null; this.hold = false; this.lastScroll = null; this.flashT = 0; this.ui.hoverU = null; this.ui.mark = null; this.ui.recallHov = false; this.parts.length = 0; this.warns.length = 0; this.tiles = {}; this.tileOrder = []; this.amb.length = 0; this.shake = 0; G.Fig.flush(); G.Scene.flush(); }
     warn(side) { for (const w of this.warns) if (w.side === side) { w.t = 2.6; return; } this.warns.push({ side, t: 2.6 }); }
     biomeCard(b, delay) { this.card = { name: b.name, t: -(delay || 0), dread: !!(this.game.run && this.game.run.cycle > 0) }; this.tiles = {}; this.tileOrder = []; this.amb.length = 0; this.wx = null; this.siteCache = {}; this.siteOrder = []; G.Fig.flush(); G.Scene.flush(); }      // (a new land: the last one's foes and trees are forgotten)
     dreadIn() { this.dreadT = 0; this.shake = Math.max(this.shake, 12); }      // the first land of a new cycle: a blood moon rises over the field
@@ -38604,6 +38604,7 @@ drum() { /* the drum is part of the music now */ },
       this.drawParts(ctx, dt, true);
       G.Vfx.zones(ctx, sim, this);
       if (this.ui.form) this.drawSlots(ctx, g);
+      else if (this.ui.recallHov && g.state === 'march') this.drawRecallPosts(ctx, g);
       const ca = this.ui.callAt;
       if (ca) {        // a summons token held over the field: where it would arrive (red when there is no battle to call it into)
         const c = ca.ok ? ca.c : '#ff5a4a', rr = ca.r * 1.45;
@@ -39182,6 +39183,26 @@ drum() { /* the drum is part of the music now */ },
     // ------------------------------------------------------------------ formation editor overlay
     // empty posts as rings, the posts somebody holds filled in pale blue (wherever that soldier is just now), the picked
     // soldier's own in gold, and in bright gold the one a dragged soldier would land on (user, 2026-12-21)
+    // The Recall button hovered (ui.js): the posts that the soldiers on their feet would be called back to, the formation's
+    // own rings (as drawSlots draws them at a stop) in Recall's blue, their dashes turning as a summons' landing ring's do.
+    // A wide soldier holds two. Under the bodies, so whoever already stands on their post is ringed round the feet.
+    drawRecallPosts(ctx, g) {
+      const sim = g.sim, sp = CFG.SLOT * sim.spread, spx = CFG.SLOT_X * sim.spread, an = sim.anchor, p = { x: 0, y: 0 };
+      ctx.save(); ctx.beginPath();
+      for (const u of sim.units) {
+        if (u.team !== 0 || u.summon || u.called || u.dead) continue;
+        const s = u.slot;
+        if (!s) { sim.slotPos(u, p); ctx.moveTo(p.x + 24, p.y); ctx.arc(p.x, p.y, 24, 0, TAU); continue; }
+        for (let k = 0; k <= (u.def.wide ? 1 : 0); k++) {
+          const x = an.x + (s.c + k - (CFG.COLS - 1) / 2) * spx, y = an.y + (s.r - CFG.ROW_MID) * sp;
+          ctx.moveTo(x + 24, y); ctx.arc(x, y, 24, 0, TAU);
+        }
+      }
+      ctx.fillStyle = 'rgba(80,160,255,0.32)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(8,18,40,0.6)'; ctx.lineWidth = 5; ctx.stroke();      // a dark edge under it, to be seen on pale ground and snow
+      ctx.strokeStyle = '#9fd4ff'; ctx.lineWidth = 2.8; ctx.setLineDash([8, 6]); ctx.lineDashOffset = -this.time * 24; ctx.stroke();
+      ctx.restore();
+    }
     drawSlots(ctx, g) {
       const sim = g.sim, sp = CFG.SLOT * sim.spread, spx = CFG.SLOT_X * sim.spread, ui = this.ui;
       const held = ui.sel, wide = ui.buyWide || (!!held && held.def.wide), hc = ui.hover ? (wide ? Math.min(ui.hover.c, CFG.COLS - 2) : ui.hover.c) : -9;
@@ -40137,6 +40158,8 @@ drum() { /* the drum is part of the music now */ },
       $('bmeter').onclick = function () { self.openMeters(); };
       $('bfull').onclick = function () { self.fullscreen(); };
       $('brecall').onclick = function () { self.doRecall(); };
+      $('brecall').onpointerenter = function () { self.R.ui.recallHov = true; };      // hovered: the soldiers' posts are shown on the field (render.js drawRecallPosts)
+      $('brecall').onpointerleave = function () { self.R.ui.recallHov = false; };
       document.addEventListener('keydown', function (e) { A.init(); self.key(e); });
       // the wheel over the field turns the view out and in (not over the sidebars, or a panel with its own scrolling)
       st.addEventListener('wheel', function (e) {

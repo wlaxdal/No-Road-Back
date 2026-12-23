@@ -415,6 +415,8 @@
       $('bmeter').onclick = function () { self.openMeters(); };
       $('bfull').onclick = function () { self.fullscreen(); };
       $('brecall').onclick = function () { self.doRecall(); };
+      $('brecall').onpointerenter = function () { self.R.ui.recallHov = true; };      // hovered: the soldiers' posts are shown on the field (render.js drawRecallPosts)
+      $('brecall').onpointerleave = function () { self.R.ui.recallHov = false; };
       document.addEventListener('keydown', function (e) { A.init(); self.key(e); });
       // the wheel over the field turns the view out and in (not over the sidebars, or a panel with its own scrolling)
       st.addEventListener('wheel', function (e) {
