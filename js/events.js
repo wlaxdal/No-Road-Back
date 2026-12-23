@@ -404,11 +404,11 @@
   // ================================================================ altar of pacts / moneylender
   EV.altar = {
     title: 'Altar of Pacts', w: 0, icon: 'altar',
-    // three pacts not yet sworn: always one that pays in max health (while any is left to swear), never two
+    // three of the eight pacts, sworn before or not, always exactly one that pays in max health (user, 2026-12-22: any pact
+    // may be sworn again and again, and adds up; before, each only once, and an altar offered only the ones left)
     init: function (g, poi) {
-      const have = g.run.relics.map(r => r.id), rng = g.run.rng, free = G.PACT_POOL.filter(id => have.indexOf(id) < 0);
-      const hp = rng.sample(free.filter(id => G.PACT_HP.indexOf(id) >= 0), 1);
-      poi.d.pacts = rng.shuffle(hp.concat(rng.sample(free.filter(id => G.PACT_HP.indexOf(id) < 0), 3 - hp.length)));
+      const rng = g.run.rng, hp = rng.sample(G.PACT_HP, 1);
+      poi.d.pacts = rng.shuffle(hp.concat(rng.sample(G.PACT_POOL.filter(id => G.PACT_HP.indexOf(id) < 0), 2)));
     },
     text: 'A slab of grey stone, older than the road. Those who swear here suffer first - and are repaid many times over, if they live to collect.',
     choices: function (g, poi) {

@@ -185,7 +185,7 @@
   relic('fence_token', { name: 'Cairn of the Fallen', kind: 'invest', desc: '+2% attack damage for every soldier fallen this march (to +24%).', g: { fallen: 0.02 } });   // in the Fence's Token's place (and id)
   relic('codex_omens', { name: 'Codex of Omens', kind: 'invest', desc: '+1.5% spell critical chance every road (to +30%).', grows: 1 });      // (user, 2026-12-22: for casters)
   relic('ashen_codex', { name: 'Ashen Codex', kind: 'invest', desc: 'Damaging spells burn for 3% of their damage every road (to 60% over 3s).', grows: 1 });      // (user, 2026-12-22: for casters)
-  // pacts (from the Altar of Pacts): a burden for some legs, then a permanent boon
+  // pacts (from the Altar of Pacts): a burden for some legs, then a permanent boon. Any may be sworn again: they add up
   relic('pact_iron', { name: 'Pact of Iron', kind: 'pact', desc: 'Burden (4 roads): -15% attack damage. Then: +14% attack damage, permanent.', timer: 4 });
   relic('pact_flesh', { name: 'Pact of Flesh', kind: 'pact', desc: 'Burden (4 roads): -15% max health. Then: +17% max health, permanent.', timer: 4 });
   // two more that pay in max health, each for a different burden (user, 2026-12-18)
@@ -253,6 +253,28 @@
     return m ? m[1].charAt(0).toUpperCase() + m[1].slice(1) + '.' : d.desc;
   };
   G.pactDone = function (inst) { const d = R[inst.id]; return !!d && d.kind === 'pact' && !(d.timer > 0 && (inst.c || 0) < d.timer); };
+  // A pact sworn again adds up (user, 2026-12-22): what n fulfilled of one kind give together, said as one says it ("+32% max
+  // health."). Armor ignored does not simply add: each ignores a share of what the others left (as world.js refreshRelics)
+  G.pactSum = function (id, n) {
+    const d = R[id], m = d && /\. Then: (.*?)(, permanent)?\.?$/.exec(d.desc);
+    if (!m) return d ? d.desc : '';
+    const lv = G.relicLive({ id: id, c: d.timer || 0 }), share = !!(lv && lv.g && lv.g.pierce);
+    const t = m[1].replace(/(\d+(?:\.\d+)?)%/, function (s, v) { v = +v / 100; return Math.round((share ? 1 - Math.pow(1 - v, n) : v * n) * 100) + '%'; });
+    return t.charAt(0).toUpperCase() + t.slice(1) + '.';
+  };
+  // What is held, as it is shown (the box of everything in effect, Status, a march on the boards): every relic and every
+  // pact under its burden on its own; each kind of fulfilled pact once, with how many there are (n). k: its key, a pact
+  // under its burden told from another of its kind by where it is held (id@i)
+  G.relicKey = function (relics, i) { const r = relics[i], d = r && R[r.id]; return !d ? '' : d.kind === 'pact' && !G.pactDone(r) ? r.id + '@' + i : r.id; };
+  G.relicGroups = function (relics) {
+    const out = [], done = {};
+    (relics || []).forEach(function (r, i) {
+      const d = R[r.id]; if (!d) return;
+      if (d.kind === 'pact' && G.pactDone(r)) { if (done[r.id]) done[r.id].n++; else out.push(done[r.id] = { r: r, n: 1, k: r.id }); return; }
+      out.push({ r: r, n: 1, k: G.relicKey(relics, i) });
+    });
+    return out;
+  };
   // live modifiers of timed relics (pacts / growing investments). inst = {id, c: stages held, k: lords slain while held}
   G.relicLive = function (inst, run) {
     const d = R[inst.id], c = inst.c || 0;

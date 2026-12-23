@@ -2884,7 +2884,7 @@ window.addEventListener('error', function (e) {
   relic('fence_token', { name: 'Cairn of the Fallen', kind: 'invest', desc: '+2% attack damage for every soldier fallen this march (to +24%).', g: { fallen: 0.02 } });   // in the Fence's Token's place (and id)
   relic('codex_omens', { name: 'Codex of Omens', kind: 'invest', desc: '+1.5% spell critical chance every road (to +30%).', grows: 1 });      // (user, 2026-12-22: for casters)
   relic('ashen_codex', { name: 'Ashen Codex', kind: 'invest', desc: 'Damaging spells burn for 3% of their damage every road (to 60% over 3s).', grows: 1 });      // (user, 2026-12-22: for casters)
-  // pacts (from the Altar of Pacts): a burden for some legs, then a permanent boon
+  // pacts (from the Altar of Pacts): a burden for some legs, then a permanent boon. Any may be sworn again: they add up
   relic('pact_iron', { name: 'Pact of Iron', kind: 'pact', desc: 'Burden (4 roads): -15% attack damage. Then: +14% attack damage, permanent.', timer: 4 });
   relic('pact_flesh', { name: 'Pact of Flesh', kind: 'pact', desc: 'Burden (4 roads): -15% max health. Then: +17% max health, permanent.', timer: 4 });
   // two more that pay in max health, each for a different burden (user, 2026-12-18)
@@ -2952,6 +2952,28 @@ window.addEventListener('error', function (e) {
     return m ? m[1].charAt(0).toUpperCase() + m[1].slice(1) + '.' : d.desc;
   };
   G.pactDone = function (inst) { const d = R[inst.id]; return !!d && d.kind === 'pact' && !(d.timer > 0 && (inst.c || 0) < d.timer); };
+  // A pact sworn again adds up (user, 2026-12-22): what n fulfilled of one kind give together, said as one says it ("+32% max
+  // health."). Armor ignored does not simply add: each ignores a share of what the others left (as world.js refreshRelics)
+  G.pactSum = function (id, n) {
+    const d = R[id], m = d && /\. Then: (.*?)(, permanent)?\.?$/.exec(d.desc);
+    if (!m) return d ? d.desc : '';
+    const lv = G.relicLive({ id: id, c: d.timer || 0 }), share = !!(lv && lv.g && lv.g.pierce);
+    const t = m[1].replace(/(\d+(?:\.\d+)?)%/, function (s, v) { v = +v / 100; return Math.round((share ? 1 - Math.pow(1 - v, n) : v * n) * 100) + '%'; });
+    return t.charAt(0).toUpperCase() + t.slice(1) + '.';
+  };
+  // What is held, as it is shown (the box of everything in effect, Status, a march on the boards): every relic and every
+  // pact under its burden on its own; each kind of fulfilled pact once, with how many there are (n). k: its key, a pact
+  // under its burden told from another of its kind by where it is held (id@i)
+  G.relicKey = function (relics, i) { const r = relics[i], d = r && R[r.id]; return !d ? '' : d.kind === 'pact' && !G.pactDone(r) ? r.id + '@' + i : r.id; };
+  G.relicGroups = function (relics) {
+    const out = [], done = {};
+    (relics || []).forEach(function (r, i) {
+      const d = R[r.id]; if (!d) return;
+      if (d.kind === 'pact' && G.pactDone(r)) { if (done[r.id]) done[r.id].n++; else out.push(done[r.id] = { r: r, n: 1, k: r.id }); return; }
+      out.push({ r: r, n: 1, k: G.relicKey(relics, i) });
+    });
+    return out;
+  };
   // live modifiers of timed relics (pacts / growing investments). inst = {id, c: stages held, k: lords slain while held}
   G.relicLive = function (inst, run) {
     const d = R[inst.id], c = inst.c || 0;
@@ -7700,11 +7722,11 @@ window.addEventListener('error', function (e) {
   // ================================================================ altar of pacts / moneylender
   EV.altar = {
     title: 'Altar of Pacts', w: 0, icon: 'altar',
-    // three pacts not yet sworn: always one that pays in max health (while any is left to swear), never two
+    // three of the eight pacts, sworn before or not, always exactly one that pays in max health (user, 2026-12-22: any pact
+    // may be sworn again and again, and adds up; before, each only once, and an altar offered only the ones left)
     init: function (g, poi) {
-      const have = g.run.relics.map(r => r.id), rng = g.run.rng, free = G.PACT_POOL.filter(id => have.indexOf(id) < 0);
-      const hp = rng.sample(free.filter(id => G.PACT_HP.indexOf(id) >= 0), 1);
-      poi.d.pacts = rng.shuffle(hp.concat(rng.sample(free.filter(id => G.PACT_HP.indexOf(id) < 0), 3 - hp.length)));
+      const rng = g.run.rng, hp = rng.sample(G.PACT_HP, 1);
+      poi.d.pacts = rng.shuffle(hp.concat(rng.sample(G.PACT_POOL.filter(id => G.PACT_HP.indexOf(id) < 0), 2)));
     },
     text: 'A slab of grey stone, older than the road. Those who swear here suffer first - and are repaid many times over, if they live to collect.',
     choices: function (g, poi) {
@@ -40347,7 +40369,13 @@ drum() { /* the drum is part of the music now */ },
           comet: '<h4>The Comet</h4><div>20% more enemies, 50% more gold.</div>',
           escort: '<h4>Caravan escort</h4><div>+25% enemies this road. Paid on arrival.</div>' }[id] || '';
       }
-      if (kind === 'relic') { const r = G.RELICS[id], own = g.run.relics.find(x => x.id === id), lv = own && G.relicLive(own, g.run); return r ? '<h4>' + r.name + '</h4><div>' + (own ? G.relicText(own) : r.desc) + '</div>' + (lv && lv.now ? '<div>Now: ' + lv.now + '</div>' : '') + (own && G.pactDone(own) ? '<div class="tdone">Fulfilled</div>' : '') : ''; }
+      // a relic, or one kind of fulfilled pact, all of them added up; a pact under its burden, told by where it is held (id@i)
+      if (kind === 'relic') {
+        const at = id.indexOf('@'), rid = at < 0 ? id : id.slice(0, at), r = G.RELICS[rid]; if (!r) return '';
+        const rs = g.run.relics, mine = at >= 0 ? [rs[+id.slice(at + 1)]].filter(x => x && x.id === rid) : rs.filter(x => x.id === rid && (r.kind !== 'pact' || G.pactDone(x)));
+        const own = mine[0], n = mine.length, lv = own && G.relicLive(own, g.run);
+        return '<h4>' + r.name + (n > 1 ? ' &times;' + n : '') + '</h4><div>' + (n > 1 ? G.pactSum(rid, n) : own ? G.relicText(own) : r.desc) + '</div>' + (lv && lv.now ? '<div>Now: ' + lv.now + '</div>' : '') + (own && G.pactDone(own) ? '<div class="tdone">Fulfilled</div>' : '');
+      }
       if (kind === 'rail' || kind === 'stop' || kind === 'lord') return this.railTip(kind, id);
       if (kind === 'fx') return '<h4>Status</h4><div>Click to see everything (Tab).</div>';
       if (kind === 'bless') {                     // every blessing, one to a line: its picture, then what it gives
@@ -41020,7 +41048,10 @@ drum() { /* the drum is part of the music now */ },
     const sim = this.g.sim, purse = this.purseEl(), gift = c.gift && G.BLESS_OF[c.gift];
     if (gift) this.flyFx(mr, 'bless:all', gift.ico);      // a blessing is for good: into the blessings
     switch (c.fx) {
-      case 'pact': this.flyFx(mr || rc, 'relic:' + c.relic, G.ItemArt ? G.ItemArt.relicIcon(c.relic, 46) : ''); sim.emit({ t: 'stopfx', k: 'pact' }); A.play('st_pact', 0); break;
+      case 'pact': {                                               // (to the pact just sworn: there may be others of its kind)
+        const rs = this.g.run.relics; let k = rs.length - 1; while (k >= 0 && rs[k].id !== c.relic) k--;
+        this.flyFx(mr || rc, 'relic:' + (k >= 0 ? G.relicKey(rs, k) : c.relic), G.ItemArt ? G.ItemArt.relicIcon(c.relic, 46) : ''); sim.emit({ t: 'stopfx', k: 'pact' }); A.play('st_pact', 0); break;
+      }
       case 'blood':                                                // the squad bleeds, then the gift comes down in its own colour
         sim.emit({ t: 'stopfx', k: 'blood' }); A.play('st_blood', 0);
         if (c.tint) { sim.emit({ t: 'stopfx', k: 'bless', tint: c.tint, delay: 0.8 }); A.play('st_bless', 0, { at: 0.8 }); }
@@ -42162,7 +42193,7 @@ drum() { /* the drum is part of the music now */ },
     for (const o of run.invests) it.push(['gold:invest:' + o.id, ic('coin'), Math.max(0, o.due - run.legsDone), 'stage']);     // each investment, its roads to go
     const b = run.bless || {};
     if (G.BLESS.some(function (x) { return b[x.k]; })) it.push(['bless:all', G.icon('star', '', G.ICON_TINT.star), '', '', pipsOf(run.blessN || 0)]);     // shrine blessings, for good, and a counter for each one earned
-    for (const r of run.relics) { const d = G.RELICS[r.id], left = d.timer > 0 && r.c < d.timer ? d.timer - r.c : 0; it.push(['relic:' + r.id, ia.relicIcon(r.id, 44, G.pactDone(r)), left || '', left ? 'bad' : '']); }
+    for (const e of G.relicGroups(run.relics)) { const r = e.r, d = G.RELICS[r.id], left = d.timer > 0 && r.c < d.timer ? d.timer - r.c : 0; it.push(['relic:' + e.k, ia.relicIcon(r.id, 44, G.pactDone(r)), left || '', left ? 'bad' : '', e.n > 1 ? pipsOf(e.n) : '']); }      // (a pact fulfilled more than once: one place, a counter for each)
     const hold = this.fxHold || {};       // places kept empty while their picture is on its way (a fulfilled pact: ui_stop.js pactShow)
     // the room in the box (in its own pixels, as a long phone's zoomed sidebar measures them too): it changes with the
     // window, and while a lord's bar stands above it
@@ -42217,13 +42248,13 @@ drum() { /* the drum is part of the music now */ },
     for (const o of run.invests) add('soon', 'gold:invest:' + o.id, 'good', glyph('coin'), 'Investment', 'Returns ' + o.amt + ' gold', stg(Math.max(0, o.due - run.legsDone)));
     // for good: blessings, then every relic (a pact under its burden is red until it pays), the wagers apart
     for (const x of G.BLESS) if (b[x.k]) add('bless', 'bless:all', 'good', glyph(x.ico), G.blessText(x.k, b[x.k]), 'All soldiers');
-    for (const r of run.relics) {
-      const d = G.RELICS[r.id]; if (!d) continue;
+    for (const e of G.relicGroups(run.relics)) {
+      const r = e.r, d = G.RELICS[r.id];
       const live = G.relicLive(r, run) || {}, c = r.c || 0, wait = d.timer > 0 && c < d.timer;
       let cls = 'good', note = live.now ? 'Now: ' + live.now : '';
       if (d.kind === 'pact') { if (wait) cls = 'bad'; else note = 'Fulfilled'; }
       else if (live.neg) cls = 'ev';
-      add(d.kind === 'invest' ? 'wager' : 'relic', 'relic:' + r.id, cls, ia ? ia.relicImg(r.id, 40, 'efi', G.pactDone(r)) : glyph('relic'), d.name, G.relicText(r), wait ? stg(d.timer - c) : '', wait ? c / d.timer : null, note);
+      add(d.kind === 'invest' ? 'wager' : 'relic', 'relic:' + e.k, cls, ia ? ia.relicImg(r.id, 40, 'efi', G.pactDone(r)) : glyph('relic'), d.name + (e.n > 1 ? ' &times;' + e.n : ''), e.n > 1 ? G.pactSum(r.id, e.n) : G.relicText(r), wait ? stg(d.timer - c) : '', wait ? c / d.timer : null, note);
     }
     // the summons waiting in their slots, each with its card under the pointer
     (run.calls || []).forEach(function (id, i) {
@@ -42389,7 +42420,7 @@ drum() { /* the drum is part of the music now */ },
         ['Campsite', 'The first stop only. Recruits.'],
         ['Holy Shrine', 'Mend: all lose 40% of scars. Cleanse: all afflictions lifted. Restore, for gold: both, in full.'],
         ['War Shrine', 'A lasting gift for all, for blood (scars on all), marks (afflictions on two) or a life.'],
-        ['Altar of Pacts', 'A burden of three or four roads, then a lasting reward. One of three always pays in max health.'],
+        ['Altar of Pacts', 'A burden, then a lasting reward; sworn again, it adds up. One of three always pays in max health.'],
         ['Moneylender', 'Invest small or large: paid double or more some roads later. Or borrow, and owe half again.'],
         ['A lord\'s stop', 'A squad place or gold. Mends 35% of scars and the oldest affliction. Recruits, a shelf.'],
       ]],
@@ -42756,8 +42787,8 @@ drum() { /* the drum is part of the music now */ },
     const top = (fx.top || []).filter(function (u) { return G.UNITS[u.t] && MK[u.k]; });
     const os = top.length ? top.map(function (u) { return tile(null, H.face(u.t, 48), G.icon(MK[u.k][0], 'ii', MK[u.k][1]) + fmt(u.v)); }) : fx.best && G.UNITS[fx.best] ? [tile(null, H.face(fx.best, 48))] : [];
     sec('Outstanding soldiers', os.length ? '<div class="fxg">' + os.join('') + '</div>' : '');
-    const rel = (fx.relics || []).filter(function (r) { return G.RELICS[r.id]; });
-    sec('Relics, vintages and pacts', rel.length ? '<div class="fxg">' + rel.map(function (r) { return tile('r:' + r.id, ia ? ia.relicIcon(r.id, 48, r.done || G.pactDone(r)) : ''); }).join('') + '</div>' : '');
+    const rel = G.relicGroups((fx.relics || []).filter(function (r) { return G.RELICS[r.id]; }));      // (a pact fulfilled more than once: one tile, and how many)
+    sec('Relics, vintages and pacts', rel.length ? '<div class="fxg">' + rel.map(function (e) { const r = e.r; return tile('r:' + r.id, ia ? ia.relicIcon(r.id, 48, r.done || G.pactDone(r)) : '', e.n > 1 ? '×' + e.n : ''); }).join('') + '</div>' : '');
     const calls = (fx.calls || []).filter(function (id) { return G.UNITS[id]; });
     sec('Summons', calls.length ? '<div class="fxg">' + calls.map(function (id) { return tile('s:' + id, H.face(id, 48)); }).join('') + '</div>' : '');
     const cons = Object.keys(fx.cons || {}).filter(function (id) { return G.CONSUMABLES[id] && fx.cons[id] > 0; });

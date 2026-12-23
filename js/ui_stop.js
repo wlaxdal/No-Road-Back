@@ -251,7 +251,10 @@
     const sim = this.g.sim, purse = this.purseEl(), gift = c.gift && G.BLESS_OF[c.gift];
     if (gift) this.flyFx(mr, 'bless:all', gift.ico);      // a blessing is for good: into the blessings
     switch (c.fx) {
-      case 'pact': this.flyFx(mr || rc, 'relic:' + c.relic, G.ItemArt ? G.ItemArt.relicIcon(c.relic, 46) : ''); sim.emit({ t: 'stopfx', k: 'pact' }); A.play('st_pact', 0); break;
+      case 'pact': {                                               // (to the pact just sworn: there may be others of its kind)
+        const rs = this.g.run.relics; let k = rs.length - 1; while (k >= 0 && rs[k].id !== c.relic) k--;
+        this.flyFx(mr || rc, 'relic:' + (k >= 0 ? G.relicKey(rs, k) : c.relic), G.ItemArt ? G.ItemArt.relicIcon(c.relic, 46) : ''); sim.emit({ t: 'stopfx', k: 'pact' }); A.play('st_pact', 0); break;
+      }
       case 'blood':                                                // the squad bleeds, then the gift comes down in its own colour
         sim.emit({ t: 'stopfx', k: 'blood' }); A.play('st_blood', 0);
         if (c.tint) { sim.emit({ t: 'stopfx', k: 'bless', tint: c.tint, delay: 0.8 }); A.play('st_bless', 0, { at: 0.8 }); }

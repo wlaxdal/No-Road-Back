@@ -844,7 +844,13 @@
           comet: '<h4>The Comet</h4><div>20% more enemies, 50% more gold.</div>',
           escort: '<h4>Caravan escort</h4><div>+25% enemies this road. Paid on arrival.</div>' }[id] || '';
       }
-      if (kind === 'relic') { const r = G.RELICS[id], own = g.run.relics.find(x => x.id === id), lv = own && G.relicLive(own, g.run); return r ? '<h4>' + r.name + '</h4><div>' + (own ? G.relicText(own) : r.desc) + '</div>' + (lv && lv.now ? '<div>Now: ' + lv.now + '</div>' : '') + (own && G.pactDone(own) ? '<div class="tdone">Fulfilled</div>' : '') : ''; }
+      // a relic, or one kind of fulfilled pact, all of them added up; a pact under its burden, told by where it is held (id@i)
+      if (kind === 'relic') {
+        const at = id.indexOf('@'), rid = at < 0 ? id : id.slice(0, at), r = G.RELICS[rid]; if (!r) return '';
+        const rs = g.run.relics, mine = at >= 0 ? [rs[+id.slice(at + 1)]].filter(x => x && x.id === rid) : rs.filter(x => x.id === rid && (r.kind !== 'pact' || G.pactDone(x)));
+        const own = mine[0], n = mine.length, lv = own && G.relicLive(own, g.run);
+        return '<h4>' + r.name + (n > 1 ? ' &times;' + n : '') + '</h4><div>' + (n > 1 ? G.pactSum(rid, n) : own ? G.relicText(own) : r.desc) + '</div>' + (lv && lv.now ? '<div>Now: ' + lv.now + '</div>' : '') + (own && G.pactDone(own) ? '<div class="tdone">Fulfilled</div>' : '');
+      }
       if (kind === 'rail' || kind === 'stop' || kind === 'lord') return this.railTip(kind, id);
       if (kind === 'fx') return '<h4>Status</h4><div>Click to see everything (Tab).</div>';
       if (kind === 'bless') {                     // every blessing, one to a line: its picture, then what it gives

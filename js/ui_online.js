@@ -205,8 +205,8 @@
     const top = (fx.top || []).filter(function (u) { return G.UNITS[u.t] && MK[u.k]; });
     const os = top.length ? top.map(function (u) { return tile(null, H.face(u.t, 48), G.icon(MK[u.k][0], 'ii', MK[u.k][1]) + fmt(u.v)); }) : fx.best && G.UNITS[fx.best] ? [tile(null, H.face(fx.best, 48))] : [];
     sec('Outstanding soldiers', os.length ? '<div class="fxg">' + os.join('') + '</div>' : '');
-    const rel = (fx.relics || []).filter(function (r) { return G.RELICS[r.id]; });
-    sec('Relics, vintages and pacts', rel.length ? '<div class="fxg">' + rel.map(function (r) { return tile('r:' + r.id, ia ? ia.relicIcon(r.id, 48, r.done || G.pactDone(r)) : ''); }).join('') + '</div>' : '');
+    const rel = G.relicGroups((fx.relics || []).filter(function (r) { return G.RELICS[r.id]; }));      // (a pact fulfilled more than once: one tile, and how many)
+    sec('Relics, vintages and pacts', rel.length ? '<div class="fxg">' + rel.map(function (e) { const r = e.r; return tile('r:' + r.id, ia ? ia.relicIcon(r.id, 48, r.done || G.pactDone(r)) : '', e.n > 1 ? '×' + e.n : ''); }).join('') + '</div>' : '');
     const calls = (fx.calls || []).filter(function (id) { return G.UNITS[id]; });
     sec('Summons', calls.length ? '<div class="fxg">' + calls.map(function (id) { return tile('s:' + id, H.face(id, 48)); }).join('') + '</div>' : '');
     const cons = Object.keys(fx.cons || {}).filter(function (id) { return G.CONSUMABLES[id] && fx.cons[id] > 0; });

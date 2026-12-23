@@ -125,7 +125,7 @@
         ['Campsite', 'The first stop only. Recruits.'],
         ['Holy Shrine', 'Mend: all lose 40% of scars. Cleanse: all afflictions lifted. Restore, for gold: both, in full.'],
         ['War Shrine', 'A lasting gift for all, for blood (scars on all), marks (afflictions on two) or a life.'],
-        ['Altar of Pacts', 'A burden of three or four roads, then a lasting reward. One of three always pays in max health.'],
+        ['Altar of Pacts', 'A burden, then a lasting reward; sworn again, it adds up. One of three always pays in max health.'],
         ['Moneylender', 'Invest small or large: paid double or more some roads later. Or borrow, and owe half again.'],
         ['A lord\'s stop', 'A squad place or gold. Mends 35% of scars and the oldest affliction. Recruits, a shelf.'],
       ]],
