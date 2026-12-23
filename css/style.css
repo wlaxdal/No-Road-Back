@@ -319,6 +319,7 @@ b { font-weight: 700; }
 #overlay { position: absolute; left: var(--sw); top: 0; width: 880px; height: 720px; background: rgba(6, 4, 3, .5); z-index: 2; }
 #overlay.stop { background: none; pointer-events: none; }
 #overlay.stop .fb, #overlay.stop .pop { pointer-events: auto; }
+#overlay.marks .fb:not(:hover), #overlay.marks .pop.hov { opacity: .3; transition: opacity .15s; }      /* an offer that marks soldiers hovered: the stop fades so they show */
 #overlay.ghost { opacity: .22; } #overlay.ghost * { pointer-events: none !important; }
 #overlay .fb img { pointer-events: none; -webkit-user-drag: none; }
 #fade { background: #000; opacity: 0; pointer-events: none; transition: opacity .45s; z-index: 8; }

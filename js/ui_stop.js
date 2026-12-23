@@ -419,7 +419,7 @@
   };
 
   // ================================================================ a stop, on the field
-  P.hideOverlay = function () { if (this.sac) this.sacEnd(); this.giftOpen = false; const ov = this.el.overlay; ov.classList.add('hidden'); ov.classList.remove('stop', 'ghost', 'hovering'); this.stopHov = null; ov.innerHTML = ''; this.panelKey = ''; this.stopSel = null; this.stopItems = null; this.arr = null; };
+  P.hideOverlay = function () { if (this.R) this.R.ui.mark = null; if (this.sac) this.sacEnd(); this.giftOpen = false; const ov = this.el.overlay; ov.classList.add('hidden'); ov.classList.remove('stop', 'ghost', 'hovering'); this.stopHov = null; ov.innerHTML = ''; this.panelKey = ''; this.stopSel = null; this.stopItems = null; this.arr = null; };
   P.onPoi = function () {
     const g = this.g;
     if (!g.panels.length && !g.roads) { g.closePanel(); return; }
@@ -726,11 +726,11 @@
           info.choices.forEach(function (c, i) {
             const can = !c.dis, pic = c.relic && ia ? ia.relicImg(c.relic, 46) : c.art && G.OfferArt && G.OfferArt.has(c.art) ? G.OfferArt.img(c.art, 46) : gl(c.pic || 'star', c.col || '#e9d5ff');
             opts += fb('ev' + i, 'act', act(pic, esc(c.label), fx(c.sub, c.bad, c.cost, c.later)), {
-              pop: '<h4>' + esc(c.label) + '</h4><p>' + c.hint + '</p>' + (c.pick ? '' : '<div class="s">Choose one.</div>'), go: c.pick ? 'choose a soldier' : 'choose', why: c.dis || '', dim: !can, one: 1,
+              pop: '<h4>' + esc(c.label) + '</h4><p>' + c.hint + '</p>' + (c.pick ? '' : '<div class="s">Choose one.</div>'), go: c.pick ? 'choose a soldier' : 'choose', why: c.dis || '', dim: !can, one: 1, us: c.us || null,      // us: who it marks, lit on the field while it is hovered
               act: function (el) {
                 if (c.pick) { self.sacStart(p, i); return; }
                 const rc = el ? el.getBoundingClientRect() : null, mr = medal(el, !!c.gift);
-                if (g.eventChoose(p, i)) { self.stopSel = null; self.choiceFx(c, rc, mr); }
+                if (g.eventChoose(p, i)) { self.stopSel = null; self.R.ui.mark = null; self.el.overlay.classList.remove('marks'); self.choiceFx(c, rc, mr); }
               },
             });
           });
@@ -907,8 +907,9 @@
         if (e.pointerType === 'touch') return;
         const b = !e.buttons && e.target.closest ? e.target.closest('.fb[data-k]') : null;
         self.stopHover(b && /^(u|r|gf|road)\d+$/.test(b.dataset.k) ? b.dataset.k : null);
+        self.stopMark(b ? b.dataset.k : null);
       });
-      ov.addEventListener('pointerleave', function () { self.stopHover(null); });
+      ov.addEventListener('pointerleave', function () { self.stopHover(null); self.stopMark(null); });
       ov.addEventListener('pointerdown', function () { self.arriveEnd(); }, true);      // a click as the stop arrives: it is all there at once
       this.bindShopDrag();
       document.addEventListener('pointerdown', function (e) {
@@ -923,6 +924,13 @@
     if (k && this.arr && this.arr.some(function (a) { return a.playState === 'running'; })) k = null;      // still dropping in: its place is not yet its own
     if (k === (this.stopHov || null)) return;
     this.stopHov = k; this.hoverCard(false);
+  };
+  // an offer that marks soldiers (the War Shrine's Bear the marks) hovered: they are lit on the field, and the stop fades so
+  // they can be seen under it (user, 2026-12-23)
+  P.stopMark = function (k) {
+    const it = k && this.stopItems && this.stopItems[k], us = it && it.us && it.us.length && !it.dim && !this.form && !this.sac && this.g.state === 'poi' ? it.us : null;
+    if (this.R.ui.mark === us) return;
+    this.R.ui.mark = us; this.el.overlay.classList.toggle('marks', !!us);
   };
   P.hoverCard = function (still) {
     const ov = this.el.overlay, k = this.stopHov, it = k && this.stopItems && this.stopItems[k], old = ov.querySelector('.pop.hov');

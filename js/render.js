@@ -67,7 +67,7 @@
       this.tiles = {}; this.tileOrder = [];
       G.Fig.flush(); G.Scene.flush();      // the figures' pictures, and the trees', were made for the old size
     }
-    reset() { this.lord = null; this.hold = false; this.lastScroll = null; this.flashT = 0; this.ui.hoverU = null; this.parts.length = 0; this.warns.length = 0; this.tiles = {}; this.tileOrder = []; this.amb.length = 0; this.shake = 0; G.Fig.flush(); G.Scene.flush(); }
+    reset() { this.lord = null; this.hold = false; this.lastScroll = null; this.flashT = 0; this.ui.hoverU = null; this.ui.mark = null; this.parts.length = 0; this.warns.length = 0; this.tiles = {}; this.tileOrder = []; this.amb.length = 0; this.shake = 0; G.Fig.flush(); G.Scene.flush(); }
     warn(side) { for (const w of this.warns) if (w.side === side) { w.t = 2.6; return; } this.warns.push({ side, t: 2.6 }); }
     biomeCard(b, delay) { this.card = { name: b.name, t: -(delay || 0), dread: !!(this.game.run && this.game.run.cycle > 0) }; this.tiles = {}; this.tileOrder = []; this.amb.length = 0; this.wx = null; this.siteCache = {}; this.siteOrder = []; G.Fig.flush(); G.Scene.flush(); }      // (a new land: the last one's foes and trees are forgotten)
     dreadIn() { this.dreadT = 0; this.shake = Math.max(this.shake, 12); }      // the first land of a new cycle: a blood moon rises over the field
@@ -552,6 +552,11 @@
         gr.addColorStop(0, 'rgba(255,50,30,' + (0.6 + 0.25 * k).toFixed(3) + ')'); gr.addColorStop(0.55, 'rgba(255,50,30,' + (0.3 + 0.12 * k).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(255,50,30,0)');
         ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(u.x, cy, r, 0, TAU); ctx.fill();
       }
+      if (this.ui.mark && this.ui.mark.indexOf(u) >= 0 && !u.dead) {        // a soldier an offer would mark (ui_stop.js stopHover): a violet glow
+        const k = 0.5 + 0.5 * Math.sin(this.time * 5), cy = u.y - u.r * 0.4, r = u.r * (2.3 + 0.3 * k), gr = ctx.createRadialGradient(u.x, cy, 0, u.x, cy, r);
+        gr.addColorStop(0, 'rgba(190,120,255,' + (0.65 + 0.25 * k).toFixed(3) + ')'); gr.addColorStop(0.55, 'rgba(190,120,255,' + (0.3 + 0.12 * k).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(190,120,255,0)');
+        ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(u.x, cy, r, 0, TAU); ctx.fill();
+      }
       if (this.ui.dropU === u || (this.ui.dropAll && u.team === 0 && !u.summon && !u.dead)) { ctx.strokeStyle = '#7dfa8a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(u.x, u.y, u.r * 1.5, 0, TAU); ctx.stroke(); ctx.fillStyle = 'rgba(125,250,138,0.18)'; ctx.fill(); }      // an item is held over this soldier
       if (u.called) {        // a summons: a soft light of its rarity on the ground under it
         const k = 0.5 + 0.5 * Math.sin(this.time * 2.2 + u.id), rg = u.r * (1.55 + 0.12 * k), c = trgb(u.def.tier), gr = ctx.createRadialGradient(u.x, u.y, u.r * 0.2, u.x, u.y, rg);
@@ -733,6 +738,9 @@
         if (u === hov) {                         // what the tooltip is talking about (and how far it can reach)
           ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(u.x, u.y, u.r + 5, 0, TAU); ctx.stroke();
           if (u.range > 60 && !u.down) { ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.setLineDash([6, 8]); ctx.beginPath(); ctx.arc(u.x, u.y, u.range + u.r, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
+        }
+        if (this.ui.mark && this.ui.mark.indexOf(u) >= 0 && !u.dead) {       // and a ring over it, to be seen through all else
+          ctx.strokeStyle = '#d6a8ff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(u.x, u.y, u.r + 7 + 1.5 * Math.sin(this.time * 5), 0, TAU); ctx.stroke();
         }
         if (u === sel) {                         // the selected unit, and how far it can reach
           ctx.strokeStyle = '#ffe45a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(u.x, u.y, u.r + 6, 0, TAU); ctx.stroke();
