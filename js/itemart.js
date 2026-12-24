@@ -1257,6 +1257,33 @@
     draw(cv.getContext('2d'), id, 0, 0, px * q, false);
     return (cache[key] = cv.toDataURL());
   }
+  // ---- an item as it sits in a backpack cell (user, 2026-12-23: the backpack three cells by four, its pictures fitted to
+  // them): the drawing alone, the cell being its tile, as large as the cell's room allows by what the drawing really covers
+  // (its shadow too), centred over a foot left free for the count. Any shape of cell: tall on the usual board, wider on a wide one.
+  const reach = {};      // what each drawing covers of its 64 x 64 tile, measured once from its pixels
+  function extent(id) {
+    if (reach[id]) return reach[id];
+    const n = 128, cv = document.createElement('canvas'); cv.width = cv.height = n;
+    const x = cv.getContext('2d'); draw(x, id, 0, 0, n, true);
+    const d = x.getImageData(0, 0, n, n).data; let x0 = n, y0 = n, x1 = -1, y1 = -1;
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (d[(j * n + i) * 4 + 3] > 10) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; }
+    const k = 64 / n;
+    return (reach[id] = x1 < 0 ? [0, 0, 64, 64] : [x0 * k, y0 * k, (x1 + 1) * k, (y1 + 1) * k]);
+  }
+  let bagCache = {}, bagKept = 0;      // (emptied past 72 pictures: a window dragged wider passes through many sizes)
+  // w x h: the cell's room in its own pixels; q: screen pixels to one of them; foot: what is kept free at the bottom
+  function slotIcon(id, w, h, q, foot) {
+    if (!ART[id] || typeof document === 'undefined' || !(w > 4 && h > 4)) return '';
+    const W = Math.max(1, Math.round(w * q)), H = Math.max(1, Math.round(h * q)), key = id + ':' + W + 'x' + H + ':' + Math.round((foot || 0) * q);
+    if (bagCache[key]) return bagCache[key];
+    if (++bagKept > 72) { bagCache = {}; bagKept = 1; }
+    const e = extent(id), m = Math.max(3, Math.round(Math.min(w, h) * 0.07)) * q;
+    const bx = m, by = m, bw = W - 2 * m, bh = H - m - Math.max(m, (foot || 0) * q);      // the room for the drawing
+    const ew = e[2] - e[0], eh = e[3] - e[1], k = Math.max(0.1, Math.min(bw / ew, bh / eh));      // screen pixels to a tile unit
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    draw(cv.getContext('2d'), id, bx + (bw - ew * k) / 2 - e[0] * k, by + (bh - eh * k) / 2 - e[1] * k, 64 * k, true);
+    return (bagCache[key] = cv.toDataURL());
+  }
   // ------------------------------------------------------------------ where a road leads: one picture per kind of stop
   // a striped awning: stripes fan out from the rail (x0..x1 at y0) to the hem (X0..X1 at y1), one scallop per stripe
   function awning(x0, x1, X0, X1, y0, y1, n, a, b, dip) {
@@ -1356,7 +1383,7 @@
     return (bcache[k] = cv.toDataURL());
   }
   G.ItemArt = { bake: bake, lib: { TAU: TAU, INK: INK, path: path, poly: poly, circ: circ, oval: oval, rr: rr, line: line, grad: grad, glow: glow, star: star, flame: flame, ctx: function () { return c; } },
-    poiIcon: poiIcon, poiImg: function (type, px) { return '<img class="iic" alt="" style="width:' + px + 'px;height:' + px + 'px" src="' + poiIcon(type, px) + '">'; }, has: function (id) { return !!ART[id]; }, draw: draw, icon: icon, hasRelic: function (id) { return !!RART[id]; }, drawRelic: drawRelic, relicIcon: relicIcon,
+    poiIcon: poiIcon, poiImg: function (type, px) { return '<img class="iic" alt="" style="width:' + px + 'px;height:' + px + 'px" src="' + poiIcon(type, px) + '">'; }, has: function (id) { return !!ART[id]; }, draw: draw, icon: icon, slot: slotIcon, hasRelic: function (id) { return !!RART[id]; }, drawRelic: drawRelic, relicIcon: relicIcon,
     relicImg: function (id, px, cls, done) { const s = relicIcon(id, px, done); return s ? '<img class="' + (cls || 'iic') + '" alt="" style="width:' + px + 'px;height:' + px + 'px" src="' + s + '">' : ''; },
     img: function (id, px, cls) { const s = icon(id, px); return s ? '<img class="' + (cls || 'iic') + '" alt="" style="width:' + px + 'px;height:' + px + 'px" src="' + s + '">' : ''; } };
 })(typeof window !== 'undefined' ? window : globalThis);

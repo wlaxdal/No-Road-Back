@@ -29,10 +29,26 @@
   }
 
   // ================================================================ the backpack (right sidebar)
+  // Three cells to a row (user, 2026-12-23: three by four, from two by six), each item drawn to fit its cell: the cell is the
+  // item's tile, edged and lit in the colour of its kind, the picture as large as the cell's room allows. Cells tall enough
+  // keep a foot under the picture for the count (the usual board and wider ones); wide or short ones carry it in a corner.
+  const BAG_COLS = 3, BAG_FOOT = 23;
+  const tint = function (hex, a) { const v = parseInt(String(hex).slice(1), 16); return 'rgba(' + (v >> 16 & 255) + ',' + (v >> 8 & 255) + ',' + (v & 255) + ',' + a + ')'; };
+  // the room inside a cell, in the backpack's own pixels to a quarter of one, and how many screen pixels make one
+  P.bagRoomOf = function (n) {
+    const bag = this.el.bag, rows = Math.max(1, Math.ceil(n / BAG_COLS)), c0 = bag.querySelector('.cell'), px = function (s, k) { return parseFloat(s[k]) || 0; };
+    let w, h;
+    if (c0) { const s = getComputedStyle(c0), bb = s.boxSizing === 'border-box'; w = px(s, 'width') - (bb ? px(s, 'borderLeftWidth') + px(s, 'borderRightWidth') : 0); h = px(s, 'height') - (bb ? px(s, 'borderTopWidth') + px(s, 'borderBottomWidth') : 0); }
+    else { const s = getComputedStyle(bag); w = (px(s, 'width') - (BAG_COLS - 1) * px(s, 'columnGap')) / BAG_COLS - 2; h = (px(s, 'height') - (rows - 1) * px(s, 'rowGap')) / rows - 2; }
+    const ow = bag.offsetWidth, r = bag.getBoundingClientRect(), q = ow > 0 ? Math.max(1, Math.min(4, Math.round(r.width / ow * (root.devicePixelRatio || 1) * 4) / 4)) : 2;
+    w = Math.max(0, Math.floor(w * 4) / 4); h = Math.max(0, Math.floor(h * 4) / 4);
+    return { w: w, h: h, q: q, foot: h - BAG_FOOT >= w * 0.7 };      // (room for the foot and still a picture near the width of the cell)
+  };
   P.renderBag = function () {
     const g = this.g, run = g.run, sim = g.sim, hold = this.bagHold || {};      // hold: how many of an item are still on their way here (lootFx)
     const slots = g.syncSlots().map(id => id && (run.cons[id] || 0) - (hold[id] || 0) > 0 ? id : null);
-    let sig = '';
+    const room = this.bagRoomOf(slots.length);
+    let sig = room.w + 'x' + room.h + '@' + room.q + (room.foot ? 'f' : '') + '|';
     const st = slots.map(function (id) {
       if (!id) { sig += '-,'; return null; }
       const off = g.itemBlock(id), live = !!(sim.boons[id] > 0);
@@ -42,14 +58,17 @@
     if (sig === this.bagSig) return;
     this.bagSig = sig;
     let h = '';
+    const ia = IA();
     slots.forEach(function (id, i) {
       if (!id) { h += '<div class="cell none" data-slot="' + i + '"></div>'; return; }
-      const c = G.CONSUMABLES[id], s = st[i];
-      h += '<div class="cell k-now' + (s.off ? ' off' : '') + (s.live ? ' live' : '') + '" data-slot="' + i + '" data-id="' + id + '" data-tk="cons:' + id + '">' +
-        (IA() ? IA().img(id, 64) : '<span>' + c.name + '</span>') + '<b>&times;' + ((run.cons[id] || 0) - (hold[id] || 0)) + '</b></div>';
+      const c = G.CONSUMABLES[id], s = st[i], cat = G.CONS_CATS[c.cat], col = s.off ? '#665d52' : cat ? cat.col : '#8a94b8';      // (one that cannot be used now: dulled, edge and all)
+      const pic = ia ? ia.slot(id, room.w, room.h, room.q, room.foot ? BAG_FOOT : 0) : '';
+      h += '<div class="cell k-now' + (s.off ? ' off' : '') + (s.live ? ' live' : '') + '" data-slot="' + i + '" data-id="' + id + '" data-tk="cons:' + id + '" style="--cc:' + col + ';--cg:' + tint(col, s.off ? 0.12 : 0.3) + '">' +
+        (pic ? '<img alt="" src="' + pic + '">' : ia ? '' : '<span>' + c.name + '</span>') + '<b>&times;' + ((run.cons[id] || 0) - (hold[id] || 0)) + '</b></div>';
     });
     this.el.bag.innerHTML = h;
-    this.el.bag.parentNode.style.setProperty('--rows', Math.ceil(slots.length / 2));
+    this.el.bag.classList.toggle('foot', room.foot);
+    this.el.bag.parentNode.style.setProperty('--rows', Math.ceil(slots.length / BAG_COLS));
     if (!this.bagBound) this.bindBag();
   };
   // a click uses the item; dragging it to another cell moves it there (the two trade places); dragging it out onto the
@@ -86,7 +105,11 @@
         d.moved = true; self.showTip(null); self.grip = true;      // the march holds while it is dragged (main.js)
         const src = bag.querySelector('.cell[data-slot="' + d.slot + '"]'), im = src && src.querySelector('img');
         if (src) src.classList.add('lift');
-        if (im) { d.ghost = im.cloneNode(); d.ghost.className = 'bagghost'; const r = im.getBoundingClientRect(); d.ghost.style.width = r.width + 'px'; d.ghost.style.height = r.height + 'px'; document.body.appendChild(d.ghost); }
+        if (im) {      // the item alone, square and centred on the pointer, as large as it shows in its cell
+          const r = im.getBoundingClientRect(), rm = self.bagRoomOf(self.g.syncSlots().length), side = rm.w > 0 ? rm.w : 0, ia = IA(), pic = ia && side ? ia.slot(d.id, side, side, rm.q, 0) : '';
+          d.ghost = pic ? new Image() : im.cloneNode(); d.ghost.alt = ''; if (pic) d.ghost.src = pic;
+          d.ghost.className = 'bagghost'; d.ghost.style.width = r.width + 'px'; d.ghost.style.height = (pic ? r.width : r.height) + 'px'; document.body.appendChild(d.ghost);
+        }
       }
       if (d.ghost) { d.ghost.style.left = e.clientX + 'px'; d.ghost.style.top = e.clientY + 'px'; }
       if (d.moved) {

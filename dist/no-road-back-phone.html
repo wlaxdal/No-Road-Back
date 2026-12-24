@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <script>window.NRB_PHONE = 1;</script>
-<script>window.NRB_VER = '1.146';</script>
+<script>window.NRB_VER = '1.147';</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -332,19 +332,22 @@ b { font-weight: 700; }
 @keyframes blink { 50% { opacity: .35; } }
 #npv { display: none; }
 
-/* the backpack: two columns of leather pockets */
-#bagbox { flex: 0 1 calc(var(--rows, 6) * 85px + 12px); min-height: 0; padding: 6px; display: block; }
-#bag { height: 100%; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(var(--rows, 6), minmax(0, 1fr)); gap: 5px; }
+/* the backpack: three columns of leather pockets, four rows */
+#bagbox { flex: 1 1 calc(var(--rows, 4) * 85px + 12px); min-height: 0; padding: 6px; display: block; }      /* (it grows: the backpack takes what height the board has spare) */
+#bag { height: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 4), minmax(0, 1fr)); gap: 5px; }      /* three by four (user, 2026-12-23: two by six before) */
 .cell { position: relative; min-height: 0; border-radius: 0; display: flex; align-items: center; justify-content: center; touch-action: none; user-select: none;
   background: rgba(0, 0, 0, .22); border: 1px solid rgba(0, 0, 0, .55); box-shadow: inset 0 2px 6px rgba(0, 0, 0, .55), 0 1px 0 rgba(255, 226, 170, .05); }
-.cell[data-id] { cursor: pointer; border-color: var(--edge); background: radial-gradient(ellipse at 50% 35%, rgba(255, 226, 170, .1), transparent 70%), linear-gradient(180deg, #34291f, #1f1812);
-  box-shadow: inset 0 1px 0 rgba(255, 230, 186, .12), inset 0 -3px 0 var(--k, transparent), 0 2px 3px rgba(0, 0, 0, .5); transition: filter .1s; }
+/* a cell holding an item is the item's tile: dark, lit from the upper left in the colour of its kind (--cg), and edged in it (--cc) */
+.cell[data-id] { cursor: pointer; border-color: var(--cc, var(--edge));
+  background: radial-gradient(circle at 38% 30%, var(--cg, rgba(255, 226, 170, .1)), transparent 66%), repeating-linear-gradient(135deg, rgba(255, 240, 210, .035) 0 1px, transparent 1px 5px), linear-gradient(180deg, #3c2f24, #16100c);
+  box-shadow: inset 0 0 14px rgba(6, 4, 10, .6), inset 0 1px 0 rgba(255, 230, 186, .12), inset 0 -3px 0 var(--k, transparent), 0 0 0 1px rgba(0, 0, 0, .55), 0 2px 3px rgba(0, 0, 0, .5); transition: filter .1s; }
 .cell[data-id]:hover { filter: brightness(1.22); }
 .cell.k-now { --k: var(--now); }
-.cell img { width: auto !important; height: min(62px, 80%) !important; max-width: 82%; aspect-ratio: 1; object-fit: contain; pointer-events: none; border-radius: 0; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .5)); }
-.cell b { position: absolute; right: 5px; bottom: 6px; min-width: 18px; padding: 1px 5px; border-radius: 0; font: 700 12px/14px var(--sans); text-align: center; color: #fff6dc; background: rgba(8, 6, 4, .82); box-shadow: 0 0 0 1px rgba(0, 0, 0, .8); pointer-events: none; font-variant-numeric: tabular-nums; }
+.cell img { position: absolute; inset: 0; width: 100% !important; height: 100% !important; pointer-events: none; border-radius: 0; }      /* drawn to the cell's room, the picture placed in it (ui_stop.js bagRoomOf, itemart.js slotIcon) */
+.cell b { position: absolute; right: 4px; bottom: 6px; min-width: 18px; padding: 1px 5px; border-radius: 0; font: 700 12px/14px var(--sans); text-align: center; color: #fff6dc; background: rgba(8, 6, 4, .82); box-shadow: 0 0 0 1px rgba(0, 0, 0, .8); pointer-events: none; font-variant-numeric: tabular-nums; }
+#bag.foot .cell b { right: auto; left: 50%; transform: translateX(-50%); }      /* tall cells: the count in the foot, under the picture */
 .cell.off img { filter: grayscale(.85) brightness(.5); } .cell.off b { color: var(--mute); }
-.cell.live { box-shadow: 0 0 0 2px #6fd067, 0 0 12px rgba(111, 208, 103, .6), inset 0 -3px 0 var(--k, transparent); }
+.cell.live { box-shadow: 0 0 0 2px #6fd067, 0 0 12px rgba(111, 208, 103, .6), inset 0 0 14px rgba(6, 4, 10, .6), inset 0 -3px 0 var(--k, transparent); }
 .cell.lift { opacity: .3; }
 .cell.dropt { outline: 2px solid var(--brass2); outline-offset: -2px; }
 .bagghost, .flyer { position: fixed; pointer-events: none; z-index: 99; border-radius: 0; }
@@ -14163,6 +14166,33 @@ drum() { /* the drum is part of the music now */ },
     draw(cv.getContext('2d'), id, 0, 0, px * q, false);
     return (cache[key] = cv.toDataURL());
   }
+  // ---- an item as it sits in a backpack cell (user, 2026-12-23: the backpack three cells by four, its pictures fitted to
+  // them): the drawing alone, the cell being its tile, as large as the cell's room allows by what the drawing really covers
+  // (its shadow too), centred over a foot left free for the count. Any shape of cell: tall on the usual board, wider on a wide one.
+  const reach = {};      // what each drawing covers of its 64 x 64 tile, measured once from its pixels
+  function extent(id) {
+    if (reach[id]) return reach[id];
+    const n = 128, cv = document.createElement('canvas'); cv.width = cv.height = n;
+    const x = cv.getContext('2d'); draw(x, id, 0, 0, n, true);
+    const d = x.getImageData(0, 0, n, n).data; let x0 = n, y0 = n, x1 = -1, y1 = -1;
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (d[(j * n + i) * 4 + 3] > 10) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; }
+    const k = 64 / n;
+    return (reach[id] = x1 < 0 ? [0, 0, 64, 64] : [x0 * k, y0 * k, (x1 + 1) * k, (y1 + 1) * k]);
+  }
+  let bagCache = {}, bagKept = 0;      // (emptied past 72 pictures: a window dragged wider passes through many sizes)
+  // w x h: the cell's room in its own pixels; q: screen pixels to one of them; foot: what is kept free at the bottom
+  function slotIcon(id, w, h, q, foot) {
+    if (!ART[id] || typeof document === 'undefined' || !(w > 4 && h > 4)) return '';
+    const W = Math.max(1, Math.round(w * q)), H = Math.max(1, Math.round(h * q)), key = id + ':' + W + 'x' + H + ':' + Math.round((foot || 0) * q);
+    if (bagCache[key]) return bagCache[key];
+    if (++bagKept > 72) { bagCache = {}; bagKept = 1; }
+    const e = extent(id), m = Math.max(3, Math.round(Math.min(w, h) * 0.07)) * q;
+    const bx = m, by = m, bw = W - 2 * m, bh = H - m - Math.max(m, (foot || 0) * q);      // the room for the drawing
+    const ew = e[2] - e[0], eh = e[3] - e[1], k = Math.max(0.1, Math.min(bw / ew, bh / eh));      // screen pixels to a tile unit
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    draw(cv.getContext('2d'), id, bx + (bw - ew * k) / 2 - e[0] * k, by + (bh - eh * k) / 2 - e[1] * k, 64 * k, true);
+    return (bagCache[key] = cv.toDataURL());
+  }
   // ------------------------------------------------------------------ where a road leads: one picture per kind of stop
   // a striped awning: stripes fan out from the rail (x0..x1 at y0) to the hem (X0..X1 at y1), one scallop per stripe
   function awning(x0, x1, X0, X1, y0, y1, n, a, b, dip) {
@@ -14262,7 +14292,7 @@ drum() { /* the drum is part of the music now */ },
     return (bcache[k] = cv.toDataURL());
   }
   G.ItemArt = { bake: bake, lib: { TAU: TAU, INK: INK, path: path, poly: poly, circ: circ, oval: oval, rr: rr, line: line, grad: grad, glow: glow, star: star, flame: flame, ctx: function () { return c; } },
-    poiIcon: poiIcon, poiImg: function (type, px) { return '<img class="iic" alt="" style="width:' + px + 'px;height:' + px + 'px" src="' + poiIcon(type, px) + '">'; }, has: function (id) { return !!ART[id]; }, draw: draw, icon: icon, hasRelic: function (id) { return !!RART[id]; }, drawRelic: drawRelic, relicIcon: relicIcon,
+    poiIcon: poiIcon, poiImg: function (type, px) { return '<img class="iic" alt="" style="width:' + px + 'px;height:' + px + 'px" src="' + poiIcon(type, px) + '">'; }, has: function (id) { return !!ART[id]; }, draw: draw, icon: icon, slot: slotIcon, hasRelic: function (id) { return !!RART[id]; }, drawRelic: drawRelic, relicIcon: relicIcon,
     relicImg: function (id, px, cls, done) { const s = relicIcon(id, px, done); return s ? '<img class="' + (cls || 'iic') + '" alt="" style="width:' + px + 'px;height:' + px + 'px" src="' + s + '">' : ''; },
     img: function (id, px, cls) { const s = icon(id, px); return s ? '<img class="' + (cls || 'iic') + '" alt="" style="width:' + px + 'px;height:' + px + 'px" src="' + s + '">' : ''; } };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -41170,10 +41200,26 @@ drum() { /* the drum is part of the music now */ },
   }
 
   // ================================================================ the backpack (right sidebar)
+  // Three cells to a row (user, 2026-12-23: three by four, from two by six), each item drawn to fit its cell: the cell is the
+  // item's tile, edged and lit in the colour of its kind, the picture as large as the cell's room allows. Cells tall enough
+  // keep a foot under the picture for the count (the usual board and wider ones); wide or short ones carry it in a corner.
+  const BAG_COLS = 3, BAG_FOOT = 23;
+  const tint = function (hex, a) { const v = parseInt(String(hex).slice(1), 16); return 'rgba(' + (v >> 16 & 255) + ',' + (v >> 8 & 255) + ',' + (v & 255) + ',' + a + ')'; };
+  // the room inside a cell, in the backpack's own pixels to a quarter of one, and how many screen pixels make one
+  P.bagRoomOf = function (n) {
+    const bag = this.el.bag, rows = Math.max(1, Math.ceil(n / BAG_COLS)), c0 = bag.querySelector('.cell'), px = function (s, k) { return parseFloat(s[k]) || 0; };
+    let w, h;
+    if (c0) { const s = getComputedStyle(c0), bb = s.boxSizing === 'border-box'; w = px(s, 'width') - (bb ? px(s, 'borderLeftWidth') + px(s, 'borderRightWidth') : 0); h = px(s, 'height') - (bb ? px(s, 'borderTopWidth') + px(s, 'borderBottomWidth') : 0); }
+    else { const s = getComputedStyle(bag); w = (px(s, 'width') - (BAG_COLS - 1) * px(s, 'columnGap')) / BAG_COLS - 2; h = (px(s, 'height') - (rows - 1) * px(s, 'rowGap')) / rows - 2; }
+    const ow = bag.offsetWidth, r = bag.getBoundingClientRect(), q = ow > 0 ? Math.max(1, Math.min(4, Math.round(r.width / ow * (root.devicePixelRatio || 1) * 4) / 4)) : 2;
+    w = Math.max(0, Math.floor(w * 4) / 4); h = Math.max(0, Math.floor(h * 4) / 4);
+    return { w: w, h: h, q: q, foot: h - BAG_FOOT >= w * 0.7 };      // (room for the foot and still a picture near the width of the cell)
+  };
   P.renderBag = function () {
     const g = this.g, run = g.run, sim = g.sim, hold = this.bagHold || {};      // hold: how many of an item are still on their way here (lootFx)
     const slots = g.syncSlots().map(id => id && (run.cons[id] || 0) - (hold[id] || 0) > 0 ? id : null);
-    let sig = '';
+    const room = this.bagRoomOf(slots.length);
+    let sig = room.w + 'x' + room.h + '@' + room.q + (room.foot ? 'f' : '') + '|';
     const st = slots.map(function (id) {
       if (!id) { sig += '-,'; return null; }
       const off = g.itemBlock(id), live = !!(sim.boons[id] > 0);
@@ -41183,14 +41229,17 @@ drum() { /* the drum is part of the music now */ },
     if (sig === this.bagSig) return;
     this.bagSig = sig;
     let h = '';
+    const ia = IA();
     slots.forEach(function (id, i) {
       if (!id) { h += '<div class="cell none" data-slot="' + i + '"></div>'; return; }
-      const c = G.CONSUMABLES[id], s = st[i];
-      h += '<div class="cell k-now' + (s.off ? ' off' : '') + (s.live ? ' live' : '') + '" data-slot="' + i + '" data-id="' + id + '" data-tk="cons:' + id + '">' +
-        (IA() ? IA().img(id, 64) : '<span>' + c.name + '</span>') + '<b>&times;' + ((run.cons[id] || 0) - (hold[id] || 0)) + '</b></div>';
+      const c = G.CONSUMABLES[id], s = st[i], cat = G.CONS_CATS[c.cat], col = s.off ? '#665d52' : cat ? cat.col : '#8a94b8';      // (one that cannot be used now: dulled, edge and all)
+      const pic = ia ? ia.slot(id, room.w, room.h, room.q, room.foot ? BAG_FOOT : 0) : '';
+      h += '<div class="cell k-now' + (s.off ? ' off' : '') + (s.live ? ' live' : '') + '" data-slot="' + i + '" data-id="' + id + '" data-tk="cons:' + id + '" style="--cc:' + col + ';--cg:' + tint(col, s.off ? 0.12 : 0.3) + '">' +
+        (pic ? '<img alt="" src="' + pic + '">' : ia ? '' : '<span>' + c.name + '</span>') + '<b>&times;' + ((run.cons[id] || 0) - (hold[id] || 0)) + '</b></div>';
     });
     this.el.bag.innerHTML = h;
-    this.el.bag.parentNode.style.setProperty('--rows', Math.ceil(slots.length / 2));
+    this.el.bag.classList.toggle('foot', room.foot);
+    this.el.bag.parentNode.style.setProperty('--rows', Math.ceil(slots.length / BAG_COLS));
     if (!this.bagBound) this.bindBag();
   };
   // a click uses the item; dragging it to another cell moves it there (the two trade places); dragging it out onto the
@@ -41227,7 +41276,11 @@ drum() { /* the drum is part of the music now */ },
         d.moved = true; self.showTip(null); self.grip = true;      // the march holds while it is dragged (main.js)
         const src = bag.querySelector('.cell[data-slot="' + d.slot + '"]'), im = src && src.querySelector('img');
         if (src) src.classList.add('lift');
-        if (im) { d.ghost = im.cloneNode(); d.ghost.className = 'bagghost'; const r = im.getBoundingClientRect(); d.ghost.style.width = r.width + 'px'; d.ghost.style.height = r.height + 'px'; document.body.appendChild(d.ghost); }
+        if (im) {      // the item alone, square and centred on the pointer, as large as it shows in its cell
+          const r = im.getBoundingClientRect(), rm = self.bagRoomOf(self.g.syncSlots().length), side = rm.w > 0 ? rm.w : 0, ia = IA(), pic = ia && side ? ia.slot(d.id, side, side, rm.q, 0) : '';
+          d.ghost = pic ? new Image() : im.cloneNode(); d.ghost.alt = ''; if (pic) d.ghost.src = pic;
+          d.ghost.className = 'bagghost'; d.ghost.style.width = r.width + 'px'; d.ghost.style.height = (pic ? r.width : r.height) + 'px'; document.body.appendChild(d.ghost);
+        }
       }
       if (d.ghost) { d.ghost.style.left = e.clientX + 'px'; d.ghost.style.top = e.clientY + 'px'; }
       if (d.moved) {
