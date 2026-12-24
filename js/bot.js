@@ -100,7 +100,7 @@
         if (g.panels.length) {
           this.pois++;
           this.panel(g.panels[0]);
-          { const sh = g.panels[0].relicShelf; if (sh && !g.relicBought(g.panels[0])) for (let i = 0; i < sh.length; i++) if (g.run.gold > g.relicPrice(sh[i]) + 60) { g.buyRelic(g.panels[0], i); break; } }      // a relic or a wager, where they are sold: one per visit
+          { const sh = g.panels[0].relicShelf; if (sh) for (let i = 0; i < sh.length; i++) if (!sh[i].sold && g.run.gold > g.relicPrice(sh[i]) + 60) g.buyRelic(g.panels[0], i); }      // relics and vintages, where they are sold: as many as the gold allows
           this.housekeeping();
           if (g.closePanel() === 'fight') return;
         } else if (g.roads) {
@@ -114,12 +114,18 @@
         } else return;
       }
     }
-    // the chest after a lord falls: a summons while a slot is free, else it is passed by
+    // the chest after a lord falls: a summons while a slot is free; with every slot full, the lowest token sold for the
+    // best of the chest's when that is no worse (user, 2026-12-23), else the chest is passed by
     gift() {
-      const g = this.g, gf = g.giftOffer();
-      if ((g.run.calls || []).length >= g.callSlots()) { g.leaveGift(); return; }
+      const g = this.g, gf = g.giftOffer(), calls = g.run.calls || [];
       let bi = 0;
       gf.ids.forEach(function (id, k) { if (G.UNITS[id].tier > G.UNITS[gf.ids[bi]].tier) bi = k; });
+      if (calls.length >= g.callSlots()) {
+        let wj = 0;
+        calls.forEach(function (id, j) { if (G.UNITS[id].tier < G.UNITS[calls[wj]].tier) wj = j; });
+        if (G.UNITS[gf.ids[bi]].tier >= G.UNITS[calls[wj]].tier) g.swapGift(bi, wj); else g.leaveGift();
+        return;
+      }
       g.takeGift(bi);
     }
     housekeeping() {

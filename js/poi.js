@@ -236,7 +236,7 @@
   // Every stop but the campsite, a lord's too (user, 2026-12-21), sells relics and vintages, mixed (G.RELIC_SHOPS): the altar, the Holy Shrine, the moneylender's and the War
   // Shrine (user, 2026-12-20; each sold one kind or the other before). Every shelf laid out is half of each, the fifth of either kind.
   // Each lays out five, never one the company already carries, and there is no fresh look at them (user, 2026-12-21).
-  // One of the five may be bought; then the rest of the shelf is shut. A relic's price rises along the road on the same curve as the items do,
+  // Any number of the five may be bought (user, 2026-12-23: one, and then the rest of the shelf shut, before). A relic's price rises along the road on the same curve as the items do,
   // less a fifth through the first land, that discount shrinking over the second to none from the tenth road on (user,
   // 2026-12-18: at the first land's altar a summons and a relic are both within reach). About 100 after the first road,
   // 150 after the fourth, 248 after the eighth, 294 after the tenth and 415 after the twentieth; vintages cost the same
@@ -312,7 +312,7 @@
     return gf;
   };
   // (With every slot full the chest comes all the same: a summons can be dismissed to make room, or the offer marched
-  // past, leaveGift. User, 2026-12-20.)
+  // past, leaveGift. User, 2026-12-20. Or, since 2026-12-23, one of the three in the slots sold for one of its own: swapGift.)
   // the chest is due at the stop after a lord falls, until a summons is taken from it or it is passed by
   P.giftDue = function () { const run = this.run, gf = run.gift; return run.bosses > 0 && !(gf && gf.boss === run.bosses && gf.done); };
   P.leaveGift = function () { const gf = this.giftOffer(); if (gf.done) return false; gf.done = true; gf.took = 'none'; this.checkpoint(true); return true; };
@@ -327,6 +327,29 @@
     while (paid.length < calls.length) paid.push(0);
     calls.push(id); paid.push(0);
     this.checkpoint(true);      // the land begins here, for a retry (after the chest, before the road signs)
+    return true;
+  };
+  // With every slot full, one of the chest's summons (i) can be taken in place of the token in slot j, which is sold
+  // (user, 2026-12-23) for half what a soldier of its rarity costs to hire on this road: about 30 for a Common at the
+  // first lord, 80 for an Uncommon at the third, 180 for a Rare at the fifth, 360 for an Epic at the sixth. Dismissed
+  // anywhere else, a token still goes for nothing.
+  P.callValue = function (id) {
+    const d = G.UNITS[id], ids = d ? G.RECRUITABLE.filter(x => G.UNITS[x].tier === d.tier) : [];
+    if (!ids.length) return 0;
+    const avg = ids.reduce((a, x) => a + G.UNITS[x].cost, 0) / ids.length;
+    return Math.max(5, Math.round(avg * BAL.MUSTER_COST * BAL.hireCost(this.run.legsDone) / 2 / 5) * 5);
+  };
+  P.swapGift = function (i, j) {
+    const run = this.run, gf = this.giftOffer(), calls = run.calls || [];
+    if (gf.done) return 'sold';
+    const id = gf.ids[i], old = calls[j];
+    if (!id || !G.UNITS[id] || !old) return 'sold';
+    const v = this.callValue(old);
+    gf.done = true; gf.took = id; gf.sold = old;
+    calls[j] = id;      // the new one in the old one's slot
+    if (run.callPaid) run.callPaid[j] = 0;
+    this.addGold(v);
+    this.checkpoint(true);      // (as takeGift: the land begins here, for a retry)
     return true;
   };
   // why a summons cannot be called up now ('' when it can): only in a battle
@@ -376,11 +399,9 @@
   // where summons were sold): hiring on the road costs more than it did at a mustering post
   G.HIRES = { camp: 1, healer: 1, shrine: 1, altar: 1, moneylender: 1, sanctuary: 1 };      // the stops where soldiers can be hired: all of them, a lord's too (sanctuary; user, 2026-12-21)
   P.musterOffers = function () { const o = this.rollOffers(BAL.MUSTER); for (const x of o) x.price = Math.round(x.price * BAL.MUSTER_COST); return o; };
-  P.relicBought = function (poi) { return !!(poi && poi.relicShelf && poi.relicShelf.some(o => o.sold)); };      // this visit's one relic
-  P.buyRelic = function (poi, i) {
+  P.buyRelic = function (poi, i) {      // as many from the shelf as the gold allows (user, 2026-12-23: one a visit before)
     const o = poi.relicShelf && poi.relicShelf[i];
     if (!o || o.sold) return 'sold';
-    if (this.relicBought(poi)) return 'one';
     const pr = this.relicPrice(o);
     if (this.run.gold < pr) return 'gold';
     this.run.gold -= pr; o.sold = true; this.addRelic(o.id).paid = pr;

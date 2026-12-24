@@ -683,15 +683,14 @@
     if (p) {
       const D = G.POI[p.type];
       title = D ? D.name : ''; sub = D ? D.desc : '';
-      // ---- relics and vintages (kind 'invest'), mixed, at the altar, the Holy Shrine, the moneylender's and the War Shrine: one may be bought, and then the rest of the shelf is shut
-      // (the shut ones still open their cards, which then end on nothing to do)
-      const shut = !!p.relicShelf && g.relicBought(p);
+      // ---- relics and vintages (kind 'invest'), mixed, at every stop but the campsite: as many may be bought as the gold
+      // allows (user, 2026-12-23: one, and then the rest of the shelf shut, before)
       if (p.relicShelf) p.relicShelf.forEach(function (o, i) {
         if (o.sold) { relicW += '<div class="fb ware sold"></div>'; return; }      // bought: its place stays, empty
         const r = G.RELICS[o.id], rp = g.relicPrice(o), can = run.gold >= rp;
-        relicW += fb('r' + i, 'ware rel' + (shut ? ' shut' : ''), tile(ia ? ia.relicImg(o.id, 46) : esc(r.name), price(rp, can)), {
+        relicW += fb('r' + i, 'ware rel', tile(ia ? ia.relicImg(o.id, 46) : esc(r.name), price(rp, can)), {
           pop: '<h4>' + r.name + '</h4><div class="k" style="color:' + KCOL[r.kind] + '">' + KIND[r.kind] + '</div><p>' + r.desc + '</p>',
-          go: 'buy', cost: rp, why: shut || can ? '' : 'Not enough gold.', shut: shut, act: buyRelic(i), dim: shut || !can,
+          go: 'buy', cost: rp, why: can ? '' : 'Not enough gold.', act: buyRelic(i), dim: !can,
         });
       });
       // ---- what each kind of stop does
@@ -776,9 +775,8 @@
       if (g.panels.length > 1 && g.lingers(p)) pills += '<button class="fb pill go" data-a="go">Continue</button>';
     }
 
-    // ---- a lord's road, about to be marched: two summons of the land's rarity and a purse of gold, one to take, free
-    // (user, 2026-12-18). A summons flies into its slot, the gold into the purse, and the column sets out. With every
-    // slot full only the gold can be taken
+    // ---- the lord's chest: three summons, one to take, free. It flies into its slot, and the stop comes down. With every
+    // slot full, one of the three in the slots is sold to make room for it (askSwap; user, 2026-12-23), or the chest is left
     if (gift) {
       okind = 'gift'; title = 'The Lord\'s Chest';
       const fullC = (run.calls || []).length >= g.callSlots();
@@ -787,11 +785,11 @@
         gift.ids.forEach(function (id, i) {
           const d = G.UNITS[id]; if (!d) return;
           const pf = H.face(id, 52);
-          opts += fb('gf' + i, 'act', act('<img class="iic" alt="" style="width:46px;height:46px;--tc:' + TC(d.tier) + '" src="' + pf + '">', d.name, fx(G.SUM_ROLE[d.sum].name, fullC ? 'Summons slots full' : '')), {
-            pop: H.callCard(d), go: 'take', dim: fullC,
+          opts += fb('gf' + i, 'act', act('<img class="iic" alt="" style="width:46px;height:46px;--tc:' + TC(d.tier) + '" src="' + pf + '">', d.name, fx(G.SUM_ROLE[d.sum].name, fullC ? 'Slots full: sell one' : '')), {
+            pop: H.callCard(d), go: 'take',
             one: !document.body.classList.contains('touch'),      // with a mouse one click takes it, its card shown on the way; a touch screen still taps twice (user, 2026-12-21)
             act: function (el) {
-              if ((run.calls || []).length >= g.callSlots()) { self.askGift(); return; }      // no room: pass it by, or go back and make some
+              if ((run.calls || []).length >= g.callSlots()) { self.askSwap(i); return; }      // no room: one of the three in the slots sold for it, or the chest left (user, 2026-12-23)
               const r = medal(el);
               if (!self.did(g.takeGift(i), 'calltoken')) return;
               self.callSig = null; self.renderCalls();
@@ -810,7 +808,7 @@
     if (gift) {
       const open = !!self.giftOpen || gift.done, oa = G.OfferArt;
       const ct = Math.max(1, Math.min(6, (G.UNITS[gift.ids[0]] || {}).tier || g.callTiers()[0] || 1));      // its light: the rarity it holds (user, 2026-12-22)
-      chest = fb('chest', 'chest r' + ct + (open ? ' open' : self.giftOpening ? ' shake' : ''), '<img class="chi" alt="" src="' + (oa ? oa.icon((open ? 'chest_open_' : 'chest_shut_') + ct, 120) : '') + '">', { one: 1, pop: '<h4>The Lord\'s Chest</h4>', go: 'open', act: function () { if (open && !gift.done && (run.calls || []).length >= g.callSlots()) self.askGift(); else self.openChest(); } });
+      chest = fb('chest', 'chest r' + ct + (open ? ' open' : self.giftOpening ? ' shake' : ''), '<img class="chi" alt="" src="' + (oa ? oa.icon((open ? 'chest_open_' : 'chest_shut_') + ct, 120) : '') + '">', { one: 1, pop: '<h4>The Lord\'s Chest</h4>', go: 'open', act: function () { if (open && !gift.done && (run.calls || []).length >= g.callSlots()) self.askSwap(null); else self.openChest(); } });
     }
 
     // ---- whoever waits to be hired
@@ -866,7 +864,7 @@
     h += '<div class="smid' + (signs || chest || opts ? ' low' : '') + (muster ? ' beside' : '') + '">' + (cap ? '<div class="scap">' + cap + '</div>' : '') + (opts ? '<div class="sopts o-' + okind + '" style="' + this.optsClock(okind === 'gift' ? gift : p, opts) + '">' + opts + '</div>' : '') + (pills ? '<div class="spills">' + pills + '</div>' : '') + '</div>' + heads;
     const sel = this.stopSel && items[this.stopSel];
     if (!sel) this.stopSel = null;
-    else h += '<div class="pop">' + sel.pop + (sel.shut ? '' : sel.bare ? (sel.full ? '<div class="why">' + sel.full + '</div>' : '<div class="ipr">' + price(sel.cost, !sel.why) + '</div>') :
+    else h += '<div class="pop">' + sel.pop + (sel.bare ? (sel.full ? '<div class="why">' + sel.full + '</div>' : '<div class="ipr">' + price(sel.cost, !sel.why) + '</div>') :
       sel.why ? '<div class="why">' + sel.why + '</div>' : '<div class="go">' + sel.go.charAt(0).toUpperCase() + sel.go.slice(1) + (sel.cost != null ? coin(sel.cost) : '') + '</div>') + '</div>';
 
     const ov = this.el.overlay, fresh = !ov.firstChild || !ov.classList.contains('stop'), hadRoads = !fresh && !!ov.querySelector('.sroads .fb.sign'), hadChest = !fresh && !!ov.querySelector('.fb.chest');
@@ -891,7 +889,7 @@
           if (it.one && !it.why && performance.now() - (self.optsAt || 0) > 400) { self.stopSel = null; it.act(el); if (self.g.state === 'poi') self.stopView(); return; }
           self.stopSel = k; A.play('ui_pick', 0); self.stopView(); return;
         }
-        if (it.why || it.shut) { A.play('deny', 0); return; }
+        if (it.why) { A.play('deny', 0); return; }
         it.act(el);
         if (self.g.state === 'poi') self.stopView();
       },
@@ -939,7 +937,7 @@
     ov.classList.toggle('hovering', show);
     if (!show) return;
     const c = document.createElement('div'); c.className = 'pop hov'; if (still) c.style.animation = 'none';
-    c.innerHTML = it.pop + (it.why && !it.shut ? '<div class="why">' + it.why + '</div>' : '');
+    c.innerHTML = it.pop + (it.why ? '<div class="why">' + it.why + '</div>' : '');
     ov.appendChild(c); this.placeStop();
   };
   // Buying by hand: an item dragged from the rug to the backpack is bought (and put in the cell it is dropped on, if that

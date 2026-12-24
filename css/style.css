@@ -420,7 +420,6 @@ b { font-weight: 700; }
   box-shadow: inset 0 1px 0 rgba(255, 230, 186, .14), inset 0 -3px 0 var(--k, transparent), 0 4px 8px rgba(0, 0, 0, .5); transition: transform .1s, box-shadow .1s, filter .1s; }
 .fb.ware.k-now { --k: var(--now); }
 .fb.ware.rel { box-shadow: inset 0 1px 0 rgba(255, 230, 186, .14), 0 0 0 1px rgba(236, 200, 120, .6), 0 0 12px rgba(236, 200, 120, .45), 0 4px 8px rgba(0, 0, 0, .5); }
-.fb.ware.rel.shut { opacity: .5; box-shadow: inset 0 1px 0 rgba(255, 230, 186, .1), 0 4px 8px rgba(0, 0, 0, .5); }      /* the relics left once this visit's one is bought */
 .fb.ware:hover, .fb.ware.on { transform: translateX(3px); filter: brightness(1.15); box-shadow: inset 0 1px 0 rgba(255, 230, 186, .2), inset 0 -3px 0 var(--k, transparent), 0 0 0 1px var(--brass2), 0 6px 12px rgba(0, 0, 0, .55); }
 .scol.right .fb.ware:hover, .scol.right .fb.ware.on { transform: translateX(-3px); }
 /* a unit's type on its portrait (shops, offers, the Status panel; not the squad in the sidebar): a white glyph, top left */
@@ -677,6 +676,18 @@ b { font-weight: 700; }
 .askq { padding: 30px 30px 22px; font: 700 20px/1.3 var(--serif); text-align: center; color: #ffdcd0; text-shadow: 0 2px 0 #000, 0 0 16px rgba(230, 80, 60, .35); }
 .panel.ask .pfoot { justify-content: center; gap: 14px; padding-bottom: 24px; }
 .asknote { margin: -8px 0 0; padding: 0 30px 22px; font: 600 14px/1.3 var(--sans, sans-serif); text-align: center; color: #ff9a94; }
+/* the lord's chest with every summons slot full: the three in the slots, one to sell for the summons clicked (user, 2026-12-23) */
+.panel.ask.swap { width: 520px; }
+.panel.ask.swap .askq { padding-bottom: 18px; }
+.swapr { display: flex; justify-content: center; gap: 12px; padding: 0 22px 22px; }
+.swp { appearance: none; position: relative; width: 146px; padding: 8px 6px 9px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; color: #f4ecd8; font: inherit;
+  border: 1.5px solid var(--tc); border-radius: 0; background: radial-gradient(ellipse at 50% 34%, color-mix(in srgb, var(--tc) 26%, transparent), transparent 70%), rgba(0, 0, 0, .4);
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, .6), 0 0 0 1px rgba(0, 0, 0, .6), 0 0 9px color-mix(in srgb, var(--tc) 38%, transparent); transition: transform .12s, filter .12s; }
+.swp:hover { filter: brightness(1.2); transform: translateY(-3px); }
+.swp:active { transform: translateY(0); }
+.swp img { width: 60px; height: 60px; object-fit: contain; pointer-events: none; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, .6)); }
+.swp b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 13.5px/1.2 var(--sans, sans-serif); }
+.swp .g { font-size: 15px; }
 .panel.ask .pfoot::before { background: linear-gradient(90deg, transparent, rgba(240, 130, 105, .35) 18%, rgba(240, 130, 105, .35) 82%, transparent); }
 #overlay .panel { zoom: var(--zo); width: 840px; max-width: calc(864px / var(--zo)); max-height: calc(min(696px, 708px / var(--zo))); }
 #overlay .panel.narrow { width: 640px; }

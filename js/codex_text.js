@@ -105,9 +105,9 @@
         ['Rarity', 'Better soldiers come for hire the farther you march. Prices rise every road.'],
       ]],
       ['Gold and gear', [
-        ['Gold', 'From fallen foes, champions and lords. The Moneylender deals in it too.'],
+        ['Gold', 'From fallen foes, champions, lords and sold summons. The Moneylender deals in it too.'],
         ['Items', 'One drops on every road; some work only in battle. Drop one for one soldier onto them.'],
-        ['Summons', 'Each lord slain leaves a chest of three; take one. Three slots; dismiss one to make room.'],
+        ['Summons', 'Each lord slain leaves a chest of three; take one. Three slots; when full, sell one to make room.'],
         ['Their rarity', 'Lords 1-2: Common. 3-4: Uncommon. 5: Rare. 6: Epic. 7: Legendary. 8 on: Ancient.'],
         ['In battle', 'Drag one onto the field: it fights for 45 seconds, that battle only, and holds off defeat.'],
       ]],
@@ -120,7 +120,7 @@
     stops: [
       ['Every stop', [
         ['Recruits', 'Five for hire at every stop.'],
-        ['Relics and vintages', 'A shelf of five at every stop but the Campsite. One may be bought.'],
+        ['Relics and vintages', 'A shelf of five at every stop but the Campsite. Buy as many as you can afford.'],
         ['Relic', 'Works at once, for good.'],
         ['Vintage', 'Grows as the march goes on, most with every road. Some start out costing you.'],
         ['One choice', 'Each stop\'s own offer is taken once.'],

@@ -57,16 +57,36 @@
       march: function () { self.closeModal(true); self.takeRoad(i, true); },
     };
   };
-  // the lord's chest with every summons slot full: leave it, or go back (to dismiss a summons and take one after all).
-  // User, 2026-12-20
-  P.askGift = function () {
-    const self = this, g = this.g;
+  // the lord's chest with every summons slot full, one of its summons clicked (i): one of the three in the slots is sold
+  // for it, for half what a soldier of its rarity costs here, and it takes that one's slot; or the chest is left (user,
+  // 2026-12-23: before, leave it or go back and dismiss one). The chest itself clicked (i null): only whether to leave it
+  P.askSwap = function (i) {
+    const self = this, g = this.g, run = g.run, gf = g.giftOffer(), id = i != null ? gf.ids[i] : null, d = id && G.UNITS[id];
+    if (gf.done) return;
     this.openModal(); A.play('ui_open', 0);
-    this.el.modal.innerHTML = '<div class="panel ask"><p class="askq">Summons slots full. Leave the chest?</p>' +
-      '<div class="pfoot"><button class="btn primary" data-a="stay">Make room</button><button class="btn danger" data-a="leave">Leave it</button></div></div>';
+    let row = '';
+    if (d) (run.calls || []).forEach(function (cid, j) {
+      const c = G.UNITS[cid]; if (!c) return;
+      row += '<button class="swp" data-a="sell" data-i="' + j + '" style="--tc:' + TC(c.tier) + '"><img alt="" src="' + H.face(cid, 56) + '"><b>' + c.name + '</b><span class="g"><i class="coin"></i>+' + g.callValue(cid) + '</span></button>';
+    });
+    this.el.modal.innerHTML = '<div class="panel ask' + (row ? ' swap' : '') + '"><p class="askq">' + (row ? 'Slots full. Sell one to take ' + d.name + '?' : 'Summons slots full. Leave the chest?') + '</p>' + (row ? '<div class="swapr">' + row + '</div>' : '') +
+      '<div class="pfoot"><button class="btn primary" data-a="stay">Back</button><button class="btn danger" data-a="leave">Leave the chest</button></div></div>';
     this.mhandlers = {
       stay: function () { self.stopSel = null; self.closeModal(); },
       leave: function () { self.closeModal(true); if (g.leaveGift()) { g.save(); self.stopSel = null; self.giftEnd(0.05); } },
+      sell: function (j, el) {      // the token in slot j sold: its gold into the purse, and the chest's summons into its slot
+        const old = (run.calls || [])[j], v = old ? g.callValue(old) : 0, rc = el ? el.getBoundingClientRect() : null;
+        const card = self.el.overlay.querySelector('.fb[data-k="gf' + i + '"]'), m = card && (card.querySelector('.ah > :first-child') || card), from = m ? m.getBoundingClientRect() : null;
+        self.closeModal(true);
+        if (!self.did(g.swapGift(i, j), 'calltoken')) { self.refreshOverlay(); return; }
+        A.play('st_coins', 0);
+        if (rc) self.coinFly(rc, self.purseEl(), self.coinsFor(v));
+        self.stopSel = null; self.callSig = null; self.renderCalls();
+        const slot = self.el.sums.querySelectorAll('.cs')[j];
+        self.fly(from, slot || self.el.sums, H.face(id, 52), slot && slot.querySelector('img'));      // into the sold one's slot
+        self.giftEnd(0.4);      // and the chest goes up, and the stop comes down
+        if (g.state === 'poi') self.stopView();
+      },
     };
   };
   // the squad has fallen with this land's retry unused (poi.js retry): march again from a place in this land, or let the
