@@ -364,14 +364,19 @@
     let it = list(44);
     const hold = this.fxHold || {};       // places kept empty while their picture is on its way (a fulfilled pact: ui_stop.js pactShow)
     // the room in the box (in its own pixels, as a long phone's zoomed sidebar measures them too): it changes with the
-    // window, and while a lord's bar stands above it
-    const box = this.el.fxbox || (this.el.fxbox = $('fxbox')), bw = box.clientWidth, bh = box.clientHeight;
-    let sig = bw + 'x' + bh + '|';
+    // window, and while a lord's bar stands above it. Measured to the fraction of a pixel: clientWidth rounds, and on some
+    // screens (a 200% screen with the browser zoomed out: user, 2026-12-23) the box's edge is drawn thinner, the rounding
+    // gave a third of a pixel too many, and the fourth tile of each row went to the next
+    const box = this.el.fxbox || (this.el.fxbox = $('fxbox')), bs = getComputedStyle(box), px = function (k) { return parseFloat(bs[k]) || 0; };
+    const bb = bs.boxSizing === 'border-box';
+    const bw = px('width') - (bb ? px('paddingLeft') + px('paddingRight') + px('borderLeftWidth') + px('borderRightWidth') : 0);
+    const bh = px('height') - (bb ? px('paddingTop') + px('paddingBottom') + px('borderTopWidth') + px('borderBottomWidth') : 0);
+    let sig = bw.toFixed(2) + 'x' + bh.toFixed(2) + '|';
     for (const e of it) sig += e[0] + e[2] + e[3] + (e[4] || '') + (hold[e[0]] ? '~' : '') + '|';
     if (sig === this.fxSig) return;
     this.fxSig = sig;
     let fit = { s: 33, g: 4, n: Infinity };      // (not laid out yet: four to a row of the usual board)
-    if (bw > 0 && bh > 0) { const cs = getComputedStyle(box); fit = fxFit(it.length, bw - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), bh - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)); }
+    if (bw > 0 && bh > 0) fit = fxFit(it.length, bw - 0.05, bh - 0.05);      // (a hair to spare: a size written out is rounded)
     if (fit.s > 44) it = list(fit.s);      // tiles larger than the pictures are drawn (four to a row on a wide board): drawn again at their size, to stay sharp
     const shown = it.length > fit.n ? it.slice(0, fit.n - 1) : it;
     let h = '';
