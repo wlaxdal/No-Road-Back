@@ -40,18 +40,117 @@
   P.recallBtn = function () {
     const g = this.g, b = this.el.recall || (this.el.recall = $('brecall'));
     if (!b) return;
-    if (!b.firstChild) b.innerHTML = ic('recall') + '<b class="rl">Recall</b><span class="rb"><i></i></span>';
+    const hd = b.firstElementChild;
+    if (!hd.firstChild) {
+      hd.innerHTML = ic('recall') + '<b class="rl">Recall</b><span class="rb"><i></i></span>';
+      $('binst').innerHTML = ic('rinst') + '<b>Instant</b>'; $('bform').innerHTML = ic('rform') + '<b>Form</b>';
+    }
+    if ((this.formMenu || this.formPick) && (g.state !== 'march' || !g.run)) this.formEnd();      // the march over while a formation was being picked
+    const on = !!(this.formMenu || this.formPick);
+    if (on !== this.formLit) { this.formLit = on; $('bform').classList.toggle('on', on); }
     const march = g.state === 'march', t = march && g.recallT > 0 ? g.recallT : 0;
     const st = !march ? 'off' : t > 0 ? 'cool' : 'rdy', q = Math.round((1 - t / BAL.RECALL_CD) * 200) / 200;
     if (st !== this.refSt) { this.refSt = st; b.classList.remove('off', 'cool', 'rdy'); b.classList.add(st); }
     if (q !== this.refQ) { this.refQ = q; b.style.setProperty('--cd', q); }
   };
+  // Recall's Instant (R): every soldier back at their post at once, out of any formation taken up with Form
   P.doRecall = function () {
-    const g = this.g, b = $('brecall');
+    const g = this.g;
+    this.formEnd();
     const n = g.run && g.recall ? g.recall() : 0;
-    if (b) { b.classList.remove('zap', 'no'); void b.offsetWidth; b.classList.add(n ? 'zap' : 'no'); }      // a flash when it works, a shake when it cannot
+    flash($('binst'), n);
     if (n) A.play('recall', 0);
   };
+  const flash = function (b, ok) { if (b) { b.classList.remove('zap', 'no'); void b.offsetWidth; b.classList.add(ok ? 'zap' : 'no'); } };
+  // Recall's Form (E; user, 2026-12-23): the game stops and a little menu of the six formations (sim.js G.FORMS) opens
+  // beside the button, each drawn for the soldiers on their feet as they stand. One picked, the pointer carries it over
+  // the field (render.js drawFormPreview), the wheel turns it, and a click sets the squad down in it there, held until
+  // the fight is over (Sim.formPlace). Esc, a right click or Form again thinks better of it, for nothing.
+  P.openForm = function () {
+    const g = this.g, self = this;
+    if (this.formMenu || this.formPick) { this.formEnd(); return; }
+    const us = g.run && g.state === 'march' && g.canRecall() && !this.modalOpen && !this.sac ? g.sim.squadUp() : [];
+    if (!us.length) { flash($('bform'), false); return; }
+    this.select(null, true); this.showTip(null);
+    this.formWasPaused = this.paused; this.paused = true; this.formMenu = true;
+    const m = this.el.fmenu || (this.el.fmenu = $('formmenu')), lay = G.FORMS.map(function (f) { return G.formLayout(f.id, us); });
+    let sc = 0.2;      // one scale for all six, so their sizes can be weighed against each other
+    for (const pts of lay) { const b = box(pts); sc = Math.min(sc, (ART_W - 8) / b.w, (ART_H - 16) / b.h); }
+    let h = '<div class="fmh">Form</div><div class="fmg">';
+    G.FORMS.forEach(function (f, i) { h += '<button class="fmt" data-i="' + i + '">' + formArt(lay[i], sc) + '<b>' + f.name + '</b><span>' + f.hint + '</span></button>'; });
+    m.innerHTML = h + '</div><div class="fmf">Then click the field. Wheel turns it.</div>';
+    m.classList.remove('hidden');
+    m.querySelectorAll('.fmt').forEach(function (t) { t.onclick = function () { self.formChoose(+t.dataset.i); }; });
+    // just inside the field's right edge, its foot level with Recall's (set by its corner: it pops in from a little smaller)
+    const SW = G.stageW || CFG.STAGE_W, z = G.uiZoom || 1, rc = this.el.stage.getBoundingClientRect(), s = rc.width / SW || 1;
+    const br = $('brecall').getBoundingClientRect(), by = Math.min(CFG.H - 6, (br.bottom - rc.top) / s);
+    m.style.right = Math.round(((SW - CFG.W) / 2 + 8) / z) + 'px'; m.style.bottom = Math.round((CFG.H - by) / z) + 'px';
+    A.play('ui_open', 0);
+  };
+  P.formChoose = function (i) {
+    const f = G.FORMS[i];
+    if (!f || !this.formMenu) return;
+    this.formMenu = false; this.el.fmenu.classList.add('hidden');
+    const fp = this.formPick = this.R.ui.formPick = { id: f.id, ang: 0, x: 0, y: 0, on: false };
+    if (!this.ptrTouch) this.formAt(fp, { clientX: this.px, clientY: this.py });      // under the pointer at once (a finger shows it where it next touches)
+    this.el.stage.classList.add('placing');
+    A.play('ui_pick', 0);
+  };
+  // the pointer's place on the field, for the formation it carries (false when it is off the field)
+  P.formAt = function (fp, e) {
+    const rc = this.el.cv.getBoundingClientRect(), R = this.R;
+    fp.on = e.clientX >= rc.left && e.clientX <= rc.right && e.clientY >= rc.top && e.clientY <= rc.bottom;
+    if (fp.on) { const q = this.fieldXY(e); fp.x = (q.x - CFG.W / 2) / R.zoom + CFG.W / 2; fp.y = q.y / R.zoom + R.camY; }
+    return fp.on;
+  };
+  // the pointer while a formation is carried (ui.js ptr): a click sets it down (a finger, as it lifts), a right click
+  // gives it up
+  P.formPtr = function (kind, e, onCv, touch) {
+    const fp = this.formPick;
+    if (kind === 'cancel') { fp.on = false; return; }
+    const on = this.formAt(fp, e);
+    if (!on || !onCv && !touch) return;
+    if (kind === 'down' && e.button === 2) { this.formEnd(); return; }
+    if (touch ? kind === 'up' : kind === 'down' && e.button === 0) this.formSet();
+  };
+  // the wheel turns it a twelfth of a half turn at a time, clockwise as it rolls toward the player
+  P.formTurn = function (e) {
+    const fp = this.formPick, d = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+    this.formWheel = (d * (this.formWheel || 0) > 0 ? this.formWheel : 0) + d;
+    if (Math.abs(this.formWheel) < 50) return;
+    fp.ang = (fp.ang + Math.sign(this.formWheel) * Math.PI / 12) % (2 * Math.PI);
+    this.formWheel = 0;
+  };
+  P.formSet = function () {
+    const g = this.g, fp = this.formPick;
+    const n = fp && fp.on ? g.formRecall(fp.id, fp.x, fp.y, fp.ang) : 0;
+    this.formEnd();
+    flash($('bform'), n);
+    if (n) A.play('recall', 0);
+  };
+  P.formEnd = function () {
+    if (!this.formMenu && !this.formPick) return;
+    this.formMenu = false; this.formPick = this.R.ui.formPick = null; this.formWheel = 0;
+    if (this.el.fmenu) this.el.fmenu.classList.add('hidden');
+    this.el.stage.classList.remove('placing');
+    this.paused = !!this.formWasPaused;      // as it was before Form (or as the player set it since)
+  };
+  // a formation drawn small for its tile in the menu: the soldiers as dots to one scale (front liners in parchment, the
+  // rest in Recall's blue) under a chevron for the front
+  const ART_W = 104, ART_H = 72;
+  function box(pts) {
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const q of pts) { x0 = Math.min(x0, q.x - q.u.r); x1 = Math.max(x1, q.x + q.u.r); y0 = Math.min(y0, q.y - q.u.r); y1 = Math.max(y1, q.y + q.u.r); }
+    return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: Math.max(1, x1 - x0), h: Math.max(1, y1 - y0) };
+  }
+  function formArt(pts, sc) {
+    const b = box(pts), cx = ART_W / 2, cy = 12 + (ART_H - 12) / 2;
+    let h = '<svg class="fma" viewBox="0 0 ' + ART_W + ' ' + ART_H + '"><path class="fmv" d="M' + (cx - 7) + ' 9l7-5.5 7 5.5"/>';
+    for (const q of pts) {
+      h += '<circle class="' + (G.frontOf(q.u) <= 2 ? 'f' : 'b') + '" cx="' + (cx + (q.x - b.x) * sc).toFixed(1) + '" cy="' + (cy + (q.y - b.y) * sc).toFixed(1) + '" r="' + Math.max(2.4, q.u.r * sc).toFixed(1) + '"/>';
+    }
+    return h + '</svg>';
+  }
   P.paceIcon = function () {
     const halt = (this.paused || this.halt) && this.g.state === 'march', s = this.speed, slow = s < 1, k = 'p' + s + (halt ? 'h' : '');
     if (k === this.paceKey) return;

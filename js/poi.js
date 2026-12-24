@@ -46,6 +46,7 @@
   P.setSlot = function (u, c, r) {
     if (wideOf(u)) c = Math.min(c, CFG.COLS - 2);
     if (c < 0 || c >= CFG.COLS || r < CFG.ROW_MIN || r > CFG.ROW_MAX) return false;
+    if (this.sim && this.sim.formHold) this.sim.endForm();      // a post set by hand: the squad back on the grid, out of any formation taken up with Form
     const old = u.slot ? { c: u.slot.c, r: u.slot.r } : null, moved = [];
     for (let k = 0; k <= (wideOf(u) ? 1 : 0); k++) { const o = this.slotTaken(c + k, r, u); if (o && moved.indexOf(o) < 0) moved.push(o); }
     u.slot = { c, r };
@@ -600,7 +601,7 @@
   P.arrive = function () {
     const run = this.run, leg = this.leg, sim = this.sim, rng = run.rng;
     sim.marchOn = false; sim.zones.length = 0; sim.projs.length = 0; sim.beams.length = 0;
-    sim.clearBoons(); sim.combat = false; sim.reserves = false; sim.joined = false; sim.vel = 0; this.recallT = 0;      // (Recall is ready again at every stop)
+    sim.clearBoons(); sim.combat = false; sim.reserves = false; sim.joined = false; sim.vel = 0; this.recallT = 0; sim.endForm();      // (Recall is ready again at every stop, and a formation taken up with Form is given up)
     sim.panWant = 0; sim.zoomWant = 1; sim.zoomBase = 1; sim.panHold = 0; sim.zoomHold = 0;      // the stop is framed close at once, wherever the last fight drew the view
     sim.reviveDowned();
     if (leg.loot) this.giveLoot({ x: sim.anchor.x, y: sim.anchor.y - 90, r: 12 });      // (whoever had it was never met: it is found all the same)

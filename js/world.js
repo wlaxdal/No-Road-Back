@@ -7,7 +7,7 @@
   // ---------------- balance knobs ----------------
   const BAL = G.BAL = {
     LEG_LEN: 1900, BOSS_LEG_LEN: 1650, LEGS_PER_BIOME: 5,
-    RECALL_CD: 30,          // Recall (the button under the backpack): seconds of the march before the squad can be called back to its posts again
+    RECALL_CD: 30,          // Recall (under the backpack): seconds of the march before its Instant or Form can be used again (one cooldown for both)
     END_LEAD: 260,          // the last fight of a stage is sprung this far before its end
     GUARD_SHARE: 0.24,      // share of a stage's threat that waits at its end, led by a champion
     MIN_CALM: 5,          // after the field is cleared, nothing new is sprung for at least this long
@@ -673,12 +673,19 @@
     }
 
     // ---------------------------------------------------------------- frame update
-    // Recall: the squad back at its posts at once (Sim.recall). Only on the march, then BAL.RECALL_CD seconds of it
-    // before the next; every stop makes it ready again (poi.js arrive). Returns how many soldiers were moved.
+    // Recall's Instant: the squad back at its posts at once (Sim.recall); its Form: the squad set down in a formation
+    // (Sim.formPlace). Only on the march, then BAL.RECALL_CD seconds of it before either again; every stop makes it
+    // ready again (poi.js arrive). Each returns how many soldiers were moved.
     canRecall() { return this.state === 'march' && !!this.sim && !(this.recallT > 0); }
     recall() {
       if (!this.canRecall()) return 0;
       const n = this.sim.recall();
+      if (n) this.recallT = BAL.RECALL_CD;
+      return n;
+    }
+    formRecall(id, x, y, ang) {
+      if (!this.canRecall()) return 0;
+      const n = this.sim.formPlace(id, x, y, ang);
       if (n) this.recallT = BAL.RECALL_CD;
       return n;
     }

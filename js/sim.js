@@ -55,7 +55,7 @@
       this.anchor = { x: CFG.W / 2, y: 0 };
       this.spread = 1;
       this.frontRow = 0;
-      this.combat = false; this.calmT = 99; this.combatT = 0; this.joined = false;
+      this.combat = false; this.calmT = 99; this.combatT = 0; this.joined = false; this.formHold = null;
       this.marchOn = false; this.marchSpeed = CFG.MARCH; this.moved = 0; this.vel = 0; this.scroll = 0;
       this.cam = 0; this.camT = 0; this.zoom = 1; this.zoomWant = 1; this.zoomHold = 0; this.pan = 0; this.panWant = 0; this.panHold = 0;
       this.zoomBase = 1;               // the march view's zoom (squadZoom), or 1 at a stop: what the view comes back to after a fight
@@ -205,38 +205,43 @@
       const m = u && u.called ? this.cm : u && u.team === 0 && !u.summon ? this.mrec(u) : this.mx;
       this.mPut(m, 'heal', v); this.mPut(m, 'h_' + (kind || 'oth'), v);
     }
-    slotPos(u, out) {
+    // A soldier's post: their place on the grid the player sets at a stop, round the column's anchor
+    gridPos(u, out) {
       const s = u.slot, sp = CFG.SLOT * this.spread;
       out.x = this.anchor.x + (s ? s.c + (u.def.wide ? 0.5 : 0) - (CFG.COLS - 1) / 2 : 0) * CFG.SLOT_X * this.spread;
       out.y = this.anchor.y + ((s ? s.r : CFG.ROW_MID) - CFG.ROW_MID) * sp;
       return out;
     }
-    // Recall (the button under the backpack): every soldier on their feet is taken up and set down at their post at
-    // once. Where something stands on the post (a foe, a summons, a fallen comrade, a rock) the soldier comes down on
-    // the nearest free ground to it instead: behind first, then to either side, the road ahead last. Summons stay
-    // where they are, and the fallen where they fell. Returns how many soldiers were moved.
-    recall() {
-      const us = this.units, obs = this.obstacles, W = CFG.W, an = this.anchor, p = { x: 0, y: 0 };
-      const top = (this.fTop != null ? this.fTop : this.viewTop()) + 12, bot = an.y - CFG.ANCHOR_SY + CFG.H - 12;      // inside the field, as step() keeps soldiers
-      const go = [], stay = [], set = [];
-      for (const u of us) {
-        if (u.team === 0 && !u.summon && !u.called && !u.dead) go.push(u);
-        else if (!u.dead || u.down) stay.push(u);
-      }
-      if (!go.length) return 0;
-      const rk = function (u) { const s = u.slot; return s ? s.r * 16 + s.c : 999; };
-      go.sort(function (a, b) { return rk(a) - rk(b); });      // the front rank first
+    // Where a soldier makes for, and fights within a leash of: their place in a formation taken up with Form (u.fpos,
+    // beside the anchor, so it marches with the column) until the fight is over, else their post
+    slotPos(u, out) {
+      const f = u.fpos;
+      if (f) { out.x = this.anchor.x + f.x; out.y = this.anchor.y + f.y; return out; }
+      return this.gridPos(u, out);
+    }
+    // the soldiers on their feet: those Recall takes up (summons stay where they are, the fallen where they fell)
+    squadUp() { return this.units.filter(function (u) { return u.team === 0 && !u.summon && !u.called && !u.dead; }); }
+    // where a soldier may be set down: inside the field, as step() keeps them
+    fieldBox() {
+      return { x0: 14, x1: CFG.W - 14, y0: (this.fTop != null ? this.fTop : this.viewTop()) + 12, y1: this.anchor.y - CFG.ANCHOR_SY + CFG.H - 12 };
+    }
+    // Each soldier of go taken up and set down at once where at(u, out) puts them, or, where something stands there
+    // (a foe, a summons, a fallen comrade, a rock, one set down before them), on the nearest free ground to it: behind
+    // first, then to either side, the road ahead last. Returns how many were moved.
+    teleport(go, at) {
+      const obs = this.obstacles, b = this.fieldBox(), p = { x: 0, y: 0 }, stay = [], set = [];
+      for (const u of this.units) if (go.indexOf(u) < 0 && (!u.dead || u.down)) stay.push(u);
       const clear = function (u, x, y, list, f) {
         for (let k = 0; k < list.length; k++) { const o = list[k], dx = x - o.x, dy = y - o.y, rr = (u.r + o.r) * f; if (dx * dx + dy * dy < rr * rr) return false; }
         return true;
       };
       const free = function (u, x, y) {
-        if (x < 14 || x > W - 14 || y < top || y > bot) return false;
+        if (x < b.x0 || x > b.x1 || y < b.y0 || y > b.y1) return false;
         return (u.flying || clear(u, x, y, obs, 1)) && clear(u, x, y, stay, 0.9) && clear(u, x, y, set, 0.9);
       };
       for (const u of go) {
-        this.slotPos(u, p);
-        let gx = Math.max(14, Math.min(W - 14, p.x)), gy = Math.max(top, Math.min(bot, p.y));
+        at(u, p);
+        let gx = Math.max(b.x0, Math.min(b.x1, p.x)), gy = Math.max(b.y0, Math.min(b.y1, p.y));
         if (!free(u, gx, gy)) {
           let found = false;
           for (let d = 8; d <= 480 && !found; d += 8) {
@@ -249,12 +254,56 @@
           }
         }
         const dx = gx - u.x, dy = gy - u.y;
-        if (dx * dx + dy * dy > 36) this.emit({ t: 'tele', x: u.x, y: u.y, r: u.r });      // taken up (one already at its post only lights up)
+        if (dx * dx + dy * dy > 36) this.emit({ t: 'tele', x: u.x, y: u.y, r: u.r });      // taken up (one already in place only lights up)
         u.x = gx; u.y = gy; u.h = 0; u.kx = 0; u.ky = 0; u.leap = null; u.charge = null; u.moving = false; u.idleT = 0; u.face = -Math.PI / 2;
         set.push(u);
         this.emit({ t: 'tele', x: gx, y: gy, r: u.r, land: 1 });      // and set down
       }
       return go.length;
+    }
+    // Recall's Instant (under its bar, beside Form): every soldier on their feet back at their post at once, and any
+    // formation taken up with Form given up. Returns how many were moved.
+    recall() {
+      const go = this.squadUp(), self = this;
+      if (!go.length) return 0;
+      this.endForm();
+      const rk = function (u) { const s = u.slot; return s ? s.r * 16 + s.c : 999; };
+      go.sort(function (a, b) { return rk(a) - rk(b); });      // the front rank first
+      return this.teleport(go, function (u, p) { return self.gridPos(u, p); });
+    }
+    // Recall's Form (user, 2026-12-23): the squad in one of the formations (G.formLayout) with its middle at (cx, cy), its
+    // front turned ang from straight up the road (clockwise), moved bodily into the field where it would spill over the
+    // edge. What the preview draws (render.js drawFormPreview), and where formPlace sets each soldier down
+    formSpots(id, cx, cy, ang) {
+      const pts = G.formLayout(id, this.squadUp());
+      if (!pts.length) return pts;
+      const c = Math.cos(ang || 0), s = Math.sin(ang || 0), b = this.fieldBox();
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      for (const q of pts) {
+        const x = q.x * c - q.y * s, y = q.x * s + q.y * c;
+        q.x = cx + x; q.y = cy + y;
+        if (q.x < x0) x0 = q.x; if (q.x > x1) x1 = q.x; if (q.y < y0) y0 = q.y; if (q.y > y1) y1 = q.y;
+      }
+      const fit = function (lo, hi, a, z) { return hi - lo < z - a ? (lo < a ? a - lo : hi > z ? z - hi : 0) : (a + z - lo - hi) / 2; };
+      const mx = fit(x0, x1, b.x0, b.x1), my = fit(y0, y1, b.y0, b.y1);
+      for (const q of pts) { q.x += mx; q.y += my; }
+      return pts;
+    }
+    // ...and taken up: each soldier set down on their spot (or the nearest free ground) and held there, fighting from it
+    // as from their post, until the fight is over (step: formHold), the march reaches a stop or Instant is used. Taken up
+    // between fights, the squad marches in it and holds it through the next fight. Returns how many were moved.
+    formPlace(id, cx, cy, ang) {
+      const pts = this.formSpots(id, cx, cy, ang);
+      if (!pts.length) return 0;
+      const go = pts.map(function (q) { return q.u; }), an = this.anchor;
+      this.teleport(go, function (u, p) { const q = pts[go.indexOf(u)]; p.x = q.x; p.y = q.y; return p; });
+      for (const u of this.units) if (u.team === 0 && !u.summon) u.fpos = go.indexOf(u) >= 0 ? { x: u.x - an.x, y: u.y - an.y } : null;      // the fallen go to their posts when they rise
+      this.formHold = { id: id, armed: this.combat };
+      return go.length;
+    }
+    endForm() {
+      this.formHold = null;
+      for (const u of this.units) if (u.fpos) u.fpos = null;
     }
     // Top edge of the field, in field coordinates. Soldiers stay inside the field, and a foe counts as on it once
     // inside. It sits where the march keeps it; the view may show more of the land around it (see updateCam).
@@ -1722,6 +1771,8 @@
         if (this.combat && this.calmT > 0.7) { this.combat = false; this.joined = false; this.lastStand = false; for (const u of this.units) if (u.avN) { u.avN = 0; this.recalc(u); } }
         if (!this.combat && this.calmT > 1.2 && this.downed.length) this.reviveDowned();
       }
+      // a formation taken up with Form holds until the fight is over (taken up on the march, through the next one)
+      if (this.formHold) { if (this.combat) this.formHold.armed = true; else if (this.formHold.armed) this.endForm(); }
 
       // the march: the column halts to fight, and moves on when the field is clear; it stops at the end of the stage
       const want = !this.marchOn || this.combat ? 0 : this.marchSpeed * (this.quick || 1);
@@ -1803,5 +1854,113 @@
     return Math.sqrt((px - qx) * (px - qx) + (py - qy) * (py - qy));
   }
   G.segDist = segDist;
+
+  // ================================================================ formations (Recall's Form; user, 2026-12-23)
+  // Six shapes the squad can be set down in, laid out for the soldiers on their feet just now: guardians in front, then
+  // infantry, chargers and skirmishers; supports and casters behind them, marksmen and siege engines at the back
+  // (FRONT). The front is up the road (-y) until the player turns it. The spacing goes by each soldier's size, so a wide
+  // one takes the room it needs. Each layout is centred on its middle.
+  const FRONT = { tank: 0, melee: 1, cav: 1.5, skirm: 2, support: 3, caster: 3.5, ranged: 4, siege: 5 };
+  G.frontOf = function (u) { const f = FRONT[u.def.role]; return f == null ? 2.5 : f; };
+  G.FORMS = [
+    { id: 'line', name: 'Line', hint: 'A wide front to meet a charge.' },
+    { id: 'wedge', name: 'Wedge', hint: 'Drives through to one foe.' },
+    { id: 'crescent', name: 'Crescent', hint: 'Wraps round a big foe.' },
+    { id: 'ring', name: 'Ring', hint: 'Guards every side.' },
+    { id: 'scatter', name: 'Scatter', hint: 'Spread out against blasts.' },
+    { id: 'huddle', name: 'Huddle', hint: 'Close round the healers.' },
+  ];
+  const FGX = 12, FGY = 24;      // the gap between two soldiers side by side, and between two ranks
+  // the first in the middle, the rest out to either side by turns
+  function midOut(list) { const o = []; for (let i = 0; i < list.length; i++) { if (i % 2) o.push(list[i]); else o.unshift(list[i]); } return o; }
+  function chunk(list, n) { const out = []; for (let i = 0; i < list.length; i += n) out.push(list.slice(i, i + n)); return out; }
+  const maxR = function (l) { return l.reduce(function (m, u) { return Math.max(m, u.r); }, 0); };
+  const span = function (l, gx) { return l.reduce(function (s, u) { return s + 2 * u.r + gx; }, 0) - gx; };
+  const FW = 760;      // the widest a formation's rank may be: well inside the field (852 across)
+  // as few ranks as hold the list (at most maxN in each, none wider than maxW), as even as can be
+  function rowsFit(list, gx, maxN, maxW) {
+    for (let k = Math.max(1, Math.ceil(list.length / maxN)); ; k++) {
+      const rows = chunk(list, Math.ceil(list.length / k));
+      if (k >= list.length || rows.every(function (r) { return span(r, gx) <= maxW; })) return rows;
+    }
+  }
+  // ranks one behind another, the first at the front, each from its middle out (stagger: every other rank moved over)
+  function ranks(rows, gx, gy, stagger) {
+    const out = []; let y = 0, prev = 0;
+    rows.forEach(function (row, k) {
+      const mr = maxR(row), o = midOut(row);
+      if (k) y += prev + mr + gy;
+      let x = -span(o, gx) / 2 + (stagger && k % 2 ? stagger : 0);
+      for (const u of o) { out.push({ u: u, x: x + u.r, y: y }); x += 2 * u.r + gx; }
+      prev = mr;
+    });
+    return out;
+  }
+  // along a circle of radius R round (0, oy), from the middle (at angle a0) out to either side by turns
+  function arcAt(list, R, oy, a0) {
+    const o = midOut(list), out = [];
+    let s = -span(o, FGX) / 2;
+    for (const u of o) { const a = a0 + (s + u.r) / R; out.push({ u: u, x: Math.cos(a) * R, y: oy + Math.sin(a) * R }); s += 2 * u.r + FGX; }
+    return out;
+  }
+  // any two still too close (wide soldiers, a crowded ring) pushed apart, keeping the shape
+  function relax(pts, gap) {
+    for (let it = 0; it < 40; it++) {
+      let moved = false;
+      for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+        const a = pts[i], b = pts[j], need = a.u.r + b.u.r + gap;
+        let dx = b.x - a.x, dy = b.y - a.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 >= need * need) continue;
+        let d = Math.sqrt(d2);
+        if (d < 0.01) { dx = j % 2 ? 1 : -1; dy = 0.3; d = Math.sqrt(dx * dx + dy * dy); }
+        const k = (need - d) / 2 / d;
+        a.x -= dx * k; a.y -= dy * k; b.x += dx * k; b.y += dy * k; moved = true;
+      }
+      if (!moved) break;
+    }
+    return pts;
+  }
+  G.formLayout = function (id, units) {
+    const us = units.slice().sort(function (a, b) { return G.frontOf(a) - G.frontOf(b) || b.maxHp - a.maxHp || a.id - b.id; });
+    const F = us.filter(function (u) { return G.frontOf(u) <= 2; }), B = us.filter(function (u) { return G.frontOf(u) > 2; }), n = us.length;
+    let pts = [];
+    if (!n) return pts;
+    if (id === 'line') pts = ranks(rowsFit(F, FGX, 8, FW).concat(rowsFit(B, FGX, 8, FW)), FGX, FGY);      // the front liners abreast, the rest a rank behind
+    else if (id === 'wedge') { const rows = []; for (let i = 0, k = 1; i < n; i += k, k++) rows.push(us.slice(i, i + k)); pts = ranks(rows, FGX, 8); }      // one at the point, then two, three...
+    else if (id === 'crescent') {      // the front liners on an arc of about a third of a circle, its horns forward; the rest on a wider one behind
+      let a = F.length ? F : B, b = F.length ? B : [];
+      while (a.length > 2 && span(a, FGX) > 1000) { b = a.slice(-1).concat(b); a = a.slice(0, -1); }      // no wider than the field: the last of the front liners back with the rest
+      const R0 = Math.max(120, span(a, FGX) / (Math.PI * 2 / 3));
+      pts = arcAt(a, R0, -R0, Math.PI / 2);
+      if (b.length) pts = pts.concat(arcAt(b, R0 + maxR(a) + maxR(b) + FGY, -R0, Math.PI / 2));
+    } else if (id === 'ring') {      // the front liners (half the squad at least) round the outside, the strongest at the front; the rest inside
+      const O = n <= 3 ? n : Math.max(F.length, Math.ceil(n / 2)), out = us.slice(0, O), inn = us.slice(O);
+      const Ri = inn.length > 1 ? Math.max((span(inn, FGX) + FGX) / (2 * Math.PI), maxR(inn) + 6) : 0;
+      const Ro = Math.max((span(out, FGX) + FGX) / (2 * Math.PI), inn.length ? Ri + maxR(inn) + maxR(out) + FGY : 0, n > 1 ? maxR(out) + 6 : 0);
+      pts = n === 1 ? [{ u: us[0], x: 0, y: 0 }] : arcAt(out, Ro, 0, -Math.PI / 2);
+      if (inn.length === 1) pts.push({ u: inn[0], x: 0, y: 0 });
+      else if (inn.length) pts = pts.concat(arcAt(inn, Ri, 0, -Math.PI / 2 + Math.PI / inn.length));
+    } else if (id === 'scatter') { const k = Math.max(2, Math.ceil(Math.sqrt(n * 1.6))); pts = ranks(rowsFit(F, 74, k, FW - 40).concat(rowsFit(B, 74, k, FW - 40)), 74, 58, 40); }      // loose ranks, every other one moved over
+    else if (id === 'huddle') {
+      // packed round the middle (a hex of places, the nearest first): the supports there, then casters and marksmen,
+      // the front liners round them with the guardians to the front
+      const h = 2 * us.reduce(function (s, u) { return s + u.r; }, 0) / n + 4, cells = [];
+      for (let r = -4; r <= 4; r++) for (let c = -4; c <= 4; c++) cells.push({ x: (c + (r & 1) * 0.5) * h, y: r * h * 0.866 });
+      const d = function (p) { return Math.sqrt(p.x * p.x + p.y * p.y); };
+      const dk = function (p) { return Math.round(d(p) / h * 10); };      // (to a tenth of a place: the grid's rows are not quite even)
+      cells.sort(function (p, q) { return dk(p) - dk(q) || Math.abs(p.y) - Math.abs(q.y) || p.y - q.y; });      // the nearest places, of two as near the one to the side, so it stays round
+      const shape = cells.slice(0, n).sort(function (p, q) { return (d(p) - 0.3 * p.y) - (d(q) - 0.3 * q.y); });      // the middle first, a little toward the back
+      const ci = shape.slice(0, B.length), co = shape.slice(B.length).sort(function (p, q) { return p.y - q.y || Math.abs(p.x) - Math.abs(q.x); });
+      ci.forEach(function (p, i) { pts.push({ u: B[i], x: p.x, y: p.y }); });
+      co.forEach(function (p, i) { pts.push({ u: F[i], x: p.x, y: p.y }); });
+    }
+    relax(pts, id === 'huddle' ? 4 : id === 'scatter' ? 40 : 8);
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const q of pts) { if (q.x < x0) x0 = q.x; if (q.x > x1) x1 = q.x; if (q.y < y0) y0 = q.y; if (q.y > y1) y1 = q.y; }
+    const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+    for (const q of pts) { q.x -= mx; q.y -= my; }
+    return pts;
+  };
   G.Sim = Sim;
 })(typeof window !== 'undefined' ? window : globalThis);

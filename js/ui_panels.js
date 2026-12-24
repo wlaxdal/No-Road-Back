@@ -148,7 +148,7 @@
   };
 
   // ------------------------------------------------------------------ modal: squad / pause / help
-  P.openModal = function () { if (!this.modalOpen) { this.modalOpen = true; this.wasPaused = this.paused; this.paused = true; } this.showTip(null); this.el.modal.classList.remove('hidden'); };
+  P.openModal = function () { if (this.formEnd) this.formEnd(); if (!this.modalOpen) { this.modalOpen = true; this.wasPaused = this.paused; this.paused = true; } this.showTip(null); this.el.modal.classList.remove('hidden'); };
   P.closeModal = function (quiet) {
     if (!this.modalOpen) return;
     this.modalOpen = false; this.paused = !!this.wasPaused && this.g.state === 'march';
