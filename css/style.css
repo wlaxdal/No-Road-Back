@@ -132,7 +132,7 @@ b { font-weight: 700; }
 /* ---- the summons: three tall slots under the squad, half as tall again as a soldier's cell, a token in each floating over its
    calling circle (the second and third shut until the third and sixth lords fall) */
 #sumbox { padding: 6px; }
-#sums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; height: 87px; }
+#sums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; height: 78px; }      /* on the right board, above Recall (user, 2026-12-23: under the squad before) */
 .cs { position: relative; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 3px; user-select: none; touch-action: none; border: 1px solid var(--edge);
   background: radial-gradient(ellipse at 50% 42%, rgba(160, 210, 255, .07), transparent 70%), linear-gradient(180deg, #2a2622, #18140f); box-shadow: inset 0 1px 0 rgba(255, 230, 186, .1), 0 1px 2px rgba(0, 0, 0, .6); }
 .cs.full { cursor: pointer; border-color: var(--tc); box-shadow: inset 0 0 12px rgba(0, 0, 0, .55), 0 0 0 1px rgba(0, 0, 0, .6), 0 0 7px color-mix(in srgb, var(--tc) 40%, transparent); }
@@ -140,7 +140,7 @@ b { font-weight: 700; }
 .cs.full.live { animation: callready 1.4s ease-in-out infinite alternate; }      /* in battle: ready to be called up */
 @keyframes callready { from { box-shadow: inset 0 0 12px rgba(0, 0, 0, .55), 0 0 0 1px rgba(0, 0, 0, .6), 0 0 5px color-mix(in srgb, var(--tc) 35%, transparent); }
   to { box-shadow: inset 0 0 8px rgba(0, 0, 0, .35), 0 0 0 1px var(--tc), 0 0 15px color-mix(in srgb, var(--tc) 80%, transparent); } }
-.cs img { position: relative; z-index: 1; width: 92%; height: auto; aspect-ratio: 1; object-fit: contain; margin-bottom: 20px; pointer-events: none; filter: drop-shadow(0 5px 3px rgba(0, 0, 0, .6)); }
+.cs img { position: relative; z-index: 1; width: 92%; height: auto; max-height: calc(100% - 24px); aspect-ratio: 1; object-fit: contain; margin-bottom: 20px; pointer-events: none; filter: drop-shadow(0 5px 3px rgba(0, 0, 0, .6)); }
 .cs i { position: relative; z-index: 1; width: 14px; height: 14px; margin-bottom: 20px; border-radius: 50%; border: 1.5px solid #f2eee0; }
 /* the calling circle at its foot (a ring of the token's rarity, lit from within), and the light rising from it */
 .cs.full::before, .cs.none::before { content: ''; position: absolute; left: 13%; right: 13%; bottom: 8px; height: 13px; border-radius: 50%; pointer-events: none;
@@ -165,7 +165,7 @@ b { font-weight: 700; }
 /* ---- what is in effect: little tiles under the squad */
 #fxbox { flex: 1 1 0; min-height: 0; overflow: hidden; padding: 6px; cursor: pointer; transition: box-shadow .15s, border-color .15s; }
 #fxbox:hover { border-color: var(--brass3); box-shadow: inset 0 2px 7px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(236, 208, 142, .4), inset 0 0 18px rgba(236, 200, 120, .1); }     /* a click opens everything in effect */
-#effects { --fs: 26px; --fg: 4px; display: flex; flex-wrap: wrap; gap: var(--fg); align-content: flex-start; }     /* --fs, --fg: the tiles' size and gap, smaller when many must fit (ui_side.js renderEffects) */
+#effects { --fs: 33px; --fg: 4px; display: flex; flex-wrap: wrap; gap: var(--fg); align-content: flex-start; }     /* --fs, --fg: the tiles' size and gap, smaller when many must fit (ui_side.js renderEffects) */
 
 /* the road north: a brass rail down the left board's inner edge, beside the field. This land's stops rise from the bottom,
    each its picture once known; the lord's crest waits at the top; the column's pennant climbs as it marches */
@@ -294,6 +294,11 @@ b { font-weight: 700; }
 @keyframes rno { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 @media (prefers-reduced-motion: reduce) { #brecall.rdy svg, #brecall.no { animation: none; } }
 .ctrl2.trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }      /* slower, faster and pause: three alike */
+/* the rows of three a little lower than they were, to leave the backpack room with the summons above Recall */
+.ctrl2.trio .ibtn { height: 64px; }
+.ctrl2.trio .ibtn svg { width: 30px; height: 30px; }
+.ctrl2.trio .ibtn .spd { bottom: 6px; }
+.ctrl2.trio .ibtn.lab svg { margin-top: -12px; }
 .ibtn { appearance: none; position: relative; height: 80px; border-radius: 0; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #e4cc98;
   background: radial-gradient(ellipse at 50% 0%, rgba(255, 220, 160, .12), transparent 70%), var(--ironv); border: 1px solid var(--edge);
   box-shadow: inset 0 1px 0 rgba(255, 230, 186, .16), inset 0 0 0 1px rgba(201, 160, 88, .18), inset 0 -3px 0 rgba(0, 0, 0, .35), 0 3px 5px rgba(0, 0, 0, .5); transition: filter .1s, transform .06s, color .1s; }
@@ -363,6 +368,7 @@ b { font-weight: 700; }
 /* whoever is selected: a card at the foot of the field, on the left */
 #unitinfo { contain: layout; position: absolute; left: calc(var(--sw) + 8px); bottom: 10px; width: 200px; max-height: 560px; overflow: hidden; pointer-events: none; z-index: 3; font-size: 11px; line-height: 1.34; padding: 8px 10px 9px;
   background: linear-gradient(180deg, rgba(30, 23, 17, .9), rgba(16, 12, 9, .9)); border: 1px solid var(--edge); border-radius: 0; box-shadow: inset 0 0 0 1px rgba(201, 160, 88, .3), 0 6px 16px rgba(0, 0, 0, .5); }
+#unitinfo.rt { left: auto; right: calc(var(--sw) + 8px); }      /* a summons token's card: at the foot of the field by the right board, where the slots are */
 #unitinfo h4 { font-size: 13.5px; }
 #unitinfo .tg { grid-template-columns: repeat(2, auto); gap: 2px 18px; }
 #unitinfo .tg > .l { grid-column: 1 / -1; }      /* a long figure (a champion's health) on a line of its own: two side by side would not fit */
@@ -1009,6 +1015,7 @@ i.up, i.dn { font-style: inherit; color: #86e07c; } i.dn { color: #ff8f78; }
 #rotate span { color: var(--dim); font-size: 15px; }
 /* every screen (body.big): what is read and tapped over the field is drawn larger (--zf; the parts of a stop by fitStop in ui_stop.js), and the squad's numbers too */
 body.big #unitinfo { transform: scale(var(--zf)); transform-origin: 0 100%; max-height: calc(690px / var(--zf)); }
+body.big #unitinfo.rt { transform-origin: 100% 100%; }
 body.big #stoplabel { top: 68%; transform: translate(-50%, -50%) scale(1.35); }      /* the signs and the choices have the upper field: the banner unfurls below them, at every stop */
 /* a row of choices beside a column of wares cannot grow as far as the rest, so its words are set larger to begin with */
 body.big .fb.act { padding: 8px 9px 9px; gap: 6px; }

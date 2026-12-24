@@ -727,7 +727,7 @@
       const pin = u && G.touch && u.team === 0 && !u.summon ? 'unit:' + u.id : cs != null && G.touch ? 'call:' + cs : null;
       if (pin !== this.pinKey) { const old = this.pinKey; this.pinKey = pin; if (pin || this.tipKey === old) this.showTip(null); }
       const h = u && !pin && !ui.drag ? unitTip(g, u, this.sellHtml(u)) : cs != null && !pin ? this.callCard(cs) : '';      // none while a soldier is being dragged
-      if (h !== this.selH) { this.selH = h; this.el.info.innerHTML = h; this.el.info.classList.toggle('hidden', !h); }
+      if (h !== this.selH) { this.selH = h; this.el.info.innerHTML = h; this.el.info.classList.toggle('hidden', !h); this.el.info.classList.toggle('rt', !!h && !(u && !pin && !ui.drag) && cs != null && !pin); }      // (a token's card by the slots, on the right)
     }
 
     // ------------------------------------------------------------------ pointer: tooltips in the sidebars, clicks on the field
@@ -892,7 +892,10 @@
       const mx = (this.px - rc.left) / s, my = (this.py - rc.top) / s;
       const tr = tip.getBoundingClientRect(), w = tr.width / s, hh = tr.height / s;
       let x = mx + 16, y = my + 14;
-      if (pinned) {                                 // beside the squad list, level with the soldier's portrait
+      if (pinned && key.indexOf('call:') === 0) {     // a summons token: beside the right board, its foot level with the slot's
+        const c = this.el.sums.querySelectorAll('.cs')[+key.slice(5)], cr = c ? c.getBoundingClientRect() : null;
+        x = (SW + CFG.W) / 2 - 8 - w; y = Math.max(6, (cr ? (cr.bottom - rc.top) / s : CFG.H - 6) - hh);
+      } else if (pinned) {                          // beside the squad list, level with the soldier's portrait
         const c = this.el.roster.querySelector('[data-u="' + key.slice(5) + '"]'), cr = c ? c.getBoundingClientRect() : null;
         x = (SW - CFG.W) / 2 + 8; y = cr ? (cr.top - rc.top) / s : 80;
       }

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <script>window.NRB_PHONE = 1;</script>
-<script>window.NRB_VER = '1.144';</script>
+<script>window.NRB_VER = '1.145';</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -148,7 +148,7 @@ b { font-weight: 700; }
 /* ---- the summons: three tall slots under the squad, half as tall again as a soldier's cell, a token in each floating over its
    calling circle (the second and third shut until the third and sixth lords fall) */
 #sumbox { padding: 6px; }
-#sums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; height: 87px; }
+#sums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; height: 78px; }      /* on the right board, above Recall (user, 2026-12-23: under the squad before) */
 .cs { position: relative; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 3px; user-select: none; touch-action: none; border: 1px solid var(--edge);
   background: radial-gradient(ellipse at 50% 42%, rgba(160, 210, 255, .07), transparent 70%), linear-gradient(180deg, #2a2622, #18140f); box-shadow: inset 0 1px 0 rgba(255, 230, 186, .1), 0 1px 2px rgba(0, 0, 0, .6); }
 .cs.full { cursor: pointer; border-color: var(--tc); box-shadow: inset 0 0 12px rgba(0, 0, 0, .55), 0 0 0 1px rgba(0, 0, 0, .6), 0 0 7px color-mix(in srgb, var(--tc) 40%, transparent); }
@@ -156,7 +156,7 @@ b { font-weight: 700; }
 .cs.full.live { animation: callready 1.4s ease-in-out infinite alternate; }      /* in battle: ready to be called up */
 @keyframes callready { from { box-shadow: inset 0 0 12px rgba(0, 0, 0, .55), 0 0 0 1px rgba(0, 0, 0, .6), 0 0 5px color-mix(in srgb, var(--tc) 35%, transparent); }
   to { box-shadow: inset 0 0 8px rgba(0, 0, 0, .35), 0 0 0 1px var(--tc), 0 0 15px color-mix(in srgb, var(--tc) 80%, transparent); } }
-.cs img { position: relative; z-index: 1; width: 92%; height: auto; aspect-ratio: 1; object-fit: contain; margin-bottom: 20px; pointer-events: none; filter: drop-shadow(0 5px 3px rgba(0, 0, 0, .6)); }
+.cs img { position: relative; z-index: 1; width: 92%; height: auto; max-height: calc(100% - 24px); aspect-ratio: 1; object-fit: contain; margin-bottom: 20px; pointer-events: none; filter: drop-shadow(0 5px 3px rgba(0, 0, 0, .6)); }
 .cs i { position: relative; z-index: 1; width: 14px; height: 14px; margin-bottom: 20px; border-radius: 50%; border: 1.5px solid #f2eee0; }
 /* the calling circle at its foot (a ring of the token's rarity, lit from within), and the light rising from it */
 .cs.full::before, .cs.none::before { content: ''; position: absolute; left: 13%; right: 13%; bottom: 8px; height: 13px; border-radius: 50%; pointer-events: none;
@@ -181,7 +181,7 @@ b { font-weight: 700; }
 /* ---- what is in effect: little tiles under the squad */
 #fxbox { flex: 1 1 0; min-height: 0; overflow: hidden; padding: 6px; cursor: pointer; transition: box-shadow .15s, border-color .15s; }
 #fxbox:hover { border-color: var(--brass3); box-shadow: inset 0 2px 7px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(236, 208, 142, .4), inset 0 0 18px rgba(236, 200, 120, .1); }     /* a click opens everything in effect */
-#effects { --fs: 26px; --fg: 4px; display: flex; flex-wrap: wrap; gap: var(--fg); align-content: flex-start; }     /* --fs, --fg: the tiles' size and gap, smaller when many must fit (ui_side.js renderEffects) */
+#effects { --fs: 33px; --fg: 4px; display: flex; flex-wrap: wrap; gap: var(--fg); align-content: flex-start; }     /* --fs, --fg: the tiles' size and gap, smaller when many must fit (ui_side.js renderEffects) */
 
 /* the road north: a brass rail down the left board's inner edge, beside the field. This land's stops rise from the bottom,
    each its picture once known; the lord's crest waits at the top; the column's pennant climbs as it marches */
@@ -310,6 +310,11 @@ b { font-weight: 700; }
 @keyframes rno { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 @media (prefers-reduced-motion: reduce) { #brecall.rdy svg, #brecall.no { animation: none; } }
 .ctrl2.trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }      /* slower, faster and pause: three alike */
+/* the rows of three a little lower than they were, to leave the backpack room with the summons above Recall */
+.ctrl2.trio .ibtn { height: 64px; }
+.ctrl2.trio .ibtn svg { width: 30px; height: 30px; }
+.ctrl2.trio .ibtn .spd { bottom: 6px; }
+.ctrl2.trio .ibtn.lab svg { margin-top: -12px; }
 .ibtn { appearance: none; position: relative; height: 80px; border-radius: 0; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #e4cc98;
   background: radial-gradient(ellipse at 50% 0%, rgba(255, 220, 160, .12), transparent 70%), var(--ironv); border: 1px solid var(--edge);
   box-shadow: inset 0 1px 0 rgba(255, 230, 186, .16), inset 0 0 0 1px rgba(201, 160, 88, .18), inset 0 -3px 0 rgba(0, 0, 0, .35), 0 3px 5px rgba(0, 0, 0, .5); transition: filter .1s, transform .06s, color .1s; }
@@ -379,6 +384,7 @@ b { font-weight: 700; }
 /* whoever is selected: a card at the foot of the field, on the left */
 #unitinfo { contain: layout; position: absolute; left: calc(var(--sw) + 8px); bottom: 10px; width: 200px; max-height: 560px; overflow: hidden; pointer-events: none; z-index: 3; font-size: 11px; line-height: 1.34; padding: 8px 10px 9px;
   background: linear-gradient(180deg, rgba(30, 23, 17, .9), rgba(16, 12, 9, .9)); border: 1px solid var(--edge); border-radius: 0; box-shadow: inset 0 0 0 1px rgba(201, 160, 88, .3), 0 6px 16px rgba(0, 0, 0, .5); }
+#unitinfo.rt { left: auto; right: calc(var(--sw) + 8px); }      /* a summons token's card: at the foot of the field by the right board, where the slots are */
 #unitinfo h4 { font-size: 13.5px; }
 #unitinfo .tg { grid-template-columns: repeat(2, auto); gap: 2px 18px; }
 #unitinfo .tg > .l { grid-column: 1 / -1; }      /* a long figure (a champion's health) on a line of its own: two side by side would not fit */
@@ -1025,6 +1031,7 @@ i.up, i.dn { font-style: inherit; color: #86e07c; } i.dn { color: #ff8f78; }
 #rotate span { color: var(--dim); font-size: 15px; }
 /* every screen (body.big): what is read and tapped over the field is drawn larger (--zf; the parts of a stop by fitStop in ui_stop.js), and the squad's numbers too */
 body.big #unitinfo { transform: scale(var(--zf)); transform-origin: 0 100%; max-height: calc(690px / var(--zf)); }
+body.big #unitinfo.rt { transform-origin: 100% 100%; }
 body.big #stoplabel { top: 68%; transform: translate(-50%, -50%) scale(1.35); }      /* the signs and the choices have the upper field: the banner unfurls below them, at every stop */
 /* a row of choices beside a column of wares cannot grow as far as the rest, so its words are set larger to begin with */
 body.big .fb.act { padding: 8px 9px 9px; gap: 6px; }
@@ -1206,21 +1213,21 @@ window.addEventListener('error', function (e) {
     <div class="sbox" id="squadbox">
       <div id="roster"></div>
     </div>
-    <div class="sband">Summons</div>
-    <div class="sbox" id="sumbox"><div id="sums"></div></div>
     <div class="sbox" id="fxbox"><div id="effects"></div></div>
   </aside>
 
   <canvas id="cvg" width="880" height="720"></canvas>
   <canvas id="cv" width="880" height="720"></canvas>
 
-  <!-- right sidebar: the backpack, what is in effect, dispatches -->
+  <!-- right sidebar: the pace, the backpack, the summons, Recall, the meters and the menu -->
   <aside id="right" class="side hidden">
     <div class="ctrl2 trio"><button class="ibtn" id="bslow" title="Slower (S)"></button><button class="ibtn" id="bpace" title="Faster (F)"></button><button class="ibtn" id="bpause" title="Pause (Space)"></button></div>
     <div class="sband">Backpack</div>
     <div class="sbox" id="bagbox">
       <div id="bag"></div>
     </div>
+    <div class="sband">Summons</div>
+    <div class="sbox" id="sumbox"><div id="sums"></div></div>
     <div class="ctrl2 one"><button class="ibtn" id="brecall" title="Recall (R)"></button></div>
     <div class="ctrl2 low trio"><button class="ibtn" id="bmeter" data-tk="mini:"></button><button class="ibtn" id="bfull" title="Fullscreen"></button><button class="ibtn" id="blog" title="Halt (Esc)"></button></div>
     <span id="npv" class="hidden"></span>
@@ -40509,7 +40516,7 @@ drum() { /* the drum is part of the music now */ },
       const pin = u && G.touch && u.team === 0 && !u.summon ? 'unit:' + u.id : cs != null && G.touch ? 'call:' + cs : null;
       if (pin !== this.pinKey) { const old = this.pinKey; this.pinKey = pin; if (pin || this.tipKey === old) this.showTip(null); }
       const h = u && !pin && !ui.drag ? unitTip(g, u, this.sellHtml(u)) : cs != null && !pin ? this.callCard(cs) : '';      // none while a soldier is being dragged
-      if (h !== this.selH) { this.selH = h; this.el.info.innerHTML = h; this.el.info.classList.toggle('hidden', !h); }
+      if (h !== this.selH) { this.selH = h; this.el.info.innerHTML = h; this.el.info.classList.toggle('hidden', !h); this.el.info.classList.toggle('rt', !!h && !(u && !pin && !ui.drag) && cs != null && !pin); }      // (a token's card by the slots, on the right)
     }
 
     // ------------------------------------------------------------------ pointer: tooltips in the sidebars, clicks on the field
@@ -40674,7 +40681,10 @@ drum() { /* the drum is part of the music now */ },
       const mx = (this.px - rc.left) / s, my = (this.py - rc.top) / s;
       const tr = tip.getBoundingClientRect(), w = tr.width / s, hh = tr.height / s;
       let x = mx + 16, y = my + 14;
-      if (pinned) {                                 // beside the squad list, level with the soldier's portrait
+      if (pinned && key.indexOf('call:') === 0) {     // a summons token: beside the right board, its foot level with the slot's
+        const c = this.el.sums.querySelectorAll('.cs')[+key.slice(5)], cr = c ? c.getBoundingClientRect() : null;
+        x = (SW + CFG.W) / 2 - 8 - w; y = Math.max(6, (cr ? (cr.bottom - rc.top) / s : CFG.H - 6) - hh);
+      } else if (pinned) {                          // beside the squad list, level with the soldier's portrait
         const c = this.el.roster.querySelector('[data-u="' + key.slice(5) + '"]'), cr = c ? c.getBoundingClientRect() : null;
         x = (SW - CFG.W) / 2 + 8; y = cr ? (cr.top - rc.top) / s : 80;
       }
@@ -42529,12 +42539,14 @@ drum() { /* the drum is part of the music now */ },
 
   // ================================================================ everything in effect (shown with the relics)
   // under the squad: one small picture for everything in effect - items at work, burdens, road conditions, every relic.
-  // However many there are, the pictures shrink to fit the box (user, 2026-12-18): 26px while they fit, smaller as they
-  // grow in number, down to 16px; past that the last place says how many more (the Status panel shows them all)
-  const FX_MAX = 26, FX_MIN = 16;
+  // However many there are, the pictures shrink to fit the box (user, 2026-12-18): four to a row, as large as the box's
+  // width allows, while they fit (user, 2026-12-23, the summons moved to the right board to make the room; 26px before),
+  // smaller as they grow in number, down to 16px; past that the last place says how many more (the Status panel shows them all)
+  const FX_COLS = 4, FX_TOP = 96, FX_MIN = 16;
   const fxFit = function (n, w, h) {      // the largest tiles at which n fit in w x h, or as many as fit at the smallest
     let best = null;
-    for (let s = FX_MAX; s >= FX_MIN; s--) {      // (four to a row at 33px was tried and sent back as too large: user, 2026-12-19)
+    const top = Math.max(FX_MIN, Math.min(FX_TOP, Math.floor((w - (FX_COLS - 1) * 4) / FX_COLS)));      // four to a row, however wide the board
+    for (let s = top; s >= FX_MIN; s--) {
       const g = s > 20 ? 4 : 3, cap = Math.max(1, Math.floor((w + g) / (s + g))) * Math.max(1, Math.floor((h + g) / (s + g)));
       if (!best || cap > best.n) best = { s: s, g: g, n: cap };
       if (cap >= n) break;
@@ -42546,20 +42558,25 @@ drum() { /* the drum is part of the music now */ },
   const bag0 = P.renderBag;
   P.renderBag = function () { bag0.call(this); this.renderEffects(); };
   P.renderEffects = function () {
-    const g = this.g, sim = g.sim, run = g.run, ia = G.ItemArt, it = [];
+    const g = this.g, sim = g.sim, run = g.run, ia = G.ItemArt;
     if (!ia) return;
-    for (const id in sim.boons) it.push(['boon:' + id, ia.icon(id, 44), Math.ceil(sim.boons[id]), 'live']);
-    for (const u of run.roster) if (u.temp) it.push(['unit:' + u.id, face(u.def.id, 44), '', 'stage', H.typeTag(u.def)]);      // a sellsword, its type on it
-    const m = run.mods || {};
-    if (run.collect) it.push(['mod:collect', ic('swords'), run.collect > 1 ? run.collect : '', 'bad']);
-    if (m.ambush > 0) it.push(['mod:ambush', ic('swords'), m.ambush, 'bad']);
-    if (m.comet > 0) it.push(['mod:comet', ic('star'), m.comet, 'bad']);
-    if (m.escort > 0) it.push(['mod:escort', ic('person'), '', 'stage']);
-    for (const o of run.debts) it.push(['gold:debt:' + o.id, ic('coin'), Math.max(0, o.due - run.legsDone), 'bad']);      // each debt, its roads to go
-    for (const o of run.invests) it.push(['gold:invest:' + o.id, ic('coin'), Math.max(0, o.due - run.legsDone), 'stage']);     // each investment, its roads to go
-    const b = run.bless || {};
-    if (G.BLESS.some(function (x) { return b[x.k]; })) it.push(['bless:all', G.icon('star', '', G.ICON_TINT.star), '', '', pipsOf(run.blessN || 0)]);     // shrine blessings, for good, and a counter for each one earned
-    for (const e of G.relicGroups(run.relics)) { const r = e.r, d = G.RELICS[r.id], left = d.timer > 0 && r.c < d.timer ? d.timer - r.c : 0; it.push(['relic:' + e.k, ia.relicIcon(r.id, 44, G.pactDone(r)), left || '', left ? 'bad' : '', e.n > 1 ? pipsOf(e.n) : '']); }      // (a pact fulfilled more than once: one place, a counter for each)
+    const list = function (px) {      // everything in effect, each picture drawn px across
+      const it = [];
+      for (const id in sim.boons) it.push(['boon:' + id, ia.icon(id, px), Math.ceil(sim.boons[id]), 'live']);
+      for (const u of run.roster) if (u.temp) it.push(['unit:' + u.id, face(u.def.id, px), '', 'stage', H.typeTag(u.def)]);      // a sellsword, its type on it
+      const m = run.mods || {};
+      if (run.collect) it.push(['mod:collect', ic('swords'), run.collect > 1 ? run.collect : '', 'bad']);
+      if (m.ambush > 0) it.push(['mod:ambush', ic('swords'), m.ambush, 'bad']);
+      if (m.comet > 0) it.push(['mod:comet', ic('star'), m.comet, 'bad']);
+      if (m.escort > 0) it.push(['mod:escort', ic('person'), '', 'stage']);
+      for (const o of run.debts) it.push(['gold:debt:' + o.id, ic('coin'), Math.max(0, o.due - run.legsDone), 'bad']);      // each debt, its roads to go
+      for (const o of run.invests) it.push(['gold:invest:' + o.id, ic('coin'), Math.max(0, o.due - run.legsDone), 'stage']);     // each investment, its roads to go
+      const b = run.bless || {};
+      if (G.BLESS.some(function (x) { return b[x.k]; })) it.push(['bless:all', G.icon('star', '', G.ICON_TINT.star), '', '', pipsOf(run.blessN || 0)]);     // shrine blessings, for good, and a counter for each one earned
+      for (const e of G.relicGroups(run.relics)) { const r = e.r, d = G.RELICS[r.id], left = d.timer > 0 && r.c < d.timer ? d.timer - r.c : 0; it.push(['relic:' + e.k, ia.relicIcon(r.id, px, G.pactDone(r)), left || '', left ? 'bad' : '', e.n > 1 ? pipsOf(e.n) : '']); }      // (a pact fulfilled more than once: one place, a counter for each)
+      return it;
+    };
+    let it = list(44);
     const hold = this.fxHold || {};       // places kept empty while their picture is on its way (a fulfilled pact: ui_stop.js pactShow)
     // the room in the box (in its own pixels, as a long phone's zoomed sidebar measures them too): it changes with the
     // window, and while a lord's bar stands above it
@@ -42568,8 +42585,9 @@ drum() { /* the drum is part of the music now */ },
     for (const e of it) sig += e[0] + e[2] + e[3] + (e[4] || '') + (hold[e[0]] ? '~' : '') + '|';
     if (sig === this.fxSig) return;
     this.fxSig = sig;
-    let fit = { s: FX_MAX, g: 4, n: Infinity };      // (not laid out yet: as they were)
+    let fit = { s: 33, g: 4, n: Infinity };      // (not laid out yet: four to a row of the usual board)
     if (bw > 0 && bh > 0) { const cs = getComputedStyle(box); fit = fxFit(it.length, bw - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), bh - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)); }
+    if (fit.s > 44) it = list(fit.s);      // tiles larger than the pictures are drawn (four to a row on a wide board): drawn again at their size, to stay sharp
     const shown = it.length > fit.n ? it.slice(0, fit.n - 1) : it;
     let h = '';
     for (const e of shown) h += '<div class="fxi ' + e[3] + (hold[e[0]] ? ' hold' : '') + '" data-tk="' + e[0] + '">' + (e[1].indexOf('data:') === 0 ? '<img alt="" src="' + e[1] + '">' : '<em>' + e[1] + '</em>') + (e[2] !== '' ? '<b>' + e[2] + '</b>' : '') + (e[4] || '') + '</div>';

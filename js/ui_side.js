@@ -324,12 +324,14 @@
 
   // ================================================================ everything in effect (shown with the relics)
   // under the squad: one small picture for everything in effect - items at work, burdens, road conditions, every relic.
-  // However many there are, the pictures shrink to fit the box (user, 2026-12-18): 26px while they fit, smaller as they
-  // grow in number, down to 16px; past that the last place says how many more (the Status panel shows them all)
-  const FX_MAX = 26, FX_MIN = 16;
+  // However many there are, the pictures shrink to fit the box (user, 2026-12-18): four to a row, as large as the box's
+  // width allows, while they fit (user, 2026-12-23, the summons moved to the right board to make the room; 26px before),
+  // smaller as they grow in number, down to 16px; past that the last place says how many more (the Status panel shows them all)
+  const FX_COLS = 4, FX_TOP = 96, FX_MIN = 16;
   const fxFit = function (n, w, h) {      // the largest tiles at which n fit in w x h, or as many as fit at the smallest
     let best = null;
-    for (let s = FX_MAX; s >= FX_MIN; s--) {      // (four to a row at 33px was tried and sent back as too large: user, 2026-12-19)
+    const top = Math.max(FX_MIN, Math.min(FX_TOP, Math.floor((w - (FX_COLS - 1) * 4) / FX_COLS)));      // four to a row, however wide the board
+    for (let s = top; s >= FX_MIN; s--) {
       const g = s > 20 ? 4 : 3, cap = Math.max(1, Math.floor((w + g) / (s + g))) * Math.max(1, Math.floor((h + g) / (s + g)));
       if (!best || cap > best.n) best = { s: s, g: g, n: cap };
       if (cap >= n) break;
@@ -341,20 +343,25 @@
   const bag0 = P.renderBag;
   P.renderBag = function () { bag0.call(this); this.renderEffects(); };
   P.renderEffects = function () {
-    const g = this.g, sim = g.sim, run = g.run, ia = G.ItemArt, it = [];
+    const g = this.g, sim = g.sim, run = g.run, ia = G.ItemArt;
     if (!ia) return;
-    for (const id in sim.boons) it.push(['boon:' + id, ia.icon(id, 44), Math.ceil(sim.boons[id]), 'live']);
-    for (const u of run.roster) if (u.temp) it.push(['unit:' + u.id, face(u.def.id, 44), '', 'stage', H.typeTag(u.def)]);      // a sellsword, its type on it
-    const m = run.mods || {};
-    if (run.collect) it.push(['mod:collect', ic('swords'), run.collect > 1 ? run.collect : '', 'bad']);
-    if (m.ambush > 0) it.push(['mod:ambush', ic('swords'), m.ambush, 'bad']);
-    if (m.comet > 0) it.push(['mod:comet', ic('star'), m.comet, 'bad']);
-    if (m.escort > 0) it.push(['mod:escort', ic('person'), '', 'stage']);
-    for (const o of run.debts) it.push(['gold:debt:' + o.id, ic('coin'), Math.max(0, o.due - run.legsDone), 'bad']);      // each debt, its roads to go
-    for (const o of run.invests) it.push(['gold:invest:' + o.id, ic('coin'), Math.max(0, o.due - run.legsDone), 'stage']);     // each investment, its roads to go
-    const b = run.bless || {};
-    if (G.BLESS.some(function (x) { return b[x.k]; })) it.push(['bless:all', G.icon('star', '', G.ICON_TINT.star), '', '', pipsOf(run.blessN || 0)]);     // shrine blessings, for good, and a counter for each one earned
-    for (const e of G.relicGroups(run.relics)) { const r = e.r, d = G.RELICS[r.id], left = d.timer > 0 && r.c < d.timer ? d.timer - r.c : 0; it.push(['relic:' + e.k, ia.relicIcon(r.id, 44, G.pactDone(r)), left || '', left ? 'bad' : '', e.n > 1 ? pipsOf(e.n) : '']); }      // (a pact fulfilled more than once: one place, a counter for each)
+    const list = function (px) {      // everything in effect, each picture drawn px across
+      const it = [];
+      for (const id in sim.boons) it.push(['boon:' + id, ia.icon(id, px), Math.ceil(sim.boons[id]), 'live']);
+      for (const u of run.roster) if (u.temp) it.push(['unit:' + u.id, face(u.def.id, px), '', 'stage', H.typeTag(u.def)]);      // a sellsword, its type on it
+      const m = run.mods || {};
+      if (run.collect) it.push(['mod:collect', ic('swords'), run.collect > 1 ? run.collect : '', 'bad']);
+      if (m.ambush > 0) it.push(['mod:ambush', ic('swords'), m.ambush, 'bad']);
+      if (m.comet > 0) it.push(['mod:comet', ic('star'), m.comet, 'bad']);
+      if (m.escort > 0) it.push(['mod:escort', ic('person'), '', 'stage']);
+      for (const o of run.debts) it.push(['gold:debt:' + o.id, ic('coin'), Math.max(0, o.due - run.legsDone), 'bad']);      // each debt, its roads to go
+      for (const o of run.invests) it.push(['gold:invest:' + o.id, ic('coin'), Math.max(0, o.due - run.legsDone), 'stage']);     // each investment, its roads to go
+      const b = run.bless || {};
+      if (G.BLESS.some(function (x) { return b[x.k]; })) it.push(['bless:all', G.icon('star', '', G.ICON_TINT.star), '', '', pipsOf(run.blessN || 0)]);     // shrine blessings, for good, and a counter for each one earned
+      for (const e of G.relicGroups(run.relics)) { const r = e.r, d = G.RELICS[r.id], left = d.timer > 0 && r.c < d.timer ? d.timer - r.c : 0; it.push(['relic:' + e.k, ia.relicIcon(r.id, px, G.pactDone(r)), left || '', left ? 'bad' : '', e.n > 1 ? pipsOf(e.n) : '']); }      // (a pact fulfilled more than once: one place, a counter for each)
+      return it;
+    };
+    let it = list(44);
     const hold = this.fxHold || {};       // places kept empty while their picture is on its way (a fulfilled pact: ui_stop.js pactShow)
     // the room in the box (in its own pixels, as a long phone's zoomed sidebar measures them too): it changes with the
     // window, and while a lord's bar stands above it
@@ -363,8 +370,9 @@
     for (const e of it) sig += e[0] + e[2] + e[3] + (e[4] || '') + (hold[e[0]] ? '~' : '') + '|';
     if (sig === this.fxSig) return;
     this.fxSig = sig;
-    let fit = { s: FX_MAX, g: 4, n: Infinity };      // (not laid out yet: as they were)
+    let fit = { s: 33, g: 4, n: Infinity };      // (not laid out yet: four to a row of the usual board)
     if (bw > 0 && bh > 0) { const cs = getComputedStyle(box); fit = fxFit(it.length, bw - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), bh - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)); }
+    if (fit.s > 44) it = list(fit.s);      // tiles larger than the pictures are drawn (four to a row on a wide board): drawn again at their size, to stay sharp
     const shown = it.length > fit.n ? it.slice(0, fit.n - 1) : it;
     let h = '';
     for (const e of shown) h += '<div class="fxi ' + e[3] + (hold[e[0]] ? ' hold' : '') + '" data-tk="' + e[0] + '">' + (e[1].indexOf('data:') === 0 ? '<img alt="" src="' + e[1] + '">' : '<em>' + e[1] + '</em>') + (e[2] !== '' ? '<b>' + e[2] + '</b>' : '') + (e[4] || '') + '</div>';
