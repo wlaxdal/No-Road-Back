@@ -14,9 +14,6 @@
     sp2: S('<path d="M5.5 5l7 7-7 7M12.5 5l7 7-7 7"/>', 3),
     sp3: S('<path d="M2.5 5.5l6 6.5-6 6.5M9 5.5l6 6.5-6 6.5M15.5 5.5l6 6.5-6 6.5"/>', 2.8),
     slow: S('<path d="M15 5l-7 7 7 7"/>', 3),
-    // Recall's two: Instant, four arrows home on one star; Form, a wedge of six
-    rinst: S('<path d="M12 9.3l.85 1.85 1.85.85-1.85.85L12 14.7l-.85-1.85L9.3 12l1.85-.85z" fill="currentColor" stroke-width="1"/><path d="M3.6 3.6l4.3 4.3M8 4.7V8H4.7M20.4 3.6l-4.3 4.3M16 4.7V8h3.3M3.6 20.4l4.3-4.3M8 19.3V16H4.7M20.4 20.4l-4.3-4.3M16 19.3V16h3.3"/>', 2.1),
-    rform: '<circle cx="12" cy="5.2" r="2.3"/><circle cx="7.9" cy="11.6" r="2.3"/><circle cx="16.1" cy="11.6" r="2.3"/><circle cx="3.9" cy="18.2" r="2.3"/><circle cx="12" cy="18.2" r="2.3"/><circle cx="20.1" cy="18.2" r="2.3"/>',
     // Recall: a ring of runes round a four-pointed star
     recall: S('<circle cx="12" cy="12" r="9" stroke-dasharray="3.4 2.2"/><path d="M12 6.3l1.6 4.1 4.1 1.6-4.1 1.6-1.6 4.1-1.6-4.1-4.1-1.6 4.1-1.6z" fill="currentColor" stroke-width="1.1"/>', 1.9),      // the slower button: one chevron back
     // a rolled letter: the menu, and the dispatches behind it

@@ -414,16 +414,14 @@
       $('blog').onclick = function () { self.openLog(); };
       $('bmeter').onclick = function () { self.openMeters(); };
       $('bfull').onclick = function () { self.fullscreen(); };
-      $('binst').onclick = function () { self.doRecall(); };
-      $('binst').onpointerenter = function () { self.R.ui.recallHov = true; };      // hovered: the soldiers' posts are shown on the field (render.js drawRecallPosts)
-      $('binst').onpointerleave = function () { self.R.ui.recallHov = false; };
-      $('bform').onclick = function () { self.openForm(); };
+      $('brecall').onclick = function () { self.doRecall(); };
+      $('brecall').onpointerenter = function () { self.R.ui.recallHov = true; };      // hovered: the soldiers' posts are shown on the field (render.js drawRecallPosts)
+      $('brecall').onpointerleave = function () { self.R.ui.recallHov = false; };
       document.addEventListener('keydown', function (e) { A.init(); self.key(e); });
       // the wheel over the field turns the view out and in (not over the sidebars, or a panel with its own scrolling)
       st.addEventListener('wheel', function (e) {
         if (self.modalOpen || !e.deltaY || (e.target.closest && e.target.closest('.side, .panel, .pop'))) return;
-        e.preventDefault();
-        if (self.formPick) self.formTurn(e); else self.viewZoom(e.deltaY > 0 ? -1 : 1);      // (a formation carried by the pointer turns instead)
+        e.preventDefault(); self.viewZoom(e.deltaY > 0 ? -1 : 1);
       }, { passive: false });
       document.addEventListener('pointerdown', function () { A.init(); }, { passive: true });
       document.addEventListener('pointerup', function () { A.init(); }, { passive: true });      // some phones only let sound start as a finger lifts
@@ -517,7 +515,6 @@
       if (e.target && e.target.closest && e.target.closest('input, textarea')) { if (e.key === 'Enter' && e.target.classList.contains('nname')) this.postScore(this.g.summary); return; }      // typing a name
       const k = e.key.toLowerCase(), g = this.g;
       if (k === 'escape') {
-        if (this.formMenu || this.formPick) { this.formEnd(); return; }      // Recall's Form, thought better of
         if (this.sac) { this.sacEnd(); if (g.state === 'poi') this.stopView(); return; }
         if (this.modalOpen) { if (!this.modalStay) this.closeModal(); } else if (this.sel || this.callSel != null) this.select(null); else if (g.run && g.state !== 'menu' && g.state !== 'over') this.openPause();
         return;
@@ -532,7 +529,6 @@
       if (g.state !== 'march') return;
       if (k === ' ' || k === 'p') { e.preventDefault(); this.togglePause(); }
       else if (k === 'r') this.doRecall();
-      else if (k === 'e') this.openForm();
       else if (k === '-' || k === '_') this.viewZoom(-1);      // the view: out, and back in (never nearer than it stands)
       else if (k === '=' || k === '+') this.viewZoom(1);
     }
@@ -545,7 +541,7 @@
         }).catch(function () { /* not allowed */ });
       } catch (e) { /* unsupported */ }
     }
-    togglePause() { if (this.g.state === 'march') { this.paused = !this.paused; if (this.formMenu || this.formPick) this.formWasPaused = this.paused; } }      // (the player's own word outlasts Form's stop)
+    togglePause() { if (this.g.state === 'march') this.paused = !this.paused; }
     findUnit(id) {
       const g = this.g;
       if (!g.run || !g.sim) return null;
@@ -750,10 +746,6 @@
         else if (kind === 'down') { this.hover(e.target); this.touchTip = !!this.tipKey; }   // a tapped tooltip stays until the next tap
       }
       const g = this.g, ui = this.R.ui, R = this.R;
-      if (kind === 'down') this.ptrTouch = touch;
-      // Recall's Form: its menu open (a press anywhere else closes it), or a formation carried over the field
-      if (this.formMenu) { if (kind === 'down' && !(e.target.closest && e.target.closest('#formmenu, #bform'))) this.formEnd(); return; }
-      if (this.formPick) { this.formPtr(kind, e, onCv, touch); return; }
       // a soldier held by the pointer: dragged to a post and let go there, or - if the pointer never moved - simply clicked
       if (this.held && kind !== 'down') {
         const u = this.held, p = this.fieldXY(e), slot = R.slotAt(p.x, p.y);

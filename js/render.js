@@ -273,7 +273,6 @@
       this.drawParts(ctx, dt, true);
       G.Vfx.zones(ctx, sim, this);
       if (this.ui.form) this.drawSlots(ctx, g);
-      else if (this.ui.formPick) this.drawFormPreview(ctx, g);
       else if (this.ui.recallHov && g.state === 'march') this.drawRecallPosts(ctx, g);
       const ca = this.ui.callAt;
       if (ca) {        // a summons token held over the field: where it would arrive (red when there is no battle to call it into)
@@ -871,39 +870,6 @@
       ctx.fillStyle = 'rgba(80,160,255,0.32)'; ctx.fill();
       ctx.strokeStyle = 'rgba(8,18,40,0.6)'; ctx.lineWidth = 5; ctx.stroke();      // a dark edge under it, to be seen on pale ground and snow
       ctx.strokeStyle = '#9fd4ff'; ctx.lineWidth = 2.8; ctx.setLineDash([8, 6]); ctx.lineDashOffset = -this.time * 24; ctx.stroke();
-      ctx.restore();
-    }
-    // Recall's Form: the formation picked, carried by the pointer (ui_side.js formChoose): where each soldier would be set
-    // down, as rings their own size in Recall's blue, a faint line from each to their place, and a chevron for its front
-    drawFormPreview(ctx, g) {
-      const fp = this.ui.formPick, sim = g.sim;
-      if (!fp || !fp.on || !sim) return;
-      const pts = sim.formSpots(fp.id, fp.x, fp.y, fp.ang);
-      if (!pts.length) return;
-      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      ctx.beginPath();
-      for (const q of pts) { ctx.moveTo(q.u.x, q.u.y); ctx.lineTo(q.x, q.y); }
-      ctx.strokeStyle = 'rgba(8,18,40,0.32)'; ctx.lineWidth = 4.5; ctx.setLineDash([6, 6]); ctx.stroke();      // a dark edge under it, as the rings have
-      ctx.strokeStyle = 'rgba(200,232,255,0.85)'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.beginPath();
-      for (const q of pts) {
-        const r = Math.max(16, q.u.r * 0.92);
-        ctx.moveTo(q.x + r, q.y); ctx.arc(q.x, q.y, r, 0, TAU);
-        x0 = Math.min(x0, q.x - q.u.r); x1 = Math.max(x1, q.x + q.u.r); y0 = Math.min(y0, q.y - q.u.r); y1 = Math.max(y1, q.y + q.u.r);
-      }
-      ctx.fillStyle = 'rgba(80,160,255,0.3)'; ctx.fill();
-      ctx.setLineDash([]); ctx.strokeStyle = 'rgba(8,18,40,0.6)'; ctx.lineWidth = 5; ctx.stroke();
-      ctx.strokeStyle = '#9fd4ff'; ctx.lineWidth = 2.8; ctx.setLineDash([8, 6]); ctx.lineDashOffset = -this.time * 24; ctx.stroke();
-      // the front: a chevron just beyond the foremost soldier, pointing the way the formation faces
-      const dx = Math.sin(fp.ang), dy = -Math.cos(fp.ang), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-      let f = 0;
-      for (const q of pts) f = Math.max(f, (q.x - cx) * dx + (q.y - cy) * dy + q.u.r);
-      const ax = cx + dx * (f + 24), ay = cy + dy * (f + 24), px = -dy * 16, py = dx * 16;
-      ctx.setLineDash([]); ctx.beginPath();
-      ctx.moveTo(ax - dx * 11 + px, ay - dy * 11 + py); ctx.lineTo(ax, ay); ctx.lineTo(ax - dx * 11 - px, ay - dy * 11 - py);
-      ctx.strokeStyle = 'rgba(8,18,40,0.6)'; ctx.lineWidth = 9; ctx.stroke();
-      ctx.strokeStyle = '#d4ecff'; ctx.lineWidth = 4.5; ctx.stroke();
       ctx.restore();
     }
     drawSlots(ctx, g) {
